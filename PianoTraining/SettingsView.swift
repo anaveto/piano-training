@@ -876,7 +876,7 @@ struct FirstTime: Rowed {
             Setting(words, also: PracticeRound.allCases.map(\.rawValue)) { VStack(alignment: .leading, spacing: 6) {
                 Text(words.name)
                 Explanation(about: words.about)
-                Picker(words, selection: $settings[practice: subject]) { ForEach(PracticeRound.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).labelsHidden()
+                Segments(words.name, PracticeRound.allCases, $settings[practice: subject]) { $0.rawValue }
             } }
             .padding(.vertical, 4)
         }
@@ -1003,14 +1003,36 @@ struct Waits: Rowed {
     }
 }
 
-/// Leaves what is worked at the moment, in every training; the session goes on with the next. In a check-up nobody has to guess: there it is an answer.
-struct SkipButton: View {
-    let course: Course, isCheckUp: Bool
-    let action: () -> Void
-    var title: String { !isCheckUp ? "Skip" : course.subject.isPlayed ? "I can’t play this" : "I don’t know" }
+/// Leaves what is worked at the moment, in every training; the session goes on with the next. "Too hard" and "Too easy" say why, and what comes goes by that (Levels.swift). In a check-up nobody has
+/// to guess: there it is an answer.
+struct LeaveButtons: View {
+    /// The way on without a word on the level, between them.
+    let middle: String?
+    var hint = ""
+    let action: (Level?) -> Void
+
+    init(_ middle: String?, hint: String = "", action: @escaping (Level?) -> Void) { (self.middle, self.hint, self.action) = (middle, hint, action) }
+    init(course: Course, isCheckUp: Bool, action: @escaping (Level?) -> Void) { self.init(!isCheckUp ? "Skip" : course.subject.isPlayed ? "I can’t play this" : "I don’t know", action: action) }
 
     #if !RULES
-    var body: some View { Button(title, action: action).buttonStyle(.tall).font(.title3).fixedSize() }
+    var body: some View {
+        // Large text in a narrow window: smaller, as they stand in one row.
+        ViewThatFits(in: .horizontal) {
+            row
+            row.dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            row.dynamicTypeSize(...DynamicTypeSize.xLarge)
+            row.dynamicTypeSize(...DynamicTypeSize.small)
+        }
+    }
+
+    private var row: some View {
+        HStack(spacing: 10) {
+            button(Level.hard.rawValue, .hard)
+            if let middle { button(middle, nil).accessibilityHint(hint) }
+            button(Level.easy.rawValue, .easy)
+        }
+    }
+    private func button(_ name: String, _ level: Level?) -> some View { Button(name) { action(level) }.buttonStyle(.tall).font(.title3).fixedSize() }
     #endif
 }
 

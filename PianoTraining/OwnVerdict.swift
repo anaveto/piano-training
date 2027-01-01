@@ -70,6 +70,8 @@ final class OwnVerdict {
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var isCounted = false
     @ObservationIgnored var note: (NoteLog.OwnVerdict) -> Void = { _ in }
+    /// "Too easy" and "Too hard" (Levels.swift) stand beside the verdicts, too: they speak of what is over, in place of the player's verdict or after it.
+    @ObservationIgnored var leave: (Level) -> Void = { _ in }
 
     func ask(_ subject: Subject, _ settings: Settings, _ asked: Asked) {
         drop()
@@ -101,6 +103,16 @@ final class OwnVerdict {
         said = said.map { $0 + " Yours counts." }
         count(as: Mine(isCorrect: isCorrect, marks: marks))
         goOn()
+    }
+
+    /// In a check-up "Too easy" and "Too hard" take its place. False: the app has judged already, and it only goes on.
+    func yields() -> Bool {
+        if stage == .told {
+            goOn()
+            return false
+        }
+        drop()
+        return true
     }
 
     /// Another page stands above this one: nothing goes on by itself until `resume`.

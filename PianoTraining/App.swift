@@ -23,7 +23,11 @@ struct PianoTrainingApp: App {
         Task.detached {
             _ = Glyph.paths
             _ = Library.shared
+            // Which music fits five fingers, or fewer keys, where it was measured before.
+            await MainActor.run { Library.shared.measure(again: false) }
             _ = PieceList.shared
+            // With the tunes, for the first melody by ear and the first search in the settings.
+            _ = Phrase.all(1, minor: false)
         }
         _ = ScreenKeyboard.shared
         // For the checks: every setting with its place, as `-listSettings <file>` asks for.
@@ -37,6 +41,7 @@ struct PianoTrainingApp: App {
         WindowGroup {
             HomeView(courses: courses).environment(midi).environment(player).environment(statistics)
                 .overlay { NoticeView() }
+                .task { Pieces.shared.renew() }
                 .toggleStyle(SwitchToggleStyle(tint: .on))
                 .onOpenURL { Inbox.shared.file = $0 }
                 .onChange(of: Store.shared.settings.acts) { midi.acts = Store.shared.settings.acts }
@@ -471,7 +476,7 @@ struct PracticeRows: Rowed {
                 Number("An area has its turn for at least", "Before this time an area does not end because all of it is learned or nothing gets better. A rhythm has its turn until it rests.", usual: first.practiceShort, $settings.practiceShort, 1...settings.practiceBlock) { "\($0) min" }
                 Number("An area has its turn for at most", "What is begun is finished with all its tries, also after this time. Something new begins only if the area then ends nearer to it, by how long such a thing takes you.", usual: first.practiceBlock, $settings.practiceBlock, settings.practiceShort...60) { "\($0) min" }
                 Number("New areas a day in each training", "Each training has one turn a day. 1: it may begin a new skill on it. 0: nothing new.", usual: first.practiceNew, $settings.practiceNew, 0...1) { "\($0)" }
-                Number("Weak areas of one training at work at a time", "No new skill is begun while this many of a training are still weak, under 25% learned. The groups of Scales and exercises take months and are begun all the same.", usual: first.practiceOpen, $settings.practiceOpen, 1...20) { "\($0)" }
+                Number("Weak areas of one training at work at a time", "No new skill is begun while this many of a training are still weak, under 25% learned. The groups of Scales and exercises take months and are begun all the same, and so are the kinds of Theory.", usual: first.practiceOpen, $settings.practiceOpen, 1...20) { "\($0)" }
                 Number("Weak areas take turns within", "Which area a training works on in its turn of the day. One in which an exercise failed comes first. Then: one of which nothing is learned comes every day, one 25% learned after this long, the firmer the later. What takes longer than one turn comes less often. “1 day”: what waited longest comes first, however weak it is.", usual: first.practiceGap, $settings.practiceGap, 1...30) { counted($0, "day") }
                 Number("What you know comes back for at most", "How much of a day’s practice goes to what you have learned and what comes back so that you keep it, in all trainings and with your pieces together. What does not fit waits for the next days, the longest overdue first.", usual: first.practiceBack, $settings.practiceBack, 5...100, step: 5) { $0 == 100 ? "no limit" : "\($0)% of the day" }
                 Number("Next area without progress for", "When you have learned nothing new for this long, the next area comes earlier. The least time of an area is kept.", usual: first.practiceStall, $settings.practiceStall, 1...30) { "\($0) min" }
@@ -768,7 +773,7 @@ extension View {
     func staffFirst() -> some View { frame(minHeight: 90, idealHeight: 90, maxHeight: .infinity).layoutPriority(-1) }
 }
 
-/// Whether it was right, what to do now, "Skip" and "I don't know". They give their place to the sign of the pedal.
+/// Whether it was right, what to do now, "Skip", "Too hard", "Too easy" and "I don't know". They give their place to the sign of the pedal.
 struct Prompt: View {
     @Environment(\.sign) private var sign
     @Environment(\.gone) private var gone
@@ -778,11 +783,11 @@ struct Prompt: View {
     let isCheckUp: Bool
     /// A question waits for its answer.
     let isOpen: Bool
-    let pass: () -> Void, skip: () -> Void
+    let pass: () -> Void, skip: (Level?) -> Void
     /// Where the height is short, the loudspeaker stands here, and all of it closer together.
     let replay: (() -> Void)?
 
-    init(_ text: String, _ correct: Bool?, isCheckUp: Bool, isOpen: Bool, pass: @escaping () -> Void, skip: @escaping () -> Void, replay: (() -> Void)? = nil) {
+    init(_ text: String, _ correct: Bool?, isCheckUp: Bool, isOpen: Bool, pass: @escaping () -> Void, skip: @escaping (Level?) -> Void, replay: (() -> Void)? = nil) {
         (self.text, self.correct, self.isCheckUp, self.isOpen, self.pass, self.skip, self.replay) = (text, correct, isCheckUp, isOpen, pass, skip, replay)
     }
 
@@ -791,37 +796,57 @@ struct Prompt: View {
     }
     private var said: String { gone.map { text == " " ? $0 : "\($0) \(text)" } ?? text }
     private var unknown: some View { button("I don’t know", isOpen, pass) }
-    private var next: some View { button("Skip", !isCheckUp, skip) }
+    private var next: some View { button("Skip", !isCheckUp) { skip(nil) } }
+    private func say(_ level: Level) -> some View { button(level.rawValue, true) { skip(level) } }
+    /// Under the verdict, in one row or in two.
+    private func under(rows: Int) -> some View {
+        VStack(spacing: 8) {
+            Verdict(correct: correct)
+            if rows == 1 { HStack(spacing: 12) { next; say(.hard); say(.easy); unknown } } else {
+                HStack(spacing: 12) { say(.hard); say(.easy) }
+                HStack(spacing: 12) { next; unknown }
+            }
+        }
+    }
 
     var body: some View {
+        ZStack(alignment: .bottom) {
+            question
+            // As high as the panel for the player's own verdict with a line above it, so that it covers no notes.
+            if let sign, let own = sign.verdict?.own {
+                VStack(spacing: 4) {
+                    // The panel has the app's verdict; what else is said of the answer stands above it.
+                    Text(own.stage == .told ? text : " ").font(.title2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.5)
+                    sign.clipShape(.rect(cornerRadius: 16))
+                }
+            }
+        }
+    }
+
+    private var question: some View {
         VStack(spacing: replay == nil ? 16 : 8) {
             // Beside the verdict it takes no height from the notes.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) {
-                    unknown.hidden().overlay(alignment: .leading) { next }
+                    HStack(spacing: 8) { say(.easy); unknown }.hidden().overlay(alignment: .leading) { HStack(spacing: 8) { next; say(.hard) } }
                     Verdict(correct: correct).fixedSize().frame(maxWidth: .infinity)
-                    unknown
+                    HStack(spacing: 8) { say(.easy); unknown }
                 }
-                VStack(spacing: 8) { Verdict(correct: correct); HStack(spacing: 12) { next; unknown } }
+                under(rows: 1)
                 // Large text in a small window: smaller, as under each other they would push what comes below them under the settings.
-                VStack(spacing: 8) { Verdict(correct: correct); HStack(spacing: 12) { next; unknown }.dynamicTypeSize(...DynamicTypeSize.accessibility1) }
-                VStack(spacing: 8) { Verdict(correct: correct); HStack(spacing: 12) { next; unknown }.dynamicTypeSize(...DynamicTypeSize.xLarge) }
+                under(rows: 1).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                under(rows: 1).dynamicTypeSize(...DynamicTypeSize.xLarge)
+                under(rows: 2).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                under(rows: 2).dynamicTypeSize(...DynamicTypeSize.xLarge)
             }
             HStack(spacing: 8) {
                 if let replay { AgainButton(action: replay) }
                 Text(said).font(.title2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(gone == nil ? 2 : 3).minimumScaleFactor(0.6)
             }
         }
-        // As high as the panel for the player's own verdict with a line above it, so that it covers no notes.
-        .frame(maxWidth: .infinity, minHeight: sign?.verdict == nil ? nil : 104)
+        .frame(maxWidth: .infinity)
         .opacity(sign == nil ? 1 : 0).accessibilityHidden(sign != nil)
-        .overlay(alignment: .bottom) {
-            VStack(spacing: 4) {
-                // The panel has the app's verdict; what else is said of the answer stands above it.
-                if sign?.verdict?.own.stage == .told { Text(text).font(.title2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.5) }
-                sign?.clipShape(.rect(cornerRadius: 16))
-            }
-        }
+        .overlay(alignment: .bottom) { if sign?.verdict == nil { sign?.clipShape(.rect(cornerRadius: 16)) } }
     }
 }
 
@@ -866,6 +891,7 @@ struct Verdict: View {
 /// What the automatic mode is at, in place of the settings that it takes over.
 struct CourseView: View {
     @Environment(\.told) private var told
+    @Environment(\.isTight) private var isTight
     let course: Course
     private var at: CourseAt { .init(course: course, told: told) }
 
@@ -876,18 +902,16 @@ struct CourseView: View {
             // As many as have room with their names.
             if course.climbs { climbing } else {
                 ViewThatFits(in: .horizontal) {
-                    learning(most).fixedSize()
-                    if most > 2 { learning(most - 1).fixedSize() }
-                    if most > 1 { learning(1).fixedSize() }
-                    learning(min(1, most))
+                    HStack(spacing: 28) { learning(most) }.fixedSize()
+                    if most > 2 { HStack(spacing: 28) { learning(most - 1) }.fixedSize() }
+                    if most > 1 { HStack(spacing: 28) { learning(1) }.fixedSize() }
+                    Flow(gap: 28, lines: 14) { learning(min(1, most)) }
                 }
             }
-            // What comes next goes below where there is no room for it; the name of a piece needs the whole line.
+            // What has no room goes into the next line; the name of a piece needs a whole one.
             let next = at.next
-            ViewThatFits(in: .horizontal) {
-                if !course.climbs { HStack(spacing: 28) { known; if let next { fact("Next", next) } }.fixedSize() }
-                VStack(alignment: .leading, spacing: 14) { HStack(spacing: 28) { known }; if let next { fact("Next", next) } }
-            }
+            Flow(gap: 28, lines: 14) { known; if !course.climbs, let next { fact("Next", next) } }
+            if course.climbs, let next { fact("Next", next) }
         }
         .lineLimit(1).minimumScaleFactor(0.7)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -895,12 +919,12 @@ struct CourseView: View {
     }
 
     private var checkUp: some View {
-        HStack(spacing: 16) {
+        (isTight ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 16))) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(at.checkUp).bold()
                 Text("Finds out in a few minutes where to begin, from easy to hard.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
             Button("Leave it out") { course.leaveCheckUp() }.buttonStyle(.tall)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -909,37 +933,33 @@ struct CourseView: View {
     /// Technique and Pieces: exercises on the way to their tempo.
     private var climbing: some View {
         let work = at.climbing
-        return HStack(spacing: 28) {
+        return Flow(gap: 28, lines: 14) {
             Text("At work")
             ForEach(Array(work.shown.enumerated()), id: \.offset) { fact($1.name, $1.value) }
             if let more = work.more { Text(more).foregroundStyle(.secondary) }
-            Spacer(minLength: 0)
         }
     }
 
-    private func learning(_ count: Int) -> some View {
-        HStack(spacing: 28) {
-            Text("Learning")
-            ForEach(at.learning.prefix(count), id: \.self) { item in
-                let right = at.steps(item)
-                HStack(spacing: 10) {
-                    Text(course.short(item)).bold()
-                    if course.needed(item) > 8 {
-                        Text("\(right) of \(course.needed(item))").foregroundStyle(.secondary).monospacedDigit()
-                    } else {
-                        HStack(spacing: 5) {
-                            ForEach(0..<course.needed(item), id: \.self) {
-                                Circle().fill($0 < right ? Color.accentColor : Color.track).frame(width: 11, height: 11)
-                            }
+    @ViewBuilder private func learning(_ count: Int) -> some View {
+        Text("Learning")
+        ForEach(at.learning.prefix(count), id: \.self) { item in
+            let right = at.steps(item)
+            HStack(spacing: 10) {
+                Text(course.short(item)).bold()
+                if course.needed(item) > 8 {
+                    Text("\(right) of \(course.needed(item))").foregroundStyle(.secondary).monospacedDigit()
+                } else {
+                    HStack(spacing: 5) {
+                        ForEach(0..<course.needed(item), id: \.self) {
+                            Circle().fill($0 < right ? Color.accentColor : Color.track).frame(width: 11, height: 11)
                         }
                     }
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Learning \(course.name(item)): \(right) of \(course.needed(item))")
             }
-            if let more = at.more(than: count) { Text(more).foregroundStyle(.secondary) }
-            Spacer(minLength: 0)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Learning \(course.name(item)): \(right) of \(course.needed(item))")
         }
+        if let more = at.more(than: count) { Text(more).foregroundStyle(.secondary) }
     }
 
     private var known: some View { ForEach(at.known, id: \.name) { fact($0.name, $0.value) } }
@@ -993,11 +1013,7 @@ struct SoundSettings: View {
     var body: some View {
         Toggle(.automatic, isOn: $settings.autoNotes)
         if settings.autoNotes { CourseView(course: course) }
-        Picker(settings.autoNotes ? "Settings of" : "What is asked", nil, selection: settings.autoNotes ? $isNotes : $settings.asksNotes) {
-            Text("Single notes").tag(true)
-            Text("Intervals, chords and more").tag(false)
-        }
-        .pickerStyle(.segmented)
+        Segments(settings.autoNotes ? "Settings of" : "What is asked", [true, false], settings.autoNotes ? $isNotes : $settings.asksNotes) { $0 ? "Single notes" : "Intervals, chords and more" }
         if Self.showsNotes(settings, isNotes) { notes } else { QuizRows(settings: $settings, subject: .notes, chooses: $chooses) }
     }
 

@@ -8,12 +8,14 @@ import Testing
     nonisolated static let rooms: [(CGSize, DynamicTypeSize)] = [Drawn.upright, Drawn.across, CGSize(width: 800, height: 820), CGSize(width: 585, height: 820), CGSize(width: 400, height: 1180)].flatMap { size in
         [DynamicTypeSize.xSmall, .large, .xxxLarge, .accessibility5].map { (size, $0) }
     }
-    /// A note alone; under a title; with names under the staff; a written question; the symbol of a chord.
+    /// A note alone; under a title; with names under the staff; a written question; the circle of fifths under the longest one, and with answers below it; the symbol of a chord.
     private static let questions: [(name: String, subject: Subject, settings: String)] = [
         ("note", .notes, #"{"autoNotes":false,"asksNotes":true}"#),
         ("side", .notes, #"{"autoNotes":false,"asksNotes":false,"heard":{"kinds":["side"]}}"#),
         ("degree", .notes, #"{"autoNotes":false,"asksNotes":false,"heard":{"kinds":["degree"]}}"#),
         ("above", .theory, #"{"autoTheory":false,"theory":{"kinds":["above"]}}"#),
+        ("circle", .theory, #"{"autoTheory":false,"theory":{"kinds":["circle"],"chosen":["circle:parallel"]}}"#),
+        ("answers", .theory, #"{"autoTheory":false,"theory":{"kinds":["circle"],"chosen":["circle:count"]}}"#),
         ("chord", .chords, "{}")]
 
     /// What is asked has its room at every number of rows of errors, and nothing lies on anything else: the staff, whatever stands above and below it, and the symbol of a chord.
@@ -49,7 +51,7 @@ import Testing
                 let shown = all.filter { $0.label!.hasSuffix(" wrong") }, heading = all.first { $0.label == "Most errors" }?.frame, skip = try #require(all.first { $0.label == "Skip" }).frame
                 let settings = try #require(all.first { $0.label!.hasPrefix("Automatic") }, "\(said): \(all.map { $0.label! })").frame
                 let words = all.filter { $0.traits.contains(.staticText) && $0.frame.maxY < skip.minY && $0.frame.minY > 40 && $0.label != "Most errors" && !$0.label!.trimmingCharacters(in: .whitespaces).isEmpty }
-                let asked = try #require(subject != .chords ? all.first { ["Empty staff", "Sheet music"].contains($0.label) } : words.max { $0.frame.height < $1.frame.height }, "\(said): nothing is asked, \(all.map { $0.label! })").frame
+                let asked = try #require(subject != .chords ? all.first { ["Empty staff", "Sheet music", "Circle of fifths"].contains($0.label) } : words.max { $0.frame.height < $1.frame.height }, "\(said): nothing is asked, \(all.map { $0.label! })").frame
                 let numbers = "\(said): asked \(asked.integral), skip \(skip.integral), heading \(heading?.integral ?? .null), \(shown.count) rows, settings \(settings.integral)"
                 #expect(asked.height >= (subject != .chords ? 90 : 50) && window.contains(asked), "too small: \(numbers)")
                 // The box of the settings begins 24 above their first words, that of the rows 16 above theirs.

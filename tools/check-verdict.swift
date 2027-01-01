@@ -34,7 +34,7 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
 /// Exercises one after the other: exact, with a wrong key, with a late note, one that was left alone; then the same where the player says something else
 /// than the app, and that counts.
 @MainActor func music(_ subject: Subject, isAutomatic: Bool, isCheckUp: Bool, tempo: Int, isFree: Bool = false, part: SightReader.Part? = nil, isJazz: Bool = false) {
-    UserDefaults.standard.register(defaults: ["checkUp": isCheckUp]); Speeds.shared = Speeds(isKept: false); Shades.shared = Shades(isKept: false)
+    UserDefaults.standard.register(defaults: ["checkUp": isCheckUp]); anew()
     var settings = Settings()
     (settings.verdictEverywhere, settings.tempo, settings.options.dynamics) = (true, tempo, .no)
     // What is looked for in free tempo is not asked about: its keys tell.

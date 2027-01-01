@@ -337,6 +337,7 @@ final class Practice {
         waits = settings.waitForPedal && !started
         course.adopt(settings)
         course.focus(on: block.part)
+        course.turnTo = { [weak self] in self?.turn(to: $0) ?? false }
         course.steer(Double(settings.practiceLow) / 100...Double(settings.practiceHigh) / 100, gently: blocks.count == 1)
         aims = course.readsFree ? [] : Set(course.drilled + course.due.prefix(20))
         firm = Set(course.path.filter(course.isFirm))
@@ -346,6 +347,19 @@ final class Practice {
         stage = .training
         keep()
         write("begin")
+    }
+
+    /// "Too easy" at the end of an area: the block goes on with the next one, where the next step is. That was the turn of the first one. Not to an area that is off or left out today.
+    private func turn(to part: String) -> Bool {
+        guard stage == .training, let block, block.kind == .area || block.kind == .free && block.part != nil, let course = courses[block.subject], course.parts.contains(part), !Area(subject: block.subject, part: part).isOff(settings) else { return false }
+        if let own = block.part, block.kind == .area { course.train(own, seconds: block.seconds) }
+        blocks[blocks.count - 1].part = part
+        course.focus(on: part)
+        aims = Set(course.drilled + course.due.prefix(20))
+        (gain, turns) = ((steps(course), block.seconds), course.turnsDone)
+        keep()
+        write("turn", reason: "nothing harder was left in \(block.part ?? "it")")
+        return true
     }
 
     private func steps(_ course: Course) -> Int { course.items(.learning).reduce(course.items(.known).reduce(course.walked) { $0 + course.needed($1) }) { $0 + course[$1].steps } }
@@ -463,6 +477,7 @@ final class Practice {
         if block.kind == .free, !isEmpty { tookFree(block) }
         course.steer(nil)
         course.focus(on: nil)
+        course.turnTo = nil
         write("end", reason: ending ?? "skipped", seconds: block.seconds, share: share, learned: blocks[blocks.count - 1].learned)
         go()
     }
@@ -521,7 +536,7 @@ final class Practice {
             $0.steer(nil)
             $0.focus(on: nil)
         }
-        courses.values.forEach { ($0.arrange, $0.later, $0.knows, $0.sequences) = (nil, [], nil, nil) }
+        courses.values.forEach { ($0.arrange, $0.later, $0.knows, $0.sequences, $0.turnTo) = (nil, [], nil, nil, nil) }
         if stage != .done { write("over", seconds: total, strengths: strengths) }
         stage = .done
         keep()

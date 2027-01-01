@@ -35,15 +35,15 @@ extension Quiz {
         ("4/3", [[2, 3, 5]], [1, 5, 4]), ("4/2", [[1, 3, 5]], [3, 0, 4]), ("4–3", [[3, 4], [2, 4]], [4, 0]), ("7–6", [[2, 6], [2, 5]], [2, 6, 1]), ("9–8", [[2, 4, 8], [2, 4, 7]], [0, 3, 4]),
         ("6/4–5/3", [[3, 5], [2, 4]], [4]), ("#", [[2, 4]], [4]), ("7/#", [[2, 4, 6]], [4]), ("4–#", [[3, 4], [2, 4]], [4]), ("6/4–5/#", [[3, 5], [2, 4]], [4]),
     ]
-    /// All questions, the most frequent first (TheoryOrder.swift).
-    static let theory: [String] = theoryUses.split { ";\n".contains($0) }.compactMap { $0.split(separator: " ").first.map(String.init) }.filter { item in
+    /// All questions, the most frequent first (TheoryOrder.swift), with the circle of fifths among them.
+    static let theory: [String] = Fifths.among(theoryUses.split { ";\n".contains($0) }.compactMap { $0.split(separator: " ").first.map(String.init) }.filter { item in
         switch kind(item) {
         case .tune: LeadBook.isThere
         case let kind? where kind.isSong: ExampleBook.hasSongs
         case let kind? where kind.isExample: ExampleBook.isThere
         default: true
         }
-    }
+    })
 
     /// The keys of a theory item; nothing for the others.
     /// "u3", "daug4": how many letters and half steps.
@@ -78,6 +78,7 @@ extension Quiz {
         case .tune, .ending, .foreign, .ornament, .sign, .word: return major + minor
         case .goes: return rest.hasPrefix("applied") ? major + minor : rest.hasPrefix("minor") ? minor : major
         case .returns, .built, .section, .repeats: return major
+        case .circle: return Fifths.keys(item)
         default: return nil
         }
     }
@@ -96,6 +97,7 @@ extension Quiz {
         case .name: return "The key \(rest)"
         case .staff: return place(rest).map { clef, step in "\("CDEFGAB".map(String.init)[step % 7])\(step / 7) on the \(clef) staff" }
         case .far, .clef: return place(rest).map { clef, step in "\("CDEFGAB".map(String.init)[step % 7])\(step / 7) \(parts[0] == "far" ? "\(step > clef.bottom ? "above" : "below") the \(clef) staff" : "in the \(clef) clef")" }
+        case .circle: return Fifths.name(item)
         case .tune: return "Harmonising tunes, \(Scale.tune.words(Double(rest) ?? 1))"
         case .made: return parts.count == 2 ? "\(parts[1]) in real pieces in \(parts[0])" : nil
         case .leads: return parts.count == 2 ? "Where \(parts[1]) leads in \(parts[0])" : nil
@@ -319,12 +321,14 @@ extension Question {
             out.says = "\(tune.title): \(out.names.joined(separator: " – "))"
             out.sounds = tune.sounds([], tempo: tempo)
             return out
+        case .circle: guard out.encircle() else { return nil }
         default: return nil
         }
-        let beat = 60 / Double(tempo)
-        for (index, moment) in out.answer.enumerated() {
-            let short = out.answer.count > 4 ? 0.5 : 1.0
-            out.sounds += moment.map { Sheet.Sounding(key: $0.key, on: Double(index) * short * beat, off: (Double(index) * short + (index == out.answer.count - 1 ? 1.5 : 0.95 * short)) * beat) }
+        // Of what is tapped the tonic of the key.
+        let beat = 60 / Double(tempo), heard = out.isTapped ? [[home]] : out.answer
+        for (index, moment) in heard.enumerated() {
+            let short = heard.count > 4 ? 0.5 : 1.0
+            out.sounds += moment.map { Sheet.Sounding(key: $0.key, on: Double(index) * short * beat, off: (Double(index) * short + (index == heard.count - 1 ? 1.5 : 0.95 * short)) * beat) }
         }
         return out.answer.joined().allSatisfy { (21...108).contains($0.key) && abs($0.alter) <= 2 } ? out : nil
     }

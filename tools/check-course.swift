@@ -259,7 +259,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("more even by it: \((spreads[0] * 100).rounded() / 100) levels off against \((spreads[1] * 100).rounded() / 100)", spreads[1] < spreads[0])
     // Technique, the automatic mode: one exercise through its keys, then it is put away; another group next; what is at work before what is new.
     let start = day
-    (Speeds.shared, Shades.shared) = (Speeds(isKept: false), Shades(isKept: false))
+    anew()
     Speeds.shared.today = { day }; Shades.shared.today = { day }
     let drills = course(.technique), push = Push()
     drills.reach("major:run", 300)
@@ -331,7 +331,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     // Each leap weighs as much as it is frequent in music: whoever has those up to an octave is strong, the widest hardly count.
     for (name, reaches, wanted) in [("up to an octave", 1...12, 0.8...0.9), ("two octaves", 13...24, 0.08...0.16), ("three and four octaves", 25...48, 0.001...0.01)] {
         let kept = Speeds.shared
-        Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
+        anew(); Speeds.shared.today = { day }
         let own = course(.technique)
         for exercise in own.exercises(in: Drill.Family.leaps.rawValue) where reaches.contains(Drill(exercise.group)!.leap.reach) { Speeds.shared.take(exercise.id, exercise.keys, tempo: exercise.goal, due: day, push) }
         let strength = own.strength(Drill.Family.leaps.rawValue)
@@ -640,7 +640,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
 
     // Of a progression with the metronome the course names one key, the others come by its ladder; in however many it is at work, it is one of the few that are drilled.
     do {
-        Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
+        anew(); Speeds.shared.today = { day }
         let own = course(.harmony, set { ($0.harmony.isFree, $0.harmony.most) = (false, 200) }), group = Harmony.group(own.learning[0]), id = Course.id(harmony: group)
         func begun() -> Set<String> { Set(own.path.filter { own[$0].stage != .waiting }.map(Harmony.group)) }
         let few = begun().count

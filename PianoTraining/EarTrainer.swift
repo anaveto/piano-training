@@ -61,6 +61,14 @@ final class EarTrainer: Asking {
         return true
     }
 
+    func skip(_ level: Level?) {
+        switch part {
+        case .notes: notes.skip(level)
+        case .short: short.skip(level)
+        case .rows: rows.skip(level)
+        }
+    }
+
     var course: Course { notes.course }
     /// Playing by ear has no single notes.
     private var hasNotes: Bool { course.subject == .notes }

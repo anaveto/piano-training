@@ -55,6 +55,21 @@ import Testing
         }
     }
 
+    /// Someone who reads as well as this level and has a fifth less right for each level above it begins there, not with music that is too hard.
+    @Test(arguments: [0.1, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 7, 7.5, 8, 8.5, 9, 9.5]) func aReaderBeginsAtTheirLevel(_ reads: Double) {
+        let course = course(.keys)
+        course.begin()
+        var levels: [Double] = []
+        while course.isPlacing, levels.count < 20 {
+            let item = course.next(), first = course.firstStep(), level = first ?? max(1, course.level("Classical"))
+            let share = min(1, max(0.1, 0.85 - (level < 1 && reads < 1 ? 0.5 : 0.2) * (level - reads)))
+            levels.append(level)
+            if first != nil { course.played(first: level, item, share: share) } else { course.played(extract: "\(levels.count)", style: "Classical", level: level, item, share: share, staves: [1, 1], alone: false) }
+        }
+        let found = course.level("Classical")
+        #expect(abs(found - reads) <= 0.7 && levels.count <= 6, "begins at \(found) after \(levels)")
+    }
+
     /// Whoever knows the path up to somewhere is taken to know about as much: the beginning of a kind that goes on through all of it says nothing of its end.
     @Test(arguments: [Subject.notes, .chords, .theory, .rhythm], [0.1, 0.4, 0.8]) func asMuchIsTakenAsKnownAsIs(_ subject: Subject, _ knows: Double) {
         for _ in 0..<10 {

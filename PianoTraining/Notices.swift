@@ -73,6 +73,18 @@ final class Notices {
         return false
     }
 
+    /// Says it at once, above what goes on: what the player has just done, and how to take it back. It holds nothing, also where all others do.
+    func tell(_ notice: Notice) {
+        task?.cancel()
+        if let open, holds { waiting.insert(open, at: 0) }
+        (open, holds) = (notice, false)
+        log.notice("notice \(notice.id, privacy: .public): \(notice.text, privacy: .public)")
+        task = Task {
+            guard (try? await Task.sleep(for: .seconds(max(5, settings.noticeSeconds)))) != nil, !Task.isCancelled else { return }
+            dismiss()
+        }
+    }
+
     /// Drawn upwards, so far as the finger would go, it is thrown away.
     func drawn(_ height: Double) { if height < -30 { dismiss() } }
 

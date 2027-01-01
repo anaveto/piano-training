@@ -11,6 +11,8 @@ struct Quiz: Codable, Equatable {
         // Heard in one key, played in another (Shift.swift).
         case familiar, phrase, memory, bassed, chorded, row, both, song
         case name, staff, signature, above, place, numeral, scale, cadence, tones, figures, tune, far, clef
+        // Fifths.swift.
+        case circle
         // Of real pieces (Examples.swift).
         case made, leads, home, ending, foreign, moved
         // Of tunes with chord symbols (SongExamples.swift).
@@ -46,7 +48,7 @@ struct Quiz: Codable, Equatable {
                                     "row": "Chords in another key", "both": "Both hands in another key", "song": "Songs higher or lower",
                                     "signature": "Key signatures", "above": "Intervals above and below a note", "place": "Scale degrees", "numeral": "Roman numerals", "scale": "Scales and modes", "cadence": "Cadences",
                                     "tones": "Guide tones, relatives, substitutes", "figures": "Figured bass", "tune": "Harmonising tunes",
-                                    "far": "Notes far from the staff", "clef": "Other clefs",
+                                    "far": "Notes far from the staff", "clef": "Other clefs", "circle": "Keys on the circle of fifths",
                                     "made": "Chords in real pieces", "leads": "Where chords lead", "home": "Keys of real pieces", "ending": "Phrase endings", "foreign": "Notes outside the chord", "moved": "Changes of key",
                                     "chart": "Chords in songs", "aims": "Where ii–V leads", "suits": "Scales for chords outside the key", "returns": "Where a part begins", "built": "The form of a tune", "section": "Which part it is",
                                     "goes": "Notes that want to go on", "ornament": "Ornaments", "sign": "Signs", "word": "Words on the page", "repeats": "Repeats and jumps",
@@ -61,6 +63,7 @@ struct Quiz: Codable, Equatable {
              "signature": "the tonic of a signature, and the signs of a key in their order", "above": "as a minor sixth below D♭", "place": "as ♭6 in E♭ major", "numeral": "as V7/ii in A♭ major, in any position",
              "scale": "from the tonic up to the octave", "cadence": "two or three chords, in any position", "tones": "third and seventh, the relative key, the tritone substitute", "figures": "the chord over a bass note", "tune": "chords that fit the notes of a tune",
              "far": "one written note on ledger lines, in the octave in which it is written", "clef": "one written note in the alto, tenor or soprano clef",
+             "circle": "the major and the minor key of a place, relative and neighbouring keys, their sharps and flats",
              "made": "the chord that coloured notes make, broken or spread out", "leads": "the chord that follows a dominant", "home": "the tonic of a passage", "ending": "how a phrase comes to rest", "foreign": "what a note does that is not in its chord", "moved": "the key in which a passage ends",
              "chart": "the place of a chord symbol in the key", "aims": "the chord that both prepare", "suits": "what goes with a chord that the key does not have", "returns": "the first part again, the bridge, the chorus", "built": "as A A B A, over the whole tune",
              "section": "the bridge, or the first part again",
@@ -157,6 +160,8 @@ struct Quiz: Codable, Equatable {
     static let hands = Library.isThere ? 12 : 0
     static func isWhole(_ item: String) -> Bool { kind(item)?.isWhole == true }
 
+    /// Its answer is tapped.
+    static func isTapped(_ item: String) -> Bool { kind(item)?.isTapped == true || Fifths.parts(item)?.ask.isTapped == true }
     static func kind(_ item: String) -> Kind? { Kind(rawValue: String(item.prefix { $0 != ":" })) }
     static func rest(_ item: String) -> String { String(item.drop { $0 != ":" }.dropFirst()) }
     private static func has(_ item: String, _ minor: Bool) -> Bool {
@@ -287,6 +292,9 @@ struct Question {
     var isAgain = false
     /// So many times it sounds before the answer, which need not wait for the second one.
     var hearings = 1
+    /// The circle of fifths, with what is asked on it.
+    var fifths: Fifths?
+    var isTapped: Bool { !choices.isEmpty || fifths?.ask.isTapped == true }
     /// What stands below each moment once it is right, and what is said at the end.
     var names: [String] = [], says = ""
     /// The extract that a phrase is from.
@@ -301,11 +309,11 @@ struct Question {
     var last: Double { sounds.map(\.on).max() ?? 0 }
     var end: Double { sounds.map(\.off).max() ?? 0 }
     var notes: [Int] { answer.joined().map(\.key) }
-    /// The keyboard has too few keys to tell the octave: any one is right, also of what has to be read.
+    /// The keyboard has too few keys to tell the octave, or a key is asked for and no note: any one is right, also of what has to be read.
     var isAfloat = false
     /// What has to be struck lies on the keys that there are: what was heard as a whole; of Theory all but a line, and the bass and the chords of a whole tune, each moment by itself.
     func fits(_ room: Room) -> Bool {
-        if room.isWhole || tune != nil || !choices.isEmpty { return true }
+        if room.isWhole || tune != nil || isTapped { return true }
         // Where it was heard it is played, too, after a mistake.
         guard back.allSatisfy({ $0.fits(room) }) else { return false }
         if let want { return room.fits((want.line + want.low).map(\.key)) }
@@ -320,7 +328,7 @@ struct Question {
         // The bass of a whole tune that goes farther than the keys changes its octave.
         if isLine, !room.fits(notes) { next.isLine = false }
         // Where the keys do not tell the octave any one is right.
-        next.isAfloat = !room.hasOctaves(next.notes)
+        next.isAfloat = isAfloat || !room.hasOctaves(next.notes)
         // After a mistake it is played where it was heard, and then where it is asked for.
         (next.back, next.goal) = (back.map { $0.lying(on: room) }, goal.map { $0.lying(on: room) })
         if let asHeard {

@@ -72,8 +72,8 @@ extension Settings {
         return .init(steps: min(28, steps.min() ?? 28)...max(38, steps.max() ?? 38), count: count, chords: trainer.question?.answer.contains { $0.count > 1 } == true)
     }
 
-    /// The chords by their places in the key, as far as they are found. Without names their line is kept free where there is room.
-    func hasNames(isTight: Bool) -> Bool { trainer.question?.names.isEmpty == false || !isTight && trainer.question?.example == nil }
+    /// The chords by their places in the key, as far as they are found. Without names their line is kept free where there is room, but not below the circle of fifths.
+    func hasNames(isTight: Bool) -> Bool { trainer.question?.names.isEmpty == false || !isTight && trainer.question?.example == nil && trainer.question?.fifths == nil }
     var names: String {
         guard let question = trainer.question, !question.names.isEmpty else { return " " }
         // For a tune the user's own chords; after wrong ones the next of the tune's, and all of them where nobody found them.
@@ -92,6 +92,9 @@ extension Settings {
 
     /// The place in a tune where the next chord belongs.
     var now: Int? { trainer.phase == .shown || trainer.given != nil ? nil : trainer.reached }
+
+    /// So many of the keys on the circle of fifths stand there as found.
+    var found: Int { trainer.incorrect || trainer.isPassed ? 0 : trainer.done }
 
     /// The piano key of the right one of the answers in words, once it may be seen.
     var choice: Int? { isOpen ? trainer.question?.answer[0][0].key : nil }
@@ -114,6 +117,12 @@ extension Settings {
         case .answering:
             let count = question.answer.count
             if question.hidesCount { return check + "Play the notes one after the other" + (trainer.reached == 0 ? "" : ": \(trainer.reached) so far") }
+            switch question.fifths?.ask {
+            case .find: return check + "Tap its place: a key on the piano would not show where it stands"
+            case .count: return check + "A number is no key on the piano: tap it" + (trainer.isTapped ? "" : ", or play its letter")
+            case .other: return check + "Both names are one key on the piano: tap the name" + (trainer.isTapped ? "" : ", or play its letter")
+            default: break
+            }
             if !question.choices.isEmpty { return check + (trainer.isTapped ? "Tap the answer" : "Tap the answer, or play its key") }
             if question.side != nil { return check + "Higher: any key to the right of it. Lower: any key to the left. The same: the same key" }
             return check + (count == 1 ? question.answer[0].count == 1 ? "Play the note" : question.kind == .interval ? "Play both notes" : "Play the chord"
@@ -217,7 +226,7 @@ extension Quiz {
     }
 
     /// Beside each other: long names need more room.
-    static func columns(_ kind: Kind) -> Int { [.bass, .progression, .signature, .tones, .cadence, .familiar, .phrase, .row, .made, .leads, .home, .ending, .foreign, .moved].contains(kind) ? 2 : 4 }
+    static func columns(_ kind: Kind) -> Int { [.bass, .progression, .signature, .circle, .tones, .cadence, .familiar, .phrase, .row, .made, .leads, .home, .ending, .foreign, .moved].contains(kind) ? 2 : 4 }
 
     /// Of one item under the heading of its kind.
     static func title(_ item: String, _ kind: Kind) -> String {

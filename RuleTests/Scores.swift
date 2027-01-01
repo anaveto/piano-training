@@ -40,8 +40,8 @@ import Testing
     }
 
     /// A PDF as a program for notes makes it, its notes signs of a font: on each page a piece of its own, two bars for both hands. `pieces`: four places on the staff of the
-    /// right hand, 0 for its top line to 8. `marks`: what the file says is in it, by the number of the page.
-    static func engraved(_ pieces: [[Int]], marks: [(name: String, page: Int)] = []) throws -> Data {
+    /// right hand, 0 for its top line to 8. `marks`: what the file says is in it, by the number of the page. `isOne`: all pages are one piece.
+    static func engraved(_ pieces: [[Int]], marks: [(name: String, page: Int)] = [], isOne: Bool = false) throws -> Data {
         let file = try #require(Bundle.main.url(forResource: "data/fonts/Leipzig", withExtension: "woff2")), own = try #require(CTFontManagerCreateFontDescriptorFromData(try Data(contentsOf: file) as CFData))
         let gap = 6.0, face = CTFontCreateWithFontDescriptor(own, 4 * gap, nil), data = NSMutableData()
         var page = CGRect(x: 0, y: 0, width: 595, height: 842)
@@ -55,15 +55,15 @@ import Testing
             CTFontGetGlyphsForCharacters(face, &code, &glyph, 1)
             CTFontDrawGlyphs(face, &glyph, &place, 1, context)
         }
-        for places in pieces {
+        for (number, places) in pieces.enumerated() {
             context.beginPDFPage(nil)
             line(left, tops[0], left, bottom)
             for (hand, top) in tops.enumerated() {
                 for step in 0..<5 { line(left, top + Double(step) * gap, right, top + Double(step) * gap, 0.7) }
                 // The clef, 4/4, a bar line and the thick one at the end.
                 sign(hand == 0 ? 0xE050 : 0xE062, left + 6, top + (hand == 0 ? 3 : 1) * gap)
-                for step in [1.0, 3] { sign(0xE084, left + 30, top + step * gap) }
-                for (x, width) in [(middle, 0.8), (right - 5, 0.8), (right - 1.5, 3)] { line(x, top, x, top + 4 * gap, width) }
+                if !isOne || number == 0 { for step in [1.0, 3] { sign(0xE084, left + 30, top + step * gap) } }
+                for (x, width) in [(middle, 0.8), (right - 5, 0.8)] + (!isOne || number == pieces.count - 1 ? [(right - 1.5, 3)] : []) { line(x, top, x, top + 4 * gap, width) }
                 for from in [left + 55, middle + 15] {
                     for (beat, place) in places.enumerated() {
                         let x = from + 42 * Double(beat), y = top + Double(place + hand) * gap / 2

@@ -168,6 +168,7 @@ final class Soloist {
         tempo = beats
         if let item { course.set(tempo: Double(beats), for: item) } else if waiting == nil {
             settings.solo.tempo = beats
+            course.swaps.setTempo()
             onSetting? { $0.solo.tempo = beats }
         }
         again(own, runs, "at \(beats)")
@@ -319,8 +320,8 @@ final class Soloist {
             // Eight bars of a tune until that is firm, then sixteen, and all of it once it is known.
             recipe = recipe(next, course.step(solo: next), notes: course.notes(solo: next), bars: course[next].stage == .known ? 0 : course.isFirm(next) ? 16 : 8)
         } else {
-            if deck.isEmpty { deck = own.list.reversed().filter { settings.room.takes($0, of: .solo) && !missing.contains($0) } }
-            (item, tempo) = (nil, own.tempo)
+            if deck.isEmpty { deck = course.swaps.of(own).reversed().filter { settings.room.takes($0, of: .solo) && !missing.contains($0) } }
+            (item, tempo) = (nil, course.swaps.tempo(own.tempo, course.least))
             recipe = deck.popLast().map { chosen($0, number: number) }
         }
         if let recipe { shows = shows(recipe.item) }
@@ -504,22 +505,40 @@ final class Soloist {
         play(after: self.exercise?.key.sharps == exercise.key.sharps ? settings.gapSame : settings.gap)
     }
 
-    /// The exercise is left, and nothing of it counts: the next one comes. In a check-up it is "I can't play this".
-    func skip() {
-        guard phase != .stopped, !verdict.isOpen else { return }
+    /// The exercise is left, and nothing of it counts: the next one comes. In a check-up it is "I can't play this". `level`: it was too easy or too hard, and what comes next goes by that (Levels.swift).
+    func skip(_ level: Level? = nil) {
+        guard phase != .stopped, level != nil || !verdict.isOpen, !isCheckUp || verdict.yields() else { return }
         let waits = phase == .ready
-        log.notice("improvisation \(self.exercise?.progression.id ?? "", privacy: .public) skipped")
+        log.notice("improvisation \(self.exercise?.progression.id ?? "", privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
         verdict.drop()
         open = nil
         halt()
         // One that is played once more was answered already.
-        if isCheckUp, let item { course.pass(item) }
+        if isCheckUp { if let item { course.pass(item, isEasy: level == .easy) } } else if let level, let recipe { say(level, recipe.item) }
         if isOver?() == true { return stop() }
         choose()
         anew()
         if !waits || exercise == nil { play() }
     }
     var isCheckUp: Bool { settings.autoSolo && course.isPlacing }
+
+    private func say(_ level: Level, _ item: String) {
+        let undo = course.wayBack(), said = course.say(level, of: item)
+        (waiting, reading) = (nil, nil)
+        func bring(_ next: String?) { if !settings.autoSolo, let next { deck.append(next) } }
+        if !settings.autoSolo {
+            let next = course.swaps.put(said, course)
+            if level == .easy { deck.removeAll { course.group($0) == course.group(item) } }
+            bring(next == nil ? level == .hard ? item : nil : said.next)
+        }
+        statistics.note(said, course)
+        course.tell(said) { [weak self] in
+            undo()
+            self?.course.wanted = item
+            bring(item)
+            self?.skip()
+        }
+    }
 
     /// The player says first how it went. A mark is on a chord of the progression, in whichever round something was wrong over it, as the page shows
     /// one round.

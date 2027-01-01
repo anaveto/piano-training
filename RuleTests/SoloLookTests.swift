@@ -94,6 +94,38 @@ import Testing
         own.solo.stop()
     }
 
+    /// A change of the settings takes the round away. Which one it was stands above what to do, until a key is struck.
+    @Test func aRoundThatGoesIsNamed() async throws {
+        let own = try piece(), words = " in C” is gone: the new settings ask for another key or another tempo"
+        await go(own, to: 1)
+        #expect(try look(own).gone == nil)
+        var other = own.settings
+        other.solo.keys = [try #require(MusicKey(rawValue: 8))]
+        own.solo.adopt(other)
+        await own.until { $0.solo.phase == .playing && $0.solo.beat == -2 }
+        let said = try look(own).text
+        #expect(said.hasPrefix("“") && said.hasSuffix(words))
+        // Nobody strikes a key yet.
+        await RuleTests.go(30) { own.solo.beat == 1 }
+        #expect(try look(own).text == said + "\nCopy the line, the app plays along")
+        own.solo.key(60, true, at: Clock.now, velocity: 80)
+        #expect(try look(own).text == "Copy the line, the app plays along" && look(own).gone == nil)
+        own.solo.stop()
+    }
+    /// Changed in a pause, it is said once the other one begins.
+    @Test func aRoundThatGoesInAPause() async throws {
+        let own = try piece()
+        await go(own, to: 1)
+        own.solo.toggle()
+        var other = own.settings
+        other.solo.keys = [try #require(MusicKey(rawValue: 8))]
+        own.solo.adopt(other)
+        #expect(try look(own).text == " " && look(own).gone == nil)
+        own.solo.toggle()
+        #expect(try look(own).gone != nil)
+        own.solo.stop()
+    }
+
     @Test func aloneTheLineIsCopiedWithoutTheApp() async throws {
         let own = try piece("tones", "I-V-vi-IV", #","along":false"#)
         await go(own, to: 0)
@@ -410,8 +442,8 @@ import Testing
         try look(own).skip { begun += 1 }
         #expect(begun == 0 && own.solo.phase == .playing && own.solo.beat < 0, "it runs already")
         own.solo.toggle()
-        try look(own).skip { begun += 1 }
-        #expect(begun == 1)
+        try look(own).skip(.hard) { begun += 1 }
+        #expect(begun == 1 && Notices.shared.open?.id == "level", "nothing is said of what was too hard")
         own.solo.stop()
         #expect(try !look(own).canSkip)
     }

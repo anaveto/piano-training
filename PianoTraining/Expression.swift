@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// How an exercise was played apart from the right notes: the loudness that its signs ask for, the melody above the rest, the pedal.
 struct Expression {
@@ -16,7 +17,8 @@ struct Expression {
     struct Fine { var level = 1.25, change = 0.0 }
 
     /// How hard the keys are usually struck from ppp to fff; what the settings say.
-    static var usual = [22.0, 32, 44, 56, 68, 82, 96, 110]
+    static var usual: [Double] { get { levels.withLock { $0 } } set { levels.withLock { $0 = newValue } } }
+    private static let levels = OSAllocatedUnfairLock(initialState: [22.0, 32, 44, 56, 68, 82, 96, 110])
     static let names = ["ppp", "pp", "p", "mp", "mf", "f", "ff", "fff"]
 
     static func velocity(_ level: Double) -> Double {

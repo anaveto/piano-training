@@ -297,8 +297,10 @@ extension Sheet {
             let own = min(manner.quick, length / Double(notes.count + 1))
             return rest + notes.enumerated().map { ($0.element, from + Double($0.offset) * own, from + Double($0.offset + 1) * own) } + [(main, from + Double(notes.count) * own, to)]
         }
-        if event.marks.contains("trill-mark") || event.marks.contains("wavy-line") { return rest + turns([[main], [near(true)]], max(3, Int(length * manner.trill) / 2 * 2 + 1)) }
+        if !event.marks.isDisjoint(with: ["trill-mark", "wavy-line", "wavy-line-end"]) { return rest + turns([[main], [near(true)]], max(3, Int(length * manner.trill) / 2 * 2 + 1)) }
         if event.marks.contains("mordent") { return quickly([main, near(false)]) }
+        // Up to the note by two steps.
+        if event.marks.contains("schleifer") { return quickly([Pitch(step: max(0, main.step - 2), alter: key(at: bar).sign(ofStep: max(0, main.step - 2))), near(false)]) }
         if event.marks.contains("inverted-mordent") { return quickly([main, near(true)]) }
         if event.marks.contains("turn") { return quickly([near(true), main, near(false)]) }
         if event.marks.contains("inverted-turn") { return quickly([near(false), main, near(true)]) }

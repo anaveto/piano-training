@@ -1,4 +1,5 @@
 import Foundation
+import os
 import Testing
 
 /// Each setting is found by its words and leads to its row.
@@ -112,6 +113,18 @@ import Testing
     /// Once that is on, it leads to the row.
     @Test func behindASwitchThatIsOn() async throws {
         #expect(try await go("Count-off and metronome › Ticks between beats below").sought?.name == "Ticks between beats below")
+    }
+    /// Turned on since the last search, it is named no longer, and the page that shows what was found is told.
+    @Test func aSwitchThatWasTurnedOn() async {
+        let desk = Desk(OpenMenu { $0.divides = false }.pages, at: nil), name = "Ticks between beats below"
+        func needs() -> String? { desk.found(name)?.first { $0.words.name == name }?.needs?.told }
+        await desk.renew()
+        #expect(needs() == "with “Ticks between slow beats” on")
+        let told = OSAllocatedUnfairLock(initialState: false)
+        withObservationTracking { _ = needs() } onChange: { told.withLock { $0 = true } }
+        Store.shared.settings.divides = true
+        await desk.renew()
+        #expect(told.withLock { $0 } && needs() == nil)
     }
     /// The switch itself stands in a section with a name.
     @Test func behindASwitchOfASection() async throws {

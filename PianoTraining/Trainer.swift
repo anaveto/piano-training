@@ -380,17 +380,41 @@ final class Trainer {
         }))
     }
 
-    /// The question is left, and the next one comes. Nothing of it counts.
-    func skip() {
-        if isCheckUp { return pass() }
+    /// The question is left, and the next one comes. Nothing of it counts. `level`: it was too easy or too hard, and what comes next goes by that (Levels.swift).
+    func skip(_ level: Level? = nil) {
+        if isCheckUp {
+            guard verdict.yields() else { return }
+            return level == .easy ? tooEasy() : pass()
+        }
         guard phase != .stopped, !question.isEmpty else { return }
-        log.notice("notes \(self.question, privacy: .public) skipped")
+        log.notice("notes \(self.question, privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
+        if let level {
+            let item = item, undo = course.wayBack(), said = course.say(level, of: item)
+            if !settings.autoNotes { _ = course.swaps.put(said, course) }
+            statistics.note(said, course)
+            course.tell(said) { [weak self] in
+                undo()
+                self?.course.wanted = item
+                self?.skip()
+            }
+        }
         verdict.drop()
         hush()
         (asked, isAsked, judging, strokes, tries, incorrect, isShifted, isApart, phase) = (nil, false, nil, [], [], false, false, false, .playing)
         run { try await self.ask() }
     }
     var isCheckUp: Bool { settings.autoNotes && course.isPlacing }
+    /// As the course names it; of what is chosen by hand the note, or the number of them.
+    private var item: String { !row.item.isEmpty ? row.item : question.count > 1 ? "x\(question.count)" : "\(question[0])" }
+
+    /// In a check-up it is as good as a right answer, and the next question comes.
+    private func tooEasy() {
+        guard isOpen else { return }
+        course.pass(item, isEasy: true)
+        hush()
+        (asked, isAsked, judging, strokes, tries, incorrect, isShifted, isApart, phase) = (nil, false, nil, [], [], false, false, false, .playing)
+        run { try await self.ask() }
+    }
 
     /// It sounds or waits for its answer.
     var isOpen: Bool { (phase == .answering || phase == .playing && isAsked) && !verdict.isOpen }
@@ -429,7 +453,7 @@ final class Trainer {
         let item = item ?? (again == nil && settings.autoNotes ? course.next(not: question.last.map { "\($0)" }) : nil)
         if let item, isOther?(item) == true { return stop() }
         if again == nil, settings.autoNotes { try await course.readAhead() }
-        let next = again?.row ?? (settings.autoNotes ? course.question(item, after: question) : EarRow(nextQuestion(from: settings.notes, count: settings.count, after: question)))
+        let next = again?.row ?? (settings.autoNotes ? course.question(item, after: question) : EarRow(nextQuestion(from: course.swaps.of(settings.notes), count: course.swaps.count(settings.count), after: question)))
         // What is heard at once, in both hands or out of a piece has no beat of the page.
         if next.isLine, next.notes.count > 1, !EarRow.isTogether(next.item), onRow?(Question(row: next.notes), false) == true {
             (phase, row) = (.stopped, next)
@@ -785,11 +809,25 @@ final class ChordTrainer {
         if isNew || newWriting != nil, settings.chordHelp { help = lying(chord) } else if settings.chordShowAnswer { answer = lying(chord) }
     }
 
-    /// The chord is left, and the next one comes. Nothing of it counts.
-    func skip() {
-        if isCheckUp { return pass() }
+    /// The chord is left, and the next one comes. Nothing of it counts. `level`: it was too easy or too hard, and what comes next goes by that (Levels.swift).
+    func skip(_ level: Level? = nil) {
+        if isCheckUp {
+            guard verdict.yields() else { return }
+            return level == .easy ? tooEasy() : pass()
+        }
         guard isOn, let chord else { return }
-        log.notice("chord \(chord.id, privacy: .public) skipped")
+        log.notice("chord \(chord.id, privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
+        if let level {
+            let undo = course.wayBack(), said = course.say(level, of: chord.id)
+            if !settings.autoChords, course.swaps.put(said, course) != nil { brought = said.next }
+            statistics.note(said, course)
+            course.tell(said) { [weak self] in
+                undo()
+                self?.course.wanted = chord.id
+                self?.brought = chord.id
+                self?.skip()
+            }
+        }
         verdict.drop()
         task?.cancel()
         drop()
@@ -799,6 +837,19 @@ final class ChordTrainer {
         ask()
     }
     var isCheckUp: Bool { settings.autoChords && course.isPlacing }
+    /// The chord that comes next where they are chosen by hand.
+    @ObservationIgnored private var brought: String?
+
+    /// In a check-up it is as good as a right answer, and the next chord comes.
+    private func tooEasy() {
+        guard isOpen, let item else { return }
+        course.pass(item, isEasy: true)
+        task?.cancel()
+        drop()
+        player.stop()
+        (asked, judging, correct, isTurned) = (nil, nil, nil, false)
+        ask()
+    }
 
     /// A chord waits for its answer, which can be shown.
     var isOpen: Bool { isOn && chord != nil && answer.isEmpty && !verdict.isOpen }
@@ -875,7 +926,9 @@ final class ChordTrainer {
             // Another way of writing it only when the chord itself is no trouble any more.
             write(other: course.isFirm(next))
         } else {
-            chord = (0..<(settings.room.keys < 24 ? 500 : 1)).lazy.compactMap { [self] _ in settings.byFrequency ? frequent() : chosen() }.first { [settings] in $0.lies(on: settings.room) }
+            let given = brought.flatMap(Chord.init(id:)).flatMap { $0.lies(on: settings.room) ? $0 : nil }
+            chord = given ?? (0..<(settings.room.keys < 24 ? 500 : 1)).lazy.compactMap { [self] _ in settings.byFrequency ? frequent() : chosen() }.first { [settings] in $0.lies(on: settings.room) }
+            brought = nil
             write(other: true)
         }
         (correct, isTurned) = (nil, false)
@@ -909,13 +962,13 @@ final class ChordTrainer {
 
     /// One of the most frequent chords, not the last one again.
     private func frequent() -> Chord? {
-        let choices = settings.frequent.prefix(settings.frequentCount).map(\.id)
+        let choices = course.swaps.of(frequent: settings.frequent.prefix(settings.frequentCount).map(\.id))
         return (choices.filter { $0 != item }.randomElement() ?? choices.randomElement()).flatMap(Chord.init(id:))
     }
 
     /// One of the chosen kinds on one of the chosen roots; one of three with a bass note where such ones are wanted.
     private func chosen() -> Chord? {
-        let choices = settings.roots.flatMap { root in settings.chords.map { (root, $0) } }
+        let types = course.swaps.of(settings.chords.map(\.rawValue)).compactMap(ChordType.init), choices = settings.roots.flatMap { root in types.map { (root, $0) } }
         let others = choices.filter { $0.0 != chord?.root || $0.1 != chord?.type }
         guard let (root, type) = others.randomElement() ?? choices.randomElement() else { return nil }
         let low = settings.frequent.filter { $0.root == root && $0.type == type && $0.bass != nil }.randomElement()?.bass

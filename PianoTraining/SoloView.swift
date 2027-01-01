@@ -126,7 +126,7 @@ struct SoloStage: View {
                     .frame(maxHeight: 220)
                 if look.canSkip {
                     HStack(spacing: 20) {
-                        SkipButton(course: trainer.course, isCheckUp: trainer.isCheckUp) { look.skip { goOn() } }
+                        LeaveButtons(course: trainer.course, isCheckUp: trainer.isCheckUp) { look.skip($0) { goOn() } }
                         if let done = look.done { DoneButton(keys: done.keys, isPedal: done.isPedal, action: trainer.done) }
                     }
                 }

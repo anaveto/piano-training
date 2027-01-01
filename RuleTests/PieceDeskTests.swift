@@ -287,8 +287,21 @@ import Testing
         desk.listen(try now(desk))
         desk.train("major", form, 2)
         let own = try #require(desk.drill).settings
-        #expect(!own.autoTechnique && own.technique.materials == ["major"] && own.technique.forms == [form] && own.technique.drill.repeats == 2)
+        #expect(desk.drill?.subject == .technique && !own.autoTechnique && own.technique.materials == ["major"] && own.technique.forms == [form] && own.technique.drill.repeats == 2)
         #expect(Store.shared.settings.autoTechnique && Store.shared.settings.technique == Settings().technique, "the player's own settings stay")
+        #expect(desk.listening == nil)
+    }
+
+    /// Three notes against two come from no exercise of Technique: both hands play them on broken chords, each with the part that it has in the piece.
+    @Test(arguments: [Ratio(right: 3, left: 2), Ratio(right: 4, left: 3)]) func handsThatDivideTheBeatDifferentlyOpenInRhythm(_ ratio: Ratio) throws {
+        let desk = try open(Scores.twoBars)
+        Store.shared.settings.autoRhythm = true
+        desk.listen(try now(desk))
+        desk.train(ratio)
+        let drill = try #require(desk.drill), own = drill.settings.rhythm
+        #expect(drill.subject == .rhythm && !drill.settings.autoRhythm && drill != PieceDesk.Exercise(settings: drill.settings))
+        #expect(own.kind == .against && own.ratio == ratio && own.pair == .both && own.on == .broken && !own.switches)
+        #expect(Store.shared.settings.autoRhythm && Store.shared.settings.rhythm == Settings().rhythm, "the player's own settings stay")
         #expect(desk.listening == nil)
     }
 

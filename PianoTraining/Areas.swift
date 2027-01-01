@@ -154,7 +154,7 @@ extension Course {
     }
 
     /// The areas that can come now. Those at work that were not trained today; and the weakest of those that were not begun, `new` a day,
-    /// while fewer than `most` of those at work are still weak, in Technique always. How weak it is the check-up has found; of equal ones the first of the path comes.
+    /// while fewer than `most` of those at work are still weak, in Technique and Theory always. How weak it is the check-up has found; of equal ones the first of the path comes.
     /// `rank`: by what they stand in line, the smallest first: in how many days one should come again, by the days since it came. So the weakest come most often, and the
     /// firm ones now and then. How firm one is that never had a turn is only guessed: it has its first one among the weak. What goes wrong in music counts as not learned.
     /// What was begun today and is not put away goes before all, and so does what failed on its last day.
@@ -186,8 +186,8 @@ extension Course {
         // Of the user's own all come, however many are new or weak.
         let work = (own.filter { !isTrained($0) && hasWork($0) } + open.filter { isAtWork($0) || call($0) != nil }).map { (Area(subject: subject, part: $0), strength($0), false) }
         let fresh = begunToday < new ? open.filter { !isAtWork($0) && call($0) == nil } : []
-        // The groups of Technique and whole tunes take months: others stand beside them, or most would not come for weeks. Single notes stand beside the chords.
-        guard let first = fresh.first, subject == .technique || wanted.filter({ isAtWork($0) && strength($0) < Self.weak && !(subject == .notes && $0.isEmpty) && !isEndless($0) }).count < most else { return work }
+        // The groups of Technique and whole tunes take months: others stand beside them, or most would not come for weeks. So do the kinds of Theory, which supplement each other. Single notes stand beside the chords.
+        guard let first = fresh.first, subject == .technique || subject == .theory || wanted.filter({ isAtWork($0) && strength($0) < Self.weak && !(subject == .notes && $0.isEmpty) && !isEndless($0) }).count < most else { return work }
         // Where it goes item by item, nothing was shown of these yet.
         let next = climbs || subject == .keys ? fresh.map { (part: $0, strength: strength($0)) }.min { ($0.strength * 100).rounded() < ($1.strength * 100).rounded() }! : (part: first, strength: 0)
         return work + [(Area(subject: subject, part: next.part), next.strength, true)]
