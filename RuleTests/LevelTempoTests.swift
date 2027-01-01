@@ -77,6 +77,15 @@ import Testing
         }
     }
 
+    /// The very first exercise, in free tempo or at a tempo by hand: its tempo is not kept, and how hard the next tunes are is. The app ended there (1 January 2027).
+    @Test(arguments: [Subject.leads, .transposing]) func theFirstOneAtAnotherTempo(_ subject: Subject) throws {
+        let own = course(subject, Settings()), item = own.path[0], before = own.tempo(harmony: own.group(item))
+        #expect(own.level(named: own.group(item)) == nil)
+        own.played(harmony: item, share: 1, at: 80)
+        #expect(own.level(named: own.group(item)) == nil && own.tempo(harmony: own.group(item)) == before)
+        #expect(["~tune", "~yours"].contains { own.level(named: $0) ?? 0 > 1 })
+    }
+
     /// Only after a mistake of today: on the next day, and where it was clean today and is taken up again, the first steps are the large ones.
     @Test func inLargeStepsOnTheNextDay() throws {
         let speeds = Speeds(isKept: false), push = Settings().push

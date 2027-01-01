@@ -1725,8 +1725,8 @@ extension Course {
         }
         if subject == .leads {
             let own = LeadWay(rawValue: group)?.group == .yours ? "~yours" : "~tune"
-            saved.levels![own] = min(10, max(1, (saved.levels![own] ?? 1) + (isPlacing ? 0.6 : 0.2) * off(share)))
-        } else if subject == .transposing { saved.levels!["~tune"] = min(10, max(1, tuneLevel + (isPlacing ? 0.6 : 0.2) * off(share))) }
+            set(level: min(10, max(1, (saved.levels?[own] ?? 1) + (isPlacing ? 0.6 : 0.2) * off(share))), of: own)
+        } else if subject == .transposing { set(level: min(10, max(1, tuneLevel + (isPlacing ? 0.6 : 0.2) * off(share))), of: "~tune") }
         log.notice("tempo of \(item, privacy: .public) \(old) to \(self.tempo(harmony: group)): \(share)")
         if isPlacing {
             placed(item, share)
