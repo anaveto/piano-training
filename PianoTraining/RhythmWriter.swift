@@ -23,8 +23,8 @@ struct RhythmExercise: Codable, Equatable {
     /// An extract of the library in place of the sheet, which has only its tempo. `single`: the only hand that has the rhythm there.
     struct Extract: Codable, Equatable { let extract: Int, id: String; var key: MusicKey }
     var piece: Extract?, single: Int?
-    /// How many bars were asked for; a pattern may need more.
-    var asked: Int?
+    /// How many bars were asked for; a pattern may need more. Over how many beats a round of one rhythm against another goes, where that is not one.
+    var asked: Int?, beats: Int?
     var swings: Bool { Rhythm.split(item)?.skill?.swings ?? false }
 
     /// The same rhythm on any key.
