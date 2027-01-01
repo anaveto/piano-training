@@ -19,7 +19,7 @@ struct Ability: Identifiable, Hashable {
                                   "accidentals": "Accidentals", "ledger.0.up": "Right hand on ledger lines above", "ledger.0.down": "Right hand on ledger lines below", "ledger.1.up": "Left hand on ledger lines above",
                                   "ledger.1.down": "Left hand on ledger lines below", "leap": "Leaps of a sixth and more", "two": "Two notes in one hand", "chords": "Chords of three and more in one hand",
                                   "offbeat": "Entries off the beat", "syncopes": "Syncopation", "triplets": "Triplets", "sixteenths": "Sixteenths", "against": "Different rhythms in the hands", "score": "Three and four staves"]
-    private static let intervals = ["", "half step", "whole step", "minor third", "major third", "fourth", "tritone", "fifth", "minor sixth", "major sixth", "minor seventh", "major seventh", "octave"]
+    private static let intervals = ["", "half step", "whole step", "minor third", "major third", "perfect fourth", "tritone", "perfect fifth", "minor sixth", "major sixth", "minor seventh", "major seventh", "octave"]
 
     var name: String {
         let parts = parts, rest = parts.dropFirst().joined(separator: ".")
