@@ -40,6 +40,7 @@ import Testing
     @Test func signsOfTheFonts() throws { try same("signs of the fonts") { Self.signsOfTheFonts(&$0) } }
     @Test func commands() throws { try same("commands") { Self.commands(&$0) } }
     @Test func fonts() throws { try same("fonts") { Self.fonts(&$0) } }
+    @Test func packedAndLockedFiles() throws { try same("packed and locked files") { Self.packedAndLocked(&$0) } }
     @Test func damagedFiles() throws { try same("damaged files") { Self.damagedFiles(&$0) } }
     @Test func piecesOfAFile() throws { try same("pieces of a file") { Self.piecesOfAFile(&$0) } }
     @Test func barsOfAWrongLength() throws { try same("bars of a wrong length") { Self.barsOfAWrongLength(&$0) } }
@@ -49,6 +50,9 @@ import Testing
     @Test func knownSignsInThePicture() throws { try same("known signs in the picture") { Self.knownSigns(&$0) } }
     @Test func knownHeadsInThePicture() throws { try same("known heads in the picture") { Self.knownHeads(&$0) } }
     @Test func placesInThePicture() throws { try same("places in the picture") { Self.placesInThePicture(&$0) } }
+    @Test func knownInAPhoto() throws { try same("known in a photo") { Self.knownInAPhoto(&$0) } }
+    @Test func knownHollowHeads() throws { try same("known hollow heads") { Self.knownHollowHeads(&$0) } }
+    @Test func knownWithoutStaves() throws { try same("known without staves") { Self.knownWithoutStaves(&$0) } }
     @Test func names() throws { try same("names") { Self.names(&$0) } }
     @Test func titles() throws { try same("titles") { Self.titles(&$0) } }
     @Test func strokesOfSmallNotes() throws { try same("strokes of small notes") { Self.strokes(&$0) } }
@@ -1205,25 +1209,34 @@ private enum InWords {
 /// A PDF written by hand: `more` are its other objects, with numbers from 10 to 99, `fonts` the words of each font's dictionary.
 private enum PdfFile {
     static func stream(_ text: String, _ about: String = "") -> String { "<<\(about)/Length \(text.unicodeScalars.count)>>stream\n\(text)\nendstream" }
-    static func data(_ pages: [String], fonts: [String: String] = [:], more: [Int: String] = [:], resources: String = "", box: String = "0 0 600 800", page: String = "") -> Data {
+    /// As most programs write it: deflated, with the two bytes before it and the sum behind it. `share`: so much of it is there.
+    static func packed(_ text: String, _ about: String = "", share: Double = 1) -> String {
+        let own = Data(text.unicodeScalars.map { UInt8($0.value) })
+        var (low, high) = (UInt32(1), UInt32(0))
+        for byte in own { low = (low + UInt32(byte)) % 65_521; high = (high + low) % 65_521 }
+        let all = Data([0x78, 0x9C]) + ((try? (own as NSData).compressed(using: .zlib)) as Data? ?? Data()) + withUnsafeBytes(of: (high << 16 | low).bigEndian) { Data($0) }
+        return stream(String(data: all.prefix(Int(Double(all.count) * share)), encoding: .isoLatin1)!, "/Filter/FlateDecode" + about)
+    }
+    /// `lock`: what stands in the last dictionary of a file that asks for a password.
+    static func data(_ pages: [String], fonts: [String: String] = [:], more: [Int: String] = [:], resources: String = "", box: String = "0 0 600 800", page: String = "", isPacked: Bool = false, lock: String = "") -> Data {
         var all = more
         all[1] = "<</Type/Catalog/Pages 2 0 R>>"
         all[2] = "<</Type/Pages/Kids[\(pages.indices.map { "\(100 + 2 * $0) 0 R" }.joined(separator: " "))]/Count \(pages.count)>>"
         let own = fonts.sorted { $0.key < $1.key }.map { "/\($0.key) \($0.value)" }.joined(separator: " ")
         for (number, text) in pages.enumerated() {
             all[100 + 2 * number] = "<</Type/Page/Parent 2 0 R/MediaBox[\(box)]\(page)/Contents \(101 + 2 * number) 0 R/Resources<</Font<<\(own)>>\(resources)>>>>"
-            all[101 + 2 * number] = stream(text)
+            all[101 + 2 * number] = isPacked ? packed(text) : stream(text)
         }
         var out = "%PDF-1.4\n", places: [(Int, Int)] = []
         for (number, text) in all.sorted(by: { $0.key < $1.key }) { places.append((number, out.unicodeScalars.count)); out += "\(number) 0 obj\n\(text)\nendobj\n" }
         let start = out.unicodeScalars.count
-        out += "xref\n0 1\n0000000000 65535 f \n" + places.map { "\($0.0) 1\n\(String(format: "%010d", $0.1)) 00000 n \n" }.joined() + "trailer<</Size \(places.last!.0 + 1)/Root 1 0 R>>\nstartxref\n\(start)\n%%EOF\n"
+        out += "xref\n0 1\n0000000000 65535 f \n" + places.map { "\($0.0) 1\n\(String(format: "%010d", $0.1)) 00000 n \n" }.joined() + "trailer<</Size \(places.last!.0 + 1)/Root 1 0 R\(lock)>>\nstartxref\n\(start)\n%%EOF\n"
         return out.data(using: .isoLatin1)!
     }
     static func document(_ data: Data) -> CGPDFDocument? { CGDataProvider(data: data as CFData).flatMap(CGPDFDocument.init) }
 
     /// What is drawn, as commands: each font as one with codes of two bytes, which are those of its letters.
-    static func data(_ pages: [EngravedInk]) -> Data {
+    static func data(_ pages: [EngravedInk], isPacked: Bool = false, lock: String = "") -> Data {
         let names = Set(pages.flatMap { $0.glyphs.map(\.font) }).sorted()
         func place(_ point: CGPoint) -> String { String(format: "%.3f %.3f", point.x, 800 - point.y) }
         let texts = pages.map { ink in
@@ -1237,7 +1250,7 @@ private enum PdfFile {
         let table = stream("1 begincodespacerange <0000> <FFFF> endcodespacerange 2 beginbfrange <0020> <00FF> <0020> <E000> <E9FF> <E000> endbfrange")
         return data(texts, fonts: Dictionary(uniqueKeysWithValues: names.enumerated().map { number, name in
             ("F\(number)", "<</Type/Font/Subtype/Type0/BaseFont/ABCDEF+\(name)/Encoding/Identity-H/ToUnicode 10 0 R/DescendantFonts[<</Type/Font/Subtype/CIDFontType2/BaseFont/\(name)/DW \(name.hasPrefix("Edwin") ? 500 : 250)>>]>>")
-        }), more: [10: table], box: "0 0 1700 800")
+        }), more: [10: table], box: "0 0 1700 800", isPacked: isPacked, lock: lock)
     }
 }
 
@@ -1393,6 +1406,24 @@ extension PdfRunTests {
         run.say("another metre in the line: " + pieces(PdfFile.data([{ var own = line(100, whole, "4/4"); own.add(line(300, Array(repeating: 3, count: 10), "3/4", ends: true)); return own.ink }()]), [0]))
     }
 
+    private static func packedAndLocked(_ run: inout WholeRun) {
+        let font = "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/FirstChar 65/Widths[700 600 500]", fonts = ["F1": font + ">>"], words = "2 w 10 20 m 110 20 l S 10 40 100 50 re f BT /F1 20 Tf 100 700 Td (AB) Tj ET"
+        for isPacked in [false, true] { run.say("the commands \(isPacked ? "packed" : "as they are"): " + told(PdfFile.data([words], fonts: fonts, isPacked: isPacked))) }
+        func say(_ name: String, _ form: String) { run.say("a form, \(name): " + told(PdfFile.data(["/Form Do 0 0 m 30 0 l S"], more: [20: form], resources: "/XObject<</Form 20 0 R>>"))) }
+        let own = "/Type/XObject/Subtype/Form/BBox[0 0 600 800]/Resources<</Font<</F1 \(font)>>>>>>", hex = words.utf8.map { String(format: "%02X", $0) }.joined() + ">"
+        say("as it is", PdfFile.stream(words, own)); say("packed", PdfFile.packed(words, own)); say("packed, half of it there", PdfFile.packed(words, own, share: 0.5)); say("packed, none of it there", PdfFile.packed(words, own, share: 0)); say("said to be packed", PdfFile.stream(words, "/Filter/FlateDecode" + own))
+        say("in hexadecimal figures", PdfFile.stream(hex, "/Filter/ASCIIHexDecode" + own)); say("packed in a way that is none", PdfFile.stream(words, "/Filter/Strange" + own))
+        let table = "2 beginbfchar <41> <E0A4> <42> <E050> endbfchar"
+        for (name, own) in [("as it is", PdfFile.stream(table)), ("packed", PdfFile.packed(table)), ("packed, half of it there", PdfFile.packed(table, share: 0.5))] { run.say("the table of letters, \(name): " + told(PdfFile.data(["BT /F1 20 Tf 100 700 Td (AB) Tj ET"], fonts: ["F1": font + "/ToUnicode 30 0 R>>"], more: [30: own]))) }
+        // A whole piece; and with a password that nobody gave.
+        let ink = line(100, [4, 4], "4/4", ends: true).ink, plain = pieces(PdfFile.data([ink]), [0]), packed = pieces(PdfFile.data([ink], isPacked: true), [0])
+        run.say("a piece: \(plain)"); run.say("the same packed: \(packed == plain ? "the same" : packed)")
+        for (name, way) in [("a password", "Standard"), ("a lock of another kind", "Strange")] {
+            let id = "<00112233445566778899AABBCCDDEEFF>", data = PdfFile.data([ink], lock: "/ID[\(id)\(id)]/Encrypt<</Filter/\(way)/V 1/R 2/P -4/O<\(String(repeating: "5A", count: 32))>/U<\(String(repeating: "A5", count: 32))>>>")
+            run.say("with \(name): \(PdfFile.document(data).map { $0.isUnlocked ? "open" : "locked" } ?? "no file"), \(pieces(data, [0]))")
+        }
+    }
+
     private static func damagedFiles(_ run: inout WholeRun) {
         let good = PdfFile.data([line(100, [4, 4], "4/4", ends: true).ink])
         for share in [0, 0.02, 0.3, 0.6, 0.9, 0.99] { let own = good.prefix(Int(Double(good.count) * share)); run.say("cut off at \(Int(share * 100)) of 100: " + pieces(Data(own), [0])) }
@@ -1523,7 +1554,7 @@ extension PdfRunTests {
     private static func knownSigns(_ run: inout WholeRun) {
         Log.on = false
         let u = PrintedPage.u
-        for (drawn, code) in [("nothing", nil), ("a flat", 0xE260), ("a natural", 0xE261), ("a sharp", 0xE262), ("a double sharp", 0xE263)] as [(String, UInt16?)] {
+        for (drawn, code) in [("nothing", nil), ("a flat", 0xE260), ("a natural", 0xE261), ("a sharp", 0xE262), ("a double sharp", 0xE263), ("a double flat", 0xE264)] as [(String, UInt16?)] {
             let page = PrintedPage()
             if let code { page.sign(code, PrintedPage.x(0, 480) - 1.75 * u, PrintedPage.y(0, 0, 6)) }
             guard let eye = eye(page), let rows = eye.rows(page.sheet, 0, 0) else { run.say("\(drawn): no staves"); continue }
@@ -1567,6 +1598,17 @@ extension PdfRunTests {
                 run.say("drawn \(drawn), read \(was.map { $0.isEmpty ? "a rest" : "\($0)" } ?? "nothing"), in the piece \(now)\(isOdd ? ", the bar mended" : ""): \((found.changes + found.doubts).map { "\($0.text) \($0.swap.map { InWords.bar($0.now) } ?? "")" })")
             } } }
         }
+        // A rest was read where a head stands; the other voice has that key, at the same head or farther on.
+        for by in [0.0, 6, 40] {
+            let page = PrintedPage(), at = CGPoint(x: PrintedPage.x(0, 480), y: PrintedPage.y(0, 0, 6))
+            guard let eye = eye(page) else { run.say("no staves"); continue }
+            var known = page.sheet
+            known.bars[0].voices.append(Sheet.Voice(staff: 0, events: events("r:4 r:16 D5:16 r:8 r:2")))
+            known.bars[0].voices[2].events[2].spot = CGPoint(x: at.x + by, y: at.y)
+            var read = known
+            read.bars[0].voices[0].events[1].pitches = []
+            run.say("a rest for a note, the same key in the other voice \(Int(by)) beside it: " + told(KnownPiece.compared(read, with: known, [eye], first: 0)))
+        }
         // All that is otherwise, one by one.
         let page = PrintedPage(), other = { () -> Sheet in var own = page.sheet; own.bars[0].voices[0].events[1].pitches[0].step += 2; own.bars[0].voices[0].events[2].pitches.append(.init(step: 39, alter: 0)); own.bars[0].voices[1].events[0].pitches[0].alter = 1; own.bars[1].voices[0].events[3].pitches = []; return own }()
         for (name, read, known) in [("read", page.sheet, other), ("the other way round", other, page.sheet)] { for bar in 0...1 { for hand in 0...1 { for eye in [eye(page), nil] {
@@ -1606,6 +1648,146 @@ extension PdfRunTests {
         known.bars[2].voices[0].events[1].pitches[0].step -= 1
         both.bars[2].voices[0].events[1].pitches[0].step -= 3
         run.say("two pages: " + told(KnownPiece.compared(both, with: known, [eye, KnownPiece.Eye(page.picture(), top: 900)].compactMap { $0 }, first: 0))); run.say("the page below alone: " + told(KnownPiece.compared(both, with: known, [KnownPiece.Eye(page.picture(), top: 900)].compactMap { $0 }, first: 0)))
+    }
+
+    /// A page as it lies before a camera; the places of its notes go with it.
+    @MainActor private struct Photo {
+        let picture: CGImage
+        private(set) var sheet: Sheet
+        /// Where a point of the page is on it.
+        let at: (Double, Double) -> CGPoint
+
+        /// `turned`: to the left, by so many degrees. `worn`: in these rows the lines of the staves are gone. `shade`: so much darker in the lower right corner. `shadow`: so much darker in the right half. `cut`: only these rows are on it.
+        init(_ page: PrintedPage, turned: Double = 0, worn: Range<Int> = 0..<0, shade: Double = 0, shadow: Double = 0, cut: Range<Int>? = nil) {
+            let flat = page.picture(), wide = flat.width, high = flat.height, whole = CGRect(x: 0, y: 0, width: wide, height: high)
+            func sheet() -> CGContext { CGContext(data: nil, width: wide, height: high, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)! }
+            let clean = sheet(), out = sheet()
+            clean.draw(flat, in: whole)
+            // A line is thin from above to below, a head is not.
+            let points = clean.data!.assumingMemoryBound(to: UInt8.self), row = clean.bytesPerRow
+            for x in 0..<wide {
+                var y = worn.lowerBound
+                while y < worn.upperBound {
+                    var end = y
+                    while end < high, points[end * row + x] < 250 { end += 1 }
+                    if end - y <= 4 { for line in y..<end { points[line * row + x] = 255 } }
+                    y = end + 1
+                }
+            }
+            out.setFillColor(gray: 1, alpha: 1)
+            out.fill(whole)
+            out.interpolationQuality = .high
+            out.saveGState()
+            out.translateBy(x: whole.midX, y: whole.midY)
+            out.rotate(by: turned * .pi / 180)
+            out.draw(clean.makeImage()!, in: whole.offsetBy(dx: -whole.midX, dy: -whole.midY))
+            out.restoreGState()
+            out.setBlendMode(.multiply)
+            if shade > 0, let light = CGGradient(colorsSpace: CGColorSpaceCreateDeviceGray(), colors: [CGColor(gray: 1, alpha: 1), CGColor(gray: 1 - shade, alpha: 1)] as CFArray, locations: nil) { out.drawLinearGradient(light, start: CGPoint(x: 0, y: high), end: CGPoint(x: wide, y: 0), options: []) }
+            if shadow > 0 { out.setFillColor(gray: 1 - shadow, alpha: 1); out.fill(CGRect(x: wide / 2, y: 0, width: wide - wide / 2, height: high)) }
+            let all = out.makeImage()!, above = Double(cut?.lowerBound ?? 0), (sine, cosine) = (sin(turned * .pi / 180), cos(turned * .pi / 180)), middle = (x: Double(wide) / 2, y: Double(high) / 2)
+            picture = cut.flatMap { all.cropping(to: CGRect(x: 0, y: $0.lowerBound, width: wide, height: $0.count)) } ?? all
+            at = { x, y in
+                let (a, b) = (x - middle.x, middle.y - y)
+                return CGPoint(x: middle.x + a * cosine - b * sine, y: middle.y - a * sine - b * cosine - above)
+            }
+            self.sheet = page.sheet
+            for bar in page.sheet.bars.indices { for voice in page.sheet.bars[bar].voices.indices { for event in page.sheet.bars[bar].voices[voice].events.indices {
+                let spot = page.sheet.bars[bar].voices[voice].events[event].spot.map { at($0.x, $0.y) }
+                self.sheet.bars[bar].voices[voice].events[event].spot = spot.flatMap { $0.y > 0 && $0.y < Double(picture.height) ? $0 : nil }
+            } } }
+        }
+        /// The height of the lowest line of a staff there.
+        func low(_ bar: Int, _ staff: Int, _ x: Double) -> Double {
+            let from = at(PrintedPage.left, PrintedPage.y(bar, staff, 0)), to = at(PrintedPage.right, PrintedPage.y(bar, staff, 0))
+            return from.y + (to.y - from.y) * (x - from.x) / (to.x - from.x)
+        }
+    }
+
+    /// How far beside a staff its lowest line is looked for at both ends, by quarters of a space; how much of a head stands at each of its notes.
+    private static func seen(_ photo: Photo, _ sheet: Sheet, _ eye: KnownPiece.Eye, bars: [Int]) -> String {
+        bars.flatMap { bar in (0...1).map { hand -> String in
+            let name = "\(bar + 1)\(hand == 0 ? "R" : "L")"
+            guard let rows = eye.rows(sheet, bar, hand) else { return "\(name) not found" }
+            let low = (hand == 0 ? Sheet.Clef.treble : .bass).low, off = [200.0, 900].map { "\(Int(((rows.y(low, $0) - photo.low(bar, hand, $0)) / 3).rounded()) * 3)" }
+            let heads = sheet.bars[bar].voices[hand].events.flatMap { event in event.pitches.map { pitch in event.spot.map { tenth(eye.head(pitch.step, near: $0.x, rows)) } ?? "-" } }
+            return "\(name) beside by \(off.joined(separator: " and ")), heads \(heads.joined(separator: " "))"
+        } }.joined(separator: "; ")
+    }
+
+    private static func knownInAPhoto(_ run: inout WholeRun) {
+        Log.on = false
+        let page = PrintedPage()
+        for (bar, sign) in [(0, 0xE262), (1, 0xE260)] as [(Int, UInt16)] { page.sign(sign, PrintedPage.x(bar, 480) - 1.75 * PrintedPage.u, PrintedPage.y(bar, 0, 6)) }
+        func look(_ name: String, _ photo: Photo) {
+            guard let eye = KnownPiece.Eye(photo.picture) else { return run.say("\(name): no staves") }
+            run.say("\(name): " + seen(photo, photo.sheet, eye, bars: [0, 1]))
+            for bar in 0...1 { if let rows = eye.rows(photo.sheet, bar, 0), let spot = photo.sheet.bars[bar].voices[0].events[1].spot { run.say("\(name), signs before the second note of bar \(bar + 1): " + eye.signs(36, near: spot.x, rows).sorted { $0.key < $1.key }.map { "\($0.key) \(tenth($0.value))" }.joined(separator: ", ")) } }
+            // The first note was read a step too high, the flat of the second bar not at all.
+            var known = photo.sheet
+            known.bars[0].voices[0].events[1].pitches[0].alter = 1
+            var read = known
+            known.bars[1].voices[0].events[1].pitches[0].alter = -1
+            read.bars[0].voices[0].events[0].pitches[0].step += 1
+            run.say("\(name), read with two faults: " + told(KnownPiece.compared(read, with: known, [eye], first: 0)))
+        }
+        for turned in [-3, -2, -1, -0.6, -0.3, 0, 0.3, 0.6, 1, 2, 3] { look("turned by \(turned)", Photo(page, turned: turned)) }
+        for shade in [0.3, 0.6, 0.85] { look("darker to one corner by \(shade)", Photo(page, shade: shade)) }
+        for shadow in [0.3, 0.6, 0.85] { look("a shadow of \(shadow)", Photo(page, shadow: shadow)) }
+        look("turned and darker", Photo(page, turned: 1, shade: 0.5))
+    }
+
+    private static func knownHollowHeads(_ run: inout WholeRun) {
+        Log.on = false
+        for (type, heights) in [(2, [[4], [7]]), (2, [[2, 6], [1, 3]]), (1, [[4]]), (1, [[5]]), (1, [[2, 7]])] as [(Int, [[Int]])] {
+            let page = PrintedPage(right: [[nil, nil, nil, nil], [7, 6, 5, 6]])
+            let drawn = heights.enumerated().map { number, heights -> Sheet.Event in
+                if type == 2 { return page.note(0, 0, 960 * number, heights, length: .init(type: 2)) }
+                for height in heights { page.sign(0xE0A2, PrintedPage.x(0, 0) - 0.84 * PrintedPage.u, PrintedPage.y(0, 0, height)) }
+                var event = Sheet.Event(pitches: heights.map { .init(step: Sheet.Clef.treble.low + $0, alter: 0) }, length: .init(type: 1))
+                event.spot = CGPoint(x: PrintedPage.x(0, 0), y: PrintedPage.y(0, 0, heights[0]))
+                return event
+            }
+            page.change { $0.bars[0].voices[0].events = drawn }
+            let name = "\(type == 2 ? "halves" : "a whole note") \(heights)"
+            guard let eye = eye(page), let rows = eye.rows(page.sheet, 0, 0) else { run.say("\(name): not found"); continue }
+            for (number, event) in drawn.enumerated() { run.say("\(name), heads at the \(number == 0 ? "first" : "second"): " + (29...41).map { "\($0) \(tenth(eye.head($0, near: event.spot!.x, rows)))" }.joined(separator: ", ")) }
+            for (fault, change) in [("a step too high", { $0.pitches[0].step += 1 }), ("a step too low", { $0.pitches[0].step -= 1 }), ("an octave too high", { $0.pitches[0].step += 7 }), ("as a rest", { $0.pitches = [] }), ("with a note more", { $0.pitches.append(.init(step: 41, alter: 0)) }), ("without its highest note", { $0.pitches.removeLast() }), ("with a sharp", { $0.pitches[0].alter = 1 })] as [(String, (inout Sheet.Event) -> Void)] {
+                for isOdd in [false, true] {
+                    var read = page.sheet
+                    change(&read.bars[0].voices[0].events[0]); read.bars[0].isRepaired = isOdd
+                    run.say("\(name), read \(fault)\(isOdd ? ", the bar mended" : ""): " + told(KnownPiece.compared(read, with: page.sheet, [eye], first: 0)))
+                }
+            }
+        }
+    }
+
+    /// Where the picture has no lines of a staff, the notes that were read say where its steps are.
+    private static func knownWithoutStaves(_ run: inout WholeRun) {
+        Log.on = false
+        func page(eighths: Bool = false) -> PrintedPage {
+            let own = PrintedPage(right: [[5, 6, 7, 6], [7, 6, 5, 6], eighths ? [nil, nil, nil, nil] : [5, 9, 7, 3], eighths ? [nil, nil, nil, nil] : [1, 2, 3, 4]], left: [[2, 3, 2, 1], [1, 2, 3, 2], [5, 6, 7, 8], [2, 3, 2, 1]])
+            if eighths { let notes = [5, 9, 7, 3].enumerated().map { own.note(2, 0, 240 * $0, [$1], length: .init(type: 8)) }; own.change { $0.bars[2].voices[0].events = notes } }
+            return own
+        }
+        let lines = 430..<850
+        func look(_ name: String, _ photo: Photo, bars: [Int] = [2, 3], _ changes: [(String, (inout Sheet) -> Void)] = [("", { _ in })]) {
+            guard let eye = KnownPiece.Eye(photo.picture) else { return run.say("\(name): no staves") }
+            for (what, change) in changes { var own = photo.sheet; change(&own); run.say("\(name)\(what.isEmpty ? "" : ", \(what)"): " + seen(photo, own, eye, bars: bars)) }
+        }
+        /// Only these notes of a bar have their places.
+        func keep(_ sheet: inout Sheet, _ bar: Int, _ count: Int) { for voice in 0...1 { for event in count..<4 { sheet.bars[bar].voices[voice].events[event].spot = nil } } }
+        look("the second line worn", Photo(page(), worn: lines), bars: [0, 1, 2, 3], [
+            ("", { _ in }), ("two places in its first bar", { keep(&$0, 2, 2) }), ("one place in each bar", { keep(&$0, 2, 1); keep(&$0, 3, 1) }), ("two in the one and two in the other", { keep(&$0, 2, 2); keep(&$0, 3, 2) }), ("one in the one and two in the other", { keep(&$0, 2, 1); keep(&$0, 3, 2) }),
+            ("chords alone", { for event in 0..<4 { $0.bars[2].voices[0].events[event].pitches.append(.init(step: 50, alter: 0)) }; for event in 0..<4 { $0.bars[3].voices[0].events[event].pitches.append(.init(step: 50, alter: 0)) } }), ("one chord among them", { $0.bars[2].voices[0].events[1].pitches.append(.init(step: 50, alter: 0)) }),
+            ("another clef in the next bar", { keep(&$0, 2, 2); $0.bars[3].clefs = [Sheet.Clef(staff: 0, sign: "F", line: 4)] }), ("another clef within the next bar", { keep(&$0, 2, 2); $0.bars[3].clefs = [Sheet.Clef(staff: 0, tick: 960, sign: "F", line: 4)] }), ("the same clef again in the next bar", { keep(&$0, 2, 2); $0.bars[3].clefs = [Sheet.Clef(staff: 0)] }),
+            ("one note read three steps too high", { $0.bars[2].voices[0].events[1].pitches[0].step += 3 }), ("all read a step too high", { for event in 0..<4 { $0.bars[2].voices[0].events[event].pitches[0].step += 1; $0.bars[3].voices[0].events[event].pitches[0].step += 1 } })
+        ])
+        for turned in [-2.0, -1, 1, 2] { look("the second line worn, turned by \(Int(turned))", Photo(page(), turned: turned, worn: lines)) }
+        // Four notes close to each other do not say how the line leans.
+        for turned in [0.0, 2] { look("four eighths and no lines, turned by \(Int(turned))", Photo(page(eighths: true), turned: turned, worn: lines), bars: [2]) }
+        // A staff without the other one: the photo begins or ends between the two.
+        look("the upper staff cut off", Photo(page(), cut: 270..<850), bars: [0, 1, 2, 3]); look("the lowest staff cut off", Photo(page(), cut: 0..<600), bars: [0, 1, 2, 3])
     }
 
     // MARK: Names
@@ -1695,6 +1877,17 @@ extension PdfRunTests {
         for (name, identifier) in [("scores", scores), ("a score and recordings", mixed), ("recordings", recordings)] { look("read with faults, \(name)", wrong, identifier); look("read with faults, \(name), and a typed score", wrong, identifier, scores: ["weidenbruck-op9-2": plain]) }
         look("two pieces, one typed score", sheet(first + second), scores, scores: ["weidenbruck-op9-2": plain]); look("the same piece twice, with its score", sheet(first + first), scores, scores: ["weidenbruck-op9-2": plain]); look("none of them", sheet(Searched.tune(14, 120)), words: ["Evening Song"], scores)
         var before = ScanFixes(); before.add(doubts: [.init(id: 4, kind: .bar, bars: 0...0, staff: 0, text: "Look at @.", notes: [])]); look("with what was there before", wrong, scores, scores: ["weidenbruck-op9-2": plain], fixes: before)
+        // Thirty scores of one piece, the fourth another version of it: the first 24 are asked. One of them has the note as the page does.
+        let misread = { () -> Sheet in var own = plain; own.bars[2].voices[0].events[1].pitches[0].step += 2; return own }(), misreadKeys = misread.bars.flatMap { $0.voices[0].events.flatMap { $0.pitches.map(\.key) } }
+        for place in [10, 27] {
+            let file = Searched.file((0..<30).map { Searched(id: "weidenbruck-op9-2", composer: "Weidenbruck", title: "Bells", keys: $0 == place ? misreadKeys : $0 == 3 ? first.enumerated().map { $0 % 3 == 0 ? $1 + 1 : $1 } : first) })
+            guard var data = try? Data(contentsOf: file) else { run.say("no collection"); continue }
+            // Each of them belongs to the first piece.
+            let names = data[4..<8].reversed().reduce(0) { $0 << 8 | Int($1) }
+            for item in 0..<30 { data.replaceSubrange((20 + names + 20 * item)..<(24 + names + 20 * item), with: Data(count: 4)) }
+            try? data.write(to: file)
+            look("thirty scores, number \(place + 1) as the page", misread, Identifier(file, cores: 1))
+        }
         // Small notes at which the stroke is not clear: as is usual in the time of its composer.
         for words in [["Evening Song", "Ottokar Weidenbruck"], ["Evening Song", "Klara Lindenqvist"], ["Evening Song", "Amselhof"], ["Evening Song"]] { var own = plain; own.bars[0].voices[0].events.insert(events("C6:8g")[0], at: 0); look("a small note under \(words)", own, words: words, unclear: [.init(bar: 0, voice: 0, event: 0)], nil) }
         // With its picture: words in the music are no title, and the heads tell.
