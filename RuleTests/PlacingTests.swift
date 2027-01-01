@@ -16,7 +16,7 @@ import Testing
         switch course.subject {
         case .chords: course.answer(chord: item, right: isRight, seconds: 2)
         case .notes where Quiz.kind(item) == nil:
-            let row = Int(item).map { EarRow([$0]) } ?? course.question(item, after: [])
+            let row = course.question(item, after: [])
             course.answer(row, isRight ? row.notes : row.notes.dropLast() + [row.notes.last! + 1], isRight: isRight, seconds: 0.5 * Double(row.notes.count))
         case .notes, .byEar, .theory: course.answer(heard: item, right: isRight, seconds: 2)
         case .rhythm: course.played(rhythm: item, share: isRight ? 0.95 : 0.4, staves: [1, 1], alone: false)
@@ -82,8 +82,8 @@ import Testing
                 answer(course, item, knows != (asked == number))
                 (asked, last) = (asked + 1, item)
             }
-            // A whole tune comes when its phrases go well, not in the check-up.
-            let all = course.path.filter { !(course.hasWholes && Quiz.isWhole($0)) }, share = Double(all.filter(course.isFirm).count) / Double(all.count)
+            // A whole tune is taken for known by nobody who has not played it.
+            let path = course.path.filter { !Quiz.isWhole($0) }, share = Double(path.filter(course.isFirm).count) / Double(path.count)
             #expect(knows ? share > 0.8 : share < 0.12, "\(share) with question \(number + 1) \(knows ? "wrong" : "right")")
         } }
     }

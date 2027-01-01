@@ -64,8 +64,7 @@ import Testing
         #expect(day.practice.stage == .card || day.practice.stage == .done)
         #expect(!day.courses[subject]!.awaitsPlacement)
         #expect(day.practice.blocks.first?.learned == [day.courses[subject]!.begins])
-        // Of a melody nothing was played, so there is no share of right notes.
-        #expect(day.practice.blocks.first?.share == (subject == .byEar ? nil : 0))
+        #expect(day.practice.blocks.first?.share == 0)
     }
 
     /// Major scales in no major key: nothing to play. In a major key there is something.
@@ -121,7 +120,7 @@ import Testing
         let before = try #require(day.courses[.notes]!.placement)
         try #require(before.questions == 3)
         if closed {
-            day.engine.stop()
+            day.engine.stop(); day.courses.flush()
             day = Rounds([.notes, .theory], small, in: home)
             day.practice.start()
             #expect(!(day.practice.block?.subject == .notes && day.practice.block?.kind == .checkUp))
@@ -367,6 +366,8 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
         switch subject {
         case .notes: ask(EarTrainer(player, statistics, course))
         case .chords: ask(ChordTrainer(player, statistics, course))
+        // Melodies follow each other on the page; with whole tunes the questions take turns.
+        case .byEar where practice.block?.part != Quiz.Kind.melody.rawValue: ask(EarTrainer(player, statistics, course))
         case .theory, .shift:
             let own = Asker(player, statistics, course)
             if lacks.contains(subject) { own.lacks = { _, _ in true } }
@@ -386,8 +387,7 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
             let own = SightReader(player, statistics, course)
             engine = own
             hand = Hand(own, statistics)
-            own.isOver = { [practice] in practice.isOver(after: $0) }
-            own.onEnd = { [practice] in practice.finish(share: own.accuracy) }
+            practice.lead(own)
             own.start(practice.settings, waiting: practice.waits)
         }
     }

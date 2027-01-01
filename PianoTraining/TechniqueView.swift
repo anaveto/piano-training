@@ -1,5 +1,6 @@
 import SwiftUI
 
+#if !RULES
 /// The page before Technique: what is practised and how. Each choice goes with every other one.
 struct TechniqueView: View {
     let player: Player
@@ -15,21 +16,10 @@ struct TechniqueView: View {
     }
 
     private var own: Technique { settings.technique }
-    /// Of what is chosen, at which tempo it was clean.
-    private var fastest: String {
-        let best = own.exercises.flatMap { own in own.keys.compactMap { key in Speeds.shared.best["\(own.id):\(key.rawValue)"].map { (name: own.drill.title(in: key), tempo: $0.tempo) } } }.sorted { $0.tempo > $1.tempo }
-        return best.prefix(3).map { "\($0.name) \($0.tempo)" }.joined(separator: " · ") + (best.count > 3 ? " · and \(best.count - 3) more" : "")
-    }
-    private var pushed: [Technique.Exercise] { settings.autoTechnique || own.isFree || own.inPieces ? [] : own.exercises }
-    private var hasExercises: Bool { settings.autoTechnique || (own.inPieces ? own.groups.contains { Figures.name($0) != nil } : own.isFree ? !own.list.isEmpty : pushed.contains { $0.climb(own, settings.push) != nil }) }
-    /// By itself, too: of a few that are chosen each may have had its turn.
-    private var isResting: Bool { settings.autoTechnique ? !course.awaitsPlacement && course.isResting : resting > 0 && !hasExercises }
-    /// How many of what is chosen are put away until tomorrow.
-    private var resting: Int { pushed.filter { $0.climb(own, settings.push) == nil }.count }
 
     var body: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "exercise", isEmpty: !hasExercises || isResting, isCovered: made.isCovered,
-                  note: isResting ? "Everything rests until tomorrow." : resting == 0 ? nil : "\(resting) rest\(resting == 1 ? "s" : "") until tomorrow") {
+        let start = settings.techniqueStart(course)
+        SetUpPage(player, statistics, course, $settings, errorsBy: "exercise", isEmpty: start.isEmpty, isCovered: made.isCovered, note: start.note) {
             OwnExercisesRows(own: made, course: passages, settings: settings)
             TechniqueStart(course: course)
             if !settings.autoTechnique || own.chosen { TechniqueMaterial() }
@@ -37,9 +27,7 @@ struct TechniqueView: View {
         } more: {
             Section("Beat") {
                 TechniqueTempo()
-                if !settings.autoTechnique {
-                    if !fastest.isEmpty { LabeledContent("Fastest clean", value: fastest).padding(.vertical, 6) }
-                }
+                if let fastest = settings.fastest { LabeledContent("Fastest clean", value: fastest).padding(.vertical, 6) }
                 Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                 MetronomeBeatVolume().padding(.vertical, 6)
                 MetronomeSubdivisionVolume().padding(.vertical, 6)
@@ -62,6 +50,7 @@ struct TechniqueView: View {
         .modifier(OwnExercisesPages(own: made, player: player, statistics: statistics, course: passages, settings: settings))
     }
 }
+#endif
 
 /// The loudness that is asked for, from pp to ff, and how long each change takes.
 struct Shading: Rowed {
@@ -163,13 +152,13 @@ struct TechniqueMaterial: View {
     static func nodes(_ own: Technique) -> [Leaf] {
         func needs(_ form: Drill.Form, _ leaves: [Leaf]) -> [Leaf] { own.forms.contains(form) ? leaves : leaves.map { $0.needing(form.rawValue, "chosen") } }
         return Material.all.map { Leaf($0.name, also: [$0.group.rawValue]) } + Drill.Form.allCases.map { Leaf(Words($0.rawValue, $0.about), also: [$0.group.rawValue]) }
-            + needs(.pattern, patterns(own).map { Leaf($0.name, also: ["Finger patterns"]) })
+            + needs(.pattern, own.allPatterns.map { Leaf($0.name, also: ["Finger patterns"]) })
             + needs(.reach, Leap.Kind.allCases.map { Leaf(big($0.name), also: ["Leaps"]) } + Leap.reaches.map { Leaf(big(Leap.name($0)), also: ["Leaps"]) } + [Leaf(apart)]) + SightKeyPicker(keys: .constant([])).nodes
     }
 
-    private static func patterns(_ own: Technique) -> [Pattern] { Pattern.short + own.patterns.sorted().compactMap { id in Pattern.ready.contains { $0.id == id } ? nil : Pattern.named(id) } + Pattern.hanon }
     private static func big(_ name: String) -> String { name.prefix(1).uppercased() + name.dropFirst() }
 
+    #if !RULES
     var body: some View {
         Section {
             HStack(spacing: 24) {
@@ -196,7 +185,7 @@ struct TechniqueMaterial: View {
                 Text(group.rawValue).foregroundStyle(.secondary)
                 ForEach(Drill.Form.allCases.filter { $0.group == group }, id: \.self) { form in
                     Toggle(form.rawValue, form.about, isOn: Binding { own.forms.contains(form) } set: { _ in settings.technique.forms.formSymmetricDifference([form]) }).spot(form.rawValue)
-                        .opacity(possible.contains(form) ? 1 : 0.35)
+                        .opacity(own.possible.contains(form) ? 1 : 0.35)
                 }
             }
         } header: {
@@ -210,11 +199,7 @@ struct TechniqueMaterial: View {
             Section {
                 HStack(spacing: 8) {
                     ForEach(1...8, id: \.self) { note in
-                        Chip(title: "\(note)", on: own.drill.four.contains(note)) {
-                            // Always four: the one that was chosen first makes room.
-                            guard !own.drill.four.contains(note) else { return }
-                            settings.technique.drill.four = Array((own.drill.four + [note]).suffix(4))
-                        }
+                        Chip(title: "\(note)", on: own.drill.four.contains(note)) { settings.technique.take(note: note) }
                     }
                 }
                 .padding(.vertical, 6)
@@ -222,10 +207,9 @@ struct TechniqueMaterial: View {
         }
         Section("Keys") { SightKeyPicker(keys: $settings.technique.keys) }
     }
+    #endif
 
-    /// Forms that go with at least one of the chosen materials.
-    private var possible: Set<Drill.Form> { Set(Material.all.filter { own.materials.contains($0.id) }.flatMap(Drill.forms)) }
-
+    #if !RULES
     private var leaps: some View {
         Section {
             ForEach([false, true], id: \.self) { isFind in
@@ -259,7 +243,7 @@ struct TechniqueMaterial: View {
     private var patterns: some View {
         Section {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 8)], spacing: 8) {
-                ForEach(Self.patterns(own)) { pattern in
+                ForEach(own.allPatterns) { pattern in
                     Chip(title: pattern.name, on: own.patterns.contains(pattern.id)) { settings.technique.patterns.formSymmetricDifference([pattern.id]) }.spot(pattern.name)
                 }
             }
@@ -267,10 +251,10 @@ struct TechniqueMaterial: View {
             HStack {
                 Typed("Your own, such as 1 3 2 4", nil, text: $typed).keyboardType(.numbersAndPunctuation).autocorrectionDisabled()
                 Button("Add") {
-                    if let entered { settings.technique.patterns.insert(entered.id) }
+                    if let entered = Pattern.typed(typed) { settings.technique.patterns.insert(entered.id) }
                     typed = ""
                 }
-                .disabled(entered == nil)
+                .disabled(Pattern.typed(typed) == nil)
             }
             .padding(.vertical, 6)
         } header: {
@@ -279,10 +263,7 @@ struct TechniqueMaterial: View {
             Text("The notes of one position, counted from the lowest, 1 to 9; then the same a step higher, and mirrored on the way down. Hanon: \u{201C}The Virtuoso Pianist\u{201D}, numbers 1 to 30.")
         }
     }
-    private var entered: Pattern? {
-        let digits = typed.filter { !" ,-".contains($0) }
-        return Pattern.named("p" + digits)
-    }
+    #endif
 }
 
 /// How chosen exercises are played.

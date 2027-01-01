@@ -16,25 +16,18 @@ struct ReadingView: OpenPage {
     @Environment(\.sought) private var sought
     @Binding var settings: Settings
     let course: Course
-    @State private var open: Set<String> = []
     @State private var name = ""
     @State private var asksName = false
     @State private var leaving: String?
 
-    private struct Row: Identifiable {
-        let id: String, title: String, depth: Int
-        /// The collections under it, and its extracts not read yet: all, and near the level now.
-        var places: Set<String> = [], unread = 0, near = 0, all = 0
-        var opens: Bool { depth < 2 && id != "Exercises" }
-    }
-
     private let library = Library.shared
-    @State private var rows: [Row] = []
+    @State private var rows = ReadingRows()
 
     private var isSpare: Bool { course.subject == .spare }
     private var own: Binding<Reading> { isSpare ? $settings.spare.reading : $settings.reading }
     private var reading: Reading { own.wrappedValue }
 
+    #if !RULES
     var body: some View {
         PaperList {
             Section {
@@ -44,7 +37,7 @@ struct ReadingView: OpenPage {
                 Text("Every exercise comes in all keys. The numbers are the extracts that you have not read yet, and how many of them are near your level.")
             }
             Section("Styles") {
-                ForEach(rows.filter { row in row.depth == 0 || open.contains(row.id.split(separator: "/").dropLast().joined(separator: "/")) && (row.depth == 1 || open.contains(String(row.id.split(separator: "/")[0]))) }) { row in
+                ForEach(rows.shown) { row in
                     line(row).spot(row.title)
                 }
             }
@@ -73,62 +66,50 @@ struct ReadingView: OpenPage {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             count()
-            // What a search leads to is not folded away.
-            for row in rows where row.title == sought { for depth in 0..<row.depth { open.insert(row.id.split(separator: "/").prefix(depth + 1).joined(separator: "/")) } }
+            rows.unfold(sought)
         }
         .onChange(of: reading) { count() }
         .onChange(of: settings.handReach) { count() }
         .alert("Name of the selection", isPresented: $asksName) {
             TextField("Name", text: $name)
             Button("Save") {
-                if !name.isEmpty { settings.readings[name] = reading }
+                settings.keep(reading, as: name)
                 name = ""
             }
             Button("Cancel", role: .cancel) { name = "" }
         }
     }
 
-    private func line(_ row: Row) -> some View {
-        let on = row.places.filter(reading.takes).count
+    private func line(_ row: ReadingRows.Row) -> some View {
+        let state = rows.state(row, reading)
         return HStack(spacing: 16) {
-            Button {
-                toggle(row, on: on < row.places.count)
-            } label: {
-                Image(systemName: on == 0 ? "circle" : on < row.places.count ? "minus.circle.fill" : "checkmark.circle.fill").font(.title2)
-                    .foregroundStyle(on == 0 ? Color.reading : Color.accentColor)
+            Button { own.wrappedValue = rows.turned(row, reading) } label: {
+                Image(systemName: state == .off ? "circle" : state == .partly ? "minus.circle.fill" : "checkmark.circle.fill").font(.title2)
+                    .foregroundStyle(state == .off ? Color.reading : Color.accentColor)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(row.title)
-            .accessibilityValue(on == 0 ? "off" : on < row.places.count ? "partly on" : "on")
+            .accessibilityValue(state.rawValue)
             Button {
-                if row.opens { withAnimation(Store.shared.settings.moving) { open.formSymmetricDifference([row.id]) } } else { toggle(row, on: on < row.places.count) }
+                if row.opens { withAnimation(Store.shared.settings.moving) { rows.open.formSymmetricDifference([row.id]) } } else { own.wrappedValue = rows.turned(row, reading) }
             } label: {
                 HStack {
                     Text(row.title)
-                    if row.opens { UnfoldSign(isOpen: open.contains(row.id)) }
+                    if row.opens { UnfoldSign(isOpen: rows.open.contains(row.id)) }
                     Spacer()
-                    if row.all > 0 {
-                        Text("\(row.unread) unread, \(row.near) near your level").font(.callout).foregroundStyle(.secondary).monospacedDigit()
+                    if let left = row.left {
+                        Text(left).font(.callout).foregroundStyle(.secondary).monospacedDigit()
                     }
                 }
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(row.title)
-            .accessibilityValue(row.opens ? open.contains(row.id) ? "expanded" : "collapsed" : "")
+            .accessibilityValue(row.opens ? rows.open.contains(row.id) ? "expanded" : "collapsed" : "")
             Button("Only this") { own.wrappedValue.chosen = row.places }.buttonStyle(.tall).accessibilityLabel("Only \(row.title)")
         }
         .padding(.leading, CGFloat(row.depth) * 36)
         .padding(.vertical, 4)
-    }
-
-    private func toggle(_ row: Row, on: Bool) {
-        let every = rows.filter { $0.depth == 0 }.reduce(into: Set<String>()) { $0.formUnion($1.places) }
-        let now = every.filter(reading.takes), next = on ? now.union(row.places) : now.subtracting(row.places)
-        (own.wrappedValue.chosen, own.wrappedValue.others) = (nil, true)
-        if next.isSuperset(of: every) { return }
-        own.wrappedValue.others = nil
-        if next != every.filter(own.wrappedValue.takes) { own.wrappedValue.chosen = next }
     }
 
     private func chips(_ title: String, _ about: String?, _ all: [String], _ chosen: Binding<Set<String>>) -> some View {
@@ -139,49 +120,9 @@ struct ReadingView: OpenPage {
                 }
             }
             .padding(.vertical, 6)
-        } header: { Text(title) } footer: { Text([about, chosen.wrappedValue.isEmpty ? "None chosen: all of them." : nil].compactMap { $0 }.joined(separator: " ")) }
+        } header: { Text(title) } footer: { Text(Reading.foot(about, chosen.wrappedValue)) }
     }
+    #endif
 
-    /// The levels that are read now.
-    private func near(_ style: String) -> ClosedRange<Double> {
-        if isSpare ? settings.autoSpare : settings.autoKeys {
-            guard isSpare else { return course.range(style) }
-            let level = course.pageLevel(SpareStep.allCases.first { !course.isFirm($0.rawValue) } ?? .stage)
-            return level - 0.5...level + 0.5
-        }
-        let (low, high) = isSpare ? (settings.spare.levelLow, settings.spare.levelHigh) : (settings.levelLow, settings.levelHigh)
-        return Double(low) / 10...Double(max(low, high)) / 10
-    }
-
-    /// The rows with what is left to read under the filters, whatever is chosen.
-    private func count() {
-        library.reach = settings.handReach
-        var filters = reading
-        (filters.chosen, filters.others) = (nil, true)
-        let fitting = filters.extracts(of: library), seen = course.seen.union(isSpare ? course.reading?.seen ?? [] : [])
-        var found: [String: Row] = [:]
-        for work in library.works {
-            let parts = [work.style, work.composer, work.collection]
-            for depth in 0..<3 {
-                let id = parts[0...depth].joined(separator: "/")
-                found[id, default: Row(id: id, title: parts[depth], depth: depth)].places.insert(work.place)
-            }
-        }
-        for (style, extracts) in fitting {
-            let level = near(style)
-            for index in extracts {
-                let work = library.work(index), unread = !seen.contains(library.id(index)), near = unread && level.contains(library.level(index, sharps: 0))
-                for id in [style, "\(style)/\(work.composer)", work.place] {
-                    found[id]!.all += 1
-                    if unread { found[id]!.unread += 1 }
-                    if near { found[id]!.near += 1 }
-                }
-            }
-        }
-        if Bank.isThere, !isSpare { found["Exercises"] = Row(id: "Exercises", title: "Bach: BachScholar’s “Sight-Reading & Harmony”", depth: 0, places: [Reading.book]) }
-        let order = ["Exercises", "Renaissance", "Baroque", "Classical", "Romantic", "Early modern", "Minimalist and new music", "Ragtime", "Jazz and blues", "Latin", "Gospel", "Soul and funk",
-                     "Country", "Pop and rock", "Musicals", "Film and TV", "Games", "Electronic", "New age", "Hymns", "Four parts", "Folk"]
-        func place(_ row: Row) -> (Int, String) { (order.firstIndex(of: String(row.id.prefix { $0 != "/" })) ?? order.count, row.id) }
-        rows = found.values.sorted { place($0) < place($1) }
-    }
+    private func count() { rows.count(settings, course, library, hasBook: Bank.isThere) }
 }

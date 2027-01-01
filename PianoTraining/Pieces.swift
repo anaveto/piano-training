@@ -144,8 +144,8 @@ final class Pieces {
         let title: String, entries: [Entry]
         fileprivate let file: Data
 
-        fileprivate init?(_ id: String, _ title: String) {
-            guard let url = Bundle.main.url(forResource: id, withExtension: "pieces") else {
+        init?(_ id: String, _ title: String, _ url: URL? = nil) {
+            guard let url = url ?? Bundle.main.url(forResource: id, withExtension: "pieces") else {
                 log.notice("no shelf \(id, privacy: .public) in this copy of the app")
                 return nil
             }
@@ -166,9 +166,9 @@ final class Pieces {
         /// The composers or other headings as they stand in the file, each once.
         var headings: [String] { entries.reduce(into: []) { if $0.last != $1.heading, !$0.contains($1.heading) { $0.append($1.heading) } } }
     }
-    @ObservationIgnored private(set) lazy var shelves = [Shelf("Own", "My scores"), Shelf("Studies", "Studies"), Shelf("Chorales", "Hymns and chorales")].compactMap { $0 }
+    @ObservationIgnored lazy var shelves = [Shelf("Own", "My scores"), Shelf("Studies", "Studies"), Shelf("Chorales", "Hymns and chorales")].compactMap { $0 }
     /// The scores of the pieces on the page Repertoire, by their number there.
-    @ObservationIgnored private(set) lazy var scores = Shelf("Repertoire", "Repertoire")
+    @ObservationIgnored lazy var scores = Shelf("Repertoire", "Repertoire")
 
     init(_ folder: URL = .applicationSupportDirectory.appending(path: "pieces")) {
         self.folder = folder
@@ -462,7 +462,7 @@ extension OwnChords {
 }
 
 /// The ready scores for questions on passages of them: "Repertoire/mozart-k280-m1", whatever stands behind a #.
-enum Scores {
+enum ReadyScores {
     private static let all: [String: (shelf: Pieces.Shelf, entry: Pieces.Shelf.Entry)] = {
         let rows = ["Repertoire", "Own", "Studies"].compactMap { Pieces.Shelf($0, $0) }.flatMap { shelf in shelf.entries.map { (shelf.id + "/" + $0.id, (shelf: shelf, entry: $0)) } }
         return Dictionary(rows) { first, _ in first }

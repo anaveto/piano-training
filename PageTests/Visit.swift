@@ -186,6 +186,8 @@ private struct Acts: ViewModifier {
                 // At the end of the row, or under a long explanation.
                 : all.filter { $0.traits.contains(.button) && $0.frame.midY > it.frame.minY }.map(\.frame).min { $0.minY < $1.minY }
         }
+        // The menu of a row that is a button itself comes after its name, on a full Mac a second and more.
+        if one(row, .button, begins: true) != nil { guard try await wait(5, "\(row) has no menu", place, until: { button() != nil }) else { return } }
         // Under a long explanation it can still lie below the screen when the name of the row is there.
         for _ in 0..<5 { if let own = button(), own.midY < drawn.window.bounds.maxY - 40 { break }; guard drawn.goOn(0.2) else { break }; try await drawn.settle() }
         guard let own = button() else { return _ = Issue.record("\(row) has no menu; \(one(row, begins: true)?.frame ?? .null)", sourceLocation: place) }

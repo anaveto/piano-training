@@ -1704,13 +1704,14 @@ final class Passage {
         if !hands.expects(names), ornaments.contains(where: { let due = dues[$0.due]; return isNear(key, $0) && due.on >= before * tick - 0.001 && due.on <= now * tick + 0.001 }) || graces.contains(where: { $0.key == key && $0.on >= before * tick - 0.001 && $0.on <= now * tick + 0.001 }) {
             return pass(key, "an ornament or a grace note")
         }
+        // What may be left out since the last notes that counted. A key that stands there is itself, also where the next bass note has the same name in another octave.
+        if spare != nil, hands.isSure, !hands.awaits({ dues[$0].key == key }),
+           let own = spares.indices.first(where: { spares[$0].key == key && spares[$0].state == .waiting && (before...max(before, now)).contains(Double(begin(spares[$0]))) }) {
+            (spares[own].state, besides) = (.done, besides + 1)
+            spares[own].notes.forEach { marks[$0] = .right }
+            return .right
+        }
         if let spare, !hands.expects(names), hands.isSure {
-            // What may be left out since the last notes that counted.
-            if let own = spares.indices.first(where: { spares[$0].key == key && spares[$0].state == .waiting && (before...max(before, now)).contains(Double(begin(spares[$0]))) }) {
-                (spares[own].state, besides) = (.done, besides + 1)
-                spares[own].notes.forEach { marks[$0] = .right }
-                return .right
-            }
             if spares.contains(where: { isTurned(key, $0) && (before...max(before, now)).contains(Double(begin($0))) }) { return pass(key, "part of an ornament that may be left out") }
             // A note of a broken chord may come from its strong beat on.
             if let own = dues.indices.first(where: { Double(begin(dues[$0])) > now && dues[$0].key == key && dues[$0].notes.contains { spare.opens[$0].map { Double($0) <= now } ?? false } }) {
@@ -2197,7 +2198,8 @@ struct Follower {
     }
 
     /// One of the notes that come next.
-    func expects(_ keys: [Int]) -> Bool { [open[now]?.left ?? [], now + 1 < steps.count ? steps[now + 1] : []].joined().contains { keys.contains(names[$0]) } }
+    func expects(_ keys: [Int]) -> Bool { awaits { keys.contains(names[$0]) } }
+    func awaits(_ isIt: (_ due: Int) -> Bool) -> Bool { [open[now]?.left ?? [], now + 1 < steps.count ? steps[now + 1] : []].joined().contains(where: isIt) }
 
     mutating func hear(_ keys: [Int], at time: Double, velocity: Int) {
         var new: [Int: (worth: Double, left: [Int], due: Int?, before: Int?, leaps: Bool)] = [:]
