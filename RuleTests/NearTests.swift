@@ -76,8 +76,8 @@ import Testing
     }
 
     /// The chord was far, and then the keys of the near position come as well: it has the colour that it had before. `off`: when the first keys are let go, in parts of their length; held too short or too long they are yellow.
-    @Test(arguments: [(1.0, 0.3, Mark.right), (0.2, 0.3, .off), (1.6, 1.3, .off)]) func theNearKeysComeLater(_ off: Double, _ later: Double, _ mark: Mark) throws {
-        let own = sitting("I*2-V*2", .left, 7), number = try #require(own.reader.passages.firstIndex { !$0.isBefore }), passage = own.reader.passages[number], all = chords(passage, [1])
+    @Test(arguments: [(1.0, 0.3, Mark.right), (0.2, 0.3, .off), (1.8, 1.4, .off)]) func theNearKeysComeLater(_ off: Double, _ later: Double, _ mark: Mark) throws {
+        let own = sitting("I-V-vi-IV", .left, 7), number = try #require(own.reader.passages.firstIndex { !$0.isBefore }), passage = own.reader.passages[number], all = chords(passage, [1])
         let place = try #require(all.firstIndex { $0.keys != all[0].keys }), chord = all[place], far = root(chord.keys, 55)
         try #require(moved(all[0].keys, far) > moved(all[0].keys, chord.keys))
         var seen: [Mark?] = []
@@ -91,7 +91,7 @@ import Testing
             if seen.last != passage.marks[note] { seen.append(passage.marks[note]) }
             return own.reader.answered > number
         }
-        #expect(seen.contains(.wrong) && passage.marks[note] == mark, "\(seen)")
+        #expect(seen.contains(.wrong) && passage.marks[note] == mark, "\(seen) \(passage.account)")
         #expect(!passage.reasons.flatMap(\.info).contains(where: isFar))
     }
 

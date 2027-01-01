@@ -266,7 +266,7 @@ import Testing
     }
     /// "Skip" as soon as the next one sounds: the last note of the one before is still missing, and it does not count as right.
     @Test func leftBeforeItsLastNote() throws {
-        let (reader, hand) = try reader(12, #","tempo":60,"isFree":false"#), last = reader.passages[1].piece.notes.filter { $0.key > 0 }.map(\.start).max()
+        let (reader, hand) = try reader(12, #","tempo":200,"isFree":false"#), last = reader.passages[1].piece.notes.filter { $0.key > 0 }.map(\.start).max()
         hand.change = { number, tick, _, hit in number == 1 && tick == last ? [] : [hit] }
         hand.go(Clock.now + 200) { reader.playing == 2 }
         reader.skip()

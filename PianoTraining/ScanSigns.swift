@@ -997,8 +997,11 @@ struct ScanSigns {
     /// The most strokes that stand side by side in one row of its points.
     private func strokes(_ spot: (x0: Int, x1: Int, y0: Int, y1: Int, count: Int)) -> Int {
         (spot.y0..<spot.y1).map { y in
-            func isInk(_ x: Int) -> Bool { page.values[y * page.width + x] >= 0.4 }
-            return (spot.x0..<spot.x1).count { isInk($0) && !($0 > spot.x0 && isInk($0 - 1)) }
+            func isInk(_ x: Int) -> Bool {
+                guard x >= spot.x0 else { return false }   // no fault: left of a spot there is paper, or the edge of the picture
+                return page.values[y * page.width + x] >= 0.4
+            }
+            return (spot.x0..<spot.x1).count { isInk($0) && !isInk($0 - 1) }
         }.max() ?? 0
     }
 

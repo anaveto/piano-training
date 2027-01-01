@@ -130,7 +130,8 @@ import Testing
         hand.go(Clock.now + 600) { reader.playing == 6 }
         let counted = reader.passages[..<6].enumerated().filter { ![1, 2].contains($0.offset) }.map(\.element.score), share = counted.map(\.points).reduce(0, +) / Double(counted.map(\.count).reduce(0, +))
         try #require(reader.passages[2].id == first.id && reader.passages[3].id != first.id && first.score.points < Double(first.score.count))
-        #expect(abs(try #require(reader.accuracy) - share) < 0.001)
+        let shown = try #require(reader.accuracy)
+        #expect(abs(shown - share) < 0.001, "\(shown), not \(share); \(reader.passages[..<8].map { "\($0.isFree) \($0.isAgain) \($0.score)" })")
         reader.stop()
     }
 
@@ -234,11 +235,11 @@ import Testing
     @Test(arguments: [true, false]) func otherMusicComesAfterAMistake(_ isFree: Bool) throws {
         UserDefaults.standard.register(defaults: ["checkUp": !isFree])
         var settings = Settings()
-        (settings.readsFree, settings.reading.chosen) = (isFree, [])
+        settings.readsFree = isFree
         let (reader, _, _, hand) = session(.keys, settings)
         reader.start(settings, waiting: false)
         try #require(reader.isCheckUp != isFree)
-        let first = reader.passages[0], half = first.piece.ticks / 2
+        let first = try #require(reader.passages.first), half = first.piece.ticks / 2
         hand.change = { number, tick, _, hit in number == 0 && tick > half ? [] : [hit] }
         hand.go(Clock.now + 200) { reader.asksDone && hand.free.next > 1 || reader.playing > 0 }
         hand.free.next += 2

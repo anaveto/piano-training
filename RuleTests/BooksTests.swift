@@ -109,7 +109,7 @@ import Testing
     func anotherWayToPlayAPiece(_ lines: [String], _ found: [String]) throws { #expect(try there(lines, by: "Bach", in: list) == found) }
 
     /// A piece that the line names without its number is that piece alone: neither its movement nor the other one of the same opus comes along.
-    @Test func aPieceByItsNameIsItAlone() throws { #expect(try there(["Sonata in G minor"], by: "Beethoven", in: list) == ["beethoven-op49-1"]) }
+    @Test func aPieceByItsNameIsItAlone() { #expect(BookReader(list).line("Sonata in G minor", 2).map(\.id) == ["beethoven-op49-1"]) }
 
     private static let sets = made(composers: [["name": "Beethoven", "given": "Ludwig van"], ["name": "Schumann", "given": "Robert"]], works: [
         ["id": "beethoven-op13", "c": 0, "t": "Sonata in C minor", "also": ["Pathétique"], "n": "Op. 13", "play": 8],

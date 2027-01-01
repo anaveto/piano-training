@@ -33,6 +33,9 @@ import Testing
         #expect(sheet.metres.map(\.lengths) == [own.beats])
     }
 
+    /// What figures of a rhythm fill: a beat of three eighths, each pair and each three of a metre that is not even, and each eighth where it is counted in eighths. In ticks.
+    @Test(arguments: [([3, 3], [720, 720]), ([2, 2, 3], [480, 480, 720]), ([3, 2], [720, 480]), ([4, 3], [480, 480, 720]), ([1, 1, 1], [240, 240, 240])]) func theBeatsThatFiguresFill(_ groups: [Int], _ beats: [Int]) { #expect(Metre(groups, 8).parts == beats) }
+
     /// A voice that goes back to the beginning of its bar is two voices: each note of a chord belongs to the one before it, not to the long note that the voice began with.
     @Test func aChordStaysWithItsNoteWhereAVoiceGoesBack() throws {
         let sheet = try read([note("C", 16, octave: 5) + "<backup><duration>16</duration></backup>" + note("E", 8) + note("G", 8, chord: true) + note("F", 8)])
