@@ -365,5 +365,15 @@ import Testing
         for (x, way) in [(118.0, -1.0), (128, 1)] { let y = leaf.y(0, 5); curve([(x, y - 6), (x + 3 * way, y - 2), (x + 3 * way, y + 2), (x, y + 6), (x + 2 * way, y + 2), (x + 2 * way, y - 2), (x, y - 6)]) }
         #expect(events(leaf).allSatisfy { $0.slurs == nil } && doubts(leaf).isEmpty)
     }
+
+    /// The number of a triplet is no finger, whatever its size; the finger over its first note stays.
+    @Test(arguments: [8.0, 10, 12, 14, 16]) func theNumberOfATriplet(size: Double) {
+        var leaf = PrintedLines(time: "2/4")
+        leaf.note(120, 1, 4, kind: 2); leaf.note(300, 0, 5)
+        for x in [120.0, 150, 180] { leaf.note(x, 0, 5) }
+        leaf.beam(125.9, 185.9, leaf.y(0, 5) - 17.5)
+        leaf.word("3", 154, leaf.y(0, 5) - 21, size: size, font: "Edwin-Italic"); leaf.word("2", 121, 76, size: 8)
+        #expect(events(leaf).map(\.length.actual) == [3, 3, 3, 1] && events(leaf).map { $0.pitches[0].finger } == ["2", nil, nil, nil])
+    }
 }
 private extension EngravedInk { init(nothing: Void) {} }

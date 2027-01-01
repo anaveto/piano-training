@@ -534,6 +534,8 @@ struct EngravedPage {
             }
         }
 
+        /// Where the numbers of triplets and the like stand: they are none for fingers.
+        private var counts: Set<CGPoint> = []
         /// A slanted number, with a bracket or without, says how many notes share the time of fewer.
         private mutating func findTuplets(_ edges: [Edge]) {
             var numbers: [(actual: Int, normal: Int?, x: Double, left: Double, right: Double, y: Double)] = []
@@ -594,6 +596,7 @@ struct EngravedPage {
                     }
                 }
                 guard let run = best?.run else { say(number.x, "a triplet without its notes"); continue }
+                counts.insert(CGPoint(x: number.left, y: number.y))
                 let normal = number.normal ?? (number.actual & (number.actual - 1) == 0 ? number.actual / 2 * 3 / (number.actual > 2 ? 2 : 1) : 1 << (Int.bitWidth - 1 - number.actual.leadingZeroBitCount))
                 var sum = 0
                 for index in run {
@@ -1140,7 +1143,7 @@ struct EngravedPage {
             // Numbers in a line of words are none for fingers.
             let numbers = words.filter { word in
                 (1...2.8).contains(word.size / gap) && !words.contains { $0.text.contains(where: \.isLetter) && abs($0.y - word.y) < 0.5 * word.size && $0.left < word.right + 1.5 * word.size && $0.right > word.left - 1.5 * word.size }
-            }.map { (text: $0.text, left: $0.left, right: $0.right, y: $0.y - 0.35 * $0.size) }
+            }.map { (text: $0.text, left: $0.left, right: $0.right, y: $0.y - 0.35 * $0.size) }.filter { !counts.contains(CGPoint(x: $0.left, y: $0.y)) }
             var stacks: [String: (staff: Int, isBelow: Bool, x: Double, all: [(y: Double, text: String)])] = [:]
             for word in numbers {
                 // "3", or "4-5" where the finger changes on the key.
