@@ -94,12 +94,12 @@ import Testing
         #expect(all.count >= 6 && all.min() == slowest, "\(all)")
     }
 
-    /// Where the tempo follows what is right, the first times go up by 20, after the first one that was too fast by 10, after the second one by the per cent that are set.
+    /// Where the tempo follows what is right, the first times go up by 20, after the first one that was too fast by 10, after the second one by 5 at the most; what was too fast gets slower.
     @Test func leadSheets() {
         let course = Course(.leads, Settings(), scratch.appending(path: UUID().uuidString)), item = course.path[0], name = Leads.group(item)
         var all = [course.tempo(harmony: name)]
         for share in [1, 1, 0.3, 1, 0.3, 1] { course.played(harmony: item, share: share); all.append(course.tempo(harmony: name)) }
         let steps = zip(all, all.dropFirst()).map { $1 - $0 }, pace = Leads.pace(name)
-        #expect(abs(steps[0] - 20 * pace) < 0.01 && abs(steps[1] - 20 * pace) < 0.01 && steps[2] < 0 && steps[3] >= 10 * pace - 0.01 && steps[4] < 0 && steps[5] > 0 && steps[5] < 0.2 * all[5], "\(all)")
+        #expect(abs(steps[0] - 20 * pace) < 0.01 && abs(steps[1] - 20 * pace) < 0.01 && steps[2] < 0 && abs(steps[3] - 10 * pace) < 0.01 && steps[4] < 0 && steps[5] > 0 && steps[5] < 5 * pace + 0.01, "\(all)")
     }
 }

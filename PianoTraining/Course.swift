@@ -1245,20 +1245,22 @@ extension Course {
         }
         let group = group(item), isFree = subject == .harmony && settings.harmony.isFree, old = tempo(harmony: group)
         // What had a tempo before this was counted is not tried for the first time.
-        let fails = saved.fails?[group] ?? (saved.levels?[group] == nil ? 0 : 2), leap = isPlacing || share <= middle ? 0 : fails == 0 ? settings.push.steps.first : fails == 1 ? settings.push.steps.second : 0
-        let new = isFree ? old : max(old + Double(leap) * beat.pace(group), old * pow(1 + Double(beat.step) / 100, (isPlacing ? 2 : 1) * off(share)))
+        let fails = saved.fails?[group] ?? (saved.levels?[group] == nil ? 0 : 2), steps = settings.push.steps, most = Double(fails == 0 ? steps.first : fails == 1 ? steps.second : steps.third) * beat.pace(group)
+        let gradual = old * pow(1 + Double(beat.step) / 100, (isPlacing ? 2 : 1) * off(share))
+        // Up in the steps of a climb, in the small ones by how much of it was right; down by that alone.
+        let new = isFree ? old : isPlacing || share <= middle ? gradual : fails < 2 ? old + most : min(old + most, gradual)
         if !isFree { saved.levels = (saved.levels ?? [:]).merging([group: new]) { $1 } }
         if !isFree, !isPlacing { saved.fails = (saved.fails ?? [:]).merging([group: fails + (share < hard ? 1 : 0)]) { $1 } }
         if [.leads, .transposing].contains(subject) { saved.levels!["~tune"] = min(10, max(1, tuneLevel + (isPlacing ? 0.6 : 0.2) * off(share))) }
         log.notice("tempo of \(item, privacy: .public) \(old) to \(self.tempo(harmony: group)): \(share)")
-        let steps = steps(share)
         if isPlacing {
             placed(item, share)
             return
         }
         note(share >= hard)
         count(of: item, isClean: share >= hard)
-        answer(item, right: share >= hard, quick: isFree || old >= 0.95 * beat.pace(group) * Double(beat.first) || self[item].steps + steps < needed - 1, steps: steps)
+        let gained = self.steps(share)
+        answer(item, right: share >= hard, quick: isFree || old >= 0.95 * beat.pace(group) * Double(beat.first) || self[item].steps + gained < needed - 1, steps: gained)
     }
 
     /// How far a share is off the middle of the band: 1 at its ends, 3 at the most.

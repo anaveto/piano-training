@@ -118,16 +118,14 @@ import Testing
 @MainActor struct PushTests {
     init() { begin() }
 
-    /// The easiest first, one exercise in one key, and faster while it is clean.
+    /// The easiest first, one exercise in one key, and faster while it is clean, by 20 to its end at 120; then the next one.
     @Test func easiestFirstThenFaster() throws {
         let own = try Sitting(.technique, "{}")
         #expect(own.names == ["C major, five fingers in one place"])
-        own.hand.go(Clock.now + 120)
-        #expect(own.names == ["C major, five fingers in one place"])
+        let first = own.reader.passages[0].id
+        try own.until { $0.reader.passages[$0.reader.playing].id != first }
         #expect(own.reader.accuracy == 1)
-        let tempos = own.reader.passages.filter { !$0.isPractice }.map(\.tempo)
-        #expect(tempos.count > 3 && tempos.first == 60)
-        #expect(zip(tempos, tempos.dropFirst()).allSatisfy { $0 < $1 })
+        #expect(own.reader.passages.filter { !$0.isPractice && $0.id == first }.map(\.tempo) == [60, 80, 100, 120])
     }
 
     /// A round in free tempo stays until it is said to be done, whatever is played or not; an exercise that is skipped gives its place to another one.

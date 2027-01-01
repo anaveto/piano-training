@@ -911,6 +911,8 @@ final class SightReader {
 
     // MARK: The tempo by hand
 
+    /// The question by ear at hand: what is heard first belongs to the one that is played after it.
+    private var heardOrAsked: Asked? { asked[playing] ?? (passages[playing].tapping?.isHeard == true ? asked[playing + 1] : nil) }
     /// The first round with a beat from the one at hand on: this one, or that to which it leads.
     private var timed: Int? { passages.indices.first { $0 >= playing && !passages[$0].isBefore }.flatMap { passages[$0].isFree ? nil : $0 } }
     /// The climb that what is at hand belongs to.
@@ -922,7 +924,7 @@ final class SightReader {
         _ = (current, rows.count, loose?.number)
         guard phase != .stopped, !isFree, passages.indices.contains(playing) else { return nil }
         if let loose { return Timing(tempo: (loose.timed ?? passages[loose.number]).beatsAMinute, isFree: true) }
-        if let own = asked[playing] { return settings[quiz: course.subject].isFree || !own.isLoose && isAlone(own) ? nil : Timing(tempo: passages[playing].piece.metre.count(own.tempo), isFree: own.isLoose) }
+        if let own = heardOrAsked { return settings[quiz: course.subject].isFree || !own.isLoose && isAlone(own) ? nil : Timing(tempo: passages[playing].piece.metre.count(own.tempo), isFree: own.isLoose) }
         if let timed { return Timing(tempo: passages[timed].beatsAMinute, isFree: false) }
         return own.map { Timing(tempo: runs[$0].climb.say(runs[$0].climb.tempo), isFree: false) }
     }
@@ -944,10 +946,12 @@ final class SightReader {
 
     /// What was changed begins with a count-off of its own. A round in free tempo that only leads there goes on where it stood.
     private func goOnChanged(_ runs: Bool, _ why: String) {
-        if !passages[playing].isFree || !passages[playing].isScheduled { (from, phase, hidden, isGap, free[playing]) = (0, .ready, 0, false, nil) }
         (isWaiting, isLast) = (false, false)
         ask()
+        // What was taken off the page comes again first.
         fill()
+        guard passages.indices.contains(playing) else { return close() }
+        if !passages[playing].isFree || !passages[playing].isScheduled { (from, phase, hidden, isGap, free[playing]) = (0, .ready, 0, false, nil) }
         current = row(at: from)
         sounding = sounding.filter { $0 < playing }
         tellClimb()
@@ -961,7 +965,7 @@ final class SightReader {
     func set(tempo beats: Int) {
         let beats = min(Timing.range.upperBound, max(Timing.range.lowerBound, beats))
         guard let now = timing, !now.isFree, now.tempo != beats else { return }
-        if let own = asked[playing] {
+        if let own = heardOrAsked {
             let quarters = passages[playing].tempo(of: beats)
             return choose {
                 guard own.question.isRow else { return $0[quiz: self.course.subject].tempo = quarters }
@@ -1039,7 +1043,7 @@ final class SightReader {
     /// The exercise at hand without a beat, or with it again: from its beginning, and nothing of what was played of it counts.
     func set(free: Bool) {
         guard let now = timing, now.isFree != free else { return }
-        if let own = asked[playing] {
+        if let own = heardOrAsked {
             guard let runs = halted() else { return }
             return ask(again: own, isLoose: free, runs)
         }
@@ -1058,9 +1062,6 @@ final class SightReader {
         takeOff(from: number, run: nil, isChosenAnew: false)
         (deck, keys) = order
         comeAgain(own, number > 0 && read[number - 1] == reading ? reading : nil, number)
-        (isWaiting, isLast) = (false, false)
-        fill()
-        guard passages.indices.contains(playing) else { return close() }
         goOnChanged(runs, isLoose ? "in free tempo" : "with the metronome")
     }
 
@@ -1080,7 +1081,8 @@ final class SightReader {
         guard let own = loose else { return }
         loose = nil
         (turns[own.number], read[own.number]) = (own.run, own.reading)
-        if let run = own.run { runs[run].climb.beginBeat() }
+        // Kept, as the climb comes again from there where the page began with it.
+        if let run = own.run { runs[run].climb.beginBeat(); keep(run) }
         guard let timed = own.timed else { return takeOff(from: own.number, run: nil, isChosenAnew: false) }
         let next = timed.again()
         next.isAgain = timed.isAgain

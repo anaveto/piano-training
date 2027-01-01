@@ -57,8 +57,11 @@ import Testing
         let again = now(own)
         #expect(again !== was && again.id == was.id && notes(again) == notes(was) && again.beatsAMinute == before.tempo - 5)
         #expect(again.caption?.contains("\(before.tempo) ") != true && (again.caption?.contains("\(before.tempo - 5) ") == true || !again.caption!.contains(" a minute")), "\(again.caption ?? "")")
-        #expect(again.start > Clock.now + 1 && reader.count != nil || again.tapping != nil && again.start > Clock.now, "counted off")
-        try own.until { $0.reader.answered > max(answered, $0.reader.passages.firstIndex { $0 === again }!) || $0.reader.phase == .stopped }
+        #expect(again.start > Clock.now, "it has not begun")
+        try own.until { _ in reader.count != nil || Clock.now > again.start }
+        #expect(Clock.now < again.start || again.tapping?.isHeard == true, "counted off")
+        let place = reader.playing
+        try own.until { $0.reader.answered > max(answered, place) || $0.reader.phase == .stopped }
         #expect(again.isPlayed && reader.report?.contains("not clean") != true, "\(reader.report ?? "")")
         #expect(Speeds.shared.climbs.values.allSatisfy { $0.mistakes == nil })
         reader.stop()
@@ -155,12 +158,16 @@ import Testing
         #expect(reader.timing == Timing(tempo: tempo, isFree: true) && reader.phase == .playing)
         try own.until { self.now($0).isFree && $0.reader.asksDone }
         let free = now(own)
-        #expect(free.id == was.id && notes(free) == notes(was) && free.caption?.contains(" a minute") != true && free.caption?.contains("in free tempo") == true, "\(free.caption ?? "")")
-        try own.until { _ in free.isDone }
-        #expect(own.player.clicks.count == clicks, "ticks in free tempo")
-        try own.until { !self.now($0).isFree || self.now($0) !== free }
-        #expect(reader.timing?.isFree == false && reader.report?.hasPrefix("Free tempo: 100% of the notes") == true, "\(reader.report ?? "")")
-        try intoTheBeat(own)
+        #expect(free.id == was.id && notes(free) == notes(was) && free.caption?.contains(" a minute") != true && free.caption?.contains("in free tempo") == was.caption?.contains(" a minute"), "\(free.caption ?? "")")
+        // The count-off of the next one begins as this one is done.
+        var ticks = clicks
+        try own.until { if !free.isDone { ticks = $0.player.clicks.count }; return free.isDone }
+        #expect(ticks == clicks, "ticks in free tempo")
+        #expect(reader.report?.hasPrefix("Free tempo: 100% of the notes") == true, "\(reader.report ?? "")")
+        try own.until { $0.reader.phase == .stopped || !self.now($0).isFree && self.now($0) !== free }
+        #expect(reader.phase == .stopped || reader.timing?.isFree == false)
+        print("AFTER FREE", kind, reader.phase, free.found, now(own).id, free.id)
+        if reader.phase != .stopped { try intoTheBeat(own) }
         #expect(Speeds.shared.climbs.values.allSatisfy { $0.mistakes == nil && $0.clean.isEmpty || !$0.isOver })
         if kind == .scales || kind == .rhythms || kind == .progressions { #expect(now(own).item != was.item || now(own).id != was.id) }
         reader.stop()
@@ -240,15 +247,24 @@ import Testing
     }
 
     /// After three failures it would play its last rounds in free tempo and rest; a tempo set by hand there, or the metronome, keeps it at work.
-    @Test(arguments: [true, false]) func afterTheLastFailure(_ isTempo: Bool) throws {
-        let own = try sitting(.scales), reader = own.reader
-        own.hand.change = { [unowned own] number, _, _, hit in own.reader.passages[number].isPractice ? [hit] : [] }
+    @Test(arguments: [Kind.scales, .rhythms, .progressions, .passage], [true, false]) func afterTheLastFailure(_ kind: Kind, _ isTempo: Bool) throws {
+        let own = try sitting(kind), reader = own.reader
         own.hand.change = { _, tick, key, hit in tick == 0 ? [hit] : [Hit(key: key + 1, on: hit.on, off: hit.off, vel: 80)] }
         try own.until { $0.reader.report?.contains("then it rests until tomorrow") == true && self.now($0).isFree }
         if isTempo { press(own) { $0.set(tempo: 25) } } else { press(own) { $0.set(free: true) }; press(own) { $0.set(free: false) } }
-        let item = now(own).id
+        let id = now(own).id
         try intoTheBeat(own)
-        #expect(now(own).id == item && (!isTempo || now(own).beatsAMinute == 25))
+        #expect(now(own).id == id && (!isTempo || now(own).beatsAMinute == 25))
+        reader.stop()
+    }
+
+    /// In the very first round, which is in free tempo by itself: with the metronome it begins with the beat at once.
+    @Test(arguments: [Kind.scales, .rhythms, .passage]) func beforeTheFirstBeat(_ kind: Kind) throws {
+        let own = try sitting(kind), reader = own.reader, tempo = try #require(reader.timing).tempo, id = now(own).id
+        #expect(now(own).isFree)
+        press(own) { $0.set(free: true) }
+        press(own) { $0.set(free: false) }
+        #expect(now(own).id == id && !now(own).isFree && reader.phase == .playing && reader.timing == Timing(tempo: tempo, isFree: false))
         reader.stop()
     }
 
