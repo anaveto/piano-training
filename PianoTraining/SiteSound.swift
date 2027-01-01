@@ -3,8 +3,13 @@ enum SiteSound {
     /// After half a minute in the background WebKit gives a page its sound back dead (https://bugs.webkit.org/show_bug.cgi?id=240646): it says "interrupted", or "running" with a clock that stands still, and what the site begins waits for it for ever. A call, an alarm or another app can do the same. Suspended and resumed, it goes again.
     static let script = #"""
     (() => {
-        let count = 0;
-        const tell = (kind, text) => { if (++count <= 300) webkit.messageHandlers.site.postMessage([kind, String(text).slice(0, 300)]); };
+        // A fault that comes again and again leaves room in the log for what comes after it. What the app goes by is no word for the log alone.
+        let count = 0, minute = 0;
+        const tell = (kind, text) => {
+            const now = Math.floor(Date.now() / 60000);
+            if (now != minute) [count, minute] = [0, now];
+            if (++count <= 60 || ["silent", "sounds"].includes(kind)) webkit.messageHandlers.site.postMessage([kind, String(text).slice(0, 300)]);
+        };
         const wait = time => new Promise(done => setTimeout(done, time));
         // WebKit may never answer.
         const within = (time, answer) => Promise.race([Promise.resolve(answer).catch(error => tell("sound", "refused, " + error)), wait(time)]);

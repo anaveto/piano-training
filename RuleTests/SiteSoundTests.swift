@@ -126,6 +126,15 @@ import Testing
         #expect(page.evaluateScript("isDone")!.toBool() && sounds)
     }
 
+    /// The same fault a thousand times does not fill the log, and a minute later the next one is told.
+    @Test func aFaultWithoutEnd() {
+        page.evaluateScript("for (let count = 0; count < 1000; count++) console.error('again')")
+        #expect(said("error").count == 60)
+        go(60)
+        page.evaluateScript("console.error('another')")
+        #expect(said("error") == ["error: another"])
+    }
+
     /// The log tells what the site does and what goes wrong, and nothing that stands behind the "?" of an address.
     @Test func whatGoesWrongIsTold() {
         page.evaluateScript("""
