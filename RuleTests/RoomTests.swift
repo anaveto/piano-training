@@ -166,6 +166,12 @@ import Testing
                     try #require(question.notes.map { $0 - question.notes[0] } == plain.notes.map { $0 - plain.notes[0] } && question.sounds.map(\.on) == plain.sounds.map(\.on), "\(item) in \(key.name) is another one")
                     // What is asked for is heard just there.
                     try #require(Set(question.notes).isSubset(of: question.sounds.map(\.key)), "\(item) in \(key.name): \(question.notes) sounds \(question.sounds.map(\.key))")
+                    // The chords that tell the key before a note lie there as well, and are the same ones: I, IV, V and I.
+                    if plain.kind == .degree {
+                        func classes(_ question: Question) -> [Set<Int>] { Dictionary(grouping: question.sounds, by: \.on).sorted { $0.key < $1.key }.map { Set($0.value.map { $0.key % 12 }) } }
+                        try #require(question.sounds.allSatisfy { $0.key >= lowest && $0.key <= highest }, "\(item) in \(key.name) sounds \(question.sounds.map(\.key))")
+                        try #require(classes(question) == classes(plain) && question.sounds.count == plain.sounds.count, "\(item) in \(key.name): \(classes(question))")
+                    }
                     if !plain.parts.isEmpty { try #require(question.sheet(tempo: 90) != nil && (question.hand == nil || question.parts.indices.contains(question.hand!)), "\(item) in \(key.name)") }
                 }
             }
@@ -968,9 +974,9 @@ import Testing
             let hasMore = (engine as? EarTrainer).map { $0.part == .rows && $0.rows.passages.first?.tapping?.symbols.isEmpty == false } ?? false
             #expect(await engine.answer(statistics, on: own.room), "\(number): \(asked) on \(keys) keys")
             if subject == .theory || subject == .chords { await go(5) { player.sounded.count > count } }
-            // The chords before a note tell its key, and what the other hand has is not asked for.
-            let heard = player.sounded.dropFirst(max(0, count)).first ?? [], isFree = asked.hasPrefix("degree") || hasMore
-            #expect(isFree ? heard.contains(where: own.room.range.contains) : heard.allSatisfy(own.room.range.contains), "\(asked) sounds \(heard) on \(keys) keys")
+            // What the other hand has is not asked for.
+            let heard = player.sounded.dropFirst(max(0, count)).first ?? []
+            #expect(hasMore ? heard.contains(where: own.room.range.contains) : heard.allSatisfy(own.room.range.contains), "\(asked) sounds \(heard) on \(keys) keys")
         }
         #expect(engine.score.right == engine.score.answers && engine.strays == 0)
         engine.stop()
