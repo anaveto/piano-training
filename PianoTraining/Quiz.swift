@@ -146,7 +146,7 @@ struct Quiz: Codable, Equatable {
         return (own.isEmpty ? near.isEmpty ? open : near : own).sorted { $0.rawValue < $1.rawValue }
     }
 
-    static let sizes = ["unison", "half step", "whole step", "minor third", "major third", "fourth", "tritone", "fifth", "minor sixth", "major sixth", "minor seventh", "major seventh", "octave",
+    static let sizes = ["unison", "half step", "whole step", "minor third", "major third", "perfect fourth", "tritone", "perfect fifth", "minor sixth", "major sixth", "minor seventh", "major seventh", "octave",
                         "minor ninth", "major ninth", "minor tenth", "major tenth"]
     /// A place of the key by its number in the major scale; in minor the raised ones say so.
     static func degree(_ number: Int, minor: Bool) -> String { minor && [4, 9, 11].contains(number) ? "♮" + degrees[number] : degrees[number] }
@@ -190,7 +190,7 @@ enum Clef: String, CaseIterable {
         case .bass: usual.map { $0 - 2 }
         case .alto: usual.map { $0 - 1 }
         case .tenor: sharps > 0 ? [2, 6, 3, 7, 4, 8, 5] : usual.map { $0 + 1 }
-        case .soprano: sharps > 0 ? [3, 7, 4, 8, 5, 9, 6] : usual.map { $0 + 2 }
+        case .soprano: sharps > 0 ? [3, 7, 4, 8, 5, 9, 6] : [6, 2, 5, 1, 4, 0, 3]
         }
         return Array(own.prefix(abs(sharps)))
     }
@@ -215,7 +215,25 @@ struct Question {
     var asks: String?, signature = 0, figures: String?
     var may: [Set<Int>] = []
     /// Notes, 0 to 11, that a moment may do without: the fifth of a chord with a seventh. And other chords that are right as well.
-    var lacks: [Set<Int>] = [], others: [Int: [[Written]]] = [:]
+    var lacks: [Set<Int>] = [], others: [Int: [Other]] = [:]
+    /// `name`: its numeral. `says`: what is said at the end when this one was played.
+    struct Other {
+        let notes: [Written], lacks: Set<Int>, name: String, says: String
+        func takes(_ classes: Set<Int>) -> Bool { let all = Set(notes.map { $0.key % 12 }); return classes == all || classes == all.subtracting(lacks) }
+    }
+    /// The chord that was played stands there from now on, by its own name; the one that was asked first is one of the others.
+    mutating func take(_ other: Other, at place: Int) {
+        let own = Other(notes: answer[place], lacks: lacks.indices.contains(place) ? lacks[place] : [], name: names.indices.contains(place) ? names[place] : "", says: says), from = answer.prefix(place).map(\.count).reduce(0, +)
+        if example == nil, from + own.notes.count <= sounds.count {
+            let (on, off) = (sounds[from].on, sounds[from].off)
+            sounds.replaceSubrange(from..<from + own.notes.count, with: other.notes.map { Sheet.Sounding(key: $0.key, on: on, off: off) })
+        }
+        (answer[place], says) = (other.notes, other.says)
+        if lacks.indices.contains(place) { lacks[place] = other.lacks }
+        if may.indices.contains(place) { may[place] = [] }
+        if names.indices.contains(place) { names[place] = other.name }
+        others[place]!.append(own)
+    }
     /// A tune whose chords are looked for: any that fit are right.
     var tune: Harmonising?
     /// A passage of a real piece; and answers in words, one of which is right.
@@ -612,7 +630,8 @@ struct Attempt {
     /// it is there, but another note is the lowest.
     enum Verdict { case open, moment, complete, right, turned, wrong }
 
-    let question: Question, exact: Bool
+    private(set) var question: Question
+    let exact: Bool
     private(set) var done = 0
     private(set) var played: [Int] = []
     private var held: Set<Int> = []
@@ -625,6 +644,8 @@ struct Attempt {
     /// The chords that were found for a tune, and the one that stands there now.
     private(set) var found: [Harmonising.Found] = []
     private var match: Harmonising.Found?
+    /// Another chord than the one that was asked, which is right as well and stands there now.
+    private var other: Question.Other?
 
     /// Once more after a wrong answer: keys that are down already belong to it, and what is left when one goes up can be right.
     private var isAgain = false
@@ -634,6 +655,12 @@ struct Attempt {
     private var want: [Written] { question.answer[done] }
     private var may: Set<Int> { question.may.isEmpty ? [] : question.may[done] }
     private var lacks: Set<Int> { question.lacks.isEmpty || done >= question.lacks.count ? [] : question.lacks[done] }
+
+    /// Two notes an octave or more apart are not one key, and not two that lie closer: a ninth is no second.
+    private func isWide(_ keys: Set<Int>) -> Bool {
+        guard question.kind == .interval, want.count == 2, abs(want[0].key - want[1].key) >= 12 else { return true }
+        return keys.max()! - keys.min()! >= 12
+    }
 
     /// The key belongs to the chord that is judged, and is not left over from the one before.
     func isNew(_ note: Int) -> Bool { !left.contains(note) }
@@ -666,7 +693,7 @@ struct Attempt {
             return .complete
         }
         let keys = Set(want.map(\.key))
-        guard done == 0, keys.count > 1, exact && may.isEmpty ? own == keys : classes == Set(keys.map { $0 % 12 }) else { return .open }
+        guard done == 0, keys.count > 1, exact && may.isEmpty ? own == keys : classes == Set(keys.map { $0 % 12 }), isWide(own) else { return .open }
         return question.turned && own.min()! % 12 != keys.min()! % 12 ? .turned : .complete
     }
 
@@ -708,26 +735,34 @@ struct Attempt {
         if want.count == 1 {
             let off = note - want[0].key
             guard exact ? off == 0 : question.isLine && shift != nil ? off == shift : off % 12 == 0 else { return .wrong }
+            // The written note is not its own octave.
+            if question.kind == .above, note == question.given.first?.first?.key { return .wrong }
             shift = off
             return advance()
         }
-        let own = held.subtracting(left)
-        for other in question.others[done] ?? [] where Set(own.map { $0 % 12 }).isSubset(of: Set(other.map { $0.key % 12 })) {
-            fullest = max(fullest, own.count)
-            return Set(other.map { $0.key % 12 }) == Set(own.map { $0 % 12 }) ? .complete : .open
-        }
+        let own = held.subtracting(left), sounding = Set(own.map { $0 % 12 }), others = question.others[done] ?? []
+        other = others.first { $0.takes(sounding) }
+        if other != nil { return .complete }
         let keys = Set(want.map(\.key)), classes = Set(keys.map { $0 % 12 })
-        guard own.allSatisfy({ exact && may.isEmpty ? keys.contains($0) : classes.contains($0 % 12) || may.contains($0 % 12) }) else { return .wrong }
-        guard exact && may.isEmpty ? own == keys : classes.isSubset(of: Set(own.map { $0 % 12 })) else {
+        guard own.allSatisfy({ exact && may.isEmpty ? keys.contains($0) : classes.contains($0 % 12) || may.contains($0 % 12) }),
+              // A chord has one seventh, not both.
+              question.kind != .leads || sounding.intersection(may).subtracting(classes).count < 2 else {
+            guard others.contains(where: { sounding.isSubset(of: Set($0.notes.map { $0.key % 12 })) }) else { return .wrong }
             fullest = max(fullest, own.count)
             return .open
         }
+        guard exact && may.isEmpty ? own == keys : classes.isSubset(of: sounding) else {
+            fullest = max(fullest, own.count)
+            return .open
+        }
+        guard isWide(own) else { return own.count < want.count ? .open : .wrong }
         return question.turned && own.min()! % 12 != keys.min()! % 12 ? .turned : .complete
     }
 
     /// The moment is right: on to the next one.
     mutating func advance() -> Verdict {
-        (done, fullest) = (done + 1, 0)
+        if let other { question.take(other, at: done) }
+        (done, fullest, other) = (done + 1, 0, nil)
         if let match { found.append(match) }
         match = nil
         guard done < question.answer.count else { return .right }

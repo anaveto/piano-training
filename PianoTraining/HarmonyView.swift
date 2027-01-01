@@ -85,7 +85,7 @@ struct ProgressionPicker: View {
                 }
                 .padding(.vertical, 6)
             }
-        } header: { Text("Progressions") } footer: { Text("In each group the most frequent ones first, counted in 136,000 songs and 1,186 jazz standards.") }
+        } header: { Text("Progressions") } footer: { Text("In each group the most frequent ones first, counted in 136,000 songs of the collection Chordonomicon and the 1,186 jazz standards of iRb.") }
     }
     #endif
 }
@@ -169,7 +169,7 @@ struct HarmonyMaterial: View {
             ForEach(Voicing.allCases, id: \.self) { voicing in
                 Toggle(voicing.name, voicing.details, isOn: Binding { own.voicings.contains(voicing) } set: { _ in settings.harmony.voicings.formSymmetricDifference([voicing]) }).spot(voicing.name).padding(.vertical, 4)
             }
-        } header: { Text("Voicings") } footer: { Text("Shell, rootless, fourths and Drop 2 are for chords with a seventh, the open chord for triads. Each chord comes in the position closest to the one before, and only that one is right.") }
+        } header: { Text("Voicings") } footer: { Text("The open chord is for triads. Shell, root with third and seventh, rootless, fourths, Drop 2 and upper structures are for chords with a seventh. Each chord comes in the position closest to the one before, and only that one is right.") }
         Section("Keys") { SightKeyPicker(keys: $settings.harmony.keys) }
     }
 }

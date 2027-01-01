@@ -87,7 +87,11 @@ extension Quiz {
         case .place: return Int(rest.dropFirst(5)).map { "\(degree($0, minor: rest.hasPrefix("minor"))) in \(rest.prefix(5))" }
         case .numeral: return parts.count == 2 ? "\(parts[1]) in \(parts[0])" : nil
         case .scale: return Material.named[rest].map { "\($0.name) scale" }
-        case .cadence: return parts.count == 2 ? cadences.first { $0.id == parts[1] }.map { "\($0.name) in \(parts[0])" } : nil
+        case .cadence: return parts.count == 2 ? cadences.first { $0.id == parts[1] }.map { own in
+            // The chords of minor have small numerals.
+            let isNamed = own.id != "full" && own.id != "two", chords = own.minor.replacingOccurrences(of: " ", with: "–")
+            return "\(isNamed || parts[0] == "major" ? own.name : own.id == "full" ? "Cadence " + chords : chords) in \(parts[0])"
+        } : nil
         case .tones: return rest == "tritone" ? "Tritone substitute" : parts.count == 2 ? "Relative \(parts[1])" : "Third and seventh of \(rest)"
         case .figures: return "Figured bass \(rest.replacingOccurrences(of: "#", with: "♯"))"
         case .name: return "The key \(rest)"
@@ -122,12 +126,17 @@ extension Question {
         let rest = Quiz.rest(item), parts = rest.split(separator: ":").map(String.init), home = tonic(key, from: 57)
         /// A chord in close position with its root from E3 to E♭4.
         func chord(_ numeral: Numeral) -> [Written] {
-            let own = numeral.root(in: key)
+            let own = numeral.root(in: key, most: 2)
             var root = Written(step: own.letter, alter: own.alter)
             while root.key < 52 { root.step += 7 }
             return numeral.type.intervals.map { above(root, $0.letters, $0.semitones) }
         }
-        func symbol(_ numeral: Numeral) -> String { numeral.symbol(in: key) }
+        func symbol(_ numeral: Numeral) -> String { numeral.symbol(in: key, most: 2) }
+        /// An augmented sixth: the flat sixth below, the raised fourth above, and what lies between.
+        func sixth(_ name: String) -> [Written] {
+            let more: [(Int, Int)] = name.hasPrefix("Ger") ? [(9, 15)] : name.hasPrefix("Fr") ? [(8, 14)] : []
+            return ([(5, 8), (7, 12)] + more + [(10, 18)]).map { above(tonic(key, from: 45), $0.0, $0.1) }
+        }
         /// The fifth of a chord with a seventh, if it is a perfect one.
         func fifth(_ numeral: Numeral) -> Set<Int> {
             let kinds = numeral.type.intervals
@@ -167,9 +176,8 @@ extension Question {
             guard parts.count == 2 else { return nil }
             out.asks = "Play \(parts[1]) in \(key.full)"
             if parts[1].hasSuffix("+6") {
-                // The flat sixth below, the raised fourth above, and what lies between.
-                let more: [(Int, Int)] = parts[1].hasPrefix("Ger") ? [(9, 15)] : parts[1].hasPrefix("Fr") ? [(8, 14)] : []
-                out.answer = [([(5, 8), (7, 12)] + more + [(10, 18)]).map { above(tonic(key, from: 45), $0.0, $0.1) }]
+                // With another note at the bottom it is no sixth: from the raised fourth up to the flat sixth is a third.
+                (out.answer, out.turned) = ([sixth(parts[1])], true)
                 out.says = out.answer[0].map(Chord.name).joined(separator: " ")
             } else if case let own = Quiz.chord(parts[1]), let bass = own.bass {
                 // What lies below that note goes above it.
@@ -193,11 +201,17 @@ extension Question {
             // A dominant may have its seventh.
             out.may = chords.map { numeral in numeral.letter == 4 && numeral.type == .major ? [(chord(numeral)[0].key + 10) % 12] : [] }
             out.lacks = chords.map(fifth)
-            // Another chord before the dominant makes a half cadence, too.
-            if own.id == "half" { out.others = [0: (key.isMinor ? ["iv", "ii°", "♭VI"] : ["IV", "ii", "vi"]).map { chord(Numeral($0)) }] }
+            // Any chord that leads to the dominant makes a half cadence, not only the tonic.
+            if own.id == "half" {
+                let all = key.isMinor ? ["iv", "ii°", "♭VI", "♭II", "V/V", "vii°/V", "iv7", "iiø7", "♭VImaj7", "V7/V", "vii°7/V"] : ["IV", "ii", "vi", "iii", "V/V", "vii°/V", "ii7", "IVmaj7", "vi7", "Imaj7", "iii7", "V7/V", "vii°7/V", "viiø7/V"]
+                out.others = [0: all.map { name in
+                    let numeral = Quiz.chord(name)
+                    return Other(notes: chord(numeral), lacks: fifth(numeral), name: name, says: "\(symbol(numeral)) – \(symbol(chords[1]))")
+                } + (key.isMinor ? ["It+6", "Fr+6", "Ger+6"] : []).map { Other(notes: sixth($0), lacks: [], name: $0, says: "\($0) – \(symbol(chords[1]))") }]
+            }
             // Chords with a seventh are named: nothing else tells that they have one.
             let text = chords.map(\.text).joined(separator: "–")
-            (out.names, out.asks) = (chords.map(\.text), own.id == "two" ? "Play \(text) in \(key.full)" : own.id == "backdoor" ? "Play the backdoor cadence, \(text), in \(key.full)" : own.name.hasPrefix("ii") || own.name.contains("–") ? "Play \(own.name.replacingOccurrences(of: "Cadence ", with: "the cadence ")) in \(key.full)" : "Play a \(own.name.prefix(1).lowercased())\(own.name.dropFirst()) in \(key.full)")
+            (out.names, out.asks) = (chords.map(\.text), own.id == "two" ? "Play \(text) in \(key.full)" : own.id == "backdoor" ? "Play the backdoor cadence, \(text), in \(key.full)" : own.id == "full" ? "Play the cadence \(text) in \(key.full)" : "Play a \(own.id == "neapolitan" ? own.name : own.name.prefix(1).lowercased() + own.name.dropFirst()) in \(key.full)")
             out.says = chords.map(symbol).joined(separator: " – ")
         case .tones:
             if rest == "tritone" {

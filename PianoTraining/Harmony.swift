@@ -58,15 +58,15 @@ struct Numeral: Hashable {
 
     init(letter: Int, semitones: Int, type: ChordType) { (text, self.letter, self.semitones, self.type, beats) = ("", letter, semitones, type, 4) }
 
-    /// Its root in a key; no root has two signs.
-    func root(in key: MusicKey) -> (letter: Int, alter: Int) {
+    /// Its root in a key. In the symbols of a progression no root has two signs: it is written on the next letter, G and not F𝄪. Where the place in the key is what is asked, `most` is 2.
+    func root(in key: MusicKey, most: Int = 1) -> (letter: Int, alter: Int) {
         let tonic = ((key.sharps * 4) % 7 + 7 + (key.isMinor ? 5 : 0)) % 7, home = ((key.sharps * 7) % 12 + 12 + (key.isMinor ? 9 : 0)) % 12
-        return Self.spelled((tonic + letter) % 7, (home + semitones) % 12, most: 1)
+        return Self.spelled((tonic + letter) % 7, (home + semitones) % 12, most: most)
     }
 
     /// Its lowest note in a key.
-    func low(in key: MusicKey) -> (letter: Int, alter: Int) {
-        let own = root(in: key)
+    func low(in key: MusicKey, most: Int = 1) -> (letter: Int, alter: Int) {
+        let own = root(in: key, most: most)
         guard let bass, let interval = type.intervals.first(where: { $0.letters + 1 == bass }) ?? type.intervals.last else { return own }
         return Self.spelled((own.letter + interval.letters) % 7, (Sheet.Pitch(step: own.letter, alter: own.alter).key + interval.semitones) % 12, most: 2)
     }
@@ -86,11 +86,11 @@ struct Numeral: Hashable {
         return (next, alter(next))
     }
 
-    func symbol(in key: MusicKey) -> String {
-        let (letter, alter) = root(in: key)
-        let name = Music.letters[letter] + ["♭", "", "♯"][alter + 1] + type.rawValue
+    func symbol(in key: MusicKey, most: Int = 1) -> String {
+        let (letter, alter) = root(in: key, most: most)
+        let name = Music.letters[letter] + ["𝄫", "♭", "", "♯", "𝄪"][alter + 2] + type.rawValue
         guard bass != nil else { return name }
-        return name + "/" + Self.name(low(in: key))
+        return name + "/" + Self.name(low(in: key, most: most))
     }
     static func name(_ note: (letter: Int, alter: Int)) -> String { Music.letters[note.letter] + ["♭♭", "♭", "", "♯", "♯♯"][note.alter + 2] }
 }

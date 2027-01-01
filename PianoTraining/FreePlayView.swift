@@ -13,6 +13,7 @@ struct FreePlayView: View {
         VStack(spacing: 8) {
             // Each has its place, also while it says nothing: the staves do not move.
             Text(play.chord?.symbol ?? " ").font(.system(size: 96, weight: .medium)).lineLimit(1).minimumScaleFactor(0.4)
+            Text(play.also.isEmpty ? " " : play.also).font(.title2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.5)
             Text(play.shown.isEmpty ? "Play anything" : play.names).font(.title).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.5)
             NotationView(moments: play.shown.isEmpty ? [] : [play.notes], room: .all, size: Double(settings.staffSize) / 100)
             if let keyboard = midi.connected, player.output != .iPad {

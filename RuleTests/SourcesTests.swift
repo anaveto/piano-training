@@ -4,6 +4,8 @@ import Testing
 /// Nothing is taught without a source outside the app: each entry of its tables and each text that explains has a line in Sources.swift, which names the place where it was looked up.
 /// A new or changed entry makes this fail with the line that is missing. First it is looked up, then the line is written: a textbook, a syllabus or a published score, never the app itself.
 @MainActor struct SourcesTests {
+    init() { begin() }
+
     struct Entry { let place: String, says: String
         /// A short number of the words (FNV-1a), so that a changed text is looked up again.
         var mark: String { String(format: "%08x", says.utf8.reduce(UInt32(2_166_136_261)) { ($0 ^ UInt32($1)) &* 16_777_619 }) }

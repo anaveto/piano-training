@@ -1,4 +1,4 @@
-import Foundation
+import AVFoundation
 import Testing
 
 /// What the app teaches, held against books. Every expected value is written out from the source named beside it, never from the app's own code.
@@ -37,7 +37,7 @@ import Testing
     /// comes before; a plagal one goes from IV to I; a deceptive one from V to another chord than I.
     @Test(arguments: [("perfect", "V7", "I", true), ("perfect", "V", "i", true), ("perfect", "I", "I", false), ("perfect", "V7/IV", "I/IV", false), ("imperfect", "V", "I", true), ("imperfect", "vii°", "I", false),
                       ("imperfect", "V4/2", "I6", false), ("imperfect", "VI", "i", false), ("plagal", "iv", "i", true), ("plagal", "ii7", "I", false), ("deceptive", "V7", "vi", true), ("deceptive", "V", "♭VI", true),
-                      ("deceptive", "V7", "I", false), ("half", "vii°7/V", "V", true), ("half", "ii6", "V", true), ("half", "V6/5", "I", false), ("half", "V7/V", "I/V", false)])
+                      ("perfect", "V6/5", "I", false), ("perfect", "V4/3", "i", false), ("imperfect", "V6/5", "I", true), ("deceptive", "V7", "I", false), ("half", "vii°7/V", "V", true), ("half", "ii6", "V", true), ("half", "V6/5", "I", false), ("half", "V7/V", "I/V", false)])
     func chordsOfAnEnding(_ ending: String, _ before: String, _ last: String, _ isRight: Bool) { #expect(ExampleBook.bearsOut(ending, before, last) == isRight) }
 
     /// G B D under G, then C in the bass with C or E on top, in C major; the tune may go on over the last chord.
@@ -196,5 +196,147 @@ import Testing
     @Test(arguments: [("7♯11", "E G♭ B♭ D"), ("13♭9", "E A B♭ D♭"), ("7♭13", "E A♭ B♭ D"), ("9", "E A B♭ D"), ("m7", "E♭ G B♭ D"), ("maj7", "E G B D")]) func rootlessHasTheNoteThatTheSymbolNames(_ kind: String, _ notes: String) throws {
         let chord = Numeral(letter: 0, semitones: 0, type: try #require(ChordType(rawValue: kind)))
         for voicing in [Voicing.rootless, .spread] { #expect(Set(try #require(voicing.voiced([chord], in: MusicKey(rawValue: 7)))[0].joined().map { $0.key % 12 }) == classes(notes), "\(voicing)") }
+    }
+}
+
+/// Theory, intervals by ear and the names of chords.
+@MainActor struct TaughtTheoryTests {
+    nonisolated private static let cMajor = MusicKey(rawValue: 7), cMinor = MusicKey(rawValue: 19)
+    private func question(_ item: String, _ key: MusicKey) throws -> Question { try #require(Question.theory(item, in: key, tempo: 90)) }
+
+    /// Strikes chord after chord and lets each go, up to the first wrong key: what the last chord was, and the question as it stands then.
+    private func play(_ question: Question, _ chords: [[Int]]) -> (verdict: Attempt.Verdict, question: Question) {
+        var attempt = Attempt(question, exact: false), last = Attempt.Verdict.open
+        for chord in chords {
+            for key in chord {
+                last = attempt.key(key, true)
+                if last == .wrong { return (last, attempt.question) }
+            }
+            if last == .complete { last = attempt.advance() }
+            for key in chord { _ = attempt.key(key, false) }
+        }
+        return (last, attempt.question)
+    }
+
+    /// Open Music Theory, "Roman Numerals": capitals are major triads, small ones minor; "ii–V–I": in minor iiø7–V7–i7. In C minor F A♭ C comes first, and F A C is another chord.
+    @Test func cadencesInMinorHaveSmallNumerals() throws {
+        let full = try question("cadence:minor:full", Self.cMinor)
+        #expect(full.asks == "Play the cadence iv–V–i in C minor" && play(full, [[53, 56, 60], [55, 59, 62], [60, 63, 67]]).verdict == .right)
+        #expect(Quiz.name("cadence:minor:full") == "Cadence iv–V–i in minor" && Quiz.name("cadence:minor:two") == "iiø7–V7–i7 in minor" && Quiz.name("cadence:major:two") == "ii–V–I in major")
+    }
+    /// Open Music Theory, "The ♭II6 chord": named after Naples.
+    @Test func neapolitanHasACapital() throws { #expect(try question("cadence:major:neapolitan", Self.cMajor).asks == "Play a Neapolitan cadence in C major") }
+
+    /// Open Music Theory, "Introduction to Harmony": a half cadence is x–V, "where x is any of a variety of harmonies"; Wikipedia, "Cadence": V of V, ii, vi, IV, I "or any other chord".
+    nonisolated private static let halves: [(MusicKey, [Int], String, String)] = [
+        (cMajor, [60, 64, 67], "I", "C – G"), (cMajor, [53, 57, 60], "IV", "F – G"), (cMajor, [50, 54, 57], "V/V", "D – G"), (cMajor, [50, 53, 57, 60], "ii7", "Dm7 – G"), (cMajor, [50, 53, 60], "ii7", "Dm7 – G"), (cMajor, [53, 57, 60, 64], "IVmaj7", "Fmaj7 – G"),
+        (cMajor, [50, 54, 57, 60], "V7/V", "D7 – G"), (cMajor, [57, 60, 64, 67], "vi7", "Am7 – G"), (cMinor, [50, 53, 56, 60], "iiø7", "Dm7♭5 – G"), (cMinor, [56, 60, 66], "It+6", "It+6 – G"), (cMinor, [56, 60, 63, 66], "Ger+6", "Ger+6 – G"),
+    ]
+    @Test(arguments: halves) func whatLeadsToAHalfCadence(_ key: MusicKey, _ first: [Int], _ numeral: String, _ says: String) throws {
+        let own = play(try question("cadence:\(key.isMinor ? "minor" : "major"):half", key), [first, [55, 59, 62]])
+        #expect(own.verdict == .right && own.question.names == [numeral, "V"] && own.question.says == says)
+        // The page shows the chord that was played, and it sounds so.
+        #expect(Set(first).isSubset(of: Set(own.question.answer[0].map { $0.key })) || Set(first.map { $0 % 12 }).isSubset(of: Set(own.question.answer[0].map { $0.key % 12 })))
+        #expect(Set(own.question.sounds.filter { $0.on == 0 }.map(\.key)) == Set(own.question.answer[0].map(\.key)))
+    }
+    @Test func noOtherKeyOpensAHalfCadence() throws { #expect(play(try question("cadence:major:half", Self.cMajor), [[61, 64, 68]]).verdict == .wrong) }
+
+    /// Open Music Theory, "La in the Bass": V may go to vi. Who played it reads its own name, and what the piece has.
+    private func afterSeventh() -> Question {
+        var own = Question(item: "leads:major:V7", kind: .leads, key: Self.cMajor)
+        (own.answer, own.may, own.says) = ([[Written(key: 60), Written(key: 64), Written(key: 67)]], [[10, 11]], "V7 leads to I in C major: C")
+        own.others = [0: [.init(notes: [Written(key: 57), Written(key: 60), Written(key: 64)], lacks: [], name: "vi", says: "After V7 vi is right, too: Am. Here V7 leads to I in C major: C")]]
+        return own
+    }
+    /// "Chord Symbols": a chord has one seventh.
+    @Test(arguments: [([60, 64, 67], true), ([60, 64, 67, 71], true), ([60, 64, 67, 70], true), ([57, 60, 64], true), ([60, 64, 67, 70, 71], false), ([62, 65, 69], false)])
+    func whatFollowsASeventh(_ keys: [Int], _ isRight: Bool) { #expect((play(afterSeventh(), [keys]).verdict == .right) == isRight) }
+    @Test func theChordThatWasPlayedStandsThere() {
+        let own = play(afterSeventh(), [[57, 60, 64]]).question
+        #expect(own.answer[0].map(\.key) == [57, 60, 64] && own.says.hasPrefix("After V7 vi is right, too"))
+    }
+    /// "Roman Numerals": I is a major chord and i a minor one. V7 in A♭ major before an A♭m does not lead to I.
+    @Test(arguments: [("major:V7", "", true), ("major:V7", "m", false), ("major:V7/ii", "m", true), ("major:V7/ii", "", false), ("minor:V7", "m", true), ("minor:V7", "", false), ("minor:V7/♭VI", "", true), ("major:V7/V", "maj7", true)])
+    func theGoalHasItsMode(_ item: String, _ next: String, _ isRight: Bool) throws { #expect(ExampleBook.isGoal(try #require(ChordType(rawValue: next)), of: item) == isRight) }
+
+    /// Open Music Theory, "Augmented Sixth Chords": "le" is in the bass, A♭ in C minor, and F♯ above it; the other way round it is a third.
+    @Test(arguments: [("It+6", [56, 60, 66]), ("Fr+6", [56, 60, 62, 66]), ("Ger+6", [56, 60, 63, 66])])
+    func anAugmentedSixthStandsOnItsFlatSixth(_ name: String, _ keys: [Int]) throws {
+        let own = try question("numeral:minor:\(name)", Self.cMinor)
+        #expect(play(own, [keys]).verdict == .right && play(own, [[54] + keys.dropLast()]).verdict == .turned)
+    }
+
+    /// Open Music Theory, "Roman Numerals": the numeral is the degree of the root. vii° in G♯ minor stands on F𝄪, ♭II in A♭ major on B𝄫.
+    @Test(arguments: [("numeral:minor:vii°7", 27, ["F𝄪", "A♯", "C♯", "E"]), ("numeral:major:♭II", 3, ["B𝄫", "D♭", "F♭"]), ("numeral:major:♭VI", 2, ["B𝄫", "D♭", "F♭"])])
+    func rootsStandOnTheirDegree(_ item: String, _ key: Int, _ notes: [String]) throws { #expect(try question(item, MusicKey(rawValue: key)).answer[0].map(Chord.name) == notes) }
+    /// Every chord by its numeral comes in every key.
+    @Test func noNumeralLacksAKey() {
+        let none = Quiz.theory.filter { Quiz.kind($0) == .numeral || Quiz.kind($0) == .cadence }.flatMap { item in (Quiz.theoryKeys(item) ?? []).filter { Question.theory(item, in: $0, tempo: 90) == nil }.map { "\(item) in \($0.full)" } }
+        #expect(none.isEmpty, "\(none.count): \(none.prefix(12))")
+    }
+
+    /// "Chord Symbols": Cm7 and Cm7♭5 have the same third and seventh.
+    @Test func theLowFifthTellsTheKind() throws {
+        #expect(try #require(Quiz.explained("tones:m7♭5")).contains("low fifth belongs to the kind") && #require(Quiz.explained("tones:m7")).contains("root and fifth do not"))
+    }
+
+    /// "Intervals": an octave has two notes, and a ninth is wider than it.
+    @Test(arguments: [(12, [60], Attempt.Verdict.open), (12, [60, 72], .right), (14, [60, 62], .wrong), (14, [60, 74], .right), (2, [60, 62], .right)])
+    func wideIntervalsByEar(_ size: Int, _ keys: [Int], _ verdict: Attempt.Verdict) {
+        var own = Question(item: "interval:t\(size)", kind: .interval, key: Self.cMajor)
+        own.answer = [[Written(key: 48), Written(key: 48 + size)]]
+        #expect(play(own, [keys]).verdict == verdict)
+    }
+    /// The same key is a unison and no octave.
+    @Test func anOctaveAboveIsAnotherKey() throws {
+        let own = try question("above:u12", Self.cMajor), low = own.given[0][0].key
+        #expect(play(own, [[low]]).verdict == .wrong && play(own, [[low + 12]]).verdict == .right)
+    }
+    /// "Intervals": seconds are minor or major, fourths and fifths perfect.
+    @Test func intervalsHaveTheirNames() throws {
+        #expect(Quiz.name("interval:u5") == "Perfect fourth up" && Quiz.name("interval:d7") == "Perfect fifth down")
+        #expect(try #require(Quiz.explained("interval:u1")).contains("minor second") && #require(Quiz.explained("interval:u2")).contains("major second"))
+    }
+    /// MuseScore, Verovio and LilyPond: in the soprano clef B♭ stands in the third space, E♭ on the second line, and so on, none above the staff.
+    @Test func flatsInTheSopranoClef() { #expect(Clef.soprano.signs(-7) == [6, 2, 5, 1, 4, 0, 3]) }
+    /// Open Music Theory writes III, VI and VII in minor; here they have a flat, and it is said why.
+    @Test func theFlatOfANumeralIsExplained() throws { #expect(try #require(Quiz.explained("numeral:minor:♭VI")).contains("♭ because it is a half step lower than in major")) }
+
+    /// Wikipedia, "Thirteenth": C13 has C E G B♭ A, and its symbol does not say which ninth; "Eleventh chord"; Open Music Theory, "Chord Symbols".
+    @Test(arguments: [([48, 52, 55, 58, 69], "C13"), ([48, 52, 55, 59, 69], "Cmaj13"), ([48, 51, 55, 58, 65], "Cm11"), ([48, 53, 55, 58, 62], "C9sus4"), ([48, 57, 64, 67, 71], "Cmaj13"), ([57, 60, 64, 67, 71], "Am9")])
+    func largeChordsKeepTheirRoot(_ keys: [Int], _ name: String) { #expect(Chord.named(keys)?.symbol == name) }
+    /// Wikipedia, "Sixth chord": C6 is an Am7 over its third, "tonally ambiguous".
+    @Test(arguments: [([60, 64, 67, 69], "also Am7/C"), ([64, 67, 69, 72], "also C6/E"), ([60, 64, 67], "")])
+    func otherNamesAreTold(_ keys: [Int], _ text: String) {
+        var play = FreePlay()
+        for key in keys { play.key(key, true, at: 1) }
+        #expect(play.also == text)
+    }
+    @Test func ownChordsHaveTheSameNames() { #expect(OwnChords.chord([64, 67, 69, 72])?.root == 9 && OwnChords.chord([64, 67, 69, 72])?.type.rawValue == "m7") }
+
+    /// Wikipedia, "Piano key frequencies" and "Stretched tuning": the highest keys of a piano are tuned up to about 35 cents sharp; B7 and C8 were nearly a half step.
+    @Test(arguments: [(105, 3520.0), (107, 3951.07), (108, 4186.01)])
+    func theHighestKeysAreInTune(_ key: UInt8, _ pitch: Double) throws {
+        let engine = AVAudioEngine(), piano = AVAudioUnitSampler(), format = try #require(AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1))
+        engine.attach(piano)
+        engine.connect(piano, to: engine.mainMixerNode, format: nil)
+        try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 4096)
+        try engine.start()
+        try piano.loadSoundBankInstrument(at: try #require(Bundle.main.url(forResource: "Piano", withExtension: "sf2")), program: 0, bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB), bankLSB: 0)
+        piano.startNote(key, withVelocity: 100, onChannel: 0)
+        var sound: [Float] = []
+        while sound.count < 16384 {
+            let buffer = try #require(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 4096))
+            _ = try engine.renderOffline(4096, to: buffer)
+            sound += UnsafeBufferPointer(start: try #require(buffer.floatChannelData)[0], count: Int(buffer.frameLength))
+        }
+        // The strength of each pitch around the one that the key has, in steps of five cents.
+        let part = sound.suffix(11025).map(Double.init), strongest = stride(from: -120.0, through: 120, by: 5).max { a, b in strength(a) < strength(b) }!
+        func strength(_ cents: Double) -> Double {
+            let turn = 2 * Double.pi * pitch * pow(2, cents / 1200) / 44100
+            let (x, y) = part.enumerated().reduce((0.0, 0.0)) { ($0.0 + $1.element * cos(turn * Double($1.offset)), $0.1 + $1.element * sin(turn * Double($1.offset))) }
+            return x * x + y * y
+        }
+        #expect(abs(strongest) <= 45, "\(strongest) cents")
     }
 }

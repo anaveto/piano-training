@@ -430,13 +430,13 @@ struct TrainingRows: Rowed {
             Text("Chord notation")
         }
         Section {
-            Toggle("The fifth may be missing", "Chords of four and more notes are right without their fifth, as they are often played.", isOn: $settings.omissions)
+            Toggle("The fifth may be missing", "Chords of four and more notes are right without their fifth, as they are often played; m11 and chords with a 13 without their ninth, 11 and maj11 without their third.", isOn: $settings.omissions)
             Toggle("The root may be missing", "Larger chords are right without their root, as when a bass player has it.", isOn: $settings.rootless)
             Toggle("The root has to be the lowest note", "Only chords with the root at the bottom are right. Off: the notes may lie in any order.", isOn: $settings.rootLowest)
         } header: {
             Text("What is right")
         } footer: {
-            Text("Where the symbol changes the fifth, it is needed. In thirteenths the ninth may be missing, too. With a bass note in the symbol, that one is always the lowest.")
+            Text("Where the symbol changes the fifth, it is needed. With a bass note in the symbol, that one is always the lowest.")
         }
     }
 

@@ -78,8 +78,9 @@ struct OwnChords: Equatable {
         return sharps > place ? 1 : -sharps > 6 - place ? -1 : 0
     }
 
-    /// What it is called: the simplest chord whose notes these are, over its lowest note if it can be.
+    /// What it is called: as Free play calls it, else the simplest chord whose notes these are, over its lowest note if it can be.
     static func chord(_ keys: [Int]) -> (root: Int, type: ChordType)? {
+        if let own = Chord.named(keys), simple.contains(own.type), keys.contains(where: { $0 % 12 == own.root }), own.bass == nil || own.type.intervals.contains(where: { $0.semitones % 12 == own.bass }) { return (own.root, own.type) }
         let notes = Set(keys.map { $0 % 12 }), low = (keys.min() ?? 0) % 12
         for root in [low] + notes.subtracting([low]).sorted() {
             if let type = simple.first(where: { type in Set(type.intervals.map { ($0.semitones + root) % 12 }) == notes }) { return (root, type) }

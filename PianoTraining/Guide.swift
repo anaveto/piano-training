@@ -202,7 +202,10 @@ struct Guide: Equatable {
                 "From easy to hard": "One note at a time, then more octaves, then two or more notes in a row."])
         case .chords:
             return Guide("Chord notation", "Play the chord that the symbol names, in any octave.", [
-                "What to do": "All notes of the chord, in one hand or both, in any position. A note may be doubled in another octave: C E G C is C, as C E G is, and the symbol stays the same. Only a letter after a slash, as in C/E, asks for that bass note." + unknown + skip,
+                "What to do": "All notes of the chord, in one hand or both, \(settings.rootLowest ? "with the root as the lowest note" : "in any position"). A note may be doubled in another octave: C E G C is C, as C E G is, and the symbol stays the same. Only a letter after a slash, as in C/E, asks for that bass note." + unknown + skip,
+                "What may be missing": (settings.omissions ? "The fifth in chords of four and more notes, unless the symbol changes it; the ninth in m11 and in chords with a 13; the third in 11 and maj11." : "Nothing of the chord itself.")
+                    + (settings.rootless ? " The root, where a bass player would have it." : "") + (settings.omissions ? " Over a bass note that is no note of the chord its root: Dm7/G is G with F A C." : ""),
+                "What may be added": "The 9 to chords with ♯11 or ♭13, the 11 to 13, maj13 and m13, the 13 to 9♯11.",
                 "Chord symbols": symbols + further,
                 "From easy to hard": "Major and minor chords first, then sevenths, then all others, the most frequent in music first.",
                 "Level": "Of the tunes whose symbols you can read: in four of five of them you know at least nine symbols of ten."])
@@ -215,7 +218,10 @@ struct Guide: Equatable {
                     : kind.hasBeat && subject != .byEar ? "Notes, lengths, tempo and rests, as strictly as in Sight reading, \(isExact ? "in the right octave" : [.bass, .progression].contains(kind) ? "each in any octave" : "in any octave that you stay in")." + (kind == .progression && !isExact ? Self.doubled : "") + " The first try counts."
                     : kind == .melody ? "Notes, lengths, tempo and rests, as strictly as in Sight reading, \(isExact ? "in the right octave" : "in any octave that you stay in"). Of the easiest phrases only the notes count, until one was right. The first try counts."
                     : kind == .side ? "Only the direction: any key above or below the first note, or the same key."
-                    : "The right notes" + ([.staff, .far, .clef].contains(kind) ? ", in the written octave." : isExact ? ", in the right octave." : ", in any octave." + (kind.hasChords ? Self.doubled : "")) + (subject != .theory ? " The first try counts. The speaker button plays the question again." : ""),
+                    : kind.isExample && ![.leads, .made, .home, .moved].contains(kind) ? "The right answer. The first try counts."
+                    : "The right notes" + ([.staff, .far, .clef].contains(kind) ? ", in the written octave." : isExact ? ", in the right octave." : kind == .above ? ", in any octave, also on the other side of the written one." : [.interval, .scale, .mode, .voices].contains(kind) ? ", in any octave that you stay in." : ", in any octave." + (kind.hasChords ? Self.doubled : ""))
+                        + (kind.hasChords ? (subject == .theory ? " The fifth of a chord with a seventh may be left out." : kind == .progression ? " The ninth of V7 may be added." : "") + " Three or more keys that you let go before the chord is complete are an answer." : "")
+                        + " The first try counts." + (subject != .theory ? " The speaker button plays the question again." : ""),
                 "How it goes on": kind.hasBeat ? stays(settings, isHeard: true, isFree: isFree) : nil])
             // What the very item means, unless that would be the answer.
             if facts.isOpen || !Quiz.isAnswer(item), let text = Quiz.explained(item, besides: facts.isOpen ? nil : facts.asked) { own.rows.insert(Row(head: Quiz.name(item) ?? kind.title, text: text), at: 0) }
@@ -256,13 +262,13 @@ extension Guide {
         ("Half step", ["half step", "half steps", "whole step"], "from one piano key to the next, black or white. A whole step is two of them."),
         ("Sharp ♯ and flat ♭", ["sharp", "sharps", "flat", "flats", "♭", "signs", "sign"], "♯ makes a note a half step higher, ♭ a half step lower."),
         ("Octave", ["octave", "octaves"], "from a note to the next one with the same name, 12 half steps away."),
-        ("Scale", ["scale"], "the seven notes that a piece is built from, in a row up to the octave. C major: C D E F G A B C."),
+        ("Scale", ["scale"], "the notes that a piece is built from, in a row up to the octave. Major and minor have seven: C major is C D E F G A B C."),
         ("Key, as in C major", ["of the key", "in the key", "every key", "all keys", "the key", "major key", "relative key"], "the scale a piece uses, named after its first note, where the music comes to rest."),
         ("Tonic", ["tonic"], "the first note of the key, its home: C in C major."),
         ("Signature", ["signature"], "the sharps or flats at the beginning of each line. They hold for the whole line and tell the key."),
         ("Chord", ["chord", "chords"], "three or more notes that belong together. A major chord has 4 half steps, then 3: C E G. A minor chord has 3, then 4: C E♭ G."),
         ("Root", ["root"], "the note that a chord is built on and named after: C in C, Cm and C7."),
-        ("Third, fifth, seventh, ninth", ["third", "thirds", "fifth", "seventh", "sevenths", "ninth", "thirteenth", "sixth", "fourth"], "notes counted along the scale, the first one included. From C: E is the third, G the fifth, B or B♭ the seventh, D above the octave the ninth."),
+        ("Third, fifth, seventh, ninth", ["third", "thirds", "fifth", "seventh", "sevenths", "ninth", "thirteenth", "sixth", "fourth"], "notes counted along the scale, the first one included. From C: E or E♭ is the third, G the fifth, B or B♭ the seventh, D above the octave the ninth."),
         ("Bass note", ["bass note", "bass notes", "lowest note", "lowest notes"], "the lowest note that sounds. It need not be the root."),
         ("Position, inversion", ["position", "inversion"], "which note of the chord is lowest. C E G has its root there; E G C is the first inversion, G C E the second."),
         ("Progression", ["progression", "progressions"], "chords that follow each other, as in the verse of a song."),
@@ -274,7 +280,7 @@ extension Guide {
         ("Motif", ["motif"], "a few notes with a rhythm, easy to remember, that come back in other places."),
         ("Trading fours", ["trading fours"], "taking turns, four bars each."),
         ("Mode", ["mode", "dorian", "mixolydian", "lydian", "phrygian", "locrian"], "the seven notes of a major scale, starting from another of them. Dorian: D E F G A B C D."),
-        ("Pentatonic and blues scale", ["pentatonic", "blues scale"], "five notes of the major scale that fit over most chords of their key, C D E G A in C; and the scale of the blues, C E♭ F G♭ G B♭."),
+        ("Pentatonic and blues scale", ["pentatonic", "blues scale"], "five notes of the major scale that fit over most chords of their key, C D E G A in C; and the scale of the blues, C E♭ F F♯ G B♭, where F♯ is also written G♭."),
         ("Tritone", ["tritone"], "six half steps, half an octave."),
         ("Ledger line", ["ledger line"], "a short line for a note above or below the staff."),
         ("Clef", ["clef", "clefs"], "the sign at the beginning of a line. It says which note is where."),
@@ -364,12 +370,12 @@ extension Quiz.Kind {
         case .signature: "Play the tonic of the signature, or the sharps or flats of a key in order, then its tonic."
         case .above: "Play the note this far above or below the written one."
         case .place: "Play the note at this place in the key."
-        case .numeral: "Play the chord at this place in the key. With figures behind the numeral, as in V6, its lowest note counts, too; without them any position is right."
+        case .numeral: "Play the chord at this place in the key. With figures behind the numeral, as in V6, its lowest note counts, too; the lowest note of It+6, Fr+6 and Ger+6 is ♭6. Of all others any position is right."
         case .scale: "Play the scale from its tonic up to the octave."
         case .cadence: "Play the chords one after the other, in any position."
-        case .tones: "Play the notes or the chord asked for."
+        case .tones: "Play the notes or the chord asked for, in any position."
         case .figures: "Play the chord that the figures ask for over the bass note."
-        case .tune: "Play a chord that fits the notes of the tune, bar by bar."
+        case .tune: "Play a chord that fits the notes of the tune, at each place that is marked."
         case .far: "Play the written note in its octave."
         case .clef: "Play the written note; the clef is not treble or bass."
         case .made: "A chord that is new: play its coloured notes together, with the same note at the bottom. Then say which chord it is, and later find it where nothing is coloured. Tap the answer, or play its key."
@@ -381,12 +387,13 @@ extension Quiz.Kind {
         }
     }
 
+    private static let signs = " The sharps and flats at the clef hold for every note with that letter, in every octave."
     var help: String {
         switch self {
         case .side: "The first note is on the staff. Higher notes are to the right on the piano, lower ones to the left. Hum both notes: does your voice go up or down?"
         case .voices: "The first two notes are on the staff. Follow the lower line first, then the upper one. Some notes stay while the other line moves on: do not play them again."
         case .name: "The white keys are C D E F G A B, again and again. C is just left of each group of two black keys, F just left of each group of three. A sharp ♯ is the next key to the right, a flat ♭ the next one to the left."
-        case .staff: "The treble clef curls round the line of G4, the G above middle C. The two dots of the bass clef sit around the line of F3, the F below it. From there each line and each space is one white key further."
+        case .staff: "The treble clef curls round the line of G4, the G above middle C, which is C4. The two dots of the bass clef sit around the line of F3, the F below it. From there each line and each space is one white key further." + Self.signs
         case .interval: "The first note is on the staff. Hear how far away the second one is, sing it, and play both."
         case .mode: "Listen for the half steps: in a major scale between 3 and 4 and between 7 and 8. A low third makes it minor, a high fourth or a low second gives a mode its colour."
         case .degree: "The chords tell you which note is home. Hear how far the last note is from it: 1 is home, 5 the fifth note of the scale."
@@ -398,14 +405,14 @@ extension Quiz.Kind {
         case .place: "Count from the tonic in the major scale; ♭ and ♯ move the note by a half step. In minor the third, sixth and seventh notes are ♭3, ♭6 and ♭7; ♮ is the note of the major scale."
         case .numeral: "The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. Figures name the lowest note: 6 the third, 6/4 the fifth; of a chord with a seventh 6/5 the third, 4/3 the fifth, 4/2 the seventh. V7/ii is the V7 of the key of ii. ♭ and ♯ count from the major scale, in minor too: ♭VI in C minor is A♭. Many books write VI there, without the ♭."
         case .scale: "You know a mode by its place in the major scale: Dorian from the second note, Mixolydian from the fifth, and so on."
-        case .cadence: "Perfect: V–I. Plagal: IV–I. Half: it stops on V. Deceptive: V goes to vi instead of I, in minor to ♭VI. Neapolitan: ♭II before V. British books call a half cadence imperfect and a deceptive one interrupted. Numerals, where there are any, name the chords. Any octave and any position will do."
+        case .cadence: "Perfect: V–I. Plagal: IV–I. Half: it stops on V, and any chord that leads there may come before it. Deceptive: V goes to vi instead of I. Neapolitan: ♭II before V. In minor the chords are V–i, iv–i, and V–♭VI. V may have its seventh. British books call a half cadence imperfect and a deceptive one interrupted. Numerals, where there are any, name the chords. Any octave and any position will do."
         case .tones: "Guide tones are the third and the seventh. The relative key has the same signature. The substitute for V7 is a tritone away."
         case .figures: "The figures count from the bass note up: 6 is a chord in first inversion, 6 4 one in second, 7 one with a seventh. A sign without a number is for the third above the bass: in minor it makes the leading note."
-        case .tune: "Look for a chord with the long notes and those on the beat. I, IV and V fit most tunes."
-        case .far: "Count from the nearest octave that you know: each ledger line is a third."
-        case .clef: "The alto and tenor clefs mark middle C, on the third and the fourth line; the soprano clef on the first."
+        case .tune: "A chord is right if it has the longest note, and most of the others; notes on the beat count double. I, IV and V fit most tunes. The chords of the key count, the dominants that lead to them, and those of the major or minor key on the same tonic. A chord with a seventh may lack its fifth or have a ninth; I and IV may have a sixth. The chord that the tune has in its book is always right."
+        case .far: "Count from the nearest octave that you know: from one ledger line to the next is a third." + Self.signs
+        case .clef: "The alto and tenor clefs mark middle C, on the third and the fourth line; the soprano clef on the first." + Self.signs
         case .made: "Find the lowest note first, then the others, each once. What does not fit into thirds over one root passes by and is left out."
-        case .leads: "Look for the leading note, a half step under its goal: it goes up, and the seventh of the chord goes down. What they reach belongs to the next chord."
+        case .leads: "Look for the leading note, a half step under its goal: it goes up, and the seventh of the chord goes down. What they reach belongs to the next chord. After V and V7 vi is right, too, in minor ♭VI. The chord may have its seventh."
         case .home: "Look at the signature, at the signs in the bars, and at the last chord. A major key and a minor one share each signature."
         case .ending: "Look at the last two chords and at the lowest notes: V to I closes, V alone leaves it open. The note on top is the highest one at the moment when I comes. British books call every V–I perfect, a half cadence imperfect and a deceptive one interrupted."
         case .foreign: "Look at the note before and the note after: steps or a leap, the same direction or back?"

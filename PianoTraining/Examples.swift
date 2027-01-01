@@ -115,12 +115,20 @@ struct ExampleBook {
         guard Quiz.parts(last).goal == nil, ending == "half" || Quiz.parts(before).goal == nil else { return false }
         let isHome = last == "I" || last == "i"
         return switch ending {
-        case "perfect", "imperfect": degree(before) == "V" && isHome
+        // The strongest ending has both chords on their roots.
+        case "perfect": degree(before) == "V" && isHome && Quiz.parts(before).figure.isEmpty
+        case "imperfect": degree(before) == "V" && isHome
         case "plagal": degree(before).uppercased() == "IV" && isHome
         case "deceptive": degree(before) == "V" && !["", "I"].contains(degree(last).uppercased())
         case "half": degree(last) == "V"
         default: true
         }
+    }
+
+    /// The chord that comes is the one that the numeral leads to, major or minor: V7 in A♭ major may be followed by A♭m, and the page would name I. `item`: "major:V7/ii".
+    static func isGoal(_ type: ChordType, of item: String) -> Bool {
+        let goal = item.split(separator: ":").last.flatMap { Quiz.parts(String($0)).goal } ?? (item.hasPrefix("minor") ? "i" : "I")
+        return type.intervals.contains { $0.letters == 2 && $0.semitones == 3 } == (goal.first { "iIvV".contains($0) }?.isLowercase == true)
     }
 
     /// What the page shows bears out which note is on top: the highest one that sounds when the tonic comes in the bass, after the chord before, which begins at `from`.
@@ -186,7 +194,13 @@ extension Question {
         // The help goes step by step: its notes are gathered, then it is named, then it is to be found in a passage without any mark.
         func bar(_ row: ExampleBook.Row) -> Int { row.more.count > 11 ? row.more[11] as? Int ?? 0 : 0 }
         let sought = kind == .made && level >= 7 ? ExampleBook.shared.row(kind, rest, most: level, sharps: sharps) { bar($0) > 0 } : nil
-        func fits(_ row: ExampleBook.Row) -> Bool { kind != .ending || row.more.count > 6 && ExampleBook.bearsOut(rest, row.more[5] as? String ?? "", row.more[6] as? String ?? "") }
+        func fits(_ row: ExampleBook.Row) -> Bool {
+            switch kind {
+            case .ending: row.more.count > 6 && ExampleBook.bearsOut(rest, row.more[5] as? String ?? "", row.more[6] as? String ?? "")
+            case .leads: (row.more[2] as? String).flatMap(ChordType.init).map { ExampleBook.isGoal($0, of: rest) } ?? false
+            default: true
+            }
+        }
         guard let (row, extract, signs) = sought ?? ExampleBook.shared.row(kind, rest, most: level, sharps: sharps, where: fits) else { return nil }
         let isWhole = kind == .home || kind == .moved
         out.example = Example(id: row.id, extract: extract, key: MusicKey(rawValue: signs + (row.isMinor ? 22 : 7)), marked: isWhole ? nil : row.from..<row.to, isNote: kind == .foreign)
@@ -230,9 +244,13 @@ extension Question {
             (out.example!.stop, out.example!.end, out.example!.tones) = (row.to, end, goal.map { $0.key % 12 })
             // With its seventh, too. And V may go to the sixth degree instead of the first.
             (out.answer, out.may) = ([goal], [type == .minor ? [(goal[0].key + 10) % 12] : [(goal[0].key + 10) % 12, (goal[0].key + 11) % 12]])
-            if parts[1] == "V" || parts[1] == "V7" { out.others = [0: [key.isMinor ? chord((letter + 5) % 7, (semitones + 8) % 12, .major) : chord((letter + 5) % 7, (semitones + 9) % 12, .minor)]] }
+            func symbol(_ numeral: Numeral) -> String { numeral.symbol(in: MusicKey(rawValue: signs + 7)) }
             out.asks = "Which chord comes next?"
-            out.says = "\(parts[1]) leads to \(Quiz.parts(parts[1]).goal ?? (key.isMinor ? "i" : "I")) in \(key.full): \(Numeral(letter: letter, semitones: semitones, type: type).symbol(in: MusicKey(rawValue: signs + 7)))"
+            out.says = "\(parts[1]) leads to \(Quiz.parts(parts[1]).goal ?? (key.isMinor ? "i" : "I")) in \(key.full): \(symbol(Numeral(letter: letter, semitones: semitones, type: type)))"
+            if parts[1] == "V" || parts[1] == "V7" {
+                let sixth = Numeral(letter: (letter + 5) % 7, semitones: (semitones + (key.isMinor ? 8 : 9)) % 12, type: key.isMinor ? .major : .minor)
+                out.others = [0: [Question.Other(notes: chord(sixth.letter, sixth.semitones, sixth.type), lacks: [], name: key.isMinor ? "♭VI" : "vi", says: "After \(parts[1]) \(key.isMinor ? "♭VI" : "vi") is right, too: \(symbol(sixth)). Here \(out.says)")]]
+            }
         case .home:
             (out.answer, out.asks, out.says) = ([[tonic(key, from: 57)]], "Which key is this in? Play its tonic", key.full)
         case .moved:
