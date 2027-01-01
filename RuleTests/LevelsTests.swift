@@ -199,8 +199,8 @@ import Testing
         #expect(came == next)
     }
 
-    /// All else that is played in this way is known: the same progression comes in the next harder way, not a single chord again. Too hard there, the nearest one that is no harder comes.
-    @Test(arguments: [(Subject.harmony, "ii7-V7-Imaj7*2:position", "ii7-V7-Imaj7*2:close", "I-V-vi-IV:close"), (.solo, "ii7-V7-Imaj7*2:few", "ii7-V7-Imaj7*2:tones", "I-V-vi-IV:tones")])
+    /// All else that is played in this way is known: the same progression comes in the next harder way, not a single chord again. Too hard there, the nearest easier one comes: four triads.
+    @Test(arguments: [(Subject.harmony, "ii7-V7-Imaj7*2:position", "ii7-V7-Imaj7*2:close", "I-V-vi-IV:close"), (.solo, "ii7-V7-Imaj7*2:tones", "ii7-V7-Imaj7*2:scale", "vi-IV-V-I:scale")])
     func onToAHarderWay(_ subject: Subject, _ thing: String, _ next: String, _ back: String) throws {
         let own = course(subject), item = try #require(own.things[thing]?[0])
         for other in own.path where own.part(of: other) == own.part(of: item) && own.thing(other) != thing { put(other, .known, in: own) }
