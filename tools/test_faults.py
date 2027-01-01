@@ -148,6 +148,29 @@ func down(_ n: Int) -> Int { Planted.leftOut(1, n < 10) ? 1 + down(n + 1) : 0 }
     def test_a_condition_that_has_to_hold(self): self.assertEqual([self.code("stops", 99), self.code("stops", 2)], [0, 99])
 
 
+class Tried(unittest.TestCase):
+    """Which tests a fault meets, and what is said of it."""
+    TESTS = [f"RuleTests.OneTests/test{n}()/OneTests.swift:{n}:6" for n in range(50)]
+
+    def tried(self, tests, finds=(), code=0, ends=None):
+        """50 tests, the quickest first, of which `finds` fail; with `ends` the program ends at that one. What was said, and how many were run each time."""
+        runs = []
+        class Run:
+            def run(self, name, wanted, limit, FAULT):
+                runs.append(len(wanted)); own = [t for t in tests if "/".join(t.split(".", 1)[-1].split("/")[:2]) in wanted]
+                if ends in own: own = own[:own.index(ends)]
+                return {t: (t not in finds, 1) for t in own}, code
+        return faults.tried(Run(), "7", tests, dict.fromkeys(tests, 0.1), 20), runs
+
+    def test_one_of_the_quickest_finds_it(self): self.assertEqual(self.tried(self.TESTS, [self.TESTS[3]]), ("found by test3()", [20]))
+    def test_a_slow_one_finds_it(self): self.assertEqual(self.tried(self.TESTS, [self.TESTS[49]]), ("found by test49()", [20, 30]))
+    def test_none_finds_it(self): self.assertEqual(self.tried(self.TESTS), ("found by none", [20, 30]))
+    def test_no_test_comes_by(self): self.assertEqual(self.tried([]), ("no test comes here", []))
+    def test_it_stands_or_ends(self):
+        self.assertEqual(self.tried(self.TESTS, code="it computed 99 s"), ("found: it stands still", [20]))
+        self.assertEqual(self.tried(self.TESTS, ends=self.TESTS[30]), ("found: it ends the program", [20, 30]))
+
+
 class Push(unittest.TestCase):
     """A repository with a file of rules and one of pages, main in another one, and the hook as it lies in .git/hooks."""
     def setUp(self):

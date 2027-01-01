@@ -7,7 +7,7 @@
   faults.py OUT --all                 every file that the unit tests take in
   faults.py --push                    before a push, by git: refuses main a change that no run without a name of a file has shown to be held
       --some N                        N of the faults, the same ones each time; --draw NUMBER takes others
-      --most N                        at most N tests for a fault (20), the quickest first
+      --most N                        the N quickest tests first (20), the others only where none of these finds it
 
 All faults stand in one build, asleep; a run wakes one of them (Planted.swift) and runs only the tests that came by its place. OUT/faults.tsv: number, file, line, kind, code, what became of it: found by a TEST,
 "found by none", or "no test comes here". Ends with 1 when a fault is not found, with 2 when the tests fail without one. A line that says why it needs none, "// no fault: REASON", has none.
@@ -138,6 +138,23 @@ def drawn(faults, some, number, plant):
     return out
 
 
+def batches(tests, most):
+    """So many, then twice as many, until all had their turn."""
+    at = 0
+    while at < len(tests): yield tests[at:at + most]; at, most = at + most, 2 * most
+
+
+def tried(run, number, tests, seconds, most):
+    """What the tests that come by a fault make of it. With the 20 quickest alone 33 of 150 faults were called missed that had slower tests, too (1 January 2027)."""
+    for some in batches(tests, most):
+        done, code = run.run("", ["/".join(t.split(".", 1)[-1].split("/")[:2]) for t in some], limit=20 + 5 * sum(seconds[t] for t in some), FAULT=number)
+        failed = [t for t, (ok, _) in done.items() if not ok]
+        if failed: return "found by " + failed[0].split("/")[1]
+        if isinstance(code, str): return "found: it stands still"
+        if len(done) < len(some): return "found: it ends the program"
+    return "found by none" if tests else "no test comes here"
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     if sys.argv[1:] == ["--push"]: return push()
@@ -182,17 +199,11 @@ def main():
     if bad and own is not None: return 2
     looked = time.time(); print(f"{sum(any(t in seconds for t in came[f[0]]) for f in faults)} of {len(faults)} places are reached by a test")
 
-    def told(fault):
-        tests = sorted((t for t in came[fault[0]] if t in seconds), key=seconds.get)[:a.most]
-        if not tests: return fault, "no test comes here"
-        usual = sum(seconds[t] for t in tests)
-        done, code = run.run("", ["/".join(t.split(".", 1)[-1].split("/")[:2]) for t in tests], limit=20 + 5 * usual, FAULT=fault[0])
-        failed = [t for t, (ok, _) in done.items() if not ok]
-        return fault, "found by " + failed[0].split("/")[1] if failed else "found: it stands still" if isinstance(code, str) else f"found: it ends the program" if len(done) < len(tests) else "found by none"
+    def told(fault): return fault, tried(run, fault[0], sorted((t for t in came[fault[0]] if t in seconds), key=seconds.get), seconds, a.most)
     with concurrent.futures.ThreadPoolExecutor(a.at_once) as pool: results = list(pool.map(told, faults))
     with open(out + "/faults.tsv", "w") as f: f.writelines("\t".join([*fault, what]) + "\n" for fault, what in results)
     kinds = collections.Counter("found" if w.startswith("found") and w != "found by none" else w for _, w in results)
-    for fault, what in [r for r in results if r[1] in ("found by none", "no test comes here")][:60]: print(f"{fault[1]}:{fault[2]}: {what}: {fault[3]}: {fault[4][:150]}")
+    for fault, what in [r for r in results if r[1] in ("found by none", "no test comes here")]: print(f"{fault[1]}:{fault[2]}: {what}: {fault[3]}: {fault[4][:150]}")
     print(f"{kinds['found']} of {len(results)} faults found, {kinds['found by none']} found by none, {kinds['no test comes here']} where no test comes; built in {built - start:.0f} s, tests alone {looked - built:.0f} s, with the faults {time.time() - looked:.0f} s")
     if bad: return 2
     if kinds["found"] < len(results): return 1
