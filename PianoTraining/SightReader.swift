@@ -235,6 +235,8 @@ final class SightReader {
     private(set) var awaitsKey = false
     /// What was heard is looked for, or sounds before that: at the player's word it is heard once more, `replay()`. Nobody has to say that it is found.
     private(set) var asksAgain = false
+    /// By the question itself: some are in free tempo although that is switched off (`isAlone`).
+    var willAskAgain: Bool? { (passages.dropFirst(playing).first { $0.tapping?.isHeard != true } ?? heard)?.isSought }
     /// Under which training its errors are counted.
     @ObservationIgnored private var home = Subject.keys
     /// The beat runs, and no note was missed since the last key: with nobody at the piano the time ends with the first one.

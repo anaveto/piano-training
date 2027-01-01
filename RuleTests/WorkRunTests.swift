@@ -100,6 +100,20 @@ import Testing
         #expect(!desk.run.running && desk.run.button(desk.around) == .goOn)
     }
 
+    /// Without "Free tempo" the easiest phrases are in free tempo all the same until one was right: what a pause says of the pedal is what it does then.
+    @Test(arguments: [false, true]) func aPauseSaysWhetherThePedalPlaysItAgain(_ wasRight: Bool) async throws {
+        let desk = try Bench(.byEar, #"{"options":{},"autoByEar":false,"byEar":{"isFree":false,"kinds":["melody"],"chosen":["melody:1"]}}"#)
+        if wasRight { desk.engine.course.phraseWasRight() }
+        desk.pedal()
+        await desk.go(1)
+        desk.button()
+        #expect(desk.sign == .start(sparesRight: false, hearsAgain: !wasRight))
+        desk.button()
+        await desk.go(1)
+        desk.pedal()
+        #expect(desk.run.running == !wasRight)
+    }
+
     @Test(arguments: [Act.left, .right], asked + played) func theOtherTwoPedalsDoNothingWithoutAVerdict(_ act: Act, _ subject: Subject) throws {
         let desk = try Bench(subject)
         #expect(!desk.run.act(act, pressed: 66, desk.around))

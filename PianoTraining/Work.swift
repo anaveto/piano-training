@@ -34,6 +34,8 @@ enum Turn: Equatable { case listen, soon(Int), play }
     func done()
     /// What was heard is looked for: when the player says so, it is heard once more.
     var asksAgain: Bool { get }
+    /// The same of the question that waits in a pause; `nil`: none is there yet.
+    var willAskAgain: Bool? { get }
     func replay()
     /// A part of it is over, and it waits until it is told to go on, as before the beginning.
     var isBetween: Bool { get }
@@ -56,6 +58,7 @@ extension Engine {
     var awaitsKey: Bool { false }
     func done() {}
     var asksAgain: Bool { false }
+    var willAskAgain: Bool? { nil }
     func replay() {}
     var isBetween: Bool { false }
     var turn: Turn? { nil }
