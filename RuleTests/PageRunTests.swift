@@ -113,13 +113,13 @@ import Testing
             run.say("signs " + own.map { "\($0.kind) \($0.staff) \($0.start)-\($0.end)" }.joined(separator: ", "))
             run.say("  stretches " + Expression.stretches(own, ticks).map { "\($0.start)-\($0.end) \(tenth($0.from))-\(tenth($0.to))" }.joined(separator: ", ") + "; asked " + stride(from: 0, to: ticks, by: 960).map { tick in (0...1).map { asked($0, tick).map(tenth) ?? "-" }.joined(separator: "/") }.joined(separator: " "))
             run.say("  way \(way), touch \(Expression.touch(own, strokes, ticks: ticks).map(tenth) ?? "none"), usual; \(told(Expression.dynamics(own, strokes, ticks: ticks, touch: touch))); strict \(told(Expression.dynamics(own, strokes, ticks: ticks, touch: 0, .init(level: 0.5, change: 0.6))))")
-            run.say("  \(Expression.accents(strokes) ?? "no accents"); \(Expression.accents(strokes.filter { !$0.isAccented }) ?? "no accents"); melody \(told(Expression.melody(strokes, bar: 1920, upbeat: [0, 480][number % 2], least: 4))); highest \(told(Expression.voice(strokes, top: true, bar: 1920, least: 3))); lowest \(told(Expression.voice(strokes, top: false, bar: 1920, least: 3)))")
+            run.say("  \(Expression.accents(strokes) ?? "no accents"); \(Expression.accents(strokes.filter { !$0.isAccented }) ?? "no accents"); melody \(told(Expression.melody(strokes, begins: [0] + Array(stride(from: [1920, 480][number % 2], to: ticks, by: 1920)), least: 4))); highest \(told(Expression.voice(strokes, top: true, bar: 1920, least: 3))); lowest \(told(Expression.voice(strokes, top: false, bar: 1920, least: 3)))")
         }
         typealias Stroke = Expression.Stroke
         func chords(_ keys: [(key: Int, staff: Int, velocity: Int)], accent: Int? = nil) -> [Stroke] { (0..<8).flatMap { place in keys.map { Stroke(tick: 480 * place, key: $0.key, staff: $0.staff, velocity: $0.velocity, isAccented: place == accent) } } }
         let plain: [(String, [Stroke])] = [("none", []), ("one", [Stroke(tick: 0, key: 60, staff: 0, velocity: 64)]), ("the melody loud", chords([(72, 0, 90), (64, 0, 60), (48, 1, 60), (43, 1, 60)])), ("all the same", chords([(72, 0, 60), (64, 0, 60)], accent: 4))]
         for (name, own) in plain {
-            run.say("\(name): \(told(Expression.melody(own, bar: 1920, upbeat: 0, least: 10))); \(told(Expression.voice(own, top: true, bar: 1920, least: 10))); \(told(Expression.voice(own, top: false, bar: 1920, least: 10))); \(Expression.accents(own) ?? "no accents"); \(told(Expression.dynamics([Sign(kind: .level(4), staff: 0, start: 0, end: 0)], own, ticks: 3840, touch: 0)))")
+            run.say("\(name): \(told(Expression.melody(own, begins: [0, 1920], least: 10))); \(told(Expression.voice(own, top: true, bar: 1920, least: 10))); \(told(Expression.voice(own, top: false, bar: 1920, least: 10))); \(Expression.accents(own) ?? "no accents"); \(told(Expression.dynamics([Sign(kind: .level(4), staff: 0, start: 0, end: 0)], own, ticks: 3840, touch: 0)))")
         }
         // The pedal: signs at each bar or beat, and a foot that is early, late, lazy or not there.
         for number in 0..<90 {

@@ -1173,6 +1173,7 @@ private enum InWords {
         return sheet.bars.map { bar($0, &slurs) }.joined(separator: " | ")
     }
     static func bar(_ bar: Sheet.Bar) -> String { var slurs: [Int] = []; return self.bar(bar, &slurs) }
+    static func bar(_ bars: [Sheet.Bar]) -> String { bars.map { bar($0) }.joined(separator: " | ") }
 
     private static func bar(_ bar: Sheet.Bar, _ slurs: inout [Int]) -> String {
         var out: [String] = []
@@ -1837,7 +1838,7 @@ extension PdfRunTests {
         func at(_ bar: Int, _ voice: Int, _ event: Int) -> Sheet.Place { .init(bar: bar, voice: voice, event: event) }
         let all = [at(0, 0, 0), at(1, 0, 1), at(2, 1, 0), at(3, 0, 2)], nobody = Sheet()
         func say(_ name: String, _ read: Sheet, _ unclear: [Sheet.Place], known: Sheet, tops: [Double] = [0], isBaroque: Bool = false) {
-            let out = KnownPiece.strokes(read, unclear, known: known, tops: tops, isBaroque: isBaroque)
+            let out = KnownPiece.strokes(read, unclear, known: known, tops: tops, isBaroque: isBaroque).sheet
             run.say("\(name): " + out.bars.enumerated().flatMap { bar, own in own.voices.enumerated().flatMap { voice, own in own.events.enumerated().compactMap { event, own in own.isGrace ? "\(bar + 1).\(voice).\(event) \(own.marks.contains("slash") ? "with" : "without")" : nil } } }.joined(separator: ", "))
         }
         for isBaroque in [false, true] {

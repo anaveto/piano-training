@@ -138,7 +138,7 @@ import Testing
         lines[0] += some("figures", own.figures) + some("clef", own.clef) + some("side", own.side) + some("hand", own.hand)
         for (isSo, name) in [(own.turned, "turned"), (own.isLine, "a line"), (own.hidesCount, "count hidden"), (own.isAfloat, "afloat"), (own.isRow, "a row")] where isSo { lines[0] += ", " + name }
         lines.append("  answer \(written(own.answer)) given \(written(own.given)) may \(own.may.map { $0.sorted() }) lacks \(own.lacks.map { $0.sorted() })")
-        for (number, other) in own.others.sorted(by: { $0.key < $1.key }) { lines[1] += " or \(number) \(written(other))" }
+        for (number, other) in own.others.sorted(by: { $0.key < $1.key }) { lines[1] += " or \(number) " + other.map { "\($0.name) \(written([$0.notes])) lacks \($0.lacks.sorted()) says \($0.says)" }.joined(separator: " / ") }
         lines.append("  sounds " + own.sounds.map { String(format: "%d@%.2f-%.2f", $0.key, $0.on, $0.off) }.joined(separator: " "))
         if let sheet = own.sheet(tempo: 90) { lines.append(told(sheet)) }
         return lines.joined(separator: "\n")

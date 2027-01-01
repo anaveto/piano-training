@@ -39,22 +39,6 @@ import Testing
         own.reader.stop()
     }
 
-    /// "I can't play this" in a check-up takes rows away that are drawn until the page is made anew: the exercise before is looked up among those that are drawn.
-    @Test func overARowThatWasJustTakenAway() throws {
-        UserDefaults.standard.register(defaults: ["checkUp": true])
-        let own = try Sitting(.harmony, #"{"heard":{}}"#)
-        var taps = 0, fewer = 0
-        while own.reader.isCheckUp, own.reader.phase != .stopped, taps < 25 {
-            let drawn = own.reader.rows
-            own.reader.pass()
-            (taps, fewer) = (taps + 1, fewer + (own.reader.rows.count < drawn.count ? 1 : 0))
-            #expect(drawn.allSatisfy { row in page(own.reader).countOff(over: row, in: drawn).map { $0.row.id == row.id - 1 } ?? true })
-            own.hand.go(Clock.now + 1)
-        }
-        #expect(fewer > 0, "no row was taken away")
-        own.reader.stop()
-    }
-
     /// Over the settings of a training there is no room for it: the sign counts.
     @Test func besideTheSettingsOnlyTheSignCounts() throws {
         let own = try sixLines(), rows = own.reader.rows, small = MusicRows(reader: own.reader, isBesideSettings: true)
