@@ -165,8 +165,8 @@ struct Climb: Codable, Equatable {
         // Never clean: in large steps. Else what was clean today; where that was no slower, it goes back as far as it would get faster.
         let next = isNew ? steps.first { $0 < now } ?? min(now, floor) : max(floor, now > fastest ?? .max ? fastest! : now - step(push))
         if !isNew { stop = min(stop ?? now, now) }
-        // At the slowest tempo it is tried once more.
-        (frees, played, ends, begins) = (max(1, push.freeRounds), 0, failures >= 3 || isLate || next >= now && fell == now, nil)
+        // At a slowest tempo that is set it is tried once more; as slowly as the app plays at all it is over.
+        (frees, played, ends, begins) = (max(1, push.freeRounds), 0, failures >= 3 || isLate || next >= now && (least == nil || fell == now), nil)
         fell = now
         if !ends { tempo = next }
         return "not clean at \(say(now)): \(frees) in free tempo, then " + (ends ? "it rests until tomorrow" : "\(say(next))")

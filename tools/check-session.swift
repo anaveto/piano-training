@@ -1274,7 +1274,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         // The hands go back to the keys before the count-off.
         reader.done(); run.hand.go(Clock.now + 0.4)
         if reader.playing != 1 || reader.asksDone { odd.append("done, and it does not go on") }
-        // Four more, each with one key or none.
+        // Four more, each with one key or none; then slower, but a rhythm goes no further down than its slowest tempo, 60.
         run.go { reader.playing >= 2 && reader.asksDone }
         while reader.passages[reader.playing].isFree, reader.phase == .playing, rounds < 9 {
             let now = reader.playing
@@ -1283,7 +1283,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             if rounds % 2 == 0 { strike([all[0]]) }
             reader.done(); rounds += 1; run.hand.go(Clock.now + 0.4)
         }
-        expect("\(subject.rawValue), free tempo ends only when the player says so, \(rounds) rounds after a mistake, then \(reader.runs[0].climb.tempo) after \(reader.runs[0].climb.first)\(reader.runs[0].climb.isOver ? ", over" : "")\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty && rounds == 4 && !reader.runs[0].climb.isOver && reader.runs[0].climb.tempo < reader.runs[0].climb.first)
+        expect("\(subject.rawValue), free tempo ends only when the player says so, \(rounds) rounds after a mistake, then \(reader.runs[0].climb.tempo) after \(reader.runs[0].climb.first)\(reader.runs[0].climb.isOver ? ", over" : "")\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty && rounds == 4 && !reader.runs[0].climb.isOver && (subject == .rhythm ? reader.runs[0].climb.tempo == 60 : reader.runs[0].climb.tempo < reader.runs[0].climb.first))
         reader.stop()
     }
 }
