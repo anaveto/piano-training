@@ -72,6 +72,13 @@ import Testing
         #expect(sheet.bars[0].signs?.map { [$0.name, $0.text ?? ""] } == [sign])
     }
 
+    private func words(_ text: String, sound: String = "") -> String { "<direction><direction-type><words>\(text)</words></direction-type>\(sound)</direction>" }
+
+    /// Words that say where to go on are a jump, however they are spaced. A pedal, a mute or a heading with the same letters in it is none.
+    @Test(arguments: [("D.C.", "jump"), ("D. C. al Fine", "jump"), ("D.S. al Coda", "jump"), ("Menuetto D.C.", "jump"), ("Da Capo", "jump"), ("dal segno", "jump"), ("To Coda", "jump"), ("Fine", "jump"),
+                      ("Ped. simile", "words"), ("Ped. come prima", "words"), ("sord. sempre", "words"), ("sord. cresc.", "words"), ("And. con moto", "words"), ("Final coda", "words"), ("Moderato", "tempo")])
+    func whichWordsAreAJump(_ text: String, _ name: String) throws { #expect(try read([words(text) + note("C", 16)]).bars[0].signs?.map(\.name) == [name]) }
+
     /// Lines of an octave, by their bars.
     struct Lines: Sendable, CustomTestStringConvertible { let testDescription: String, bars: [[Sheet.Octaves]] }
     nonisolated static let lines = [

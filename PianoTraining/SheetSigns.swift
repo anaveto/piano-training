@@ -162,8 +162,7 @@ extension Sheet.Sign {
     }
     /// "D.C. al Fine", "To Coda", "Fine": words that say where to go on.
     static func isJump(_ text: String) -> Bool {
-        let own = text.lowercased().replacingOccurrences(of: " ", with: "")
-        return isFine(text) || ["d.c", "dacapo", "d.s", "dalsegno", "tocoda", "alcoda"].contains { own.contains($0) }
+        isFine(text) || text.range(of: #"(?i)\bd *\. *[cs]\b|\bda *capo|\bdal *segno|\b(to|al) *coda"#, options: .regularExpression) != nil
     }
     static func isTempo(_ text: String) -> Bool { let own = text.lowercased(); return tempi.contains { own.hasPrefix($0) } }
 
