@@ -143,6 +143,8 @@ private struct Acts: ViewModifier {
     func back(_ place: SourceLocation = #_sourceLocation) async throws {
         let button = drawn.bar.flatMap { bar in all.filter { $0.traits.contains(.button) && $0.isHittable && bar.convert(bar.bounds, to: drawn.window).contains($0.frame) }.min { $0.frame.minX < $1.frame.minX } }
         guard let button else { return _ = Issue.record("no way back", sourceLocation: place) }
+        // Twice the page that was to be left still stood there (36.5, 1 January 2027), and nothing told what had been touched.
+        print("back from \(bar ?? "the first page") by \(button.label ?? "-") at \(Int(button.frame.midX)), \(Int(button.frame.midY))")
         try await hand.fingerTap(at: CGPoint(x: button.frame.midX, y: button.frame.midY))
         try await drawn.settle()
     }
