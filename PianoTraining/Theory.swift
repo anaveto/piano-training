@@ -234,7 +234,7 @@ extension Quiz {
         "long:rondo": Sort(title: "Rondo", asks: "The first line is the refrain. What begins below it, from later on?", all: [
             ("refrain", "The refrain", "It comes back again and again, in the same key."), ("signs", "An episode with another signature", "Something new between two refrains: it often goes to minor, or from minor to major.")]),
         "long:varied": Sort(title: "Variation", asks: "The first line is the theme, and below it a variation begins. What has changed most?", all: [
-            ("right", "Faster notes in the right hand", "The tune is hidden in the fast notes: it often lies on the beats."), ("left", "Faster notes in the left hand", "The tune stays, and what is below it moves."),
+            ("right", "Faster notes in the right hand", "The tune is hidden in the fast notes."), ("left", "Faster notes in the left hand", "The tune stays, and what is below it moves."),
             ("minor", "It is in minor", "The same harmonies in minor: most sets have one such variation."), ("metre", "Another metre", "The same harmonies with other beats: so is often the last variation.")]),
     ]
 
