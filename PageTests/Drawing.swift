@@ -96,10 +96,10 @@ import Testing
         return (one as? UIView)?.subviews ?? []
     }
 
-    /// A page is still on its way in or out: until it is there iOS lets no touch through, though nothing on it moves any more.
-    private var isTurning: Bool {
-        func all(_ one: UIViewController) -> [UIViewController] { [one] + one.children.flatMap(all) + (one.presentedViewController.map(all) ?? []) }
-        return window.rootViewController.map(all)?.contains { $0.transitionCoordinator != nil } == true
+    /// A page comes or goes. For a while the one that is left still stands there, with its own way back, and nothing on it seems to move.
+    private var turns: Bool {
+        func any(_ page: UIViewController) -> Bool { page.transitionCoordinator != nil || page.isBeingPresented || page.isBeingDismissed || page.children.contains(where: any) || page.presentedViewController.map(any) ?? false }
+        return window.rootViewController.map(any) ?? false
     }
 
     /// Until nothing moves any more and nothing more comes. The buttons of the bar swing out for up to a second after each change of page: within half a point of where they were, they stand.
@@ -113,7 +113,7 @@ import Testing
         for _ in 0..<100 {
             try await Task.sleep(for: .milliseconds(50))
             let now = controls
-            let stands = !now.isEmpty && !isTurning && now.count == rest.count && zip(now, rest).allSatisfy { $0.name == $1.name && ($0.frame == $1.frame || $0.isInBar && $0.frame.isNear($1.frame)) }
+            let stands = !now.isEmpty && !turns && now.count == rest.count && zip(now, rest).allSatisfy { $0.name == $1.name && ($0.frame == $1.frame || $0.isInBar && $0.frame.isNear($1.frame)) }
             same = stands ? same + 1 : 0
             // All words are drawn anew, so that only those count that stand there now.
             if same == 2 { words.look += 1 }
