@@ -35,7 +35,7 @@ if let file = ProcessInfo.processInfo.environment["WORDS"] {
 var pages = 0, changed = 0
 for line in CommandLine.rows(1, 3) {
     guard let image = picture(line[1]), let file = FileManager.default.contents(atPath: line[2]), var sheet = try? Sheet(file: file) else { check(false, "\(line[0]) is not there"); continue }
-    sheet.repairRhythm()
+    sheet.repairRhythm(file)
     let own = ScanRepair.plain(sheet, file: file, picture: image)
     let fixes = ScanFixes(own.changes, own.doubts, in: &sheet)
     // As the app reads: signs from the ink. NOSIGNS=1: without them.

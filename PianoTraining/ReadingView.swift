@@ -5,7 +5,7 @@ struct ReadingView: OpenPage {
     /// The styles with their composers and collections, the kinds, the metres and what is hard.
     static var nodes: [Leaf] {
         let works = Library.shared.works, styles = Set(works.map(\.style))
-        return ([everything, evenly].map { Leaf($0) } + styles.sorted().map { Leaf($0, also: ["Styles"]) } + Set(works.flatMap { [$0.composer, $0.collection] }).subtracting(styles).sorted().map { Leaf($0) }
+        return ([everything, evenly].map { Leaf($0) } + styles.sorted().map { Leaf(Reading.title($0), also: ["Styles"]) } + Set(works.flatMap { [$0.composer, $0.collection] }).subtracting(styles).sorted().map { Leaf($0) }
             + (Set(works.map(\.kind)).sorted() + metres + Library.difficulties).map { Leaf($0) } + [Leaf(reach, also: reaches.sorted { $0.key < $1.key }.map(\.value))]).once
     }
     private static let everything = Words("Everything", "All styles, also those of later versions. The pieces of composers whom no list knows, “Other pieces”, have a tick of their own. Off: only the styles ticked below."), evenly = Words("Each style as often as the others", "Off: a style with more music comes more often.")

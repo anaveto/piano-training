@@ -268,7 +268,7 @@ import Testing
         let chosen = switch subject {
         case .solo: #""autoSolo":false,"solo":{"progressions":[],"ways":["chorus"],"songs":["\#(Songs.split(item)!.song.id)"]}"#
         case .shift: #""autoShift":false,"shifted":{"kinds":["\#(kind)"],"chosen":["\#(item)"]}"#
-        default: #""autoByEar":false,"byEar":{"kinds":["\#(kind)"],"chosen":["\#(item)"]}"#
+        default: #""autoByEar":false,"heard":{},"byEar":{"kinds":["\#(kind)"],"chosen":["\#(item)"]}"#
         }
         let app = try await Visit("{\"waitForPedal\":false,\(chosen)}"), words = "Nothing of what is chosen can be"
         /// The app plays, or the player has a turn; in Improvisation an exercise stands there.

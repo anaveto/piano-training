@@ -27,7 +27,7 @@ enum SpareStep: String, Codable, CaseIterable, Identifiable {
     /// Between the staves and the keys: what to do, in a line. `isAlone`: the app plays nothing with it. `sings`: it sings the singer's part.
     func task(isAlone: Bool = false, sings: Bool = true) -> String {
         switch self {
-        case .first: "Play only the lowest note of each bar, on its first beat." + (isAlone ? "" : " The app plays the grey notes.")
+        case .first: "Play only the lowest note on the first beat of each bar." + (isAlone ? "" : " The app plays the grey notes.")
         case .strong: "Play only the lowest note on each strong beat." + (isAlone ? "" : " The app plays the grey notes.")
         case .outer: "Play the lowest note and the tune, but only on the strong beats."
         case .tune: "Play the whole tune, and the lowest note on the strong beats."
