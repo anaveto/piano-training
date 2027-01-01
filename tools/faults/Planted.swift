@@ -10,7 +10,21 @@ enum Planted {
 
     @inline(__always) private static func isAwake(_ number: Int) -> Bool {
         if file != nil { came(by: number) }
-        return number == awake
+        guard number == awake else { return false }
+        keepStack()
+        return true
+    }
+
+    /// A call without end fills the stack of its thread: what ends the program then needs another one, each thread its own.
+    private static func keepStack() {
+        guard Thread.current.threadDictionary["planted"] == nil else { return }
+        Thread.current.threadDictionary["planted"] = true
+        var own = stack_t(ss_sp: .allocate(byteCount: 1 << 16, alignment: 16), ss_size: 1 << 16, ss_flags: 0)
+        sigaltstack(&own, nil)
+    }
+    static func endsQuietly() {
+        var end = sigaction(__sigaction_u: __sigaction_u(__sa_handler: { _ in _exit(99) }), sa_mask: 0, sa_flags: SA_ONSTACK)
+        for signal in [SIGTRAP, SIGILL, SIGABRT, SIGSEGV, SIGBUS, SIGFPE] { sigaction(signal, &end, nil) }
     }
 
     private static func came(by number: Int) {
@@ -38,7 +52,7 @@ enum Planted {
 /// The linker gives it the name `main`: under that name in the source it would stay hidden in a bundle.
 @_cdecl("rules_main") func main(_ count: Int32, _ words: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>?) -> Int32 {
     // With a fault awake the program may well end in a test: it goes by itself then, and macOS keeps no report of a crash that was wanted.
-    if ProcessInfo.processInfo.environment["FAULT"] != nil { for end in [SIGTRAP, SIGILL, SIGABRT, SIGSEGV, SIGBUS, SIGFPE] { signal(end) { _ in _exit(99) } } }
+    if ProcessInfo.processInfo.environment["FAULT"] != nil { Planted.endsQuietly() }
     Task { @MainActor in
         let code: CInt = await Testing.__swiftPMEntryPoint()
         Planted.keep()

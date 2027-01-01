@@ -88,6 +88,36 @@ print(S(3).n, g(true), h([1]).count, k(true, true))
         self.assertEqual([run(), run(2)], [["0", "1"], ["1", "1"]])
 
 
+class Ends(unittest.TestCase):
+    """With a fault awake a test may end the program: it goes by itself (99), and macOS keeps no report of a crash, also where a call without end filled the stack."""
+    @classmethod
+    def setUpClass(cls):
+        cls.folder = tempfile.TemporaryDirectory(); d = cls.folder.name; cls.bundle = d + "/Ends.xctest"; os.makedirs(cls.bundle + "/Contents/MacOS")
+        Path(d + "/Ends.swift").write_text("""import Testing
+func down(_ n: Int) -> Int { Planted.leftOut(1, n < 10) ? 1 + down(n + 1) : 0 }
+@Test @MainActor func here() { #expect(down(0) == 10) }
+@Test func elsewhere() async { #expect(await Task.detached { down(0) }.value == 10) }
+@Test func stops() { precondition(!Planted.turned(2, false)) }
+""")
+        u = faults.unit; link = ["-Xlinker", "-bundle", "-Xlinker", "-alias", "-Xlinker", "_rules_main", "-Xlinker", "_main", "-Xlinker", "-rpath", "-Xlinker", u.PLATFORM + "/Library/Frameworks", "-Xlinker", "-rpath", "-Xlinker", u.PLATFORM + "/usr/lib"]
+        r = faults.sh("xcrun", "-sdk", "macosx", "swiftc", "-swift-version", "5", "-target", "arm64-apple-macos15.0", "-Onone", "-parse-as-library", "-module-name", "RuleTests", "-emit-library", *link, "-o", cls.bundle + "/Contents/MacOS/RuleTests",
+                      "-F", u.PLATFORM + "/Library/Frameworks", "-I", u.PLATFORM + "/usr/lib", "-L", u.PLATFORM + "/usr/lib", "-plugin-path", u.CHAIN + "/lib/swift/host/plugins/testing", d + "/Ends.swift", HERE + "/faults/Planted.swift")
+        assert r.returncode == 0, r.stderr
+
+    @classmethod
+    def tearDownClass(cls): cls.folder.cleanup()
+
+    def code(self, test, fault):
+        with tempfile.TemporaryDirectory() as home:
+            return faults.unit.begin(self.bundle, [test], home + "/log", home, FAULT=str(fault)).wait(timeout=60)
+
+    def test_a_call_without_end(self):
+        for test in ("here", "elsewhere"):
+            with self.subTest(test): self.assertEqual([self.code(test, 99), self.code(test, 1)], [0, 99])
+
+    def test_a_condition_that_has_to_hold(self): self.assertEqual([self.code("stops", 99), self.code("stops", 2)], [0, 99])
+
+
 class Push(unittest.TestCase):
     """A repository with a file of rules and one of pages, main in another one, and the hook as it lies in .git/hooks."""
     def setUp(self):
