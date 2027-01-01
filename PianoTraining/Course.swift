@@ -847,7 +847,7 @@ final class Course {
         let between = comesBack && subject == .harmony && settings.harmony.isFree && saved.asked % 2 == 1 ? due.min { self[$0].due < self[$1].due } : nil
         let item = taken.first ?? twin ?? mixed ?? between ?? (pace == .harder ? learning.first(where: isNew) : nil) ?? inTurn(learning) ?? longest(ready) ?? learning.first(where: isNew) ?? due.randomElement() ?? known.randomElement()
             ?? longest(old) ?? self.any
-        let why = item == taken.first ? "it comes back" : item == twin ? "much like the one before" : item == mixed ? "one that is known, between the others" : ready.contains(item) ? "its turn" : learning.contains { $0 == item && isNew($0) } ? "new" : due.contains(item) ? "due" : known.contains(item) ? "known, as nothing waits" : old.contains(item) ? "before its turn, as nothing waits" : "nothing else is left"   // no fault: these are words of the log
+        let why = item == taken.first ? "it comes back" : item == twin ? "much like the one before" : item == mixed ? "one that is known, between the others" : ready.contains(item) ? "its turn" : learning.contains { $0 == item && isNew($0) } ? "new" : due.contains(item) ? "due" : known.contains(item) ? "known, as nothing waits" : old.contains(item) ? "before its turn, as nothing waits" : "nothing else is left"
         log.notice("next \(self.name(item), privacy: .public): \(why, privacy: .public); \(ready.count) of \(learning.count) being learned have their turn, \(due.count) due, \(known.count) known, \(self.pending.count) on the page, pace \("\(self.pace)", privacy: .public), the last was \(self.last ?? "none", privacy: .public)")
         (back[item], isTwin, last) = (nil, item == twin, item)
         return item
