@@ -3,26 +3,7 @@ import SwiftUI
 
 /// From a page, or from a piece that is there, to an exercise from a few of its bars: they are chosen as everywhere (BarChoice.swift), and only these are read, corrected and kept.
 struct FewBars: View {
-    enum Source: Identifiable {
-        case picture(UIImage), pieces, draft(Draft)
-        var id: String { switch self { case .picture(let picture): "picture \(ObjectIdentifier(picture).hashValue)"; case .pieces: "pieces"; case .draft(let draft): draft.id } }
-        /// "Photo of 28 December", and the next one of that day "Photo of 28 December, 2".
-        @MainActor static func name(_ kind: String) -> String {
-            alone("\(kind) \(Date.now.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "en_GB"))))")
-        }
-        /// Two exercises from one page have two names.
-        @MainActor static func alone(_ name: String) -> String {
-            let names = Set(Pieces.shared.exercises.map(\.title))
-            return names.contains(name) ? (2...).lazy.map { "\(name), \($0)" }.first { !names.contains($0) }! : name
-        }
-        /// Notes that are written by hand, or played.
-        @MainActor static var hand: Source {
-            var sheet = Sheet()
-            sheet.title = name("Written on")
-            sheet.bars = [Sheet.Bar(clefs: [.treble, .bass], time: Sheet.Time(), sharps: 0)]
-            return .draft(Draft(Work(id: Pieces.newID(), sheet: sheet, source: .hand, isExercise: true), isNew: true))
-        }
-    }
+    typealias Source = BarSource
 
     @Environment(\.dismiss) private var dismiss
     let player: Player

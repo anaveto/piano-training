@@ -1,5 +1,4 @@
 import SwiftUI
-import VisionKit
 #if canImport(PhotoScore)
 import PhotoScore
 #endif
@@ -8,13 +7,18 @@ import PhotoScore
 enum PhotoReader {
     private static let models = ["segnet", "staff_pieces", "staff_relations", "encoder", "decoder"].map { Bundle.main.url(forResource: $0, withExtension: "onnx") }
 
-    static var isThere: Bool {
-        #if canImport(PhotoScore)
-        models.allSatisfy { $0 != nil }
-        #else
-        false
-        #endif
-    }
+    static var isThere: Bool { reader != nil }
+    typealias Reader = @Sendable (UIImage, Int, PhotoNote, _ progress: @escaping @Sendable (Double) -> Bool) async throws -> (sheet: Sheet, fixes: ScanFixes, unclear: [Sheet.Place])
+    /// Reads one picture. A test puts its own here: the Mac has none.
+    #if canImport(PhotoScore)
+    nonisolated(unsafe) static var reader: Reader? = {
+        guard models.allSatisfy({ $0 != nil }) else { return nil }
+        let own: Reader = { try await read($0, $1, $2, progress: $3) }
+        return own
+    }()
+    #else
+    nonisolated(unsafe) static var reader: Reader?
+    #endif
 
     /// The picture upright, and no larger than a page needs.
     static func upright(_ picture: UIImage, most: CGFloat = 3000) -> UIImage {
@@ -60,7 +64,8 @@ enum PhotoReader {
                     note.say("page \(number + 1): is read as it is")
                 }
                 do {
-                    let (sheet, own, unclear) = try await read(picture, number + 1, note) { progress(number, $0) }
+                    guard let reader else { throw Sheet.Unfit("no reader of pictures") }
+                    let (sheet, own, unclear) = try await reader(picture, number + 1, note) { progress(number, $0) }
                     out.unclear += unclear.map { $0.moved(out.sheet.bars.count) }
                     out.fixes.add(own, bars: out.sheet.bars.count, down: top)
                     if out.sheet.bars.isEmpty { out.sheet = sheet.moved(down: top) } else { out.sheet.append(sheet.moved(down: top)) }
@@ -134,9 +139,9 @@ enum PhotoReader {
         return own.isEmpty ? [upright(picture)] : own
     }
 
+    #if canImport(PhotoScore)
     /// Takes some seconds. `progress`: 0 to 1; false ends it. With what the app sees otherwise than the reader (ScanRepair.swift, ScanSigns.swift).
     private static func read(_ picture: UIImage, _ page: Int, _ note: PhotoNote, progress: @escaping @Sendable (Double) -> Bool) async throws -> (sheet: Sheet, fixes: ScanFixes, unclear: [Sheet.Place]) {
-        #if canImport(PhotoScore)
         try await Task.detached(priority: .userInitiated) {
             let began = SystemClock.now()
             guard let image = picture.cgImage else { throw CocoaError(.fileReadCorruptFile) }
@@ -179,12 +184,8 @@ enum PhotoReader {
             } else { note.say("page \(page): no lines of a staff to be seen") }
             return (sheet, fixes, unclear)
         }.value
-        #else
-        throw Sheet.Unfit("no reader of pictures")
-        #endif
     }
 
-    #if canImport(PhotoScore)
     private static func withBytes<Out>(_ files: [Data], _ body: (UnsafePointer<PhotoBytes>) -> Out) -> Out {
         func go(_ index: Int, _ all: [PhotoBytes]) -> Out {
             guard index < files.count else { return all.withUnsafeBufferPointer { body($0.baseAddress!) } }
@@ -225,43 +226,11 @@ extension UIImage {
 
 private enum SystemClock { static func now() -> Double { Double(DispatchTime.now().uptimeNanoseconds) / 1e9 } }
 
-/// The camera that finds the page and flattens it.
-struct Scanner: UIViewControllerRepresentable {
-    @Environment(\.dismiss) private var dismiss
-    let take: (UIImage) -> Void
-    /// Each page by itself, where they are no music.
-    var takeEach: (([UIImage]) -> Void)?
-
-    static let isThere = VNDocumentCameraViewController.isSupported
-
-    func makeUIViewController(context: Context) -> VNDocumentCameraViewController {
-        let camera = VNDocumentCameraViewController()
-        camera.delegate = context.coordinator
-        return camera
-    }
-
-    func updateUIViewController(_ camera: VNDocumentCameraViewController, context: Context) {}
-
-    func makeCoordinator() -> Coordinator { Coordinator(self) }
-
-    final class Coordinator: NSObject, VNDocumentCameraViewControllerDelegate {
-        let owner: Scanner
-        init(_ owner: Scanner) { self.owner = owner }
-
-        /// The pages one below the other.
-        func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan) {
-            let pages = (0..<scan.pageCount).map { scan.imageOfPage(at: $0) }
-            owner.dismiss()
-            if pages.isEmpty { return }
-            if let each = owner.takeEach { return each(pages) }
-            owner.take(PhotoReader.joined(pages.map { PhotoReader.upright($0, most: PhotoReader.height(of: pages.count)) }))
-        }
-
-        func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) { owner.dismiss() }
-
-        func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: Error) {
-            log.error("camera: \(error, privacy: .public)")
-            owner.dismiss()
-        }
+extension Sheet {
+    /// The places in the picture so much further down.
+    func moved(down: CGFloat) -> Sheet {
+        var own = self
+        for bar in own.bars.indices { for voice in own.bars[bar].voices.indices { for event in own.bars[bar].voices[voice].events.indices { own.bars[bar].voices[voice].events[event].spot?.y += down } } }
+        return own
     }
 }
