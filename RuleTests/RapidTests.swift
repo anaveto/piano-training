@@ -20,8 +20,7 @@ import Testing
         }
 
         var keys: [Int] { trainer.question.map(\.key) }
-        /// The questions that were to be heard, without the C at the beginning.
-        var heard: [[Int]] { Array(player.played.dropFirst()) }
+        var heard: [[Int]] { player.played }
 
         /// To the moment in which the first question sounds; `item`: which it is.
         func begin(_ item: String? = nil) async {
@@ -119,13 +118,13 @@ import Testing
         #expect(desk.player.lengths.last == 0.1)
     }
 
-    /// The first note has something to be heard against, and is another one.
-    @Test func aCStandsThereFirst() async {
+    /// "you just get quick questions": nothing else sounds or stands there before the first one.
+    @Test func itBeginsWithAQuestion() async {
         let desk = Desk()
         desk.trainer.start(desk.settings)
-        #expect(desk.trainer.phase == .bearing && desk.trainer.staff.map(\.note.key) == [60] && desk.trainer.prompt == "This is C4")
-        await go(10) { desk.trainer.phase == .asking }
-        #expect(desk.player.played.first == [60] && desk.keys != [60] && desk.trainer.staff.isEmpty && desk.trainer.prompt == "Play the note")
+        #expect(desk.trainer.staff.isEmpty && desk.trainer.prompt == " ")
+        await go(desk.settings.firstWait + 0.01)
+        #expect(desk.trainer.phase == .asking && desk.heard == [desk.keys] && desk.trainer.staff.isEmpty && desk.trainer.prompt == "Play the note")
     }
 
     /// "the instant that you lift off of the correct note(s), the next question is asked".
@@ -154,11 +153,11 @@ import Testing
         #expect(desk.trainer.isCorrect == false && desk.trainer.staff.map(\.mark) == [.wrong] && desk.trainer.canPass)
         await go(0.1)
         desk.up([desk.wrong])
-        #expect(desk.heard == [asked, asked] && desk.trainer.prompt == "Once more" && desk.trainer.staff.isEmpty)
+        #expect(desk.heard == [asked, asked] && desk.trainer.prompt == "Once more" && desk.trainer.staff.map(\.mark) == [.wrong], "what was struck stands there until the next key")
         await go(2)
         #expect(desk.trainer.phase == .asking, "another two seconds after the sound")
         desk.down(asked)
-        #expect(desk.trainer.isCorrect == true)
+        #expect(desk.trainer.isCorrect == true && desk.trainer.staff.map(\.note.key) == asked && desk.trainer.staff.map(\.mark) == [.right])
         desk.up(asked)
         #expect(desk.heard.count == 3 && desk.trainer.score.right == 0 && desk.trainer.score.answers == 1, "only the first answer counts")
     }
@@ -199,7 +198,7 @@ import Testing
         #expect(desk.heard.count == 4 && desk.trainer.phase == .asking && desk.trainer.score.right == 0 && desk.trainer.score.answers == 1)
     }
 
-    /// While a question is open the page tells nothing of it.
+    /// While a try is open the page tells nothing of it; then each key that was struck is right or wrong.
     @Test func nothingTellsTheAnswer() async {
         let desk = Desk()
         await desk.begin("chord::0")
@@ -209,7 +208,10 @@ import Testing
         desk.down([asked[0], asked[1]])
         #expect(desk.trainer.staff.allSatisfy { $0.mark == .plain })
         desk.down([asked[1] + 1])
-        #expect(desk.trainer.staff.count == 3 && desk.trainer.staff.allSatisfy { $0.mark == .wrong } && !desk.trainer.isTold, "which of them were right is not said")
+        #expect(desk.trainer.staff.map(\.mark) == [.right, .right, .wrong] && !desk.trainer.isTold)
+        desk.up([asked[0], asked[1], asked[1] + 1])
+        desk.down([asked[2]])
+        #expect(desk.trainer.staff.map(\.note.key) == [asked[2]] && desk.trainer.staff.map(\.mark) == [.plain])
     }
 
     /// The shortest and the longest times, and the longest sound.
@@ -248,16 +250,17 @@ import Testing
         #expect(desk.heard.count == 2 && desk.trainer.score.right == 1)
     }
 
-    /// Two of three notes, and let go.
+    /// Two of three notes, and let go: neither a wrong note nor the end of the time. The whole chord can still come.
     @Test func tooFewNotes() async {
         let desk = Desk()
         await desk.begin("chord::0")
         let asked = desk.keys
         await go(0.5)
         await desk.strike(Array(asked.prefix(2)))
-        #expect(desk.trainer.phase == .asking && desk.trainer.misses == 0)
-        await go(0.11)
-        #expect(desk.trainer.misses == 1 && desk.heard.count == 2)
+        await go(1)
+        #expect(desk.trainer.phase == .asking && desk.trainer.misses == 0 && desk.heard.count == 1)
+        desk.down(asked)
+        #expect(desk.trainer.isCorrect == true && desk.trainer.misses == 0)
     }
 
     /// Two of them are held, and the third does not come: at the end of the time that is a miss.
@@ -266,7 +269,7 @@ import Testing
         await desk.begin("chord::0")
         await go(0.5)
         desk.down(Array(desk.keys.prefix(2)))
-        await go(1.65)
+        await go(1.55)
         #expect(desk.trainer.misses == 0)
         await go(0.1)
         #expect(desk.trainer.misses == 1)
@@ -371,15 +374,13 @@ import Testing
         #expect(desk.keys == asked && desk.trainer.misses == 1 && !desk.trainer.isAtEnd && desk.trainer.score.answers == 1)
     }
 
-    /// Keys that are down when it begins, and one that is struck as the question begins, are no answer.
+    /// A key that is down when it begins is no answer.
     @Test func keysFromBefore() async {
         let desk = Desk()
         desk.down([40])
         await desk.begin()
-        await go(0.05)
-        desk.down([desk.wrong])
-        #expect(desk.trainer.misses == 0)
         await go(0.5)
+        #expect(desk.trainer.misses == 0)
         desk.down(desk.keys)
         #expect(desk.trainer.isCorrect == true)
     }
