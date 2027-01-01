@@ -627,6 +627,21 @@ import Testing
         day.courses[own.subject]!.begin()
         #expect(day.courses[own.subject]!.swaps.places.isEmpty)
     }
+
+    /// Of the book alone on four octaves the exercises two grades higher come, one after the other, and each lies on the keys.
+    @Test(.enabled("this copy of the app has no exercises of the book") { await Bank.isThere }) func theBookOnFewKeys() throws {
+        var settings = try Settings(saved: Data(#"{"autoKeys":false,"grade":2}"#.utf8))
+        (settings.reading.chosen, settings.keyCount, settings.keyRange) = ([Reading.book], 49, 36...84)
+        let own = Sitting(.keys, with: settings), reader = own.reader
+        #expect(reader.passages[reader.playing].grade == 2)
+        reader.skip(.easy); own.hand.skipped()
+        for _ in 0..<20 {
+            let passage = reader.passages[reader.playing]
+            #expect(reader.phase == .playing && passage.grade == 4 && passage.piece.lies(on: settings.room, settings.options), "\(passage.id) of grade \(passage.grade ?? 0), \(reader.phase)")
+            reader.skip(); own.hand.skipped()
+        }
+        reader.stop()
+    }
 }
 
 /// A piece by itself, and the steps of "Learn it step by step".

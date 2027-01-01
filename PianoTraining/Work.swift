@@ -70,11 +70,13 @@ extension Engine {
     func sustain(_ down: Bool, _ time: Double) {}
 }
 
+let nothingToAsk = "Nothing of what is chosen can be asked here. Choose something else in the settings."
+
 /// One that asks questions, with no beat.
 @MainActor protocol Asking: Engine {
     var score: Score { get }
     var isOver: (() -> Bool)? { get set }
-    /// Said where the page says what to do: of a question that went with a change of the settings.
+    /// Said where the page says what to do: of a question that went with a change of the settings, or that nothing can be asked.
     var gone: String? { get }
     /// The lists beside the question may say what went wrong and what is being learned: not while a question by ear is open, as they would tell the answer.
     var isTold: Bool { get }

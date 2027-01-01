@@ -420,7 +420,7 @@ import Testing
         let own = try Sitting(.byEar, #"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:1"]}}"#), reader = own.reader
         own.hand.due = .infinity
         own.hand.go(Clock.now + 60) { reader.turn == .play }
-        let row = reader.rows[reader.current], strange = own.hand.stranger(reader.playing)
+        let row = try #require(reader.rows.indices.contains(reader.current) ? reader.rows[reader.current] : nil), strange = own.hand.stranger(reader.playing)
         #expect(row.presses.isEmpty)
         for _ in 0..<count {
             Clock.now += 0.5
@@ -439,7 +439,7 @@ import Testing
         let own = try Sitting(.byEar, #"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:1"]}}"#), reader = own.reader
         own.hand.due = .infinity
         own.hand.go(Clock.now + 60) { reader.turn == .play }
-        let row = reader.rows[reader.current], strange = own.hand.stranger(reader.playing)
+        let row = try #require(reader.rows.indices.contains(reader.current) ? reader.rows[reader.current] : nil), strange = own.hand.stranger(reader.playing)
         for (key, after) in [(strange, 0.5), (strange + 12, 0.01), (strange, 0.5)] {
             Clock.now += after
             reader.advance(to: Clock.now)
@@ -456,7 +456,7 @@ import Testing
         let own = try Sitting(.byEar, #"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:2"],"isFree":false}}"#), reader = own.reader
         own.hand.change = { _, _, _, hit in [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] }
         own.hand.go(Clock.now + 200) { reader.passages[reader.playing].presses.count >= 2 }
-        let row = reader.rows[reader.current], presses = row.presses
+        let row = try #require(reader.rows.indices.contains(reader.current) ? reader.rows[reader.current] : nil), presses = row.presses
         try #require(!presses.isEmpty)
         #expect(presses.allSatisfy { $0.x == row.line.x(min($0.press.tick, Double(row.passage.piece.ticks) - 1)) && $0.press.tick >= Double(row.line.start) })
         #expect(zip(presses, presses.dropFirst()).allSatisfy { $0.x < $1.x })
