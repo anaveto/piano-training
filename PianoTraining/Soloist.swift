@@ -69,6 +69,11 @@ final class Soloist {
     let course: Course
     /// Asked before each key: automatic practice goes on to another training.
     @ObservationIgnored var isOver: (() -> Bool)?
+    /// Nothing that it trains can be played: automatic practice goes on to another training, too.
+    @ObservationIgnored var onEmpty: (() -> Void)?
+    /// What could not be made into an exercise: it makes room for the others. And what is to be taken for such, by a test.
+    @ObservationIgnored private var missing: Set<String> = []
+    @ObservationIgnored var lacks: (String) -> Bool = { _ in false }
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
 
@@ -90,7 +95,7 @@ final class Soloist {
             course.begin(SkillMap.shared.gaps(.solo))
             choose()
         } else if isPast { goesOn() }
-        waiting ? phase = .ready : play()
+        waiting && exercise != nil ? phase = .ready : play()
     }
 
     /// The settings were changed: the key that stands open begins again by them, unless they no longer ask for it. One that is over is judged as it was played.
@@ -253,12 +258,16 @@ final class Soloist {
             // Eight bars of a tune until that is firm, then sixteen, and all of it once it is known.
             recipe = recipe(next, course.step(solo: next), notes: course.notes(solo: next), bars: course[next].stage == .known ? 0 : course.isFirm(next) ? 16 : 8)
         } else {
-            if deck.isEmpty { deck = own.list.reversed() }
+            if deck.isEmpty { deck = own.list.reversed().filter { !missing.contains($0) } }
             (item, tempo) = (nil, own.tempo)
             recipe = deck.popLast().map { chosen($0, number: number) }
         }
         if let recipe { shows = shows(recipe.item) }
         exercise = recipe.flatMap { made($0, tempo: tempo) }
+        if exercise == nil, let recipe, missing.insert(recipe.item).inserted {
+            if settings.autoSolo { course.skipped.insert(recipe.item) }
+            return choose()
+        }
         from = exercise?.first ?? 0
         if exercise?.isAnswered == true, !settings.once, !isCheckUp { reading = AtSight(bars: settings.bars) }
     }
@@ -290,7 +299,7 @@ final class Soloist {
 
     /// What it was the first time, copied alone the other times: the player's own line comes only once.
     private func made(_ recipe: Recipe, tempo: Int, isFree: Bool = false, isAgain: Bool = false) -> SoloExercise? {
-        var out = drawn(recipe, tempo, isFree, isAgain)
+        var out = lacks(recipe.item) ? nil : drawn(recipe, tempo, isFree, isAgain)
         if !settings.room.holdsBoth { out?.middle = 0 }
         return out
     }
@@ -339,7 +348,10 @@ final class Soloist {
     private func play(after set: Int? = nil) {
         guard let exercise else {
             log.error("no exercise for improvisation: \(self.item ?? "\(self.settings.solo.list.count) chosen", privacy: .public)")
-            return stop()
+            stop()
+            report = "Nothing of what is chosen can be played here"
+            onEmpty?()
+            return
         }
         halt()
         // A message that waits comes before the count.
@@ -441,7 +453,7 @@ final class Soloist {
         if isOver?() == true { return stop() }
         choose()
         anew()
-        if !waits { play() }
+        if !waits || exercise == nil { play() }
     }
     var isCheckUp: Bool { settings.autoSolo && course.isPlacing }
 

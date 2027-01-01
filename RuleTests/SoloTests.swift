@@ -122,6 +122,19 @@ import Testing
         #expect(!own.solo.course.isPlacing)
         own.solo.stop()
     }
+
+    /// Over one of the two that are chosen there is no exercise: the other one comes each time. With none left it stops, and the page says so.
+    @Test func noExerciseOverIt() throws {
+        let own = try Soloing(saved: #"{"autoSolo":false,"solo":{"progressions":["I-V-vi-IV","vi-IV-I-V"],"ways":["tones"],"keys":[7]}}"#), solo = own.solo, first = try #require(solo.exercise?.progression.id)
+        solo.lacks = { !$0.hasPrefix(first + ":") }
+        for number in 1...3 {
+            solo.skip()
+            #expect(solo.exercise?.progression.id == first, "after \(number)")
+        }
+        solo.lacks = { _ in true }
+        solo.skip()
+        #expect(solo.phase == .stopped && solo.exercise == nil && solo.report == "Nothing of what is chosen can be played here")
+    }
 }
 
 /// Improvisation with a hand that plays over it: the line copied and the same once more as one's own, or the notes that fit; each fourth key is wrong unless `isExact`.

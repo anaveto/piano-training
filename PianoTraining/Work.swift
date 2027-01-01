@@ -69,6 +69,8 @@ extension Engine {
 @MainActor protocol Asking: Engine {
     var score: Score { get }
     var isOver: (() -> Bool)? { get set }
+    /// Nothing that it trains can be asked. Only music can be missing: notes and chords are always there.
+    var onEmpty: (() -> Void)? { get set }
     /// Said where the page says what to do: of a question that went with a change of the settings.
     var gone: String? { get }
     /// The lists beside the question may say what went wrong and what is being learned: not while a question by ear is open, as they would tell the answer.
@@ -83,6 +85,10 @@ extension Asking {
     var hasBeat: Bool { false }
     var isTold: Bool { true }
     func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int) { key(note, down) }
+}
+
+extension Asking {
+    var onEmpty: (() -> Void)? { get { nil } set {} }
 }
 
 extension Trainer: Asking {
