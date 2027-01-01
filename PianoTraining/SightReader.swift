@@ -737,6 +737,8 @@ final class SightReader {
         (facts.waits, facts.pushes, facts.isPiece) = (isFree || passage.isFree, isAutomatic || !runs.isEmpty, part != nil)
         (facts.hasKeys, facts.loudness, facts.key) = (passage.tapping?.split == nil, passage.shade?.name, passage.target?.name)
         (facts.isSwung, facts.isEither) = (!isFree && passage.piece.swings.contains { $0.unit > 0 }, !isFree && passage.isEither)
+        facts.isFirst = FirstSteps.isOne(passage.id)
+        if course.subject == .technique, let own = played[playing] { (facts.drill, facts.isNamed) = (own.drill, isAutomatic && own.variation == "symbol") }
         return Guide.of(course.subject, passage.item ?? "", settings, facts)
     }
 

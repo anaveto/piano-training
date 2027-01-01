@@ -32,8 +32,7 @@ import Foundation
     }
     for own in Pattern.ready { for staff in 0...1 {
         let drill = Drill("major:\(own.id)")!, line = drill.hands(in: MusicKey(rawValue: 7))[staff], all = drill.fingers(staff, line).map(\.first), size = own.up.count
-        // Over more than five notes the hand moves: no fingers.
-        if all.isEmpty { say(Set(own.up).count > 5, "\(own.name) has no fingers"); continue }
+        if all.isEmpty { say(false, "\(own.name) has no fingers"); continue }
         let ok = all.prefix(size) == all[size..<2 * size] && zip(zip(all, all.dropFirst()), zip(line, line.dropFirst())).prefix(size - 1).allSatisfy { fingers, notes in
             guard let a = fingers.0, let b = fingers.1 else { return true }
             return a == b ? notes.0[0] == notes.1[0] : (b > a) == ((notes.1[0].key > notes.0[0].key) == (staff == 0))

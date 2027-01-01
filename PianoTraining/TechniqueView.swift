@@ -221,7 +221,7 @@ struct TechniqueMaterial: View {
         } header: {
             Text("Leaps")
         } footer: {
-            Text("From one position to another and back, the same two for four bars. Both hands go outwards and back in mirror image.")
+            Text("From one position to another and back, the same two for four bars. The distance goes from the lowest note of one position to the lowest of the other, in the left hand from the highest to the highest. It ends on the nearest note of the key, so that it may be a half step more or less. Both hands go outwards and back in mirror image.")
         }
     }
 
@@ -245,7 +245,7 @@ struct TechniqueMaterial: View {
         } header: {
             Text("Finger patterns")
         } footer: {
-            Text("The notes of one position, counted from the lowest, 1 to 9; then the same a step higher, and mirrored on the way down. Hanon: \u{201C}The Virtuoso Pianist\u{201D}, numbers 1 to 30.")
+            Text("The notes of one position, counted from the lowest, 1 to 9: notes, not fingers. Then the same a step higher, and turned over on the way down. What is called broken thirds, fourths and sixths is that in scales of seven notes. Hanon: \u{201C}The Virtuoso Pianist\u{201D}, numbers 1 to 30. He wrote them in C major over two octaves; here they come in every key that you chose.")
         }
     }
     #endif
@@ -255,7 +255,7 @@ struct TechniqueMaterial: View {
 struct TechniqueWays: Rowed {
     @Stored var settings
     private var own: Technique { settings.technique }
-    private var touch: String { "Legato joins the notes, staccato keeps them short, two-note slurs join them in pairs, rolled chords go up note by note." }
+    private var touch: String { "Legato joins the notes, staccato keeps them short, two-note slurs join them in pairs (let the second one go early; that is not checked), rolled chords go up note by note." }
 
     var rows: some Part {
         When(!settings.autoTechnique, "Automatic", "off") {
@@ -266,7 +266,7 @@ struct TechniqueWays: Rowed {
         }
         Section("How") {
             Choice("Hands", "Which hand plays the exercise.", [2, 0, 1], $settings.technique.drill.hands) { ["Right", "Left", "Both"][$0] }
-            When(own.drill.hands == 2, "Hands", "at both") { Menued("Hands together", "How the hands go side by side: at some distance, against each other, crossed, or the left one with chords.", Drill.Motion.allCases, $settings.technique.drill.motion, \.rawValue) }
+            When(own.drill.hands == 2, "Hands", "at both") { Menued("Hands together", "How the hands go side by side: at some distance, against each other, crossed, or the left one with chords. A tenth or a sixth apart only what is made of thirds: scales of seven notes, symmetric and chromatic ones, chords of three or four notes; all else goes an octave apart.", Drill.Motion.allCases, $settings.technique.drill.motion, \.rawValue) }
             When(own.forms.contains(where: \.isSplit), "Notes and ways of playing", "at chords in two parts") { Toggle("Chords in two parts: the second part first", "Where a chord is played in two parts, they come the other way round.", isOn: $settings.technique.drill.turned).padding(.vertical, 6) }
             Choice("Octaves", "How many octaves it goes up before it turns round.", [1, 2, 3, 4], $settings.technique.drill.octaves) { "\($0)" }
             Number("Begin and turn on", "The scale or the chord begins and turns round on this note of it, not on the first one.", usual: nil, $settings.technique.drill.start, 0...7) { $0 == 0 ? "the first note" : "note \($0 + 1)" }.padding(.vertical, 6)
