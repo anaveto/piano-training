@@ -202,7 +202,7 @@ extension Piece {
     /// `staff` is the hand that plays, by the voice; `row` the staff on which the note stands.
     fileprivate var byHand: Piece {
         Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks,
-              notes: notes.map { Note(key: $0.key, start: $0.start, end: $0.end, staff: $0.voice > 4 ? 1 : 0, voice: $0.voice, touch: $0.touch, row: $0.staff, last: $0.last, marks: $0.marks, ornament: $0.ornament, leans: $0.leans) },
+              notes: notes.map { Note(key: $0.key, start: $0.start, end: $0.end, staff: $0.voice > 4 ? 1 : 0, voice: $0.voice, touch: $0.touch, row: $0.staff, ties: $0.ties, marks: $0.marks, ornament: $0.ornament, leans: $0.leans) },
               lines: lines, signs: signs, sung: sung, swings: swings, isEither: isEither, counted: counted)
     }
 
@@ -213,7 +213,7 @@ extension Piece {
         for part in parts {
             let first = notes.count, start = ticks
             func moved(_ note: Int) -> Int { note < -1 ? note - first : note < 0 ? note : note + first }
-            notes += part.notes.map { Note(key: $0.key, start: $0.start + start, end: $0.end + start, staff: $0.staff, voice: $0.voice, touch: $0.touch, row: $0.row, last: $0.last.map { $0 + start }, marks: $0.marks, ornament: $0.ornament, leans: $0.leans) }
+            notes += part.notes.map { Note(key: $0.key, start: $0.start + start, end: $0.end + start, staff: $0.staff, voice: $0.voice, touch: $0.touch, row: $0.row, ties: $0.ties.map { $0 + start }, marks: $0.marks, ornament: $0.ornament, leans: $0.leans) }
             lines += part.lines.map { line in
                 let here = numbers.filter { $0.tick >= line.start + start && $0.tick < line.end + start }, step = Engraver.space * 2
                 // The rows' room, for as many as stand above each other.

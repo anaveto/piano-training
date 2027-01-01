@@ -106,7 +106,12 @@ import Testing
     /// The same as the app gives it, from its own notes: who rolls each chord upwards has all of it right, who strikes it at once has not.
     @Test(arguments: [false, true]) func rolledChordsAsAnExercise(_ atOnce: Bool) throws {
         let own = try Sitting(.technique, by: #""materials":["M"],"tempo":60,"forms":["Block chords"],"keys":[7],"drill":{"octaves":1,"figure":1,"touch":"Rolled chords"}"#)
-        if atOnce { own.hand.change = { number, tick, _, hit in let passage = own.reader.passages[number]; return [Hit(key: hit.key, on: passage.start + passage.sounds(tick) * passage.tick, off: hit.off)] } }
+        if atOnce {
+            own.hand.change = { number, tick, _, hit in
+                let passage = own.reader.passages[number], chord = passage.piece.notes.filter { $0.key > 0 && $0.start <= tick }.map(\.start).max()!
+                return [Hit(key: hit.key, on: passage.start + passage.sounds(chord) * passage.tick, off: hit.off)]
+            }
+        }
         let report = try own.report("% right")
         #expect(report.contains(": 100% right") == !atOnce, "\(report)")
     }
@@ -125,6 +130,7 @@ import Testing
     func lettersAreJudged(_ name: String, _ steps: [Int], _ isRight: Bool) throws {
         let own = try passage(line("C5:4 D5:4 E5:4 F5:4", signs: [(name, 0)])) { $0.options.dynamics = .counted }
         play(own, zip(exact(own), steps).map { Hit(key: $0.key, on: $0.on, off: $0.off, vel: $1) })
+        _ = own.express(touch: 0)
         #expect(own.expressed.count > 0 && (own.expressed.right == own.expressed.count) == isRight, "\(own.expressed)")
         #expect(own.isClean == isRight)
     }
@@ -134,6 +140,7 @@ import Testing
         music.bars[1].signs = [Sheet.Sign(name: "stop", staff: 0, tick: 0), Sheet.Sign(name: "f", staff: 0, tick: 0)]
         let own = try passage(music) { $0.options.dynamics = .counted }
         play(own, zip(exact(own), [82, 44, 56, 70, 82, 82, 82]).map { Hit(key: $0.key, on: $0.on, off: $0.off, vel: $1) })
+        _ = own.express(touch: 0)
         #expect(own.expressed.count > 1 && own.expressed.right == own.expressed.count, "\(own.expressed)")
     }
     /// A note with sf is struck with force: louder than its neighbours it is no uneven one.
@@ -146,9 +153,12 @@ import Testing
     // MARK: What is said
 
     /// Wikipedia, "Tie": the two notes are "played as a single note". Who strikes the second one is told so; where no note stands there is none.
-    @Test(arguments: [(72, "C5 struck again: it is tied to the note before it"), (74, "D5 extra: there is no note there")]) func aTiedNoteStruckAgain(_ key: Int, _ says: String) throws {
-        let own = try passage(line("C5:4 C5:4~ C5:4 E5:4")), on = own.start + 960 * own.tick
-        play(own, exact(own).map { $0.key == 72 && $0.on > own.start + 1 - 0.01 && key == 72 ? Hit(key: 72, on: $0.on, off: on - 0.05) : $0 } + [Hit(key: key, on: on, off: on + 0.9)])
+    @Test(arguments: [("C5:4 C5:4~ C5:4 E5:4", 72, 960, "C struck again: it is tied to the note before it"), ("C5:4 C5:4~ C5:4 E5:4", 74, 960, "D extra: there is no note there"),
+                      ("C5:4~ C5:4~ C5:4 E5:4", 72, 480, "C struck again: it is tied to the note before it"), ("C5:4~ C5:4~ C5:4 E5:4", 72, 960, "C struck again: it is tied to the note before it")])
+    func aTiedNoteStruckAgain(_ notes: String, _ key: Int, _ tick: Int, _ says: String) throws {
+        let own = try passage(line(notes)), on = own.start + Double(tick) * own.tick
+        // The key that is down comes up before it is struck again.
+        play(own, exact(own).map { $0.key == key && $0.on < on && $0.off > on ? Hit(key: key, on: $0.on, off: on - 0.05) : $0 } + [Hit(key: key, on: on, off: on + 0.9)])
         #expect(own.reasons.contains { $0.info.contains(says) }, "\(own.reasons.map(\.info))")
     }
 

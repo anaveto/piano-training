@@ -39,7 +39,7 @@ func music(_ notes: [(Int, Int, Int, Int?)], _ ticks: Int, _ touch: Piece.Touch 
     Piece(exercise: 0, key: MusicKey(rawValue: 7), beats: 4, unit: 4, upbeat: 0, ticks: ticks,
           notes: notes.map { own in
               var note = Piece.Note(key: own.0, start: own.1, end: own.2, staff: 0, voice: 1, touch: own.1 == 0 ? touch : .plain)
-              note.last = own.3
+              note.ties = own.3.map { [$0] } ?? []
               return note
           }, lines: [Piece.Line(start: 0, end: ticks, height: 1000, staves: [0, 1500], columns: [.init(tick: 0, x: 0), .init(tick: ticks, x: 1000)], glyphs: [], strokes: [], shapes: [])])
 }

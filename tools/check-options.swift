@@ -117,7 +117,7 @@ import Foundation
         for isSame in [true, false] {
             for tempo in [10, 60, 180, 300, 450] {
                 let long = 480 + last, starts = (0..<4).map { $0 * (long + 480) }
-                let notes = starts.flatMap { [Piece.Note(key: 60, start: $0, end: $0 + long, staff: 0, voice: 0, touch: .plain, last: $0 + 480), Piece.Note(key: isSame ? 60 : 62, start: $0 + long, end: $0 + long + 480, staff: 0, voice: 0, touch: .plain)] }
+                let notes = starts.flatMap { [Piece.Note(key: 60, start: $0, end: $0 + long, staff: 0, voice: 0, touch: .plain, ties: [$0 + 480]), Piece.Note(key: isSame ? 60 : 62, start: $0 + long, end: $0 + long + 480, staff: 0, voice: 0, touch: .plain)] }
                 let piece = Piece(exercise: 0, key: MusicKey(rawValue: 7), beats: 4, unit: 4, upbeat: 0, ticks: starts[3] + long + 480, notes: notes, lines: [])
                 func short(_ held: Int, _ ahead: Double) -> Int {
                     let own = Passage(piece, Settings(), tempo: tempo, extract: ("", "", 1)); own.schedule(start: 1000, tick: own.pace)

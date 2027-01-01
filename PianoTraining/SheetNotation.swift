@@ -249,7 +249,7 @@ extension Sheet {
         // Over the end of a line within its bar a note sounds on, and under a slur a line's last note is no end.
         for index in spots.indices where split.contains(spots[index].bar) && spots[index].pitch != nil && notes[index].touch != .grace {
             let spot = spots[index], own = notes[index], edge = piece.lines[rows[spot]!].end, end = begins[spot.bar] + Self.starts(bars[spot.bar].voices[spot.voice].events, bar: ticks(of: spot.bar))[spot.event + 1]
-            func change(_ index: Int, end: Int? = nil, touch: Piece.Touch? = nil) { let own = notes[index]; notes[index] = Piece.Note(key: own.key, start: own.start, end: end ?? own.end, staff: own.staff, voice: own.voice, touch: touch ?? own.touch, row: own.row, last: own.last, marks: own.marks, ornament: own.ornament, leans: own.leans) }
+            func change(_ index: Int, end: Int? = nil, touch: Piece.Touch? = nil) { let own = notes[index]; notes[index] = Piece.Note(key: own.key, start: own.start, end: end ?? own.end, staff: own.staff, voice: own.voice, touch: touch ?? own.touch, row: own.row, ties: own.ties, marks: own.marks, ornament: own.ornament, leans: own.leans) }
             // One that is tied to the note before it has no time of its own.
             if end > edge, let long = own.end > own.start ? index : notes.indices.first(where: { notes[$0].key == own.key && notes[$0].start < own.start && notes[$0].end == edge }), notes[long].end == edge { change(long, end: end) }
             if own.touch == .plain, own.end > own.start, slurs.contains(where: { ($0.from.bar, $0.from.event) <= (spot.bar, spot.event) && (spot.bar, spot.event) < ($0.to.bar, $0.to.event) && lane($0.from.bar, $0.from.voice) == lane(spot.bar, spot.voice) }) { change(index, touch: .legato) }
@@ -262,7 +262,7 @@ extension Sheet {
                 let voice = last.voice
                 for index in spots.indices where spots[index].bar == last.bar && spots[index].voice == voice && spots[index].event == last.event && notes[index].touch == .plain && notes[index].end > notes[index].start {
                     let own = notes[index]
-                    notes[index] = Piece.Note(key: own.key, start: own.start, end: own.end, staff: own.staff, voice: own.voice, touch: .legato, last: own.last, marks: own.marks, ornament: own.ornament, leans: own.leans)
+                    notes[index] = Piece.Note(key: own.key, start: own.start, end: own.end, staff: own.staff, voice: own.voice, touch: .legato, ties: own.ties, marks: own.marks, ornament: own.ornament, leans: own.leans)
                 }
             }
         }
@@ -797,9 +797,9 @@ extension Piece {
                 .max { (notes[$0].voice == own.voice ? 1 : 0, notes[$0].end, -$0) < (notes[$1].voice == own.voice ? 1 : 0, notes[$1].end, -$1) } ?? tie.first
             let a = notes[struck]
             // Two voices may be tied to one note.
-            let end = ends[tie.next] ?? b.end, last = b.end > b.start ? b.last ?? b.start : a.last, begin = b.end > b.start || ends[tie.next] == nil ? b.start : a.end
+            let end = ends[tie.next] ?? b.end, held = b.end > b.start ? a.ties + [b.start] + b.ties : a.ties, begin = b.end > b.start || ends[tie.next] == nil ? b.start : a.end
             ends[tie.next] = end
-            notes[struck] = Note(key: a.key, start: a.start, end: max(a.end, end), staff: a.staff, voice: a.voice, touch: a.touch, last: last, marks: a.marks.union(b.marks.intersection(.fermata)), ornament: a.ornament, leans: a.leans)
+            notes[struck] = Note(key: a.key, start: a.start, end: max(a.end, end), staff: a.staff, voice: a.voice, touch: a.touch, ties: held, marks: a.marks.union(b.marks.intersection(.fermata)), ornament: a.ornament, leans: a.leans)
             // With those that the line holds on from there: they have no time of their own.
             for index in notes.indices where index == tie.next || notes[index].key == b.key && notes[index].start == b.start && notes[index].end == b.start && notes[index].touch != .grace {
                 notes[index] = Note(key: b.key, start: a.start, end: a.start, staff: notes[index].staff, voice: notes[index].voice, touch: .plain)

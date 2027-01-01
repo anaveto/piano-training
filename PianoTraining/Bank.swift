@@ -165,8 +165,9 @@ struct Piece {
     struct Note {
         let key: Int, start: Int, end: Int, staff: Int, voice: Int, touch: Touch
         var row: Int?
-        /// Where the last of the notes begins that are tied to it.
-        var last: Int?
+        /// Where each of the notes begins that are tied to it, and the last one.
+        var ties: [Int] = []
+        var last: Int? { ties.last }
         var marks: Marks = []
         var ornament: Ornament?
         /// So many ticks later a long grace note before it puts it: there it is as right as on its beat.

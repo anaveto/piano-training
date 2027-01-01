@@ -1451,7 +1451,7 @@ final class Passage {
         for extra in extras where !told.contains(extra.after) {
             let isSpare = steps.isEmpty && (extra.rest != nil || additional.contains { $0.after == extra.after }), name = name(extra.key)
             // The head of a tied note stands there, and is not struck.
-            let isTied = piece.notes.contains { $0.key == extra.key && $0.end == $0.start && $0.touch != .grace && abs(sounds($0.start) - extra.after) * tick < reach }
+            let isTied = piece.notes.contains { $0.key == extra.key && $0.ties.contains { abs(sounds($0) - extra.after) * tick < reach } }
             all.append(Reason(note: nil, staff: extra.staff, tick: extra.tick, mark: .wrong, slips: [isSpare ? .extra : .wrong],
                               info: [isSpare && isTied && extra.rest == nil ? "\(name) struck again: it is tied to the note before it" : isSpare ? "\(name) extra: \(extra.rest == nil ? "there is no note there" : "there is a rest there")" : "\(name) is not asked for here"], extra: extra))
         }

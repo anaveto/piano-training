@@ -420,7 +420,7 @@ final class Engraver {
         var drawing = Reader(notes: notes, starts: score.order.map(\.start), tied: score.order.map { Timed.tie($0.note, "stop") }, sharps: score.signatures, rows: hands.count, showsTempo: showsTempo)
         let line = try drawing.read(svg, total: score.total, octaveLines: stride(from: 0, to: octaves.count, by: 4).map { Array(octaves[$0..<$0 + 4]) }, margin: Self.margin, checks: checks, continues: continues)
         return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: score.bars[0].length == full ? 0 : score.bars[0].length,
-                     ticks: score.total, notes: hands.count == 2 ? notes : notes.map { .init(key: $0.key, start: $0.start, end: $0.end, staff: hands[$0.staff], voice: $0.voice, touch: $0.touch, row: $0.staff, last: $0.last, marks: $0.marks, ornament: $0.ornament, leans: $0.leans) }, lines: [line], signs: score.signs.sorted { $0.start < $1.start }, sung: sung, swings: swings, isEither: isEither, counted: counted)
+                     ticks: score.total, notes: hands.count == 2 ? notes : notes.map { .init(key: $0.key, start: $0.start, end: $0.end, staff: hands[$0.staff], voice: $0.voice, touch: $0.touch, row: $0.staff, ties: $0.ties, marks: $0.marks, ornament: $0.ornament, leans: $0.leans) }, lines: [line], signs: score.signs.sorted { $0.start < $1.start }, sung: sung, swings: swings, isEither: isEither, counted: counted)
     }
 }
 
@@ -696,7 +696,7 @@ private struct Timed {
             if accents.contains(spot) || forced.contains(start) { notes[index]!.marks.insert(.accent) }
             // One small note by itself, to which the file gives its time; of two or more none is long.
             if small[[place.voice, start, homes[index]]] == [true] { notes[index]!.leans = Int((Double(entry.length) * Sheet.leaning(entry.note.all("dot").count)).rounded()) }
-            if !chain.isEmpty { notes[index]!.last = order[at].start }
+            notes[index]!.ties = chain.map { order[$0].start }
             if chain.contains(where: { notes[$0]!.marks.contains(.fermata) }) { notes[index]!.marks.insert(.fermata) }
             notes[index]!.ornament = sign
         }
