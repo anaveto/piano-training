@@ -923,7 +923,7 @@ extension PdfRunTests {
 }
 
 /// A line of music drawn sign by sign, as a program for notes places it. Places on a staff count down from its top line, one for each line and each space.
-private struct PrintedLines {
+struct PrintedLines {
     var ink = EngravedInk(empty: ())
     let tops: [Double], gap: Double, left: Double, right: Double, font: String
     /// The step on the lowest line of each staff.
@@ -1208,7 +1208,7 @@ private enum InWords {
 // MARK: - Files
 
 /// A PDF written by hand: `more` are its other objects, with numbers from 10 to 99, `fonts` the words of each font's dictionary.
-private enum PdfFile {
+enum PdfFile {
     static func stream(_ text: String, _ about: String = "") -> String { "<<\(about)/Length \(text.unicodeScalars.count)>>stream\n\(text)\nendstream" }
     /// As most programs write it: deflated, with the two bytes before it and the sum behind it. `share`: so much of it is there.
     static func packed(_ text: String, _ about: String = "", share: Double = 1) -> String {

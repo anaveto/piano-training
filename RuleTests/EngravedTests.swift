@@ -92,6 +92,20 @@ import Testing
         #expect(EngravedPage.ticks(system.bars[0]) == ticks && events.count == 3 * beams && events.allSatisfy { $0.length.actual == actual })
     }
 
+    /// A rest at either end of two notes under a beam is one of the three, where the numbers are left out; between two such beams it goes with the first that has no rest yet, each time the page is read.
+    @Test(arguments: ["nnn nnn rnn rnn", "nnn rnn rnn rnn", "rnn rnn rnn rnn", "nnr nnr nnr nnr", "nnr nnr nnn nnn", "rnn nnn nnr nnr"]) func aRestIsOneOfTheThree(_ line: String) {
+        var drawing = Drawing(time: 4)
+        for (beam, signs) in line.split(separator: " ").enumerated() {
+            let x = 120 + 90 * Double(beam), notes = signs.indices.filter { signs[$0] == "n" }.map { x + 25 * Double(signs.distance(from: signs.startIndex, to: $0)) }
+            for (place, sign) in signs.enumerated() { if sign == "n" { drawing.note(x + 25 * Double(place), 0, 5) } else { drawing.sign(.rest(8), x + 25 * Double(place), 0, 4) } }
+            drawing.beam(notes[0] + 5.9, notes.last! + 5.9, 0, 5)
+            drawing.note(x, 1, 4)
+        }
+        let system = drawing.system, events = upper(system)[0].events
+        #expect(events.map { $0.pitches.isEmpty ? "r" : "n" }.joined() == line.replacing(" ", with: "") && events.allSatisfy { $0.length.ticks == 160 }, "\(events.map(\.length))")
+        #expect(EngravedPage.ticks(system.bars[0]) == 1920 && system.doubts.isEmpty)
+    }
+
     /// Where notes stand close, the dot behind the second one is not that of the first.
     @Test func theDotOfTheNextNote() {
         var drawing = Drawing(time: 2)
@@ -266,6 +280,228 @@ import Testing
         """
         let document = try #require(CGDataProvider(data: Data(file.utf8) as CFData).flatMap(CGPDFDocument.init))
         #expect(EngravedPage(EngravedInk(try #require(document.page(at: 1)))).lines.map(\.text) == words)
+    }
+
+    /// Some programs give a form no fonts and forms of its own: then it uses those of what it stands in, the page or another form. Its own go before them.
+    @Test(arguments: [("/Out Do", ["Helvetica"]), ("/Own Do", ["Courier"]), ("/Both Do", ["Helvetica"]), ("/Deep Do", ["Times-Roman", "Times-Roman"])]) func aFormWithoutItsFonts(_ page: String, _ fonts: [String]) throws {
+        let about = "/Type/XObject/Subtype/Form/BBox[0 0 600 800]", word = "BT /F1 20 Tf 100 700 Td (Menuet) Tj ET"
+        func font(_ name: String) -> String { "<</Type/Font/Subtype/Type1/BaseFont/\(name)>>" }
+        let data = PdfFile.data([page], fonts: ["F1": font("Helvetica")], more: [
+            20: PdfFile.stream(word, about), 21: PdfFile.stream(word, about + "/Resources<</Font<</F1 \(font("Courier"))>>>>"), 22: PdfFile.stream("/Out Do", about),
+            23: PdfFile.stream(word + " 1 0 0 1 0 -50 cm /Out Do", about + "/Resources<</Font<</F1 \(font("Times-Roman"))>>/XObject<</Out 20 0 R>>>>")
+        ], resources: "/XObject<</Out 20 0 R/Own 21 0 R/Both 22 0 R/Deep 23 0 R>>")
+        let lines = EngravedPage(EngravedInk(try #require(PdfFile.document(data)?.page(at: 1)))).lines
+        #expect(lines.map(\.text) == fonts.map { _ in "Menuet" } && lines.map(\.font) == fonts)
+    }
+
+    // MARK: Pages as a printer sets them
+
+    private func sheet(_ leaf: PrintedLines) -> Sheet { EngravedPage.sheet(EngravedPage(leaf.ink).systems) }
+    private func events(_ leaf: PrintedLines, _ staff: Int = 0, bar: Int = 0) -> [Sheet.Event] { sheet(leaf).bars[bar].voices.filter { $0.staff == staff }.flatMap(\.events) }
+    private func keys(_ events: [Sheet.Event]) -> [[Int]] { events.map { $0.pitches.map(\.key) } }
+    private func doubts(_ leaf: PrintedLines) -> [String] { EngravedPage(leaf.ink).systems.flatMap(\.doubts).map(\.text) }
+
+    /// A bar in which both hands rest is as long as its metre, and nothing about it is doubtful.
+    @Test(arguments: [("2/4", "2", "D5"), ("3/4", "2.", "D5"), ("4/4", "1", "D5"), ("6/4", "1.", "D5"), ("3/1", "1", "D5:1 D5:1 D5")]) func aBarOfRestsIsAsLongAsItsMetre(_ time: String, _ length: String, _ notes: String) throws {
+        let leaf = PrintedLines.made(time: time, [(0, nil, "\(notes):\(length)||\(notes):\(length)"), (1, nil, "\(notes.replacing("5", with: "3")):\(length)||\(notes.replacing("5", with: "3")):\(length)")])
+        let pieces = EngravedPiece.all(try #require(PdfFile.document(PdfFile.data([leaf.ink]))), [0]), piece = try #require(pieces.first)
+        #expect(piece.sheet.bars.map(\.ticks) == [nil, nil, nil] && piece.sheet.excess(1) == 0)
+        #expect(piece.sheet.bars[1].voices.map { $0.events.map(\.length.type) } == [[0], [0]] && piece.doubts.isEmpty)
+    }
+
+    /// Where one hand rests in an upbeat, its rest is as long as the note of the other.
+    @Test func aRestOfTheBarInAnUpbeat() {
+        #expect(sheet(PrintedLines.made([(0, nil, "G4:4 | C5:1"), (1, nil, " | C3:1")])).bars.map(\.ticks) == [480, nil])
+    }
+
+    /// Whole rests one after the other in a long bar are what they look like.
+    @Test func wholeRestsInALongBar() {
+        var leaf = PrintedLines(time: "4/2")
+        for staff in 0...1 { for x in [120.0, 300] { leaf.sign(.rest(1), x, staff, 2) } }
+        #expect(sheet(leaf).bars[0].voices.map { $0.events.map(\.length.type) } == [[1, 1], [1, 1]])
+    }
+
+    /// The highest notes of a piano stand up to nine ledger lines over the staff: each is read.
+    @Test(arguments: [(-15, 103), (-16, 105), (-17, 107), (-18, 108)]) func aNoteFarAboveItsStaff(_ place: Int, _ key: Int) {
+        var leaf = PrintedLines()
+        leaf.note(120, 0, place, kind: 1, up: nil); leaf.note(120, 1, 4, kind: 1, up: nil)
+        #expect(keys(events(leaf)) == [[key]] && doubts(leaf).isEmpty)
+    }
+
+    /// The note of a tempo mark high over the staff has no ledger lines: it is none of the music.
+    @Test func theNoteOfATempoFarAbove() {
+        var leaf = PrintedLines()
+        for staff in 0...1 { leaf.note(120, staff, 4, kind: 1, up: nil) }
+        leaf.sign(.head(4), 120, 0, -18, size: 0.7); leaf.stroke(124, leaf.y(0, -18), 124, leaf.y(0, -18) - 12)
+        #expect(keys(events(leaf)) == [[71]] && doubts(leaf).isEmpty)
+    }
+
+    /// Small notes are small beside the others, however many they are; `em`: in some files the signs of the font are not as large as the staff is high.
+    @Test(arguments: [(1, 1), (3, 1), (9, 1), (1, 0.6)]) func moreSmallNotesThanOthers(_ count: Int, em: Double) {
+        var leaf = PrintedLines()
+        for number in 0..<count { leaf.note(110 + 11 * Double(number), 0, 5, size: 0.6, flags: 1) }
+        leaf.note(220, 0, 4, kind: 1, up: nil); leaf.note(220, 1, 4, kind: 1, up: nil)
+        for index in leaf.ink.glyphs.indices { leaf.ink.glyphs[index].size *= em }
+        #expect(events(leaf).map(\.isGrace) == Array(repeating: true, count: count) + [false])
+        #expect(events(leaf).last?.length.type == 1 && sheet(leaf).bars[0].ticks == nil && doubts(leaf).isEmpty)
+    }
+
+    /// Small notes come one after the other as they are printed, not from the highest to the lowest.
+    @Test(arguments: [([6, 3], [67, 72]), ([3, 6], [72, 67]), ([5, 2, 7], [69, 74, 65])]) func smallNotesInTheirOrder(_ places: [Int], _ expected: [Int]) {
+        var leaf = PrintedLines()
+        for (number, place) in places.enumerated() { leaf.note(110 + 11 * Double(number), 0, place, size: 0.6, flags: 1) }
+        leaf.note(220, 0, 4, kind: 1, up: nil); leaf.note(220, 1, 4, kind: 1, up: nil)
+        #expect(keys(events(leaf)) == (expected + [71]).map { [$0] })
+    }
+
+    /// Two voices that cross, an octave apart, each with its own stem: the one ends at the head of the other. `by`: so far the head of the lower voice stands to the right of the other one.
+    @Test(arguments: [-6.5, 0, 3.9, 5.2, 6.5, 7.8]) func voicesThatCrossByAnOctave(by: Double) {
+        var leaf = PrintedLines(time: "2/4")
+        leaf.note(140, 1, 4, kind: 2); leaf.note(140, 0, 9, kind: 2); leaf.note(140 + by, 0, 2, kind: 2, up: false)
+        let own = sheet(leaf).bars[0]
+        #expect(Set(own.voices.filter { $0.staff == 0 }.map { keys($0.events) }) == [[[62]], [[74]]] && own.ticks == nil && doubts(leaf).isEmpty)
+    }
+
+    /// One stroke from the right of a head up to the left of another is the stem of both.
+    @Test func oneStemOfTwoVoices() {
+        var leaf = PrintedLines(time: "2/4")
+        leaf.note(140, 1, 4, kind: 2); leaf.note(140, 0, 9, kind: 2); leaf.note(145.65, 0, 2, kind: 2, up: nil)
+        #expect(Set(sheet(leaf).bars[0].voices.filter { $0.staff == 0 }.map { keys($0.events) }) == [[[62]], [[74]]])
+    }
+
+    /// An octave line ends with its last dash, also where it stands so close that a line of the staff or a ledger line behind it is as near: the note behind it sounds as written.
+    /// `foot`: of the letters, `dash`: the height of the dashes.
+    @Test(arguments: [("8va", 78.0, 76.0, 0, [69, 83, 84, 74]), ("8va", 98, 96, 0, [69, 83, 84, 74]), ("8vb", 131, 129, 0, [69, 59, 60, 74]), ("8vb", 201, 199, 1, [36, 24, 24, 36]), ("8vb", 202, 200, 1, [36, 24, 24, 36])])
+    func anOctaveLineEndsWithItsDashes(_ text: String, _ foot: Double, _ dash: Double, _ staff: Int, _ expected: [Int]) {
+        var leaf = PrintedLines()
+        for (number, x) in [120.0, 210, 300, 330].enumerated() { leaf.note(x, 0, [5, 4, 3, 2][number]); leaf.note(x, 1, 12) }
+        leaf.word(text, 190, foot, size: 8)
+        for x in stride(from: 207.0, to: 315, by: 8) { leaf.stroke(x, dash, min(315, x + 4), dash) }
+        #expect(keys(events(leaf, staff)) == expected.map { [$0] } && doubts(leaf).isEmpty)
+    }
+
+    /// An octave line ends at its hook: the note before is under it, the one behind is not, however close it stands.
+    @Test(arguments: [(315, 314), (315, 317), (315, 330), (306.5, 330)]) func anOctaveLineEndsAtItsHook(_ hook: Double, _ next: Double) {
+        var leaf = PrintedLines()
+        for (number, x) in [120, 210, 300, next].enumerated() { leaf.note(x, 0, [5, 4, 3, 2][number]) }
+        leaf.note(120, 1, 4, kind: 1, up: nil); leaf.word("8va", 190, 80, size: 8)
+        for x in stride(from: 207.0, to: hook, by: 8) { leaf.stroke(x, 77, min(hook, x + 4), 77) }
+        leaf.stroke(hook - 2, 77, hook, 77); leaf.stroke(hook, 77, hook, 83)
+        #expect(keys(events(leaf)) == [[69], [83], [84], [74]] && doubts(leaf).isEmpty)
+    }
+
+    /// A slur between two notes far apart in height and close beside each other is steeper than it is wide. Its curve stands at a right angle to the line from end to end, `high` above it or below.
+    @Test(arguments: [(9, -3, 20.0, 4.0), (-3, 9, 20, 4), (9, -3, 12, 10), (-3, 9, 12, -10), (12, -5, 9, -4), (5, 4, 60, 4)]) func aSteepSlur(_ from: Int, _ to: Int, _ wide: Double, _ high: Double) {
+        var leaf = PrintedLines(time: "2/4")
+        leaf.note(120, 1, 4, kind: 2); leaf.note(120, 0, from); leaf.note(120 + wide, 0, to)
+        let side = high > 0 ? -5.0 : 5, start = CGPoint(x: 123.5, y: leaf.y(0, Double(from)) + side), end = CGPoint(x: 123.5 + wide, y: leaf.y(0, Double(to)) + side), long = hypot(end.x - start.x, end.y - start.y)
+        func point(_ share: Double, _ up: Double) -> CGPoint { CGPoint(x: start.x + share * (end.x - start.x) + up * (end.y - start.y) / long, y: start.y + share * (end.y - start.y) - up * (end.x - start.x) / long) }
+        for isFilled in [true, false] { leaf.ink.shapes.append(.init(points: [start, point(0.25, high + 1), point(0.75, high + 1), end, point(0.75, high - 1), point(0.25, high - 1), start], isCurved: true, isFilled: isFilled)) }
+        #expect(events(leaf).map { ($0.slurs ?? []).map(\.begins) } == [[true], [false]] && doubts(leaf).isEmpty)
+    }
+
+    /// The brace before two staves and the brackets around a note are no slurs.
+    @Test func aBraceAndBrackets() {
+        var leaf = PrintedLines(time: "2/4")
+        leaf.note(120, 1, 4, kind: 2); leaf.note(120, 0, 5); leaf.note(132, 0, 3)
+        func curve(_ points: [(Double, Double)]) { leaf.ink.shapes.append(.init(points: points.map { CGPoint(x: $0.0, y: $0.1) }, isCurved: true, isFilled: true)) }
+        curve([(48, 100), (41, 110), (48, 130), (41, 140), (48, 150), (41, 170), (48, 180), (44, 170), (50, 150), (43, 140), (50, 130), (44, 110), (48, 100)])
+        for (x, way) in [(118.0, -1.0), (128, 1)] { let y = leaf.y(0, 5); curve([(x, y - 6), (x + 3 * way, y - 2), (x + 3 * way, y + 2), (x, y + 6), (x + 2 * way, y + 2), (x + 2 * way, y - 2), (x, y - 6)]) }
+        #expect(events(leaf).allSatisfy { $0.slurs == nil } && doubts(leaf).isEmpty)
+    }
+
+    /// The number of a triplet is no finger, whatever its size; the finger over its first note stays.
+    @Test(arguments: [8.0, 10, 12, 14, 16]) func theNumberOfATriplet(size: Double) {
+        var leaf = PrintedLines(time: "2/4")
+        leaf.note(120, 1, 4, kind: 2); leaf.note(300, 0, 5)
+        for x in [120.0, 150, 180] { leaf.note(x, 0, 5) }
+        leaf.beam(125.9, 185.9, leaf.y(0, 5) - 17.5)
+        leaf.word("3", 154, leaf.y(0, 5) - 21, size: size, font: "Edwin-Italic"); leaf.word("2", 121, 76, size: 8)
+        #expect(events(leaf).map(\.length.actual) == [3, 3, 3, 1] && events(leaf).map { $0.pitches[0].finger } == ["2", nil, nil, nil])
+    }
+
+    /// Notes close beside each other have each the number over it, wherever on the page they stand.
+    @Test(arguments: [7.5, 8.5, 9.5], [120.0, 122, 124, 126, 128]) func theFingersOfNeighbours(apart: Double, from: Double) {
+        var leaf = PrintedLines(time: "3/4")
+        leaf.note(from, 1, 4, kind: 2, dots: 1)
+        for (number, place) in [8, 4, 1].enumerated() { leaf.note(from + apart * Double(number), 0, place, up: false); leaf.word(["1", "2", "4"][number], from + apart * Double(number) + 1, 90, size: 8) }
+        #expect(events(leaf).map { $0.pitches[0].finger } == ["1", "2", "4"])
+    }
+
+    /// The numbers over a second stand one above the other, and the upper one is that of the higher note.
+    @Test(arguments: [120.0, 122, 124, 126, 128]) func theFingersOfASecond(from: Double) {
+        var leaf = PrintedLines(time: "2/4")
+        leaf.note(from, 1, 4, kind: 2); leaf.note(from, 0, [5, 4], kind: 2)
+        leaf.word("2", from + 1, 82, size: 8); leaf.word("1", from + 1, 91, size: 8)
+        #expect(events(leaf).map { $0.pitches.sorted { $0.key < $1.key }.map(\.finger) } == [["1", "2"]])
+    }
+
+    /// A page of a damaged file that has no commands, or whose fonts are not found, holds no music, and the app goes on.
+    @Test(arguments: [("/Contents", "/Contents", 1), ("/Contents", "/Cantents", 0), ("/Font<<", "/Fant<<", 0)]) func aDamagedFile(_ old: String, _ new: String, _ expected: Int) throws {
+        var leaf = PrintedLines()
+        for x in [120.0, 210, 300, 390] { leaf.note(x, 0, 4) }
+        leaf.note(120, 1, 4, kind: 1, up: nil); leaf.bar(480)
+        let data = Data(String(decoding: PdfFile.data([leaf.ink]), as: UTF8.self).replacingOccurrences(of: old, with: new).utf8)
+        let file = try #require(CGDataProvider(data: data as CFData).flatMap { CGPDFDocument($0) })
+        #expect(EngravedPiece.all(file, [0]).count == expected)
+    }
+
+    /// A pedal sign that stands on a bar line, or between two strokes of one, is that of the next note; one before the line is that of the bar which ends there.
+    @Test(arguments: [(296.0, [[1920], []]), (300, [[], [0]]), (301.5, [[], [0]]), (303, [[], [0]]), (310, [[], [0]])] as [(x: Double, ticks: [[Int]])], [true, false]) func aPedalAtTheBarLine(_ place: (x: Double, ticks: [[Int]]), isDown: Bool) {
+        var leaf = PrintedLines()
+        for staff in 0...1 { for x in [120.0, 320] { leaf.note(x, staff, 4, kind: 1, up: nil) } }
+        leaf.bar(300); leaf.bar(303); leaf.sign(.pedal(isDown: isDown), place.x, 1, 16)
+        let signs = sheet(leaf).bars.map { $0.signs ?? [] }
+        #expect(signs.map { $0.map(\.tick) } == place.ticks && signs.joined().map(\.name) == [isDown ? "pedal start" : "pedal stop"])
+    }
+
+    /// A dot over a rest is that of the note in its place in the other voice, or none of this staff: the lower hand's notes have theirs between the staves.
+    @Test func aDotIsNoRests() {
+        var leaf = PrintedLines(time: "2/4")
+        leaf.sign(.rest(1), 120, 0, 2); leaf.note(120, 1, 4, kind: 2); leaf.sign(.mark("staccato"), 121, 0, 13)
+        #expect(events(leaf).map(\.marks) == [[]])
+        var two = PrintedLines(time: "2/4")
+        two.sign(.rest(4), 120, 0, -1); two.note(220, 0, 1); two.note(120, 0, 7, kind: 2, up: false); two.note(120, 1, 4, kind: 2); two.sign(.mark("staccato"), 121, 0, -5)
+        let marked = sheet(two).bars[0].voices.flatMap(\.events).filter { !$0.marks.isEmpty }
+        #expect(keys(marked) == [[65]] && marked.map(\.marks) == [["staccato"]])
+    }
+
+    /// A fermata over the rest of a whole bar is kept, and it is that of its own staff.
+    @Test(arguments: [0, 1]) func aFermataOverARestOfTheBar(staff: Int) {
+        var leaf = PrintedLines()
+        for staff in 0...1 { leaf.sign(.rest(1), 260, staff, 2) }
+        leaf.sign(.fermata(isAbove: true), 260, staff, -3)
+        #expect(events(leaf, staff).map(\.marks) == [["fermata"]] && events(leaf, 1 - staff).map(\.marks) == [[]])
+    }
+
+    /// Two notes in each of two lines, and a curve over the end of the line. `from`, `to`: at which notes its halves begin and end, and how far to the right on them; `places`: of the last note of the first line and the first one of the second.
+    @Test(arguments: [
+        ((1, 3.5), (0, 2.5), (5, 3), [[], [true]], [[false], []], false), ((1, 3.5), (1, 2.5), (5, 3), [[], [true]], [[], [false]], false), ((0, 3.5), (0, 2.5), (5, 3), [[true], []], [[false], []], false),
+        ((1, 3), (0, 3), (5, 5), [[], [true]], [[false], []], false), ((1, 6.5), (0, -1), (5, 5), [[], []], [[], []], true), ((1, 6.5), nil, (5, 5), [[], []], [[], []], false)
+    ] as [((note: Int, off: Double), (note: Int, off: Double)?, (Int, Int), [[Bool]], [[Bool]], Bool)])
+    func aCurveAtTheLastOrTheFirstNote(from: (note: Int, off: Double), to: (note: Int, off: Double)?, places: (Int, Int), begins: [[Bool]], ends: [[Bool]], isTied: Bool) {
+        var leaf = PrintedLines(), below = PrintedLines([300, 360], time: nil)
+        let xs = [120.0, 300], (first, second) = ([4, places.0], [places.1, 6])
+        for number in 0...1 { leaf.note(xs[number], 0, first[number], kind: 2); below.note(xs[number], 0, second[number], kind: 2) }
+        leaf.note(120, 1, 4, kind: 1, up: nil); below.note(120, 1, 4, kind: 1, up: nil)
+        let high = leaf.y(0, Double(first[from.note])) + 4
+        leaf.curve(xs[from.note] + from.off, high, 499, high, high: -3)
+        if let to { let high = below.y(0, Double(second[to.note])) + 4; below.curve(106, high, xs[to.note] + to.off, high, high: -3) }
+        leaf.add(below)
+        let own = [events(leaf), events(leaf, bar: 1)]
+        #expect(own.map { $0.map { ($0.slurs ?? []).map(\.begins) } } == [begins, ends] && Set(own.joined().flatMap { $0.slurs ?? [] }.map(\.id)).count <= 1)
+        #expect(own[0].map { $0.pitches.map(\.isTied) } == [[false], [isTied]])
+    }
+
+    /// A tie whose second half is not on the page takes nothing from a slur that goes over the same end of the line.
+    @Test func halfATieBesideASlur() {
+        var leaf = PrintedLines(), below = PrintedLines([300, 360], time: nil)
+        for x in [120.0, 300] { leaf.note(x, 0, 4, kind: 2); below.note(x, 0, 6, kind: 2) }
+        leaf.note(120, 1, 4, kind: 1, up: nil); below.note(120, 1, 4, kind: 1, up: nil)
+        leaf.curve(123.5, 121, 499, 121, high: -5); leaf.curve(306.5, 114, 499, 114, high: -2)
+        below.curve(106, 321, 303.5, 321, high: -5)
+        leaf.add(below)
+        #expect([events(leaf), events(leaf, bar: 1)].map { $0.map { ($0.slurs ?? []).map(\.begins) } } == [[[true], []], [[], [false]]])
     }
 }
 private extension EngravedInk { init(nothing: Void) {} }
