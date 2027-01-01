@@ -526,7 +526,10 @@ extension Sheet {
                         if p != nil {
                             var kinds: [String] = []
                             if stops.contains(spot) { kinds.append("stop") }
-                            if let next = ties[spot], range.contains(next.bar) { kinds.append("start") }    // no fault: Verovio draws no tie that has no end on its line
+                            if let next = ties[spot],
+                               range.contains(next.bar) {   // no fault: Verovio draws no tie that has no end on its line
+                                kinds.append("start")
+                            }
                             note.children += kinds.map { Node("tie", ["type": $0]) }
                             notations = kinds.map { Node("tied", ["type": $0]) } + notations
                             if let finger = event.pitches[p!].finger { notations.append(Node("technical", [:], [Node("fingering", ["placement": event.pitches[p!].isFingerBelow ?? (voice.staff == 1) ? "below" : "above"], text: finger)])) }

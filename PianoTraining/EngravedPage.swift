@@ -855,7 +855,8 @@ struct EngravedPage {
             guard run.count > 1, run.allSatisfy({ items[$0].actual == 1 && items[$0].own == nil }), Set(run.map { items[$0].staff }).count == 1 else { return nil }
             let all = run.reduce(0) { $0 + items[$1].plain }
             if Set(run.map { items[$0].plain }).count == 1 { return [3, 5, 6, 7, 9, 10, 11, 12, 13].contains(run.count) ? run.count : nil }
-            return all % 3 == 0 && [960, 480, 240, 120, 60].contains(all / 3) ? 3 : nil    // no fault: no sum of written lengths lies one or two ticks above three times one of these
+            guard all % 3 == 0 else { return nil }   // no fault: no sum of written lengths lies one or two ticks above three times one of these
+            return [960, 480, 240, 120, 60].contains(all / 3) ? 3 : nil
         }
         private mutating func tried(_ notes: [Int], _ time: Sheet.Time, _ way: Way) -> (cost: Int, orphans: Int, isShort: Bool) {
             let kept = items
