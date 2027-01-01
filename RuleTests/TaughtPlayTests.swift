@@ -50,6 +50,18 @@ import Testing
         #expect(result.more.count == 1, "\(result.more)")
     }
 
+    // MARK: The syllabus
+
+    /// Royal Conservatory, Piano Syllabus, 2015 Edition, pages 19 and 24: contrary motion in C major alone. In G major, where the app has it too, the page says so; of the plain scale there is nothing to say.
+    @Test func contraryMotionInOtherKeysIsSaidToBeAdded() throws {
+        for key in [7, 8] {
+            let drill = try #require(Syllabus.Line.contrary.targets(in: MusicKey(rawValue: key)).first).drill
+            #expect(drill.help(try #require(drill.exam)).contains("C major alone"))
+        }
+        let scale = try #require(Syllabus.Line.legato.targets(in: MusicKey(rawValue: 7)).first { $0.drill.exam?.shape == .scale }).drill
+        #expect(!scale.help(try #require(scale.exam)).contains("alone"))
+    }
+
     // MARK: The name of a note
 
     /// In D minor the seventh step is raised: D E F G A B♭ C♯ (viva.pressbooks.pub/openmusictheory, Minor Scales). It is printed C♯, and a D♭ stands nowhere in the key.

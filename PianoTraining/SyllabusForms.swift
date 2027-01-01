@@ -102,6 +102,8 @@ extension Drill {
         // "May be substituted … for students with small hands": the syllabus, pages 77 and 86.
         case .solidFull: Form.full.about + " On level 9 the syllabus lets a small hand play them broken, in alternate notes, instead; that comes as an exercise of its own."
         case .octaves: Form.octaves.about + " The syllabus lets a small hand play broken octaves instead; they come as an exercise of their own."
+        // Pages 19 and 24: C major alone.
+        case .contrary: exam.shape.form.about + " The syllabus asks contrary motion in C major alone; the other keys are added here."
         default: exam.shape.form.about
         }
     }
