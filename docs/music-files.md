@@ -63,7 +63,8 @@ Then the scores as in a `.pieces` file, each LZMA (xz); of a song the piano's pa
 
 - `shelf` and `entry`, with offset and length 0: the score stands in that `.pieces` file;
 - `tempos`, {bar from 0: quarters a minute}: a tempo from this bar on that the app does not find in the score;
-- `numbers`, [[number, index], …]: from each bar number of an extract on, the place of that bar in the score, from 0. Without it the place is the number less one.
+- `numbers`, [[number, index], …]: from each bar number of an extract on, the place of that bar in the score, from 0. Without it the place is the number less one;
+- `places`, {line: index}: the same for single extracts, by their place in the text of their piece, where the number leads elsewhere: in a file that counts from 1 again in each movement, or gives a bar no number.
 
 A file above 95 MB goes on in `NAME-2.wholes`, with names of its own.
 

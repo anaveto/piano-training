@@ -12,12 +12,12 @@ better edition has beside it (`EDITIONS`, `doubles`). Its level in a key is the 
 The full tempo: what is printed; else what a person set behind a word; else the word on the page or in the title by MuseScore's table (WORDS); else the median of the marked pieces of the same style and metre. 120 and
 80 that nobody printed are what programs write by themselves, and count as no mark. Such a tempo is written into the text, as a sound that no page shows, so that the app plays it; a score on a shelf stays as it is, and
 has it in the names, `tempos`: {bar from 0: quarters a minute}, and so
-has any text whose tempo changes inside without a sign that the app reads (`inside`): the app plays them as signs without words. `numbers` in the names: where the bar that an extract has by its number stands in the score, where it is not simply one less.
+has any text whose tempo changes inside without a sign that the app reads (`inside`): the app plays them as signs without words. `numbers` in the names: where the bar that an extract has by its number stands in the score, where it is not simply one less; `places`: {line: index} for those extracts that it does not lead there.
 
 The file, little-endian: "SRW1", UInt32 number of movements, UInt32 offset of the names, UInt32 their length; 36 bytes for each movement (`record`); the texts, each LZMA (xz); the names as JSON, xz: a list of
 {id, title, composer, style, collection, kind, source, licence, tune?, offset, length}, with `shelf` and `entry` where the text stands in another file, and both numbers 0. What does not fit into LARGEST goes into OUT-2, OUT-3.
 """
-import base64, bisect, collections, copy, importlib.util, json, lzma, os, pickle, re, statistics, struct, subprocess, sys, tempfile, time
+import base64, bisect, collections, copy, glob, importlib.util, json, lzma, os, pickle, re, statistics, struct, subprocess, sys, tempfile, time
 os.environ.setdefault('OMP_NUM_THREADS', '1')
 import xml.etree.ElementTree as ET
 from multiprocessing import Pool
@@ -310,6 +310,54 @@ def numbers(score):
     return [[n, k] for n, k in sorted(places.items()) if n - 1 not in places or places[n - 1] != k - 1]
 
 
+def found_by(numbers, bar):
+    """The place of the bar that an extract names, by `numbers`."""
+    own = [pair for pair in numbers if pair[0] <= bar]; return own[-1][1] + bar - own[-1][0] if own else None
+
+
+def alike(whole, k, cut):
+    """How much of an extract's first two full bars stands in the score from bar k on, 0 to 1: the same names of notes at the same times. It may lie an octave away; an upbeat before them belongs to the bar before. Both by features.bars."""
+    if len(cut) > 2 and cut[0][1] < cut[1][1] - .01 and not (k < len(whole) and abs(whole[k][1] - cut[0][1]) < .01): cut = cut[1:]
+    def notes(bars, end=None):
+        out, now = set(), 0.
+        for own in bars:
+            if end is not None and now >= end: break
+            out |= {(round(now + n[0], 2), n[2] % 12) for n in own[0] if not n[5] and not n[6] and (end is None or now + n[0] < end - .01)}; now += own[1]
+        return out, now
+    need, end = notes(cut[:2]); have, _ = notes(whole[k:k + 12], end); return len(need & have) / max(1, len(need | have))
+
+
+def places(root, numbers, rows):
+    """{line: index} of the extracts that `numbers` does not lead to their bar, by the notes: where a file counts from 1 again in each movement, or gives a bar no number. `rows`: [(line, bar, root of the extract)], by the line."""
+    names = [m.get('number') or '' for m in root.find('part').findall('measure')]; plain = [n for n in names if n.isdigit()]
+    if len(plain) == len(names) == len(set(plain)): return {}
+    whole, free, out, before = features.bars(root), [i for i, n in enumerate(names) if not n.isdigit()], {}, 0
+    for line, bar, cut in rows:
+        usual = found_by(numbers, bar); cut = features.bars(cut); own = {k: round(alike(whole, k, cut), 2) for k in {usual, *free, *(i for i, n in enumerate(names) if n == str(bar))} if k is not None and 0 <= k < len(whole)}
+        if not own: continue
+        # The same music at several places: the extracts stand in the order of the piece.
+        best = max(own, key=lambda k: (own[k], k >= before, k == usual, -k)); before = best
+        if best != usual and own[best] >= .5: out[line] = best
+    return out
+
+
+def cuts(ids):
+    """{id: (file, offset, length, [(line, bar)])}: the extracts of these works in the app's .scores files (make-extracts.py)."""
+    out = {}
+    for path in sorted(glob.glob(sys.argv[4] + '/*.scores')):
+        with open(path, 'rb') as f: data = f.read()
+        count, end, length = struct.unpack('<III', data[4:16]); names = json.loads(lzma.decompress(data[end:end + length])) if length else []; rows = collections.defaultdict(list)
+        for i in range(count): work, bar, _, line = struct.unpack('<HHHH', data[16 + 28 * i:24 + 28 * i]); rows[work].append((line, bar))
+        out.update({n['id']: (path, n['offset'], n['length'], sorted(rows[w])) for w, n in enumerate(names) if n['id'] in ids})
+    return out
+
+
+def extracts_of(cut):
+    path, offset, length, rows = cut
+    with open(path, 'rb') as f: f.seek(offset); lines = lzma.decompress(f.read(length)).split(b'\n')
+    return [(line, bar, ET.fromstring(lines[line])) for line, bar in rows]
+
+
 def chain(root, first, last):
     """A number for each two bars in a row, the same in every key: by these doubles are found."""
     read = [notes for notes, *_ in same.bars(root)][first:last]
@@ -416,17 +464,17 @@ def played_at(root, tempos):
 
 
 def finish(job):
-    """A piece at its full tempo: its text, if it changed, the seconds of each movement, {first bar: (with repeats, without)}, the tempos that the app gets beside the text, and those that it does not take."""
-    index, piece, own, begins = job; path = f'{tempfile.gettempdir()}/whole-{os.getpid()}.musicxml'; text = text_of(piece) if 'shelf' in piece else lzma.decompress(own['text']); root = ET.fromstring(text); part = root.find('part'); tempos = {}
+    """A piece at its full tempo: its text, if it changed, the seconds of each movement, {first bar: (with repeats, without)}, the tempos that the app gets beside the text, how many it does not take, and `places`."""
+    index, piece, own, begins, cut = job; path = f'{tempfile.gettempdir()}/whole-{os.getpid()}.musicxml'; text = text_of(piece) if 'shelf' in piece else lzma.decompress(own['text']); root = ET.fromstring(text); part = root.find('part'); tempos = {}; other = places(root, own['numbers'], extracts_of(cut)) if cut else {}
     for m in own['movements']:
         begin = begins[m['first']]
         if abs(m['tempo'] - begin) > .5 + .01 * begin: tempos[m['first']] = round(begin)
         tempos.update(inside(part, m, begin))
-    if not tempos: return index, None, {m['first']: (m['played'], m['once']) for m in own['movements']}, {}, 0
+    if not tempos: return index, None, {m['first']: (m['played'], m['once']) for m in own['movements']}, {}, 0, other
     left = tempos if 'shelf' in piece else played_at(root, tempos)
     if 'shelf' not in piece: text = ET.tostring(root, encoding='utf-8')
     open(path, 'wb').write(text); read = {m['first']: m for m in app(path, left)['movements']}; os.remove(path)
-    return index, None if 'shelf' in piece else lzma.compress(text, preset=6), {first: (m['played'], m['once']) for first, m in read.items()}, left, sum(abs(m['tempo'] - begins[first]) > .5 + .01 * begins[first] for first, m in read.items())
+    return index, None if 'shelf' in piece else lzma.compress(text, preset=6), {first: (m['played'], m['once']) for first, m in read.items()}, left, sum(abs(m['tempo'] - begins[first]) > .5 + .01 * begins[first] for first, m in read.items()), other
 
 
 # Which of them come
@@ -494,7 +542,7 @@ def pack(pieces, records, texts, target):
     for number, own in enumerate(parts, 1):
         place = {pieces[i]['id']: k for k, i in enumerate(own)}; table = b''.join(struct.pack('<H', k) + r[2:] for k, i in enumerate(own) for r in records.get(i, ())); offset, names, blocks, at = 16 + len(table), [], [], {}
         for i in own:
-            text, tempos = texts[i]; piece = pieces[i]; name = {**{k: piece[k] for k in NAMED if k in piece}, 'offset': 0, 'length': 0, **({'tempos': tempos} if tempos else {}), **({'numbers': piece['numbers']} if piece.get('numbers', USUAL) != USUAL else {})}
+            text, tempos = texts[i]; piece = pieces[i]; name = {**{k: piece[k] for k in NAMED if k in piece}, 'offset': 0, 'length': 0, **({'tempos': tempos} if tempos else {}), **({'numbers': piece['numbers']} if piece.get('numbers', USUAL) != USUAL else {}), **({'places': piece['places']} if piece.get('places') else {})}
             if text: name.update(offset=offset, length=len(text)); blocks.append(text); offset += len(text)
             names.append(name); at[piece['id']] = name
         for i, name in zip(own, names):
@@ -517,9 +565,9 @@ if __name__ == '__main__':
     for i, m in rows:
         tempo, kind = full(m, pieces[i]['title'] if len(good[i]['movements']) == 1 else '', pieces[i]['style'], middle); kinds[i, m['first']] = kind
         tempos[i][m['first']] = tempo
-    jobs = [(i, pieces[i], good[i], tempos[i]) for i in sorted(good)]; texts, seconds, other = {}, {}, 0
+    cut = cuts({pieces[i]['id'] for i in good}); jobs = [(i, pieces[i], good[i], tempos[i], cut.get(pieces[i]['id'])) for i in sorted(good)]; texts, seconds, other = {}, {}, 0
     with Pool(int(os.environ.get('JOBS', 4))) as pool:
-        for i, text, own, left, lost in pool.imap_unordered(finish, jobs, chunksize=4): texts[i] = text or good[i].get('text'), left; other += lost; seconds.update({(i, first): s for first, s in own.items()})
+        for i, text, own, left, lost, by_line in pool.imap_unordered(finish, jobs, chunksize=4): texts[i] = text or good[i].get('text'), left; other += lost; pieces[i]['places'] = by_line; seconds.update({(i, first): s for first, s in own.items()})
     print('movements whose tempo the app reads otherwise:', other)
     for i, piece in enumerate(pieces):
         if place.get(piece.get('text')) in good: texts[i] = None, {}
