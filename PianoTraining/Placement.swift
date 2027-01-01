@@ -405,7 +405,9 @@ extension Course {
     private func verdict(_ own: Placement.Kind, of name: String, isUnknown: Bool = false, isNear: Bool = false) -> Int? {
         let right = own.easyRight + own.hardRight, wrong = own.easy + own.hard - right, isOnly = path.lazy.filter { self.kind(of: $0) == name }.prefix(2).count < 2
         if isSure { return wrong > 0 ? own.easyRight > 0 || isNear ? 1 : 0 : own.hardRight > 0 || isOnly ? 2 : nil }
-        if right > wrong, right > 1 || isOnly && subject != .notes { return 2 }
+        // One of three answers, and one of the two keys of a signature, is guessed too easily: there it takes three right ones. Where one of five is tapped, the only question of a kind comes twice.
+        let quiz = Quiz.Kind(rawValue: name), isGuessed = quiz == .side || quiz == .home, isTapped = [.made, .ending, .foreign].contains(quiz)
+        if isGuessed ? right > wrong + 2 : right > wrong && (right > 1 || isOnly && subject != .notes && !isTapped) { return 2 }
         return isUnknown || wrong > 1 ? own.easyRight > 0 ? 1 : 0 : nil
     }
 
@@ -469,7 +471,7 @@ extension Course {
     /// Where the training begins after a check-up.
     var begins: String {
         if readsLevels, let level = levels.values.max() { return "sight reading begins at \(Scale.reading.words(level))" }
-        if subject == .technique { return "scales go at \(Int(speed("major:run"))) notes a minute; what is new begins at \(settings.push.firstTempo) beats a minute" }
+        if subject == .technique { return "scales go at \(Int(speed("major:run") / 4)) beats a minute in sixteenths; what is new begins at \(settings.push.firstTempo)" }
         let firm = path.filter(isFirm).count
         return "\(firm) of \(path.count) taken as learned, each comes back on two days" + (upcoming.map { "; next: \(name($0))" } ?? "")
     }

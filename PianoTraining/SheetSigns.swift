@@ -41,7 +41,7 @@ extension Sheet {
     var notesAlone: Sheet {
         var out = self
         for bar in out.bars.indices {
-            out.bars[bar].signs = out.bars[bar].signs?.filter { $0.isHairpin || $0.isPedal || Piece.Sign.level($0.name) != nil }.map { var own = $0; (own.isAbove, own.line) = (nil, nil); return own }
+            out.bars[bar].signs = out.bars[bar].signs?.filter { $0.isHairpin || $0.isPedal || $0.name.range(of: "^(p+|f+|mp|mf|(mf|f{1,3})p)$", options: .regularExpression) != nil }.map { var own = $0; (own.isAbove, own.line) = (nil, nil); return own }
             (out.bars[bar].octaves, out.bars[bar].opens, out.bars[bar].closes, out.bars[bar].ending, out.bars[bar].edge) = (nil, nil, nil, nil, nil)
             out.bars[bar].sortSigns()
             for voice in out.bars[bar].voices.indices {
@@ -142,10 +142,8 @@ extension Sheet.Sign {
         text.range(of: #"^ *((?i:no|nr)\.? *)?([0-9]{1,2}|[IVX]{1,5})[.):] *\p{Lu}\p{L}{2}"#, options: .regularExpression) != nil && !isSection(text) && words(text).dropFirst() != ["tempo"]
     }
 
-    /// Dynamics that strike one note or chord harder, in the order of their frequency.
-    static let accents = ["sf", "sfz", "fz", "rfz", "rf", "sfp", "sffz", "sfpp", "pf", "sfzp"]
-    /// The ones that MusicXML has a name for; any others are letters.
-    private static let named: Set = Set(["p", "pp", "ppp", "pppp", "ppppp", "pppppp", "mp", "mf", "f", "ff", "fff", "ffff", "fffff", "ffffff", "fp"] + accents)
+    /// The dynamics that MusicXML has a name for; any others are letters.
+    private static let named: Set = ["p", "pp", "ppp", "pppp", "ppppp", "pppppp", "mp", "mf", "f", "ff", "fff", "ffff", "fffff", "ffffff", "fp", "pf", "sf", "sfz", "fz", "rfz", "rf", "sfp", "sffz", "sfpp", "sfzp"]
     /// Letters of loudness in any number and order, such as "mfp" or "sff"; one that rests on no such letters is a word.
     static func isLoudness(_ text: String) -> Bool { !text.isEmpty && text.count <= 8 && text.allSatisfy { "pmfszr".contains($0) } && text.contains { "pf".contains($0) } }
     private static let tempi = ["allegr", "andant", "adagi", "larg", "lent", "moderato", "vivac", "vivo", "presto", "prestissimo", "grave", "tempo", "rit", "rall", "accel", "string", "più mosso", "meno mosso", "sostenuto", "slow", "fast", "swing", "lively"]
@@ -210,7 +208,7 @@ extension Sheet.Sign {
         if Sheet.swing(e) != nil { words = "" }
         let jump = ["dacapo": "D.C.", "dalsegno": "D.S.", "tocoda": "To Coda", "fine": "Fine"].first { sound[$0.key] != nil && sound[$0.key] != "no" }?.value
         if isJump(words) || jump != nil { add("jump", 1, words.isEmpty ? jump : words) } else if !words.isEmpty {
-            let speed = sound["tempo"].flatMap(Double.init).map { Int($0.rounded()) }.flatMap { (10..<1000).contains($0) ? $0 : nil }
+            let speed = sound["tempo"].flatMap(Double.init).flatMap { Int(exactly: $0.rounded()) }.flatMap { (10..<1000).contains($0) ? $0 : nil }
             let isAlone = !out.contains { $0.name == "metronome" }
             // The name of a movement stands in larger letters than its tempo.
             if speed == nil, !isTempo(words), isBold, size >= 14, e.attributes["placement"] != "below" { add("movement", 1, words) } else if speed != nil && isAlone || isTempo(words) || isBold && e.attributes["placement"] == "above" { add("tempo", isAlone ? speed ?? 1 : 1, words) } else { add("words", 1, words) }
@@ -230,7 +228,7 @@ extension Sheet.Sign {
     var speed: Double? {
         if name == "tempo" { return number > 1 ? Double(number) : nil }
         guard name == "metronome", let text else { return nil }
-        let quarters = ["whole": 4.0, "half": 2, "quarter": 1, "eighth": 0.5, "16th": 0.25][text.filter { $0 != "." }] ?? 1
+        let quarters = ["whole": 4.0, "half": 2, "quarter": 1, "eighth": 0.5, "16th": 0.25, "32nd": 0.125][text.filter { $0 != "." }] ?? 1
         return Double(number) * quarters * (2 - pow(0.5, Double(text.filter { $0 == "." }.count)))
     }
 
@@ -282,8 +280,7 @@ extension Sheet {
         }
         if e.first("cue") != nil { out.insert("cue") }
         if let grace = e.first("grace") {
-            if grace.attributes["slash"] == "yes" { out.insert("slash") }
-            if grace.attributes["steal-time-following"] != nil { out.insert("long") }
+            if grace.attributes["slash"] == "yes" { out.insert("slash") } else if grace.attributes["steal-time-following"] != nil { out.insert("long") }
         }
         return out
     }

@@ -8,7 +8,7 @@ enum ScorePlace: String, CaseIterable, Identifiable {
     /// What is there, and what each kind of file is good for.
     var about: String {
         switch self {
-        case .imslp: "Scans of printed editions, free and without an account. Tap the arrow beside an edition; an urtext edition has what the composer wrote. Some files take 15 seconds to come. A PDF is printed as it is, and the app can read the notes from it."
+        case .imslp: "Scans of printed editions, free and without an account. Tap the arrow beside an edition; an urtext edition aims to print what the composer wrote, without additions by an editor. Some files take 15 seconds to come. A PDF is printed as it is, and the app can read the notes from it."
         case .museScore: "Scores that users wrote. Choose a version for piano, tap Download, then MusicXML to play and practise in the app, or PDF to print. Downloads need a MuseScore subscription."
         case .archive: "Scans of old prints from libraries, free and without an account. The app loads them by itself. A PDF is printed as it is, and the app can read the notes from it."
         case .mutopia: "Free scores, newly set from old prints. A PDF (A4) is printed as it is, and the app can read the notes from it."

@@ -47,7 +47,7 @@ Its lists, its scores and its notes for the search are files that are not in thi
 
 A section has four bars; one bar left over at the end joins the last four. It is played with about half a bar more before and after it, so that the way into the next one is practised, too. No note is cut. A section goes as every exercise does: first in free tempo, then with the metronome, faster when it is clean, up to the tempo of the piece. The sections can be changed. A curve shows the tempo of the last run in free tempo, bar by bar.
 
-Bars are numbered as in print: an upbeat has no number. The number stands at the beginning of each line, on the page and in print; Options has every bar, or none. Fingerings stand above the right hand and below the left one, unless the file places them. Repeats, endings and changes of tempo are not played yet.
+Bars are numbered as in print: an upbeat has no number. The number stands at the beginning of each line, on the page and in print; Options has every bar, or none. Fingerings stand above the right hand and below the left one, unless the file places them. Repeats and endings are played as printed in the readings and in the whole piece; a section has each bar once.
 
 ## Printing
 

@@ -202,7 +202,7 @@ import Testing
         try await app.close()
     }
 
-    /// Bars, and the theme in both hands, are practised in every key from now on; a passage that is switched off is not asked.
+    /// Bars, and their upper line in both hands, are practised in every key from now on; a passage that is switched off is not asked.
     @Test func inEveryKey() async throws {
         Made.begin()
         Made.piece(9)
@@ -213,9 +213,9 @@ import Testing
         try await app.see("Bars 2 to 5")
         try await app.tap("Practise in every key")
         try await app.see("Practised in every key")
-        try await app.tap("Theme in both hands")
+        try await app.tap("Upper line in both hands")
         try await app.tap("One octave apart")
-        try await app.wait(5, "what comes of it") { app.all.contains { $0.label!.contains("its theme in both hands") } }
+        try await app.wait(5, "what comes of it") { app.all.contains { $0.label!.contains("its upper line in both hands") } }
         try await app.back()
         let plain = "Little tune, bars 2 to 5", both = plain + ", both hands one octave apart"
         let row = plain + ", 0 of 17 known · not clean yet"

@@ -53,7 +53,7 @@ final class PrintDesk {
         isMaking = false
         switch made {
         case .success(let new):
-            log.notice("print of \(id): \(new.pages.count) pages, \(paper.rawValue), staff \(size) mm, \(fingers.count) fingerings\(new.missing.isEmpty ? "" : ", not all notes drawn in bars \(new.missing.map { $0 + 1 })")")
+            log.notice("print of \(id): \(new.pages.count) pages, \(paper.rawValue), staff \(size) mm, \(fingers.count) fingerings\(new.missing.isEmpty ? "" : ", not all notes drawn in bars \(new.missing)")")
             (score, problem) = (new, nil)
         case .failure(let error):
             (score, problem) = (nil, "This score cannot be printed.")
@@ -71,9 +71,9 @@ final class PrintDesk {
         let sheets = (score.sides.count + 1) / 2
         return score.sides.count == 1 ? "\(pages) on one side of A3" : "\(pages) on \(counted(sheets, "sheet")) of A3: print on both sides, turn on the short edge, fold in the middle"
     }
-    /// The bars of which something could not be drawn.
+    /// The bars of which something could not be drawn, by their numbers.
     var missing: String? { Self.missing(score?.missing ?? []) }
-    static func missing(_ bars: [Int]) -> String? { bars.isEmpty ? nil : "Not all notes could be drawn in bar\(bars.count == 1 ? "" : "s") \(bars.map { "\($0 + 1)" }.joined(separator: ", "))." }
+    static func missing(_ bars: [Int]) -> String? { bars.isEmpty ? nil : "Not all notes could be drawn in bar\(bars.count == 1 ? "" : "s") \(bars.map(String.init).joined(separator: ", "))." }
 
     /// Nothing written takes away the one that the file has.
     func write(_ finger: String) {
