@@ -42,7 +42,7 @@ This page describes version 36.5 (January 2027). The results in the pictures are
 **Making music**
 
 - **Improvisation.** The app plays bass and chords, and you make up a line over them, first with two notes, later with scales.
-- **Free play.** You play whatever you like and hear it from the iPad, also on a keyboard without a speaker. The page shows the notes and the name of the chord.
+- **Free play.** You hear whatever you play from the iPad, and see its notes and chords.
 
 **Pieces**
 
