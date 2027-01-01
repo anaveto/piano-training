@@ -133,7 +133,10 @@ struct Quiz: Codable, Equatable {
     private static let tunes = items.filter { kind($0)?.place == .byEar }
 
     /// All that can be asked, the easy things first.
-    static let items: [String] = {
+    static let items = ranked.map(\.item)
+    /// How hard each of them is.
+    static let heights = Dictionary(ranked.map { ($0.item, $0.level) }) { one, _ in one }
+    private static let ranked: [(level: Double, item: String)] = {
         var all: [(level: Double, item: String)] = [], met: Set<[String]> = []
         for (rank, size) in [12, 7, 4, 2, 1].enumerated() { all.append((-1 + 0.2 * Double(rank), "side:\(size)")) }
         for level in 1...Duet.levels { all.append((3.5 + 1.1 * Double(level), "voices:\(level)")) }
@@ -164,7 +167,7 @@ struct Quiz: Codable, Equatable {
         for (rank, tune) in WholeTunes.all.enumerated() {
             for (way, more) in [(Kind.whole, 0.0), (.roots, 1), (.backed, 2)] { all.append((5 + more + 0.1 * Double(rank), "\(way.rawValue):\(tune.id)")) }
         }
-        return all.enumerated().sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element.item)
+        return all.enumerated().sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element)
     }()
 
     /// The kinds of chords that can be told apart by ear, with how hard they are.

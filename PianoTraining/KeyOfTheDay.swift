@@ -50,19 +50,24 @@ extension Course {
     private func clean(_ item: String) -> Int { max(Speeds.shared.last[item]?.tempo ?? 0, Speeds.shared.best[item]?.tempo ?? 0) }
     /// The scale that the app had before there were levels.
     private func older(_ key: MusicKey) -> String { "\(key.isMinor ? "harmonic" : "major"):run:\(key.rawValue)" }
-    /// Who plays the scales of a level in the check-up has what lies below that level, in every key.
-    private var passed: Int { Syllabus.Line.legato.targets(in: Syllabus.keys[0]).last { Double($0.notes) <= scale }?.level.rawValue ?? 0 }
+    /// Below this level all is there, in every key: who plays the scales of a level in the check-up has what lies below it, and what was too easy is no longer asked for.
+    private var asksFrom: Int { max(Int(level(named: Self.examined) ?? 0), Syllabus.Line.legato.targets(in: Syllabus.keys[0]).last { Double($0.notes) <= scale }?.level.rawValue ?? 0) }
+    private static let examined = "~exam"
+    /// From this level on all waits, in every key: the easiest one that was too hard.
+    private var waitsFrom: Int { held.keys.compactMap { $0.hasPrefix(Self.examined) ? Int($0.dropFirst(Self.examined.count)) : nil }.min() ?? .max }
 
     /// How many steps of a line are reached in a key. The older scale counts where one octave is asked for.
     func step(_ line: Syllabus.Line, _ key: MusicKey) -> Int {
-        let all = steps(line, key), passed = passed, older = line == .legato ? clean(older(key)) : 0
+        let all = steps(line, key), first = asksFrom, older = line == .legato ? clean(older(key)) : 0
         if let back = all.firstIndex(where: { $0.name == held[wall(line, key)] }) { return back }
-        return (all.lastIndex { $0.target.level.rawValue < passed || max(clean($0.item), $0.target.octaves == 1 ? older : 0) >= $0.notes } ?? -1) + 1
+        return (all.lastIndex { $0.target.level.rawValue < first || max(clean($0.item), $0.target.octaves == 1 ? older : 0) >= $0.notes } ?? -1) + 1
     }
     /// The steps that are still to come; of a line that was too hard the one before alone. Shorter notes than before wait for the other exercises, unless the player asked for them.
     private func open(_ line: Syllabus.Line, _ key: MusicKey, isAsked: Bool = false) -> [Syllabus.Step] {
-        let all = steps(line, key), at = step(line, key)
-        guard held[wall(line, key)] == nil else { return Array(all.dropFirst(at).prefix(1)) }
+        let top = waitsFrom, all = steps(line, key).filter { $0.target.level.rawValue < top }, at = step(line, key)
+        // The easier step stands in another line: this one waits for it.
+        if let easier = held[wall(line, key)] { return all.contains { $0.name == easier } ? Array(all.dropFirst(at).prefix(1)) : [] }
+        guard at < all.count else { return [] }
         let end = isAsked ? nil : all.indices.dropFirst(max(1, at)).first { all[$0].target.length > all[$0 - 1].target.length && !isBegun(all[$0], after: all[$0 - 1]) && isAhead(all[$0 - 1].target.level) }
         return Array(all[min(at, end ?? all.count)..<(end ?? all.count)])
     }
@@ -175,7 +180,8 @@ extension Course {
         Returning.shared.count(isBack: false)
         if let key = home(of: item, line) {
             // The easier step is there again: what was too hard is open.
-            if let back = steps(line, key).first(where: { $0.name == held[wall(line, key)] }), climb.fastest ?? 0 >= back.notes { held[wall(line, key)] = nil }
+            let back = steps(line, key).filter { $0.item == item && climb.fastest ?? 0 >= $0.notes }.map(\.name)
+            held = held.filter { !back.contains($0.value) }
             putAway(line, ofKey: key.rawValue)
         }
         watch(exercise.id, [climb.key], exercise.goal, inKeys: true)
@@ -211,33 +217,38 @@ extension Course {
         return Self.line(item).flatMap { line in home(of: item, line).map { (line, $0) } }
     }
 
-    /// Too easy: the tempo of its level counts as reached in this key, and the next step of the line comes at once. Too hard: the step before comes, and this one waits until that is reached again; the first step of all comes slower.
+    /// Too easy: all that the syllabus asks for up to this level counts as reached, in every key, and an exercise of the next level comes at once. Too hard: one of the level before, and this level waits in every key until that is reached
+    /// again. What is the same exercise, only faster or slower, is no step.
     func say(_ level: Level, inKeys exercise: Exercise, _ key: Int) -> Said? {
         let item = "\(exercise.id):\(key)", speeds = Speeds.shared
         guard exercise.level != nil, let (line, home) = place(item) else { return nil }
-        let all = steps(line, home), wall = wall(line, home)
-        var next: Syllabus.Step?, isAgain = false
+        let own = steps(line, home), at = step(line, home), now = (own.indices.contains(at) && own[at].item == item ? own[at] : own.last { $0.item == item }!).target.level.rawValue
+        var said = Said(level: level, item: item)
+        // Its own line goes on before the others.
+        let all = ([line] + Syllabus.Line.allCases.filter { $0 != line && $0.suits(home) }).enumerated().flatMap { place, line in
+            steps(line, home).filter { $0.target.id != exercise.id && settings.room.takes($0.item, of: .technique) }.map { (step: $0, line: line, level: $0.target.level.rawValue, place: place) }
+        }
+        held = held.filter { !$0.value.hasPrefix(item + "@") }
+        var next: (step: Syllabus.Step, line: Syllabus.Line, level: Int, place: Int)?
         if level == .easy {
-            if let own = open(line, home, isAsked: true).first, own.item == item { speeds.know(exercise.id, [key], of: [], goal: own.notes, days: settings.goalDays, gap: 0, onAll: settings.room.isWhole, settings.push) }
-            held[wall] = nil
-            next = open(line, home, isAsked: true).first.flatMap { settings.room.takes($0.item, of: .technique) ? $0 : nil }
-            if next == nil { putAway(line, ofKey: home.rawValue) }
+            held = held.filter { Int($0.key.dropFirst(Self.examined.count)).map { $0 > now } ?? false && $0.key.hasPrefix(Self.examined) }
+            next = all.filter { $0.level > now && $0.level < waitsFrom }.min { ($0.level, $0.place) < ($1.level, $1.place) }
+            set(level: Double(next?.level ?? now + 1), of: Self.examined)
         } else {
-            let at = step(line, home), own = all.indices.contains(at) && all[at].item == item ? at : all.lastIndex { $0.item == item }!
-            if own > 0 {
-                next = all[own - 1]
-                held[wall] = next!.name
+            next = all.filter { $0.level < now }.max { ($0.level, -$0.place) < ($1.level, -$1.place) }
+            if let next {
+                set(level: Double(min(asksFrom, next.level)), of: Self.examined)
+                (held[Self.examined + "\(now)"], held[wall(next.line, home)]) = (next.step.name, next.step.name)
+                if next.line != line { held[wall(line, home)] = next.step.name }
                 speeds.rework(exercise.id, [key])
-            } else {
-                let slowest = Int((max(Double(settings.push.firstTempo) / 3, Double(least)) * per(exercise)).rounded(.up))
-                isAgain = speeds.slow(exercise.id, key, from: speeds.climbs[item]?.tempo ?? start(exercise), slowest: slowest)
             }
         }
-        if let next { speeds.rework(next.target.id, [Int(next.item.split(separator: ":").last!)!]) }
-        wanted = next?.name ?? (isAgain ? item : nil)
+        if let next { speeds.rework(next.step.target.id, [Int(next.step.item.split(separator: ":").last!)!]) } else if level == .easy { putAway(line, ofKey: home.rawValue) }
+        (said.next, wanted) = (next?.step.name, next?.step.name)
+        others.ahead = [:]
         settleDown()
-        log.notice("\(level.rawValue, privacy: .public): \(item, privacy: .public); next \(self.wanted ?? "what has its turn", privacy: .public)")
-        return Said(level: level, item: item, next: next?.name, isAgain: isAgain)
+        log.notice("\(level.rawValue, privacy: .public): \(item, privacy: .public), level \(now); next \(self.wanted ?? "what has its turn", privacy: .public)")
+        return said
     }
 
     /// What the player asked for by a press, at the step where its line stands.

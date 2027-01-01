@@ -115,6 +115,8 @@ final class Course {
         /// "Too easy" and "Too hard" (Levels.swift): what comes next, and what waits until another one is known.
         var wanted: String?
         var held: [String: String]?
+        /// The things whose level was too easy.
+        var passed: Set<String>?
     }
     struct Learnt: Codable { var turns = 0, day = 0 }
     /// Eight bars of a tune in which a progression stands, `shift` half steps above the key of the tune: 1 when they went well, 2 when all of the tune did.
@@ -148,8 +150,10 @@ final class Course {
     /// What one press on "Too easy" or "Too hard" speaks of, from the easiest to the hardest, and the items of each (Levels.swift).
     @ObservationIgnored private(set) var ladder: [String] = []
     @ObservationIgnored private(set) var things: [String: [String]] = [:]
-    /// Those of them that were too hard and still wait.
-    @ObservationIgnored var walls: [String] = []
+    /// The level of each of them (Heights.swift).
+    @ObservationIgnored private(set) var levelOf: [String: Int] = [:]
+    /// The level from which on all waits that is not known: the easiest one that was too hard.
+    @ObservationIgnored var wall: Int?
     /// What took the place of what is chosen by hand, in this session.
     @ObservationIgnored var swaps = Swaps()
     /// What is wanted stands on the page.
@@ -374,6 +378,7 @@ final class Course {
             // One's own playing has the mistakes that were made in it: it is no harder or easier step.
             things = Dictionary(grouping: path.filter { $0 != Finding.own }, by: thing)
             ladder = things.keys.sorted { place[things[$0]![0]]! < place[things[$1]![0]]! }
+            levelOf = graded
         }
         // Only extracts can come once more, bar by bar.
         if subject == .keys, Library.isThere, settings.reading.chosen?.contains(where: { $0 != Reading.book }) ?? true { parts += [Area.free] + (Library.hasWholes ? [Area.pieces, Area.freePieces] : []) }
@@ -504,7 +509,7 @@ final class Course {
     /// It was learned and comes back. A known question between new ones, before its day, is no more than that: nobody can tell then what comes.
     private func isBack(_ item: String) -> Bool { !isPlacing && self[item].stage == .known && (subject.isPlayed || self[item].due <= today()) }
 
-    private func isInTurn(_ item: String) -> Bool { (focus.map { part(of: item) == $0 } ?? !isElsewhere(part(of: item))) && !isPutAway(item) && !isLater(item) && isReached(item) && !skipped.contains(item) && !isHeld(item) }
+    private func isInTurn(_ item: String) -> Bool { (focus.map { part(of: item) == $0 } ?? !isElsewhere(part(of: item))) && !isPutAway(item) && !isLater(item) && isReached(item) && !skipped.contains(item) && !isPast(item) && !isHeld(item) }
 
     /// Others have to come before it: chords, or in Lead sheets the way of playing that it begins with.
     func isLater(_ item: String) -> Bool {
@@ -1069,6 +1074,10 @@ final class Course {
     var held: [String: String] {
         get { saved.held ?? [:] }
         set { saved.held = newValue.isEmpty ? nil : newValue }
+    }
+    var passed: Set<String> {
+        get { saved.passed ?? [] }
+        set { saved.passed = newValue.isEmpty ? nil : newValue }
     }
     /// What comes next, whatever else has its turn. It is kept until it was answered or played.
     var wanted: String? {
