@@ -92,6 +92,20 @@ import Testing
         #expect(EngravedPage.ticks(system.bars[0]) == ticks && events.count == 3 * beams && events.allSatisfy { $0.length.actual == actual })
     }
 
+    /// A rest at either end of two notes under a beam is one of the three, where the numbers are left out; between two such beams it goes with the first that has no rest yet, each time the page is read.
+    @Test(arguments: ["nnn nnn rnn rnn", "nnn rnn rnn rnn", "rnn rnn rnn rnn", "nnr nnr nnr nnr", "nnr nnr nnn nnn", "rnn nnn nnr nnr"]) func aRestIsOneOfTheThree(_ line: String) {
+        var drawing = Drawing(time: 4)
+        for (beam, signs) in line.split(separator: " ").enumerated() {
+            let x = 120 + 90 * Double(beam), notes = signs.indices.filter { signs[$0] == "n" }.map { x + 25 * Double(signs.distance(from: signs.startIndex, to: $0)) }
+            for (place, sign) in signs.enumerated() { if sign == "n" { drawing.note(x + 25 * Double(place), 0, 5) } else { drawing.sign(.rest(8), x + 25 * Double(place), 0, 4) } }
+            drawing.beam(notes[0] + 5.9, notes.last! + 5.9, 0, 5)
+            drawing.note(x, 1, 4)
+        }
+        let system = drawing.system, events = upper(system)[0].events
+        #expect(events.map { $0.pitches.isEmpty ? "r" : "n" }.joined() == line.replacing(" ", with: "") && events.allSatisfy { $0.length.ticks == 160 }, "\(events.map(\.length))")
+        #expect(EngravedPage.ticks(system.bars[0]) == 1920 && system.doubts.isEmpty)
+    }
+
     /// Where notes stand close, the dot behind the second one is not that of the first.
     @Test func theDotOfTheNextNote() {
         var drawing = Drawing(time: 2)

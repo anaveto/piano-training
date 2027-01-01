@@ -911,7 +911,8 @@ struct EngravedPage {
         private struct Way { var across = 1.0, dots: [Int: Int] = [:], splits: Set<Int> = [], joins: Set<Int> = [], groups: Set<Int> = [] }
         private mutating func take(_ way: Way, _ time: Sheet.Time) {
             for (index, dots) in way.dots { items[index].dots = dots }
-            for group in way.groups {
+            // From left to right: a rest between two beams would be one of either, and the first that takes notes has them.
+            for group in way.groups.sorted() {
                 let run = groups[group]
                 guard let count = implied(run) else { continue }
                 // Without a number it is what fills dotted beats, where there are such.
