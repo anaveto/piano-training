@@ -391,7 +391,7 @@ final class Asker {
     /// It could be asked with these settings, too.
     private func stays(_ question: Question, _ settings: Settings) -> Bool {
         let old = own, new = settings[quiz: course.subject], automatic = settings[autoQuiz: course.subject]
-        return automatic == isAutomatic && settings.keyCount == self.settings.keyCount && (new.first, new.bassLevel, new.chordLevel) == (old.first, old.bassLevel, old.chordLevel) && (!isTapped || !question.choices.isEmpty)
+        return automatic == isAutomatic && settings.room == self.settings.room && (new.first, new.bassLevel, new.chordLevel) == (old.first, old.bassLevel, old.chordLevel) && (!isTapped || !question.choices.isEmpty)
             && (automatic ? course.asks(question.item) : new.list.contains(question.item)) && new.keys(for: question.item, all: automatic && !new.limited).contains(question.key)
     }
 
@@ -696,7 +696,7 @@ final class Asker {
             }
         } else {
             if isTapped { deck.removeAll { !Self.isTapped($0) } }
-            if deck.isEmpty { deck = own.list.filter { !isTapped || Self.isTapped($0) }.shuffled() }
+            if deck.isEmpty { deck = own.list.filter { (!isTapped || Self.isTapped($0)) && settings.room.takes($0, of: course.subject) }.shuffled() }
             guard !deck.isEmpty else {
                 log.notice("no question: nothing is chosen in \(self.course.subject.rawValue, privacy: .public)")
                 return question = nil
@@ -714,13 +714,13 @@ final class Asker {
         isNew = automatic && own.showNew && ![.voices, .side, .tune].contains(kind) && course.isNew(item)
         isMet = isTheory && automatic && kind == .made && course.isNew(item) && !isTapped
         // No passage twice, as long as there are others.
-        for number in 0..<(settings.room.isWhole ? 30 : 60) {
+        for number in 0..<settings.room.draws {
             // Passages of real pieces are easy ones at first, and harder with each step.
             var next = isTheory ? .theory(item, in: key, tempo: own.tempo, met: isMet, most: isMet ? 3 : automatic && !course.isPlacing ? course[item].stage == .known ? 10 : 3 + 2 * Double(course[item].steps) : 6)
                 : Question(item, in: key, tempo: own.tempo, given: own.gives(item, course, isCheckUp: isCheckUp), bass: own.bassLevel, upper: own.chordLevel)
             if next?.fits(settings.room) == false {
                 // In another key it may lie on the keys that there are; at last in any one.
-                (question, key) = (nil, self.keys.next(kind.rawValue, from: number < 20 ? keys : own.keys(for: item, all: true)))
+                (question, key) = (nil, self.keys.next(kind.rawValue, from: number < settings.room.draws / 3 ? keys : own.keys(for: item, all: true)))
                 continue
             }
             if let own = next, own.example != nil, !isFresh(own) { question = nil; continue }

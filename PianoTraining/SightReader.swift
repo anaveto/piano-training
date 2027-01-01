@@ -313,7 +313,7 @@ final class SightReader {
         (asked, repeated, deck) = ([:], nil, [])
         while passages.count < ahead, more() {}
         guard !passages.isEmpty else {
-            if !settings.room.isWhole, report == nil { report = "Nothing of this lies on the \(settings.keyCount) keys of the keyboard in use" }
+            if !settings.room.isWhole, report == nil { report = settings.room.isPart ? "Nothing of this lies on \(settings.room.name), which are set for the keyboard in use" : "Nothing of this lies on the \(settings.keyCount) keys of the keyboard in use" }
             return log.notice("\(self.course.subject.rawValue, privacy: .public) does not begin: no exercise")
         }
         tellClimb()
@@ -1811,7 +1811,7 @@ final class SightReader {
         }
         guard course.subject == .byEar else { return nil }
         let own = settings[quiz: course.subject]
-        if !isAutomatic, deck.isEmpty { deck = own.list.shuffled() }
+        if !isAutomatic, deck.isEmpty { deck = own.list.filter { settings.room.takes($0, of: course.subject) }.shuffled() }
         guard let item = isAutomatic ? course.next(not: asked[passages.count - 1]?.question.item) : deck.popLast() else { return nil }
         // Another kind of item, as a whole song, would go to its own engine from here, as EarTrainer hands over.
         guard Quiz.kind(item) == .melody else {
@@ -1825,11 +1825,11 @@ final class SightReader {
         }
         var key = self.keys.next("melody", from: keys)
         var last: Asked?
-        for number in 0..<30 {
+        for number in 0..<settings.room.draws {
             guard let next = Question(item, in: key, tempo: own.tempo, given: own.gives(item, course, isCheckUp: isCheckUp))?.lying(on: settings.room), let sheet = next.sheet(tempo: own.tempo) else { continue }
             if !next.fits(settings.room) {
                 // With few keys not every key has room for it: of these keys first, then of all.
-                key = (number < 15 ? keys : own.keys(for: item, all: true)).randomElement() ?? key
+                key = (number < settings.room.draws / 3 ? keys : own.keys(for: item, all: true)).randomElement() ?? key
                 continue
             }
             last = Asked(question: next, sheet: sheet, tempo: own.tempo)
@@ -2293,8 +2293,8 @@ final class SightReader {
             next.bends = piece.sheet.bends(pages)
             if let written { next.ways = Passage.ways(written.ways, begins) }
             if !next.fits(settings.room), let needed = settings.room.lacks(music.notes.indices.filter { music.notes[$0].key > 0 && next.isPlayed($0) }.map { music.notes[$0].key + next.shift }) {
-                log.notice("piece \(part.id, privacy: .public) needs \(needed) keys: \(self.settings.keyCount) are there")
-                report = "This music needs \(needed) keys, and the keyboard in use has \(settings.keyCount)"
+                log.notice("piece \(part.id, privacy: .public) needs \(needed) keys: \(self.settings.room.keys) are there")
+                report = "This music needs \(needed) keys, and \(settings.room.isPart ? "\(settings.room.keys) are set for the keyboard in use" : "the keyboard in use has \(settings.keyCount)")"
                 return nil
             }
             log.notice("piece \(part.id, privacy: .public)\(self.movements.count > 1 ? ", movement \(self.movement + 1) of \(self.movements.count)" : "", privacy: .public): \(sheet.bars.count) bars of \(piece.sheet.bars.count), \(next.ways.count) times to another place of the page, \(next.bends.count) places in another tempo")

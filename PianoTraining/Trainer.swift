@@ -164,7 +164,7 @@ final class Trainer {
 
     /// It could be asked with these settings, too.
     private func stays(_ question: [Int], _ settings: Settings) -> Bool {
-        settings.autoNotes == self.settings.autoNotes && settings.keyCount == self.settings.keyCount && (settings.autoNotes ? question.allSatisfy { course.asks("\($0)") } && (question.count == 1 || course.asks("x\(question.count)")) : question.count == settings.count && question.allSatisfy(settings.notes.contains))
+        settings.autoNotes == self.settings.autoNotes && settings.room == self.settings.room && (settings.autoNotes ? question.allSatisfy { course.asks("\($0)") } && (question.count == 1 || course.asks("x\(question.count)")) : question.count == settings.count && question.allSatisfy(settings.notes.contains))
     }
 
     /// A question is open: it sounds or waits for its answer.
@@ -740,7 +740,7 @@ final class ChordTrainer {
             // Another way of writing it only when the chord itself is no trouble any more.
             write(other: course.isFirm(next))
         } else {
-            chord = settings.byFrequency ? frequent() : chosen()
+            chord = (0..<(settings.room.keys < 24 ? 500 : 1)).lazy.compactMap { [self] _ in settings.byFrequency ? frequent() : chosen() }.first { [settings] in $0.lies(on: settings.room) }
             write(other: true)
         }
         (correct, isTurned) = (nil, false)
