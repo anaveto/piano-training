@@ -54,18 +54,11 @@ struct RhythmWays: Rowed {
     @Stored var settings
     private var own: Rhythm { settings.rhythm }
     private var isReal: Bool { own.on == .pieces }
-    /// What is chosen and stands in no real piece.
-    private var lacking: String? {
-        let names = isReal ? own.inPieces.lacking.compactMap { id in Skill.named[id]?.name ?? Ratio(id)?.name } : []
-        guard let last = names.last else { return nil }
-        return "No real piece here has \(names.count == 1 ? last : names.dropLast().joined(separator: ", ") + " or " + last)" + (own.chosenHands.alone.map { [" in the right hand.", " in the left hand."][$0] } ?? ".")
-    }
 
     var rows: some Part {
         When(!settings.autoRhythm && own.kind == .against, "Exercise", "at Polyrhythm, without “Automatic”") {
         Section {
-            Aside { chips([(3, 2), (2, 3), (4, 3), (3, 4), (5, 3), (3, 5), (5, 4), (4, 5), (7, 4), (4, 7), (8, 3), (3, 8), (11, 12), (22, 12)].map { Ratio(right: $0, left: $1) }, width: 150, \.name,
-                  on: { own.ratio.right == $0.right && own.ratio.left == $0.left }) { (settings.rhythm.ratio.right, settings.rhythm.ratio.left, settings.rhythm.ratio.beats) = ($0.right, $0.left, $0.right > 10 ? 4 : 1) }.padding(.vertical, 6) }
+            Aside { chips(Rhythm.pairs, width: 150, \.name, on: own.isOn) { settings.rhythm.take($0) }.padding(.vertical, 6) }
             Number("Right hand", "How many even notes this hand plays against those of the other one.", usual: nil, $settings.rhythm.ratio.right, 1...24) { $0 == 1 ? "1 note" : "\($0) notes" }.padding(.vertical, 6)
             Number("Left hand", "How many even notes this hand plays against those of the other one.", usual: nil, $settings.rhythm.ratio.left, 1...24) { $0 == 1 ? "1 note" : "\($0) notes" }.padding(.vertical, 6)
             When(!isReal, "Played on", "other than real pieces") { Choice("Together in", "The number of beats in which both hands play all their notes and meet again.", [1, 2, 3, 4], $settings.rhythm.ratio.beats) { counted($0, "beat") } }
@@ -84,8 +77,7 @@ struct RhythmWays: Rowed {
             if own.kind == .against {
                 Choice("Hands", "Which hand plays its part of the rhythm.", [Rhythm.Hands.right, .left, .both], $settings.rhythm.pair, \.rawValue)
             } else {
-                // In a real piece the other hand has its own notes, and not the beat.
-                let hands = isReal ? Binding { own.hands.alone == nil ? .both : own.hands } set: { settings.rhythm.hands = $0 } : $settings.rhythm.hands
+                let hands = isReal ? Binding { own.handsInPiece } set: { settings.rhythm.hands = $0 } : $settings.rhythm.hands
                 Menued("Hands", isReal ? "Which hand plays the rhythm." : "Which hand plays the rhythm, and whether the other one keeps the beat.", isReal ? [.right, .left, .both] : Rhythm.Hands.allCases, hands, \.rawValue)
             }
             When(!isReal, "Played on", "other than real pieces") {
@@ -95,7 +87,7 @@ struct RhythmWays: Rowed {
             }
             Choice("Played on", "Any key: only the rhythm counts. The others: the written notes have to be right, too. In real pieces the app plays the hand that you do not use.", Rhythm.On.allCases, $settings.rhythm.on, \.rawValue)
             When(isReal, "Played on", "at real pieces") { Number("How hard", "1: the easiest pieces with the rhythm. 10: the hardest.", usual: nil, $settings.rhythm.level, 0...10) { $0 == 0 ? "as in Automatic: \(Int(level.rounded()))" : "\($0)" }.padding(.vertical, 6) }
-        } header: { Text("How") } footer: { if let lacking { Text(lacking) } }
+        } header: { Text("How") } footer: { if let lacking = own.lacking { Text(lacking) } }
         When(own.on != .tap, "Played on", "other than any key") { Section("Keys") { SightKeyPicker(keys: $settings.rhythm.keys) } }
         }
     }
@@ -148,14 +140,15 @@ struct RhythmMaterial: View {
     private var own: Rhythm { settings.rhythm }
 
     static func nodes(_ own: Rhythm) -> [Leaf] {
-        Skill.all.map { Leaf(Words($0.name, $0.about), also: [$0.group.rawValue]) } + Ratio.ready.map { Leaf(Words($0.name, $0.about), also: ["Polyrhythm"]) } + (Metre.common + own.own).map { Leaf($0.name, also: ["Metre"]) }
+        Skill.all.map { Leaf(Words($0.name, $0.about), also: [$0.group.rawValue]) } + Ratio.ready.map { Leaf(Words($0.name, $0.about), also: ["Polyrhythm"]) } + own.allMetres.map { Leaf($0.name, also: ["Metre"]) }
     }
 
     #if !RULES
     var body: some View {
-        if isAll || (settings.autoRhythm ? own.chosen : own.kind != .against) { skills }
-        if isAll || settings.autoRhythm && own.chosen { ratios }
-        if isAll || !settings.autoRhythm && own.kind != .against { metres }
+        let lists = settings.rhythmLists(isAll: isAll)
+        if lists.skills { skills }
+        if lists.ratios { ratios }
+        if lists.metres { metres }
     }
     #endif
 
@@ -185,17 +178,16 @@ struct RhythmMaterial: View {
     #if !RULES
     @ViewBuilder private var metres: some View {
         Section {
-            chips(Metre.common + own.own, width: 150, \.name, on: { own.metres.contains($0) }) { settings.rhythm.metres.formSymmetricDifference([$0]) }.padding(.vertical, 6)
+            chips(own.allMetres, width: 150, \.name, on: { own.metres.contains($0) }) { settings.rhythm.metres.formSymmetricDifference([$0]) }.padding(.vertical, 6)
             if let metre {
                 HStack(spacing: 12) {
-                    Text(metre.groups.isEmpty ? "Tap the groups" : metre.name).frame(minWidth: 200, alignment: .leading)
-                    ForEach([2, 3, 4], id: \.self) { group in Button("+\(group)") { self.metre?.groups.append(group) }.buttonStyle(.tall).disabled(metre.beats > 20) }
+                    Text(metre.draft).frame(minWidth: 200, alignment: .leading)
+                    ForEach([2, 3, 4], id: \.self) { group in Button("+\(group)") { self.metre?.groups.append(group) }.buttonStyle(.tall).disabled(metre.isFull) }
                     Picker("Each beat", nil, selection: Binding { metre.unit } set: { self.metre?.unit = $0 }) { ForEach([4, 8, 16], id: \.self) { Text("/\($0)") } }.pickerStyle(.segmented).fixedSize()
                     Spacer()
                     Button("Cancel") { self.metre = nil }.buttonStyle(.borderless)
                     Button("Add") {
-                        if !(Metre.common + own.own).contains(metre) { settings.rhythm.own.append(metre) }
-                        settings.rhythm.metres.insert(metre)
+                        settings.rhythm.add(metre)
                         self.metre = nil
                     }
                     .buttonStyle(.borderless).disabled(metre.groups.isEmpty)
@@ -207,10 +199,7 @@ struct RhythmMaterial: View {
                     if !own.own.isEmpty {
                         Button("Remove your own ones", role: .destructive) { leaves = true }.foregroundStyle(.badText)
                             .confirmationDialog("Remove your own metres?", isPresented: $leaves, titleVisibility: .visible) {
-                                Button("Remove", role: .destructive) {
-                                    settings.rhythm.metres.subtract(own.own)
-                                    settings.rhythm.own = []
-                                }
+                                Button("Remove", role: .destructive) { settings.rhythm.removeOwn() }
                             }
                     }
                 }

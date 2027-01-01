@@ -37,6 +37,11 @@ struct OwnAccompaniments: Part {
     private var words: Words { Words("Left hand in “\(way)”", "What the left hand has under the tune or the chords: the usual notes, or those of a piece it was taken from.") }
     var nodes: [Leaf] { all.isEmpty ? [] : [Leaf(words, also: all.map(\.name))] }
 
+    func remove(_ one: Accompaniment) {
+        own.removeAll { $0.id == one.id }
+        if chosen == one.id { chosen = nil }
+    }
+
     #if !RULES
     var body: some View {
         if !all.isEmpty {
@@ -48,10 +53,7 @@ struct OwnAccompaniments: Part {
             .padding(.vertical, 6).spot(words.name)
             ForEach(all) { one in
                 LabeledContent("From \(one.name)") {
-                    Button(role: .destructive) {
-                        own.removeAll { $0.id == one.id }
-                        if chosen == one.id { chosen = nil }
-                    } label: { Text("Remove").foregroundStyle(.badText) }
+                    Button(role: .destructive) { remove(one) } label: { Text("Remove").foregroundStyle(.badText) }
                     .buttonStyle(.borderless)
                 }
                 .padding(.vertical, 6)
@@ -72,21 +74,17 @@ struct ProgressionPicker: View {
     var body: some View {
         Section {
             ForEach(Progression.Group.allCases, id: \.self) { group in
-                let all = Progression.order(source).filter { $0.group == group }, some = all.filter { chosen.contains($0.id) }
+                let row = ProgressionRow(group, source)
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Text(group.rawValue).foregroundStyle(.secondary)
                         Spacer()
-                        Button(some.count == all.count ? "None" : "All") {
-                            let ids = Set(all.map(\.id))
-                            if some.count == all.count { chosen.subtract(ids) } else { chosen.formUnion(ids) }
-                        }
-                        .buttonStyle(.borderless).accessibilityLabel("\(some.count == all.count ? "None" : "All") of \(group.rawValue)")
+                        Button(row.button(chosen)) { chosen = row.turned(chosen) }
+                        .buttonStyle(.borderless).accessibilityLabel("\(row.button(chosen)) of \(group.rawValue)")
                     }
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 8)], spacing: 8) {
-                        ForEach(all) { progression in
-                            // The numerals of a long one do not fit beside its name.
-                            Chip(title: progression.title.count > 24 ? progression.name ?? progression.title : progression.label, on: chosen.contains(progression.id)) { chosen.formSymmetricDifference([progression.id]) }.spot(progression.title)
+                        ForEach(row.all) { progression in
+                            Chip(title: progression.chip, on: chosen.contains(progression.id)) { chosen.formSymmetricDifference([progression.id]) }.spot(progression.title)
                         }
                     }
                 }

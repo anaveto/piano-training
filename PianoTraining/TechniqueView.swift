@@ -137,11 +137,10 @@ struct TechniqueMaterial: View {
     static func nodes(_ own: Technique) -> [Leaf] {
         func needs(_ form: Drill.Form, _ leaves: [Leaf]) -> [Leaf] { own.forms.contains(form) ? leaves : leaves.map { $0.needing(form.rawValue, "chosen") } }
         return Material.all.map { Leaf($0.name, also: [$0.group.rawValue]) } + Drill.Form.allCases.map { Leaf(Words($0.rawValue, $0.about), also: [$0.group.rawValue]) }
-            + needs(.pattern, patterns(own).map { Leaf($0.name, also: ["Finger patterns"]) })
+            + needs(.pattern, own.allPatterns.map { Leaf($0.name, also: ["Finger patterns"]) })
             + needs(.reach, Leap.Kind.allCases.map { Leaf(big($0.name), also: ["Leaps"]) } + Leap.reaches.map { Leaf(big(Leap.name($0)), also: ["Leaps"]) } + [Leaf(apart)]) + SightKeyPicker(keys: .constant([])).nodes
     }
 
-    private static func patterns(_ own: Technique) -> [Pattern] { Pattern.short + own.patterns.sorted().compactMap { id in Pattern.ready.contains { $0.id == id } ? nil : Pattern.named(id) } + Pattern.hanon }
     private static func big(_ name: String) -> String { name.prefix(1).uppercased() + name.dropFirst() }
 
     #if !RULES
@@ -171,7 +170,7 @@ struct TechniqueMaterial: View {
                 Text(group.rawValue).foregroundStyle(.secondary)
                 ForEach(Drill.Form.allCases.filter { $0.group == group }, id: \.self) { form in
                     Toggle(form.rawValue, form.about, isOn: Binding { own.forms.contains(form) } set: { _ in settings.technique.forms.formSymmetricDifference([form]) }).spot(form.rawValue)
-                        .opacity(possible.contains(form) ? 1 : 0.35)
+                        .opacity(own.possible.contains(form) ? 1 : 0.35)
                 }
             }
         } header: {
@@ -185,11 +184,7 @@ struct TechniqueMaterial: View {
             Section {
                 HStack(spacing: 8) {
                     ForEach(1...8, id: \.self) { note in
-                        Chip(title: "\(note)", on: own.drill.four.contains(note)) {
-                            // Always four: the one that was chosen first makes room.
-                            guard !own.drill.four.contains(note) else { return }
-                            settings.technique.drill.four = Array((own.drill.four + [note]).suffix(4))
-                        }
+                        Chip(title: "\(note)", on: own.drill.four.contains(note)) { settings.technique.take(note: note) }
                     }
                 }
                 .padding(.vertical, 6)
@@ -198,9 +193,6 @@ struct TechniqueMaterial: View {
         Section("Keys") { SightKeyPicker(keys: $settings.technique.keys) }
     }
     #endif
-
-    /// Forms that go with at least one of the chosen materials.
-    private var possible: Set<Drill.Form> { Set(Material.all.filter { own.materials.contains($0.id) }.flatMap(Drill.forms)) }
 
     #if !RULES
     private var leaps: some View {
@@ -236,7 +228,7 @@ struct TechniqueMaterial: View {
     private var patterns: some View {
         Section {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 8)], spacing: 8) {
-                ForEach(Self.patterns(own)) { pattern in
+                ForEach(own.allPatterns) { pattern in
                     Chip(title: pattern.name, on: own.patterns.contains(pattern.id)) { settings.technique.patterns.formSymmetricDifference([pattern.id]) }.spot(pattern.name)
                 }
             }
@@ -244,10 +236,10 @@ struct TechniqueMaterial: View {
             HStack {
                 Typed("Your own, such as 1 3 2 4", nil, text: $typed).keyboardType(.numbersAndPunctuation).autocorrectionDisabled()
                 Button("Add") {
-                    if let entered { settings.technique.patterns.insert(entered.id) }
+                    if let entered = Pattern.typed(typed) { settings.technique.patterns.insert(entered.id) }
                     typed = ""
                 }
-                .disabled(entered == nil)
+                .disabled(Pattern.typed(typed) == nil)
             }
             .padding(.vertical, 6)
         } header: {
@@ -257,10 +249,6 @@ struct TechniqueMaterial: View {
         }
     }
     #endif
-    private var entered: Pattern? {
-        let digits = typed.filter { !" ,-".contains($0) }
-        return Pattern.named("p" + digits)
-    }
 }
 
 /// How chosen exercises are played.

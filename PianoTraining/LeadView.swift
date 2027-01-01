@@ -35,7 +35,7 @@ struct TunesPage: View {
     #if !RULES
     var body: some View {
         let book = LeadBook.shared, own = settings.leads
-        let found = book.tunes.filter { (own.styles.isEmpty || !own.styles.isDisjoint(with: $0.styles)) && (search.isEmpty || $0.title.localizedStandardContains(search) || $0.by.localizedStandardContains(search)) }.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+        let found = book.found(own, search)
         PaperList {
             Section {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 8)], spacing: 8) {
@@ -53,7 +53,7 @@ struct TunesPage: View {
                             HStack {
                                 VStack(alignment: .leading) {
                                     Text(tune.title).foregroundStyle(Color.primary)
-                                    Text([tune.by, tune.year ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(.callout).foregroundStyle(.secondary)
+                                    Text(tune.byline).font(.callout).foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 if own.tunes.contains(tune.id) { Image(systemName: "checkmark").bold().foregroundStyle(Color.accentColor) }
@@ -178,7 +178,7 @@ struct LeadMaterial: View {
             .padding(.vertical, 6)
             HStack(spacing: 6) {
                 ForEach(-7...7, id: \.self) { sharps in
-                    Chip(title: sharps == 0 ? "–" : "\(abs(sharps))\(sharps > 0 ? "♯" : "♭")", on: own.keys.contains(sharps)) { settings.leads.keys.formSymmetricDifference([sharps]) }
+                    Chip(title: Leads.chip(sharps), on: own.keys.contains(sharps)) { settings.leads.keys.formSymmetricDifference([sharps]) }
                         .accessibilityLabel(Leads.signs(sharps)).spot(Leads.signs(sharps))
                 }
             }
