@@ -110,4 +110,39 @@ import Testing
         #expect(first.isClean == isRight && (own.reader.accuracy == 1) == isRight, "\(first.account)")
         #expect(first.reasons.flatMap(\.words) == (isRight ? [] : ["played C"]))
     }
+
+    /// What is struck in free tempo, in this order; nothing of it is wrong, and each note is right when it comes.
+    private func isRight(_ own: Passage, _ hits: [(key: Int, on: Double)]) -> Bool {
+        for hit in hits.sorted(by: { $0.on < $1.on }) { own.add(press: hit.key, at: hit.on, as: own.follow(own.own(hit.key, at: hit.on), at: hit.on, velocity: 60)) }
+        own.finish(at: 110)
+        own.judge()
+        return own.extras.isEmpty && own.piece.notes.indices.allSatisfy { own.piece.notes[$0].key == 0 || own.piece.notes[$0].end == own.piece.notes[$0].start || own.marks[$0] == .right }
+    }
+    private func free(_ line: String, _ left: String?, swing: Double = 0.5, sign: String? = nil) throws -> Passage {
+        var music = sheet([(0, line)] + (left.map { [(1, $0)] } ?? []))
+        if let sign { music.bars[0].voices[0].events[0].marks.insert(sign) }
+        let own = Passage(try music.engraved(theEngraver, tolerant: true).piece, Settings(), tempo: 60, extract: ("x", "", 1), swing: swing)
+        own.bars = music.begins
+        own.free()
+        return own
+    }
+
+    /// A trill whose upper key is the next note, in free tempo: its strokes are not taken for what comes after it. Alone; with the left hand, which strikes a moment before; where the melody goes back to
+    /// the note; before a chord with that key; and before quick notes that go as the trill does, over chords of the left hand.
+    @Test(arguments: [("G4:4 A4:4 B4:4 C5:4 | D5:1", nil), ("G4:4 A4:4 B4:4 C5:4 | D5:1", "C3:4 D3:4 E3:4 F3:4 | G3:1"), ("G4:4 A4:4 G4:4 B4:4 | C5:1", nil),
+                      ("G4:4 F4+A4:4 G4+B4:4 C5:4 | D5:1", "C3:1 | G3:1"), ("G4:4 A4:8 G4:8 A4:8 C5:8 D5:4 | D5:1", "C3+E3:4 C3+E3:4 C3+E3:4 C3+E3:4 | G3:1")] as [(String, String?)])
+    func aTrillBeforeItsUpperKey(_ line: String, _ left: String?) throws {
+        let own = try free(line, left, sign: "trill-mark"), trill = [69, 67, 69, 67].enumerated().map { (key: $1, on: 100 + 0.15 * Double($0)) }
+        let notes = own.piece.notes.filter { $0.key > 0 && $0.end > $0.start && !($0.key == 67 && $0.start == 0) }.map { (key: $0.key, on: 100.005 + Double($0.start) / Double(Piece.quarter) - ($0.staff == 1 ? 0.01 : 0)) }
+        #expect(isRight(own, trill + notes), "\(row(own)), wrong keys \(own.extras.map(\.key))")
+    }
+
+    /// A grace note in free tempo, struck a moment before its note: with the key of the note after it, while the left hand is there first; on a swung beat; and where the left hand's swung beat sounds with it.
+    @Test(arguments: [("A4:8g G4:4 A4:4 B4:4 C5:4 | D5:1", "C3:4 D3:4 E3:4 F3:4 | G3:1", 0.5), ("C5:8 A4:8g B4:8 D5:4 E5:2 | C5:1", nil, 0.67), ("C5:8t D5:8t F5:8g E5:8t D5:4 C5:2 | C5:1", "C3:8 E3:8 G3:4 C3:2 | C3:1", 0.67)] as [(String, String?, Double)])
+    func aGraceNoteIsNoNoteThatComes(_ line: String, _ left: String?, _ swing: Double) throws {
+        let own = try free(line, left, swing: swing), notes = own.piece.notes.filter { $0.key > 0 }
+        let hits = notes.map { (key: $0.key, on: 100 + own.sounds($0.start) / Double(Piece.quarter) - ($0.touch == .grace ? 0.05 : $0.staff == 1 && $0.start == 0 ? 0.1 : 0)) }
+        #expect(notes.contains { $0.touch == .grace })
+        #expect(isRight(own, hits), "\(row(own)), wrong keys \(own.extras.map(\.key))")
+    }
 }

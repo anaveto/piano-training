@@ -145,7 +145,7 @@ final class Passage {
     @ObservationIgnored private var rests: [Rest] = []
     /// The ornaments as they are played, and the grace notes.
     @ObservationIgnored private var ornaments: [Carried] = []
-    @ObservationIgnored private var graces: [(key: Int, on: Double)] = []
+    @ObservationIgnored private var graces: [(key: Int, staff: Int, start: Int, on: Double)] = []
     /// What has to be heard of them, and the notes that were played without it.
     @ObservationIgnored private var asks: [Ask] = []
     @ObservationIgnored private var alone: [Int: Ask] = [:]
@@ -385,7 +385,7 @@ final class Passage {
         let struck = tapping == nil ? [] : Set(piece.notes.indices.filter { piece.notes[$0].key > 0 && piece.notes[$0].end > piece.notes[$0].start && isPlayed($0) }.map { piece.notes[$0].start }).sorted()
         let played = Dictionary(grouping: piece.notes.indices.filter { piece.notes[$0].key > 0 && piece.notes[$0].touch != .grace && piece.notes[$0].end > piece.notes[$0].start && isPlayed($0) }.map { piece.notes[$0] }, by: \.staff)
         let keys = Dictionary(grouping: piece.notes.indices.filter { piece.notes[$0].key > 0 && piece.notes[$0].touch != .grace && isPlayed($0) }) { piece.notes[$0].key }
-        graces = piece.notes.indices.filter { piece.notes[$0].touch == .grace && isPlayed($0) }.map { (piece.notes[$0].key, time(piece.notes[$0].start)) }
+        graces = piece.notes.indices.filter { piece.notes[$0].touch == .grace && isPlayed($0) }.map { (piece.notes[$0].key, piece.notes[$0].staff, piece.notes[$0].start, time(piece.notes[$0].start)) }
         // When each key is struck on the page, by either hand, also where one plays alone: a small note right before its own, the keys beside the note of an ornament and those of a tremolo all the time.
         var needs: [Int: [(from: Int, to: Int)]] = [:]
         for note in piece.notes where note.key > 0 && (note.touch != .grace || note.end == note.start) {
@@ -631,12 +631,18 @@ final class Passage {
         // The same key is asked for more than once.
         if let meant, meant.key == key, meant.time == time { return meant.tone }
         let open = step < steps.count ? steps[step].map { dues[$0] } : dues.filter { $0.on - time <= $0.early && time - $0.on <= $0.late }
-        let ways = Set(open.filter { (key - $0.key) % 12 == 0 }.map { key - $0.key }).sorted(), before = likeliest(told), now = likeliest(told + [ways])
+        let small = beside(time), ways = Set((open.map(\.key) + small).filter { (key - $0) % 12 == 0 }.map { key - $0 }).sorted(), before = likeliest(told), now = likeliest(told + [ways])
         var tone = key - now
         // Until now it looked like another octave, and the key before was taken for the other hand's note of the same name: that one is still waited for.
-        if now != before, !told.isEmpty, !open.contains(where: { $0.key == tone && $0.state == .waiting }), let other = open.first(where: { $0.state == .waiting && (key - $0.key) % 12 == 0 }) { tone = other.key }
+        if now != before, !told.isEmpty, !small.contains(tone), !open.contains(where: { $0.key == tone && $0.state == .waiting }), let other = open.first(where: { $0.state == .waiting && (key - $0.key) % 12 == 0 }) { tone = other.key }
         meant = (key, time, ways, tone)
         return tone
+    }
+    private func keys(_ own: Carried) -> [Int] { [dues[own.due].key] + own.sign.above + own.sign.below }
+    /// The keys that are struck beside the notes now: a grace note before its note, and those of an ornament while it lasts. Such a key may have the name of a note in another octave.
+    private func beside(_ time: Double) -> [Int] {
+        if step < steps.count { return graces.filter { isNext($0.start) }.map(\.key) + ornaments.filter(lasts).flatMap(keys) }
+        return graces.filter { time > $0.on - reach && time < $0.on + reach }.map(\.key) + ornaments.filter { time > dues[$0.due].on - reach && time < dues[$0.due].off }.flatMap(keys)
     }
     /// It belongs here.
     private func tell(_ key: Int, at time: Double) {
@@ -839,7 +845,7 @@ final class Passage {
         start = new
         for index in dues.indices { (dues[index].on, dues[index].off) = (dues[index].on + shift, dues[index].off + shift) }
         for index in rests.indices { (rests[index].on, rests[index].off) = (rests[index].on + shift, rests[index].off + shift) }
-        graces = graces.map { ($0.key, $0.on + shift) }
+        graces = graces.map { ($0.key, $0.staff, $0.start, $0.on + shift) }
     }
 
     /// The first notes after a fermata: there the beat waits for a key. Pianists hold one note in two with a fermata for 1.4 to 2.9 times its length, so
@@ -1629,15 +1635,24 @@ final class Passage {
     /// Where the hands were last, for the page.
     var place: Int { steps.isEmpty ? 0 : begin(dues[steps[min(step, steps.count - 1)][0]]) }
 
+    /// Whether what is written there is played now in free tempo, or was just before. A swung beat of the other hand may sound together with what is written after it.
+    private func isNext(_ start: Int) -> Bool { sounds(start) <= sounds(place) + 1 && start >= (step > 0 ? begin(dues[steps[step - 1][0]]) : place) }
+    /// An ornament goes on in free tempo until its hand plays what cannot be a stroke of it: the key above a trill may be the next note, too, and was then taken for that one.
+    private func lasts(_ own: Carried) -> Bool {
+        guard let from = steps.firstIndex(where: { $0.contains(own.due) }), from <= step else { return false }
+        return steps[from..<max(from, step)].dropFirst().joined().allSatisfy { dues[$0].staff != dues[own.due].staff || isNear(dues[$0].key, own) }
+    }
+
     /// A key in free tempo. What fits turns green, and what is begun again shows from there anew; the rest changes nothing. Whether it fits, where that is certain.
     @discardableResult func follow(_ key: Int, at time: Double, velocity: Int) -> Mark? {
         if seeking != nil { return seek(key, at: time, velocity: velocity) }
         guard isScheduled, over == nil, var hands else { return nil }
-        let now = Double(place), before = step > 0 ? Double(begin(dues[steps[step - 1][0]])) : now, names = [key, Follower.anywhere + key % 12]
-        // The keys of an ornament and those beside its note, and grace notes.
-        if !hands.expects(names), ornaments.contains(where: { let due = dues[$0.due]; return isNear(key, $0) && due.on >= before * tick - 0.001 && due.on <= now * tick + 0.001 }) || graces.contains(where: { $0.key == key && $0.on >= before * tick - 0.001 && $0.on <= now * tick + 0.001 }) {
-            return pass(key, "an ornament or a grace note")
-        }
+        let now = Double(place), names = [key, Follower.anywhere + key % 12]
+        // The keys of an ornament and those beside its note, and grace notes. Their hand does not go on with them while a note of its own is still to come: the next ones may have the same keys.
+        let busy = Set(ornaments.filter { isNear(key, $0) && lasts($0) }.map { dues[$0.due].staff } + graces.filter { $0.key == key && isNext($0.start) }.map(\.staff))
+        // So with the other hand's, if it plays: what it had before this was struck.
+        let playing = Set(dues.map(\.staff)).filter { staff in steps[..<min(step, steps.count)].joined().last { dues[$0].staff == staff }.map { dues[$0].state == .done } ?? false }
+        if !busy.isEmpty, !hands.expects(names, busy: busy, playing: playing) { return pass(key, "an ornament or a grace note") }
         hands.hear(names, at: time, velocity: velocity)
         self.hands = hands
         guard hands.isSure else { log.notice("free \(key): no place in the music is certain"); return nil }
@@ -2064,8 +2079,11 @@ struct Follower {
         places = Dictionary(grouping: steps.indices.flatMap { step in Set(steps[step].map { names[$0] }).map { (name: $0, step: step) } }, by: \.name).mapValues { $0.map(\.step) }
     }
 
-    /// One of the notes that come next.
-    func expects(_ keys: [Int]) -> Bool { [open[now]?.left ?? [], now + 1 < steps.count ? steps[now + 1] : []].joined().contains { keys.contains(names[$0]) } }
+    /// One of the notes that come next. `busy`: hands that do not go on while one of their notes, or of the hands `playing`, is still to come.
+    func expects(_ keys: [Int], busy: Set<Int> = [], playing: Set<Int> = []) -> Bool {
+        let left = open[now]?.left ?? [], waiting = left.contains { busy.contains(sides[$0]) || playing.contains(sides[$0]) } ? busy : []
+        return (left + (now + 1 < steps.count ? steps[now + 1].filter { !waiting.contains(sides[$0]) } : [])).contains { keys.contains(names[$0]) }
+    }
 
     mutating func hear(_ keys: [Int], at time: Double, velocity: Int) {
         var new: [Int: (worth: Double, left: [Int], due: Int?, before: Int?, leaps: Bool)] = [:]

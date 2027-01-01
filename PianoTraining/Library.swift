@@ -220,7 +220,7 @@ final class Library {
 
     /// Measures all of them beside everything else, for a keyboard with fewer keys: once for these files, then it stands in the caches.
     /// `again: false`: only what stands there is read; to measure takes all cores about a minute.
-    func measure(_ folder: URL = .cachesDirectory, again: Bool = true, then done: @escaping @MainActor () -> Void = {}) {
+    func measure(_ folder: URL = .cachesDirectory, again: Bool = true) {
         guard reaches == nil, !extracts.isEmpty else { return }
         // Asked for while it only looks whether they stand there.
         if isMeasuring { isWanted = isWanted || again; return }
@@ -255,7 +255,6 @@ final class Library {
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
                     (self.reaches, self.isMeasuring, self.some) = (out, false, [:])
-                    done()
                 }
             }
         }

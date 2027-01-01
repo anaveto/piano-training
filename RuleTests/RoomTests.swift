@@ -208,6 +208,27 @@ import Testing
         }
     }
 
+    /// A small key may have the name of a note in the other hand that is due with it: the first grace note, or the upper key with which a trill begins. It is not taken for that one, in time and in free tempo, also where all of it is played in another octave.
+    @Test(arguments: [("grace", 0), ("grace", -12), ("trill", 0), ("trill", 12)], [true, false]) func aSmallKeyIsNoNoteOfTheOtherHand(_ sign: (name: String, by: Int), _ isTimed: Bool) throws {
+        Room.moved = 0
+        var line = sign.name == "grace" ? sheet([(0, "A4:4 C5:4 B4:4 A4:4 | C5:1"), (1, "A3:8g G3:4 A3:4 G3:4 E3:4 | C3:1")]) : sheet([(0, "G4:4 A4:4 B4:4 G4:4 | C5:1"), (1, "A3:4 G3:4 F3:4 E3:4 | C3:1")])
+        if sign.name == "trill" { line.bars[0].voices[0].events[0].marks.insert("trill-mark") }
+        let own = Passage(try line.engraved(theEngraver, tolerant: true).piece, settings(37), tempo: 60, extract: ("x", "", 1))
+        #expect(own.fits(settings(37).room) && own.lift == 0)
+        own.bars = line.begins
+        own.schedule(start: 100, tick: own.pace)
+        // The trill begins with the A above its G, as the left hand strikes the A below.
+        let hits = (sign.name == "grace" ? exact(own) : exact(own).filter { $0.on > 100.9 || $0.key == 57 } + [69, 67, 69, 67].enumerated().map { Hit(key: $1, on: 99.999 + 0.2 * Double($0), off: 100.15 + 0.2 * Double($0)) })
+            .map { Hit(key: $0.key + sign.by, on: $0.on, off: $0.off) }.sorted { $0.on < $1.on }
+        if isTimed { play(own, hits) } else {
+            own.free()
+            for hit in hits { own.add(press: hit.key, at: hit.on, as: own.follow(own.own(hit.key, at: hit.on), at: hit.on, velocity: 60)) }
+            own.finish(at: hits.last!.on + 1)
+            own.judge()
+        }
+        #expect(own.extras.isEmpty && !own.marks.contains { $0 == .wrong || $0 == .off }, "\(row(own)), wrong keys \(own.extras.map(\.key)): \(own.reasons.map(\.info))")
+    }
+
     /// A question asks in a key in which it lies on 25 keys, and any octave is right.
     @Test func askedOnFewKeys() async throws {
         let own = settings(25), course = Course(.theory, own, scratch.appending(path: UUID().uuidString)), asker = Asker(Player(), Statistics(scratch.appending(path: UUID().uuidString)), course)
