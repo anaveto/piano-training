@@ -68,7 +68,7 @@ import Testing
         return own
     }
     /// An inner note of the chord is the next note of the tune; and a note of the left hand is the next bass note, with one after it that the tune has later.
-    nonisolated private static let doubled = [("F4+A4+D5:1 | F4:1", "B2:1 | C3:1"), ("C5:2 D5:2 | C5:2 E4:2 | C5:1", "C3:4 E3:4 r:8 G3:8 E4:4 | G3:1 | C3:1")]
+    nonisolated private static let doubled = [("F4+A4+D5:1 | F4:1", "B2:1 | C3:1"), ("C5:2 D5:2 | C5:2 E4:2 | C5:1", "C3:4 E3:4 A3:4 G3:8 E4:8 | G3:1 | C3:1")]
 
     /// Whoever plays all of it has all that counts, and no note of it stays open.
     @Test(arguments: doubled) func whoPlaysAllOfItHasTheTuneAndTheBass(_ right: String, _ left: String) throws {
@@ -86,12 +86,13 @@ import Testing
         #expect(own.spared?.share == 1 && own.spared?.more == 0 && own.extras.isEmpty)
     }
 
-    /// F, C, and then F for the next bar, where F and C stand once more before it: in the end it is the bass note, as nothing was played between the two. With all four of them it was left out.
-    @Test(arguments: [([53, 72, 60, 53, 74, 48, 76], 6, 1), ([53, 72, 60, 53, 60, 74, 48, 76], 5, 3)]) func theLastOfTheSameKeyWasTheBassNote(_ keys: [Int], _ right: Int, _ more: Int) throws {
-        let own = try tune("C5:1 | D5:1 | E5:1", "F3:4 C4:4 F3:4 C4:4 | F3:1 | C3:1")
+    /// F on the last beat may be left out, and F is the next bass note: struck once it is that one, as nothing was played between the two. Where the C between them came as well it was the first one.
+    @Test(arguments: [([53, 72, 60, 55, 53, 74, 48, 76], 7.0, 1), ([53, 72, 60, 55, 53, 60, 74, 48, 76], 6.0, 3)]) func theLastOfTheSameKeyWasTheBassNote(_ keys: [Int], _ right: Double, _ more: Int) throws {
+        let own = try tune("C5:1 | D5:1 | E5:1", "F3:4 C4:4 G3:4 F3:8 C4:8 | F3:1 | C3:1")
         for (time, key) in keys.enumerated() { own.follow(key, at: Double(time), velocity: 64) }
         own.finish(at: 100)
-        #expect(own.spared?.count == 6 && own.spared?.points == Double(right) && own.spared?.more == more && own.extras.isEmpty)
+        let (count, points, besides) = try #require(own.spared.map { ($0.count, $0.points, $0.more) })
+        #expect((count, points, besides) == (7, right, more) && own.extras.isEmpty, "\(points) of \(count), \(besides) more, wrong \(own.extras.map(\.key))")
     }
 
     /// A wrong bass note is one wrong key: what comes after it in that bar, and may be left out, is right.
