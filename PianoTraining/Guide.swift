@@ -31,7 +31,7 @@ struct Guide: Equatable {
         if isFree { return "There is no count-off, no beat and no hurry. The last note found, the next one sounds. If you played on to the end with a wrong key on the way, you hear the same once more. You can also ask for that yourself, as often as you like, with the pedal or with “Hear it again”. Skip leaves it." }
         return settings.once || bars.most == 1 ? "Each passage comes once, and then the next one, however it went." : "From \(bars.first)% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is \(bars.enough) in time. After \(bars.most) rounds in time the next one comes in any case. Only the first time counts for your level." + (isHeard ? " It sounds before each round." : "") + " Skip leaves it."
     }
-    private static let climb = "You work on it until it is done for the day. Perfect, it gets a little faster. After a mistake you play it without a beat some times, so that your hands learn it right, and then slower. When it was perfect again a couple of times, or had its time, it rests until tomorrow. A little every day: over days and weeks the tempo grows by itself."
+    private static let climb = "You work on it until it is done for the day. Perfect, it gets a little faster. After a mistake you play it without a beat some times, so that your hands learn it right, and then slower. When it was perfect again a couple of times, was perfect at \(Climb.fastest) beats a minute, or had its time, it rests until tomorrow. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself."
 
     /// Ways to transpose.
     private static let byFingers = "Put your hand on its new place with the same fingers. Then go as the line goes: a step up on the page is a step up in the other key, a leap of a fifth a leap of a fifth."
@@ -104,16 +104,18 @@ struct Guide: Equatable {
             }
             // Where the bass moves by itself, the left hand has another note than the root.
             let own = progression.chords.allSatisfy { $0.bass == nil } ? voicing.task : voicing == .root ? "Left hand: only the lowest note, B for G/B." : "Left hand the lowest note, B for G/B, right hand the whole chord, close to the one before."
-            let task = (pattern.map { "Right hand the chord, \($0)" } ?? own) + way
+            let task = (pattern.map { "Right hand the chord, \($0)" } ?? own) + way, seeks = facts.waits && !facts.isPractice
             let page = facts.shown == .notes ? "The notes, with the chord symbols above them." : (facts.shown == .symbols ? "Chord symbols" : settings.harmony.numbers ? "The chords as numbers" : "The chords as Roman numerals") + " over empty bars. \(voicing == .root ? "The first note" : "Only the first chord") is written out, to show where to begin." + later
-            return Guide("Progressions", task + (plays ? " The app plays the root." : ""), [
+            return Guide("Progressions", task + (plays ? " The app plays the root." : "") + (seeks ? " No beat: take the time you need." : ""), [
                 "On the page": page,
-                "What to play": "One chord for each symbol" + (facts.pattern == .held && facts.under == nil ? ", on the beat, held until the next one. " : ". ") + task,
+                "What to play": "One chord for each symbol" + (facts.pattern == .held && facts.under == nil ? seeks ? ", as slowly as you like. " : ", on the beat, held until the next one. " : ". ") + task,
                 "What the app plays": plays ? "The root of each chord, low and at the beginning of the bar, because your hands leave it out or may have another note at the bottom. You do not play it." : facts.waits ? nil : "Only the metronome.",
                 "Chord symbols": symbols,
                 "\(progression.title)": settings.harmony.numbers ? (facts.shown == .numerals ? "The numbers are" : "The small signs under the symbols are") + " the places of the chords in the key: \(progression.isMinor ? "in minor 6- is the home chord and 3 the one a fifth above it" : "1 is the chord on the first note of the key, 5 the one on the fifth"). A dash is a minor chord, ° a diminished one.\(progression.chords.contains { $0.bass != nil } ? " After the slash stands the lowest note, by its place in the key: 1/3 is the chord on 1 over the third note." : "") You play the same progression in every key."
                     : (facts.shown == .numerals ? "The numerals are" : "The small signs under the symbols are") + " the places of the chords in the key: \(progression.isMinor ? "i is the chord on the first note of the key, V the one on the fifth" : "I is the chord on the first note of the key, V the one on the fifth"). Small letters are minor chords, ° and ø diminished ones.\(progression.chords.contains { $0.bass != nil } ? " /3, /5 and /7 name the lowest note of the chord: V/3 is the V chord over its third." : "") You play the same progression in every key.",
-                "What counts": "The right keys\(place(settings.exact, !voicing.near.isEmpty)), on the beat, and held for their full length.\(voicing == .root ? "" : doubled(settings.exact)) " + colours,
+                "What counts": seeks ? "The right keys\(place(settings.exact, !voicing.near.isEmpty)); not when they come, nor how long you hold them.\(voicing == .root ? "" : doubled(settings.exact)) A wrong key turns red and shows the notes of its chord, and you go on looking. The result is the share of the chords that you found without a wrong key."
+                    : "The right keys\(place(settings.exact, !voicing.near.isEmpty)), on the beat, and held for their full length.\(voicing == .root ? "" : doubled(settings.exact)) " + colours,
+                "How it goes on": seeks ? "There is no count-off and no metronome. The last chord found, the next progression comes. With less than \(settings.practiceLow)% right the same one comes once more, \(settings.tries) times in all on one day." : nil,
                 "From easy to hard": "One chord, two chords, then progressions from songs, blues and jazz. First only the root, then the chord from its root up, the chord closest to the one before, chords without their root, and finally a triad of another root over third and seventh."])
         case .leads:
             guard let way = LeadWay(rawValue: parts[0]) else { return nil }
@@ -581,7 +583,7 @@ extension Guide {
                 "How hard": share,
                 "From easy to hard": "One chord, two chords, then whole progressions. First only the root, then the chord from its root up, then chords near each other, and chords without their root.",
                 "In a song": "A tune that has these chords. The app plays the tune, and you play the chords: first eight bars, then the whole song. The next time another tune comes.",
-                "How it starts": start(.harmony, settings),
+                "How it starts": settings.harmony.isFree ? "At once, without a beat: each chord waits until you have found its keys. With “Free tempo” off, behind the gear on this page, progressions come with the metronome." : start(.harmony, settings),
                 "By hand": own])
         case .leads:
             return Guide("Lead sheets", "Just a tune with chord symbols: you make up the rest.", [

@@ -255,6 +255,8 @@ struct Harmony: Codable, Equatable {
     /// Accompaniments that were taken from pieces, and which of them the left hand plays instead of the bass note.
     var own: [Accompaniment] = []
     var chosenOwn: String?
+    /// No beat: each chord waits for its keys, and the last one found, the next exercise comes. Only what has the left hand of a piece is played with the metronome all the same.
+    var isFree = true
     /// Quarter notes a minute; how often a short progression comes in each exercise.
     var tempo = 80
     var rounds = 2
@@ -265,12 +267,14 @@ struct Harmony: Codable, Equatable {
     var chosen = false
     var oneKey = true
     var practice = PracticeRound.free
-    var most = 200
+    var most = 120
     var step = 5
     var varied = 50
     /// 1 5 6- 4 in place of I V vi IV.
     var numbers = false
 
+    /// Those chosen by hand come in free tempo.
+    var waits: Bool { isFree && !fitting.contains { $0.id == chosenOwn } }
     /// Those of a bar in 4/4.
     var fitting: [Accompaniment] { own.filter { $0.ticks == 1920 } }
 
@@ -375,9 +379,10 @@ struct HarmonyExercise {
     /// In which positions each chord can lie, where they come close to one another.
     let positions: [Positions]
 
-    /// `start`: which form the first chord takes. A short one comes several times, and all ends on the tonic, or in the key it goes to.
-    init?(_ progression: Progression, _ voicing: Voicing, in key: MusicKey, tempo: Int, rounds: Int = 2, pattern: Harmony.Pattern = .held, own accompaniment: Accompaniment? = nil, start: Int = 0, on room: Room = .whole) {
-        var chords = Array(repeating: progression.chords, count: progression.bars <= 4 ? max(1, rounds) : 1).flatMap { $0 }
+    /// `start`: which form the first chord takes. A short one comes several times, and all ends on the tonic, or in the key it goes to. `isFree`: without a beat a chord is struck once,
+    /// however many bars it has, and one chord alone does not come again.
+    init?(_ progression: Progression, _ voicing: Voicing, in key: MusicKey, tempo: Int, rounds: Int = 2, pattern: Harmony.Pattern = .held, own accompaniment: Accompaniment? = nil, start: Int = 0, isFree: Bool = false, on room: Room = .whole) {
+        var chords = Array(repeating: progression.chords, count: progression.bars > 4 || isFree && Set(progression.chords.map(\.text)).count == 1 ? 1 : max(1, rounds)).flatMap { $0 }
         if progression.group != .moving, chords.last!.semitones != 0 || chords.last!.bass != nil {
             let home = progression.chords.first { $0.semitones == 0 && $0.beats % 4 == 0 && $0.bass == nil }?.text ?? progression.chords.first { $0.semitones == 0 && $0.bass == nil }?.text
                 ?? (progression.isTriads ? progression.isMinor ? "i" : "I" : progression.isMinor ? "i7" : "Imaj7")
@@ -406,7 +411,7 @@ struct HarmonyExercise {
                 }
                 for staff in 0...1 {
                     let events = staff == 1 && accompaniment != nil ? accompaniment!.events(chord, in: key, ticks: ticks, under: hands[0].map(\.key).min() ?? 127) : hands[staff].isEmpty ? [Sheet.Event(length: Sheet.Length(type: ticks == 1920 ? 0 : 2))] : staff == own || voicing == .spread || voicing == .drop2
-                        ? Self.events(hands[staff], ticks, pattern) : Self.events(hands[staff], ticks, .held, isTied: part + 1 < chord.beats / 4)
+                        ? Self.events(hands[staff], ticks, pattern, isTied: isFree && part + 1 < chord.beats / 4) : Self.events(hands[staff], ticks, .held, isTied: part + 1 < chord.beats / 4)
                     sheet.bars[sheet.bars.count - 1].voices[staff].events += events
                 }
                 tick += ticks

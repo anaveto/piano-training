@@ -322,7 +322,7 @@ struct Leads: Codable, Equatable {
     var chosen = false
     var oneKey = true
     var first = 60
-    var most = 160
+    var most = 120
     var step = 5
 
     func isWhole(_ way: LeadWay, automatic: Bool) -> Bool { way.isWhole || whole && (!automatic || chosen) }

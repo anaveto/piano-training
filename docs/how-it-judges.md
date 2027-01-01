@@ -88,6 +88,18 @@ In Progressions and Lead sheets most ways of playing ask for each chord close to
 - In another position the whole chord is red. The app says once which position was the nearest, and how far both were.
 - A bass note by itself may lie in any octave. A chord on its root has one position. "The octave has to be right" asks for the very keys of the page.
 
+## Progressions
+
+At first they are in free tempo: no beat, no count-off, no practice round, and no tempo to reach.
+
+- Each chord counts by its keys, in their order, however long it takes. A wrong key is red, and the notes of that chord come up on the page. It goes on once they are found.
+- The result is the share of the chords that the first keys found. From the lower end of the target range on, 80% in Automatic practice, another progression comes. Below it the same one comes once more, as often as is set for a day.
+- A chord is there with its last key: the root in both hands takes both of them, together or one after the other.
+- A chord that stays over several bars is struck once.
+- It is known by its chords, right on several days, at no tempo. Then it rests until its day.
+- Where the app plays it first, it plays it without the metronome.
+- With the left hand of a piece it has a beat, and goes by the metronome. With “Free tempo” off, all of them do.
+
 ## Swing
 
 Music that is marked "swing" is judged as swung, in Sight reading, Learn a piece and Lead sheets. Many lead sheets of jazz standards have no mark. There the style of the tune decides: swing, up-tempo and jazz waltz are swung; bossa nova, Latin, funk and tunes in even eighths are not. Ballads and some other tunes are played both ways: there even and swung eighths are both green. A mark in the score comes first, and "Swing" beside each tune, and at each piece in Pieces, turns it on or off.
@@ -110,11 +122,11 @@ Each stroke is judged by its exact moment and against those around it. The app s
 
 "Get faster when perfect" finds the fastest tempo at which an exercise is clean, and moves it.
 
-1. One exercise in one key is worked until it is done for the day, always with the same notes. Whenever it begins, the first round is in free tempo and not graded. A new one then comes at 60 beats a minute. Clean, it gets faster, by 8% and at least 5 beats.
+1. One exercise in one key is worked until it is done for the day, always with the same notes. Whenever it begins, the first round is in free tempo and not graded. A new one then comes at 60 beats a minute. Clean, it gets faster, by 8% and at least 5 beats, up to 120 beats a minute. There it is done, and the next one comes. Only a real piece whose own tempo is faster goes on, up to that tempo.
 2. After a mistake come four rounds in free tempo. Then a new exercise comes at 40, and after another mistake at 20. One that was clean before goes back to the tempo before the mistake; clean there twice, it rests until the next day.
 3. After three failed rounds in a row, or the first one after ten minutes, come four last rounds in free tempo. Then it rests until the next day.
 
-What is chosen by hand with a set tempo goes the same way, up to that tempo: clean there it is learned, and the next exercise or the next bars follow. The first tempo is 60, or the set one where that is slower. A rhythm on notes, or a progression with numerals alone or in another pattern, is an exercise of its own with its own notes.
+What is chosen by hand with a set tempo goes the same way, up to that tempo, also above 120: clean there it is learned, and the next exercise or the next bars follow. The first tempo is 60, or the set one where that is slower. A rhythm on notes, or a progression with the metronome, with numerals alone or in another pattern, is an exercise of its own with its own notes.
 4. Each further day begins, after its round in free tempo, at 60% of the last limit. The next key has its turn when the one before rests, the slowest ones first.
 
 A mistake at a tempo that was clean on the day before ends the climb of the day, but it counts as a slip: the next day begins as if it had not happened. Six slips in a row in one key count as too fast.
@@ -150,7 +162,7 @@ The player's own verdict can come before the app's, in every training or in some
 - An exercise or answer then ends without a color or a word. The player says whether it was right, and if not, marks where: with a tap on the note, in Improvisation on the chord, or with its key on the piano.
 - Then the app shows its own verdict beside it, with its reasons and how many of the mistakes were found.
 - Levels, tempo and Automatic practice go by the app's verdict. Where the two differ, the player can say “Mine is right”: the exercise or answer then counts as the player says, wrong where the marks are or right as a whole.
-- In practice rounds nothing is judged, and of what is looked for by ear in free tempo each key says at once whether it was right: there the player is not asked. “Skip” goes on without the player's verdict; the app's counts all the same.
+- In practice rounds nothing is judged, and of what is looked for in free tempo, by ear or by chord symbols, each key says at once whether it was right: there the player is not asked. “Skip” goes on without the player's verdict; the app's counts all the same.
 
 ## What is not judged
 

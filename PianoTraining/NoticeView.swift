@@ -138,12 +138,16 @@ struct VerdictRows: Rowed {
     var subject: Subject?
     static let about = "After each exercise or answer you say first whether it was right, and if not, where it went wrong. Then the app shows its own verdict beside yours. “Skip” leaves yours out. In free tempo nothing is judged, so you are not asked. The app's counts for levels, tempo and Automatic practice; where yours is another one, “Mine is right” makes yours count."
 
+    private func isJudged(_ subject: Subject) -> Bool {
+        switch subject { case .byEar: !settings.byEar.isFree; case .harmony: !settings.harmony.isFree; default: true }
+    }
+
     var rows: some Part {
         if let subject {
             Section {
-                // A melody that is looked for in free tempo is not judged as a whole.
-                When(subject != .byEar || !settings.byEar.isFree, "Free tempo", "off") { Toggle("Your own verdict first", Self.about, isOn: asks(subject)) }
-                Aside { if settings.asksVerdict(subject), subject != .byEar || !settings.byEar.isFree { nearness } }
+                // What is looked for in free tempo is not judged as a whole.
+                When(isJudged(subject), "Free tempo", "off") { Toggle("Your own verdict first", Self.about, isOn: asks(subject)) }
+                Aside { if settings.asksVerdict(subject), isJudged(subject) { nearness } }
             }
         } else {
             Section {

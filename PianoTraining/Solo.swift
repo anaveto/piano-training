@@ -73,7 +73,7 @@ struct Solo: Codable, Equatable {
     var chosen = false
     var oneKey = true
     var first = 70
-    var most = 200
+    var most = 120
     var step = 5
 
     /// An idea sounds before it is copied, always where it is neither written nor played along: else nobody knows what to copy.
