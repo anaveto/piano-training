@@ -422,6 +422,16 @@ import Testing
         #expect(events(leaf).map { $0.pitches.sorted { $0.key < $1.key }.map(\.finger) } == [["1", "2"]])
     }
 
+    /// A page of a damaged file that has no commands, or whose fonts are not found, holds no music, and the app goes on.
+    @Test(arguments: [("/Contents", "/Contents", 1), ("/Contents", "/Cantents", 0), ("/Font<<", "/Fant<<", 0)]) func aDamagedFile(_ old: String, _ new: String, _ expected: Int) throws {
+        var leaf = PrintedLines()
+        for x in [120.0, 210, 300, 390] { leaf.note(x, 0, 4) }
+        leaf.note(120, 1, 4, kind: 1, up: nil); leaf.bar(480)
+        let data = Data(String(decoding: PdfFile.data([leaf.ink]), as: UTF8.self).replacingOccurrences(of: old, with: new).utf8)
+        let file = try #require(CGDataProvider(data: data as CFData).flatMap { CGPDFDocument($0) })
+        #expect(EngravedPiece.all(file, [0]).count == expected)
+    }
+
     /// A pedal sign that stands on a bar line, or between two strokes of one, is that of the next note; one before the line is that of the bar which ends there.
     @Test(arguments: [(296.0, [[1920], []]), (300, [[], [0]]), (301.5, [[], [0]]), (303, [[], [0]]), (310, [[], [0]])] as [(x: Double, ticks: [[Int]])], [true, false]) func aPedalAtTheBarLine(_ place: (x: Double, ticks: [[Int]]), isDown: Bool) {
         var leaf = PrintedLines()

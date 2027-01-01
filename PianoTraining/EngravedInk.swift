@@ -96,8 +96,10 @@ struct EngravedInk {
 
         func read(_ stream: CGPDFContentStreamRef) {
             guard streams.count < 8, let table = CGPDFOperatorTableCreate() else { return }
+            // A page without commands gives none to read, and `removeLast` ends the app on such a one.
+            let outer = streams
             streams.append(stream)
-            defer { streams.removeLast() }
+            defer { streams = outer }
             for (name, call) in Self.calls { CGPDFOperatorTableSetCallback(table, name, call) }
             let scanner = CGPDFScannerCreate(stream, table, Unmanaged.passUnretained(self).toOpaque())
             CGPDFScannerScan(scanner)
