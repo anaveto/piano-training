@@ -426,15 +426,56 @@ def text_of(piece, shelves={}):
     data, entries = shelves[name]; e = entries[piece['entry']]; return lzma.decompress(data[e['offset']:e['offset'] + e['length']])
 
 
+def mend(root, mends):
+    """Puts right what is known to be wrong in a score, as the list of pieces has it in `mends`: {bar, key, to: [[step, alter, octave], ...]} gives the notes of this key other ones, or makes a rest of them where `to` is empty;
+    {bar, staff, from, until, octaves} moves what begins between two quarters of a bar, as where a line of octaves was counted twice; {plain: true} takes the word that a part sounds in another octave away. Bars from 0."""
+    for own in mends:
+        for part in root.findall('part'):
+            if own.get('plain'):
+                for about in part.iter('attributes'):
+                    for e in about.findall('transpose'): about.remove(e)
+                continue
+            bars, unit = part.findall('measure')[:own['bar'] + 1], 1
+            for bar in bars: unit = int(bar.findtext('attributes/divisions') or unit)
+            at = begin = 0
+            for e in list(bars[-1]):
+                long = 0 if e.find('grace') is not None or e.find('duration') is None else int(e.findtext('duration'))
+                if e.tag == 'note': begin = begin if e.find('chord') is not None else at
+                if e.tag == 'note' and e.find('pitch') is not None:
+                    pitch = e.find('pitch')
+                    if 'octaves' in own:
+                        if (e.findtext('staff') or '1') == str(own['staff']) and own['from'] <= begin / unit < own['until']: pitch.find('octave').text = str(int(pitch.findtext('octave')) + own['octaves'])
+                    elif extracts.midi(e) == own['key']:
+                        for k, (step, alter, octave) in enumerate(own['to']):
+                            note = copy.deepcopy(e) if k else e; new = note.find('pitch')
+                            for x in list(new): new.remove(x)
+                            for tag, value in (('step', step), ('alter', alter), ('octave', octave)):
+                                if value != 0 or tag == 'octave': ET.SubElement(new, tag).text = str(value)
+                            for x in note.findall('accidental'): note.remove(x)
+                            if k: note.insert(0, ET.Element('chord')); bars[-1].insert(list(bars[-1]).index(e) + k, note)
+                        if not own['to']: e.insert(list(e).index(pitch), ET.Element('rest')); e.remove(pitch)
+                if e.find('chord') is None: at += long * WAYS.get(e.tag, 1)
+    return root
+
+
+def file_of(piece, path):
+    """Where the score of a piece lies; one of a shelf, or one with mends, is written to PATH."""
+    if 'shelf' not in piece and not piece.get('mends'): return piece['path']
+    root = ET.fromstring(text_of(piece)) if 'shelf' in piece else clefs.load(piece['path'])
+    open(path, 'wb').write(ET.tostring(mend(root, piece.get('mends', ())), encoding='utf-8')); return path
+
+
+def ready(piece):
+    """A score of a shelf as the app gets it here: with lengths that it reads, and without empty bars at the end; how many those were."""
+    root = clock(mend(ET.fromstring(text_of(piece)), piece.get('mends', ()))); return root, trim(root)
+
+
 def one(job):
     """All about one piece: {text?, movements} or {missing: why}."""
     index, piece = job; path = f'{tempfile.gettempdir()}/whole-{os.getpid()}.musicxml'
     try:
-        if 'shelf' in piece:
-            text = text_of(piece); open(path, 'wb').write(text); source = path
-        else: source = piece['path']
-        score = extracts.Score(source, piece.get('sings', False), piece.get('piano'), piece.get('original'), cutter.about(piece) if 'shelf' not in piece else None, piece.get('shared', False), {**piece, 'written': piece.get('written')})
-        root = ET.fromstring(text) if 'shelf' in piece else whole(score); gone = trim(root, score.measures); text = ET.tostring(root, encoding='utf-8'); open(path, 'wb').write(text)
+        score = extracts.Score(file_of(piece, path), piece.get('sings', False), piece.get('piano'), piece.get('original'), cutter.about(piece) if 'shelf' not in piece else None, piece.get('shared', False), {**piece, 'written': piece.get('written')})
+        root, gone = ready(piece) if 'shelf' in piece else (whole(score), None); gone = trim(root, score.measures) if gone is None else gone; text = ET.tostring(root, encoding='utf-8'); open(path, 'wb').write(text)
         read = app(path)
         if 'unread' in read: return index, dict(missing='the app does not read it: ' + read['unread'][:60])
         out = dict(written=score.written, numbers=numbers(score), staves=score.staves, bars=read['bars'], movements=[], whole=hands.misplaced(root), clef=hands.clef(root), low=hands.low(root) if len(root.findall('part')) == 1 else False)
@@ -519,15 +560,15 @@ def played_at(root, tempos):
 
 def finish(job):
     """A piece at its full tempo: its text, if it changed, the seconds of each movement, {first bar: (with repeats, without)}, the tempos that the app gets beside the text, how many it does not take, and `places`."""
-    index, piece, own, begins, cut = job; path = f'{tempfile.gettempdir()}/whole-{os.getpid()}.musicxml'; root = ET.fromstring(text_of(piece) if 'shelf' in piece else lzma.decompress(own['text'])); trim(root); part = root.find('part'); tempos = {}; other = places(root, own['numbers'], extracts_of(cut), 'shelf' not in piece) if cut else {}
+    index, piece, own, begins, cut = job; path = f'{tempfile.gettempdir()}/whole-{os.getpid()}.musicxml'; root = ready(piece)[0] if 'shelf' in piece else ET.fromstring(lzma.decompress(own['text'])); part = root.find('part'); tempos = {}; other = places(root, own['numbers'], extracts_of(cut), 'shelf' not in piece) if cut else {}
     for m in own['movements']:
         begin = begins[m['first']]
         if abs(m['tempo'] - begin) > .5 + .01 * begin: tempos[m['first']] = round(begin)
         tempos.update(inside(part, m, begin))
-    if not tempos: return index, None, {m['first']: (m['played'], m['once']) for m in own['movements']}, {}, 0, other
+    if not tempos: return index, lzma.compress(ET.tostring(root, encoding='utf-8'), preset=6) if 'shelf' in piece and piece.get('mends') else None, {m['first']: (m['played'], m['once']) for m in own['movements']}, {}, 0, other
     left = tempos if 'shelf' in piece else played_at(root, tempos)
     text = ET.tostring(root, encoding='utf-8'); open(path, 'wb').write(text); read = {m['first']: m for m in app(path, left)['movements']}; os.remove(path)
-    return index, None if 'shelf' in piece else lzma.compress(text, preset=6), {first: (m['played'], m['once']) for first, m in read.items()}, left, sum(abs(m['tempo'] - begins[first]) > .5 + .01 * begins[first] for first, m in read.items()), other
+    return index, None if 'shelf' in piece and not piece.get('mends') else lzma.compress(text, preset=6), {first: (m['played'], m['once']) for first, m in read.items()}, left, sum(abs(m['tempo'] - begins[first]) > .5 + .01 * begins[first] for first, m in read.items()), other
 
 
 # Which of them come
@@ -569,9 +610,15 @@ def unfit(piece, own, m):
 def byte(level): return round(25 * min(10, max(.5, level)))
 
 
+def beyond(m):
+    """Whether a movement has notes that no piano has: then it is not asked for in its own key, and another edition of the piece comes before it."""
+    return any(low < 21 or high > 108 for low, high in (m['right'], m['left']))
+
+
 def record(work, piece, m, seconds):
     """The 36 bytes of a movement (docs/music-files.md)."""
     home, mean = sorted(m['levels'][m['sharps'] + 7]), [OFF if not own else byte(statistics.fmean(own)) for own in m['levels']]; tenths = lambda s: min(65535, max(1, round(10 * s)))
+    if beyond(m): mean[m['sharps'] + 7] = OFF
     high = home[max(0, -(-9 * len(home) // 10) - 1)]; flags = m['flags'] & 0x3FF | m['swing'] << 13 | (m['changes'] or m['metres']) << 15
     return struct.pack('<HHHHHHBBBBBBBBB15B', work, m['first'], m['bars'], flags, *map(tenths, seconds), min(255, m['beats']), 0 if piece.get('free') else m['unit'], m['minor'] | min(127, m['reach']) << 1, m['sharps'] + 7, *m['right'], *m['left'],
                        min(255, max(0, round(25 * (high - statistics.fmean(home))))), *mean)
@@ -596,7 +643,7 @@ def pack(pieces, records, texts, target):
         place = {pieces[i]['id']: k for k, i in enumerate(own)}; table = b''.join(struct.pack('<H', k) + r[2:] for k, i in enumerate(own) for r in records.get(i, ())); offset, names, blocks, at = 16 + len(table), [], [], {}
         for i in own:
             text, tempos = texts[i]; piece = pieces[i]; name = {**{k: piece[k] for k in NAMED if k in piece}, 'offset': 0, 'length': 0, **({'tempos': tempos} if tempos else {}), **({'numbers': piece['numbers']} if piece.get('numbers', USUAL) != USUAL else {}), **({'places': piece['places']} if piece.get('places') else {})}
-            if text: name.update(offset=offset, length=len(text)); blocks.append(text); offset += len(text)
+            if text: name.update(offset=offset, length=len(text)); name.pop('shelf', None); name.pop('entry', None); blocks.append(text); offset += len(text)
             names.append(name); at[piece['id']] = name
         for i, name in zip(own, names):
             if pieces[i].get('text') in at: name.update({k: at[pieces[i]['text']][k] for k in ('offset', 'length', 'shelf', 'entry', 'tempos', 'numbers') if k in at[pieces[i]['text']]})
@@ -626,7 +673,7 @@ if __name__ == '__main__':
         if place.get(piece.get('text')) in good: texts[i] = None, {}
     why = {(i, m['first']): unfit(pieces[i], good[i], m) for i, m in rows}; able = [(i, m) for i, m in rows if not why[i, m['first']]]
     # Of two in equal editions the first of the list stays.
-    gone = doubles([((edition(pieces[i]['source']), i), m['chain']) for i, m in able])
+    gone = doubles([((beyond(m), edition(pieces[i]['source']), i), m['chain']) for i, m in able])
     for number, twin in gone.items(): i, m = able[number]; why[i, m['first']] = 'the same piece in a better edition'; m['twin'] = pieces[able[twin][0]]['id'], able[twin][1]['first']
     records = collections.defaultdict(list)
     for i, m in rows:

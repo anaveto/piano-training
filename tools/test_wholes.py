@@ -1,7 +1,7 @@
 #!/usr/bin/python3 -I
 """python3 -I tools/test_wholes.py: the rules of tools/sight-reading/make-wholes.py with made-up scores: which titles name a part, which tempo a piece gets and where it is written, what stops before its end, which of two editions
 comes, and what stands in the file, byte by byte. A second, without the app and without scikit-learn."""
-import base64, collections, importlib.util, json, lzma, os, pathlib, pickle, re, struct, sys, tempfile, unittest
+import base64, collections, importlib.util, json, lzma, os, pathlib, pickle, re, struct, sys, tempfile, unittest, unittest.mock
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + '/sight-reading']
@@ -141,10 +141,35 @@ class Whole(unittest.TestCase):
         three = ''.join(note('C', 5, 1).replace('<duration>1<', f'<duration>{n}<') for n in (155195340, 155195340, 155194440)); fine = re.sub(r'<(divisions|duration)>(\d)<', lambda m: f'<{m[1]}>{int(m[2]) * 465585120}<', f'<measure number="1">{TWO}{three}{note("D", 5, 1)}{note("D", 5, 2)}{note("E", 5, 2, more="<chord/>")}<backup><duration>4</duration></backup>{note("C", 3, staff=2)}</measure>')
         root = self.made(score(('Piano', fine))); self.assertEqual([e.text for e in root.iter('divisions')], ['720720']); self.assertEqual([int(e.text) for e in root.iter('duration')], [240240, 240241, 240239, 720720, 1441440, 1441440, 2882880, 2882880])
 
+    def test_a_score_of_a_shelf_gets_lengths_that_the_app_reads_and_loses_its_empty_end(self):
+        fine = re.sub(r'<(divisions|duration)>(\d)<', lambda m: f'<{m[1]}>{int(m[2]) * 2227680}<', score(('Piano', piano('C', 'D') + '<measure><note><rest/><duration>4</duration></note></measure>'))); data = lzma.compress(fine.encode())
+        names = f'[{{"id": "7", "offset": 99, "length": {len(data)}}}]'.ljust(91)
+        with tempfile.TemporaryDirectory() as shelf, unittest.mock.patch.object(sys, 'argv', ['', '', '', '', shelf]):
+            pathlib.Path(shelf, 'Shelf.pieces').write_bytes(b'PCS1' + struct.pack('<I', len(names)) + names.encode() + data); root, gone = wholes.ready(dict(shelf='Shelf', entry='7'))
+        self.assertEqual((gone, len(root.findall('part/measure')), {d.text for d in root.iter('divisions')}), (1, 2, {'720720'}))
+
     def test_moves_to_and_fro_that_are_too_far_become_one(self):
         far = lambda tag, length: f'<{tag}><duration>{length}</duration></{tag}>'; bars = piano('C', 'D')
         for moves in (far('backup', 9004) + far('forward', 9000), far('backup', 9004) + sign('dolce') + far('forward', 9000), far('forward', 9000) + far('backup', 9004)):
             with self.subTest(moves): self.assertEqual([(e.tag, e.findtext('duration')) for e in self.made(score(('Piano', bars.replace(far('backup', 4), moves, 1)))).iter() if e.tag in ('backup', 'forward')], [('backup', '4')] * 2)
+
+
+class Mends(unittest.TestCase):
+    """Known faults of a score, put right by the list of pieces."""
+    def notes(self, xml, *mends): return [('+' if n.find('chord') is not None else '') + (''.join(n.find('pitch').itertext()) if n.find('pitch') is not None else 'rest') for n in wholes.mend(ET.fromstring(score(('Piano', xml))), mends).iter('note')]
+
+    def test_a_note_that_nobody_can_mean_gets_its_pitch_or_two_or_is_a_rest(self):
+        bars = piano('C', 'D').replace('<step>D</step><octave>5</octave>', '<step>C</step><octave>0</octave>')
+        for to, out in (([['C', 1, 4], ['G', 0, 3]], ['C14', '+G3']), ([['E', 0, 4]], ['E4']), ([], ['rest'])):
+            with self.subTest(to): self.assertEqual(self.notes(bars, dict(bar=1, key=12, to=to)), ['C5', 'C3', *out, 'G3'])
+
+    def test_a_line_of_octaves_that_was_counted_twice_is_taken_back_where_it_stood(self):
+        bar = f'<measure number="1">{TWO}{note("A", 7, 1)}{note("B", 7, 1)}{note("D", 8, 1, more="<chord/>")}{note("E", 8, 2)}<backup><duration>4</duration></backup>{note("B", 7, 1, staff=2) * 2}</measure>'
+        self.assertEqual(self.notes(bar, dict(bar=0, staff=1, **{'from': 1, 'until': 2}, octaves=-2)), ['A7', 'B5', '+D6', 'E8', 'B7', 'B7'])
+
+    def test_a_hand_that_the_file_lets_sound_two_octaves_lower_sounds_as_written(self):
+        low = piano('C').replace('<staves>', '<transpose><chromatic>0</chromatic><octave-change>-2</octave-change></transpose><staves>'); root = ET.fromstring(score(('Piano', low)))
+        self.assertEqual(len(list(root.iter('transpose'))), 1); self.assertEqual(list(wholes.mend(root, [dict(plain=True)]).iter('transpose')), [])
 
 
 class Damaged(unittest.TestCase):
@@ -253,6 +278,11 @@ class File(unittest.TestCase):
         self.assertEqual(own[20], 0); self.assertEqual(list(own[21:]), [50] * 5 + [55] + [75] * 8 + [255])
 
     def test_the_hard_places_stand_beside_the_mean(self): self.assertEqual(wholes.record(0, {}, {**self.MOVEMENT, 'levels': [[2.0] * 8 + [4.0] * 2] * 15}, (1, 1))[20], 40)
+    def test_a_note_that_no_piano_has_keeps_the_own_key_out_and_no_other(self):
+        for hands in (dict(left=[20, 50]), dict(right=[60, 109])):
+            with self.subTest(hands): own = wholes.record(0, {}, {**self.MOVEMENT, 'levels': [[2.0]] * 15, **hands}, (1, 1))[21:]; self.assertEqual([i for i, level in enumerate(own) if level == 255], [self.MOVEMENT['sharps'] + 7])
+        self.assertNotIn(255, wholes.record(0, {}, {**self.MOVEMENT, 'levels': [[2.0]] * 15, 'left': [21, 50], 'right': [127, 0]}, (1, 1))[21:])
+
     def test_longer_than_the_number_can_say_is_its_largest(self): self.assertEqual(struct.unpack('<HH', wholes.record(0, {}, self.MOVEMENT, (9000, 6553.6))[8:12]), (65535, 65535))
 
     def test_the_file_reads_back(self):
