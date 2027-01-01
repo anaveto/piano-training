@@ -18,7 +18,7 @@ final class EarTrainer: Asking {
     @ObservationIgnored var isOver: (() -> Bool)? {
         didSet { (notes.isOver, short.isOver) = (isOver, isOver) }
     }
-    @ObservationIgnored var onEmpty: (() -> Void)? { didSet { short.onEmpty = onEmpty } }
+    @ObservationIgnored var onEmpty: (() -> Void)? { didSet { (notes.onEmpty, short.onEmpty) = (onEmpty, onEmpty) } }
     @ObservationIgnored private var settings = Settings()
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
@@ -125,7 +125,7 @@ final class EarTrainer: Asking {
     }
 
     var gone: String? { notes.gone ?? short.gone }
-    var isOut: Bool { short.isOut }
+    var isOut: Bool { isNotes ? notes.isOut : part == .short && short.isOut }
     func stop() {
         halt()
         // Left before the player's verdict: a row counts all the same, as the others do.

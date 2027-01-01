@@ -23,6 +23,16 @@ import Testing
         own.stop()
     }
 
+    /// A mistake is marked by its key: with fewer than twelve there is nothing to ask, and it says so.
+    @Test func onTooFewKeysItEnds() async {
+        var settings = Settings()
+        (settings.autoFinding, settings.keyCount, settings.keyRange) = (true, 88, 60...70)
+        let own = MistakeFinder(Player(), Statistics(scratch.appending(path: UUID().uuidString)), course(.mistakes, settings))
+        own.enter(); own.start(settings)
+        await go(20) { own.isOut }
+        #expect(own.isOut && own.phase == .stopped && own.question == nil)
+    }
+
     /// An area of Automatic practice of which nothing is left, such as one's own playing on a day without any, does not go on with another area.
     @Test(arguments: [(Subject.mistakes, "own"), (.mistakes, "which"), (.theory, "numeral")]) func theAreaStays(_ subject: Subject, _ part: String) {
         let own = course(subject)

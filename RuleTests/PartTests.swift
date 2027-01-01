@@ -113,6 +113,13 @@ nonisolated private let parts = [(88, 48, 72), (88, 53, 77), (88, 43, 67), (88, 
             if room.keys >= 24 { try #require(zip(line, line.dropFirst()).allSatisfy { abs($0 - $1) <= 12 }, "\(piece.progression.id) \(piece.way) in \(key.name) leaps: \(line)") }
         }
     }
+
+    /// What is answered in words takes no keys. The root that comes next, or the next notes of a pattern, is played: an octave has each of them, and with less they wait.
+    @Test(arguments: [(1, false), (11, false), (12, true)]) func chainsAndPatternsInRealPieces(_ keys: Int, _ isPlayed: Bool) {
+        let room = Room(keys: 88, only: 60...59 + keys)
+        #expect(["chain:fifths", "modal:dorian", "long:sonata:coda"].allSatisfy { room.takes($0, of: .theory) })
+        #expect(room.takes("carry:fifths", of: .theory) == isPlayed)
+    }
 }
 
 /// The trainings with music between the two keys.

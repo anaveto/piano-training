@@ -121,6 +121,10 @@ extension Question {
     @MainActor static func lies(_ item: String, on room: Room) -> Bool {
         // Of a whole tune its notes tell it, and bars of real pieces are looked for when they come.
         guard let kind = Quiz.kind(item), !kind.isWhole, kind.base != .hands else { return true }
+        // What is answered in words takes no keys; to look for it reads a whole piece each time, on the page that is open.
+        if Quiz.sort(item) != nil { return true }   // no fault: only longer without it
+        // The root that comes next, or three or four notes out of a real piece.
+        if kind == .carry { return room.keys >= 12 }
         if let known = found[room]?[item] { return known }
         let draws = [.melody: 40, .phrase: 40, .voices: 20, .side: 20][kind] ?? (kind.isTheory || kind.isShift ? 4 : 1), keys = Quiz().keys(for: item, all: true)
         var made = false, lies = false
@@ -149,7 +153,7 @@ extension Room {
         case .leads: return (Leads.split(item)?.way ?? LeadWay(rawValue: Leads.group(item))).map { $0.least <= keys } ?? true
         case .transposing: return Transposing.least(item) <= keys
         case .chords: return Chord.lies(item, on: self)
-        case .notes, .theory: return !isPart || Question.lies(item, on: self)
+        case .notes, .theory: return !isPart || Question.lies(item, on: self)   // no fault: on a whole keyboard, 25 keys and more, all of it lies, and nothing is looked for
         case .byEar, .shift: return max(Self.least(tune: item, subject), Self.least(hands: item)) <= keys && (!isPart || Question.lies(item, on: self))
         case .solo: return Self.least(tune: item, subject) <= keys && (!isPart || SoloExercise.lies(on: self))
         // Of 916 pages for a choir one in sixty lies on 25 keys, and one in four on 32 (31 December 2026).
