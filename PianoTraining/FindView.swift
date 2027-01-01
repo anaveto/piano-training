@@ -123,14 +123,14 @@ struct FoundView: View {
         if let question = finder.question, finder.phase != .stopped {
             HStack(spacing: 16) {
                 if finder.isMarking {
-                    if question.step != .own { ActButton("Back", .left, settings, action: finder.back) }
+                    if question.step != .own { ActButton("Back", .back, settings, action: finder.back) }
                     if question.step.asksKind { kinds }
                     // Of two versions one has one mistake: there the last word is enough, unless a key left the place open.
                     if !question.step.isPair || finder.isWhole { Button("Confirm", action: finder.confirm).font(.title3.bold()).buttonStyle(.main).disabled(!finder.isWhole) }
                 } else if finder.isOpen { again } else {
-                    ActButton(question.step.isPair ? "First" : "Incorrect", .left, settings) { finder.choose(0) }
+                    ActButton(question.step.isPair ? "First" : "Incorrect", .no, settings) { finder.choose(0) }
                     again
-                    ActButton(question.step.isPair ? "Second" : "Correct", .right, settings) { finder.choose(1) }
+                    ActButton(question.step.isPair ? "Second" : "Correct", .yes, settings) { finder.choose(1) }
                 }
             }
         } else { Color.clear }

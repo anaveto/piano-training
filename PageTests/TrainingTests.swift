@@ -95,10 +95,10 @@ import Vision
         let app = try await open(.notes, #"{"waitForPedal":false}"#)
         try await app.wait(10, "it does not begin by itself") { app.one("Pause") != nil && app.one("Skip") != nil }
         try await shared(app, "Pedals") {
-            // It changes places with the middle one, which now presses the left button.
-            try await app.choose("Left pedal", from: "Starts, pauses and confirms")
+            for name in ["Left pedal", "Middle pedal"] { try await app.choose(name, from: "Start and go on") }
         }
-        #expect(Store.shared.settings[act: .confirm] == [67] && Store.shared.settings[act: .left] == [66])
+        #expect(Store.shared.settings[act: .start] == [67])
+        Store.shared.settings[act: .pause] = [67]
         // What the app does itself, over its first page (App.swift).
         Drawn.midi.acts = Store.shared.settings.acts; defer { Drawn.midi.acts = Settings().acts }
         try await app.see("Pause")

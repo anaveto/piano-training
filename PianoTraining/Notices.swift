@@ -14,7 +14,7 @@ final class Notices {
 
         /// What a pop-up offers, each with the pedal or the key that does the same.
         struct Choice: Equatable { let name: String, act: Act }
-        var choices: [Choice] { button.map { [Choice(name: "Not now", act: .left), Choice(name: $0, act: .right)] } ?? [Choice(name: "Go on", act: .confirm)] }
+        var choices: [Choice] { button.map { [Choice(name: "Not now", act: .away), Choice(name: $0, act: .accept)] } ?? [Choice(name: "Go on", act: .away)] }
     }
 
     private(set) var open: Notice?
@@ -102,25 +102,22 @@ final class Notices {
         action?()
     }
 
-    /// What a pedal or a key does with it; `false`: it is meant for the page below.
-    func act(_ act: Act) -> Bool {
-        guard let open else { return false }
-        switch act {
-        // The right pedal may belong to the music that begins.
-        case .right where !holds && (isAtWork || open.button == nil): return false
-        case .right: if open.button == nil { dismiss() } else { accept() }
-        case .left:
-            // While the music is played, a key that is the left button elsewhere is a note, too.
-            let isUsed = holds || !isAtWork
-            dismiss()
-            return isUsed
-        case .confirm:
-            // On a page that waits for the pedal the same press begins it.
-            let isUsed = holds || isAtWork
-            dismiss()
-            return isUsed
+    /// What a pedal or a key does with it. `isUsed`: that was all of its use, or it is no note; `rest`: what the page below may still do with the same press.
+    func act(_ acts: [Act]) -> (isUsed: Bool, rest: [Act]) {
+        guard let open else { return (false, acts) }
+        if holds {
+            if acts.contains(.accept), open.button != nil { accept() } else if acts.contains(.accept) || acts.contains(.away) { dismiss() }
+            return (true, [])
         }
-        return true
+        // The right pedal may belong to the music that is played or begins.
+        if !isAtWork, acts.contains(.accept), open.button != nil {
+            accept()
+            return (true, [])
+        }
+        guard acts.contains(.away) else { return (false, acts) }
+        dismiss()
+        // While the music is played the same press does not pause, and a key that is a button elsewhere is a note, too. On a page that waits for the pedal the same press begins it.
+        return isAtWork ? acts.contains(.pause) ? (true, []) : (false, acts) : (true, acts.filter { !$0.isButton })
     }
 
     /// A key came down: one that does not wait is in nobody's way.

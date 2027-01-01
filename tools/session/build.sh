@@ -11,6 +11,9 @@ root=${0:A:h:h:h}
 own=(${(M)@:#*.swift}); (( $#own )) || own=($root/tools/*.swift)
 forced=$(grep -HnE '(environment\["[^"]+"\]|getenv\([^)]*\))!' $own $root/tools/session/*.swift || true)
 [[ -z $forced ]] || { print -r -- "BAD  opened with \"!\", and may be missing: ownFolder(), CommandLine.file(1), number(1) and text(1) of tools/session/start.swift say so in words"; print -r -- "$forced"; exit 1 }
+# What a training keeps may not be there yet: `saved.levels!` ended the app at the first exercise of Transposing in free tempo (1 January 2027).
+forced=$(grep -HnE '\bsaved\.[A-Za-z]+!([^=]|$)' $root/PianoTraining/*.swift || true)
+[[ -z $forced ]] || { print -r -- "BAD  what is kept is opened with \"!\", and may not be there yet: \`?? [:]\`, or Course.set(level:of:)"; print -r -- "$forced"; exit 1 }
 build=$(mktemp -d); trap 'rm -r $build' EXIT
 sed -E 's/private\(set\) //; s/private //' $root/PianoTraining/SightReader.swift > $build/SightReader.swift
 for file in Trainer Asker EarTrainer; do sed -E 's/private\(set\) //; s/private //' $root/PianoTraining/$file.swift > $build/$file.swift; done

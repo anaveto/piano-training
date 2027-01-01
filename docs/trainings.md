@@ -83,11 +83,20 @@ The page stays in its key, and the player plays it in another one, whose name st
 
 No training of the app's own: the [site](https://www.sightreadingfactory.com) of that name opens on the page, and whoever has an account there signs in once. Nothing of it is judged or counted here.
 
-- The pedal that starts and pauses in the trainings, the middle one at first, presses “Start” and “Next” there. Where both stand on the page all the time, they take turns; where neither does, it sends the site's own shortcut for the next exercise. A second press within half a second counts as one with the first.
-- A button that is grey, hidden or covered is not pressed. The other pedals and the keys press nothing.
+- The middle pedal presses “Start” there, the right one “Next”, the left one “Retry”; each can have other pedals and keys. A pedal presses its own button and no other: where that one is not on the page, as “Start” is not when the next exercise failed to load, nothing happens. A second press of the same pedal within half a second counts as one with the first.
+- A button that is grey, hidden or covered is not pressed.
 - The site hears the keys and the right pedal as from a keyboard that is connected to it (Web MIDI), which iPadOS does not offer by itself.
 - After a break, as when the app was in the background, the sound of the site comes back by itself; iPadOS leaves it dead, and "Start" would wait for it for ever. Should it stay away, the page says so. A button in the bar loads the page again at any time.
 - All of this holds on this page, not in the separate Sight Reading Factory app.
+
+### Piano Marvel
+
+The [site](https://pianomarvel.com/en/nextgen/dashboard) of that name on a page of the same kind: whoever has an account there signs in once, and its scores stay there.
+
+- At first the middle pedal plays and stops, the right one goes to the next piece, the left one plays again. "Play" is the one of practice and assessment that was played last. Each can be changed in the settings.
+- While a piece is played the right and the left pedal press nothing there: they belong to the music. In the sight reading test "Play" is there while the time to look runs, and "Next" after the score.
+- The site listens to a piano only in Chrome, Edge, Opera and Firefox, so the page calls itself Chrome. It has what the site asks for: Web MIDI, with the keyboard that is connected.
+- What a site opens as a window of its own, as "Continue with Google", "Apple" and "Facebook" do on the sign-in page, lies over the page with the name of its owner above it, and goes when it is done or closed by hand. Nothing that the app adds to a site is in it. A link that would open another window opens on the page.
 
 ## Listening
 
@@ -264,7 +273,7 @@ Exercises for the hands, in every key. [How it judges](how-it-judges.md#scales-a
 
 In the automatic mode one key a day has its scale, chords and arpeggios, by the levels of a piano syllabus; see [Key of the day](automatic-practice.md#what-comes-next). Of the other groups a new exercise begins in one key, and the next key comes once that one goes; see [Automatic practice](automatic-practice.md#what-has-to-be-perfect). Perfect at 120 in quarter notes, an exercise rests and comes back in eighth and later in sixteenth notes; see [Shorter notes](automatic-practice.md#shorter-notes). The tempo follows how well it goes, and the groups (octaves, double notes, fingers, leaps, left hand) take turns from day to day.
 
-- **Where a tempo stops:** when an exercise gets no faster although all is clean below, the app finds the place in a trial of about a minute, names what stands there and shows another movement for it, with a moving drawing; "Something else" lists the other changes that fit. Where no place is slower than the rest, one thing changes in all of it. Then both ways are played in turns, and the better one stays. If the limit still stands, the exercise rests and the next change comes, until each one that fits has had its turn. "Where does it stop?" asks for it at any time. Fingering, Learn a piece, Rhythm and Progressions have it, too; see [how it judges](how-it-judges.md#where-a-tempo-stops).
+- **Where a tempo stops:** when an exercise gets no faster although all is clean below, the app finds the place in a trial of about a minute, names what stands there and shows another movement for it, with a moving drawing; "Something else" lists the other changes that fit. Where no place is slower than the rest, one thing changes in all of it. Then both ways are played in turns, and the better one stays. If the limit still stands, the exercise rests and the next change comes, until each one that fits has had its turn. "Where does it stop?" asks for it at any time. The key of the day, Fingering, Learn a piece, Rhythm and Progressions have it, too; see [how it judges](how-it-judges.md#where-a-tempo-stops).
 
 ### Fingering
 
@@ -424,7 +433,7 @@ Dynamics belong to Scales and exercises, Learn a piece and Sight reading.
 - Each keyboard has its own sound setting, its own trainings in Automatic practice and its own number of keys. They come with it.
 - Every keyboard can be hidden and shown again under Settings, Sound and keyboard, paired or new. A hidden one is not on the home page, is not connected by itself, and nothing waits for its keys; what is set for it stays. The network port of the iPad is listed only while a computer is connected to it, under the name of the computer.
 - "Only a part of the keys", beside the number of keys, sets a lowest and a highest key by hand, for a piano, too. Every training then keeps between them, as on a keyboard with so few keys; what does not fit there waits, and its page says so. Off, nothing changes.
-- What is found by ear sounds on the keys on which it is to be played: a melody, a chord or a line to copy is moved by whole octaves, on the page and as the app plays it.
+- What is found by ear sounds on the keys on which it is to be played: a melody, a chord or a line to copy is moved by whole octaves, on the page and as the app plays it. So does what is heard with it: the chords that tell the key, the chords over a bass line, and the bass below a progression. The bass of a bass line stays the lowest; a note of a chord that has no key above it is left out.
 - A key counts at the moment that the keyboard's own clock tells. The clock of some stands, as that of the SMK25Mini by Bluetooth: there a key counts when it arrives.
 - Nothing asks for a key that is not there. The app looks for a key, a voicing or an extract that lies on the keyboard, or takes fewer octaves; a rhythm on notes comes in another key or on other notes, and is tapped where none lie there. On fewer than 88 keys sheet music is right in any octave, because buttons move the keys of a small keyboard; the page says where it lies.
 - Performing takes pieces and bars that lie on the keys, and short ones from the app's collection; a take is right in any octave. In Finding mistakes a key marks the notes of its name in every octave where the page goes past the keyboard.

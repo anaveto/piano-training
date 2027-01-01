@@ -197,7 +197,7 @@ struct CategoryPage: OpenPage {
                 Songs.arrange([.solo: courses.solo, .chords: courses.chords, .harmony: courses.harmony, .leads: courses.leads, .byEar: courses.byEar], isStrict: false)
             }
         case .training(.performing): PerformView(player, statistics, courses)
-        case .factory: FactoryView()
+        case .site(let site): SiteView(site)
         case .freePlay: FreePlayView()
         case .repertoire: RepertoireView(player: player, statistics: statistics, courses: courses)
         case .performances: PerformancesView(player: player)

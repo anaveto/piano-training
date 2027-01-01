@@ -8,6 +8,8 @@ import Foundation
     private(set) var day: Int
     /// The exercises after which a real piece came.
     private(set) var pieces: [String] = []
+    /// An exercise whose turns are kept with the place at which they break: a note of the right hand.
+    var breaks: (id: String, note: Int)?
 
     init(_ settings: Settings = Settings(), in home: URL = scratch.appending(path: UUID().uuidString), day: Int = 1, focus: String? = Area.keys) {
         (self.settings, self.day) = (settings, day)
@@ -31,7 +33,10 @@ import Foundation
         while !climb.isOver, count < rounds {
             count += 1
             var turn = Climb.Turn.free, tempo = 0
-            if case .graded(let asked) = climb.round { (turn, tempo) = (climb.say(asked) <= able ? .clean : .mistake, asked) }
+            if case .graded(let asked) = climb.round {
+                (turn, tempo) = (climb.say(asked) <= able ? .clean : .mistake, asked)
+                if let breaks, breaks.id == own.id { Speeds.shared.tried(own.id, climb.key, at: asked, turn == .clean, turn == .clean ? [] : [(breaks.note, 0)], goal: own.goal) }
+            }
             _ = climb.count(turn, settings.push)
             _ = Speeds.shared.keep(climb, of: own.id, clean: turn == .clean ? tempo : nil)
         }

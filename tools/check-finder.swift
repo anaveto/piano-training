@@ -31,14 +31,14 @@ func expect(_ name: String, _ ok: Bool, _ more: String = "") { if !ok { failed +
         if mistake.kind.hasPlace {
             let key = question.right.first { $0.note == mistake.note }!.key, places = question.places(key), place = places.firstIndex { $0.note == mistake.note }!
             if way == "pedals" { for _ in 0...place where finder.phase == .asking { press(finder, key) } } else { finder.tap(places[place]) }
-            if step == .place { if finder.phase == .asking { _ = finder.act(.confirm) }; continue }
+            if step == .place { if finder.phase == .asking { _ = finder.act(.middle) }; continue }
         }
         if way == "pedals" {
             for _ in 0...finder.kinds.firstIndex(of: mistake.kind)! { _ = finder.act(.right) }
-            _ = finder.act(.confirm)
+            _ = finder.act(.middle)
         } else { finder.take(mistake.kind) }
     }
-    if !step.isPair { if way == "pedals" { _ = finder.act(.confirm) } else { finder.confirm() } }
+    if !step.isPair { if way == "pedals" { _ = finder.act(.middle) } else { finder.confirm() } }
     return finder.score.answers == before + 1
 }
 
@@ -62,7 +62,7 @@ func expect(_ name: String, _ ok: Bool, _ more: String = "") { if !ok { failed +
             guard let question = finder.question, finder.phase == .asking else { odd.append("no question \(number)"); break }
             if finder.isOpen || finder.isCorrect != nil || finder.wanted != nil { odd.append("the answer stands there before") }
             // By hand the middle pedal pauses while nothing is marked.
-            if finder.act(.confirm) { odd.append("the middle pedal does something") }
+            if finder.act(.middle) { odd.append("the middle pedal does something") }
             if !answer(finder, right: right, by: way) { odd.append("\(question.item) \(right): not counted, \(finder.marks)") }
             if finder.isCorrect != right { odd.append("\(question.item): \(finder.isCorrect.map(String.init) ?? "-") in place of \(right), \(question.mistakes.map(\.words)), \(finder.marks)") }
             let score = finder.score
