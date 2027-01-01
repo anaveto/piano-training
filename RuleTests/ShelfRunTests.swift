@@ -2190,4 +2190,153 @@ import Testing
         let gone = PagesDesk(Scores.taken(2)); gone.open(); run.say("its file is gone: \(gone.problem ?? "")"); await over { await gone.prepare(cleans: true) }; run.say("nothing is printed: \(gone.printOut(.a4, cleans: true) { _, _, _ in nil } == nil)")
         try run.compare("shelf the pages of a score")
     }
+
+    // MARK: A few bars of a page
+
+    /// A page of lines of music drawn by hand: staves, bar lines, a square for each note. `far`: of the bars, in points.
+    private static func drawn(_ lines: [(top: Double, ends: [Double], notes: Bool)], size: CGSize = CGSize(width: 900, height: 700), space: Double = 8, lean: Double = 0, faint: Set<Int> = []) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        (format.scale, format.opaque) = (1, true)
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+            UIColor.white.setFill(); context.fill(CGRect(origin: .zero, size: size))
+            context.cgContext.concatenate(CGAffineTransform(a: 1, b: lean, c: 0, d: 1, tx: 0, ty: 0))
+            for (number, line) in lines.enumerated() {
+                guard let first = line.ends.first, let last = line.ends.last else { continue }
+                UIColor.black.setFill()
+                for staff in [0.0, 10] { for step in 0..<5 { context.fill(CGRect(x: first, y: line.top + (staff + Double(step)) * space, width: last - first, height: 1)) } }
+                for (place, end) in line.ends.enumerated() {
+                    if faint.contains(10 * number + place) { context.cgContext.setFillColor(gray: 0.85, alpha: 1) } else { context.cgContext.setFillColor(gray: 0, alpha: 1) }
+                    context.fill(CGRect(x: end - 1, y: line.top, width: 2, height: 14 * space))
+                }
+                context.cgContext.setFillColor(gray: 0, alpha: 1)
+                if line.notes { for (from, to) in zip(line.ends, line.ends.dropFirst()) { for step in 1...3 { context.fill(CGRect(x: from + (to - from) * Double(step) / 4, y: line.top + 1.5 * space + Double(step) * space / 2, width: 1.3 * space, height: space)) } } }
+            }
+        }
+    }
+    private static func told(_ bars: PictureBars) -> String {
+        bars.lines.map { line in "[\(Int(line.frame.minX)) \(Int(line.frame.minY)) \(Int(line.frame.width)) x \(Int(line.frame.height)), space \(Int(line.space.rounded())): " + line.bars.map { "\(Int($0.lowerBound))–\(Int($0.upperBound))" }.joined(separator: " ") + "]" }.joined(separator: " ")
+    }
+
+    @Test func theBarsOfAPicture() throws {
+        var run = WholeRun()
+        typealias Lines = [(top: Double, ends: [Double], notes: Bool)]
+        let even = [60.0, 260, 460, 660, 860]
+        let pages: [(name: String, lines: Lines, lean: Double, faint: Set<Int>)] = [
+            ("nothing", [], 0, []), ("one line", [(100, even, true)], 0, []), ("two lines", [(80, even, true), (300, even, true)], 0, []), ("three lines, the first one indented", [(60, [140, 400, 860], true), (280, even, true), (500, even, true)], 0, []),
+            ("one bar in a line", [(100, [60, 860], true), (300, even, true)], 0, []), ("a short last line", [(100, even, true), (300, [60, 200, 340], true)], 0, []), ("a page that leans", [(80, even, true), (300, even, true)], 0.02, []), ("a page that leans the other way", [(120, even, true), (340, even, true)], -0.03, []),
+            ("a double line", [(100, [60, 260, 660, 668, 860], true)], 0, []), ("no first line", [(80, [60, 260, 460, 660, 860], true), (300, [260, 460, 660, 860], true)], 0, []), ("no last line", [(80, even, true), (300, [60, 260, 460, 660], true)], 0, []), ("a bar line that is only a shadow", [(80, even, true), (300, even, true)], 0, [2, 13]), ("without notes", [(80, even, false), (300, even, false)], 0, [])
+        ]
+        for page in pages {
+            let picture = Self.drawn(page.lines, lean: page.lean, faint: page.faint), bars = picture.cgImage.map { PictureBars($0) } ?? PictureBars()
+            run.say("\(page.name): \(bars.count) bars \(Self.told(bars))")
+            if page.lines.count == 2, let image = picture.cgImage { for boxes in [[], [CGRect(x: 0, y: 0, width: 900, height: 700)], [CGRect(x: 0, y: 0, width: 900, height: 240), CGRect(x: 0, y: 240, width: 900, height: 460)], [CGRect(x: 0, y: 0, width: 900, height: 690), CGRect(x: 0, y: 690, width: 900, height: 10)]] { let own = PictureBars(image, pages: boxes); run.say("  as \(boxes.count) pages: \(Self.told(own)), empty \(own.empty(of: boxes))") } }
+        }
+        // Where a finger means, what is cut out, and what was read of it.
+        typealias Line = PictureBars.Line
+        let all = PictureBars(lines: [Line(frame: CGRect(x: 120, y: 60, width: 280, height: 64), bars: [120...200, 200...300, 300...400], space: 4), Line(frame: CGRect(x: 40, y: 200, width: 360, height: 64), bars: [40...160, 160...280, 280...400], space: 4), Line(frame: CGRect(x: 40, y: 280, width: 360, height: 64), bars: [40...400], space: 4), Line(frame: CGRect(x: 40, y: 500, width: 200, height: 64), bars: [], space: 4)])
+        for bars in [all, PictureBars(), all.scaled(by: 2.5)] {
+            for y in stride(from: 0, through: 600, by: 60) { run.say("at \(y): " + stride(from: 0, through: 440, by: 55).map { x in bars.bar(at: CGPoint(x: Double(x), y: Double(y))).map(String.init) ?? "-" }.joined(separator: " ")) }
+            for bar in 0..<bars.count { run.say("  bar \(bar): \(bars.box(bar))") }
+            for first in 0..<bars.count { for end in first + 1...bars.count where end - first < 4 { let size = CGSize(width: 420, height: 600); run.say("  bars \(first)–\(end) cut \(bars.cut(first..<end, in: size)) head \(bars.head(for: first..<end, in: size).map { "\($0)" } ?? "none")") } }
+        }
+        var read = sheet([(0, Array(repeating: "C4:2 D4:2", count: 6).joined(separator: " | "))])
+        let spots = [[(150, 80), (190, 80)], [(210, 80), (290, 90)], [(310, 80), (250, 80)], [(60, 230), (100, 230)], [(170, 230), (180, 230)], [(0, 0), (0, 0)]]
+        for bar in spots.indices { for event in 0..<2 { read.bars[bar].voices[0].events[event].spot = spots[bar][event].0 == 0 ? nil : CGPoint(x: spots[bar][event].0, y: spots[bar][event].1) } }
+        for chosen in [0..<1, 0..<2, 1..<4, 3..<5, 5..<6, 0..<7] { run.say("read \(chosen): \(all.read(chosen, of: read, from: .zero, scale: 1).map { "\($0)" } ?? "nothing"), half as large \(all.read(chosen, of: read, from: CGPoint(x: 20, y: 30), scale: 0.5).map { "\($0)" } ?? "nothing"), below a head \(all.read(chosen, of: read, from: .zero, scale: 1, below: 100).map { "\($0)" } ?? "nothing")") }
+        run.say("by the notes: \(Self.told(PictureBars(read, in: CGSize(width: 420, height: 600))))")
+        for range in [0..<1, 1..<3, 2..<6] { let few = read.few(range, ScanFixes()); run.say("few \(range): \(few.sheet.bars.map(\.notes)), time \(few.sheet.bars[0].time.map { "\($0.beats)/\($0.unit)" } ?? "none")") }
+        let piece = Scores.piece(Scores.fourBars, title: "A tune"); for range in [0..<1, 1..<3, 0..<4] { let own = piece.exercise(range); run.say("an exercise: “\(own.title)” \(own.sheet.bars.count) bars \(own.excerpts.map { "\($0.bars)" })") }
+        try run.compare("shelf bars of a picture")
+    }
+
+    @Test func aFewBarsAreChosen() async throws {
+        var run = WholeRun()
+        Log.on = false
+        for piece in Pieces.shared.all { Pieces.shared.delete(piece.id) }
+        defer { PhotoReader.reader = nil; for piece in Pieces.shared.all { Pieces.shared.delete(piece.id) } }
+        let even = [60.0, 260, 460, 660, 860], picture = Self.drawn([(120, even, true), (360, even, true)])
+        var drafts: [Draft] = []
+        for (name, picture, hasWhole) in [("a page", picture, false), ("a page that may be taken whole", picture, true), ("an empty page", Self.drawn([]), true)] {
+            for reads in ["nothing", "the notes", "no music"] {
+                PhotoReader.reader = reads == "nothing" ? nil : { given, _, _, progress in
+                    guard progress(0.5) else { throw CancellationError() }
+                    if reads == "no music" { throw Sheet.Unfit("no music") }
+                    var own = sheet([(0, "C4:1 | D4:1 | E4:1 | F4:1")])
+                    let size = given.size
+                    for bar in 0..<4 { own.bars[bar].voices[0].events[0].spot = CGPoint(x: size.width * (0.14 + 0.24 * Double(bar)), y: size.height / 2) }
+                    return (own, ScanFixes(), [])
+                }
+                let desk = PageDesk(picture, SeenPage(), hasWhole: hasWhole) { drafts.append($0) }
+                func say(_ what: String) {
+                    let last = drafts.last.map { draft in "“\(draft.work.title.replacing(#/\d+ [A-Z][a-z]+/#, with: "a day"))” \(draft.work.sheet.bars.map(\.notes)), picture \(draft.picture != nil)" } ?? "nothing"
+                    run.say("  \(what): “\(desk.title)” \(desk.row) · \(desk.bars?.count ?? -1) bars · \(desk.empty ?? "no empty page")\(desk.progress == nil ? "" : " · reads")\(desk.isAsked ? " · asked" : "")\(desk.isFew ? " · only some" : "")\(desk.problem == nil ? "" : " · \(desk.problem!)") · \(drafts.count) drafts, the last one \(last)")
+                }
+                drafts = []
+                run.say("\(name), the reader finds \(reads)")
+                say("opens"); await over { await desk.look() }; say("looked at"); await desk.look()
+                desk.isFew = true; say("only some bars"); desk.isFew = false
+                guard desk.bars?.count ?? 0 > 2 else { desk.writeByHand(); say("written by hand"); continue }
+                for (chosen, asksFirst) in [(1..<3, false), (0..<1, true), (2..<4, false)] {
+                    desk.chosen = chosen; say("chosen \(chosen)")
+                    if asksFirst { desk.ask(); say("asked at once") }
+                    await over { await desk.prepare() }; if let reading = desk.reading { await reading.task.value }; say("a moment later")
+                    desk.ask(); if let reading = desk.reading { await reading.task.value }; say("asked"); desk.problem = nil
+                }
+                desk.chosen = nil; await over { await desk.prepare() }; say("none chosen"); desk.stop(); say("stopped")
+            }
+        }
+        // The ways in.
+        let own = Scores.piece(Scores.fourBars, title: "A tune", composer: "Corvin"); Scores.piece(Scores.twoBars, title: "Song")
+        for text in ["", "corvin", "song", "x"] { run.say("pieces for “\(text)”: \(FewBarsDesk.pieces(text).map { "\($0.title) · \(FewBarsDesk.about($0))" })") }
+        for source in [BarSource.picture(picture), .pieces, .hand] {
+            let desk = FewBarsDesk(source), kind = switch source { case .picture: "a picture"; case .pieces: "the pieces"; case .draft: "by hand" }
+            run.say("from \(kind): a draft \(desk.draft != nil), leaves without saving \(desk.leaves(nil))")
+            desk.takeWhole(picture); run.say("  the whole page: new \(desk.draft?.isNew ?? false), leaves \(desk.leaves(nil)), a draft \(desk.draft != nil)")
+            desk.draft = Draft(own.exercise(0..<2), isNew: true); run.say("  an exercise: leaves with it \(desk.leaves(own)), without \(desk.leaves(nil)), a draft \(desk.draft != nil)")
+        }
+        // Exercises from the user's own music.
+        let exercises = OwnExercises(), course = try Scores.course()
+        func say(_ what: String) { run.say("\(what): covered \(exercises.isCovered), source \(exercises.source != nil), changed \(exercises.changed != nil), plays \(exercises.plays)\(exercises.anyway ? " anyway" : ""), \(exercises.problem == nil ? "no problem" : "a problem"); \(Pieces.shared.exercises.map { work in "\(work.title) \(work.excerpts.map { OwnExercises.about($0, of: work, course) })" })") }
+        let work = own.exercise(1..<3); Pieces.shared.save(work)
+        exercises.appear(course, Store.shared.settings); say("the page opens"); run.say("names: “\(BarSource.alone("Song"))” “\(BarSource.alone(work.title))”")
+        for starts in [false, true] { exercises.keep(work, starts, course, Store.shared.settings); await go(1); say("kept\(starts ? " and begun" : "")"); exercises.plays = false }
+        exercises.begin(work.excerpts[0].id, course, anyway: true); say("begun anyway"); exercises.plays = false
+        exercises.change(work); say("changed"); exercises.changed = nil
+        await exercises.take { Scores.picture().jpegData(compressionQuality: 1) }; say("a photo"); exercises.source = nil; await exercises.take { nil }; say("no photo"); exercises.problem = nil
+        Draft.keep(own.exercise(0..<1), isNew: true); exercises.appear(course, Store.shared.settings); say("an exercise that was not confirmed"); Draft.forget(); exercises.source = nil
+        exercises.delete(work, course, Store.shared.settings); say("deleted")
+        try run.compare("shelf a few bars")
+    }
+
+    // MARK: Pictures that are read
+
+    @Test func picturesAreRead() async throws {
+        var run = WholeRun()
+        Log.on = false
+        defer { PhotoReader.reader = nil }
+        func finds(_ bars: [String?]) {
+            PhotoReader.reader = { picture, page, _, progress in
+                guard progress(0.5) else { throw CancellationError() }
+                guard let text = bars[page - 1] else { throw Sheet.Unfit("no music") }
+                var own = sheet([(0, text)], title: "Page \(page)")
+                own.bars[0].voices[0].events[0].spot = CGPoint(x: 10, y: 20)
+                return (own, ScanFixes(), [Sheet.Place(bar: 0, voice: 0, event: 0)])
+            }
+        }
+        for (name, bars) in [("one page", ["C4:1"]), ("three pages", ["C4:1 | D4:1", "E4:1", "F4:1"]), ("one of them is empty", ["C4:1", nil, "F4:1"]), ("all are empty", [nil, nil])] as [(String, [String?])] {
+            for keeps in [false, true] {
+                finds(bars)
+                let found = try? await PhotoReader.read(bars.count, from: "a test", keepsEmpty: keeps, progress: { _, _ in true }, page: { Scores.picture(60, 80 + 10 * $0) })
+                run.say("\(name)\(keeps ? ", empty ones stay" : ""): " + (found.map { "\($0.sheet.bars.count) bars \($0.sheet.bars.map { bar in bar.voices[0].events[0].spot.map { "\(Int($0.y))" } ?? "-" }), \($0.pages.count) pictures, empty \($0.empty), unclear \($0.unclear.map(\.bar)), names \($0.names.count)" } ?? "nothing"))
+            }
+        }
+        finds(["C4:1", "D4:1"])
+        for (name, last) in [("given up at once", -1.0), ("given up in the middle of a page", 0.2)] { let found = try? await PhotoReader.read(2, from: "a test", progress: { _, share in share <= last }, page: { _ in Scores.picture() }); run.say("\(name): \(found == nil)") }
+        let missing = try? await PhotoReader.read(2, from: "a test", progress: { _, _ in true }, page: { $0 == 0 ? nil : Scores.picture() }); run.say("one picture is missing: \(missing?.sheet.bars.count ?? 0) bars")
+        for goesOn in [true, false] { var asked: [Int] = []; let found = try? await PhotoReader.read(2, from: "a test", blurred: { asked.append($0); return goesOn }, progress: { _, _ in true }, page: { _ in Scores.picture() }); run.say("pages that are not sharp: asked \(asked), \(goesOn ? "read" : "not read"): \(found?.sheet.bars.count ?? 0) bars") }
+        for (width, height, most) in [(60, 80, 3000.0), (60, 80, 40), (200, 100, 50), (1, 1, 10)] { let own = PhotoReader.upright(Scores.picture(width, height), most: most); run.say("\(width) x \(height) at most \(Int(most)): \(Int(own.size.width)) x \(Int(own.size.height))") }
+        for count in [1, 5, 6, 8, 10, 20] { run.say("\(count) pages: each \(Int(PhotoReader.height(of: count))) high") }
+        for sizes in [[(60, 80)], [(60, 80), (80, 50)], [(60, 80), (80, 50), (10, 200)]] { let own = PhotoReader.joined(sizes.map { Scores.picture($0.0, $0.1) }); run.say("joined \(sizes.count): \(Int(own.size.width)) x \(Int(own.size.height)), pages \(own.pageBoxes.map { "\(Int($0.minY))+\(Int($0.height))" }), apart again \(PhotoReader.pages(of: own).map { "\(Int($0.size.width)) x \(Int($0.size.height))" })") }
+        try run.compare("shelf pictures that are read")
+    }
 }
