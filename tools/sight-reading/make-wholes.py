@@ -10,7 +10,8 @@ better edition has beside it (`EDITIONS`, `doubles`). Its level in a key is the 
 
 The full tempo: what is printed; else what a person set behind a word; else the word on the page or in the title by MuseScore's table (WORDS); else the median of the marked pieces of the same style and metre. 120 and
 80 that nobody printed are what programs write by themselves, and count as no mark. Such a tempo is written into the text, as a sound that no page shows, so that the app plays it; a score on a shelf stays as it is, and
-has it in the names, `tempos`: {first bar: quarters a minute}. `numbers` in the names: where the bar that an extract has by its number stands in the score, where it is not simply one less.
+has it in the names, `tempos`: {bar from 0: quarters a minute}, and so
+has any text whose tempo changes inside without a sign that the app reads (`inside`): the app plays them as signs without words. `numbers` in the names: where the bar that an extract has by its number stands in the score, where it is not simply one less.
 
 The file, little-endian: "SRW1", UInt32 number of movements, UInt32 offset of the names, UInt32 their length; 36 bytes for each movement (`record`); the texts, each LZMA (xz); the names as JSON, xz: a list of
 {id, title, composer, style, collection, kind, source, licence, tune?, offset, length}, with `shelf` and `entry` where the text stands in another file, and both numbers 0. What does not fit into LARGEST goes into OUT-2, OUT-3.
@@ -139,6 +140,42 @@ def marked(own):
     return own['hidden'] if own['hidden'] and own['hidden'] not in BY_PROGRAM and not own['behind'] else None
 
 
+# A change inside a movement counts from so many bars on, and from so much on: what is shorter is a player's freedom that somebody wrote down, as in a ritardando.
+LASTS, OTHER = 4, 1.15
+FIRM = re.compile(r'\b(?:prestissimo|presto|vivace|vivacissimo|allegro|allegretto|andante|andantino|adagio|larghetto|largo|lento|grave|moderato|langsam|schnell|rasch|lebhaft)\b', re.I)
+THAN = re.compile(r"^\W*(?:pi[uù]|meno|(?:un )?poco|noch|etwas|nicht|quasi|l.istesso|stesso)\b", re.I)
+
+
+def inside(part, own, begin):
+    """{bar: quarters a minute} where the tempo changes inside a movement that begins at `begin`, and the app does not know it from a sign (`speeds` of movements.swift): a sound that no page shows, a word without a number, or
+    the way back to the first tempo."""
+    first, last = own['first'], own['first'] + own['bars']; raw, now = [], begin
+    for i, bar in enumerate(part.findall('measure')[first:last]):
+        at, later = 0, None
+        for e in bar:
+            if e.tag in ('note', 'forward') and e.find('chord') is None and e.find('grace') is None: at += int(e.findtext('duration') or 0)
+            elif e.tag == 'backup': at -= int(e.findtext('duration'))
+            if e.tag not in ('direction', 'sound') or i == 0 and at <= 0: continue
+            sound = e if e.tag == 'sound' else e.find('sound'); tempo = float(sound.get('tempo')) if sound is not None and re.fullmatch(r'[\d.]+', sound.get('tempo') or '') else None
+            words = ' '.join((w.text or '').strip() for w in e.iter('words')).strip()
+            if not tempo and words: tempo = begin if re.search(r'\btempo (?:i|1|primo)\b', words, re.I) else WORDS[word(words)] * beat(own['unit']) if FIRM.search(words) and not THAN.search(words) and word(words) else None
+            if not tempo or tempo < 10: continue
+            if at > 0: later = tempo
+            else: now = tempo
+        raw.append(now); now = later or now
+    # Short ones go with what is before them.
+    held, start = list(raw), 0
+    for i in range(1, len(raw) + 1):
+        if i < len(raw) and raw[i] == raw[start]: continue
+        if start and i - start < LASTS: held[start:i] = [held[start - 1]] * (i - start)
+        start = i
+    other = lambda a, b: max(a, b) > OTHER * min(a, b); signs = {int(bar): speed for bar, speed in own['speeds']}; out, have = {}, begin
+    for i in range(1, len(raw)):
+        have = signs.get(first + i, have)
+        if other(raw[i], have) and other(held[i], have): out[first + i] = have = round(held[i])
+    return out
+
+
 # Which are whole
 
 # A title that names a part: in one word, by its bars, in brackets or alone. A theme "from" something is taken out of it; the theme of a film or a game without that word is a piece.
@@ -176,11 +213,11 @@ def ending(root, first, last):
 reader, model = None, None
 
 
-def app(path):
-    """What the app makes of a score (movements.swift)."""
+def app(path, tempos={}):
+    """What the app makes of a score (movements.swift), with tempos that its page does not show."""
     global reader
     if reader is None or reader.poll() is not None: reader = subprocess.Popen([sys.argv[3]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
-    reader.stdin.write(path + '\n'); reader.stdin.flush(); line = reader.stdout.readline()
+    reader.stdin.write(path + (f'\t{json.dumps(tempos)}' if tempos else '') + '\n'); reader.stdin.flush(); line = reader.stdout.readline()
     return json.loads(line) if line.strip() else dict(unread='the reader broke off')
 
 
@@ -308,7 +345,7 @@ def usual(style, metre, middle): return next(middle[key] for key in ((style, met
 
 
 def full(own, title, style, middle):
-    """(quarters a minute, where from) of a movement: "marked", "word" or "median"."""
+    """(quarters a minute, where from) at the beginning of a movement: "marked", "word" or "median"."""
     given = marked(own['marks'])
     if given: return given, 'marked'
     said = word(own['marks']['words']) or word(own['name']) or word(title); metre = own['beats'], own['unit']
@@ -316,34 +353,34 @@ def full(own, title, style, middle):
 
 
 def played_at(root, tempos):
-    """Writes into a score the tempo of movements without a mark, {first bar: quarters a minute}; those that it has no place for, as nothing stands above them, are given back."""
+    """Writes into a score the tempos that it does not say, {bar: quarters a minute}, where the app reads them from it: at the very beginning, and behind a word. The others are given back."""
     part, left = root.find('part'), {}; bars = part.findall('measure')
     for first, tempo in tempos.items():
         bar, done, said = bars[first], False, f'{tempo:g}'
         for e in list(bar):
             if e.tag in ('note', 'forward', 'backup'): break
-            sound = e if e.tag == 'sound' else e.find('sound') if e.tag == 'direction' else None
+            if e.tag not in ('direction', 'sound'): continue
+            sound = e if e.tag == 'sound' else e.find('sound'); words = ''.join(w.text or '' for w in e.iter('words')).strip()
+            if first and not words: continue
             if sound is not None and sound.get('tempo'): sound.set('tempo', said); done = True
-        if first == 0: bar.insert(0, ET.Element('sound', tempo=said)); done = True
-        elif not done:
-            words = next((e for e in bar if e.tag == 'direction' and e.find('direction-type/words') is not None and word(''.join(e.itertext()))), None)
-            if words is None: left[first] = tempo
-            else: ET.SubElement(words, 'sound', tempo=said)
+            elif first and not done and sound is None and word(words): ET.SubElement(e, 'sound', tempo=said); done = True
+        if first == 0: bar.insert(0, ET.Element('sound', tempo=said))
+        elif not done: left[first] = tempo
     return left
 
 
 def finish(job):
-    """A piece at its full tempo: its text, if it changed, and the seconds of each movement, {first bar: (with repeats, without)}."""
-    index, piece, own, tempos = job; stay = {m['first']: (m['played'], m['once']) for m in own['movements']}
-    if not tempos: return index, None, stay, {}
-    root = ET.fromstring(text_of(piece) if 'shelf' in piece else lzma.decompress(own['text'])); left = played_at(root, tempos); text = ET.tostring(root, encoding='utf-8'); path = f'{tempfile.gettempdir()}/whole-{os.getpid()}.musicxml'
-    open(path, 'wb').write(text); read = {m['first']: m for m in app(path)['movements']}; os.remove(path); out = {}
+    """A piece at its full tempo: its text, if it changed, the seconds of each movement, {first bar: (with repeats, without)}, the tempos that the app gets beside the text, and those that it does not take."""
+    index, piece, own, begins = job; path = f'{tempfile.gettempdir()}/whole-{os.getpid()}.musicxml'; text = text_of(piece) if 'shelf' in piece else lzma.decompress(own['text']); root = ET.fromstring(text); part = root.find('part'); tempos = {}
     for m in own['movements']:
-        new = read[m['first']]; wanted = tempos.get(m['first'], new['tempo']); ratio = new['tempo'] / wanted if abs(new['tempo'] - wanted) > .5 + .01 * wanted else 1
-        if ratio != 1: left[m['first']] = wanted
-        out[m['first']] = new['played'] * ratio, new['once'] * ratio
-    if 'shelf' in piece: left = tempos
-    return index, None if 'shelf' in piece else lzma.compress(text, preset=6), out, {first: round(float(tempo), 1) for first, tempo in left.items()}
+        begin = begins[m['first']]
+        if abs(m['tempo'] - begin) > .5 + .01 * begin: tempos[m['first']] = round(begin)
+        tempos.update(inside(part, m, begin))
+    if not tempos: return index, None, {m['first']: (m['played'], m['once']) for m in own['movements']}, {}, 0
+    left = tempos if 'shelf' in piece else played_at(root, tempos)
+    if 'shelf' not in piece: text = ET.tostring(root, encoding='utf-8')
+    open(path, 'wb').write(text); read = {m['first']: m for m in app(path, left)['movements']}; os.remove(path)
+    return index, None if 'shelf' in piece else lzma.compress(text, preset=6), {first: (m['played'], m['once']) for first, m in read.items()}, left, sum(abs(m['tempo'] - begins[first]) > .5 + .01 * begins[first] for first, m in read.items())
 
 
 # Which of them come
@@ -432,10 +469,11 @@ if __name__ == '__main__':
     middle = medians((pieces[i]['style'], (m['beats'], m['unit']), marked(m['marks'])) for i, m in rows if marked(m['marks'])); tempos, kinds = collections.defaultdict(dict), {}
     for i, m in rows:
         tempo, kind = full(m, pieces[i]['title'] if len(good[i]['movements']) == 1 else '', pieces[i]['style'], middle); kinds[i, m['first']] = kind
-        if kind != 'marked': tempos[i][m['first']] = round(tempo)
-    jobs = [(i, pieces[i], good[i], tempos[i]) for i in sorted(good)]; texts, seconds = {}, {}
+        tempos[i][m['first']] = tempo
+    jobs = [(i, pieces[i], good[i], tempos[i]) for i in sorted(good)]; texts, seconds, other = {}, {}, 0
     with Pool(int(os.environ.get('JOBS', 4))) as pool:
-        for i, text, own, left in pool.imap_unordered(finish, jobs, chunksize=4): texts[i] = text or good[i].get('text'), left; seconds.update({(i, first): s for first, s in own.items()})
+        for i, text, own, left, lost in pool.imap_unordered(finish, jobs, chunksize=4): texts[i] = text or good[i].get('text'), left; other += lost; seconds.update({(i, first): s for first, s in own.items()})
+    print('movements whose tempo the app reads otherwise:', other)
     for i, piece in enumerate(pieces):
         if place.get(piece.get('text')) in good: texts[i] = None, {}
     why = {(i, m['first']): unfit(pieces[i], good[i], m) for i, m in rows}; able = [(i, m) for i, m in rows if not why[i, m['first']]]
@@ -448,4 +486,4 @@ if __name__ == '__main__':
     for path, names, count, size in pack(pieces, records, texts, sys.argv[6]): print(f'{os.path.basename(path)}: {names} works, {count} movements, {size / 1e6:.1f} MB')
     print(dict(collections.Counter(w or 'comes' for w in why.values()).most_common())); print('tempo of those that come:', dict(collections.Counter(kinds[k] for k, w in why.items() if not w)))
     # What it was made from, for a closer look: all but the texts.
-    pickle.dump([dict(id=pieces[i]['id'], why=why[i, m['first']], kind=kinds[i, m['first']], full=tempos[i].get(m['first'], m['tempo']), seconds=seconds[i, m['first']], **{k: v for k, v in m.items() if k != 'chain'}) for i, m in rows], open(f'{work}/movements.pkl', 'wb'))
+    pickle.dump([dict(id=pieces[i]['id'], why=why[i, m['first']], kind=kinds[i, m['first']], full=tempos[i][m['first']], given=texts[i][1], seconds=seconds[i, m['first']], **{k: v for k, v in m.items() if k != 'chain'}) for i, m in rows], open(f'{work}/movements.pkl', 'wb'))

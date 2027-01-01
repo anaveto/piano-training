@@ -70,8 +70,27 @@ class Tempo(unittest.TestCase):
         root = ET.fromstring(score(('Piano', piano(*'CDEF', start=sign('Andante', tempo=120))))); left = wholes.played_at(root, {0: 92})
         self.assertEqual(left, {}); self.assertEqual([s.get('tempo') for s in root.iter('sound')], ['92', '92']); self.assertEqual(len(list(root.iter('words'))) + len(list(root.iter('metronome'))), 1)
 
+    def test_a_later_word_gets_its_tempo_where_it_stands(self):
+        root = ET.fromstring(score(('Piano', piano(*'CDEF').replace('<measure number="3">', '<measure number="3">' + sign('Presto'))))); self.assertEqual(wholes.played_at(root, {2: 187}), {}); self.assertEqual([s.get('tempo') for s in root.findall('.//measure[@number="3"]/direction/sound')], ['187'])
+
+    def inside(self, signs, seen=(), begin=60, bars=16):
+        text = piano(*('CDEF' * 4)[:bars])
+        for bar, own in signs.items(): text = text.replace(f'<measure number="{bar + 1}">', f'<measure number="{bar + 1}">' + own)
+        return wholes.inside(ET.fromstring(score(('Piano', text))).find('part'), dict(first=0, bars=bars, unit=4, speeds=[[0, 80], *seen]), begin)
+
+    def test_a_tempo_inside_that_no_page_shows_is_told_to_the_app(self): self.assertEqual(self.inside({0: sign(tempo=30), 5: sign(tempo=200), 11: sign(tempo=30)}, begin=30), {5: 200, 11: 30})
+    def test_what_the_page_says_is_left_to_it(self): self.assertEqual(self.inside({5: sign('Presto', tempo=180)}, seen=[[5, 180]]), {})
+    def test_a_word_alone_has_the_tempo_of_the_table_and_the_first_one_comes_back(self): self.assertEqual(self.inside({4: sign('Allegro'), 10: sign('Tempo I')}), {4: 144, 10: 60}); self.assertEqual(self.inside({4: sign('più allegro'), 8: sign('con moto')}), {})
+    def test_a_tempo_from_the_middle_of_a_bar_holds_from_the_next(self):
+        text = piano(*'CDEF' * 2).replace(f'<measure number="3">{note("E", 5)}', f'<measure number="3">{note("E", 5, 2)}{sign(tempo=200)}{note("E", 5, 2)}')
+        self.assertEqual(wholes.inside(ET.fromstring(score(('Piano', text))).find('part'), dict(first=0, bars=8, unit=4, speeds=[[0, 80]]), 60), {3: 200})
+
+    def test_a_slower_bar_or_two_are_no_other_tempo(self): self.assertEqual(self.inside({6: sign(tempo=40), 8: sign(tempo=60)}), {}); self.assertEqual(self.inside({6: sign(tempo=66)}), {})
+    def test_after_a_slower_bar_that_the_page_shows_the_tempo_comes_back(self): self.assertEqual(self.inside({6: sign('rit.', tempo=40), 7: sign(tempo=60)}, seen=[[6, 40]]), {7: 60})
+
     def test_a_later_movement_without_words_has_no_place_for_it(self):
         root = ET.fromstring(score(('Piano', piano(*'CDEF')))); self.assertEqual(wholes.played_at(root, {2: 92}), {2: 92}); self.assertEqual(list(root.iter('sound')), [])
+        root = ET.fromstring(score(('Piano', piano(*'CDEF').replace('<measure number="3">', '<measure number="3">' + sign(tempo=92))))); self.assertEqual(wholes.played_at(root, {2: 92}), {2: 92})
 
 
 class Ends(unittest.TestCase):
