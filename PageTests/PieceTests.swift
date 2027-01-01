@@ -95,6 +95,29 @@ import Testing
         try await app.close()
     }
 
+    /// Step by step: the whole in free tempo is played to its end, and the next step is the first section, with both hands. Another step can be taken before it.
+    @Test func learnedInCycles() async throws {
+        Made.begin()
+        let own = Made.piece(6)
+        Drawn.step("perfect")
+        let app = try await Visit()
+        try await open(app, 6)
+        try await app.tap("Step by step")
+        try await app.see("Cycle 1")
+        func isNext(_ name: String) -> Bool { app.one(name, begins: true)?.traits.contains(.selected) == true }
+        #expect(isNext("The whole piece in free tempo") && !isNext("Bars 1 to 4") && app.one("Bars 5 to 6", begins: true) != nil, "\(app.all.compactMap(\.label))")
+        try await app.tap("The whole piece in free tempo", begins: true)
+        try await app.see("Free tempo · ", begins: true, within: 60)
+        try await app.back()
+        try await app.wait(5, "the first section is next") { isNext("Bars 1 to 4") }
+        #expect(!isNext("The whole piece in free tempo") && app.all.contains { $0.label!.contains("100% of the notes right") }, "\(app.all.compactMap(\.label))")
+        let turn = try #require(PieceTurns.shared.turns[own.id])
+        #expect(turn.left == [.section(0..<4), .section(4..<6)] && turn.isOwn && turn.isBegun, "\(turn)")
+        Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "cycle.png")
+        try await app.tap("Bars 5 to 6", begins: true)
+        try await app.wait(20, "it plays") { app.one("Pause", .button) != nil }
+    }
+
     /// "Pause" keeps the music where it stands, at the first line, in the middle, past the first page and at the last line: from the first picture of the screen on, with lines of one height and of several.
     /// And with small music, where the second line stands so high that the bar of the page would cover it.
     @Test(arguments: [(1, 40, false, 100), (4, 40, true, 100), (3, 12, false, 100), (10, 80, false, 100), (10, 40, true, 100), (2, 24, false, 40)]) func aBreakKeepsThePlace(_ line: Int, _ bars: Int, _ isHigh: Bool, _ size: Int) async throws {

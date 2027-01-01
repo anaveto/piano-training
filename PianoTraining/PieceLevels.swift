@@ -40,37 +40,11 @@ extension Work {
     /// Both staves have notes in these bars.
     func hasBoth(_ bars: Range<Int>) -> Bool { (0...1).allSatisfy { staff in sheet.bars[bars].contains { $0.voices.contains { $0.staff == staff && $0.events.contains { !$0.pitches.isEmpty } } } } }
 
-    func name(_ stage: Stage) -> String {
-        switch stage {
-        case .firstReading: "First reading"
-        case .secondReading: "Second reading"
-        case .section(let bars), .spot(let bars): sheet.name(bars).capitalizedFirst
-        case .join(let bars): "Into the next section, \(sheet.name(bars))"
-        case .whole: "The whole piece with the metronome"
-        case .free: "The whole piece, free"
+    func name(_ kind: PieceTurns.Kind) -> String {
+        switch kind {
+        case .free: "The whole piece in free tempo"
+        case .metronome: "The whole piece with the metronome"
+        case .section(let bars): sheet.name(bars).capitalizedFirst
         }
-    }
-
-    /// In the record of the steps that were too easy. The two readings are one, and a hard spot is known for one day.
-    private static func mark(_ stage: Stage, _ day: Int) -> String {
-        switch stage {
-        case .firstReading, .secondReading: "read"
-        case .section(let bars), .join(let bars): "\(bars.lowerBound)-\(bars.upperBound)"
-        case .spot(let bars): "\(bars.lowerBound)-\(bars.upperBound) \(day)"
-        case .whole: "whole"
-        case .free: "free"
-        }
-    }
-    /// The player said that it is too easy.
-    func isKnown(_ stage: Stage, on day: Int = Date.days(since: 2026)) -> Bool { way?.known?.contains(Self.mark(stage, day)) == true }
-
-    /// A step was too easy: it counts as done, and with two sections the way from one into the other. Or it was too hard, and does not count as done any more.
-    mutating func set(_ stage: Stage, known: Bool, on day: Int = Date.days(since: 2026)) {
-        var way = way ?? Way(), all = (way.known ?? []).filter { $0 != Self.mark(stage, day) }
-        if known { all.append(Self.mark(stage, day)) }
-        way.known = all.isEmpty ? nil : all
-        self.way = way
-        guard known, case .section = stage else { return }
-        for (number, join) in joins.enumerated() where !isKnown(.join(join)) && sections[number...number + 1].allSatisfy({ isKnown(.section($0)) }) { set(.join(join), known: true) }
     }
 }

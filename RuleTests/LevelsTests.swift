@@ -150,7 +150,7 @@ import Testing
         let own = course(subject), before = own.wayBack
         func all() -> String { "\(own.path.map { "\($0) \(own[$0])" }) \(own.held) \(own.wanted ?? "") \(own.levels) \(own.reader ?? 0) \(own.tuneLevel) \(Speeds.shared.last) \(Speeds.shared.records) \(Speeds.shared.climbs)" }
         let old = all(), back = before()
-        if subject == .technique { _ = own.say(level, of: own.exercises(in: own.parts[0])[1], own.exercises(in: own.parts[0])[1].keys[0]) } else if subject == .keys { _ = own.say(level, of: "", reading: 3, .timed) } else { _ = own.say(level, of: item(own, .middle)) }
+        if subject == .technique { _ = own.say(level, of: own.exercises(in: "Scales")[1], own.exercises(in: "Scales")[1].keys[0]) } else if subject == .keys { _ = own.say(level, of: "", reading: 3, .timed) } else { _ = own.say(level, of: item(own, .middle)) }
         #expect(all() != old)
         back()
         #expect(all() == old)
@@ -324,7 +324,7 @@ import Testing
 
     /// One exercise in one key: known in it, the next one of its group comes in the same key. Too hard: the one before, and it comes back once that is known.
     @Test func technique() throws {
-        let own = course(.technique), part = own.parts[0], all = own.exercises(in: part), key = all[2].keys[0]
+        let own = course(.technique), part = "Scales", all = own.exercises(in: part), key = all[2].keys[0]
         own.focus(on: part)
         let up = own.say(.easy, of: all[2], key), named = try #require(up.next)
         #expect(Speeds.shared.rests(all[2].id, key) && Speeds.shared.last["\(all[2].id):\(key)"]?.tempo ?? 0 >= all[2].goal)
@@ -375,7 +375,7 @@ import Testing
 
     /// The first exercise of all is too hard: slower and slower, at the slowest tempo it rests until tomorrow.
     @Test func slowerAndSlower() throws {
-        let own = course(.technique), first = own.exercises(in: own.parts[0])[0], key = first.keys[0]
+        let own = course(.technique, .byGroups), first = own.exercises(in: "Scales")[0], key = first.keys[0]
         var tempos: [Int] = [], said = Said(level: .hard, item: "", isAgain: true)
         while said.isAgain, tempos.count < 40 {
             guard case .climb(let exercise, let climb) = own.nextTurn(own.settings.push) else { break }
@@ -439,7 +439,7 @@ import Testing
     /// Of Technique what was too easy does not come back where an exercise lies between it and the one that is too hard: five notes of harmonic minor, its whole scale, then the whole scale of major.
     @Test(arguments: Moment.allCases) func tooHardInTechnique(_ moment: Moment) async throws {
         func level(_ stands: String) throws -> Double { let drill = try #require(Drill(String(stands.prefix { $0 != "~" }.split(separator: ":").prefix(2).joined(separator: ":")))); return drill.source.level + drill.level }
-        let day = day(.technique)
+        let day = day(.technique, .byGroups)
         var row: [String] = []
         for _ in 0..<2 {
             await go(20) { day.stands != nil }
@@ -453,6 +453,25 @@ import Testing
         await go(20) { day.stands != nil }
         let new = try #require(day.stands)
         #expect(try level(row[1]) <= level(new) && level(new) < level(row[2]), "\(row), then \(new)")
+        day.engine.stop()
+    }
+
+    /// In the key of the day the level before comes back, of the same exercise in the same key.
+    @Test(arguments: Moment.allCases) func tooHardInTheKeyOfTheDay(_ moment: Moment) async throws {
+        let day = day(.technique)
+        var row: [String] = []
+        for _ in 0..<2 {
+            await go(20) { day.stands != nil }
+            row.append(try #require(day.stands))
+            day.press(.easy)
+        }
+        try await come(day, moment)
+        row.append(try #require(day.stands))
+        #expect(Set(row).count == 3 && row.allSatisfy { $0.contains(":7~") }, "\(row)")
+        day.press(.hard)
+        #expect(Notices.shared.open?.text.contains("waits. Next: ") == true, "\(Notices.shared.open?.text ?? "nothing is said")")
+        await go(20) { day.stands != nil }
+        #expect(day.stands == row[1], "\(row), then \(day.stands ?? "nothing")")
         day.engine.stop()
     }
 
@@ -570,7 +589,7 @@ import Testing
             }
             #expect(taps > 0 && taps < 300 && !course.awaitsPlacement, "\(level.rawValue): \(taps) taps")
             // Of Technique it finds the tempos at which each kind begins.
-            found[level] = subject == .technique ? course.exercises(in: course.parts[0]).reduce(0) { $0 + course.start($1) } : Double(course.path.filter { course[$0].stage == .known || course[$0].isTaken == true }.count)
+            found[level] = subject == .technique ? course.exercises(in: "Scales").reduce(0) { $0 + course.start($1) } : Double(course.path.filter { course[$0].stage == .known || course[$0].isTaken == true }.count)
             day.engine.stop()
         }
         #expect(found[.easy]! > found[.hard]!, "\(found)")
@@ -873,52 +892,67 @@ import Testing
 
     // MARK: Step by step
 
-    private func learn(_ own: Work, _ stage: Work.Stage) -> Sitting { Sitting(.passages, with: Settings(), LearningSteps(piece: own).part(stage)) }
-
-    /// A reading that is too easy: both are done, and the first section comes on the same page. A section: the next one, and so on to the whole piece, which comes with the metronome and then without.
-    @Test func stepByStep() throws {
-        let piece = piece(times: 20), own = learn(piece, .firstReading), count = piece.sections.count
-        try #require(count > 2)
-        var stages: [Work.Stage] = []
-        for _ in 0..<20 where own.reader.phase != .stopped {
-            _ = press(.easy, own)
-            stages.append(try #require(Pieces.shared[piece.id]).next)
-        }
-        #expect(stages.first == .section(piece.sections[0]))
-        #expect(stages.contains(.section(piece.sections[count - 1])) && Array(stages.suffix(3)) == [.whole, .free, .free], "\(stages)")
-        #expect(own.reader.phase == .stopped)
-        let new = try #require(Pieces.shared[piece.id])
-        #expect(new.sections.allSatisfy { new.hold($0) == .firm } && new.isKnown(.whole) && new.isKnown(.free))
+    private func learn(_ own: Work, _ kind: PieceTurns.Kind) throws -> Sitting {
+        let turns = PieceTurns.shared
+        return Sitting(.passages, with: Settings(), try #require(turns.part(of: turns.step(kind, of: own, Settings()), Settings())))
     }
 
-    /// A section that is too hard: in free tempo, then one hand; up again it is the section once more, not known yet.
+    /// The whole in free tempo is too easy: the first section comes on the same page, then the next one, and so on to the end of the cycle. In the next cycle the run with the metronome comes after the whole, and the piece is put away.
+    @Test func stepByStep() throws {
+        let piece = piece(times: 20), turns = PieceTurns.shared, sections = piece.sections(of: 4)
+        try #require(sections.count > 2)
+        func all(_ first: PieceTurns.Kind) throws -> [PieceTurns.Kind?] {
+            let own = try learn(piece, first)
+            var kinds: [PieceTurns.Kind?] = []
+            for _ in 0..<20 where own.reader.phase != .stopped { _ = press(.easy, own); kinds.append(Pieces.shared.stepped?.stage) }
+            #expect(own.reader.phase == .stopped)
+            return kinds
+        }
+        #expect(try all(.free) == sections.map(PieceTurns.Kind.section) + [nil])
+        #expect(turns.turns[piece.id]?.cycle == 2 && turns.turns[piece.id]?.due == nil)
+        #expect(try all(.free) == [.metronome, nil])
+        #expect(turns.turns[piece.id]?.due == turns.today() + 7)
+    }
+
+    /// A section that is too hard: in free tempo, then one hand; up again it is the section once more, and the cycle still asks for it.
     @Test func aSectionThatIsTooHard() throws {
-        let piece = piece(), section = piece.sections[1], own = learn(piece, .section(section))
+        let piece = piece(), section = piece.sections(of: 4)[1], own = try learn(piece, .section(section))
         #expect(now(own) == "60")
         #expect(press(.hard, own, 2) == ["free", "right free"])
         #expect(Pieces.shared.stepped?.stage == nil && Pieces.shared.stepped != nil)
         #expect(press(.easy, own, 3) == ["left free", "free", "60"])
         #expect(Pieces.shared.stepped?.stage == .section(section))
-        #expect(try #require(Pieces.shared[piece.id]).hold(section) == .new)
+        #expect(PieceTurns.shared.turn(piece).left.contains(.section(section)))
+        own.reader.stop()
+    }
+
+    /// The first reading of a piece that the app chose: the piece is put back and the page ends. Of one that the player chose the right hand comes by itself.
+    @Test(arguments: [(false, "over"), (true, "right free")]) func aPieceThatIsTooHard(_ isOwn: Bool, _ then: String) throws {
+        let piece = piece(), turns = PieceTurns.shared
+        turns.offers = { [.init(id: piece.id, isOwn: isOwn, read: 1, play: 1, bars: piece.sheet.bars.count, work: { piece }, open: {})] }
+        let step = try #require(turns.next(level: 5, Settings())), own = Sitting(.passages, with: Settings(), try #require(turns.part(of: step, Settings())))
+        #expect(press(.hard, own) == [then])
+        #expect(turns.turns[piece.id]?.isBack == !isOwn)
+        if isOwn { own.reader.stop() }
+    }
+
+    /// "Undo" gives the cycle back what it had.
+    @Test func aStepIsUndone() throws {
+        let piece = piece(), own = try learn(piece, .free), before = PieceTurns.shared.turns[piece.id]
+        _ = press(.easy, own)
+        #expect(PieceTurns.shared.turn(piece).left.first != .free)
+        Notices.shared.accept(); own.hand.skipped()
+        #expect(PieceTurns.shared.turns[piece.id] == before && PieceTurns.shared.turn(piece).left.first == .free && now(own) == "free")
         own.reader.stop()
     }
 
     /// It is there after a restart.
     @Test func keptAsKnown() throws {
-        let folder = scratch.appending(path: UUID().uuidString)
-        Pieces.shared = Pieces(folder)
-        let piece = piece(), own = learn(piece, .section(piece.sections[0]))
+        PieceTurns.shared = PieceTurns()
+        let piece = piece(), own = try learn(piece, .free)
         _ = press(.easy, own)
         own.reader.stop()
-        Pieces.shared.flush()
-        #expect(Pieces(folder)[piece.id]?.hold(piece.sections[0]) == .firm)
-    }
-
-    /// A hard spot of a piece that comes back is over for today, not for good.
-    @Test func aSpotForToday() {
-        var own = piece()
-        own.set(.spot(2..<4), known: true, on: 50)
-        #expect(own.isOver(2..<4, on: 50) && !own.isOver(2..<4, on: 51))
+        #expect(PieceTurns().turn(piece).left.first == .section(piece.sections(of: 4)[0]))
     }
 }
 
@@ -928,7 +962,9 @@ extension Rounds {
         switch engine {
         case let own as SightReader:
             guard own.phase != .stopped, own.passages.indices.contains(own.playing) else { return nil }
-            return own.item(of: own.playing).flatMap { $0.isEmpty ? nil : $0 } ?? open
+            // In the key of the day the same notes come on two levels, in another tempo.
+            let level = own.passages[own.playing].caption.flatMap { text in Syllabus.Level.allCases.first { text.contains("\n\($0.name) ·") } }.map { "~\($0.name)" } ?? ""
+            return own.item(of: own.playing).flatMap { $0.isEmpty ? nil : $0 + level } ?? open
         case let own as Soloist: return own.phase == .stopped ? nil : own.exercise.map { "\($0.progression.id):\($0.way.rawValue):\($0.key.rawValue)" }
         case let own as EarTrainer:
             switch own.part {

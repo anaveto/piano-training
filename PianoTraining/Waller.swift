@@ -120,7 +120,7 @@ extension Course {
         switch subject {
         case .technique:
             guard Drill(id) != nil else { return nil }
-            var drill = Drill(id, speed: Double(wall.tempo), hand: nil, variation: nil), key = MusicKey(rawValue: wall.key), drawn: Drill.Drawn?
+            var drill = Drill(id, speed: Double(wall.tempo), value: value(id, at: wall.tempo), hand: nil, variation: nil), key = MusicKey(rawValue: wall.key), drawn: Drill.Drawn?
             if drill.isDrawn {
                 key = keysOf[id]?.first.map(MusicKey.init) ?? MusicKey(rawValue: drill.source.isMinor ? 22 : 7)
                 drawn = wall.drawn ?? drill.drawn(for: wall.place, wall.hand, in: key)

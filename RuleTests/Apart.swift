@@ -35,6 +35,8 @@ extension URL {
     UserDefaults.standard.removePersistentDomain(forName: UserDefaults.name)
     UserDefaults.standard.register(defaults: ["checkUp": false])
     settle()
+    // The app's own list would bring a new piece into every session; a test about pieces sets its own.
+    PieceTurns.shared.offers = { [] }
     Waiting.shared.end()
     Clock.now = 1000
     Clock.wait = { try await Waiting.shared.wait($0) }

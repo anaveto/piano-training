@@ -56,6 +56,7 @@ How much louder the notes with an accent were than those beside them is told aft
 
 - Louder or softer than the signs ask for is told after the exercise and is no mistake.
 - "Dynamics: Counts" in the options makes it one, in Sight reading, Learn a piece, and Scales and exercises. The melody above the rest and the pedal have the same choice in Sight reading and Learn a piece.
+- An accent in Rhythm is right when it is louder than the four nearest notes without one in the same hand, by a third of what "Single notes too loud or too soft" in Scales and exercises allows: 5 of 127 steps. The switch is the one of Sight reading, "Dynamics".
 - In Learn a piece a single note that is louder or softer than its neighbors counts only with "Dynamics: Counts", or in a passage whose speed is pushed by hand.
 
 ## Ornaments
@@ -122,7 +123,7 @@ Each stroke is judged by its exact moment and against those around it. The app s
 
 "Get faster when perfect" finds the fastest tempo at which an exercise is clean, and moves it.
 
-1. One exercise in one key is worked until it is done for the day, always with the same notes. Whenever it begins, the first round is in free tempo and not graded. A new one then comes at 60 beats a minute. Clean, it gets faster by 20 beats a minute, as long as nothing went wrong in it that day, up to 120 beats a minute or its lower goal. There it is done, and the next one comes: what is easy takes four rounds. Only a real piece whose own tempo is faster goes on, up to that tempo.
+1. One exercise in one key is worked until it is done for the day, always with the same notes. Whenever it begins, the first round is in free tempo and not graded. A new one then comes at 60 beats a minute. Clean, it gets faster by 20 beats a minute, as long as nothing went wrong in it that day, up to 120 beats a minute or its lower goal. There it is done, and the next one comes: what is easy takes four rounds. An exercise of Scales and exercises comes back in [shorter notes](automatic-practice.md#shorter-notes) later. Only a real piece whose own tempo is faster goes on, up to that tempo.
 2. After a mistake come four rounds in free tempo. Then a new exercise comes at 40, and after another mistake at 20. One that was clean before goes back to the fastest tempo that was clean, and from there on by 10 beats a minute, after a second mistake by 5. Clean at the fastest tempo below the mistake, it rests until the next day; how many clean rounds it takes there can be set, one at first.
 3. After three failed rounds in a row come four last rounds in free tempo. Then it rests until the next day. A longest time can be set: then the first failed round after it is the last.
 4. Below a slowest tempo the app does not go by itself: at first 60 in Rhythm, none in the other trainings. Each training has its own. At it an exercise that goes wrong is tried once more, and then rests.

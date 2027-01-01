@@ -232,7 +232,8 @@ struct Guide: Equatable {
                     + (skill!.id == "alone" ? "While it changes, the metronome ticks only on the first beat of each bar: you keep the rest." : "The metronome follows."),
                 "The metronome": settings.divides && !facts.waits ? "Below \(settings.divideBelow) beats a minute it also ticks between the beats, lighter and higher, dividing them as the rhythm does." : nil,
                 "What counts": "When you press each key, against the beat, and how long you hold it. " + (settings.rhythm.judgesEvenness ? "Each note is also compared with those around it. " : "") + colours,
-                "How it goes on": facts.pushes ? climb : isReal && !facts.isCheckUp ? stays(settings) : !settings.autoRhythm && settings.rhythm.kind == .echo ? stays(settings, isHeard: true) : steady,
+                "Accents": skill?.name.lowercased().contains("accents") == true ? "A note with the sign > is louder than the others. After the exercise you read how many were." + (settings.options.dynamics == .counted ? " One that was not is a mistake." : "") : nil,
+                "How it goes on": facts.pushes ? climb + (settings.autoRhythm && !Rhythm.steps(item).isEmpty ? " A new rhythm goes through the bar: on beat 1, on the other beats, on two, all through the bar, then mixed with others. The next step comes when this one was perfect at the full tempo." : "") : isReal && !facts.isCheckUp ? stays(settings) : !settings.autoRhythm && settings.rhythm.kind == .echo ? stays(settings, isHeard: true) : steady,
                 "In which order": "What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first."])
         case .technique:
             guard let drill = Drill.split(item).flatMap({ Drill($0.group) }) else { return nil }
@@ -742,9 +743,10 @@ extension Guide {
         case .technique:
             return Guide(Subject.technique.title, "Exercises for the hands, through all keys, perfect before they get faster.", [
                 "What it is good for": "Even and controlled playing: scales, arpeggios, chords, octaves, leaps without looking, trills, loudness, voices and pedal.",
-                "From your music": "A few bars of a page in a photo, of a piece, or written by hand become an exercise of their own: first each hand, then both, then every key. No piece is added.",
-                "How it goes": climb + (settings.push.keys > 0 ? " Each day has one key, the one that waited longest." : " One key is worked at a time, then the next one."),                "When it gets no faster": stops(settings),
-                "In real pieces": settings.technique.pieces ? "Once an exercise is clean at \(settings.technique.piecesFrom)% of its goal, some bars of a real piece with the same pattern come after it, easy ones first." : nil,
+                "From your music": "A few bars of a page in a photo, of a piece, or written by hand become an exercise of their own: hands together, then in every key. No piece is added.",
+                "How it goes": climb + (settings.push.keys > 0 ? " Each day has one key, the one that waited longest." : " One key is worked at a time, then the next one."),
+                "When it gets no faster": stops(settings),
+                "In real pieces": settings.technique.pieces ? "Once an exercise is clean at \(settings.technique.piecesFrom)% of its goal, or at the end of its quarter notes, some bars of a real piece with the same pattern come after it, easy ones first." : nil,
                 "How fast": "The goal is even sixteenth notes at \(settings.technique.most / 4) beats a minute; slower for chords, octaves and leaps.",
                 "How it starts": start(.technique, settings),
                 "By hand": own])
@@ -810,7 +812,7 @@ extension Guide {
                 "By hand": own])
         case .passages:
             return Guide(Subject.passages.title, "Your own music, and the bars in it that went wrong.", [
-                "What it is good for": "Turning a hard spot in a piece into an exercise: each hand, both, in every key, by heart.",
+                "What it is good for": "Learning a piece in short steps, and turning a hard spot in it into an exercise: in every key, by heart.",
                 "Where pieces come from": "A photo or a scan of the page, a file, notes that you write or play, chords that you play, and the app's own scores. You can correct everything before you save it.",
                 "How it goes": climb,
                 "When it gets no faster": stops(settings),

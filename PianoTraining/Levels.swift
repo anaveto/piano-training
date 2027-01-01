@@ -232,7 +232,10 @@ extension Course {
         guard let (id, keys, goal) = pushed(item) else { return }
         Speeds.shared.know(id, keys, of: keys, goal: goal, days: settings.goalDays, gap: gap, onAll: settings.room.isWhole, settings.push)
         // The next time in other bars, or from another place of the first chord.
-        if subject == .rhythm { Speeds.shared.learned(bars: item) } else { Speeds.shared.turnPage(id, keys) }
+        if subject == .rhythm {
+            if case let steps = Rhythm.steps(item).count, steps > 0 { Speeds.shared.learned(step: steps - 1, of: id, isLast: true) }
+            Speeds.shared.learned(bars: item)
+        } else { Speeds.shared.turnPage(id, keys) }
     }
 
     /// It waits as one that was not begun; of the chords of a kind those that are known stay so.
@@ -360,7 +363,9 @@ extension Course {
 
     private func isThere(_ rung: Rung) -> Bool {
         let record = Speeds.shared.records[rung.exercise.id]
-        return rung.exercise.isOnce ? record != nil : record?.isDone == true || Speeds.shared.last[rung.name]?.goals ?? 0 >= settings.goalDays
+        if rung.exercise.isOnce { return record != nil }
+        // It went on to shorter notes: what it was known in before is not that.
+        return !rung.exercise.isFaster && (record?.isDone == true || Speeds.shared.last[rung.name]?.goals ?? 0 >= settings.goalDays)
     }
 
     /// How hard an exercise of Technique is, in whatever key: its scale, and what is done with it. In the path the frequent ones come first, whether they are harder or not.
@@ -373,7 +378,7 @@ extension Course {
     /// next to nothing. What waits itself is no step.
     private func step(_ level: Level, from at: Int, _ all: [Rung]) -> Rung? {
         let isUp = level == .easy, speeds = Speeds.shared
-        func isOpen(_ rung: Rung) -> Bool { !isThere(rung) && !speeds.rests(rung.exercise.id, rung.key) && !isHeld(rung.exercise, rung.key) }
+        func isOpen(_ rung: Rung) -> Bool { !isThere(rung) && !rung.exercise.waits && !speeds.rests(rung.exercise.id, rung.key) && !isHeld(rung.exercise, rung.key) }
         guard subject == .technique else { return isUp ? all[(at + 1)...].first(where: isOpen) : at > 0 ? all[at - 1] : nil }
         let own = hardness(of: all[at].exercise.group)
         let steps = all.enumerated().filter { $0.offset != at && (isUp ? isOpen($0.element) : !isHeld($0.element.exercise, $0.element.key)) }.map { place, rung in
@@ -406,6 +411,7 @@ extension Course {
 
     /// The player says this of an exercise that is worked in a key.
     func say(_ level: Level, of exercise: Exercise, _ key: Int) -> Said {
+        if !isPlacing, let own = say(level, inKeys: exercise, key) { return own }
         let speeds = Speeds.shared, own = Rung(exercise: exercise, key: key), all = rungs(exercise, key), isPart = exercise.variation == "part"
         // A form of an exercise, and a part of it, stand at its place.
         let at = all.firstIndex { $0.name == own.name } ?? all.firstIndex { $0.exercise.group == exercise.group && $0.exercise.variation == nil && (subject == .technique || $0.key == key) }
@@ -452,7 +458,13 @@ extension Course {
 
     /// What the player asked for by a press goes before all else of the area.
     func turn(wanted push: Push) -> Turn? {
-        guard !isBrought, let name = wanted, let own = rung(name), focus == nil || focus == part(of: "\(own.exercise.group):\(own.key)") else { return nil }
+        guard !isBrought, let name = wanted else { return nil }
+        if let own = turn(inKeys: name, push) {
+            bring()
+            log.notice("turn of \(name, privacy: .public): the player asked for it")
+            return own
+        }
+        guard let own = rung(name), focus == nil || focus == part(of: "\(own.exercise.group):\(own.key)") else { return nil }
         guard let climb = Speeds.shared.climb(own.exercise.id, [own.key], start: Int(start(own.exercise).rounded()), most: own.exercise.goal, limit: limit(own.exercise), least: least, per: per(own.exercise), reads: settings[practice: subject] != .off, push.once) else {
             wanted = nil
             return nil
@@ -466,6 +478,7 @@ extension Course {
     func title(_ said: String) -> String {
         if subject == .mistakes, let step = Finding.split(said)?.step { return step.name }
         guard climbs else { return subject == .harmony || subject == .solo ? name(said) : short(said) }
+        if let own = title(inKeys: said) { return own }
         guard let own = rung(said) else { return said }
         let key = MusicKey(rawValue: own.key).name, form = own.exercise.variation
         if subject == .technique {

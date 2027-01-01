@@ -197,7 +197,7 @@ import Testing
 
     /// Scales are worked in one key, then another training comes. While it goes on the page says how long it takes about, and after that with what it ends.
     @Test func aScaleIsNotPlayedInKeyAfterKey() async throws {
-        let day = Rounds([.technique, .theory]), practice = day.practice
+        let day = Rounds([.technique, .theory], .byGroups), practice = day.practice
         practice.start()
         try #require(practice.block?.subject == .technique)
         day.begin()

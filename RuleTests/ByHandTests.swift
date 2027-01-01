@@ -151,7 +151,7 @@ import Testing
         try own.until { !self.now($0).isPractice && self.now($0).isScheduled }
         let first = now(own)
         #expect(first.beatsAMinute == 140)
-        #expect(try own.report("clean at 140").contains("fast enough: rests until tomorrow"))
+        #expect(try own.report("clean at 140").contains("fast enough for today"))
         reader.stop()
     }
 

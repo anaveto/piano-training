@@ -85,7 +85,7 @@ extension Practice {
         guard let subject = block?.home else { return }
         settle?()
         let tallies = statistics.session(subject).values.reduce(Tally(), +)
-        finish(share: tallies.count == 0 ? nil : tallies.points / Double(tallies.count))
+        finish(share: tallies.count == 0 ? nil : tallies.points / Double(tallies.count), isSkipped: true)
     }
     func notToday(_ statistics: Statistics) {
         leaveOut()

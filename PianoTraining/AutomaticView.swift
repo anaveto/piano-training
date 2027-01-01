@@ -49,6 +49,8 @@ private struct SessionView: View {
                         case .fingers: Walls(player, statistics, courses.fingers, practice.settings, waiting: practice.waits, practice: practice) { FingerBlock(practice, player, statistics, courses.fingers, waiting: $0, ask: $1) }
                         case .others: OthersBlock(practice, player, statistics, courses.others)
                         case .performing: TakePage(step: block.part.flatMap(Performing.Step.init) ?? .take, player: player, courses: courses, practice: practice)
+                        // A step of a whole piece has no wall before it.
+                        case .passages where block.piece != nil: SightReadingView(player, statistics, courses.passages, practice.settings, waiting: practice.waits, practice: practice, part: practice.part)
                         case .technique, .passages, .rhythm, .harmony:
                             Walls(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice) { SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: $0, practice: practice, ask: $1) }
                         // Melodies follow each other on the page; with whole tunes the questions take turns.

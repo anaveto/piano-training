@@ -148,8 +148,7 @@ struct Playing: Codable, Equatable {
     var made = 1
     /// Per cent of the firm passages that come in another rhythm.
     var varied = 10
-    /// Each hand alone at first; at the end within the piece; from memory once it is known in its key.
-    var apart = true
+    /// At the end within the piece; from memory once it is known in its key.
     var within = true
     var heart = true
     func takes(_ item: String) -> Bool { (within || !item.hasSuffix(":in")) && (heart || !item.hasSuffix(":heart")) }
@@ -487,6 +486,8 @@ struct Settings: Codable, Equatable {
     /// Automatic practice: about so many minutes a session of one field is long, minutes of all of it (0: no end), and the trainings that it leaves out.
     var practiceBlock = 5
     var plan = Plan()
+    /// How pieces are learned in cycles.
+    var pieces = PieceRules()
     /// Minutes that a check-up takes at most, alone, too.
     var practiceCheckUp = 5
     var practiceLength = 0

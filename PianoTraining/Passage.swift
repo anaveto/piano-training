@@ -80,6 +80,8 @@ final class Passage {
         var swing = 0.5
         /// Where the tempo changes, in order; the metronome counts only strong beats there if `isSparse`.
         var bends: [Bend] = [], isSparse = false
+        /// The ticks of the notes with an accent, by staff.
+        var accents: [Set<Int>] = []
     }
     private(set) var tapping: Tapping?
     /// Of Leaving notes out: what counts, and what may be left out (Sparing.swift).
@@ -1203,7 +1205,8 @@ final class Passage {
     /// What is said of the loudness and the pedal when it is over, and how much harder than usual the keys were struck on the whole.
     func express(touch: Double) -> (text: String?, touch: Double?) {
         let options = settings.options
-        guard options.tells, tapping == nil, !isOverruled, !isOpenEnded else { return (nil, nil) }
+        let accents = tapping?.accents ?? []
+        guard options.tells, tapping == nil || !accents.isEmpty, !isOverruled, !isOpenEnded else { return (nil, nil) }
         let strokes = dues.filter { $0.velocity > 0 && $0.after != nil }.map { Expression.Stroke(tick: begin($0), key: $0.key, staff: $0.staff, velocity: $0.velocity, isAccented: $0.notes.contains { piece.notes[$0].marks.contains(.accent) }) }
         var words: [String] = []
         expressed = Expression.Result()
@@ -1215,6 +1218,12 @@ final class Passage {
                 (expressed.right, expressed.count) = (expressed.right + result.right, expressed.count + result.count)
                 result.missed.forEach(show)
             }
+        }
+        // By the measure of the accents in Scales and exercises.
+        if !accents.isEmpty {
+            loudness = Expression.accents(strokes, at: accents, least: Double(settings.strict.loudness) / 3)
+            say(options.dynamics, loudness)
+            return (words.first, nil)
         }
         // Where the piece says nothing of it, nothing is said here.
         if let shade, shade.shape.isVoice {
@@ -1816,6 +1825,15 @@ final class Passage {
             let own = dues.filter { begin($0) >= from && begin($0) < to }.compactMap { spoiled[$0.notes[0]] != nil ? .wrong : marks[$0.notes[0]] }
             let count = own.count + additional.filter { $0.tick >= Double(from) && $0.tick < Double(to) }.count
             return own.isEmpty ? nil : Tally(points: own.reduce(0) { $0 + ($1 == .right ? 1 : $1 == .off ? Double(settings.yellow) / 100 : 0) }, count: count)
+        }
+    }
+
+    /// Whether in each bar a note was missed or wrong, or another key was pressed; nothing where nothing was due.
+    func faults(_ bars: [Int]) -> [Bool?] {
+        let (additional, _, spoiled) = mistakes
+        return zip(bars, bars.dropFirst()).map { from, to in
+            let own = dues.filter { begin($0) >= from && begin($0) < to }
+            return own.isEmpty ? nil : own.contains { marks[$0.notes[0]] == .wrong || spoiled[$0.notes[0]] != nil } || additional.contains { $0.tick >= Double(from) && $0.tick < Double(to) }
         }
     }
 

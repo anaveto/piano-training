@@ -120,6 +120,15 @@ import Foundation
 /// Technique asked one more, an exercise without a ladder, and check-session broke off (31 December 2026).
 @MainActor func anew() { (Speeds.shared, Shades.shared, Turns.shared, Returning.shared) = (Speeds(isKept: false), Shades(isKept: false), Turns(isKept: false), Returning(isKept: false)) }
 
+extension Settings {
+    /// Technique by its groups alone, as whoever switches the key of the day off has it in Automatic practice.
+    static var byGroups: Settings {
+        var own = Settings()
+        (own.leavesAreas, own.practiceWithoutAreas) = (true, ["technique." + Area.keys])
+        return own
+    }
+}
+
 /// `folder`: that of a session before, which it goes on from.
 @MainActor func session(_ subject: Subject, _ settings: Settings, in folder: URL? = nil, for sequences: [Together.Sequence] = []) -> (r: SightReader, player: Player, st: Statistics, hand: Hand) {
     Clock.now = Clock.now   // it stands still from here on

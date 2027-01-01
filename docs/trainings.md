@@ -248,7 +248,7 @@ Exercises for the hands, in every key. [How it judges](how-it-judges.md#scales-a
 - **From your own music:** some bars of a page in a photo, of one of your pieces, or written by hand become an exercise in every key. Only the chosen bars are read and corrected, and no piece is added. (Photos need the photo reader; see [Build](../README.md#build).)
 - **In real pieces:** bars of real pieces that have the pattern, easy ones first, harder ones as they go well. In the automatic mode they come right after an exercise that is fast enough; by hand, in place of the exercises. They need a file for Sight reading and one of their own; see [music-files.md](music-files.md).
 
-In the automatic mode a new exercise begins in one key, and the next key comes once that one goes; see [Automatic practice](automatic-practice.md#what-has-to-be-perfect). The tempo follows how well it goes, and the groups (scales, arpeggios, chords, octaves, double notes, fingers, leaps, left hand) take turns from day to day.
+In the automatic mode one key a day has its scale, chords and arpeggios, by the levels of a piano syllabus; see [Key of the day](automatic-practice.md#what-comes-next). Of the other groups a new exercise begins in one key, and the next key comes once that one goes; see [Automatic practice](automatic-practice.md#what-has-to-be-perfect). Perfect at 120 in quarter notes, an exercise rests and comes back in eighth and later in sixteenth notes; see [Shorter notes](automatic-practice.md#shorter-notes). The tempo follows how well it goes, and the groups (octaves, double notes, fingers, leaps, left hand) take turns from day to day.
 
 - **Where a tempo stops:** when an exercise gets no faster although all is clean below, the app finds the place in a trial of about a minute, names what stands there and shows another movement for it, with a moving drawing; "Something else" lists the other changes that fit. Where no place is slower than the rest, one thing changes in all of it. Then both ways are played in turns, and the better one stays. If the limit still stands, the exercise rests and the next change comes, until each one that fits has had its turn. "Where does it stop?" asks for it at any time. Fingering, Learn a piece, Rhythm and Progressions have it, too; see [how it judges](how-it-judges.md#where-a-tempo-stops).
 
@@ -271,8 +271,12 @@ Which finger takes which key, in short passages from real pieces. They need a fi
 
 Rhythms to read, or to echo by ear, with one hand or two, on any key or on notes in every key.
 
-- 44 kinds, from quarter notes to clave patterns, among them uneven and changing metres, and getting slower and faster within the exercise. What music has most often comes first.
+- 52 kinds, from quarter notes to clave patterns, among them accents within even notes, uneven and changing metres, and getting slower and faster within the exercise. What music has most often comes first.
 - A rhythm is tapped alone first, then with the beat in the other hand, then on simple notes: one note, five fingers, broken chords, a scale. After that it comes in extracts of real pieces that have it, easy ones first, with a ritardando or an accelerando where the composer wrote one. How far these go is a setting. These extracts need a music file, see [music-files.md](music-files.md).
+- In the automatic mode a tapped rhythm goes through the bar step by step: on beat 1, on each other beat where it fits, on two beats, all through the bar, then mixed with other rhythms. With one hand it does so in 4/4, with the beat in the other hand in 3/4, with both hands in 2/4, or in the metres that it has. With both hands it goes from one hand to the other.
+- A step is learned when it was perfect once at the full tempo. Until then the same bars come back. The next step comes the next time that the rhythm has its turn. After the last one there are other mixed bars each time.
+- Dotted quarters, eighths off the beat, ties, syncopated eighths and accents in eighths have one more step: the mixed bars once more, with swing.
+- Accents are written above or below their notes. How many were louder is told after the exercise.
 - Metres of one's own.
 - Any 1 to 24 notes of one hand against 1 to 24 of the other.
 - The metronome ticks the beat of the metre, here and in every other training: halves in 2/2, dotted quarters in 6/8, dotted halves in 6/4, groups of two and three eighths in 5/8 and 7/8.
@@ -345,7 +349,7 @@ The player's own music.
 - **Repeats:** a repeated section is played twice, with its first and second endings, D.C., D.S., Fine and coda. While its end is played, the bars to which the music goes back stand right after it, on a sand-coloured ground and with their number above them ("Repeat from bar 9"). The second time the bars that follow on the page stand there. "Repeats as printed" switches this off, for all pieces: on the page of a piece or in the settings of Learn a piece.
 - **Several movements:** at the end of a movement the app waits. The pedal or the button starts the next one, with a count-off and at its own tempo.
 - **What goes wrong:** the app shows the bars that go wrong again and again, and names what makes chosen bars hard, such as thirds, broken octaves or 3 against 2. It opens the exercise for it, or easier music that has the same.
-- **Step by step:** the app leads through learning a piece, from the first reading to playing the whole freely; see [Repertoire](repertoire.md#step-by-step). Every piece can be [printed](repertoire.md#printing).
+- **Step by step:** the app leads through learning a piece in cycles, hands together: the whole in free tempo, once with the metronome, then the sections that went wrong; see [Repertoire](repertoire.md#step-by-step). Every piece can be [printed](repertoire.md#printing).
 - **Bars as an exercise:** chosen bars become an exercise in all 15 keys, one key after the other as soon as the last one goes, slow at first and faster with each good round. Once they are known in their own key, they also come by heart: more of the notes are hidden each time, until all are.
 - **Theme in both hands:** the theme of a passage can become an exercise for both hands, one or two octaves apart.
 

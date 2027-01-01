@@ -167,7 +167,21 @@ import Testing
             How often | Again and again | playing.repeats
             How often | Get faster when perfect | playing.pushes
             Repeats as printed | off | playing.asPrinted
-            Hands apart at first | off | playing.apart
+            Put away above | 90 | pieces.over
+            Put away for | 14 | pieces.days
+            Each further time longer by | 3 | pieces.growth
+            Other pieces between two cycles | 2 | pieces.rest
+            After each cycle more by | 1 | pieces.restGrowth
+            Bars of a section | 8 | pieces.section
+            More before and after a section | 100 | pieces.overlap
+            A section begins at | 80 | pieces.start
+            The whole with the metronome, slowest | 70 | pieces.slowest
+            Right in the first reading, at least | 60 | pieces.right
+            Easier after one that was too hard, by | 10 | pieces.step
+            Harder to play than to read, at most by | 10 | pieces.above
+            Bars of a new piece, at most | 24 | pieces.bars
+            When no short one is left | 200 | pieces.longer
+            Hands apart at first | on | pieces.apart
             New from Sight reading, a day | 3 | playing.made
             Done passages in another rhythm | 20 | playing.varied
             By heart | off | playing.heart
@@ -440,7 +454,7 @@ import Testing
             """),
         Change.on("Tempo and practice round", lines: """
             First tempo | 50 | push
-            A new progression after slower ones | 60 | push
+            A new exercise after slower ones | 60 | push
             The next day begins at | 70 | push
             Faster until the first mistake by | 30 | push
             After one mistake by | 15 | push
@@ -511,6 +525,8 @@ import Testing
             A session takes about | 10 | practiceBlock
             Other fields between two sessions of one | 1 | plan.between
             Questions in a row | 20 | plan.round
+            Octaves, leaps and the like come after | 10 | plan.others
+            Shorter notes once the rest is as fast | 90 | plan.together
             New areas a day in each training | 0 | practiceNew
             What you know comes back for at most | 30 | practiceBack
             What comes next is announced for | 8 | practiceCard
