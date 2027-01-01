@@ -1,0 +1,123 @@
+0.00 a row: there at the start, there in the menu
+0.00   Tempo · How fast · key Tempo · at ["Tempo"] · told [] · also ["slow", "fast"] · shown · a row · found as Tempo, Tempo, How fast, [], ["slow", "fast"]
+0.00   pages ["Tempo"] false false, ["Look"] false false, ["Look", "Notes"] false false, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 a row that is grey: there at the start, there in the menu
+0.00   Tempo · - · key Tempo · at ["Tempo"] · told [] · also [] · shown · a row · found as Tempo, Tempo, -, [], []
+0.00   pages ["Tempo"] false false, ["Look"] false false, ["Look", "Notes"] false false, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 a row with more room: there at the start, there in the menu
+0.00   Tempo · How fast · key Tempo · at ["Tempo"] · told [] · also [] · shown · a row · found as Tempo, Tempo, How fast, [], []
+0.00   pages ["Tempo"] false false, ["Look"] false false, ["Look", "Notes"] false false, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 a section with more room: there at the start, there in the menu
+0.00   Tempo · - · key Tempo · at ["Tempo"] · told [] · also [] · shown · a row · found as Tempo, Tempo, -, [], []
+0.00   pages ["Tempo"] false false, ["Look"] false false, ["Look", "Notes"] false false, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 none: not there at the start, not there in the menu
+0.00   pages ["Tempo"] false false, ["Look"] false false, ["Look", "Notes"] false false, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 a switch, true: there at the start, there in the menu
+0.00   Tempo · - · key Tempo · at ["Tempo"] · told [] · also ["slow"] · shown · a row · found as Tempo, Tempo, -, [], ["slow"]
+0.00   Volume · - · key Volume · at ["Volume"] · told [] · also [] · shown · a row · found as Volume, Volume, -, [], []
+0.00   pages ["Tempo"] false false, ["Look"] false false, ["Look", "Notes"] false false, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 a switch in a switch, true: not there at the start, not there in the menu
+0.00   Volume · - · key Volume · at ["Volume"] · told [] · also [] · with “Sound” on at [] · a row · found as Volume, Volume, -, [], []
+0.00   pages ["Tempo"] false false, ["Look"] false false, ["Look", "Notes"] false false, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 only where it is, true: there at the start, there in the menu
+0.00   Tempo · - · key Tempo · at ["Tempo"] · told [] · also [] · shown · a row · found as Tempo, Tempo, -, [], []
+0.00   Look · - · key Look · at ["Look"] · told [] · also [] · shown · a page · found as Look, Look, -, [], []
+0.00   Look › Dark page · - · key Dark page · at ["Look", "Dark page"] · told ["Look"] · also [] · shown · a row · found as Look › Dark page, Dark page, -, ["Look"], []
+0.00   Look › Notes · How they look · key Notes · at ["Look", "Notes"] · told ["Look"] · also [] · shown · a page · found as Look › Notes, Notes, How they look, ["Look"], []
+0.00   Look › Notes › Heads › Size · In steps · key HeadsSize · at ["Look", "Notes", "Size"] · told ["Look", "Notes", "Heads"] · also ["small", "large"] · shown · a row · found as Look › Notes › Heads › Size, Size, In steps, ["Look", "Notes", "Heads"], ["small", "large"]
+0.00   Look › Dark page · Once more · key Dark page · at ["Look", "Dark page"] · told ["Look"] · also [] · shown · a row · found as Look › Dark page, Dark page, Once more, ["Look"], []
+0.00   pages ["Tempo"] false false, ["Look"] true true, ["Look", "Notes"] true true, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 one or the other, true: there at the start, there in the menu
+0.00   Tempo · - · key Tempo · at ["Tempo"] · told [] · also [] · shown · a row · found as Tempo, Tempo, -, [], []
+0.00   pages ["Tempo"] false false, ["Look"] false false, ["Look", "Notes"] false false, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 a page, true: there at the start, there in the menu
+0.00   Look · - · key Look · at ["Look"] · told [] · also [] · shown · a page · found as Look, Look, -, [], []
+0.00   Look › Dark page · - · key Dark page · at ["Look", "Dark page"] · told ["Look"] · also [] · shown · a row · found as Look › Dark page, Dark page, -, ["Look"], []
+0.00   Look › Notes · How they look · key Notes · at ["Look", "Notes"] · told ["Look"] · also [] · shown · a page · found as Look › Notes, Notes, How they look, ["Look"], []
+0.00   Look › Notes › Heads › Size · In steps · key HeadsSize · at ["Look", "Notes", "Size"] · told ["Look", "Notes", "Heads"] · also ["small", "large"] · shown · a row · found as Look › Notes › Heads › Size, Size, In steps, ["Look", "Notes", "Heads"], ["small", "large"]
+0.00   Look › Dark page · Once more · key Dark page · at ["Look", "Dark page"] · told ["Look"] · also [] · shown · a row · found as Look › Dark page, Dark page, Once more, ["Look"], []
+0.00   pages ["Tempo"] false false, ["Look"] true true, ["Look", "Notes"] true true, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 a page behind a switch, true: there at the start, there in the menu
+0.00   Look · - · key Look · at ["Look"] · told [] · also [] · shown · a page · found as Look, Look, -, [], []
+0.00   Look › Dark page · - · key Dark page · at ["Look", "Dark page"] · told ["Look"] · also [] · shown · a row · found as Look › Dark page, Dark page, -, ["Look"], []
+0.00   Look › Notes · How they look · key Notes · at ["Look", "Notes"] · told ["Look"] · also [] · shown · a page · found as Look › Notes, Notes, How they look, ["Look"], []
+0.00   Look › Notes › Heads › Size · In steps · key HeadsSize · at ["Look", "Notes", "Size"] · told ["Look", "Notes", "Heads"] · also ["small", "large"] · shown · a row · found as Look › Notes › Heads › Size, Size, In steps, ["Look", "Notes", "Heads"], ["small", "large"]
+0.00   Look › Dark page · Once more · key Dark page · at ["Look", "Dark page"] · told ["Look"] · also [] · shown · a row · found as Look › Dark page, Dark page, Once more, ["Look"], []
+0.00   pages ["Tempo"] false false, ["Look"] true true, ["Look", "Notes"] true true, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 with a name of its own, true: there at the start, there in the menu
+0.00   Beat › Tempo · - · key BeatTempo · at ["Tempo"] · told ["Beat"] · also [] · shown · a row · found as Beat › Tempo, Tempo, -, ["Beat"], []
+0.00   Beat › Look · - · key BeatLook · at ["Look"] · told ["Beat"] · also [] · shown · a page · found as Beat › Look, Look, -, ["Beat"], []
+0.00   Look › Dark page · - · key Dark page · at ["Look", "Dark page"] · told ["Look"] · also [] · shown · a row · found as Look › Dark page, Dark page, -, ["Look"], []
+0.00   Look › Notes · How they look · key Notes · at ["Look", "Notes"] · told ["Look"] · also [] · shown · a page · found as Look › Notes, Notes, How they look, ["Look"], []
+0.00   Look › Notes › Heads › Size · In steps · key HeadsSize · at ["Look", "Notes", "Size"] · told ["Look", "Notes", "Heads"] · also ["small", "large"] · shown · a row · found as Look › Notes › Heads › Size, Size, In steps, ["Look", "Notes", "Heads"], ["small", "large"]
+0.00   Look › Dark page · Once more · key Dark page · at ["Look", "Dark page"] · told ["Look"] · also [] · shown · a row · found as Look › Dark page, Dark page, Once more, ["Look"], []
+0.00   pages ["Tempo"] false false, ["Look"] true true, ["Look", "Notes"] true true, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 a switch, false: not there at the start, not there in the menu
+0.00   Tempo · - · key Tempo · at ["Tempo"] · told [] · also ["slow"] · with “Metronome” at “each beat” at [] · a row · found as Tempo, Tempo, -, [], ["slow"]
+0.00   Volume · - · key Volume · at ["Volume"] · told [] · also [] · with “Metronome” at “each beat” at [] · a row · found as Volume, Volume, -, [], []
+0.00   pages ["Tempo"] false false, ["Look"] false false, ["Look", "Notes"] false false, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 a switch in a switch, false: not there at the start, not there in the menu
+0.00   Volume · - · key Volume · at ["Volume"] · told [] · also [] · with “Metronome” on at [] · a row · found as Volume, Volume, -, [], []
+0.00   pages ["Tempo"] false false, ["Look"] false false, ["Look", "Notes"] false false, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 only where it is, false: not there at the start, not there in the menu
+0.00   pages ["Tempo"] false false, ["Look"] false false, ["Look", "Notes"] false false, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 one or the other, false: there at the start, there in the menu
+0.00   Look · - · key Look · at ["Look"] · told [] · also [] · shown · a page · found as Look, Look, -, [], []
+0.00   Look › Dark page · - · key Dark page · at ["Look", "Dark page"] · told ["Look"] · also [] · shown · a row · found as Look › Dark page, Dark page, -, ["Look"], []
+0.00   Look › Notes · How they look · key Notes · at ["Look", "Notes"] · told ["Look"] · also [] · shown · a page · found as Look › Notes, Notes, How they look, ["Look"], []
+0.00   Look › Notes › Heads › Size · In steps · key HeadsSize · at ["Look", "Notes", "Size"] · told ["Look", "Notes", "Heads"] · also ["small", "large"] · with “Colors” on at ["Look", "Notes"] · a row · found as Look › Notes › Heads › Size, Size, In steps, ["Look", "Notes", "Heads"], ["small", "large"]
+0.00   Look › Dark page · Once more · key Dark page · at ["Look", "Dark page"] · told ["Look"] · also [] · shown · a row · found as Look › Dark page, Dark page, Once more, ["Look"], []
+0.00   pages ["Tempo"] false false, ["Look"] true true, ["Look", "Notes"] true true, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 a page, false: there at the start, there in the menu
+0.00   Look · - · key Look · at ["Look"] · told [] · also [] · shown · a page · found as Look, Look, -, [], []
+0.00   Look › Dark page · - · key Dark page · at ["Look", "Dark page"] · told ["Look"] · also [] · shown · a row · found as Look › Dark page, Dark page, -, ["Look"], []
+0.00   Look › Notes · How they look · key Notes · at ["Look", "Notes"] · told ["Look"] · also [] · shown · a page · found as Look › Notes, Notes, How they look, ["Look"], []
+0.00   Look › Notes › Heads › Size · In steps · key HeadsSize · at ["Look", "Notes", "Size"] · told ["Look", "Notes", "Heads"] · also ["small", "large"] · with “Colors” on at ["Look", "Notes"] · a row · found as Look › Notes › Heads › Size, Size, In steps, ["Look", "Notes", "Heads"], ["small", "large"]
+0.00   Look › Dark page · Once more · key Dark page · at ["Look", "Dark page"] · told ["Look"] · also [] · shown · a row · found as Look › Dark page, Dark page, Once more, ["Look"], []
+0.00   pages ["Tempo"] false false, ["Look"] true true, ["Look", "Notes"] true true, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 a page behind a switch, false: not there at the start, not there in the menu
+0.00   Look · - · key Look · at ["Look"] · told [] · also [] · with “Sound” on at [] · a page · found as Look, Look, -, [], []
+0.00   Look › Dark page · - · key Dark page · at ["Look", "Dark page"] · told ["Look"] · also [] · with “Sound” on at [] · a row · found as Look › Dark page, Dark page, -, ["Look"], []
+0.00   Look › Notes · How they look · key Notes · at ["Look", "Notes"] · told ["Look"] · also [] · with “Sound” on at [] · a page · found as Look › Notes, Notes, How they look, ["Look"], []
+0.00   Look › Notes › Heads › Size · In steps · key HeadsSize · at ["Look", "Notes", "Size"] · told ["Look", "Notes", "Heads"] · also ["small", "large"] · with “Sound” on at [] · a row · found as Look › Notes › Heads › Size, Size, In steps, ["Look", "Notes", "Heads"], ["small", "large"]
+0.00   Look › Dark page · Once more · key Dark page · at ["Look", "Dark page"] · told ["Look"] · also [] · with “Sound” on at [] · a row · found as Look › Dark page, Dark page, Once more, ["Look"], []
+0.00   pages ["Tempo"] false false, ["Look"] false false, ["Look", "Notes"] false false, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 with a name of its own, false: there at the start, there in the menu
+0.00   Beat › Tempo · - · key BeatTempo · at ["Tempo"] · told ["Beat"] · also [] · shown · a row · found as Beat › Tempo, Tempo, -, ["Beat"], []
+0.00   Beat › Look · - · key BeatLook · at ["Look"] · told ["Beat"] · also [] · shown · a page · found as Beat › Look, Look, -, ["Beat"], []
+0.00   Look › Dark page · - · key Dark page · at ["Look", "Dark page"] · told ["Look"] · also [] · shown · a row · found as Look › Dark page, Dark page, -, ["Look"], []
+0.00   Look › Notes · How they look · key Notes · at ["Look", "Notes"] · told ["Look"] · also [] · shown · a page · found as Look › Notes, Notes, How they look, ["Look"], []
+0.00   Look › Notes › Heads › Size · In steps · key HeadsSize · at ["Look", "Notes", "Size"] · told ["Look", "Notes", "Heads"] · also ["small", "large"] · with “Colors” on at ["Look", "Notes"] · a row · found as Look › Notes › Heads › Size, Size, In steps, ["Look", "Notes", "Heads"], ["small", "large"]
+0.00   Look › Dark page · Once more · key Dark page · at ["Look", "Dark page"] · told ["Look"] · also [] · shown · a row · found as Look › Dark page, Dark page, Once more, ["Look"], []
+0.00   pages ["Tempo"] false false, ["Look"] true true, ["Look", "Notes"] true true, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 several: there at the start, there in the menu
+0.00   Tempo · - · key Tempo · at ["Tempo"] · told [] · also [] · shown · a row · found as Tempo, Tempo, -, [], []
+0.00   Volume · - · key Volume · at ["Volume"] · told [] · also [] · shown · a row · found as Volume, Volume, -, [], []
+0.00   Tempo · - · key Tempo · at ["Tempo"] · told [] · also [] · shown · a row · found as Tempo, Tempo, -, [], []
+0.00   pages ["Tempo"] false false, ["Look"] false false, ["Look", "Notes"] false false, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 several pages: there at the start, there in the menu
+0.00   Look · - · key Look · at ["Look"] · told [] · also [] · shown · a page · found as Look, Look, -, [], []
+0.00   Look › Tempo · - · key Tempo · at ["Look", "Tempo"] · told ["Look"] · also [] · shown · a row · found as Look › Tempo, Tempo, -, ["Look"], []
+0.00   Order · - · key Order · at ["Order"] · told [] · also [] · shown · a page · found as Order, Order, -, [], []
+0.00   Order › Tempo · - · key Tempo · at ["Order", "Tempo"] · told ["Order"] · also [] · shown · a row · found as Order › Tempo, Tempo, -, ["Order"], []
+0.00   pages ["Tempo"] false false, ["Look"] true true, ["Look", "Notes"] false false, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] true true, [] false false
+0.00 of none: not there at the start, not there in the menu
+0.00   pages ["Tempo"] false false, ["Look"] false false, ["Look", "Notes"] false false, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 words between: there at the start, there in the menu
+0.00   pages ["Tempo"] false false, ["Look"] false false, ["Look", "Notes"] false false, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 only at the start: there at the start, not there in the menu
+0.00   pages ["Tempo"] false false, ["Look"] false false, ["Look", "Notes"] false false, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 a list: there at the start, there in the menu
+0.00   Order · What comes first · key Order · at ["Order"] · told [] · also [] · shown · a page · found as Order, Order, What comes first, [], []
+0.00   pages ["Tempo"] false false, ["Look"] false false, ["Look", "Notes"] false false, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] true true, [] false false
+0.00 with words above and below: there at the start, there in the menu
+0.00   Tempo · - · key Tempo · at ["Tempo"] · told [] · also [] · shown · a row · found as Tempo, Tempo, -, [], []
+0.00   pages ["Tempo"] false false, ["Look"] false false, ["Look", "Notes"] false false, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 with words below: there at the start, there in the menu
+0.00   Tempo · - · key Tempo · at ["Tempo"] · told [] · also [] · shown · a row · found as Tempo, Tempo, -, [], []
+0.00   pages ["Tempo"] false false, ["Look"] false false, ["Look", "Notes"] false false, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 with words above: there at the start, there in the menu
+0.00   Tempo · - · key Tempo · at ["Tempo"] · told [] · also [] · shown · a row · found as Tempo, Tempo, -, [], []
+0.00   pages ["Tempo"] false false, ["Look"] false false, ["Look", "Notes"] false false, ["Look", "Notes", "Heads"] false false, ["Look", "Other"] false false, ["Order"] false false, [] false false
+0.00 once: A [] true, B [] true
+0.00 usual: How fast Usual: 80. · Usual: 80. · How fast

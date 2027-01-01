@@ -1,0 +1,48 @@
+0.00 in -7: 47...78 8 lines f7a0865ce8d4e8a0, -7 -, fits true
+0.00 in -6: "" by "", 80 a minute
+bar 0
+key -6
+  0: Gb4:4 Ab4:4 Bb4:4 Cb5:4
+  1: Gb2:1
+bar 1
+  0: Db5:1
+  1: Gb2:1, fits true
+0.00 in -5: 49...80 8 lines 669764cc7b43f662, -5 -, fits true
+0.00 in -4: 44...75 8 lines 7a4c70707357698d, -4 -, fits true
+0.00 in -3: 51...82 8 lines 3c8ede9d11a9b078, -3 -, fits true
+0.00 in -2: 46...77 8 lines 2e2f935d91bb0e1d, -2 -, fits true
+0.00 in -1: 41...72 8 lines ae2b3299fe3d7aca, -1 -, fits true
+0.00 in 0: 48...79 7 lines a4287a8a643b945d, - -, fits true
+0.00 in 1: "" by "", 80 a minute
+bar 0
+key 1
+  0: G4:4 A4:4 B4:4 C5:4
+  1: G2:1
+bar 1
+  0: D5:1
+  1: G2:1, fits true
+0.00 in 2: 50...81 8 lines 2ac392ecdef7b74f, 2 -, fits true
+0.00 in 3: 45...76 8 lines 2c6cae821248578, 3 -, fits true
+0.00 in 4: 52...83 8 lines 42f0ed3b71adcd5e, 4 -, fits true
+0.00 in 5: 47...78 8 lines 602ba7ee9a713874, 5 -, fits true
+0.00 in 6: 42...73 8 lines d5dffddca82aa9f8, 6 -, fits true
+0.00 in 7: 49...80 8 lines 56409c86b4d4e424, 7 -, fits true
+0.00 bars 0..<1 alone
+"" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:1
+bar 1
+480 long
+  0: G5:4
+  1: C3:4
+0.00 without the beat after them 5 lines 7319f5595f19c97b, slurs 0
+0.00 bars 1..<2 alone
+"" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: G5:1
+  1: C3:1
+0.00 without the beat after them 5 lines 60c00cee80437eec, slurs 0
+0.00 without what earlier versions did not keep: 7 lines a4287a8a643b945d, fitted 7 lines a4287a8a643b945d, loose groups [0, 0], in bar 99 0

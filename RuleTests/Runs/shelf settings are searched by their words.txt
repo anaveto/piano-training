@@ -1,0 +1,274 @@
+0.00 “tempo”: Sight reading Tempo, Technique Tempo, Metronome Ticks between slow beats
+0.00 “Tempo”: Sight reading Tempo, Technique Tempo, Metronome Ticks between slow beats
+0.00 “temp”: Sight reading Tempo, Technique Tempo, Metronome Ticks between slow beats
+0.00 “tmpo”: Sight reading Tempo, Technique Tempo, Metronome Ticks between slow beats
+0.00 “tepmo”: Sight reading Tempo, Technique Tempo, Metronome Ticks between slow beats
+0.00 “tempos”: Sight reading Tempo, Technique Tempo, Metronome Ticks between slow beats
+0.00 “speed”: Sight reading Tempo, Technique Tempo, Metronome Ticks between slow beats
+0.00 “how fast”: Sight reading Tempo, Technique Tempo, Metronome Ticks between slow beats
+0.00 “fast”: Sight reading Tempo, Technique Tempo, Metronome Ticks between slow beats
+0.00 “faster”: Sight reading Tempo, Technique Tempo, Metronome Ticks between slow beats
+0.00 “bpm”: Sight reading Tempo, Technique Tempo, Metronome Ticks between slow beats
+0.00 “pace”: Sight reading Tempo, Technique Tempo, Metronome Ticks between slow beats
+0.00 “quick”: Sight reading Tempo, Technique Tempo, Metronome Ticks between slow beats
+0.00 “slow beats”: Metronome Ticks between slow beats, Sight reading Tempo, Metronome Beat volume,  Metronome
+0.00 “slwo”: Metronome Ticks between slow beats, Sight reading Tempo, Technique Tempo
+0.00 “metronome”:  Metronome, Metronome Ticks between slow beats, Metronome Beat volume
+0.00 “metronme”:  Metronome, Metronome Ticks between slow beats, Metronome Beat volume
+0.00 “metronom”:  Metronome, Metronome Ticks between slow beats, Metronome Beat volume
+0.00 “click”:  Metronome, Metronome Ticks between slow beats, Metronome Beat volume
+0.00 “tick”:  Metronome, Metronome Ticks between slow beats, Metronome Beat volume
+0.00 “ticks”: Metronome Ticks between slow beats,  Metronome, Metronome Beat volume
+0.00 “beat volume”: Metronome Beat volume
+0.00 “volume beat”: Metronome Beat volume
+0.00 “loud”: Metronome Beat volume,  Metronome
+0.00 “louder”: Metronome Beat volume,  Metronome
+0.00 “loudest”: Metronome Beat volume,  Metronome
+0.00 “loudness”: Metronome Beat volume,  Metronome
+0.00 “quiet”: Metronome Beat volume,  Metronome
+0.00 “beep”:  Metronome, Metronome Ticks between slow beats, Metronome Beat volume
+0.00 “beet”:  Metronome, Metronome Beat volume, Metronome Ticks between slow beats, Sight reading Tempo
+0.00 “volum”: Metronome Beat volume,  Metronome
+0.00 “turn down”: Metronome Beat volume
+0.00 “turn up”: Metronome Beat volume
+0.00 “turn_up”: Metronome Beat volume
+0.00 “count in”:  Metronome, Sight reading Time before a new key signature
+0.00 “countin”:  Metronome, Sight reading Time before a new key signature
+0.00 “countdown”:  Metronome, Sight reading Time before a new key signature
+0.00 “colour”: Look Colors of the notes, Look Dark page
+0.00 “colours”: Look Colors of the notes, Look Dark page
+0.00 “color”: Look Colors of the notes, Look Dark page
+0.00 “coloured notes”: Look Colors of the notes
+0.00 “grey”: 
+0.00 “gray”: 
+0.00 “favourite”: Pieces Favorites first
+0.00 “favourites”: Pieces Favorites first
+0.00 “memorise”: Pieces Memorize
+0.00 “memorising”: Pieces Memorize
+0.00 “memorize”: Pieces Memorize
+0.00 “metre”: Sight reading Time before a new key signature
+0.00 “centre”: 
+0.00 “practise”: 
+0.00 “practice”: 
+0.00 “honour”: 
+0.00 “our”: Signs 4 sharps, Signs 4 flats, Tunes Étude of the garden no. 4
+0.00 “dark”: Look Dark page, Look Colors of the notes, Pieces Repeats as printed
+0.00 “night”: Look Dark page, Look Colors of the notes, Pieces Repeats as printed
+0.00 “theme”: Look Dark page, Look Colors of the notes, Pieces Repeats as printed
+0.00 “red”: Look Colors of the notes, Look Dark page
+0.00 “green”: Look Colors of the notes, Look Dark page
+0.00 “blue”: Look Colors of the notes, Look Dark page
+0.00 “size”: Look Size of the music
+0.00 “bigger”: Look Size of the music
+0.00 “biggest”: Look Size of the music
+0.00 “sizes”: Look Size of the music
+0.00 “small”: Look Size of the music
+0.00 “large”: Look Size of the music
+0.00 “zoom”: Look Size of the music
+0.00 “stave”: Look Size of the music
+0.00 “staff”: Look Size of the music
+0.00 “page”: Look Dark page, Pieces Repeats as printed
+0.00 “hand”: Technique Hands, Pieces Ghost's hand
+0.00 “hands”: Technique Hands, Pieces Ghost's hand
+0.00 “left hand”: Technique Hands, Pedals Left pedal, Pieces Ghost's hand
+0.00 “right alone”: Technique Hands, Pedals Right pedal
+0.00 “both”: Technique Hands
+0.00 “fingering”: Look Fingering, Technique The 4th finger
+0.00 “fingerings”: Look Fingering, Technique The 4th finger
+0.00 “finger”: Technique The 4th finger, Look Fingering
+0.00 “fourth finger”: Look Fingering, Technique The 4th finger, Signs 4 sharps, Signs 4 flats, Tunes Étude of the garden no. 4
+0.00 “4th finger”: Technique The 4th finger, Look Fingering
+0.00 “4 finger”: Technique The 4th finger, Look Fingering, Signs 4 sharps, Signs 4 flats, Tunes Étude of the garden no. 4
+0.00 “four”: Signs 4 sharps, Signs 4 flats, Tunes Étude of the garden no. 4
+0.00 “pedal”:  Pedals, Pedals Right pedal, Pedals Left pedal
+0.00 “pedals”:  Pedals, Pedals Right pedal, Pedals Left pedal
+0.00 “pedall”:  Pedals, Pedals Right pedal, Pedals Left pedal
+0.00 “right pedal”: Pedals Right pedal,  Pedals, Pedals Left pedal
+0.00 “pedal right”: Pedals Right pedal,  Pedals, Pedals Left pedal
+0.00 “rightpedal”: Pedals Right pedal
+0.00 “right pedal pause”: Pedals Right pedal,  Pedals
+0.00 “skip”: Pedals Left pedal
+0.00 “nothing”: Pedals Right pedal, Pedals Left pedal
+0.00 “start”: Pedals Right pedal, Pedals Left pedal, Pieces Favorites first
+0.00 “remind”: Messages Remind me
+0.00 “reminder”: Messages Remind me
+0.00 “message”:  Messages, Messages Remind me
+0.00 “messages”:  Messages, Messages Remind me
+0.00 “notify”: Messages Remind me
+0.00 “break”: Messages Remind me, Pedals Right pedal
+0.00 “tired”: Messages Remind me
+0.00 “how do I change the tempo”: Sight reading Tempo, Technique Tempo, Metronome Ticks between slow beats
+0.00 “the”: Technique The 4th finger, Look Colors of the notes, Look Size of the music, Tunes Waltz of the river no. 1, Tunes Song of the hill no. 2, Tunes March of the lake no. 3, Tunes Étude of the garden no. 4
+0.00 “a”: Order A, Keys A major, Keys A minor, Sight reading Time before a new key signature, Strictness Short: held for at most, Order A♭, Order Am
+0.00 “to the”: Pieces Favorites first, Technique The 4th finger, Look Colors of the notes, Look Size of the music, Tunes Waltz of the river no. 1, Tunes Song of the hill no. 2, Tunes March of the lake no. 3
+0.00 “I want to set the pedal”:  Pedals, Pedals Right pedal, Pedals Left pedal
+0.00 “what does the left pedal do”: Pedals Left pedal,  Pedals, Pedals Right pedal
+0.00 “ghosts”: Pieces Ghost's hand
+0.00 “ghost’s”: Pieces Ghost's hand
+0.00 “ghost's hand”: Pieces Ghost's hand, Technique Hands
+0.00 “sightreading”:  Sight reading
+0.00 “sight reading”:  Sight reading, Sight reading Tempo, Sight reading Time before a new key signature, Keys C major, Keys C minor, Keys C♯ major, Keys C♯ minor
+0.00 “sight-reading”:  Sight reading, Sight reading Tempo, Sight reading Time before a new key signature, Keys C major, Keys C minor, Keys C♯ major, Keys C♯ minor
+0.00 “sigth reading”:  Sight reading, Signs 6 sharps, Signs 6 flats
+0.00 “reading”:  Sight reading, Sight reading Tempo, Sight reading Time before a new key signature, Keys C major, Keys C minor, Keys C♯ major, Keys C♯ minor
+0.00 “readin”:  Sight reading, Sight reading Tempo, Sight reading Time before a new key signature, Keys C major, Keys C minor, Keys C♯ major, Keys C♯ minor
+0.00 “key signature”: Sight reading Time before a new key signature
+0.00 “keysignature”: Sight reading Time before a new key signature
+0.00 “signature”: Sight reading Time before a new key signature
+0.00 “new key”: Sight reading Time before a new key signature,  Sight reading
+0.00 “staccato”: 
+0.00 “short”: Strictness Short: held for at most, Sight reading Time before a new key signature
+0.00 “held”: Strictness Short: held for at most
+0.00 “strict”:  Strictness, Strictness Short: held for at most
+0.00 “strictnes”:  Strictness, Strictness Short: held for at most
+0.00 “tolerance”:  Strictness
+0.00 “C”: Kinds C, Order C, Keys C major, Keys C minor, Kinds Cm, Kinds C7, Kinds C6
+0.00 “c major”: Keys C major, Keys C♯ major, Keys D♭ major, Keys D major, Keys E♭ major, Keys E major, Keys F major
+0.00 “C major”: Keys C major, Keys C♯ major, Keys D♭ major, Keys D major, Keys E♭ major, Keys E major, Keys F major
+0.00 “Cmaj7”: Kinds Cmaj7, Order Cmaj7, Order C♯maj7, Order D♭maj7, Order Dmaj7, Order E♭maj7, Order Emaj7
+0.00 “C maj7”: Kinds Cmaj7, Order Cmaj7, Kinds Cm(maj7), Order Cm(maj7), Order C♯m(maj7), Order C♯maj7, Order D♭maj7
+0.00 “CΔ”: Kinds Cmaj7, Order Cmaj7, Keys C major
+0.00 “Cma7”: Kinds Cmaj7, Order Cmaj7, Order C♯maj7, Order D♭maj7, Order Dmaj7, Order E♭maj7, Order Emaj7
+0.00 “CM7”: Kinds Cmaj7, Order Cmaj7, Kinds Cm7, Order Cm7, Kinds Cm7♭5, Order Cm7♭5, Order C♯maj7
+0.00 “c major seventh”: Kinds Cmaj7, Order Cmaj7, Signs 7 sharps, Signs 7 flats, Order C♯maj7, Order D♭maj7, Order Dmaj7
+0.00 “c maj seven”: Kinds Cmaj7, Order Cmaj7, Order C♯maj7, Signs 7 sharps, Signs 7 flats, Order D♭maj7, Order Dmaj7
+0.00 “Cmj7”: 
+0.00 “Cm7”: Kinds Cm7, Order Cm7, Kinds Cm7♭5, Order Cm7♭5, Order C♯m7, Order D♭m7, Order Dm7
+0.00 “C minor 7”: Kinds Cm7, Order Cm7, Signs 7 sharps, Signs 7 flats, Kinds Cm7♭5, Order Cm7♭5, Order C♯m7
+0.00 “c minor seventh”: Kinds Cm7, Order Cm7, Signs 7 sharps, Signs 7 flats, Kinds Cm7♭5, Order Cm7♭5, Order C♯m7
+0.00 “C-7”: Kinds Cm7, Order Cm7, Signs 7 sharps, Signs 7 flats, Kinds Cm7♭5, Order Cm7♭5, Order C♯m7
+0.00 “C−7”: Kinds Cm7, Order Cm7, Signs 7 sharps, Signs 7 flats, Kinds Cm7♭5, Order Cm7♭5, Order C♯m7
+0.00 “Cmin7”: Kinds Cm7, Order Cm7, Kinds Cm7♭5, Order Cm7♭5, Order C♯m7, Order D♭m7, Order Dm7
+0.00 “Cmi7”: Kinds Cm7, Order Cm7, Kinds Cm7♭5, Order Cm7♭5, Order C♯m7, Order D♭m7, Order Dm7
+0.00 “cm7b5”: Kinds Cm7♭5, Order Cm7♭5, Order C♯m7♭5, Order D♭m7♭5, Order Dm7♭5, Order E♭m7♭5, Order Em7♭5
+0.00 “Cm7♭5”: Kinds Cm7♭5, Order Cm7♭5, Order C♯m7♭5, Order D♭m7♭5, Order Dm7♭5, Order E♭m7♭5, Order Em7♭5
+0.00 “Cø”: Kinds Cm7♭5, Order Cm7♭5
+0.00 “Cø7”: 
+0.00 “c half diminished”: Kinds Cm7♭5, Order Cm7♭5, Order C♯m7♭5, Order D♭m7♭5, Order Dm7♭5, Order E♭m7♭5, Order Em7♭5
+0.00 “c half diminished seventh”: Kinds Cm7♭5, Order Cm7♭5, Order C♯m7♭5, Order D♭m7♭5, Order Dm7♭5, Order E♭m7♭5, Order Em7♭5
+0.00 “C°”: Kinds Cdim, Order Cdim, Kinds Cdim7, Order Cdim7, Order C♯dim, Order D♭dim, Order Ddim
+0.00 “C°7”: Kinds Cdim7, Order Cdim7, Kinds Cdim, Order Cdim, Order C♯dim7, Order D♭dim7, Order Ddim7
+0.00 “Co7”: Kinds Cdim7, Order Cdim7, Order C♯dim7, Order D♭dim7, Order Ddim7, Order E♭dim7, Order Edim7
+0.00 “Cdim7”: Kinds Cdim7, Order Cdim7, Kinds Cdim, Order Cdim, Order C♯dim7, Order D♭dim7, Order Ddim7
+0.00 “c diminished”: Kinds Cdim, Order Cdim, Order C♯dim, Order D♭dim, Order Ddim, Order E♭dim, Order Edim
+0.00 “c fully diminished”: Kinds Cdim7, Order Cdim7, Order C♯dim7, Order D♭dim7, Order Ddim7, Order E♭dim7, Order Edim7
+0.00 “C+”: Kinds Caug, Order Caug, Kinds C, Order C, Keys C major, Keys C minor, Chords Chosen chords
+0.00 “Caug”: Kinds Caug, Order Caug, Order C♯aug, Order D♭aug, Order Daug, Order E♭aug, Order Eaug
+0.00 “c augmented”: Kinds Caug, Order Caug, Order C♯aug, Order D♭aug, Order Daug, Order E♭aug, Order Eaug
+0.00 “Csus4”: Kinds Csus4, Order Csus4, Order C♯sus4, Order D♭sus4, Order Dsus4, Order E♭sus4, Order Esus4
+0.00 “Csus”: Kinds Csus4, Order Csus4
+0.00 “c suspended fourth”: Kinds Csus4, Order Csus4, Order C♯sus4, Order D♭sus4, Order Dsus4, Order E♭sus4, Order Esus4
+0.00 “C6”: Kinds C6, Order C6, Kinds C6/9, Order C6/9
+0.00 “c sixth”: Kinds C6, Order C6, Kinds C6/9, Order C6/9
+0.00 “C6/9”: Kinds C6/9, Order C6/9, Order C♯6/9, Order D♭6/9, Order D6/9, Order E♭6/9, Order E6/9
+0.00 “C69”: Kinds C6/9, Order C6/9, Order C♯6/9, Order D♭6/9, Order D6/9, Order E♭6/9, Order E6/9
+0.00 “Cadd9”: Kinds Cadd9, Order Cadd9, Order C♯add9, Order D♭add9, Order Dadd9, Order E♭add9, Order Eadd9
+0.00 “c added ninth”: Kinds Cadd9, Order Cadd9, Order C♯add9, Order D♭add9, Order Dadd9, Order E♭add9, Order Eadd9
+0.00 “C7#9”: Kinds C7♯9, Order C7♯9, Order C♯7♯9, Order D♭7♯9, Order D7♯9, Order E♭7♯9, Order E7♯9
+0.00 “C7♯9”: Kinds C7♯9, Order C7♯9, Order C♯7♯9, Order D♭7♯9, Order D7♯9, Order E♭7♯9, Order E7♯9
+0.00 “C7+9”: Kinds C7♯9, Order C7♯9, Order C♯7♯9, Order D♭7♯9, Order D7♯9, Order E♭7♯9, Order E7♯9
+0.00 “C7-9”: Kinds C7♭9, Order C7♭9, Order C♯7♭9, Order D♭7♭9, Order D7♭9, Order E♭7♭9, Order E7♭9
+0.00 “C7b9”: Kinds C7♭9, Order C7♭9, Order C♯7♭9, Order D♭7♭9, Order D7♭9, Order E♭7♭9, Order E7♭9
+0.00 “C7(b9)”: Kinds C7♭9, Order C7♭9, Order C♯7♭9, Order D♭7♭9, Order D7♭9, Order E♭7♭9, Order E7♭9
+0.00 “Cm(maj7)”: Kinds Cm(maj7), Order Cm(maj7), Order C♯m(maj7), Order D♭m(maj7), Order Dm(maj7), Order E♭m(maj7), Order Em(maj7)
+0.00 “CmM7”: Kinds Cm(maj7), Order Cm(maj7), Order C♯m(maj7), Order D♭m(maj7), Order Dm(maj7), Order E♭m(maj7), Order Em(maj7)
+0.00 “c minor major seventh”: Kinds Cm(maj7), Order Cm(maj7), Signs 7 sharps, Signs 7 flats, Order C♯m(maj7), Order D♭m(maj7), Order Dm(maj7)
+0.00 “C7alt”: Kinds C7alt, Order C7alt, Order C♯7alt, Order D♭7alt, Order D7alt, Order E♭7alt, Order E7alt
+0.00 “c altered”: Kinds C, Order C, Keys C major, Keys C minor, Kinds Cm, Kinds C7, Kinds C6
+0.00 “c dominant seventh”: Kinds C7, Order C7, Kinds C7♭9, Kinds C7♯9, Order C7♭9, Order C7♯9
+0.00 “C13”: Kinds C13, Order C13, Order C♯13, Order D♭13, Order D13, Order E♭13, Order E13
+0.00 “c thirteenth”: Kinds C13, Order C13, Order C♯13, Order D♭13, Order D13, Order E♭13, Order E13
+0.00 “C9”: Kinds C9, Order C9
+0.00 “c ninth”: Kinds C9, Order C9, Kinds C6/9, Order C6/9, Order C♯6/9
+0.00 “Bb7”: Order B♭7, Order B♭7♭9, Order B♭7♯9, Order B♭7alt
+0.00 “B♭7”: Order B♭7, Order B♭7♭9, Order B♭7♯9, Order B♭7alt
+0.00 “b flat 7”: Order B♭7, Order B♭7♭9, Order B♭7♯9, Order B♭7alt
+0.00 “B-flat seventh”: Order B♭7, Order B♭7♭9, Order B♭7♯9, Order B♭7alt
+0.00 “bb minor”: Keys B♭ minor, Order B♭m, Signs 5 flats, Signs 7 sharps, Signs 2 flats
+0.00 “b flat minor”: Keys B♭ minor, Order B♭m, Signs 5 flats, Signs 7 sharps, Signs 2 flats
+0.00 “Bbm”: Order B♭m, Keys B♭ minor, Signs 5 flats, Order B♭m7, Order B♭m6, Order B♭m9, Order B♭m(maj7)
+0.00 “bes”: 
+0.00 “A#7”: Order B♭7
+0.00 “D#m7”: Order E♭m7, Kinds Cm7, Order Cm7, Order C♯m7, Order D♭m7, Order Dm7, Order Em7
+0.00 “d sharp minor 7”: Order E♭m7, Kinds Cm7, Order Cm7, Order C♯m7, Order D♭m7, Order Dm7, Order Em7
+0.00 “Gb”: Signs 6 flats, Order F♯
+0.00 “g flat major”: Signs 6 flats, Keys F♯ major, Signs 6 sharps, Keys C major, Keys C♯ major, Keys D♭ major, Keys D major
+0.00 “F#”: Order F♯, Keys F♯ major, Keys F♯ minor, Order F♯m, Order F♯7, Order F♯6, Order F♯9
+0.00 “f sharp”: Order F♯, Keys F♯ major, Keys F♯ minor, Order F♯m, Order F♯7, Order F♯6, Order F♯9
+0.00 “f sharp minor”: Keys F♯ minor, Order F♯m, Signs 3 sharps, Order F♯m7, Order F♯m6, Order F♯m9, Keys F♯ major
+0.00 “F#m”: Order F♯m, Keys F♯ minor, Signs 3 sharps, Order F♯m7, Order F♯m6, Order F♯m9, Order F♯m(maj7)
+0.00 “fis”: 
+0.00 “C#m”: Order C♯m, Keys C♯ minor, Signs 4 sharps, Order C♯m7, Order C♯m6, Order C♯m9, Order C♯m(maj7)
+0.00 “db”: Order D♭, Keys D♭ major, Keys D♭ minor, Order D♭m, Order D♭7, Order D♭6, Order D♭9
+0.00 “D♭ major”: Keys D♭ major, Signs 5 flats, Keys C♯ major, Signs 7 sharps, Keys C major, Keys D major, Keys E♭ major
+0.00 “eb”: Order E♭, Keys E♭ major, Keys E♭ minor, Order E♭m, Order E♭7, Order E♭6, Order E♭9
+0.00 “E flat”: Order E♭, Keys E♭ major, Keys E♭ minor, Order E♭m, Order E♭7, Order E♭6, Order E♭9
+0.00 “ab m7”: Order A♭m7, Order A♭m7♭5, Kinds Cm7, Order Cm7, Order C♯m7, Order D♭m7, Order Dm7
+0.00 “h7”: 
+0.00 “m7”: Kinds Cm7, Order Cm7, Order C♯m7, Order D♭m7, Order Dm7, Order E♭m7, Order Em7
+0.00 “maj7”: Order Am(maj7), Kinds Cm(maj7), Order Cm(maj7), Order C♯m(maj7), Order D♭m(maj7), Order Dm(maj7), Order E♭m(maj7)
+0.00 “7alt”: Kinds C7alt, Order C7alt, Order C♯7alt, Order D♭7alt, Order D7alt, Order E♭7alt, Order E7alt
+0.00 “m7b5”: Kinds Cm7♭5, Order Cm7♭5, Order C♯m7♭5, Order D♭m7♭5, Order Dm7♭5, Order E♭m7♭5, Order Em7♭5
+0.00 “sus4”: Kinds Csus4, Order Csus4, Order C♯sus4, Order D♭sus4, Order Dsus4, Order E♭sus4, Order Esus4
+0.00 “dim”: Kinds Cdim, Order Cdim, Order D♭dim, Order Ddim, Order E♭dim, Order Edim, Order Fdim
+0.00 “13”: Tunes March of the river no. 13, Kinds C13, Order C13, Order C♯13, Order D♭13, Order D13, Order E♭13
+0.00 “3 flats”: Signs 3 flats, Signs 3 sharps, Tunes March of the lake no. 3, Signs 2 flats, Signs 4 flats, Signs 5 flats, Signs 6 flats
+0.00 “three flats”: Signs 3 flats, Signs 3 sharps, Signs 2 flats, Signs 4 flats, Signs 5 flats, Signs 6 flats, Signs 7 flats
+0.00 “e flat major signature”: Keys E♭ major, Signs 3 flats, Sight reading Time before a new key signature
+0.00 “2 sharps”: Signs 2 sharps, Signs 2 flats, Tunes Song of the hill no. 2, Signs 3 sharps, Signs 4 sharps, Signs 5 sharps, Signs 6 sharps
+0.00 “4 sharps”: Signs 4 sharps, Signs 4 flats, Tunes Étude of the garden no. 4, Signs 2 sharps, Signs 3 sharps, Signs 5 sharps, Signs 6 sharps
+0.00 “sharps”: Signs 2 sharps, Signs 3 sharps, Signs 4 sharps, Signs 5 sharps, Signs 6 sharps, Signs 7 sharps, Signs 1 sharp
+0.00 “flats”: Signs 2 flats, Signs 3 flats, Signs 4 flats, Signs 5 flats, Signs 6 flats, Signs 7 flats, Signs 1 flat
+0.00 “1 flat”: Signs 1 flat
+0.00 “c minro”: Keys C minor, Kinds Cm, Order Cm, Signs 3 flats, Keys C♯ minor
+0.00 “c mnior 7”: Kinds Cm7, Order Cm7, Kinds Cm7♭5, Order Cm7♭5, Order C♯m7, Order D♭m7, Order Dm7
+0.00 “diminshed”: 
+0.00 “c diminishd”: Kinds Cdim, Order Cdim, Order C♯dim, Order D♭dim, Order Ddim, Order E♭dim, Order Edim
+0.00 “augmentd”: 
+0.00 “seventh”: Signs 7 sharps, Signs 7 flats, Tunes Song of the lake no. 7
+0.00 “C/E”: Order E, Order E♭, Order Em, Order E7, Order E6, Order E9, Order E♭m
+0.00 “6/9”: Kinds C6/9, Order C6/9, Order C♯6/9, Order D♭6/9, Order D6/9, Order E♭6/9, Order E6/9
+0.00 “Dmja9”: 
+0.00 “Cm7x”: 
+0.00 “7”: Signs 7 sharps, Signs 7 flats, Tunes Song of the lake no. 7, Tunes Air of the hill no. 70, Tunes Waltz of the lake no. 71, Tunes Song of the garden no. 72, Tunes March of the river no. 73
+0.00 “waltz”: Tunes Waltz of the river no. 1, Tunes Waltz of the hill no. 6, Tunes Waltz of the lake no. 11, Tunes Waltz of the garden no. 16, Tunes Waltz of the river no. 21, Tunes Waltz of the hill no. 26, Tunes Waltz of the lake no. 31
+0.00 “walz”: Tunes Waltz of the river no. 1, Tunes Waltz of the hill no. 6, Tunes Waltz of the lake no. 11, Tunes Waltz of the garden no. 16, Tunes Waltz of the river no. 21, Tunes Waltz of the hill no. 26, Tunes Waltz of the lake no. 31
+0.00 “waltz of the river”: Tunes Waltz of the river no. 1, Tunes Waltz of the river no. 21, Tunes Waltz of the river no. 41, Tunes Waltz of the river no. 61, Tunes Waltz of the hill no. 6, Tunes Waltz of the lake no. 11, Tunes Waltz of the garden no. 16
+0.00 “river waltz”: Tunes Waltz of the river no. 1, Tunes Waltz of the river no. 21, Tunes Waltz of the river no. 41, Tunes Waltz of the river no. 61, Tunes Waltz of the hill no. 6, Tunes Waltz of the lake no. 11, Tunes Waltz of the garden no. 16
+0.00 “wal riv”: Tunes Waltz of the river no. 1, Tunes Waltz of the river no. 21, Tunes Waltz of the river no. 41, Tunes Waltz of the river no. 61, Tunes Waltz of the hill no. 6, Tunes Waltz of the lake no. 11, Tunes Waltz of the garden no. 16
+0.00 “etude”: Tunes Étude of the garden no. 4, Tunes Étude of the river no. 9, Tunes Étude of the hill no. 14, Tunes Étude of the lake no. 19, Tunes Étude of the garden no. 24, Tunes Étude of the river no. 29, Tunes Étude of the hill no. 34
+0.00 “étude”: Tunes Étude of the garden no. 4, Tunes Étude of the river no. 9, Tunes Étude of the hill no. 14, Tunes Étude of the lake no. 19, Tunes Étude of the garden no. 24, Tunes Étude of the river no. 29, Tunes Étude of the hill no. 34
+0.00 “Etude of the hill”: Tunes Étude of the hill no. 14, Tunes Étude of the hill no. 34, Tunes Étude of the hill no. 54, Tunes Étude of the hill no. 74, Tunes Étude of the garden no. 4, Tunes Étude of the river no. 9, Tunes Étude of the lake no. 19
+0.00 “song 2”: Tunes Song of the hill no. 2, Tunes Song of the hill no. 22, Tunes Song of the lake no. 27, Tunes Air of the garden no. 20, Tunes Waltz of the river no. 21, Tunes March of the lake no. 23, Tunes Étude of the garden no. 24
+0.00 “no. 17”: Tunes Song of the river no. 17
+0.00 “17”: Tunes Song of the river no. 17
+0.00 “no 17”: Tunes Song of the river no. 17
+0.00 “march garden”: Tunes March of the garden no. 8, Tunes March of the garden no. 28, Tunes March of the garden no. 48, Tunes March of the garden no. 68, Tunes March of the lake no. 3, Tunes March of the river no. 13, Tunes March of the hill no. 18
+0.00 “air”: Tunes Air of the river no. 5, Tunes Air of the hill no. 10, Tunes Air of the lake no. 15, Tunes Air of the garden no. 20, Tunes Air of the river no. 25, Tunes Air of the hill no. 30, Tunes Air of the lake no. 35
+0.00 “aire”: Tunes Air of the river no. 5, Tunes Air of the hill no. 10, Tunes Air of the lake no. 15, Tunes Air of the garden no. 20, Tunes Air of the river no. 25, Tunes Air of the hill no. 30, Tunes Air of the lake no. 35
+0.00 “garden”: Tunes Étude of the garden no. 4, Tunes March of the garden no. 8, Tunes Song of the garden no. 12, Tunes Waltz of the garden no. 16, Tunes Air of the garden no. 20, Tunes Étude of the garden no. 24, Tunes March of the garden no. 28
+0.00 “gardens”: Tunes Étude of the garden no. 4, Tunes March of the garden no. 8, Tunes Song of the garden no. 12, Tunes Waltz of the garden no. 16, Tunes Air of the garden no. 20, Tunes Étude of the garden no. 24, Tunes March of the garden no. 28
+0.00 “gardn”: Tunes Étude of the garden no. 4, Tunes March of the garden no. 8, Tunes Song of the garden no. 12, Tunes Waltz of the garden no. 16, Tunes Air of the garden no. 20, Tunes Étude of the garden no. 24, Tunes March of the garden no. 28
+0.00 “x”: 
+0.00 “zz”: 
+0.00 “qqqq”: 
+0.00 “xylophone”: 
+0.00 “   ”: 
+0.00 “”: 
+0.00 “!!!”: 
+0.00 “ß”: 
+0.00 “日本”: 
+0.00 “like C”: Kinds C, Kinds Cm, Kinds C7, Kinds C6, Kinds C9, Kinds Cm7, Kinds Cm6
+0.00 “quavers”: 
+0.00 “semitone”: 
+0.00 “stopwatch”: 
+0.00 “how loud is it”: Metronome Beat volume
+0.00 “ticking”:  Metronome, Metronome Ticks between slow beats, Metronome Beat volume
+0.00 “jaz”: 
+0.00 “practice round”: Look Colors of the notes, Metronome Beat volume, Look Dark page,  Metronome
+0.00 “repeats”: Pieces Repeats as printed
+0.00 “repeat again”: Pieces Repeats as printed
+0.00 “printed twice”: Pieces Repeats as printed
+0.00 “weakest”: Technique The 4th finger
+0.00 “top”: Pieces Favorites first
+0.00 many of them: 60 27 1

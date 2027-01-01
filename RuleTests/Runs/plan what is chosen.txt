@@ -1,0 +1,80 @@
+0.00 first both: 5, I*2 “One chord: I”, I*2-V*2 “Two chords: I V”, I*2-IV*2 “Two chords: I IV”, i*2 “One minor chord: i”; All All None, 6 then ["other"]
+0.00 first songs: 5, I*2 “One chord: I”, I*2-V*2 “Two chords: I V”, I*2-IV*2 “Two chords: I IV”, i*2 “One minor chord: i”; All All None, 6 then ["other"]
+0.00 first jazz: 5, I*2 “One chord: I”, I*2-V*2 “Two chords: I V”, I*2-IV*2 “Two chords: I IV”, i*2 “One minor chord: i”; All All None, 6 then ["other"]
+0.00 major both: 16, I-IV-V-I “I IV V I”, I-IV-I-V “I IV I V”, I-V-IV-I “I V IV I”, vi-IV-V-I “vi IV V I”; All All None, 17 then ["other"]
+0.00 major songs: 16, I-IV-V-I “I IV V I”, I-IV-I-V “I IV I V”, I-V-IV-I “I V IV I”, vi-IV-V-I “vi IV V I”; All All None, 17 then ["other"]
+0.00 major jazz: 16, I-IV-V-I “I IV V I”, I-V-IV-I “I V IV I”, I-IV-I-V “I IV I V”, I-V-vi-IV “Four chords: I V vi IV”; All All None, 17 then ["other"]
+0.00 minor both: 9, i-♭VI-♭VII-i “i ♭VI ♭VII i”, i-♭VI-♭III-♭VII “i ♭VI ♭III ♭VII”, i-♭VII-♭VI-♭VII “i ♭VII ♭VI ♭VII”, i-iv-V-i “i iv V i”; All All None, 10 then ["other"]
+0.00 minor songs: 9, i-♭VI-♭VII-i “i ♭VI ♭VII i”, i-♭VI-♭III-♭VII “i ♭VI ♭III ♭VII”, i-♭VII-♭VI-♭VII “i ♭VII ♭VI ♭VII”, i-iv-V-i “i iv V i”; All All None, 10 then ["other"]
+0.00 minor jazz: 9, i-♭VI-♭VII-i “i ♭VI ♭VII i”, i-♭VI-♭III-♭VII “i ♭VI ♭III ♭VII”, i-♭VII-♭VI-♭VII “i ♭VII ♭VI ♭VII”, i-♭III-♭VII-♭VI “i ♭III ♭VII ♭VI”; All All None, 10 then ["other"]
+0.00 blues both: 4, I7*4-IV7*2-I7*2-V7-IV7-I7-V7 “Twelve bars: I7 IV7 I7 V7 IV7 I7 V7”, I7-IV7-I7*2-IV7*2-I7*2-V7-IV7-I7-V7 “Quick change”, i7*4-iv7*2-i7*2-♭VI7-V7-i7-V7 “Minor blues: i7 iv7 i7 ♭VI7 V7 i7 V7”, I7-IV7-I7*2-IV7*2-I7-VI7-ii7-V7-I7*½-VI7*½-ii7*½-V7*½ “Jazz blues”; All All None, 5 then ["other"]
+0.00 blues songs: 4, I7*4-IV7*2-I7*2-V7-IV7-I7-V7 “Twelve bars: I7 IV7 I7 V7 IV7 I7 V7”, I7-IV7-I7*2-IV7*2-I7*2-V7-IV7-I7-V7 “Quick change”, i7*4-iv7*2-i7*2-♭VI7-V7-i7-V7 “Minor blues: i7 iv7 i7 ♭VI7 V7 i7 V7”, I7-IV7-I7*2-IV7*2-I7-VI7-ii7-V7-I7*½-VI7*½-ii7*½-V7*½ “Jazz blues”; All All None, 5 then ["other"]
+0.00 blues jazz: 4, I7*4-IV7*2-I7*2-V7-IV7-I7-V7 “Twelve bars: I7 IV7 I7 V7 IV7 I7 V7”, I7-IV7-I7*2-IV7*2-I7*2-V7-IV7-I7-V7 “Quick change”, i7*4-iv7*2-i7*2-♭VI7-V7-i7-V7 “Minor blues: i7 iv7 i7 ♭VI7 V7 i7 V7”, I7-IV7-I7*2-IV7*2-I7-VI7-ii7-V7-I7*½-VI7*½-ii7*½-V7*½ “Jazz blues”; All All None, 5 then ["other"]
+0.00 jazz both: 17, ii7-V7-Imaj7*2 “ii7 V7 Imaj7”, ii7*½-V7*½-Imaj7 “ii7–V7 Imaj7”, v7-I7-IVmaj7*2 “v7 I7 IVmaj7”, iii7-VI7-ii7-V7 “iii7 VI7 ii7 V7”; All All None, 18 then ["other"]
+0.00 jazz songs: 17, ii7-V7-Imaj7*2 “ii7 V7 Imaj7”, ii7*½-V7*½-Imaj7 “ii7–V7 Imaj7”, Imaj7-vi7-ii7-V7 “Turnaround: Imaj7 vi7 ii7 V7”, v7-I7-IVmaj7*2 “v7 I7 IVmaj7”; All All None, 18 then ["other"]
+0.00 jazz jazz: 17, ii7-V7-Imaj7*2 “ii7 V7 Imaj7”, ii7*½-V7*½-Imaj7 “ii7–V7 Imaj7”, v7-I7-IVmaj7*2 “v7 I7 IVmaj7”, iii7-VI7-ii7-V7 “iii7 VI7 ii7 V7”; All All None, 18 then ["other"]
+0.00 jazzMinor both: 8, iiø7-V7♭9-i7*2 “iiø7 V7♭9 i7”, iiø7*½-V7♭9*½-i7 “iiø7–V7♭9 i7”, ♭VI7-V7♭9-i7*2 “♭VI7 V7♭9 i7”, i7-IV7 “Dorian: i7 IV7”; All All None, 9 then ["other"]
+0.00 jazzMinor songs: 8, i7-IV7 “Dorian: i7 IV7”, iv7-♭VII7-♭IIImaj7*2 “iv7 ♭VII7 ♭IIImaj7”, ♭VI7-V7♭9-i7*2 “♭VI7 V7♭9 i7”, i-i(maj7)-i7-i6 “Falling inner line: i i(maj7) i7 i6”; All All None, 9 then ["other"]
+0.00 jazzMinor jazz: 8, iiø7-V7♭9-i7*2 “iiø7 V7♭9 i7”, iiø7*½-V7♭9*½-i7 “iiø7–V7♭9 i7”, ♭VI7-V7♭9-i7*2 “♭VI7 V7♭9 i7”, iv7-♭VII7-♭IIImaj7*2 “iv7 ♭VII7 ♭IIImaj7”; All All None, 9 then ["other"]
+0.00 bass both: 13, I-Imaj7/7-vi*2 “I Imaj7/7 vi”, I-V/3-vi-IV “I V/3 vi IV”, I-V/3-vi-V “I V/3 vi V”, IV-I/3-ii-V “IV I/3 ii V”; All All None, 14 then ["other"]
+0.00 bass songs: 13, I-Imaj7/7-vi*2 “I Imaj7/7 vi”, I-V/3-vi-IV “I V/3 vi IV”, I-V/3-vi-V “I V/3 vi V”, IV-I/3-ii-V “IV I/3 ii V”; All All None, 14 then ["other"]
+0.00 bass jazz: 13, I-V/3-vi-IV “I V/3 vi IV”, I-V/3-vi-V “I V/3 vi V”, I-Imaj7/7-vi*2 “I Imaj7/7 vi”, IV-I/3-ii-V “IV I/3 ii V”; All All None, 14 then ["other"]
+0.00 moving both: 9, I-IV-V-I-vi-II7-V*2 “To the fifth: I IV V I vi II7 V”, I-V-I-I7-IV*2 “To the fourth: I V I I7 IV”, I-IV-I-III7-vi*2 “To the relative minor: I IV I III7 vi”, i-iv-i-♭VII7-♭III*2 “To the relative major: i iv i ♭VII7 ♭III”; All All None, 10 then ["other"]
+0.00 moving songs: 9, I-IV-V-I-vi-II7-V*2 “To the fifth: I IV V I vi II7 V”, I-V-I-I7-IV*2 “To the fourth: I V I I7 IV”, I-IV-I-III7-vi*2 “To the relative minor: I IV I III7 vi”, i-iv-i-♭VII7-♭III*2 “To the relative major: i iv i ♭VII7 ♭III”; All All None, 10 then ["other"]
+0.00 moving jazz: 9, I-IV-V-I-vi-II7-V*2 “To the fifth: I IV V I vi II7 V”, I-V-I-I7-IV*2 “To the fourth: I V I I7 IV”, I-IV-I-III7-vi*2 “To the relative minor: I IV I III7 vi”, i-iv-i-♭VII7-♭III*2 “To the relative major: i iv i ♭VII7 ♭III”; All All None, 10 then ["other"]
+0.00 keys 7♭ 6♭ 5♭ 4♭ 3♭ 2♭ 1♭ – 1♯ 2♯ 3♯ 4♯ 5♯ 6♯ 7♯
+0.00 3/2: beats 1, on ["3/2"]
+0.00 2/3: beats 1, on ["2/3"]
+0.00 4/3: beats 1, on ["4/3"]
+0.00 3/4: beats 1, on ["3/4"]
+0.00 5/3: beats 1, on ["5/3"]
+0.00 3/5: beats 1, on ["3/5"]
+0.00 5/4: beats 1, on ["5/4"]
+0.00 4/5: beats 1, on ["4/5"]
+0.00 7/4: beats 1, on ["7/4"]
+0.00 4/7: beats 1, on ["4/7"]
+0.00 8/3: beats 1, on ["8/3"]
+0.00 3/8: beats 1, on ["3/8"]
+0.00 11/12: beats 4, on ["11/12"]
+0.00 22/12: beats 4, on ["22/12"]
+0.00 lacking: nothing
+0.00 lacking: No real piece here has one.
+0.00 lacking: No real piece here has one or two in the right hand.
+0.00 lacking: No real piece here has one, two or three in the left hand.
+0.00 hands right: in a piece right
+0.00 hands left: in a piece left
+0.00 hands beatLeft: in a piece both
+0.00 hands beatRight: in a piece both
+0.00 hands both: in a piece both
+0.00 metres ["4/4", "3/4", "2/4", "2/2", "5/4 (3+2)", "5/4 (2+3)", "6/8", "9/8", "12/8", "3/8", "5/8 (3+2)", "5/8 (2+3)", "7/8 (2+2+3)", "7/8 (2+3+2)", "7/8 (3+2+2)", "8/8 (3+3+2)", "9/8 (2+2+2+3)", "12/8 (3+3+2+2+2)"], chosen ["4/4"], own 0; 4/4 false
+0.00 metres ["4/4", "3/4", "2/4", "2/2", "5/4 (3+2)", "5/4 (2+3)", "6/8", "9/8", "12/8", "3/8", "5/8 (3+2)", "5/8 (2+3)", "7/8 (2+2+3)", "7/8 (2+3+2)", "7/8 (3+2+2)", "8/8 (3+3+2)", "9/8 (2+2+2+3)", "12/8 (3+3+2+2+2)"], chosen ["3/4", "4/4"], own 0; 3/4 false
+0.00 without 0 2
+0.00 lists {} false: RhythmLists(skills: false, ratios: false, metres: false)
+0.00 lists {} true: RhythmLists(skills: true, ratios: true, metres: true)
+0.00 lists {"autoRhythm":false} false: RhythmLists(skills: true, ratios: false, metres: true)
+0.00 lists {"autoRhythm":false} true: RhythmLists(skills: true, ratios: true, metres: true)
+0.00 lists {"rhythm":{"chosen":true}} false: RhythmLists(skills: true, ratios: true, metres: false)
+0.00 lists {"rhythm":{"chosen":true}} true: RhythmLists(skills: true, ratios: true, metres: true)
+0.00 lists {"autoRhythm":false,"rhythm":{"kind":"Polyrhythm"}} false: RhythmLists(skills: false, ratios: false, metres: false)
+0.00 lists {"autoRhythm":false,"rhythm":{"kind":"Polyrhythm"}} true: RhythmLists(skills: true, ratios: true, metres: true)
+0.00 lists {"autoRhythm":false,"rhythm":{"kind":"Echo"}} false: RhythmLists(skills: true, ratios: false, metres: true)
+0.00 lists {"autoRhythm":false,"rhythm":{"kind":"Echo"}} true: RhythmLists(skills: true, ratios: true, metres: true)
+0.00 ways of ["major"]: ["Block chords", "Broken chords", "Broken octaves", "Finger patterns", "Five fingers in one place", "Four notes in every order", "Fourths", "Growing leaps", "Leaps, without a look at the keys", "Octaves", "Octaves with held notes inside", "One key, other fingers", "One note held", "Scale or arpeggio", "Sixths", "Thirds", "Trills", "Trills in thirds", "Turns"]
+0.00 ways of ["M"]: ["Block chords", "Broken against the direction", "Broken chords", "Broken octaves", "Chords with the octave", "Finger patterns", "Four notes in every order", "Growing leaps", "Lower notes, then the highest", "Lowest note, then the others", "Octaves", "Open position", "Outer notes, then the middle", "Scale or arpeggio", "Tremolo", "Without the middle note"]
+0.00 ways of ["chromatic"]: ["Broken octaves", "Fourths", "Growing leaps", "Octaves", "Scale or arpeggio", "Sixths", "Thirds", "Trills", "Turns"]
+0.00 ways of ["cadence"]: ["Alberti bass", "Bass notes held by the pedal", "Boogie", "Broken chords in the pedal", "Broken tenths", "Chords joined by the pedal", "Stride", "Walking bass", "Waltz"]
+0.00 ways of []: []
+0.00 four notes [1, 2, 3, 5]
+0.00 four notes [2, 3, 5, 9]
+0.00 four notes [3, 5, 9, 1]
+0.00 four notes [5, 9, 1, 0]
+0.00 four notes [5, 9, 1, 0]
+0.00 four notes [5, 9, 1, 0]
+0.00 patterns ["p13", "p14", "p16", "p123", "p1234", "p1235", "p1353", "p1324", "p12131415", "h1", "h2", "h3"] of 39
+0.00 typed “1 3 2 4”: p1324
+0.00 typed “1,3,2,4”: p1324
+0.00 typed “1324”: p1324
+0.00 typed “”: none
+0.00 typed “abc”: none
+0.00 typed “9”: none
+0.00 typed “1-5”: p15

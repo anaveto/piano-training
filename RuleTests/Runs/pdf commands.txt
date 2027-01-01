@@ -1,0 +1,125 @@
+0.00 2 w 10 20 m 110 20 l S: 600.00 by 800.00; line 10.00,780.00 to 110.00,780.00 thick 2.00
+0.00 10 20 m 110 20 l 110 70 l s: 600.00 by 800.00; line 110.00,730.00 to 10.00,780.00 thick 1.00; line 110.00,730.00 to 110.00,780.00 thick 1.00; line 10.00,780.00 to 110.00,780.00 thick 1.00
+0.00 10 20 m 110 20 l 110 70 l S: 600.00 by 800.00; line 110.00,730.00 to 110.00,780.00 thick 1.00; line 10.00,780.00 to 110.00,780.00 thick 1.00
+0.00 10 20 m 110 20 l 110 70 l h S: 600.00 by 800.00; line 110.00,730.00 to 10.00,780.00 thick 1.00; line 110.00,730.00 to 110.00,780.00 thick 1.00; line 10.00,780.00 to 110.00,780.00 thick 1.00
+0.00 10 20 100 50 re S: 600.00 by 800.00; line 10.00,730.00 to 10.00,780.00 thick 1.00; line 110.00,730.00 to 110.00,780.00 thick 1.00; line 10.00,730.00 to 110.00,730.00 thick 1.00; line 10.00,780.00 to 110.00,780.00 thick 1.00
+0.00 10 20 100 50 re f: 600.00 by 800.00; area 10.00,780.00 110.00,780.00 110.00,730.00 10.00,730.00
+0.00 10 20 100 50 re F: 600.00 by 800.00; area 10.00,780.00 110.00,780.00 110.00,730.00 10.00,730.00
+0.00 10 20 100 50 re f*: 600.00 by 800.00; area 10.00,780.00 110.00,780.00 110.00,730.00 10.00,730.00
+0.00 10 20 100 50 re B: 600.00 by 800.00; area 10.00,780.00 110.00,780.00 110.00,730.00 10.00,730.00
+0.00 10 20 m 60 90 l 110 20 l B*: 600.00 by 800.00; area 10.00,780.00 60.00,710.00 110.00,780.00
+0.00 10 20 m 60 90 l 110 20 l b: 600.00 by 800.00; area 10.00,780.00 60.00,710.00 110.00,780.00
+0.00 10 20 m 60 90 l 110 20 l b*: 600.00 by 800.00; area 10.00,780.00 60.00,710.00 110.00,780.00
+0.00 10 20 100 50 re n 5 5 m 50 5 l S: 600.00 by 800.00; line 5.00,795.00 to 50.00,795.00 thick 1.00
+0.00 10 20 m 30 60 70 60 90 20 c S: 600.00 by 800.00; edge with a curve 10.00,780.00 30.00,740.00 70.00,740.00 90.00,780.00
+0.00 10 20 m 30 60 70 60 90 20 c f: 600.00 by 800.00; area with a curve 10.00,780.00 30.00,740.00 70.00,740.00 90.00,780.00
+0.00 10 20 m 70 60 90 20 v f: 600.00 by 800.00; area with a curve 10.00,780.00 70.00,740.00 90.00,780.00
+0.00 10 20 m 30 60 90 20 y S: 600.00 by 800.00; edge with a curve 10.00,780.00 30.00,740.00 90.00,780.00
+0.00 10 20 m 30 60 70 60 90 20 c 90 10 l h B: 600.00 by 800.00; area with a curve 10.00,780.00 30.00,740.00 70.00,740.00 90.00,780.00 90.00,790.00
+0.00 10 20 m 50 20 l 60 30 m 90 30 l S: 600.00 by 800.00; line 60.00,770.00 to 90.00,770.00 thick 1.00; line 10.00,780.00 to 50.00,780.00 thick 1.00
+0.00 10 20 m S: 600.00 by 800.00
+0.00 10 20 l S: 600.00 by 800.00
+0.00 h S: 600.00 by 800.00
+0.00 50 20 l 10 20 m 60 20 l S: 600.00 by 800.00; line 10.00,780.00 to 60.00,780.00 thick 1.00
+0.00 10 20 m 60 20 l S S: 600.00 by 800.00; line 10.00,780.00 to 60.00,780.00 thick 1.00
+0.00 q 2 0 0 3 10 20 cm 1 w 0 0 m 50 0 l S Q 0 0 m 50 0 l S: 600.00 by 800.00; line 10.00,780.00 to 110.00,780.00 thick 2.45; line 0.00,800.00 to 50.00,800.00 thick 1.00
+0.00 q 2 0 0 2 0 0 cm q 1 0 0 1 5 5 cm 0 0 m 50 0 l S Q 0 0 m 40 0 l S Q Q Q 0 0 m 30 0 l S: 600.00 by 800.00; line 10.00,790.00 to 110.00,790.00 thick 2.00; line 0.00,800.00 to 80.00,800.00 thick 2.00; line 0.00,800.00 to 30.00,800.00 thick 1.00
+0.00 0 1 -1 0 300 100 cm 0 0 m 50 0 l S BT /F1 10 Tf (A) Tj ET: 600.00 by 800.00; “A” 65 in Helvetica at 300.00,700.00 size 10.00 wide 7.00; line 300.00,650.00 to 300.00,700.00 thick 1.00
+0.00 3 w q 5 w Q 0 0 m 50 0 l S: 600.00 by 800.00; line 0.00,800.00 to 50.00,800.00 thick 3.00
+0.00 1000000000000000000000000000000 0 0 1 0 0 cm 1 1 m 50 1 l S 0 0 1 1 re f: 600.00 by 800.00
+0.00 1000000 w 1 1 m 50 1 l S: 600.00 by 800.00
+0.00 200000 1 m 50 1 l S 1 1 m 50 1 l S: 600.00 by 800.00; line 1.00,799.00 to 50.00,799.00 thick 1.00
+0.00 1 200000 m 1 50 l S: 600.00 by 800.00
+0.00 BT /F1 20 Tf 100 700 Td (AB) Tj ET: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,100.00 size 20.00 wide 14.00; “B” 66 in Helvetica at 114.00,100.00 size 20.00 wide 12.00
+0.00 BT /F1 20 Tf 1 0 0 1 100 700 Tm (A) Tj (B) Tj 0 -30 Td (C) Tj ET: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,100.00 size 20.00 wide 14.00; “B” 66 in Helvetica at 114.00,100.00 size 20.00 wide 12.00; “C” 67 in Helvetica at 100.00,130.00 size 20.00 wide 10.00
+0.00 BT /F1 20 Tf 100 700 Td 15 TL (A) Tj T* (B) Tj (C) ' 3 2 (A B) " ET: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,100.00 size 20.00 wide 14.00; “B” 66 in Helvetica at 100.00,115.00 size 20.00 wide 12.00; “C” 67 in Helvetica at 100.00,130.00 size 20.00 wide 10.00; “A” 65 in Helvetica at 100.00,145.00 size 20.00 wide 14.00; “ ” 32 in Helvetica at 116.00,145.00 size 20.00 wide 10.00; “B” 66 in Helvetica at 131.00,145.00 size 20.00 wide 12.00
+0.00 BT /F1 20 Tf 100 700 TD (A) Tj 0 -18 TD (B) Tj T* (C) Tj ET: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,100.00 size 20.00 wide 14.00; “B” 66 in Helvetica at 100.00,118.00 size 20.00 wide 12.00; “C” 67 in Helvetica at 100.00,136.00 size 20.00 wide 10.00
+0.00 BT /F1 20 Tf 100 700 Td 5 Tc (AB) Tj 0 Tc 7 Tw (A B) Tj ET: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,100.00 size 20.00 wide 14.00; “B” 66 in Helvetica at 119.00,100.00 size 20.00 wide 12.00; “A” 65 in Helvetica at 136.00,100.00 size 20.00 wide 14.00; “ ” 32 in Helvetica at 150.00,100.00 size 20.00 wide 10.00; “B” 66 in Helvetica at 167.00,100.00 size 20.00 wide 12.00
+0.00 BT /F1 20 Tf 100 700 Td 50 Tz (AB) Tj 100 Tz 4 Ts (C) Tj ET: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,100.00 size 20.00 wide 7.00; “B” 66 in Helvetica at 107.00,100.00 size 20.00 wide 6.00; “C” 67 in Helvetica at 113.00,96.00 size 20.00 wide 10.00
+0.00 BT /F1 20 Tf 100 700 Td [(A) -500 (B) 200 (C)] TJ ET: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,100.00 size 20.00 wide 14.00; “B” 66 in Helvetica at 124.00,100.00 size 20.00 wide 12.00; “C” 67 in Helvetica at 132.00,100.00 size 20.00 wide 10.00
+0.00 BT /F1 20 Tf 100 700 Td [(A) /Name (B)] TJ ET: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,100.00 size 20.00 wide 14.00; “B” 66 in Helvetica at 114.00,100.00 size 20.00 wide 12.00
+0.00 BT /F1 20 Tf 100 700 Td 3 Tr (A) Tj 2 Tr (B) Tj 0.5 Tr (C) Tj ET: 600.00 by 800.00; “B” 66 in Helvetica at 114.00,100.00 size 20.00 wide 12.00; “C” 67 in Helvetica at 126.00,100.00 size 20.00 wide 10.00
+0.00 BT /F1 20 Tf 100 700 Td (A) Tj ET BT /F1 20 Tf 100 700 Td (A) Tj ET: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,100.00 size 20.00 wide 14.00
+0.00 BT /F1 20 Tf 100 700 Td (A) Tj ET BT /F1 20 Tf 100.04 700 Td (A) Tj ET BT /F1 20 Tf 100 700.1 Td (A) Tj ET: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,100.00 size 20.00 wide 14.00; “A” 65 in Helvetica at 100.04,100.00 size 20.00 wide 14.00; “A” 65 in Helvetica at 100.00,99.90 size 20.00 wide 14.00
+0.00 BT /F1 20 Tf 100 700 Td (A) Tj ET BT (B) Tj ET: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,100.00 size 20.00 wide 14.00; “B” 66 in Helvetica at 0.00,800.00 size 20.00 wide 12.00
+0.00 BT /F1 20 Tf 2 0 0 2 100 700 Tm (A) Tj ET: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,100.00 size 40.00 wide 28.00
+0.00 BT /F1 20 Tf 0 1 -1 0 100 700 Tm (AB) Tj ET: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,100.00 size 20.00 wide 14.00; “B” 66 in Helvetica at 100.00,86.00 size 20.00 wide 12.00
+0.00 BT /F2 20 Tf 100 700 Td (A) Tj /F1 10 Tf (A) Tj ET: 600.00 by 800.00; “A” 65 in Times-Roman at 100.00,100.00 size 20.00 wide 10.00; “A” 65 in Helvetica at 110.00,100.00 size 10.00 wide 7.00
+0.00 BT /F3 20 Tf 100 700 Td <00410042> Tj 7 Tw <0020> Tj <004143> Tj ET: 600.00 by 800.00; “” 65 in Wide at 100.00,100.00 size 20.00 wide 16.00; “” 66 in Wide at 116.00,100.00 size 20.00 wide 16.00; “” 32 in Wide at 132.00,100.00 size 20.00 wide 16.00; “” 65 in Wide at 148.00,100.00 size 20.00 wide 16.00
+0.00 BT /F1 20 Tf 300000 700 Td (A) Tj ET: 600.00 by 800.00
+0.00 BT /F1 1000000000000000000000000000000 Tf 100 700 Td (A) Tj ET: 600.00 by 800.00
+0.00 q BT /F1 20 Tf 100 700 Td (A) Tj ET Q BT 100 650 Td (B) Tj ET: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,100.00 size 20.00 wide 14.00
+0.00 BT 100 700 Td (A) Tj ET: 600.00 by 800.00
+0.00 BT /F9 20 Tf 100 700 Td (A) Tj ET: 600.00 by 800.00
+0.00 BT /F1 20 Tf 100 700 Td Tj ET: 600.00 by 800.00
+0.00 BT /F1 20 Tf 100 700 Td 5 Tj ET: 600.00 by 800.00
+0.00 BT /F1 20 Tf 100 700 Td (A) TJ ET: 600.00 by 800.00
+0.00 BT /F1 20 Tf 100 700 Td 5 " (A) Tj ET: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,100.00 size 20.00 wide 14.00
+0.00 BT 20 Tf 100 700 Td (A) Tj ET: 600.00 by 800.00
+0.00 BT /F1 Tf 100 700 Td (A) Tj ET: 600.00 by 800.00
+0.00 w 1 1 m 50 1 l S: 600.00 by 800.00; line 1.00,799.00 to 50.00,799.00 thick 0.00
+0.00 5 m 50 1 l S: 600.00 by 800.00; line 0.00,795.00 to 50.00,799.00 thick 1.00
+0.00 (x) 5 m 50 1 l S: 600.00 by 800.00; line 0.00,795.00 to 50.00,799.00 thick 1.00
+0.00 1 0 0 1 cm 1 1 m 50 1 l S: 600.00 by 800.00; line 1.00,799.00 to 1.00,799.00 thick 0.00
+0.00 Q Q 1 1 m 50 1 l S: 600.00 by 800.00; line 1.00,799.00 to 50.00,799.00 thick 1.00
+0.00 1 1 m 50 1 l S (never closed: 600.00 by 800.00; line 1.00,799.00 to 50.00,799.00 thick 1.00
+0.00 : 600.00 by 800.00
+0.00 no command at all: 600.00 by 800.00
+0.00 /Form Do 0 0 m 50 0 l S BT (A) Tj ET: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,600.00 size 10.00 wide 14.00; line 100.00,600.00 to 200.00,600.00 thick 1.41; line 0.00,800.00 to 50.00,800.00 thick 1.00
+0.00 0 10 m /Plain Do 50 10 l S: 600.00 by 800.00; line 0.00,800.00 to 50.00,800.00 thick 1.00
+0.00 q 300 0 0 400 50 60 cm /Image Do Q: 600.00 by 800.00; picture 50.00,340.00 300.00 by 400.00
+0.00 q 1000000 0 0 1 0 0 cm /Image Do Q: 600.00 by 800.00
+0.00 q 1 0 0 1000000 0 0 cm /Image Do Q: 600.00 by 800.00
+0.00 /Self Do: 600.00 by 800.00; line 0.00,740.00 to 10.00,740.00 thick 1.00; line 0.00,750.00 to 10.00,750.00 thick 1.00; line 0.00,760.00 to 10.00,760.00 thick 1.00; line 0.00,770.00 to 10.00,770.00 thick 1.00; line 0.00,780.00 to 10.00,780.00 thick 1.00; line 0.00,790.00 to 10.00,790.00 thick 1.00; line 0.00,800.00 to 10.00,800.00 thick 1.00
+0.00 /Plain Do 1 0 0 1 0 10 cm /Plain Do 1 0 0 1 0 10 cm /Plain Do 1 0 0 1 0 10 cm /Plain Do 1 0 0 1 0 10 cm /Plain Do 1 0 0 1 0 10 cm /Plain Do 1 0 0 1 0 10 cm /Plain Do 1 0 0 1 0 10 cm /Plain Do 1 0 0 1 0 10 cm /Plain Do 1 0 0 1 0 10 cm /Plain Do 1 0 0 1 0 10 cm /Plain Do 1 0 0 1 0 10 cm /Plain Do 1 0 0 1 0 10 cm : 600.00 by 800.00; line 0.00,690.00 to 50.00,690.00 thick 1.00; line 0.00,700.00 to 50.00,700.00 thick 1.00; line 0.00,710.00 to 50.00,710.00 thick 1.00; line 0.00,720.00 to 50.00,720.00 thick 1.00; line 0.00,730.00 to 50.00,730.00 thick 1.00; line 0.00,740.00 to 50.00,740.00 thick 1.00; line 0.00,750.00 to 50.00,750.00 thick 1.00; line 0.00,760.00 to 50.00,760.00 thick 1.00; line 0.00,770.00 to 50.00,770.00 thick 1.00; line 0.00,780.00 to 50.00,780.00 thick 1.00; line 0.00,790.00 to 50.00,790.00 thick 1.00; line 0.00,800.00 to 50.00,800.00 thick 1.00
+0.00 /Other Do: 600.00 by 800.00; “A” 65 in Times-Roman at 0.00,800.00 size 10.00 wide 5.00
+0.00 /Torn Do: 600.00 by 800.00; line 0.00,600.00 to 50.00,600.00 thick 1.00
+0.00 /Strange Do: 600.00 by 800.00; picture 0.00,799.00 1.00 by 1.00
+0.00 /Bare Do: 600.00 by 800.00
+0.00 /Word Do: 600.00 by 800.00
+0.00 /Nothing Do: 600.00 by 800.00
+0.00 Do: 600.00 by 800.00
+0.00 /Rotate 90 0 0 600 800: 800.00 by 600.00; “A” 65 in Helvetica at 300.00,150.00 size 20.00 wide 14.00; line 120.00,110.00 to 120.00,210.00 thick 1.00
+0.00 /Rotate 180 0 0 600 800: 600.00 by 800.00; “A” 65 in Helvetica at 450.00,300.00 size 20.00 wide 14.00; line 390.00,120.00 to 490.00,120.00 thick 1.00
+0.00 /Rotate 270 0 0 600 800: 800.00 by 600.00; “A” 65 in Helvetica at 500.00,450.00 size 20.00 wide 14.00; line 680.00,390.00 to 680.00,490.00 thick 1.00
+0.00 /CropBox[100 100 400 600] 0 0 600 800: 300.00 by 500.00; “A” 65 in Helvetica at 50.00,300.00 size 20.00 wide 14.00; line 10.00,480.00 to 110.00,480.00 thick 1.00
+0.00  50 60 650 860: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,560.00 size 20.00 wide 14.00; line 60.00,740.00 to 160.00,740.00 thick 1.00
+0.00 /Rotate 90/CropBox[100 100 400 600] 0 0 600 800: 500.00 by 300.00; “A” 65 in Helvetica at 200.00,50.00 size 20.00 wide 14.00; line 20.00,10.00 to 20.00,110.00 thick 1.00
+0.00 a box as high as 50, as wide as 0.15 to 1.05: a line
+0.00 a box as high as 50, as wide as 1.20 to 1.95: an area
+0.00 a box as wide as 50, as high as 0.15 to 1.05: a line
+0.00 a box as wide as 50, as high as 1.20 to 1.95: an area
+0.00 a box as wide as 1, as high as 0.50 to 2.95: an area
+0.00 a box as wide as 1, as high as 3.30 to 4.70: a line
+0.00 a box as high as 1, as wide as 0.50 to 2.95: an area
+0.00 a box as high as 1, as wide as 3.30 to 4.70: a line
+0.00 a thin box that leans by 0.00 to 0.02: a line
+0.00 a thin box that leans by 0.03 to 0.06: an area
+0.00 a thin box with a corner higher by 0.00 to 0.02: a line
+0.00 a thin box with a corner higher by 0.03 to 0.06: an area
+0.00 100 100 m 101 100 l 101 150 l f: 600.00 by 800.00; area 100.00,700.00 101.00,700.00 101.00,650.00
+0.00 100 100 m 101 100 l 101 150 l 100 150 l 100 100 l f: 600.00 by 800.00; line 100.50,650.00 to 100.50,700.00 thick 1.00
+0.00 100 100 m 101 100 l 101 150 l 100 150 l 100.5 100 l f: 600.00 by 800.00; area 100.00,700.00 101.00,700.00 101.00,650.00 100.00,650.00 100.50,700.00
+0.00 100 100 m 101 100 l 101 150 l 100 150 l 100 120 l 100 100 l f: 600.00 by 800.00; area 100.00,700.00 101.00,700.00 101.00,650.00 100.00,650.00 100.00,680.00 100.00,700.00
+0.00 100 100 m 101 100 101 150 100 150 c f: 600.00 by 800.00; area with a curve 100.00,700.00 101.00,700.00 101.00,650.00 100.00,650.00
+0.00 upright lines as thick as 0.3, beside each other by 0.02 to 0.28: one line
+0.00 upright lines as thick as 0.3, beside each other by 0.41 to 2.49: 2 lines, the first thick 0.30
+0.00 upright lines as thick as 1.0, beside each other by 0.02 to 1.06: one line
+0.00 upright lines as thick as 1.0, beside each other by 1.19 to 2.49: 2 lines, the first thick 1.00
+0.00 upright lines as thick as 2.4, beside each other by 0.02 to 1.45: one line
+0.00 upright lines as thick as 2.4, beside each other by 1.58 to 2.49: 2 lines, the first thick 2.40
+0.00 upright lines, the second longer by -0.60 to -0.40: 2 lines, the first thick 1.00
+0.00 upright lines, the second longer by -0.30 to 0.30: 1 lines, the first thick 1.50
+0.00 upright lines, the second longer by 0.40 to 0.50: 2 lines, the first thick 1.00
+0.00 upright lines, four of them: 600.00 by 800.00; line 100.20,600.00 to 100.20,700.00 thick 1.40; line 100.80,550.00 to 100.80,700.00 thick 1.00; line 130.00,600.00 to 130.00,700.00 thick 1.00
+0.00 level lines as thick as 0.3, beside each other by 0.02 to 0.28: one line
+0.00 level lines as thick as 0.3, beside each other by 0.41 to 2.49: 2 lines, the first thick 0.30
+0.00 level lines as thick as 1.0, beside each other by 0.02 to 1.06: one line
+0.00 level lines as thick as 1.0, beside each other by 1.19 to 2.49: 2 lines, the first thick 1.00
+0.00 level lines as thick as 2.4, beside each other by 0.02 to 1.45: one line
+0.00 level lines as thick as 2.4, beside each other by 1.58 to 2.49: 2 lines, the first thick 2.40
+0.00 level lines, the second longer by -0.60 to -0.40: 2 lines, the first thick 1.00
+0.00 level lines, the second longer by -0.30 to 0.30: 1 lines, the first thick 1.50
+0.00 level lines, the second longer by 0.40 to 0.50: 2 lines, the first thick 1.00
+0.00 level lines, four of them: 600.00 by 800.00; line 100.00,670.00 to 200.00,670.00 thick 1.00; line 100.00,699.20 to 250.00,699.20 thick 1.00; line 100.00,699.80 to 200.00,699.80 thick 1.40
+0.00 0.5 w 100 100 1 50 re B 100 200 50 1 re B 100 300 m 150 320 l S: 600.00 by 800.00; line 100.00,500.00 to 150.00,480.00 thick 0.50; line 100.50,650.00 to 100.50,700.00 thick 1.00; line 100.00,599.50 to 150.00,599.50 thick 1.00

@@ -1,0 +1,135 @@
+0.00 at first: Begin, sign start(sparesRight: false, hearsAgain: false), ready, can start; turn -, sounds 0, 0 s, notices false 0
+0.00 second: the same
+    log 1000.000 chords starts
+    log 1000.000 next G: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was none
+    log 1000.000 chord G asked 7:
+    log 1000.000 work on chords runs
+0.00 pedal: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 0, 0 s, notices true 0
+3.05 wait(3.0): the same
+3.05 key(60): the same
+3.05 second: the same
+    log 1005.000 chord G shown
+    log 1005.000 answer after inf s, any time is quick
+    log 1005.000 course G wrong: learning 0; learning ["G", "C"] known 0
+7.10 wait(4.0): the same
+7.10 key(62): the same
+    log 1007.100 work on chords is held
+    log 1007.100 chords stops
+7.10 pedal: Continue, sign start(sparesRight: false, hearsAgain: false), ready, began, can start; turn -, sounds 0, 0 s, notices false 0
+9.15 wait(2.0): the same
+    log 1009.150 chords starts
+    log 1009.150 chord G asked 7:
+    log 1009.150 work on chords runs
+9.15 button: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 0, 0 s, notices true 0
+11.20 wait(2.0): the same
+    log 1011.200 work on chords is held: another page
+    log 1011.200 chords stops
+11.20 covers(true): Pause, sign none, on, ready, began, can start, above; turn -, sounds 0, 0 s, notices false 0
+12.25 wait(1.0): the same
+12.25 button: the same
+    log 1012.250 chords starts
+    log 1012.250 chord G asked 7:
+    log 1012.250 work on chords runs
+12.25 covers(false): Pause, sign none, on, runs, ready, began, can start; turn -, sounds 0, 0 s, notices true 0
+13.30 wait(1.0): the same
+    log 1013.300 work on chords is held: another page
+    log 1013.300 chords stops
+13.30 guides(true): Pause, sign none, on, ready, began, can start, above; turn -, sounds 0, 0 s, notices false 0
+13.30 set: Pause, sign none, on, ready, began, can start, above; turn -, sounds 0, 0 s, notices false 5
+    log 1013.300 chords starts
+    log 1013.300 chord G asked 7:
+    log 1013.300 work on chords runs
+13.30 guides(false): Pause, sign none, on, runs, ready, began, can start; turn -, sounds 0, 0 s, notices true 5
+15.35 wait(2.0): the same
+    log 1015.350 work on chords is held: keyboard or app away
+    log 1015.350 chords stops
+15.35 keyboard(false): Continue, sign none, ready, began, away; turn -, sounds 0, 0 s, notices false 5
+17.40 wait(2.0): the same
+17.40 pedal: the same
+17.40 keyboard(true): Continue, sign start(sparesRight: false, hearsAgain: false), ready, began, can start; turn -, sounds 0, 0 s, notices false 5
+18.45 wait(1.0): the same
+    log 1018.450 chords starts
+    log 1018.450 chord G asked 7:
+    log 1018.450 work on chords runs
+18.45 pedal: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 0, 0 s, notices true 5
+20.50 wait(2.0): the same
+    log 1020.500 work on chords is held: keyboard or app away
+    log 1020.500 chords stops
+20.50 active(false): Continue, sign none, ready, began, away; turn -, sounds 0, 0 s, notices false 5
+21.55 wait(1.0): the same
+21.55 active(true): Continue, sign start(sparesRight: false, hearsAgain: false), ready, began, can start; turn -, sounds 0, 0 s, notices false 5
+    log 1021.550 chords starts
+    log 1021.550 chord G asked 7:
+    log 1021.550 work on chords runs
+21.55 pedal: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 0, 0 s, notices true 5
+24.60 wait(3.0): the same
+24.60 key(64): the same
+24.60   taken false
+24.60 act(RuleTests.Act.left): the same
+24.60   taken false
+24.60 act(RuleTests.Act.right): the same
+24.60   taken true
+    log 1024.600 work on chords is held
+    log 1024.600 chords stops
+24.60 act(RuleTests.Act.confirm): Continue, sign start(sparesRight: false, hearsAgain: false), ready, began, can start; turn -, sounds 0, 0 s, notices false 5
+    log 1024.600 chords starts
+    log 1024.600 chord G asked 7:
+    log 1024.600 chords stops
+24.60 empty(true): Continue, sign none, ready, began; turn -, sounds 0, 0 s, notices false 5
+25.65 wait(1.0): the same
+25.65 empty(false): Continue, sign start(sparesRight: false, hearsAgain: false), ready, began, can start; turn -, sounds 0, 0 s, notices false 5
+    log 1025.650 chords starts
+    log 1025.650 chord G asked 7:
+    log 1025.650 work on chords runs
+25.65 pedal: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 0, 0 s, notices true 5
+27.70 wait(2.0): the same
+    log 1027.700 notice due, waits: Something is due
+    log 1027.700 work on chords is held: another page
+    log 1027.700 chords stops
+27.70 holds(true): Pause, sign none, on, ready, began, can start; turn -, sounds 0, 0 s, notices false 5
+29.75 wait(2.0): the same
+    log 1029.750 notice due goes
+    log 1029.750 chords starts
+    log 1029.750 chord G asked 7:
+    log 1029.750 work on chords runs
+29.75 holds(false): Pause, sign none, on, runs, ready, began, can start; turn -, sounds 0, 0 s, notices true 5
+30.80 wait(1.0): the same
+    log 1030.800 chords starts
+    log 1030.800 chord G asked 7:
+30.80 repeats: the same
+    log 1030.800 work on chords is held
+    log 1030.800 chords stops
+30.80 button: Continue, sign start(sparesRight: false, hearsAgain: false), ready, began, can start; turn -, sounds 0, 0 s, notices false 5
+35.85 wait(5.0): the same
+35.85   taken true
+    log 1035.850 chords starts
+    log 1035.850 chord G asked 7:
+    log 1035.850 work on chords runs
+35.85 act(RuleTests.Act.confirm): Pause, sign none, on, runs, ready, began, can start; turn -, sounds 0, 0 s, notices true 5
+65.90 wait(30.0): the same
+    log 1065.900 chords stops
+65.90 close: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 0, 0 s, notices false 5
+65.90 sign: Press the play button in the top right (or the right pedal) to start. Press it again to pause.
+65.90 sign: Press Begin (or the right pedal) to start. The pause button in the top right (or the right pedal) pauses.
+65.90 sign: Press the play button in the top right (or the right pedal) to start. Press the button again to pause.
+65.90 sign: Press Begin (or the right pedal) to start. The pause button in the top right pauses.
+65.90 sign: Press the play button in the top right (or the right pedal) to start. Press the button again to pause, the right pedal plays the same once more.
+65.90 sign: Press Begin (or the right pedal) to start. The pause button in the top right pauses, the right pedal plays the same once more.
+65.90 sign: Press the play button in the top right (or the right pedal or the middle pedal) to start. Press it again to pause.
+65.90 sign: Press Begin (or the right pedal or the middle pedal) to start. The pause button in the top right (or the right pedal or the middle pedal) pauses.
+65.90 sign: Press the play button in the top right (or the right pedal or the middle pedal) to start. Press the button again (or the middle pedal) to pause.
+65.90 sign: Press Begin (or the right pedal or the middle pedal) to start. The pause button in the top right (or the middle pedal) pauses.
+65.90 sign: Press the play button in the top right (or the right pedal or the middle pedal) to start. Press the button again to pause, the right pedal or the middle pedal play the same once more.
+65.90 sign: Press Begin (or the right pedal or the middle pedal) to start. The pause button in the top right pauses, the right pedal or the middle pedal play the same once more.
+65.90 sign: Press the play button in the top right to start. Press it again to pause.
+65.90 sign: Press Begin to start. The pause button in the top right pauses.
+65.90 sign: Press the play button in the top right to start. Press it again to pause.
+65.90 sign: Press Begin to start. The pause button in the top right pauses.
+65.90 sign: Press the play button in the top right to start. Press it again to pause.
+65.90 sign: Press Begin to start. The pause button in the top right pauses.
+65.90 sign: Press the play button in the top right (or the middle pedal) to start. Press it again to pause.
+65.90 sign: Press Begin (or the middle pedal) to start. The pause button in the top right (or the middle pedal) pauses.
+65.90 sign: Press the play button in the top right (or the middle pedal) to start. Press it again to pause.
+65.90 sign: Press Begin (or the middle pedal) to start. The pause button in the top right (or the middle pedal) pauses.
+65.90 sign: Press the play button in the top right (or the middle pedal) to start. Press the button again to pause, the middle pedal plays the same once more.
+65.90 sign: Press Begin (or the middle pedal) to start. The pause button in the top right pauses, the middle pedal plays the same once more.

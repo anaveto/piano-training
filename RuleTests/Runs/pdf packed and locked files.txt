@@ -1,0 +1,19 @@
+0.00 the commands as they are: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,100.00 size 20.00 wide 14.00; “B” 66 in Helvetica at 114.00,100.00 size 20.00 wide 12.00; line 10.00,780.00 to 110.00,780.00 thick 2.00; area 10.00,760.00 110.00,760.00 110.00,710.00 10.00,710.00
+0.00 the commands packed: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,100.00 size 20.00 wide 14.00; “B” 66 in Helvetica at 114.00,100.00 size 20.00 wide 12.00; line 10.00,780.00 to 110.00,780.00 thick 2.00; area 10.00,760.00 110.00,760.00 110.00,710.00 10.00,710.00
+0.00 a form, as it is: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,100.00 size 20.00 wide 14.00; “B” 66 in Helvetica at 114.00,100.00 size 20.00 wide 12.00; line 10.00,780.00 to 110.00,780.00 thick 2.00; line 0.00,800.00 to 30.00,800.00 thick 1.00; area 10.00,760.00 110.00,760.00 110.00,710.00 10.00,710.00
+0.00 a form, packed: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,100.00 size 20.00 wide 14.00; “B” 66 in Helvetica at 114.00,100.00 size 20.00 wide 12.00; line 10.00,780.00 to 110.00,780.00 thick 2.00; line 0.00,800.00 to 30.00,800.00 thick 1.00; area 10.00,760.00 110.00,760.00 110.00,710.00 10.00,710.00
+0.00 a form, packed, half of it there: 600.00 by 800.00; line 10.00,710.00 to 10.00,760.00 thick 1.00; line 110.00,710.00 to 110.00,760.00 thick 1.00; line 10.00,710.00 to 110.00,710.00 thick 1.00; line 10.00,760.00 to 110.00,760.00 thick 1.00; line 10.00,780.00 to 110.00,780.00 thick 2.00; line 0.00,800.00 to 30.00,800.00 thick 1.00
+0.00 a form, packed, none of it there: 600.00 by 800.00; line 0.00,800.00 to 30.00,800.00 thick 1.00
+0.00 a form, said to be packed: 600.00 by 800.00; line 0.00,800.00 to 30.00,800.00 thick 1.00
+0.00 a form, in hexadecimal figures: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,100.00 size 20.00 wide 14.00; “B” 66 in Helvetica at 114.00,100.00 size 20.00 wide 12.00; line 10.00,780.00 to 110.00,780.00 thick 2.00; line 0.00,800.00 to 30.00,800.00 thick 1.00; area 10.00,760.00 110.00,760.00 110.00,710.00 10.00,710.00
+0.00 a form, packed in a way that is none: 600.00 by 800.00; line 0.00,800.00 to 30.00,800.00 thick 1.00
+0.00 the table of letters, as it is: 600.00 by 800.00; “<e0a4>” 65 in Helvetica at 100.00,100.00 size 20.00 wide 14.00 = head(4); “<e050>” 66 in Helvetica at 114.00,100.00 size 20.00 wide 12.00 = clef("G")
+0.00 the table of letters, packed: 600.00 by 800.00; “<e0a4>” 65 in Helvetica at 100.00,100.00 size 20.00 wide 14.00 = head(4); “<e050>” 66 in Helvetica at 114.00,100.00 size 20.00 wide 12.00 = clef("G")
+0.00 the table of letters, packed, half of it there: 600.00 by 800.00; “A” 65 in Helvetica at 100.00,100.00 size 20.00 wide 14.00; “B” 66 in Helvetica at 114.00,100.00 size 20.00 wide 12.00
+    log 1000.000 notes in the file: pages 1, pieces 1, bars 2, doubtful 0
+    log 1000.000 notes in the file: pages 1, pieces 1, bars 2, doubtful 0
+0.00 a piece: Page 1 (0/0), 2 bars, C, 2 notes at once, on the pages 1 1, without places: [4/4, 0 sharps] R C5/4 C5/4 C5/4 C5/4 ; L E3/4 E3/4 E3/4 E3/4 | [light-heavy] R C5/4 C5/4 C5/4 C5/4 ; L E3/4 E3/4 E3/4 C3/4
+0.00 the same packed: the same
+0.00 with a password: locked, no notes
+    log 1000.000 notes in the file: pages 1, pieces 1, bars 2, doubtful 0
+0.00 with a lock of another kind: open, Page 1 (0/0), 2 bars, C, 2 notes at once, on the pages 1 1, without places: [4/4, 0 sharps] R C5/4 C5/4 C5/4 C5/4 ; L E3/4 E3/4 E3/4 E3/4 | [light-heavy] R C5/4 C5/4 C5/4 C5/4 ; L E3/4 E3/4 E3/4 C3/4

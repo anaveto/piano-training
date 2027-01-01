@@ -1,0 +1,303 @@
+0.00 “I*2:few:7”
+    Improvisation: two notes | #1= Only two notes: make the line interesting by its rhythm.
+    What it is: #2= Making up a line while the chords go by. You learn it like a language: first copy, then speak.
+    1. Listen: #3= The app plays a short line over the chords, once round. Then it counts you in: “Your turn in 4, 3, 2, 1” at the top of the page.
+    2. Copy: #4= Play the same line together with the app. You find it by ear. Any octave will do.
+    3. Your own: #5= The chords go on, and the line is yours. Keep going: a simple line without a gap is better than a clever one with holes. Repeat a bit of the line you copied, change its rhythm, turn it round.
+    How it goes on: #6= If the line you copied was 80% right or more the first time, the next one comes. Otherwise the same stays, in free tempo and in time in turn, until it is 95% right in time, for 4 rounds in time at most. Skip leaves it.
+    Chord symbols: #7= The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note. m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, ø m7♭5. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number, or − or +: that note a half step lower or higher. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised.
+    Which notes: #8= Only two notes, the same over all chords: you only choose the rhythm. Orange is what the app plays, green a key you play that fits, red one that does not.
+    What counts: #9= How much of the line was right; whether your own went on without a gap; and how many of its notes fit. There are no marks for taste.
+    From easy to hard: #10= One chord, two chords, whole progressions; first two notes and a rhythm, then the notes of the chord, its scale, thirds and sevenths that lead from chord to chord, trading fours, a motif, altered scales.
+    words Half step, Sharp ♯ and flat ♭, Octave, Scale, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Altered scale, Motif, Trading fours
+0.00   waits: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   pushes: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   a piece: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   a piece that waits: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   a piece that is pushed: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   a practice round: Improvisation: two notes | #1 ¦ Practice round: #11= Nothing of this round is graded or counted. After it the same music comes graded. ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   a practice round that waits: Improvisation: two notes | #12= Only two notes: make the line interesting by its rhythm. No beat: play it as often as you like, then press Done. ¦ Practice round: #11 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ From easy to hard: #10 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Scale, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Altered scale, Motif, Trading fours ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard, words Half step, Sharp ♯ and f
+0.00   in a check-up: Improvisation: two notes | #1 | in a check-up ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ What counts: #9 ¦ In a check-up: #13= Nothing is explained yet: what you do not know is explained when you work on it. ¦ words  ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard, words Half step, Sharp ♯ and f
+0.00   in a check-up that waits: Improvisation: two notes | #1 | in a check-up ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ What counts: #9 ¦ In a check-up: #13 ¦ words  ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard, words Half step, Sharp ♯ and f
+0.00   the answer is there: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   asked in C: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   asked in A minor: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   with its keys: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   loud: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   loud, in free tempo: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   in another key: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   swung: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   either: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   with numerals: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   with its notes: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #14= Only two notes, the same over all chords: you only choose the rhythm. They are marked in blue on the keyboard on the page; the dark ones belong to the current chord. Orange is what the app plays, green a key you play that fits, red one that does not. ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   with its notes, sought: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #14 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   in quarters: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   as a Charleston: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   broken: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   under a left hand: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   under a left hand that waits: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   everything by hand: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   each once: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   bars are scored: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   the octave counts: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   no bass is played: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   numbers: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   a beat: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   no beat: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   an echo: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   the page is empty: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   one key a day: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   the tune is played by the player: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   a line alone: Improvisation: two notes | #1 ¦ What it is: #2 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   only the copy: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #15= Play the same line. You find it by ear. Any octave will do. ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   other bars: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   another rule: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   everything by hand, sought: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   each once, sought: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   bars are scored, sought: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   the octave counts, sought: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   no bass is played, sought: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   numbers, sought: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   a beat, sought: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   no beat, sought: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   an echo, sought: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   the page is empty, sought: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   one key a day, sought: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   the tune is played by the player, sought: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   a line alone, sought: Improvisation: two notes | #1 ¦ What it is: #2 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   only the copy, sought: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #15 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   other bars, sought: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00   another rule, sought: Improvisation: two notes | #1 ¦ What it is: #2 ¦ 1. Listen: #3 ¦ 2. Copy: #4 ¦ 3. Your own: #5 ¦ How it goes on: #6 ¦ Chord symbols: #7 ¦ Which notes: #8 ¦ What counts: #9 ¦ From easy to hard: #10 ¦ without Improvisation, What it is, 1. Listen, 2. Copy, 3. Your own, How it goes on, Chord symbols, Which notes, What counts, From easy to hard
+0.00 “I*2:few:5”
+    Improvisation: two notes | #1
+    What it is: #2
+    1. Listen: #3
+    2. Copy: #4
+    3. Your own: #5
+    How it goes on: #6
+    Chord symbols: #7
+    Which notes: #8
+    What counts: #9
+    From easy to hard: #10
+    words Half step, Sharp ♯ and flat ♭, Octave, Scale, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Altered scale, Motif, Trading fours
+0.00   a practice round: Practice round: #11 ¦ without How it goes on, What counts
+0.00   a practice round that waits: Improvisation: two notes | #12 ¦ Practice round: #11 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Scale, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Altered scale, Motif, Trading fours ¦ without Improvisation, How it goes on, What counts, words Half step, Sharp ♯ and f
+0.00   in a check-up: Improvisation: two notes | #1 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Improvisation, What it is, How it goes on, Chord symbols, Which notes, From easy to hard, words Half step, Sharp ♯ and f
+0.00   in a check-up that waits: Improvisation: two notes | #1 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Improvisation, What it is, How it goes on, Chord symbols, Which notes, From easy to hard, words Half step, Sharp ♯ and f
+0.00   with its notes: Which notes: #14 ¦ without Which notes
+0.00   with its notes, sought: Which notes: #14 ¦ without Which notes
+0.00   each once: without How it goes on
+0.00   a line alone: without 1. Listen, 2. Copy, 3. Your own, How it goes on
+0.00   only the copy: 2. Copy: #15 ¦ without 2. Copy, 3. Your own
+0.00   other bars: without How it goes on
+0.00   each once, sought: without How it goes on
+0.00   a line alone, sought: without 1. Listen, 2. Copy, 3. Your own, How it goes on
+0.00   only the copy, sought: 2. Copy: #15 ¦ without 2. Copy, 3. Your own
+0.00   other bars, sought: without How it goes on
+0.00 “I*2:tones:7”
+    Improvisation: chord tones | #16= Play a line from the notes of the current chord.
+    What it is: #2
+    1. Listen: #3
+    2. Copy: #4
+    3. Your own: #5
+    How it goes on: #6
+    Chord symbols: #7
+    Which notes: #17= Only notes of the current chord. Orange is what the app plays, green a key you play that fits, red one that does not.
+    What counts: #9
+    From easy to hard: #10
+    words Half step, Sharp ♯ and flat ♭, Octave, Scale, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Altered scale, Motif, Trading fours
+0.00   waits: Improvisation: chord tones | #16 ¦ Which notes: #17 ¦ without Improvisation, Which notes
+0.00   in a check-up: Improvisation: chord tones | #16 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Improvisation, What it is, How it goes on, Chord symbols, Which notes, From easy to hard, words Half step, Sharp ♯ and f
+0.00   the answer is there: Improvisation: chord tones | #16 ¦ Which notes: #17 ¦ without Improvisation, Which notes
+0.00   with its notes: Improvisation: chord tones | #16 ¦ Which notes: #18= Only notes of the current chord. They are marked in blue on the keyboard on the page; the dark ones belong to the current chord. Orange is what the app plays, green a key you play that fits, red one that does not. ¦ without Improvisation, Which notes
+0.00   everything by hand: Improvisation: chord tones | #16 ¦ Which notes: #17 ¦ without Improvisation, Which notes
+0.00 “I*2:tones:5”
+    Improvisation: chord tones | #16
+    What it is: #2
+    1. Listen: #3
+    2. Copy: #4
+    3. Your own: #5
+    How it goes on: #6
+    Chord symbols: #7
+    Which notes: #17
+    What counts: #9
+    From easy to hard: #10
+    words Half step, Sharp ♯ and flat ♭, Octave, Scale, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Altered scale, Motif, Trading fours
+0.00   in a check-up: Improvisation: chord tones | #16 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Improvisation, What it is, How it goes on, Chord symbols, Which notes, From easy to hard, words Half step, Sharp ♯ and f
+0.00   with its notes: Which notes: #18 ¦ without Which notes
+0.00 “I*2:scale:7”
+    Improvisation: scale of each chord | #19= Play a line from the scale that goes with each chord.
+    What it is: #2
+    1. Listen: #3
+    2. Copy: #4
+    3. Your own: #5
+    How it goes on: #6
+    Chord symbols: #7
+    Which notes: #20= All notes of the scale that goes with each chord; a half step on the way counts, too. Orange is what the app plays, green a key you play that fits, red one that does not.
+    What counts: #9
+    From easy to hard: #10
+    words Half step, Sharp ♯ and flat ♭, Octave, Scale, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Altered scale, Motif, Trading fours
+0.00   waits: Improvisation: scale of each chord | #19 ¦ Which notes: #20 ¦ without Improvisation, Which notes
+0.00   in a check-up: Improvisation: scale of each chord | #19 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Improvisation, What it is, How it goes on, Chord symbols, Which notes, From easy to hard, words Half step, Sharp ♯ and f
+0.00   the answer is there: Improvisation: scale of each chord | #19 ¦ Which notes: #20 ¦ without Improvisation, Which notes
+0.00   with its notes: Improvisation: scale of each chord | #19 ¦ Which notes: #21= All notes of the scale that goes with each chord; a half step on the way counts, too. They are marked in blue on the keyboard on the page; the dark ones belong to the current chord. Orange is what the app plays, green a key you play that fits, red one that does not. ¦ without Improvisation, Which notes
+0.00   everything by hand: Improvisation: scale of each chord | #19 ¦ Which notes: #20 ¦ without Improvisation, Which notes
+0.00 “I*2:scale:5”
+    Improvisation: scale of each chord | #19
+    What it is: #2
+    1. Listen: #3
+    2. Copy: #4
+    3. Your own: #5
+    How it goes on: #6
+    Chord symbols: #7
+    Which notes: #20
+    What counts: #9
+    From easy to hard: #10
+    words Half step, Sharp ♯ and flat ♭, Octave, Scale, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Altered scale, Motif, Trading fours
+0.00   in a check-up: Improvisation: scale of each chord | #19 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Improvisation, What it is, How it goes on, Chord symbols, Which notes, From easy to hard, words Half step, Sharp ♯ and f
+0.00   with its notes: Which notes: #21 ¦ without Which notes
+0.00 “I*2:guide:7”
+    Improvisation: guide tones | #22= Begin each new chord with its third or seventh.
+    What it is: #2
+    1. Listen: #3
+    2. Copy: #4
+    3. Your own: #5
+    How it goes on: #6
+    Chord symbols: #7
+    Which notes: #23= Each new chord begins with its third or seventh on top; then any notes of its scale. Orange is what the app plays, green a key you play that fits, red one that does not.
+    What counts: #9
+    From easy to hard: #10
+    words Half step, Sharp ♯ and flat ♭, Octave, Scale, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Altered scale, Motif, Trading fours
+0.00   waits: Improvisation: guide tones | #22 ¦ Which notes: #23 ¦ without Improvisation, Which notes
+0.00   in a check-up: Improvisation: guide tones | #22 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Improvisation, What it is, How it goes on, Chord symbols, Which notes, From easy to hard, words Half step, Sharp ♯ and f
+0.00   the answer is there: Improvisation: guide tones | #22 ¦ Which notes: #23 ¦ without Improvisation, Which notes
+0.00   with its notes: Improvisation: guide tones | #22 ¦ Which notes: #24= Each new chord begins with its third or seventh on top; then any notes of its scale. They are marked in blue on the keyboard on the page; the dark ones belong to the current chord. Orange is what the app plays, green a key you play that fits, red one that does not. ¦ without Improvisation, Which notes
+0.00   everything by hand: Improvisation: guide tones | #22 ¦ Which notes: #23 ¦ without Improvisation, Which notes
+0.00 “I*2:guide:5”
+    Improvisation: guide tones | #22
+    What it is: #2
+    1. Listen: #3
+    2. Copy: #4
+    3. Your own: #5
+    How it goes on: #6
+    Chord symbols: #7
+    Which notes: #23
+    What counts: #9
+    From easy to hard: #10
+    words Half step, Sharp ♯ and flat ♭, Octave, Scale, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Altered scale, Motif, Trading fours
+0.00   in a check-up: Improvisation: guide tones | #22 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Improvisation, What it is, How it goes on, Chord symbols, Which notes, From easy to hard, words Half step, Sharp ♯ and f
+0.00   with its notes: Which notes: #24 ¦ without Which notes
+0.00 “I*2:fours:7”
+    Improvisation: trading fours | #25= The app plays four bars; answer with four of your own.
+    What it is: #2
+    Trading fours: #26= The app plays four bars, and the sign at the top counts you in. Then you answer with four, and so on.
+    How it goes on: #27= If it was 80% right or more the first time, the next one comes. Otherwise the same stays, in free tempo and in time in turn, until it is 95% right in time, for 4 rounds in time at most. Skip leaves it.
+    Chord symbols: #7
+    Which notes: #28= The app plays four bars, then you do. Orange is what the app plays, green a key you play that fits, red one that does not.
+    What counts: How many notes fit.
+    From easy to hard: #10
+    words Bar, Half step, Sharp ♯ and flat ♭, Octave, Scale, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Altered scale, Motif, Trading fours
+0.00   waits: Improvisation: trading fours | #25 ¦ Trading fours: #26 ¦ How it goes on: #27 ¦ Which notes: #28 ¦ without Improvisation, Trading fours, How it goes on, Which notes
+0.00   in a check-up: Improvisation: trading fours | #25 | in a check-up ¦ Trading fours: #26 ¦ In a check-up: #13 ¦ words  ¦ without Improvisation, What it is, Trading fours, How it goes on, Chord symbols, Which notes, From easy to hard, words Bar, Half step, Sharp ♯ 
+0.00   the answer is there: Improvisation: trading fours | #25 ¦ Trading fours: #26 ¦ How it goes on: #27 ¦ Which notes: #28 ¦ without Improvisation, Trading fours, How it goes on, Which notes
+0.00   with its notes: Improvisation: trading fours | #25 ¦ Trading fours: #26 ¦ How it goes on: #27 ¦ Which notes: #29= The app plays four bars, then you do. They are marked in blue on the keyboard on the page; the dark ones belong to the current chord. Orange is what the app plays, green a key you play that fits, red one that does not. ¦ without Improvisation, Trading fours, How it goes on, Which notes
+0.00   everything by hand: Improvisation: trading fours | #25 ¦ Trading fours: #26 ¦ How it goes on: #27 ¦ Which notes: #28 ¦ without Improvisation, Trading fours, How it goes on, Which notes
+0.00 “I*2:fours:5”
+    Improvisation: trading fours | #25
+    What it is: #2
+    Trading fours: #26
+    How it goes on: #27
+    Chord symbols: #7
+    Which notes: #28
+    What counts: How many notes fit.
+    From easy to hard: #10
+    words Bar, Half step, Sharp ♯ and flat ♭, Octave, Scale, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Altered scale, Motif, Trading fours
+0.00   in a check-up: Improvisation: trading fours | #25 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Improvisation, What it is, How it goes on, Chord symbols, Which notes, From easy to hard, words Bar, Half step, Sharp ♯ 
+0.00   with its notes: Which notes: #29 ¦ without Which notes
+0.00 “I*2:motif:7”
+    Improvisation: a motif | #30= Take a short motif through the chords.
+    What it is: #2
+    1. Listen: #3
+    2. Copy: #4
+    3. Your own: #5
+    How it goes on: #6
+    Chord symbols: #7
+    Which notes: #31= A short motif in every bar, moved so that it fits the chord. Orange is what the app plays, green a key you play that fits, red one that does not.
+    What counts: #9
+    From easy to hard: #10
+    words Bar, Half step, Sharp ♯ and flat ♭, Octave, Scale, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Altered scale, Motif, Trading fours
+0.00   waits: Improvisation: a motif | #30 ¦ Which notes: #31 ¦ without Improvisation, Which notes
+0.00   in a check-up: Improvisation: a motif | #30 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Improvisation, What it is, How it goes on, Chord symbols, Which notes, From easy to hard, words Bar, Half step, Sharp ♯ 
+0.00   the answer is there: Improvisation: a motif | #30 ¦ Which notes: #31 ¦ without Improvisation, Which notes
+0.00   with its notes: Improvisation: a motif | #30 ¦ Which notes: #32= A short motif in every bar, moved so that it fits the chord. They are marked in blue on the keyboard on the page; the dark ones belong to the current chord. Orange is what the app plays, green a key you play that fits, red one that does not. ¦ without Improvisation, Which notes
+0.00   everything by hand: Improvisation: a motif | #30 ¦ Which notes: #31 ¦ without Improvisation, Which notes
+0.00 “I*2:motif:5”
+    Improvisation: a motif | #30
+    What it is: #2
+    1. Listen: #3
+    2. Copy: #4
+    3. Your own: #5
+    How it goes on: #6
+    Chord symbols: #7
+    Which notes: #31
+    What counts: #9
+    From easy to hard: #10
+    words Bar, Half step, Sharp ♯ and flat ♭, Octave, Scale, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Altered scale, Motif, Trading fours
+0.00   in a check-up: Improvisation: a motif | #30 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Improvisation, What it is, How it goes on, Chord symbols, Which notes, From easy to hard, words Bar, Half step, Sharp ♯ 
+0.00   with its notes: Which notes: #32 ¦ without Which notes
+0.00 “ii7-V7-Imaj7*2:altered:7”
+    Improvisation: altered scales | #33= Over each chord that leads home, play the altered scale: ♭9, ♯9, ♯11 and ♭13.
+    What it is: #2
+    1. Listen: #3
+    2. Copy: #4
+    3. Your own: #5
+    How it goes on: #6
+    Chord symbols: #7
+    Which notes: #34= Over each dominant chord that leads home, its altered scale, with ♭9, ♯9, ♯11 and ♭13; over the others, their own scale. Orange is what the app plays, green a key you play that fits, red one that does not.
+    What counts: #9
+    From easy to hard: #10
+    words Half step, Sharp ♯ and flat ♭, Octave, Scale, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Altered scale, Motif, Trading fours
+0.00   waits: Improvisation: altered scales | #33 ¦ Which notes: #34 ¦ without Improvisation, Which notes
+0.00   in a check-up: Improvisation: altered scales | #33 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Improvisation, What it is, How it goes on, Chord symbols, Which notes, From easy to hard, words Half step, Sharp ♯ and f
+0.00   the answer is there: Improvisation: altered scales | #33 ¦ Which notes: #34 ¦ without Improvisation, Which notes
+0.00   with its notes: Improvisation: altered scales | #33 ¦ Which notes: #35= Over each dominant chord that leads home, its altered scale, with ♭9, ♯9, ♯11 and ♭13; over the others, their own scale. They are marked in blue on the keyboard on the page; the dark ones belong to the current chord. Orange is what the app plays, green a key you play that fits, red one that does not. ¦ without Improvisation, Which notes
+0.00   everything by hand: Improvisation: altered scales | #33 ¦ Which notes: #34 ¦ without Improvisation, Which notes
+0.00 “ii7-V7-Imaj7*2:altered:10”
+    Improvisation: altered scales | #33
+    What it is: #2
+    1. Listen: #3
+    2. Copy: #4
+    3. Your own: #5
+    How it goes on: #6
+    Chord symbols: #7
+    Which notes: #34
+    What counts: #9
+    From easy to hard: #10
+    words Half step, Sharp ♯ and flat ♭, Octave, Scale, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Altered scale, Motif, Trading fours
+0.00   in a check-up: Improvisation: altered scales | #33 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Improvisation, What it is, How it goes on, Chord symbols, Which notes, From easy to hard, words Half step, Sharp ♯ and f
+0.00   with its notes: Which notes: #35 ¦ without Which notes
+0.00 “none”
+    no guide
+0.00 about it
+    Improvisation | #36= Making up a line while the chords go by.
+    What it is good for: #37= Playing without notes. You learn it like a language: first copy, then speak.
+    How hard: #38= So hard that you get 80 to 90% right: easier after mistakes, harder when it goes well.
+    From easy to hard: #39= Two notes, the notes of each chord, its scale, the notes that lead from chord to chord, four bars in turn, a short idea that changes, and the altered scales.
+    By hand: #40= Switch “Automatic” off to choose everything on this page.
+    words Bar, Scale, Chord, Altered scale
+0.00 about it, everything by hand: Improvisation | #36 ¦ What it is good for: #37 ¦ How hard: #38 ¦ From easy to hard: #39 ¦ By hand: #40 ¦ words Bar, Scale, Chord, Altered scale
+0.00 about it, each once: Improvisation | #36 ¦ What it is good for: #37 ¦ How hard: #38 ¦ From easy to hard: #39 ¦ By hand: #40 ¦ words Bar, Scale, Chord, Altered scale
+0.00 about it, bars are scored: Improvisation | #36 ¦ What it is good for: #37 ¦ How hard: #38 ¦ From easy to hard: #39 ¦ By hand: #40 ¦ words Bar, Scale, Chord, Altered scale
+0.00 about it, the octave counts: Improvisation | #36 ¦ What it is good for: #37 ¦ How hard: #38 ¦ From easy to hard: #39 ¦ By hand: #40 ¦ words Bar, Scale, Chord, Altered scale
+0.00 about it, no bass is played: Improvisation | #36 ¦ What it is good for: #37 ¦ How hard: #38 ¦ From easy to hard: #39 ¦ By hand: #40 ¦ words Bar, Scale, Chord, Altered scale
+0.00 about it, numbers: Improvisation | #36 ¦ What it is good for: #37 ¦ How hard: #38 ¦ From easy to hard: #39 ¦ By hand: #40 ¦ words Bar, Scale, Chord, Altered scale
+0.00 about it, a beat: Improvisation | #36 ¦ What it is good for: #37 ¦ How hard: #38 ¦ From easy to hard: #39 ¦ By hand: #40 ¦ words Bar, Scale, Chord, Altered scale
+0.00 about it, no beat: Improvisation | #36 ¦ What it is good for: #37 ¦ How hard: #38 ¦ From easy to hard: #39 ¦ By hand: #40 ¦ words Bar, Scale, Chord, Altered scale
+0.00 about it, an echo: Improvisation | #36 ¦ What it is good for: #37 ¦ How hard: #38 ¦ From easy to hard: #39 ¦ By hand: #40 ¦ words Bar, Scale, Chord, Altered scale
+0.00 about it, the page is empty: Improvisation | #36 ¦ What it is good for: #37 ¦ How hard: #38 ¦ From easy to hard: #39 ¦ By hand: #40 ¦ words Bar, Scale, Chord, Altered scale
+0.00 about it, one key a day: Improvisation | #36 ¦ What it is good for: #37 ¦ How hard: #38 ¦ From easy to hard: #39 ¦ By hand: #40 ¦ words Bar, Scale, Chord, Altered scale
+0.00 about it, the tune is played by the player: Improvisation | #36 ¦ What it is good for: #37 ¦ How hard: #38 ¦ From easy to hard: #39 ¦ By hand: #40 ¦ words Bar, Scale, Chord, Altered scale
+0.00 about it, a line alone: Improvisation | #36 ¦ What it is good for: #37 ¦ How hard: #38 ¦ From easy to hard: #39 ¦ By hand: #40 ¦ words Bar, Scale, Chord, Altered scale
+0.00 about it, only the copy: Improvisation | #36 ¦ What it is good for: #37 ¦ How hard: #38 ¦ From easy to hard: #39 ¦ By hand: #40 ¦ words Bar, Scale, Chord, Altered scale
+0.00 about it, other bars: Improvisation | #36 ¦ What it is good for: #37 ¦ How hard: #41= So hard that you get 60 to 75% right: easier after mistakes, harder when it goes well. ¦ From easy to hard: #39 ¦ By hand: #40 ¦ words Bar, Scale, Chord, Altered scale
+0.00 about it, another rule: Improvisation | #36 ¦ What it is good for: #37 ¦ How hard: #38 ¦ From easy to hard: #39 ¦ By hand: #40 ¦ words Bar, Scale, Chord, Altered scale

@@ -1,0 +1,86 @@
+0.00 no piece: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty true · course false · passages false · open [] covered false · 0 calls
+  
+0.00 a new one is written: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty true · course false · passages false · open ["a draft"] covered true · 0 calls
+  
+0.00 two pieces, three passages: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls
+  “Second” C · 2 bars [on: 0 of 17 known · not clean yet] | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet] [on: 0 of 17 known · not clean yet]
+0.00 one passage off: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls
+  “Second” C · 2 bars [on: 0 of 17 known · not clean yet] | “First” Corvin · C · 4 bars [off: 0 of 17 known · not clean yet] [on: 0 of 17 known · not clean yet]
+0.00 and on: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls
+  “Second” C · 2 bars [on: 0 of 17 known · not clean yet] | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet] [on: 0 of 17 known · not clean yet]
+0.00 one passage deleted: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls
+  “Second” C · 2 bars [on: 0 of 17 known · not clean yet] | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00 25 keys: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls
+  “Second” C · 2 bars [on: 0 of 17 known · not clean yet] | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00 49 keys: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls
+  “Second” C · 2 bars [on: 0 of 17 known · not clean yet] | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00 88 keys: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls
+  “Second” C · 2 bars [on: 0 of 17 known · not clean yet] | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00 a piece deleted: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls
+  “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00 taken Song.musicxml: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls
+  “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00 from another app Song.musicxml: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls
+  “A song” Tal · C · 3 bars | “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00   its copy is gone: true
+0.00 taken Bare.xml: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls
+  “Bare” C · 3 bars | “A song” Tal · C · 3 bars | “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00 from another app Bare.xml: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls
+  “Bare” C · 3 bars | “Bare” C · 3 bars | “A song” Tal · C · 3 bars | “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00   its copy is gone: true
+0.00 taken Pages.pdf: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open ["pages"] covered true · 0 calls
+  “Bare” C · 3 bars | “Bare” C · 3 bars | “A song” Tal · C · 3 bars | “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00 from another app Pages.pdf: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open ["pages"] covered true · 0 calls
+  “Bare” C · 3 bars | “Bare” C · 3 bars | “A song” Tal · C · 3 bars | “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00   its copy is gone: true
+0.00 taken Broken.pdf: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls · Broken.pdf: the pages cannot be opened
+  “Bare” C · 3 bars | “Bare” C · 3 bars | “A song” Tal · C · 3 bars | “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00 from another app Broken.pdf: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls · Broken.pdf: the pages cannot be opened
+  “Bare” C · 3 bars | “Bare” C · 3 bars | “A song” Tal · C · 3 bars | “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00   its copy is gone: true
+0.00 taken Broken.musicxml: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls · Broken.musicxml: not a MusicXML file
+  “Bare” C · 3 bars | “Bare” C · 3 bars | “A song” Tal · C · 3 bars | “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00 from another app Broken.musicxml: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls · Broken.musicxml: not a MusicXML file
+  “Bare” C · 3 bars | “Bare” C · 3 bars | “A song” Tal · C · 3 bars | “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00   its copy is gone: true
+0.00 taken Nothing.txt: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls · Nothing.txt: not a MusicXML file
+  “Bare” C · 3 bars | “Bare” C · 3 bars | “A song” Tal · C · 3 bars | “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00 from another app Nothing.txt: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls · Nothing.txt: not a MusicXML file
+  “Bare” C · 3 bars | “Bare” C · 3 bars | “A song” Tal · C · 3 bars | “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00   its copy is gone: true
+0.00 taken Picture.jpg: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls · This copy of the app has no reader of pictures.
+  “Bare” C · 3 bars | “Bare” C · 3 bars | “A song” Tal · C · 3 bars | “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00 from another app Picture.jpg: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls · This copy of the app has no reader of pictures.
+  “Bare” C · 3 bars | “Bare” C · 3 bars | “A song” Tal · C · 3 bars | “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00   its copy is gone: true
+0.00 not opened: true
+0.00 a photo: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls · This copy of the app has no reader of pictures.
+  “Bare” C · 3 bars | “Bare” C · 3 bars | “A song” Tal · C · 3 bars | “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00 no photo: true
+0.00 My scores “”: all: Alder (Tal), Birch (Corvin), Broken (), Scale (Corvin)
+0.00 My scores “tal”: all: Alder (Tal)
+0.00 My scores “trees”: all: Birch (Corvin)
+0.00 My scores “b”: all: Birch (Corvin), Broken ()
+0.00 My scores “zzz”: all: 
+0.00 Studies “”: Tal: Alder (), Cedar () | Trees: Birch (Corvin), Oak (Corvin)
+0.00 Studies “tal”: Tal: Alder (), Cedar ()
+0.00 Studies “trees”: Trees: Birch (Corvin), Oak (Corvin)
+0.00 Studies “b”: Trees: Birch (Corvin)
+0.00 Studies “zzz”: 
+0.00 opened Alder: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls
+  “Alder” Tal · C · 3 bars | “Bare” C · 3 bars | “Bare” C · 3 bars | “A song” Tal · C · 3 bars | “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00 opened Birch: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls
+  “Birch” Corvin · C · 3 bars | “Alder” Tal · C · 3 bars | “Bare” C · 3 bars | “Bare” C · 3 bars | “A song” Tal · C · 3 bars | “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00 opened Broken: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls · “Broken” cannot be shown.
+  “Birch” Corvin · C · 3 bars | “Alder” Tal · C · 3 bars | “Bare” C · 3 bars | “Bare” C · 3 bars | “A song” Tal · C · 3 bars | “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+0.00 opened Scale: Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key. · no note · empty false · course true · passages true · open [] covered false · 0 calls
+  “Scale” Corvin · C · 3 bars [on: 0 of 16 known · not clean yet] | “Birch” Corvin · C · 3 bars | “Alder” Tal · C · 3 bars | “Bare” C · 3 bars | “Bare” C · 3 bars | “A song” Tal · C · 3 bars | “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+1.00 an exercise of the user's own, kept: “My exercise” is kept in Scales and exercises, under “Your exercises”. · no note · empty false · course true · passages true · open [] covered false · 0 calls
+  “Scale” Corvin · C · 3 bars [on: 0 of 16 known · not clean yet] | “Birch” Corvin · C · 3 bars | “Alder” Tal · C · 3 bars | “Bare” C · 3 bars | “Bare” C · 3 bars | “A song” Tal · C · 3 bars | “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+2.00 an exercise of the user's own, begun at once: “My exercise” is kept in Scales and exercises, under “Your exercises”. · no note · empty false · course true · passages true · open [] covered false · 1 calls
+  “Scale” Corvin · C · 3 bars [on: 0 of 16 known · not clean yet] | “Birch” Corvin · C · 3 bars | “Alder” Tal · C · 3 bars | “Bare” C · 3 bars | “Bare” C · 3 bars | “A song” Tal · C · 3 bars | “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+3.00 a piece is kept: “My exercise” is kept in Scales and exercises, under “Your exercises”. · no note · empty false · course true · passages true · open [] covered false · 1 calls
+  “Scale” Corvin · C · 3 bars [on: 0 of 16 known · not clean yet] | “Birch” Corvin · C · 3 bars | “Alder” Tal · C · 3 bars | “Bare” C · 3 bars | “Bare” C · 3 bars | “A song” Tal · C · 3 bars | “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+4.00 notes were read: “My exercise” is kept in Scales and exercises, under “Your exercises”. · no note · empty false · course true · passages true · open [] covered false · 1 calls
+  “Scale” Corvin · C · 3 bars [on: 0 of 16 known · not clean yet] | “Birch” Corvin · C · 3 bars | “Alder” Tal · C · 3 bars | “Bare” C · 3 bars | “Bare” C · 3 bars | “A song” Tal · C · 3 bars | “A song” Tal · C · 3 bars | “First” Corvin · C · 4 bars [on: 0 of 17 known · not clean yet]
+4.00 about pages: Files · 3 pages · Nov 6, 2026

@@ -1,0 +1,122 @@
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["0"]
+page 0: line 0 at 33.2, line 1 at 31.4
+line 0: 3 bars ["80.5", "131.3", "182"], scale 1, staves ["4.9", "27.5"], from 0.8 to 33.7, right 182.1, 15 notes, touching []
+  words label "  "
+  system 12.6 4.7 0.2 22.9 drawn 24
+  grpSym 10.2 16.1 1.8 11.3 filled 16 round
+  grpSym 10.2 4.9 1.8 11.3 filled 16 round
+  label 6.7 17 2.2 0 "2"
+  clef 13.6 2.6 4.4 11.4 sign 74 0.65
+  meterSig 19.7 4.8 2.8 3.3 sign 126 0.65
+  meterSig 19.7 8.1 2.8 3.3 sign 126 0.65
+  notehead 26.5 6.5 1.9 1.6 sign 158 0.65
+  stem 26.5 7.5 0.2 5.6 drawn 16
+  notehead 40 5.7 1.9 1.6 sign 158 0.65
+  stem 40 6.7 0.2 5.6 drawn 16
+  notehead 53.4 4.9 1.9 1.6 sign 158 0.65
+  stem 53.4 5.9 0.2 5.6 drawn 16
+  notehead 66.9 4 1.9 1.6 sign 158 0.65
+  stem 66.9 5.1 0.2 5.6 drawn 16
+  clef 13.6 21 4.5 5.8 sign 92 0.65
+  meterSig 19.7 21 2.8 3.3 sign 126 0.65
+  meterSig 19.7 24.3 2.8 3.3 sign 126 0.65
+  ledgerLines 25.9 29.1 3 0.2 drawn 20
+  ledgerLines 25.9 30.7 3 0.2 drawn 20
+  notehead 26.5 30 1.9 1.6 sign 158 0.65
+  stem 28.2 24.2 0.2 6.4 drawn 16
+  notehead 40 23.5 1.9 1.6 sign 158 0.65
+  stem 40 24.5 0.2 5.3 drawn 16
+  notehead 53.4 22.7 1.9 1.6 sign 157 0.65
+  stem 53.4 23.7 0.2 5.6 drawn 16
+  octave 24.9 1 2.5 3.1 sign 1020 0.65
+  octave 27.5 0.9 59.1 0.2 drawn 16 [32, 64]
+  octave 85.6 0.9 1 1.8 drawn 16
+  octave 38.4 30.6 2.5 3.1 sign 1020 0.65
+  octave 41 33.4 46.9 0.2 drawn 16 [32, 64]
+  octave 86.9 31.8 1 1.8 drawn 16
+  barLine 80.3 4.7 0.2 6.7 drawn 24
+  barLine 80.3 20.9 0.2 6.7 drawn 24
+  barLine 80.3 11.2 0.2 10 drawn 24
+  ledgerLines 110.1 3.1 3 0.2 drawn 20
+  ledgerLines 110.1 1.5 3 0.2 drawn 20
+  notehead 83.7 3.2 1.9 1.6 sign 158 0.65
+  stem 83.7 4.2 0.2 5.6 drawn 16
+  notehead 97.2 6.5 1.9 1.6 sign 158 0.65
+  stem 97.2 7.5 0.2 5.6 drawn 16
+  notehead 110.6 0.8 1.9 1.6 sign 157 0.65
+  stem 110.6 1.8 0.2 6.4 drawn 16
+  notehead 83.7 24.3 2.7 1.6 sign 156 0.65
+  barLine 131 4.7 0.2 6.7 drawn 24
+  barLine 131 20.9 0.2 6.7 drawn 24
+  barLine 131 11.2 0.2 10 drawn 24
+  notehead 134.4 6.5 1.9 1.6 sign 158 0.65
+  stem 134.4 7.5 0.2 5.6 drawn 16
+  notehead 147.9 5.7 1.9 1.6 sign 158 0.65
+  stem 147.9 6.7 0.2 5.6 drawn 16
+  notehead 161.4 6.5 1.9 1.6 sign 157 0.65
+  stem 161.4 7.5 0.2 5.6 drawn 16
+  notehead 134.4 24.3 2.7 1.6 sign 156 0.65
+  octave 132.9 13.9 2.5 3.1 sign 1020 0.65
+  octave 135.5 16.7 15.4 0.2 drawn 16 [32, 64]
+  octave 149.9 15.1 1 1.8 drawn 16
+  barLine 181.8 4.7 0.2 6.7 drawn 24
+  barLine 181.8 20.9 0.2 6.7 drawn 24
+  barLine 181.8 11.2 0.2 10 drawn 24
+line 1: 4 bars ["56.8", "91", "147.9", "182"], scale 1, staves ["44.9", "67.6"], from 36.9 to 71.6, right 182.1, 13 notes, touching []
+  words mNum "4"
+  system 0 44.8 0.2 22.9 drawn 24
+  grpSym -2.4 56.2 1.8 11.3 filled 16 round
+  grpSym -2.4 45 1.8 11.3 filled 16 round
+  mNum -0.8 40.6 1.6 2.1 "1"
+  clef 1.1 42.6 4.4 11.4 sign 74 0.65
+  ledgerLines 9 43.2 3.8 0.2 drawn 20
+  ledgerLines 9 41.6 3.8 0.2 drawn 20
+  notehead 9.5 40.8 2.7 1.6 sign 156 0.65
+  clef 1 61 4.5 5.8 sign 92 0.65
+  notehead 9.5 64.3 1.9 1.6 sign 158 0.65
+  stem 11.2 59.4 0.2 5.6 drawn 16
+  notehead 22.9 63.5 1.9 1.6 sign 158 0.65
+  stem 22.9 64.5 0.2 5.3 drawn 16
+  notehead 36.3 62.7 1.9 1.6 sign 157 0.65
+  stem 36.3 63.7 0.2 5.6 drawn 16
+  octave 8.3 37 2.5 3.1 sign 1020 0.65
+  octave 10.9 36.9 28.3 0.2 drawn 16 [32, 64]
+  octave 38.3 36.9 1 1.8 drawn 16
+  barLine 56.6 44.8 0.2 6.7 drawn 24
+  barLine 56.6 61 0.2 6.7 drawn 24
+  barLine 56.6 51.3 0.2 10 drawn 24
+  notehead 60 46.5 2.7 1.6 sign 156 0.65
+  notehead 60 64.3 2.7 1.6 sign 156 0.65
+  octave 57 41 4.3 3.1 sign 1024 0.65
+  octave 61.4 41 2.7 0.2 drawn 16 [32, 64]
+  octave 63.2 41 1 1.8 drawn 16
+  octave 57 51.8 4.3 3.1 sign 1024 0.65
+  octave 61.4 54.6 2.7 0.2 drawn 16 [32, 64]
+  octave 63.2 53 1 1.8 drawn 16
+  barLine 90.7 44.8 0.2 6.7 drawn 24
+  barLine 90.7 61 0.2 6.7 drawn 24
+  barLine 90.7 51.3 0.2 10 drawn 24
+  notehead 94.1 46.5 1.9 1.6 sign 158 0.65
+  stem 94.1 47.5 0.2 5.6 drawn 16
+  notehead 107.5 44.9 1.9 1.6 sign 158 0.65
+  stem 107.5 45.9 0.2 5.6 drawn 16
+  notehead 120.9 43.3 1.9 1.6 sign 158 0.65
+  stem 120.9 44.3 0.2 5.6 drawn 16
+  notehead 134.3 46.5 1.9 1.6 sign 158 0.65
+  stem 134.3 47.5 0.2 5.6 drawn 16
+  notehead 94.1 64.3 2.7 1.6 sign 156 0.65
+  octave 106 41 2.5 3.1 sign 1020 0.65
+  octave 108.6 41 15.3 0.2 drawn 16 [32, 64]
+  octave 122.9 41 1 1.8 drawn 16
+  barLine 147.6 44.8 0.2 6.7 drawn 24
+  barLine 147.6 61 0.2 6.7 drawn 24
+  barLine 147.6 51.3 0.2 10 drawn 24
+  ledgerLines 150.5 43.2 3.8 0.2 drawn 20
+  ledgerLines 150.5 41.6 3.8 0.2 drawn 20
+  notehead 151 40.8 2.7 1.6 sign 156 0.65
+  ledgerLines 150.5 69.1 3.8 0.2 drawn 20
+  ledgerLines 150.5 70.7 3.8 0.2 drawn 20
+  notehead 151 70 2.7 1.6 sign 156 0.65
+  barLine 181.8 44.8 0.2 6.7 drawn 24
+  barLine 181.8 61 0.2 6.7 drawn 24
+  barLine 181.8 51.3 0.2 10 drawn 24

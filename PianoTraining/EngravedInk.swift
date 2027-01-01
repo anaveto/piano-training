@@ -99,8 +99,8 @@ struct EngravedInk {
             for (name, call) in Self.calls { CGPDFOperatorTableSetCallback(table, name, call) }
             let scanner = CGPDFScannerCreate(stream, table, Unmanaged.passUnretained(self).toOpaque())
             CGPDFScannerScan(scanner)
-            CGPDFScannerRelease(scanner)
-            CGPDFOperatorTableRelease(table)
+            CGPDFScannerRelease(scanner)   // no fault: gives memory back
+            CGPDFOperatorTableRelease(table)   // no fault: gives memory back
         }
 
         static func own(_ info: UnsafeMutableRawPointer?) -> Reader { Unmanaged<Reader>.fromOpaque(info!).takeUnretainedValue() }
@@ -186,7 +186,7 @@ struct EngravedInk {
                 // Without resources of its own a form uses those of the page.
                 let form = CGPDFContentStreamCreateWithStream(stream, inside ?? about, content)
                 own.read(form)
-                CGPDFContentStreamRelease(form)
+                CGPDFContentStreamRelease(form)   // no fault: gives memory back
                 (own.state, own.kept, own.text, own.line) = before
             }),
         ]
@@ -244,7 +244,7 @@ struct EngravedInk {
         private func font(_ about: CGPDFDictionaryRef) -> Font {
             if let known = fonts[about] { return known }
             let new = Font(about)
-            fonts[about] = new
+            fonts[about] = new   // no fault: spares reading the font again
             return new
         }
     }
@@ -310,7 +310,7 @@ struct EngravedInk {
             if text.isEmpty, let name { text = Self.letters[name] ?? "" }
             if let name, let better = Self.letters[name], texts[code] == nil { text = better }
             let own = (text, name, EngravedSign(font: self.name, text: text, name: name))
-            known[code] = own
+            known[code] = own   // no fault: spares working it out again
             return own
         }
         /// The few names that a table of differences has for signs of a font for notes.

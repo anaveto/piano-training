@@ -1,0 +1,49 @@
+0.00 "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: C5:4/trill-mark F5:4 s960
+  1: s480 A3:8g C3:2.
+bar 1
+  0: C5:1
+  1: r:0
+0.00 read by an earlier version and mended: nothing that can be named
+0.00 drawn in lines [Range(0..<2)], missing [], 19 lines 6a26470b0e60038f
+0.00 as it is, over its file: the file itself, changed: 21 lines fc9eca7bc09c1e10
+0.00 "Made up" "" by "" "" from "" "", 2 bars, free 4 4
+0.00 notes n0 0 0:0:72, n1 -1 0:480:74, n2 0 0:480:77, n3 -1 0:480:81, n4 -1 0:960:76, n5 -1 , n6 -1 0:0:72, n7 -1 0:120:74, n8 -1 0:240:72, n9 -1 0:360:74, n10 -1 0:0:48, n11 -1 0:480:53, n12 0 0:480:57, n13 0 0:480:48, n14 1 1:0:72
+0.00 lines at []
+score-partwise[version:4.0]
+work(work-title=Made up)
+part-list(score-part[id:P1](part-name=  ))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=4 key(fifths=0) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  note[id:n0](pitch(step=C octave=5) duration=4 voice=1 type=quarter staff=1 notations(ornaments(trill-mark)))
+  note[id:n1 print-object:no](pitch(step=D octave=5) duration=4 voice=1 type=quarter staff=1)
+  note[id:n2](chord pitch(step=F octave=5) duration=4 voice=1 type=quarter staff=1)
+  note[id:n3 print-object:no](chord pitch(step=A octave=5) duration=4 voice=1 type=quarter staff=1)
+  note[id:n4 print-object:no](grace pitch(step=E octave=5) voice=1 type=eighth staff=1)
+  note[id:n5 print-object:no](rest duration=8 voice=1 type=half staff=1)
+  backup(duration=16)
+  note[id:n6 print-object:no](pitch(step=C octave=5) duration=1 voice=2 type=16th staff=1)
+  note[id:n7 print-object:no](pitch(step=D octave=5) duration=1 voice=2 type=16th staff=1)
+  note[id:n8 print-object:no](pitch(step=C octave=5) duration=1 voice=2 type=16th staff=1)
+  note[id:n9 print-object:no](pitch(step=D octave=5) duration=1 voice=2 type=16th staff=1)
+  backup(duration=4)
+  note[id:n10 print-object:no](pitch(step=C octave=3) duration=4 voice=5 type=quarter staff=2)
+  note[id:n11 print-object:no](grace pitch(step=F octave=3) voice=5 type=eighth staff=2)
+  note[id:n12](grace chord pitch(step=A octave=3) voice=5 type=eighth staff=2)
+  note[id:n13](pitch(step=C octave=3) duration=12 voice=5 type=half dot staff=2)
+measure[number:2]
+  note[id:n14](pitch(step=C octave=5) duration=16 voice=1 type=whole staff=1)
+0.00 lines at [1, 2, 5]
+25 lines 83da5595bd47fd00
+0.00 lines at [0, 3, 99]
+24 lines 5c1480a07d69540a
+0.00 with fingers of one's own:   note[id:n0](pitch(step=C octave=5) duration=4 voice=1 type=quarter staff=1 notations(ornaments(trill-mark) technical(fingering[placement:above]=5)))
+  note[id:n6 print-object:no](pitch(step=C octave=5) duration=1 voice=2 type=16th staff=1 notations(technical(fingering[placement:above]=5)))
+  note[id:n8 print-object:no](pitch(step=C octave=5) duration=1 voice=2 type=16th staff=1 notations(technical(fingering[placement:above]=1-2)))
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["4"]
+page 0: line 0 at 34
+line 0: 2 bars ["124.8", "182"], scale 1, staves ["5.8", "28.5"], from 0 to 28.6, right 182.1, 14 notes, touching []
+  63 lines fd46eb0b0e2a9ad7

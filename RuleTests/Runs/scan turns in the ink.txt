@@ -1,0 +1,80 @@
+0.00 page: turns
+0.00   change 0: Turn in bar 1, right hand. [turn] 1/0/0 by 0, 0 to 0 inverted-turn becomes turn
+0.00   change 1: Turn in bar 1, right hand. [turn] 1/0/0 by 0, 0 to 0 nothing becomes turn
+0.00   change 2: Turn in bar 2, right hand. [turn] 2/0/0 by 0, 0 to 0 inverted-turn becomes turn
+0.00   change 3: Turn in bar 3, left hand. [turn] 3/1/0 by 0, 0 to 0 nothing becomes turn
+0.00   change 4: Turn in bar 5, right hand. [turn] 5/0/0 by 0, 0 to 0 nothing becomes turn
+0.00   change 5: Turn in bar 6, right hand. [turn] 6/0/0 by 0, 0 to 0 inverted-turn becomes turn
+0.00   change 6: Turn in bar 6, right hand. [turn] 6/0/0 by 0, 0 to 0 nothing becomes turn
+0.00   change 7: Turn in bar 7, right hand. [turn] 7/0/0 by 0, 0 to 0 inverted-turn becomes turn
+0.00   change 8: No turn in bar 2, right hand. It was a finger number. [turn] 2/0/0 by 0, 0 to 0 inverted-turn becomes nothing
+0.00   change 9: No turn in bar 8, left hand. It was a finger number. [turn] 8/1/0 by 0, 0 to 0 inverted-turn becomes nothing
+0.00   8 staves, 8 with a clef, lines 12.0 points apart, 64 of 64 heads found again
+0.00   0 places read for words
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   bar 1: delayed-turn in place of turn
+0.00   bar 2: turn in place of nothing
+0.00   bar 4: inverted-turn in place of nothing
+0.00   bar 1: 4/4 | clef G2 right 0 | clef F4 left 0 | right 0 C5:4 {turn}, 480 D5:4, 960 E5:4 {delayed-turn}, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 {turn} | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   bar 3: right 0 B4:4, 480 C5:4, 960 D5:4 {turn}, 1440 A4:4 | left 0 C3:4, 480 D3:4 {turn}, 960 C3:4, 1440 B2:4
+0.00   bar 4: right 0 D5:4 {inverted-turn}, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   bar 5: right 0 C5:4, 480 D5:4 {turn}, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 6: right 0 E5:4 {turn}, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   bar 7: right 0 B4:4, 480 C5:4, 960 D5:4 {turn}, 1440 A4:4 | right 0 E4:2, 960 F4:2 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 8: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   taken back:
+0.00     bar 1: 4/4 | clef G2 right 0 | clef F4 left 0 | right 0 C5:4 {inverted-turn}, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00     bar 2: right 0 E5:4, 480 D5:4 {inverted-turn}, 960 C5:4 {inverted-turn}, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00     bar 3: right 0 B4:4, 480 C5:4, 960 D5:4 {turn}, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00     bar 5: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00     bar 6: right 0 E5:4 {inverted-turn}, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00     bar 7: right 0 B4:4, 480 C5:4, 960 D5:4 {inverted-turn}, 1440 A4:4 | right 0 E4:2, 960 F4:2 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00     bar 8: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4 {inverted-turn}, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00 page: an odd number of staves
+0.00   change 0: Turn in bar 1, right hand. [turn] 1/0/0 by 0, 0 to 0 inverted-turn becomes turn
+0.00   change 1: Turn in bar 2, right hand. [turn] 2/0/0 by 0, 0 to 0 inverted-turn becomes turn
+0.00   change 2: Turn in bar 2, right hand. [turn] 2/0/0 by 0, 0 to 0 inverted-turn becomes turn
+0.00   3 staves, 3 with a clef, lines 12.0 points apart, 16 of 16 heads found again
+0.00   0 places read for words
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   bar 4: inverted-turn in place of nothing
+0.00   bar 3: turn in place of nothing
+0.00   bar 1: 4/4 | clef G2 right 0 | clef F4 left 0 | right 0 C5:4 {turn}, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 2: right 0 E5:4, 480 D5:4 {turn}, 960 C5:4 {turn}, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   bar 3: right 0 B4:4, 480 C5:4, 960 D5:4 {turn}, 1440 A4:4 | left 0 C3:4, 480 D3:4 {turn}, 960 C3:4, 1440 B2:4
+0.00   bar 4: right 0 D5:4 {inverted-turn}, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   taken back:
+0.00     bar 1: 4/4 | clef G2 right 0 | clef F4 left 0 | right 0 C5:4 {inverted-turn}, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00     bar 2: right 0 E5:4, 480 D5:4 {inverted-turn}, 960 C5:4 {inverted-turn}, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00 page: small
+0.00   change 0: Turn in bar 1, right hand. [turn] 1/0/0 by 0, 0 to 0 inverted-turn becomes turn
+0.00   change 1: Turn in bar 2, right hand. [turn] 2/0/0 by 0, 0 to 0 inverted-turn becomes turn
+0.00   change 2: Turn in bar 6, right hand. [turn] 6/0/0 by 0, 0 to 0 inverted-turn becomes turn
+0.00   change 3: Turn in bar 7, right hand. [turn] 7/0/0 by 0, 0 to 0 inverted-turn becomes turn
+0.00   change 4: No turn in bar 2, right hand. It was a finger number. [turn] 2/0/0 by 0, 0 to 0 inverted-turn becomes nothing
+0.00   change 5: No turn in bar 8, left hand. It was a finger number. [turn] 8/1/0 by 0, 0 to 0 inverted-turn becomes nothing
+0.00   8 staves, 8 with a clef, lines 7.2 points apart, 64 of 64 heads found again
+0.00   0 places read for words
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   bar 1: delayed-turn in place of nothing
+0.00   bar 2: turn in place of nothing
+0.00   bar 4: inverted-turn in place of nothing
+0.00   bar 3: turn in place of nothing
+0.00   bar 1: 4/4 | clef G2 right 0 | clef F4 left 0 | right 0 C5:4 {turn}, 480 D5:4, 960 E5:4 {delayed-turn}, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 {turn} | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   bar 3: right 0 B4:4, 480 C5:4, 960 D5:4 {turn}, 1440 A4:4 | left 0 C3:4, 480 D3:4 {turn}, 960 C3:4, 1440 B2:4
+0.00   bar 4: right 0 D5:4 {inverted-turn}, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   bar 5: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 6: right 0 E5:4 {turn}, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   bar 7: right 0 B4:4, 480 C5:4, 960 D5:4 {turn}, 1440 A4:4 | right 0 E4:2, 960 F4:2 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 8: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   taken back:
+0.00     bar 1: 4/4 | clef G2 right 0 | clef F4 left 0 | right 0 C5:4 {inverted-turn}, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00     bar 2: right 0 E5:4, 480 D5:4 {inverted-turn}, 960 C5:4 {inverted-turn}, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00     bar 6: right 0 E5:4 {inverted-turn}, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00     bar 7: right 0 B4:4, 480 C5:4, 960 D5:4 {inverted-turn}, 1440 A4:4 | right 0 E4:2, 960 F4:2 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00     bar 8: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4 {inverted-turn}, 480 A2:4, 960 C3:4, 1440 D3:4

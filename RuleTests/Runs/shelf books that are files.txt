@@ -1,0 +1,183 @@
+    log 1000.000 book: 7 titles of the contents; printed numbers and pages lie apart by [1: 14]
+0.00 contents 0, titles on the pages: “My songs” · Blue lamp 3–4 | Cold tea 5–6 | Day train 7–8 | Even so 9–10 | Far out 11–12 | Giant waves 13–14 | Home again 15–16
+    log 1000.000 book: 7 titles of the contents; printed numbers and pages lie apart by [1: 14]
+0.00 contents 0, no titles on the pages: “My songs” · Blue lamp 3–4 | Cold tea 5–6 | Day train 7–8 | Even so 9–10 | Far out 11–12 | Giant waves 13–14 | Home again 15–16
+    log 1000.000 book: 7 titles of the contents; printed numbers and pages lie apart by [:]
+    log 1000.000 book: 7 titles, but the pages do not say their numbers
+0.00 contents 0, no numbers on the pages: “My songs” · 
+    log 1000.000 book: 7 titles of the contents; printed numbers and pages lie apart by [1: 14]
+0.00 contents 1, titles on the pages: “My songs” · Blue lamp 3–4 | Cold tea 5–6 | Day train 7–8 | Even so 9–10 | Far out 11–12 | Giant waves 13–14 | Home again 15–16
+    log 1000.000 book: 7 titles of the contents; printed numbers and pages lie apart by [1: 14]
+0.00 contents 1, no titles on the pages: “My songs” · Blue lamp 3–4 | Cold tea 5–6 | Day train 7–8 | Even so 9–10 | Far out 11–12 | Giant waves 13–14 | Home again 15–16
+    log 1000.000 book: 7 titles of the contents; printed numbers and pages lie apart by [:]
+    log 1000.000 book: 7 titles, but the pages do not say their numbers
+0.00 contents 1, no numbers on the pages: “My songs” · 
+    log 1000.000 book: 7 titles of the contents; printed numbers and pages lie apart by [1: 14]
+0.00 contents 2, titles on the pages: “My songs” · Blue lamp 3–4 | Cold tea 5–6 | Day train 7–8 | Even so 9–10 | Far out 11–12 | Giant waves 13–14 | Home again 15–16
+    log 1000.000 book: 7 titles of the contents; printed numbers and pages lie apart by [1: 14]
+0.00 contents 2, no titles on the pages: “My songs” · Blue lamp 3–4 | Cold tea 5–6 | Day train 7–8 | Even so 9–10 | Far out 11–12 | Giant waves 13–14 | Home again 15–16
+    log 1000.000 book: 7 titles of the contents; printed numbers and pages lie apart by [:]
+    log 1000.000 book: 7 titles, but the pages do not say their numbers
+0.00 contents 2, no numbers on the pages: “My songs” · 
+0.00 contents 3, titles on the pages: “My songs” · 1. Blue lamp 3–4 | 2. Cold tea 5–6 | 3. Day train 7–8 | 4. Even so 9–10 | 5. Far out 11–12 | 6. Giant waves 13–14 | 7. Home again 15–16 | 8. Just a line 17–18 | 9. Keep it 19–20 | 10. My old coat 21–22 | 11. Night bus 23–24 | 12. Over the hill 25–26
+0.00 contents 3, no titles on the pages: “My songs” · 1. Blue lamp 3–3 | 2. Cold tea 4–4 | 3. Day train 5–5 | 4. Even so 6–6 | 5. Far out 7–7 | 6. Giant waves 8–8 | 7. Home again 9–9 | 8. Just a line 10–10 | 9. Keep it 11–11 | 10. My old coat 12–12 | 11. Night bus 13–13 | 12. Over the hill 14–26
+0.00 contents 3, no numbers on the pages: “My songs” · 1. Blue lamp 3–4 | 2. Cold tea 5–6 | 3. Day train 7–8 | 4. Even so 9–10 | 5. Far out 11–12 | 6. Giant waves 13–14 | 7. Home again 15–16 | 8. Just a line 17–18 | 9. Keep it 19–20 | 10. My old coat 21–22 | 11. Night bus 23–24 | 12. Over the hill 25–26
+0.00 contents 4, titles on the pages: “My songs” · 1) Blue lamp 3–4 | 2) Cold tea 5–6 | 3) Day train 7–8 | 4) Even so 9–10 | 5) Far out 11–12 | 6) Giant waves 13–14 | 7) Home again 15–16 | 8) Just a line 17–18 | 9) Keep it 19–20 | 10) My old coat 21–22 | 11) Night bus 23–24 | 12) Over the hill 25–26
+0.00 contents 4, no titles on the pages: “My songs” · 1) Blue lamp 3–3 | 2) Cold tea 4–4 | 3) Day train 5–5 | 4) Even so 6–6 | 5) Far out 7–7 | 6) Giant waves 8–8 | 7) Home again 9–9 | 8) Just a line 10–10 | 9) Keep it 11–11 | 10) My old coat 12–12 | 11) Night bus 13–13 | 12) Over the hill 14–26
+0.00 contents 4, no numbers on the pages: “My songs” · 1) Blue lamp 3–4 | 2) Cold tea 5–6 | 3) Day train 7–8 | 4) Even so 9–10 | 5) Far out 11–12 | 6) Giant waves 13–14 | 7) Home again 15–16 | 8) Just a line 17–18 | 9) Keep it 19–20 | 10) My old coat 21–22 | 11) Night bus 23–24 | 12) Over the hill 25–26
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [1: 24]
+0.00 contents 5, titles on the pages: “My songs” · Blue lamp 3–4 | Cold tea 5–6 | Day train 7–8 | Even so 9–10 | Far out 11–12 | Giant waves 13–14 | Home again 15–16 | Just a line 17–18 | Keep it 19–20 | My old coat 21–22 | Night bus 23–24 | Over the hill 25–26
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [1: 24]
+0.00 contents 5, no titles on the pages: “My songs” · Blue lamp 3–4 | Cold tea 5–6 | Day train 7–8 | Even so 9–10 | Far out 11–12 | Giant waves 13–14 | Home again 15–16 | Just a line 17–18 | Keep it 19–20 | My old coat 21–22 | Night bus 23–24 | Over the hill 25–26
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [:]
+    log 1000.000 book: 12 titles, but the pages do not say their numbers
+0.00 contents 5, no numbers on the pages: “My songs” · 
+    log 1000.000 book: 8 titles of the contents; printed numbers and pages lie apart by [1: 24]
+0.00 contents 6, titles on the pages: “My songs” · Blue lamp 3–4 | Cold tea 5–6 | Day train 7–8 | Even so 9–10 | Far out 11–12 | Giant waves 13–14 | Home again 15–16 | Just a line 17–18 | Keep it 19–20 | My old coat 21–22 | Night bus 23–26
+    log 1000.000 book: 8 titles of the contents; printed numbers and pages lie apart by [1: 24]
+0.00 contents 6, no titles on the pages: “My songs” · Blue lamp 3–4 | Cold tea 5–8 | Even so 9–10 | Far out 11–14 | Home again 15–16 | Just a line 17–20 | My old coat 21–22 | Night bus 23–26
+    log 1000.000 book: 8 titles of the contents; printed numbers and pages lie apart by [:]
+    log 1000.000 book: 8 titles, but the pages do not say their numbers
+0.00 contents 6, no numbers on the pages: “My songs” · 
+    log 1000.000 book: 11 titles of the contents; printed numbers and pages lie apart by [1: 24]
+0.00 contents 7, titles on the pages: “My songs” · Blue lamp 3–4 | Cold tea 5–6 | Day train 7–8 | Even so 9–12 | Giant waves 13–14 | Home again 15–18 | Keep it 19–20 | My old coat 21–22 | Night bus 23–24 | Over the hill 25–26
+    log 1000.000 book: 11 titles of the contents; printed numbers and pages lie apart by [1: 24]
+0.00 contents 7, no titles on the pages: “My songs” · Blue lamp 3–4 | Cold tea 5–6 | Day train 7–8 | Even so 9–12 | Giant waves 13–14 | Home again 15–18 | Keep it 19–20 | My old coat 21–22 | Night bus 23–24 | Over the hill 25–26
+    log 1000.000 book: 11 titles of the contents; printed numbers and pages lie apart by [:]
+    log 1000.000 book: 11 titles, but the pages do not say their numbers
+0.00 contents 7, no numbers on the pages: “My songs” · 
+0.00 contents 8, titles on the pages: “My songs” · 1. Blue lamp (from somewhere) 3–3 | 2. Cold tea (from somewhere) 4–4 | 3. Day train (from somewhere) 5–5 | 4. Even so (from somewhere) 6–6 | 5. Far out (from somewhere) 7–7 | 6. Giant waves (from somewhere) 8–8 | 7. Home again (from somewhere) 9–9 | 8. Just a line (from somewhere) 10–10 | 9. Keep it (from somewhere) 11–11 | 10. My old coat (from somewhere) 12–12 | 11. Night bus (from somewhere) 13–13 | 12. Over the hill (from somewhere) 14–26
+0.00 contents 8, no titles on the pages: “My songs” · 1. Blue lamp (from somewhere) 3–3 | 2. Cold tea (from somewhere) 4–4 | 3. Day train (from somewhere) 5–5 | 4. Even so (from somewhere) 6–6 | 5. Far out (from somewhere) 7–7 | 6. Giant waves (from somewhere) 8–8 | 7. Home again (from somewhere) 9–9 | 8. Just a line (from somewhere) 10–10 | 9. Keep it (from somewhere) 11–11 | 10. My old coat (from somewhere) 12–12 | 11. Night bus (from somewhere) 13–13 | 12. Over the hill (from somewhere) 14–26
+0.00 contents 8, no numbers on the pages: “My songs” · 1. Blue lamp (from somewhere) 3–4 | 2. Cold tea (from somewhere) 5–6 | 3. Day train (from somewhere) 7–8 | 4. Even so (from somewhere) 9–10 | 5. Far out (from somewhere) 11–12 | 6. Giant waves (from somewhere) 13–14 | 7. Home again (from somewhere) 15–16 | 8. Just a line (from somewhere) 17–18 | 9. Keep it (from somewhere) 19–20 | 10. My old coat (from somewhere) 21–22 | 11. Night bus (from somewhere) 23–24 | 12. Over the hill (from somewhere) 25–26
+0.00 the file says nothing, the cover ["EVENING SONGS"]: “Evening Songs” · 
+0.00 the file says nothing, the cover ["Evening", "Songs", "by Anna Corvin"]: “Evening Songs” · 
+0.00 the file says nothing, the cover ["No. 12", "Songs"]: “No. 12 Songs” · 
+0.00 the file says nothing, the cover []: “no title” · 
+0.00 the file says nothing, the cover ["A & B", "Two friends", "play", "the", "piano"]: “A & B Two friends play the” · 
+0.00 the file says Evening songs, the cover ["EVENING SONGS"]: “Evening songs” · 
+0.00 the file says Evening songs, the cover ["Evening", "Songs", "by Anna Corvin"]: “Evening songs” · 
+0.00 the file says Evening songs, the cover ["No. 12", "Songs"]: “Evening songs” · 
+0.00 the file says Evening songs, the cover []: “Evening songs” · 
+0.00 the file says Evening songs, the cover ["A & B", "Two friends", "play", "the", "piano"]: “Evening songs” · 
+0.00 the file says Microsoft Word - a.doc, the cover ["EVENING SONGS"]: “Evening Songs” · 
+0.00 the file says Microsoft Word - a.doc, the cover ["Evening", "Songs", "by Anna Corvin"]: “Evening Songs” · 
+0.00 the file says Microsoft Word - a.doc, the cover ["No. 12", "Songs"]: “No. 12 Songs” · 
+0.00 the file says Microsoft Word - a.doc, the cover []: “no title” · 
+0.00 the file says Microsoft Word - a.doc, the cover ["A & B", "Two friends", "play", "the", "piano"]: “A & B Two friends play the” · 
+0.00 the file says a.pdf, the cover ["EVENING SONGS"]: “Evening Songs” · 
+0.00 the file says a.pdf, the cover ["Evening", "Songs", "by Anna Corvin"]: “Evening Songs” · 
+0.00 the file says a.pdf, the cover ["No. 12", "Songs"]: “No. 12 Songs” · 
+0.00 the file says a.pdf, the cover []: “no title” · 
+0.00 the file says a.pdf, the cover ["A & B", "Two friends", "play", "the", "piano"]: “A & B Two friends play the” · 
+0.00 the file says Abc, the cover ["EVENING SONGS"]: “Evening Songs” · 
+0.00 the file says Abc, the cover ["Evening", "Songs", "by Anna Corvin"]: “Evening Songs” · 
+0.00 the file says Abc, the cover ["No. 12", "Songs"]: “No. 12 Songs” · 
+0.00 the file says Abc, the cover []: “no title” · 
+0.00 the file says Abc, the cover ["A & B", "Two friends", "play", "the", "piano"]: “A & B Two friends play the” · 
+0.00 the file says Untitled 3, the cover ["EVENING SONGS"]: “Evening Songs” · 
+0.00 the file says Untitled 3, the cover ["Evening", "Songs", "by Anna Corvin"]: “Evening Songs” · 
+0.00 the file says Untitled 3, the cover ["No. 12", "Songs"]: “No. 12 Songs” · 
+0.00 the file says Untitled 3, the cover []: “no title” · 
+0.00 the file says Untitled 3, the cover ["A & B", "Two friends", "play", "the", "piano"]: “A & B Two friends play the” · 
+0.00 the file says 123 456, the cover ["EVENING SONGS"]: “Evening Songs” · 
+0.00 the file says 123 456, the cover ["Evening", "Songs", "by Anna Corvin"]: “Evening Songs” · 
+0.00 the file says 123 456, the cover ["No. 12", "Songs"]: “No. 12 Songs” · 
+0.00 the file says 123 456, the cover []: “no title” · 
+0.00 the file says 123 456, the cover ["A & B", "Two friends", "play", "the", "piano"]: “A & B Two friends play the” · 
+0.00 the file says   Songs of the sea , the cover ["EVENING SONGS"]: “Songs of the sea” · 
+0.00 the file says   Songs of the sea , the cover ["Evening", "Songs", "by Anna Corvin"]: “Songs of the sea” · 
+0.00 the file says   Songs of the sea , the cover ["No. 12", "Songs"]: “Songs of the sea” · 
+0.00 the file says   Songs of the sea , the cover []: “Songs of the sea” · 
+0.00 the file says   Songs of the sea , the cover ["A & B", "Two friends", "play", "the", "piano"]: “Songs of the sea” · 
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [-3: 12]
+0.00 a scan, numbers -3 away: “no title” · Cold Tea 1–2 | Day Train 3–4 | Even So 5–6 | Far Out 7–8 | Giant Waves 9–10 | Home Again 11–12 | Just A Line 13–14 | Keep It 15–16 | My Old Coat 17–18 | Night Bus 19–20 | Over The Hill 21–40
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [-3: 12]
+0.00 a scan in two columns, numbers -3 away: “no title” · Cold Tea 1–2 | Day Train 3–4 | Even So 5–6 | Far Out 7–8 | Giant Waves 9–10 | Home Again 11–12 | Just A Line 13–14 | Keep It 15–16 | My Old Coat 17–18 | Night Bus 19–20 | Over The Hill 21–40
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [0: 12]
+0.00 a scan, numbers 0 away: “no title” · Blue Lamp 2–3 | Cold Tea 4–5 | Day Train 6–7 | Even So 8–9 | Far Out 10–11 | Giant Waves 12–13 | Home Again 14–15 | Just A Line 16–17 | Keep It 18–19 | My Old Coat 20–21 | Night Bus 22–23 | Over The Hill 24–40
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [0: 12]
+0.00 a scan in two columns, numbers 0 away: “no title” · Blue Lamp 2–3 | Cold Tea 4–5 | Day Train 6–7 | Even So 8–9 | Far Out 10–11 | Giant Waves 12–13 | Home Again 14–15 | Just A Line 16–17 | Keep It 18–19 | My Old Coat 20–21 | Night Bus 22–23 | Over The Hill 24–40
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [2: 12]
+0.00 a scan, numbers 2 away: “no title” · Blue Lamp 4–5 | Cold Tea 6–7 | Day Train 8–9 | Even So 10–11 | Far Out 12–13 | Giant Waves 14–15 | Home Again 16–17 | Just A Line 18–19 | Keep It 20–21 | My Old Coat 22–23 | Night Bus 24–25 | Over The Hill 26–40
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [2: 12]
+0.00 a scan in two columns, numbers 2 away: “no title” · Blue Lamp 4–5 | Cold Tea 6–7 | Day Train 8–9 | Even So 10–11 | Far Out 12–13 | Giant Waves 14–15 | Home Again 16–17 | Just A Line 18–19 | Keep It 20–21 | My Old Coat 22–23 | Night Bus 24–25 | Over The Hill 26–40
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [5: 12]
+0.00 a scan, numbers 5 away: “no title” · Blue Lamp 7–8 | Cold Tea 9–10 | Day Train 11–12 | Even So 13–14 | Far Out 15–16 | Giant Waves 17–18 | Home Again 19–20 | Just A Line 21–22 | Keep It 23–24 | My Old Coat 25–26 | Night Bus 27–28 | Over The Hill 29–40
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [5: 12]
+0.00 a scan in two columns, numbers 5 away: “no title” · Blue Lamp 7–8 | Cold Tea 9–10 | Day Train 11–12 | Even So 13–14 | Far Out 15–16 | Giant Waves 17–18 | Home Again 19–20 | Just A Line 21–22 | Keep It 23–24 | My Old Coat 25–26 | Night Bus 27–28 | Over The Hill 29–40
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [1: 6]
+0.00 a scan, a number on every page of 2: “no title” · Blue Lamp 3–4 | Cold Tea 5–6 | Day Train 7–8 | Even So 9–10 | Far Out 11–12 | Giant Waves 13–14 | Home Again 15–16 | Just A Line 17–18 | Keep It 19–20 | My Old Coat 21–22 | Night Bus 23–24 | Over The Hill 25–40
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [1: 12]
+0.00 a scan, a number on every page of 3: “no title” · Blue Lamp 3–4 | Cold Tea 5–6 | Day Train 7–8 | Even So 9–10 | Far Out 11–12 | Giant Waves 13–14 | Home Again 15–16 | Just A Line 17–18 | Keep It 19–20 | My Old Coat 21–22 | Night Bus 23–24 | Over The Hill 25–40
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [:]
+    log 1000.000 book: 12 titles, but the pages do not say their numbers
+0.00 a scan, a number on every page of 7: “no title” · 
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [:]
+    log 1000.000 book: 12 titles, but the pages do not say their numbers
+0.00 a scan, a number on every page of 13: “no title” · 
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [:]
+    log 1000.000 book: 12 titles, but the pages do not say their numbers
+0.00 a scan, a number on every page of 50: “no title” · 
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [4: 11]
+0.00 a scan with its contents on two pages: “no title” · Blue Lamp 6–7 | Cold Tea 8–9 | Day Train 10–11 | Even So 12–13 | Far Out 14–15 | Giant Waves 16–17 | Home Again 18–19 | Just A Line 20–21 | Keep It 22–23 | My Old Coat 24–25 | Night Bus 26–27 | Over The Hill 28–44
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [14: 8]
+0.00 a scan with its contents far behind: “no title” · Blue Lamp 16–17 | Cold Tea 18–19 | Day Train 20–21 | Even So 22–23 | Far Out 24–25 | Giant Waves 26–27 | Home Again 28–29 | Just A Line 30–31 | Keep It 32–33 | My Old Coat 34–35 | Night Bus 36–37 | Over The Hill 38–44
+0.00 a scan with its contents too far behind: “no title” · 
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [1: 12]
+0.00 a scan with a second list at its end: “no title” · Blue Lamp 3–4 | Cold Tea 5–6 | Day Train 7–8 | Even So 9–10 | Far Out 11–12 | Giant Waves 13–14 | Home Again 15–16 | Just A Line 17–18 | Keep It 19–20 | My Old Coat 21–22 | Night Bus 23–24 | Over The Hill 25–44
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [1: 12]
+0.00 a scan, numbers a little lower: “no title” · Blue Lamp 3–4 | Cold Tea 5–6 | Day Train 7–8 | Even So 9–10 | Far Out 11–12 | Giant Waves 13–14 | Home Again 15–16 | Just A Line 17–18 | Keep It 19–20 | My Old Coat 21–22 | Night Bus 23–24 | Over The Hill 25–40
+0.00 a scan, numbers far lower: “no title” · 
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [1: 12]
+0.00 a scan without two titles: “no title” · Blue Lamp 3–4 | Cold Tea 5–6 | Day Train 7–8 | Even So 9–10 | Far Out 11–12 | Giant Waves 13–14 | Home Again 15–16 | Just A Line 17–18 | Keep It 19–20 | My Old Coat 21–22 | Night Bus 23–24 | Over The Hill 25–40
+    log 1000.000 book: 10 titles of the contents; printed numbers and pages lie apart by [1: 12]
+0.00 a scan without two numbers: “no title” · Blue Lamp 3–4 | Cold Tea 5–6 | Day Train 7–8 | Even So 9–10 | Far Out 11–12 | Giant Waves 13–14 | Home Again 15–16 | Just A Line 17–18 | Keep It 19–20 | My Old Coat 21–22 | Night Bus 23–24 | Over The Hill 25–40
+    log 1000.000 book: 13 titles of the contents; printed numbers and pages lie apart by [1: 12]
+0.00 a scan, a title in two lines, the second at 0.14: “no title” · Blue Lamp 3–4 | Cold Tea 5–6 | Day Train 7–8 | Even So 9–10 | Far Out 11–12 | Giant Waves 13–14 | Home Again 15–16 | Just A Line 17–18 | Keep It 19–20 | My Old Coat 21–22 | Night Bus 23–24 | Over The Hill 25–28 | Let Us Not Talk About The Weather 29–40
+    log 1000.000 book: 13 titles of the contents; printed numbers and pages lie apart by [1: 12]
+0.00 a scan, a title in two lines, the second at 0.1: “no title” · Blue Lamp 3–4 | Cold Tea 5–6 | Day Train 7–8 | Even So 9–10 | Far Out 11–12 | Giant Waves 13–14 | Home Again 15–16 | Just A Line 17–18 | Keep It 19–20 | My Old Coat 21–22 | Night Bus 23–24 | Over The Hill 25–28 | About The Weather 29–40
+    log 1000.000 book: 13 titles of the contents; printed numbers and pages lie apart by [1: 12]
+0.00 a scan, a title in two lines, the second at 0.3: “no title” · Blue Lamp 3–4 | Cold Tea 5–6 | Day Train 7–8 | Even So 9–10 | Far Out 11–12 | Giant Waves 13–14 | Home Again 15–16 | Just A Line 17–18 | Keep It 19–20 | My Old Coat 21–22 | Night Bus 23–24 | Over The Hill 25–40
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [1: 12]
+0.00 a scan with specks: “no title” · Blue Lamp 3–4 | Cold Tea 5–6 | Day Train 7–8 | Even So 9–10 | Far Out 11–12 | Giant Waves 13–14 | Home Again 15–16 | Just A Line 17–18 | Keep It 19–20 | My Old Coat 21–22 | Night Bus 23–24 | Over The Hill 25–40
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [1: 12]
+0.00 a scan of a book that is known: “no title” · Blue lamp 3–4 | Cold tea 5–6 | Day train 7–8 | Even so 9–10 | Far out 11–12 | Giant waves 13–14 | Home again 15–16 | Just a line 17–18 | Keep it 19–20 | My old coat 21–22 | Night bus 23–24 | Over the hill 25–40
+    log 1000.000 book: 12 titles of the contents; printed numbers and pages lie apart by [1: 12]
+0.00 a known book, read with wrong letters: “no title” · Blue Lanp 3–4 | Cold Tfa 5–6 | Day Train 7–8 | Evfn So 9–10 | Far Out 11–12 | Glant Waves 13–14 | Homf Again 15–16 | Xyz Abc 17–18 | Keep It 19–20 | My Old Coat 21–22 | Nicht Bus 23–24 | Over The Hili 25–40
+0.00 no contents: “no title” · 
+0.00 an empty file: “no title” · 
+0.00 ["BLUE LAMP", "COLD TEA", "DAY TRAIN", "SONATA IV", "OPUS II"] by list 0: ["Blue Lamp", "Cold Tea", "Day Train", "Sonata IV", "Opus II"]
+0.00 ["BLUE LAMP", "COLD TEA", "DAY TRAIN", "SONATA IV", "OPUS II"] by list 1: ["Blue Lamp", "Cold Tea", "Day Train", "Sonata IV", "Opus II"]
+0.00 ["BLUE LAMP", "COLD TEA", "DAY TRAIN", "SONATA IV", "OPUS II"] by list 2: ["Blue lamp (slow)", "Cold tea (Tè freddo)", "Day train", "Sonata IV", "Opus II"]
+0.00 ["BLUE LAMP", "COLD TEA", "DAY TRAIN", "SONATA IV", "OPUS II"] by list 3: ["Blue lamp", "Cold tea", "Day train", "Sonata IV", "Opus II"]
+0.00 ["BLUE LAMP", "COLD TEA", "DAY TRAIN", "SONATA IV", "OPUS II"] by list 4: ["Blue Lamp", "Cold Tea", "Day Train", "Sonata IV", "Opus II"]
+0.00 ["Blue lamp", "Cold tea", "Day train"] by list 0: ["Blue lamp", "Cold tea", "Day train"]
+0.00 ["Blue lamp", "Cold tea", "Day train"] by list 1: ["Blue lamp", "Cold tea", "Day train"]
+0.00 ["Blue lamp", "Cold tea", "Day train"] by list 2: ["Blue lamp (slow)", "Cold tea (Tè freddo)", "Day train"]
+0.00 ["Blue lamp", "Cold tea", "Day train"] by list 3: ["Blue lamp", "Cold tea", "Day train"]
+0.00 ["Blue lamp", "Cold tea", "Day train"] by list 4: ["Blue lamp", "Cold tea", "Day train"]
+0.00 ["blue lmp", "cld tea", "day trn", "even so", "far uot"] by list 0: ["blue lmp", "cld tea", "day trn", "even so", "far uot"]
+0.00 ["blue lmp", "cld tea", "day trn", "even so", "far uot"] by list 1: ["blue lmp", "cld tea", "day trn", "even so", "far uot"]
+0.00 ["blue lmp", "cld tea", "day trn", "even so", "far uot"] by list 2: ["blue lmp", "cld tea", "day trn", "even so", "far uot"]
+0.00 ["blue lmp", "cld tea", "day trn", "even so", "far uot"] by list 3: ["blue lmp", "cld tea", "day trn", "even so", "far uot"]
+0.00 ["blue lmp", "cld tea", "day trn", "even so", "far uot"] by list 4: ["blue lmp", "cld tea", "day trn", "even so", "far uot"]
+0.00 ["BLUE LAMP"] by list 0: ["Blue Lamp"]
+0.00 ["BLUE LAMP"] by list 1: ["Blue Lamp"]
+0.00 ["BLUE LAMP"] by list 2: ["Blue Lamp"]
+0.00 ["BLUE LAMP"] by list 3: ["Blue Lamp"]
+0.00 ["BLUE LAMP"] by list 4: ["Blue Lamp"]
+0.00 [] by list 0: []
+0.00 [] by list 1: []
+0.00 [] by list 2: []
+0.00 [] by list 3: []
+0.00 [] by list 4: []
+0.00 ["BLUE LAMP", "Cold tea"] by list 0: ["BLUE LAMP", "Cold tea"]
+0.00 ["BLUE LAMP", "Cold tea"] by list 1: ["BLUE LAMP", "Cold tea"]
+0.00 ["BLUE LAMP", "Cold tea"] by list 2: ["BLUE LAMP", "Cold tea"]
+0.00 ["BLUE LAMP", "Cold tea"] by list 3: ["BLUE LAMP", "Cold tea"]
+0.00 ["BLUE LAMP", "Cold tea"] by list 4: ["BLUE LAMP", "Cold tea"]
+0.00 ["ÉTUDE", "ÜBUNG", "blue lamp", "cold tea", "day train"] by list 0: ["ÉTUDE", "ÜBUNG", "blue lamp", "cold tea", "day train"]
+0.00 ["ÉTUDE", "ÜBUNG", "blue lamp", "cold tea", "day train"] by list 1: ["ÉTUDE", "ÜBUNG", "blue lamp", "cold tea", "day train"]
+0.00 ["ÉTUDE", "ÜBUNG", "blue lamp", "cold tea", "day train"] by list 2: ["ÉTUDE", "ÜBUNG", "Blue lamp (slow)", "Cold tea (Tè freddo)", "Day train"]
+0.00 ["ÉTUDE", "ÜBUNG", "blue lamp", "cold tea", "day train"] by list 3: ["Étude", "Übung", "Blue lamp", "Cold tea", "Day train"]
+0.00 ["ÉTUDE", "ÜBUNG", "blue lamp", "cold tea", "day train"] by list 4: ["ÉTUDE", "ÜBUNG", "blue lamp", "cold tea", "day train"]

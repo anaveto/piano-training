@@ -1,0 +1,125 @@
+0.00 all bars: 0 notes, ["Slur C–F, bar 1", "Slur C–E, bars 1 to 2", "Slur G–A, bar 2", "Slur G–C, bars 2 to 3", "Slur G–G, bars 7 to 8", "Slur E–G, bars 8 to 9", "Slur C–F, bars 9 to 11", "Slur G–B, bars 9 to 10", "Slur G–A, bar 11", "Tie at C", "Tie at C", "Tie at E", "Tie at E", "Tie at E", "Tie at E", "Tie at C", "Tie at C", "Tie at D", "Tie at D", "Tie at D", "Tie at G", "Tie at C", "Tie at E", "Tie at C", "Tie at C", "Tie at C", "Tie at E", "Tie at G", "Tie at G", "Tie at G"]
+0.00   without Slur C–F, bar 1: - slur C5:4 bar 1 to F5:4 bar 1 right
+0.00   without Slur C–E, bars 1 to 2: - slur C3:1 bar 1 to E3:1 bar 2 left
+0.00   without Slur G–A, bar 2: - slur G5:2 bar 2 to A5:2 bar 2 right
+0.00   without Slur G–C, bars 2 to 3: - slur G5:2 bar 2 to C6:4 bar 3 right
+0.00   without Slur G–G, bars 7 to 8: - slur G4:1 bar 7 to G4:2 bar 8 right
+0.00   without Slur E–G, bars 8 to 9: - slur E5:2 bar 8 to G5:4 bar 9 right
+0.00   without Slur C–F, bars 9 to 11: - slur C4:2 bar 9 to F4:2 bar 11 left
+0.00   without Slur G–B, bars 9 to 10: - slur G5:4 bar 9 to B5:4 bar 10 right
+0.00   without Slur G–A, bar 11: - slur G5:4 bar 11 to A5:2 bar 11 right
+0.00   without Tie at C: bar 3 left: 1. of 1: G3~+C4~:1 → G3+C4~:1
+0.00   without Tie at C: bar 3 left: 1. of 1: G3~+C4~:1 → G3~+C4:1
+0.00   without Tie at E: bar 4 right: 1. of 2: C5~+E5~:2 C5~+E5~:2 → C5+E5~:2 C5~+E5~:2
+0.00   without Tie at E: bar 4 right: 1. of 2: C5~+E5~:2 C5~+E5~:2 → C5~+E5:2 C5~+E5~:2
+0.00   without Tie at E: bar 4 right: 2. of 2: C5~+E5~:2 C5~+E5~:2 → C5~+E5~:2 C5+E5~:2
+0.00   without Tie at E: bar 4 right: 2. of 2: C5~+E5~:2 C5~+E5~:2 → C5~+E5~:2 C5~+E5:2
+0.00   without Tie at C: bar 4 left: 2. of 2: G3+C4:2 C3~:2 → G3+C4:2 C3:2
+0.00   without Tie at C: bar 5 left: 1. of 1: C3~:1 → C3:1
+0.00   without Tie at D: bar 5 right: 2. of 3: C5+E5:4 D5~:4 D5~:2 → C5+E5:4 D5:4 D5~:2
+0.00   without Tie at D: bar 5 right: 3. of 3: … D5~:4 D5~:2 → … D5~:4 D5:2
+0.00   without Tie at D: bar 6 right: 1. of 4: D5~:1 | … → D5:1 | …
+0.00   without Tie at G: bar 6 right: 3. of 4: … | G4~:2 G4:2 → … | G4:2 G4:2
+0.00   without Tie at C: bar 6 left: 1. of 1: C3~:1 → C3:1
+0.00   without Tie at E: bar 7 right: 2. of 4: D5:4 E5~:2. | … → D5:4 E5:2. | …
+0.00   without Tie at C: bar 8 right: 4. of 5: … | C5~:2 G4:2 → … | C5:2 G4:2
+0.00   without Tie at C: bar 8 left: 1. of 1: C4~:1 → C4:1
+0.00   without Tie at C: bar 9 right: 6. of 6: … | C4~:1 → … | C4:1
+0.00   without Tie at E: bar 10 right: 6. of 6: … C4:2 E4~:2 → … C4:2 E4:2
+0.00   without Tie at G: bar 10 right: 3. of 6: … B5:4 G5~:4 | … → … B5:4 G5:4 | …
+0.00   without Tie at G: bar 11 right: 3. of 5: … A5:2 G5~:4 | … → … A5:2 G5:4 | …
+0.00   without Tie at G: bar 12 right: 1. of 2: G5~:2 G5:2 → G5:2 G5:2
+0.00 the right hand: 0 notes, ["Slur C–F, bar 1", "Slur G–A, bar 2", "Slur G–C, bars 2 to 3", "Slur G–G, bars 7 to 8", "Slur E–G, bars 8 to 9", "Slur G–B, bars 9 to 10", "Slur G–A, bar 11", "Tie at E", "Tie at E", "Tie at E", "Tie at E", "Tie at D", "Tie at D", "Tie at D", "Tie at G", "Tie at E", "Tie at C", "Tie at C", "Tie at E", "Tie at G", "Tie at G", "Tie at G"]
+0.00   without Slur C–F, bar 1: - slur C5:4 bar 1 to F5:4 bar 1 right
+0.00   without Slur G–A, bar 2: - slur G5:2 bar 2 to A5:2 bar 2 right
+0.00 the left hand of a bar: 0 notes, ["Tie"]
+0.00   without Tie: bar 6 left: 1. of 1: C3~:1 → C3:1
+0.00 nothing: 0 notes, []
+0.00 bars that are not there: 0 notes, []
+0.00 the first note: 1 notes, ["Slur C–F"]
+0.00   without Slur C–F: - slur C5:4 bar 1 to F5:4 bar 1 right
+0.00 to the left hand: 2 notes, ["Slur C–F", "Slur C–E, bars 1 to 2"]
+0.00   without Slur C–F: - slur C5:4 bar 1 to F5:4 bar 1 right
+0.00   without Slur C–E, bars 1 to 2: - slur C3:1 bar 1 to E3:1 bar 2 left
+0.00 to the left hand, from there: 2 notes, ["Slur C–F", "Slur C–E, bars 1 to 2"]
+0.00   without Slur C–F: - slur C5:4 bar 1 to F5:4 bar 1 right
+0.00   without Slur C–E, bars 1 to 2: - slur C3:1 bar 1 to E3:1 bar 2 left
+0.00 over the bar line: 5 notes, ["Slur C–F", "Slur G–A", "Slur G–C, bars 2 to 3"]
+0.00   without Slur C–F: - slur C5:4 bar 1 to F5:4 bar 1 right
+0.00   without Slur G–A: - slur G5:2 bar 2 to A5:2 bar 2 right
+0.00 over the bar line, from there: 5 notes, ["Slur C–F", "Slur G–A", "Slur G–C, bars 2 to 3"]
+0.00   without Slur C–F: - slur C5:4 bar 1 to F5:4 bar 1 right
+0.00   without Slur G–A: - slur G5:2 bar 2 to A5:2 bar 2 right
+0.00 to the last bar: 29 notes, ["Slur C–F", "Slur G–A", "Slur G–C, bars 2 to 3", "Slur G–G, bars 7 to 8", "Slur E–G, bars 8 to 9", "Slur G–B, bars 9 to 10", "Slur G–A", "Tie at E", "Tie at E", "Tie at E", "Tie at E", "Tie at D", "Tie at D", "Tie at D", "Tie at E", "Tie at G", "Tie at G", "Tie at G"]
+0.00   without Slur C–F: - slur C5:4 bar 1 to F5:4 bar 1 right
+0.00   without Slur G–A: - slur G5:2 bar 2 to A5:2 bar 2 right
+0.00 to the last bar, from there: 29 notes, ["Slur C–F", "Slur G–A", "Slur G–C, bars 2 to 3", "Slur G–G, bars 7 to 8", "Slur E–G, bars 8 to 9", "Slur G–B, bars 9 to 10", "Slur G–A", "Tie at E", "Tie at E", "Tie at E", "Tie at E", "Tie at D", "Tie at D", "Tie at D", "Tie at E", "Tie at G", "Tie at G", "Tie at G"]
+0.00   without Slur C–F: - slur C5:4 bar 1 to F5:4 bar 1 right
+0.00   without Slur G–A: - slur G5:2 bar 2 to A5:2 bar 2 right
+0.00 to nothing: 1 notes, []
+0.00 to nothing, from there: 1 notes, ["Slur C–F"]
+0.00   without Slur C–F: - slur C5:4 bar 1 to F5:4 bar 1 right
+0.00 0.0: 1 notes, ["Slur C–F"]
+0.00   without Slur C–F: - slur C5:4 bar 1 to F5:4 bar 1 right
+0.00 0.1: 1 notes, ["Slur C–F"]
+0.00   without Slur C–F: - slur C5:4 bar 1 to F5:4 bar 1 right
+0.00 0.2: 1 notes, ["Slur C–F"]
+0.00   without Slur C–F: - slur C5:4 bar 1 to F5:4 bar 1 right
+0.00 0.3: 1 notes, ["Slur C–F"]
+0.00   without Slur C–F: - slur C5:4 bar 1 to F5:4 bar 1 right
+0.00 1.0: 1 notes, ["Slur G–A", "Slur G–C, bars 2 to 3"]
+0.00   without Slur G–A: - slur G5:2 bar 2 to A5:2 bar 2 right
+0.00   without Slur G–C, bars 2 to 3: - slur G5:2 bar 2 to C6:4 bar 3 right
+0.00 1.1: 1 notes, ["Slur G–A", "Slur G–C, bars 2 to 3"]
+0.00   without Slur G–A: - slur G5:2 bar 2 to A5:2 bar 2 right
+0.00   without Slur G–C, bars 2 to 3: - slur G5:2 bar 2 to C6:4 bar 3 right
+0.00 2.0: 1 notes, ["Slur G–C, bars 2 to 3"]
+0.00   without Slur G–C, bars 2 to 3: - slur G5:2 bar 2 to C6:4 bar 3 right
+0.00 2.1: 1 notes, ["Slur G–C, bars 2 to 3"]
+0.00   without Slur G–C, bars 2 to 3: - slur G5:2 bar 2 to C6:4 bar 3 right
+0.00 2.2: 1 notes, []
+0.00 3.0: 1 notes, ["Tie at E"]
+0.00   without Tie at E: bar 4 right: 1. of 2: C5~+E5~:2 C5~+E5~:2 → C5+E5~:2 C5~+E5~:2
+0.00 3.1: 1 notes, ["Tie at E"]
+0.00   without Tie at E: bar 4 right: 2. of 2: C5~+E5~:2 C5~+E5~:2 → C5~+E5~:2 C5+E5~:2
+0.00 4.0: 1 notes, []
+0.00 4.1: 1 notes, ["Tie"]
+0.00   without Tie: bar 5 right: 2. of 3: C5+E5:4 D5~:4 D5~:2 → C5+E5:4 D5:4 D5~:2
+0.00 4.2: 1 notes, ["Tie"]
+0.00   without Tie: bar 5 right: 3. of 3: … D5~:4 D5~:2 → … D5~:4 D5:2
+0.00 5.0: 1 notes, ["Tie"]
+0.00   without Tie: bar 6 right: 1. of 4: D5~:1 | … → D5:1 | …
+0.00 6.0: 1 notes, ["Slur G–G, bars 7 to 8"]
+0.00   without Slur G–G, bars 7 to 8: - slur G4:1 bar 7 to G4:2 bar 8 right
+0.00 6.1: 1 notes, ["Slur G–G, bars 7 to 8", "Tie"]
+0.00   without Slur G–G, bars 7 to 8: - slur G4:1 bar 7 to G4:2 bar 8 right
+0.00   without Tie: bar 7 right: 2. of 4: D5:4 E5~:2. | … → D5:4 E5:2. | …
+0.00 7.0: 1 notes, ["Slur G–G, bars 7 to 8"]
+0.00   without Slur G–G, bars 7 to 8: - slur G4:1 bar 7 to G4:2 bar 8 right
+0.00 7.1: 1 notes, ["Slur G–G, bars 7 to 8", "Slur E–G, bars 8 to 9"]
+0.00   without Slur G–G, bars 7 to 8: - slur G4:1 bar 7 to G4:2 bar 8 right
+0.00   without Slur E–G, bars 8 to 9: - slur E5:2 bar 8 to G5:4 bar 9 right
+0.00 8.0: 1 notes, ["Slur E–G, bars 8 to 9"]
+0.00   without Slur E–G, bars 8 to 9: - slur E5:2 bar 8 to G5:4 bar 9 right
+0.00 8.1: 1 notes, ["Slur E–G, bars 8 to 9", "Slur G–B, bars 9 to 10"]
+0.00   without Slur E–G, bars 8 to 9: - slur E5:2 bar 8 to G5:4 bar 9 right
+0.00   without Slur G–B, bars 9 to 10: - slur G5:4 bar 9 to B5:4 bar 10 right
+0.00 8.2: 1 notes, ["Slur G–B, bars 9 to 10"]
+0.00   without Slur G–B, bars 9 to 10: - slur G5:4 bar 9 to B5:4 bar 10 right
+0.00 8.3: 1 notes, ["Slur G–B, bars 9 to 10"]
+0.00   without Slur G–B, bars 9 to 10: - slur G5:4 bar 9 to B5:4 bar 10 right
+0.00 9.0: 1 notes, ["Slur G–B, bars 9 to 10"]
+0.00   without Slur G–B, bars 9 to 10: - slur G5:4 bar 9 to B5:4 bar 10 right
+0.00 9.1: 1 notes, ["Slur G–B, bars 9 to 10"]
+0.00   without Slur G–B, bars 9 to 10: - slur G5:4 bar 9 to B5:4 bar 10 right
+0.00 9.2: 1 notes, ["Tie"]
+0.00   without Tie: bar 10 right: 3. of 6: … B5:4 G5~:4 | … → … B5:4 G5:4 | …
+0.00 10.0: 1 notes, ["Slur G–A"]
+0.00   without Slur G–A: - slur G5:4 bar 11 to A5:2 bar 11 right
+0.00 10.1: 1 notes, ["Slur G–A"]
+0.00   without Slur G–A: - slur G5:4 bar 11 to A5:2 bar 11 right
+0.00 10.2: 1 notes, ["Tie"]
+0.00   without Tie: bar 11 right: 3. of 5: … A5:2 G5~:4 | … → … A5:2 G5:4 | …
+0.00 11.0: 1 notes, ["Tie"]
+0.00   without Tie: bar 12 right: 1. of 2: G5~:2 G5:2 → G5:2 G5:2
+0.00 11.1: 1 notes, []

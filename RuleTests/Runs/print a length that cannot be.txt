@@ -1,0 +1,22 @@
+0.00 read: a damaged file: some of its notes have no length that can be
+0.00 "Made up" "" by "" "" from "" "", 1 bars, free 4
+0.00 notes n0 0 0:0:72, n1 0 0:1920:74
+0.00 lines at []
+score-partwise[version:4.0]
+work(work-title=Made up)
+part-list(score-part[id:P1](part-name=  ))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=1 key(fifths=0) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  note[id:n0](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1)
+  note[id:n1](pitch(step=D octave=5) duration=-4 voice=1 type=whole staff=1)
+0.00 lines at [1, 2, 5]
+8 lines c36d23285e630dba
+0.00 lines at [0, 3, 99]
+8 lines c36d23285e630dba
+0.00 with fingers of one's own:   note[id:n0](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1 notations(technical(fingering[placement:above]=5)))
+  note[id:n1](pitch(step=D octave=5) duration=-4 voice=1 type=whole staff=1 notations(technical(fingering[placement:above]=1-2)))
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["4"]
+page 0: line 0 at 31.4
+line 0: 1 bars ["182"], scale 1, staves ["4.9", "27.5"], from 2.6 to 27.7, right 182.1, 2 notes, touching []
+  25 lines 85c2380fb02da9fb

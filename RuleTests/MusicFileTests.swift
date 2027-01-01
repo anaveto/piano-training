@@ -72,6 +72,37 @@ import Testing
         #expect(sheet.bars[0].signs?.map { [$0.name, $0.text ?? ""] } == [sign])
     }
 
+    private func words(_ text: String, sound: String = "") -> String { "<direction><direction-type><words>\(text)</words></direction-type>\(sound)</direction>" }
+
+    /// Words that say where to go on are a jump, however they are spaced. A pedal, a mute or a heading with the same letters in it is none.
+    @Test(arguments: [("D.C.", "jump"), ("D. C. al Fine", "jump"), ("D.S. al Coda", "jump"), ("Menuetto D.C.", "jump"), ("Da Capo", "jump"), ("dal segno", "jump"), ("To Coda", "jump"), ("Fine", "jump"),
+                      ("Ped. simile", "words"), ("Ped. come prima", "words"), ("sord. sempre", "words"), ("sord. cresc.", "words"), ("And. con moto", "words"), ("Final coda", "words"), ("Moderato", "tempo")])
+    func whichWordsAreAJump(_ text: String, _ name: String) throws { #expect(try read([words(text) + note("C", 16)]).bars[0].signs?.map(\.name) == [name]) }
+
+    /// Where the words name no jump and the file does, both are written again as they were.
+    @Test(arguments: ["dacapo=\"yes\"", "dalsegno=\"segno\"", "tocoda=\"coda\"", "fine=\"yes\""]) func aJumpThatTheWordsDoNotName(_ jump: String) throws {
+        let sheet = try read([words("Gently", sound: "<sound \(jump)/>") + note("C", 16)]), again = try Sheet(file: sheet.file())
+        for own in [sheet, again] {
+            let file = String(decoding: try own.file(), as: UTF8.self)
+            #expect(file.contains("<sound \(jump)/>") && file.contains(">Gently</words>"))
+        }
+    }
+
+    /// The name of a chord in the file is that of its symbol, with b and # for ♭ and ♯, too, and with brackets around them. The symbol itself stays as it was written.
+    @Test(arguments: [("Am7b5", "m7b5", "half-diminished"), ("Am7♭5", "m7♭5", "half-diminished"), ("Am7(b5)", "m7(b5)", "half-diminished"), ("G7#5", "7#5", "augmented-seventh"), ("Am7", "m7", "minor-seventh"), ("G7b5#9", "7b5#9", "dominant"), ("Am(maj7)", "m(maj7)", "major-minor"), ("B♭6", "6", "major-sixth")])
+    func theKindOfAChordSymbol(_ symbol: String, _ text: String, _ kind: String) throws {
+        var music = sheet([(0, "C5:1")])
+        music.bars[0].signs = [.init(name: "harmony", staff: 0, tick: 0, text: symbol)]
+        #expect(try String(decoding: music.file(), as: UTF8.self).contains("<kind text=\"\(text)\">\(kind)</kind>"))
+    }
+
+    /// A ♯ or ♭ right after the root is the root's own: one that belongs to the fifth stands in brackets there. After a 7 or an m it needs none.
+    @Test(arguments: [("G", "major", 5, 1, "G(♯5)"), ("G", "major", 5, -1, "G(♭5)"), ("G", "major", 11, 1, "G(♯11)"), ("G", "dominant", 9, -1, "G7♭9"), ("G", "minor", 5, 1, "Gm♯5"), ("G", "major", 9, 0, "G(add9)")])
+    func aFifthThatIsRaised(_ root: String, _ kind: String, _ degree: Int, _ alter: Int, _ symbol: String) throws {
+        let own = "<harmony><root><root-step>\(root)</root-step></root><kind>\(kind)</kind><degree><degree-value>\(degree)</degree-value><degree-alter>\(alter)</degree-alter><degree-type>\(alter == 0 ? "add" : "alter")</degree-type></degree></harmony>"
+        #expect(try read([own + note("C", 16)]).bars[0].signs?.map(\.text) == [symbol])
+    }
+
     /// Lines of an octave, by their bars.
     struct Lines: Sendable, CustomTestStringConvertible { let testDescription: String, bars: [[Sheet.Octaves]] }
     nonisolated static let lines = [

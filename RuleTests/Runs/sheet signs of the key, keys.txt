@@ -1,0 +1,139 @@
+0.00 in -7: 45...80 32 lines dfbc9721488d5192, -7 - - - - - - - - -, fits true
+0.00 in -6: "Made up" by "", 80 a minute, minor
+bar 0
+metre 4/4, key -6
+  0: Cb5:4 C5:4 Cb5:4 Cb5:4
+  1: Cb3:2 C3:2
+bar 1
+  0: C5:4 Gb4:4 G4:4 Gb4:4
+  1: Cb3+C3+Eb3:1
+bar 2
+  0: Gbb4:4 F##4:4 Ab4:4 Ab4:4
+  1: Gb2:4 G2:4 Gb2:2
+bar 3
+  0: Cb5+C5:2 C5:2
+  1: Fb2~:1
+bar 4
+  0: Cb5:4 Cb4:4 C4:4 C5:4
+  1: Fb2:2 F2:2
+bar 5
+  0: B4~:2 B4~:2
+  1: Db3:1
+bar 6
+  0: B4:4 Bb4:4 Bb4:4 D5:4
+  1: D3:1
+bar 7
+  0: D#5:4 D5:4 Db5:4 Db5:8g D5:4
+  1: Db3:1
+bar 8
+  0: F4:2 Fb4:2
+  1: Fb3+F3:2 Fb3:2
+bar 9
+  0: F4:1
+  1: Fb3:1, fits true
+0.00 in -5: 47...82 32 lines 9b2e20e7f8928de2, -5 - - - - - - - - -, fits true
+0.00 in -4: 42...77 32 lines 5a3520aaafcf048c, -4 - - - - - - - - -, fits true
+0.00 in -3: 49...84 32 lines 48a49ea335fe48ac, -3 - - - - - - - - -, fits true
+0.00 in -2: 44...79 32 lines 5d5e7077a86c0fe6, -2 - - - - - - - - -, fits true
+0.00 in -1: 39...74 32 lines ae137ff651902b5a, -1 - - - - - - - - -, fits true
+0.00 in 0: 46...81 32 lines e3e734447c87b85b, 0 - - - - - - - - -, fits true
+0.00 in 1: "Made up" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 1
+  0: C5:4 C#5:4 C5:4 C5:4
+  1: C3:2 C#3:2
+bar 1
+  0: C#5:4 G4:4 G#4:4 G4:4
+  1: C3+C#3+E3:1
+bar 2
+  0: Gb4:4 G#4:4 Bbb4:4 A4:4
+  1: G2:4 G#2:4 G2:2
+bar 3
+  0: C5+C#5:2 C#5:2
+  1: F2~:1
+bar 4
+  0: C5:4 C4:4 C#4:4 C#5:4
+  1: F2:2 F#2:2
+bar 5
+  0: B#4~:2 B#4~:2
+  1: D3:1
+bar 6
+  0: B#4:4 B4:4 B4:4 D#5:4
+  1: D#3:1
+bar 7
+  0: D##5:4 D#5:4 D5:4 D5:8g D#5:4
+  1: D3:1
+bar 8
+  0: F#4:2 F4:2
+  1: F3+F#3:2 F3:2
+bar 9
+  0: F#4:1
+  1: F3:1, fits true
+0.00 in 2: 48...83 32 lines 54fca94397403f98, 2 - - - - - - - - -, fits true
+0.00 in 3: 43...78 32 lines 43df3697fd8357a2, 3 - - - - - - - - -, fits true
+0.00 in 4: 50...85 32 lines 64c4cef7a58d6600, 4 - - - - - - - - -, fits true
+0.00 in 5: 45...80 32 lines aae761a1e343cb17, 5 - - - - - - - - -, fits true
+0.00 in 6: 40...75 32 lines 4914e1701f066506, 6 - - - - - - - - -, fits true
+0.00 in 7: 47...82 32 lines bccdf6b3a2b8d421, 7 - - - - - - - - -, fits true
+0.00 bars 0..<1 alone
+"Made up" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: F5:4 F#5:4 F5:4 F5:4
+  1: F3:2 F#3:2
+bar 1
+480 long
+  0: F#5:4
+  1: F3+F#3+A3:4
+0.00 without the beat after them 5 lines c78a7be340b8daff, slurs 0
+0.00 bars 5..<10 alone
+"Made up" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: E#5~:2 E#5~:2
+  1: G3:1
+bar 1
+  0: E#5:4 E5:4 E5?:4 G#5:4
+  1: G#3:1
+bar 2
+  0: G##5:4 G#5:4 G5:4 G5:8g G#5:4
+  1: G3:1
+bar 3
+  0: B4:2 Bb4:2
+  1: Bb3+B3:2 Bb3:2
+bar 4
+  0: B4:1
+  1: Bb3:1
+0.00 without the beat after them 17 lines ca7b9981467ac43c, slurs 0
+0.00 bars 1..<3 alone
+"Made up" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: F#5:4 C5!:4 C#5:4 C5:4
+  1: F3+F#3+A3:1
+bar 1
+  0: Cb5:4 B##4:4 Ebb5:4 D5:4
+  1: C3:4 C#3?:4 C3:2
+bar 2
+480 long
+  0: F5+F#5:4
+  1: Bb2:4
+0.00 without the beat after them 8 lines 1c12ccd94b377d05, slurs 0
+0.00 bars 2..<5 alone
+"Made up" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: Cb5:4 B##4:4 Ebb5:4 D5:4
+  1: C3:4 C#3?:4 C3:2
+bar 1
+  0: F5+F#5:2 F#5:2
+  1: Bb2~:1
+bar 2
+  0: F5:4 F4:4 F#4:4 F#5:4
+  1: Bb2:2 B2:2
+bar 3
+480 long
+  0: E#5:4
+  1: G3:4
+0.00 without the beat after them 11 lines 28a8b9ba64b88f70, slurs 0
+0.00 without what earlier versions did not keep: 32 lines e3e734447c87b85b, fitted 32 lines e3e734447c87b85b, loose groups [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], in bar 99 0

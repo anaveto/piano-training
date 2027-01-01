@@ -1,0 +1,2203 @@
+    log 1000.000 notes starts
+0.00 nothing asked, playing · 0 of 0 · turn listen · gone -
+    log 1000.500 notes starts
+    log 1000.500 quiz progression:I-vi-IV-V asked in C, time 1
+    log 1000.500 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1000.500 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1000.500 to hear: progression:I-vi-IV-V at 1001.0
+    log 1000.500 exercise progression:I-vi-IV-V in C at 1010.333 from 0: Progression in C
+90 quarter notes a minute
+0.50 what to do, number 1: Progressions | Play the chords of the progression, in any position.
+  What to do: The first chord is on the staff. Listen to the lowest notes first: they carry the progression. The sign at the top says when to listen and when to play. “Skip” goes on without the answer, and nothing counts.
+  What counts: Notes, lengths, tempo and rests, as strictly as in Sight reading, in the right octave. The first try counts.
+  How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. It sounds before each round. Skip leaves it.
+0.50 a row, playing, round 0, says -, share -1, hidden 0 · 0 of 0 · turn listen · gone -
+    log 1000.600 the app plays 16 notes of progression:I-vi-IV-V at 1001.0
+    log 1006.336 6 beats counted before progression:I-vi-IV-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1010.336 hit 60 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1010.336 hit 64 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1010.336 hit 67 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1011.620 released 60 after 1283 of 1333 ms, 766 asked at 0
+    log 1011.620 released 64 after 1283 of 1333 ms, 766 asked at 0
+    log 1011.668 released 67 after 1328 of 1333 ms, 766 asked at 0
+    log 1011.668 hit 60 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1011.668 hit 64 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1011.668 hit 69 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1012.952 released 60 after 1283 of 1333 ms, 766 asked at 960
+    log 1012.952 released 69 after 1283 of 1333 ms, 766 asked at 960
+    log 1013.000 released 64 after 1328 of 1333 ms, 766 asked at 960
+    log 1013.000 hit 60 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1013.000 hit 65 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1013.000 hit 69 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1014.336 released 60 after 1328 of 1333 ms, 766 asked at 1920
+    log 1014.336 released 65 after 1328 of 1333 ms, 766 asked at 1920
+    log 1014.336 released 69 after 1328 of 1333 ms, 766 asked at 1920
+    log 1014.336 hit 62 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1014.336 hit 67 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1014.336 hit 71 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1015.668 quiz progression:I-vi-IV-V correct, time 1, 1.0 of the points: 12 green, 0 yellow, 0 red of 12, 0 other keys; timing within 100 ms, 100 % of the way to the next note; clean
+    log 1015.668 answer after 5.333 s, any time is quick
+    log 1015.668 course Fifties right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1015.668 new music progression:I-vi-IV-V, try 1 with the beat: 100 of 100; the next one comes
+    log 1015.668 report Fifties: C – Am – F – G · 100% right
+    log 1015.668 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1015.668 notes stops after 2 exercises: the last one is over
+15.67 the player, 0: right
+15.67 what to do: nothing
+15.67 a row, stopped, round 1, says Fifties: C – Am – F – G · 100% right, share 1000, hidden 0 · 1 of 1 · turn - · gone -
+    log 1016.468 notes starts
+    log 1016.468 quiz progression:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½ asked in D♭, time 1
+    log 1016.468 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1016.468 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1016.468 to hear: progression:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½ at 1016.968
+    log 1016.468 exercise progression:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½ in D♭ at 1026.301 from 0: Progression in D♭
+90 quarter notes a minute
+16.47 what to do: number 1
+16.47 a row, playing, round 0, says Fifties: C – Am – F – G · 100% right, share -1, hidden 0 · 1 of 1 · turn listen · gone -
+    log 1016.568 the app plays 40 notes of progression:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½ at 1016.968
+    log 1022.304 6 beats counted before progression:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1026.304 hit 61 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1026.304 hit 65 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1026.304 hit 68 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1026.304 hit 70 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1026.920 released 65 after 616 of 666 ms, 266 asked at 0
+    log 1026.920 released 68 after 616 of 666 ms, 266 asked at 0
+    log 1026.920 released 70 after 616 of 666 ms, 266 asked at 0
+    log 1026.972 released 61 after 661 of 666 ms, 383 asked at 0
+    log 1026.972 hit 62 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1026.972 hit 65 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1026.972 hit 68 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1026.972 hit 70 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1027.588 released 70 after 616 of 666 ms, 266 asked at 480
+    log 1027.636 released 62 after 661 of 666 ms, 383 asked at 480
+    log 1027.636 released 65 after 661 of 666 ms, 383 asked at 480
+    log 1027.636 released 68 after 661 of 666 ms, 383 asked at 480
+    log 1027.636 hit 61 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1027.636 hit 63 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1027.636 hit 66 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1027.636 hit 70 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1028.252 released 63 after 616 of 666 ms, 266 asked at 960
+    log 1028.252 released 66 after 616 of 666 ms, 266 asked at 960
+    log 1028.304 released 61 after 661 of 666 ms, 383 asked at 960
+    log 1028.304 released 70 after 661 of 666 ms, 383 asked at 960
+    log 1028.304 hit 60 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1028.304 hit 63 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1028.304 hit 66 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1028.304 hit 68 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1028.920 released 60 after 616 of 666 ms, 266 asked at 1440
+    log 1028.920 released 63 after 616 of 666 ms, 266 asked at 1440
+    log 1028.920 released 68 after 616 of 666 ms, 266 asked at 1440
+    log 1028.972 released 66 after 661 of 666 ms, 383 asked at 1440
+    log 1028.972 hit 60 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1028.972 hit 63 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1028.972 hit 65 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1028.972 hit 68 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1029.588 released 65 after 616 of 666 ms, 266 asked at 1920
+    log 1029.588 released 68 after 616 of 666 ms, 266 asked at 1920
+    log 1029.636 released 60 after 661 of 666 ms, 383 asked at 1920
+    log 1029.636 released 63 after 661 of 666 ms, 383 asked at 1920
+    log 1029.636 hit 58 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1029.636 hit 62 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1029.636 hit 65 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1029.636 hit 68 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1030.252 released 58 after 616 of 666 ms, 266 asked at 2400
+    log 1030.304 released 62 after 661 of 666 ms, 383 asked at 2400
+    log 1030.304 released 65 after 661 of 666 ms, 383 asked at 2400
+    log 1030.304 released 68 after 661 of 666 ms, 383 asked at 2400
+    log 1030.304 hit 58 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1030.304 hit 61 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1030.304 hit 63 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1030.304 hit 66 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1030.920 released 63 after 616 of 666 ms, 266 asked at 2880
+    log 1030.920 released 66 after 616 of 666 ms, 266 asked at 2880
+    log 1030.972 released 58 after 661 of 666 ms, 383 asked at 2880
+    log 1030.972 released 61 after 661 of 666 ms, 383 asked at 2880
+    log 1030.972 hit 56 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1030.972 hit 60 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1030.972 hit 63 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1030.972 hit 66 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1031.636 quiz progression:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½ correct, time 1, 1.0 of the points: 32 green, 0 yellow, 0 red of 32, 0 other keys; timing within 100 ms, 100 % of the way to the next note; clean
+    log 1031.636 answer after 5.333 s, any time is quick
+    log 1031.636 course Rhythm changes, beginning right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1031.636 new music progression:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½, try 1 with the beat: 100 of 100; the next one comes
+    log 1031.636 report Rhythm changes, beginning: D♭6 – B♭7 – E♭m7 – A♭7 – Fm7 – B♭7 – E♭m7 – A♭7 · 100% right
+    log 1031.636 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1031.636 notes stops after 2 exercises: the last one is over
+31.64 the player, 1: right
+31.64 what to do: nothing
+31.64 a row, stopped, round 1, says Rhythm changes, beginning: D♭6 – B♭7 – E♭m7 – A♭7 – Fm7 – B♭7 – E♭m7 – A♭7 · 100% right, share 1000, hidden 0 · 2 of 2 · turn - · gone -
+    log 1032.436 notes starts
+    log 1032.436 quiz bass:iv7-♭VII7-Imaj7*2 asked in D♭, time 1
+    log 1032.436 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1032.436 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1032.436 to hear: bass:iv7-♭VII7-Imaj7*2 at 1032.935
+    log 1032.436 exercise bass:iv7-♭VII7-Imaj7*2 in D♭ at 1042.269 from 0: Bass line in D♭
+90 quarter notes a minute
+32.44 what to do, number 2: Bass lines | Play the lowest notes of the progression, one after the other.
+  What to do: The first chord is on the staff. Listen to the lowest notes first: they carry the progression. The sign at the top says when to listen and when to play. “Skip” goes on without the answer, and nothing counts.
+  What counts: Notes, lengths, tempo and rests, as strictly as in Sight reading, in the right octave. The first try counts.
+  How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. It sounds before each round. Skip leaves it.
+32.44 a row, playing, round 0, says Rhythm changes, beginning: D♭6 – B♭7 – E♭m7 – A♭7 – Fm7 – B♭7 – E♭m7 – A♭7 · 100% right, share -1, hidden 0 · 2 of 2 · turn listen · gone -
+    log 1032.540 the app plays 15 notes of bass:iv7-♭VII7-Imaj7*2 at 1032.935
+    log 1038.272 6 beats counted before bass:iv7-♭VII7-Imaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1042.272 hit 42 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1043.604 released 42 after 1328 of 1333 ms, 766 asked at 0
+    log 1043.604 hit 47 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1044.940 released 47 after 1328 of 1333 ms, 766 asked at 960
+    log 1044.940 hit 49 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1047.604 quiz bass:iv7-♭VII7-Imaj7*2 correct, time 1, 1.0 of the points: 3 green, 0 yellow, 0 red of 3, 0 other keys; timing within 100 ms, 100 % of the way to the next note; clean
+    log 1047.604 answer after 5.333 s, any time is quick
+    log 1047.604 course Bass line of Backdoor right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1047.604 new music bass:iv7-♭VII7-Imaj7*2, try 1 with the beat: 100 of 100; the next one comes
+    log 1047.604 report Backdoor: G♭m7 – C♭7 – D♭maj7 · 100% right
+    log 1047.604 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1047.604 notes stops after 2 exercises: the last one is over
+47.60 the player, 2: right
+47.60 what to do: nothing
+47.60 a row, stopped, round 1, says Backdoor: G♭m7 – C♭7 – D♭maj7 · 100% right, share 1000, hidden 0 · 3 of 3 · turn - · gone -
+    log 1048.404 notes starts
+    log 1048.404 quiz voices:5 asked in C, time 1
+    log 1048.404 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1048.404 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1048.404 to hear: voices:5 at 1048.903
+    log 1048.404 exercise voices:5 in C at 1058.237 from 0: Two voices in C
+90 quarter notes a minute
+48.40 what to do, number 3: Two voices at once | Play both lines that you hear, note by note.
+  What to do: The first two notes are on the staff. Follow the lower line first, then the upper one. Some notes stay while the other line moves on: do not play them again. The sign at the top says when to listen and when to play. “Skip” goes on without the answer, and nothing counts.
+  What counts: Notes, lengths, tempo and rests, as strictly as in Sight reading, in the right octave. The first try counts.
+  How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. It sounds before each round. Skip leaves it.
+48.40 a row, playing, round 0, says Backdoor: G♭m7 – C♭7 – D♭maj7 · 100% right, share -1, hidden 0 · 3 of 3 · turn listen · gone -
+    log 1048.508 the app plays 10 notes of voices:5 at 1048.903
+    log 1054.240 6 beats counted before voices:5, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1058.240 wrong 68 at 0; the nearest open note is 67 at 0 staff 1, 0 ms
+    log 1058.240 wrong 72 at 0; the nearest open note is 67 at 0 staff 1, 0 ms
+    log 1058.440 missed 67 at 0 staff 1, waited 200 ms
+    log 1058.440 missed 71 at 0 staff 0, waited 200 ms
+    log 1058.908 wrong 73 at 480; the nearest open note is 72 at 480 staff 0, 0 ms
+    log 1059.108 missed 72 at 480 staff 0, waited 200 ms
+    log 1059.572 wrong 63 at 959; the nearest open note is 62 at 960 staff 1, 0 ms
+    log 1059.572 far too late 72 666 ms at 480 staff 0
+    log 1059.772 missed 62 at 960 staff 1, waited 200 ms
+    log 1059.772 missed 71 at 960 staff 0, waited 200 ms
+    log 1060.240 wrong 61 at 1440; the nearest open note is 60 at 1440 staff 1, 0 ms
+    log 1060.240 wrong 70 at 1440; the nearest open note is 60 at 1440 staff 1, 0 ms
+    log 1060.440 missed 60 at 1440 staff 1, waited 200 ms
+    log 1060.440 missed 69 at 1440 staff 0, waited 200 ms
+    log 1060.908 wrong 60 at 1920; the nearest open note is 59 at 1920 staff 1, 0 ms
+    log 1061.108 missed 59 at 1920 staff 1, waited 200 ms
+    log 1061.572 wrong 61 at 2399; the nearest open note is 60 at 2400 staff 1, 0 ms
+    log 1061.572 wrong 65 at 2399; the nearest open note is 60 at 2400 staff 1, 0 ms
+    log 1061.772 missed 60 at 2400 staff 1, waited 200 ms
+    log 1061.772 missed 64 at 2400 staff 0, waited 200 ms
+    log 1063.572 quiz voices:5 incorrect, time 1, 0.0 of the points: 0 green, 0 yellow, 10 red of 10, 9 other keys; timing within 100 ms, 100 % of the way to the next note; 10 wrong; red at 0 staff 1: C played instead of G; red at 0 staff 0: G♯ played instead of B; red at 480 staff 0: C♯ played instead of C; red at 960 staff 1: D♯ played instead of D; red at 960 staff 0: B missed; red at 1440 staff 1: C♯ played instead of C; red at 1440 staff 0: A♯ played instead of A; red at 1920 staff 1: C played instead of B; red at 2400 staff 1: C♯ played instead of C; red at 2400 staff 0: F played instead of E
+    log 1063.572 answer after 4.666 s, any time is quick
+    log 1063.572 course Two voices, about level 9.0 by ear wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1063.572 new music voices:5, try 1 with the beat: 0 of 100; it stays
+    log 1063.572 report 0% right · 1 note missed · in free tempo, then once more in time
+    log 1063.572 to hear: voices:5 at 1064.370
+    log 1063.572 line 3 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1063.572 line 4 ready, in time; 2 exercises stood there, 6 s to play
+    log 1063.572 line 5 ready, in time; 3 exercises stood there, 11 s to play
+    log 1063.572 0 beats counted before voices:5, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1063.876 line 6 ready, in time; 3 exercises stood there, 16 s to play
+    log 1063.972 the app plays 10 notes of voices:5 at 1064.370
+    log 1069.708 0 beats counted before voices:5, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1069.708 practice round voices:5 in C at 0.0 from 0: Two voices in C
+Free tempo
+    log 1069.708 hit 67 at 0 staff 1, no beat
+    log 1069.708 hit 71 at 0 staff 0, no beat
+    log 1070.012 hit 72 at 480 staff 0, no beat
+    log 1070.316 hit 62 at 960 staff 1, no beat
+    log 1070.316 hit 71 at 960 staff 0, no beat
+    log 1070.620 hit 69 at 1440 staff 0, no beat
+    log 1070.620 hit 60 at 1440 staff 1, no beat
+    log 1070.924 hit 59 at 1920 staff 1, no beat
+    log 1071.228 hit 60 at 2400 staff 1, no beat
+    log 1071.228 hit 64 at 2400 staff 0, no beat
+    log 1071.532 done with voices:5
+    log 1071.532 practice round voices:5 in C in free tempo
+    log 1071.532 to hear: voices:5 at 1072.631
+    log 1071.532 exercise voices:5 in C at 1081.965 from 0: Two voices in C
+90 quarter notes a minute
+    log 1071.836 0 beats counted before voices:5, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1072.236 the app plays 10 notes of voices:5 at 1072.631
+    log 1077.968 6 beats counted before voices:5, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1081.968 wrong 68 at 0; the nearest open note is 67 at 0 staff 1, 0 ms
+    log 1081.968 wrong 72 at 0; the nearest open note is 67 at 0 staff 1, 0 ms
+    log 1082.168 missed 67 at 0 staff 1, waited 200 ms
+    log 1082.168 missed 71 at 0 staff 0, waited 200 ms
+    log 1082.636 wrong 73 at 480; the nearest open note is 72 at 480 staff 0, 0 ms
+    log 1082.836 missed 72 at 480 staff 0, waited 200 ms
+    log 1083.300 wrong 63 at 959; the nearest open note is 62 at 960 staff 1, 0 ms
+    log 1083.300 far too late 72 666 ms at 480 staff 0
+    log 1083.500 missed 62 at 960 staff 1, waited 200 ms
+    log 1083.500 missed 71 at 960 staff 0, waited 200 ms
+    log 1083.968 wrong 61 at 1440; the nearest open note is 60 at 1440 staff 1, 0 ms
+    log 1083.968 wrong 70 at 1440; the nearest open note is 60 at 1440 staff 1, 0 ms
+    log 1084.168 missed 60 at 1440 staff 1, waited 200 ms
+    log 1084.168 missed 69 at 1440 staff 0, waited 200 ms
+    log 1084.636 wrong 60 at 1920; the nearest open note is 59 at 1920 staff 1, 0 ms
+    log 1084.836 missed 59 at 1920 staff 1, waited 200 ms
+    log 1085.300 wrong 61 at 2399; the nearest open note is 60 at 2400 staff 1, 0 ms
+    log 1085.300 wrong 65 at 2399; the nearest open note is 60 at 2400 staff 1, 0 ms
+    log 1085.500 missed 60 at 2400 staff 1, waited 200 ms
+    log 1085.500 missed 64 at 2400 staff 0, waited 200 ms
+    log 1087.300 quiz voices:5 incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 10 red of 10, 9 other keys; timing within 100 ms, 100 % of the way to the next note; 10 wrong; red at 0 staff 1: C played instead of G; red at 0 staff 0: G♯ played instead of B; red at 480 staff 0: C♯ played instead of C; red at 960 staff 1: D♯ played instead of D; red at 960 staff 0: B missed; red at 1440 staff 1: C♯ played instead of C; red at 1440 staff 0: A♯ played instead of A; red at 1920 staff 1: C played instead of B; red at 2400 staff 1: C♯ played instead of C; red at 2400 staff 0: F played instead of E
+    log 1087.300 new music voices:5, try 2 with the beat: 0 of 100; it stays
+    log 1087.300 report 0% right · 1 note missed · in free tempo, then once more in time
+    log 1087.300 to hear: voices:5 at 1088.098
+    log 1087.300 line 7 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1087.300 line 8 ready, in time; 2 exercises stood there, 6 s to play
+    log 1087.300 line 9 ready, in time; 3 exercises stood there, 11 s to play
+    log 1087.300 0 beats counted before voices:5, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1087.604 line 10 ready, in time; 3 exercises stood there, 16 s to play
+    log 1087.700 the app plays 10 notes of voices:5 at 1088.098
+    log 1093.436 0 beats counted before voices:5, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1093.436 practice round voices:5 in C at 0.0 from 0: Two voices in C
+Free tempo
+    log 1093.436 hit 67 at 0 staff 1, no beat
+    log 1093.436 hit 71 at 0 staff 0, no beat
+    log 1093.740 hit 72 at 480 staff 0, no beat
+    log 1094.044 hit 62 at 960 staff 1, no beat
+    log 1094.044 hit 71 at 960 staff 0, no beat
+    log 1094.348 hit 69 at 1440 staff 0, no beat
+    log 1094.348 hit 60 at 1440 staff 1, no beat
+    log 1094.652 hit 59 at 1920 staff 1, no beat
+    log 1094.956 hit 60 at 2400 staff 1, no beat
+    log 1094.956 hit 64 at 2400 staff 0, no beat
+    log 1095.260 done with voices:5
+    log 1095.260 practice round voices:5 in C in free tempo
+    log 1095.260 to hear: voices:5 at 1096.359
+    log 1095.260 exercise voices:5 in C at 1105.693 from 0: Two voices in C
+90 quarter notes a minute
+    log 1095.564 0 beats counted before voices:5, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1095.964 the app plays 10 notes of voices:5 at 1096.359
+    log 1101.696 6 beats counted before voices:5, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1105.696 wrong 68 at 0; the nearest open note is 67 at 0 staff 1, 0 ms
+    log 1105.696 wrong 72 at 0; the nearest open note is 67 at 0 staff 1, 0 ms
+    log 1105.896 missed 67 at 0 staff 1, waited 200 ms
+    log 1105.896 missed 71 at 0 staff 0, waited 200 ms
+    log 1106.364 wrong 73 at 480; the nearest open note is 72 at 480 staff 0, 0 ms
+    log 1106.564 missed 72 at 480 staff 0, waited 200 ms
+    log 1107.028 wrong 63 at 959; the nearest open note is 62 at 960 staff 1, 0 ms
+    log 1107.028 far too late 72 666 ms at 480 staff 0
+    log 1107.228 missed 62 at 960 staff 1, waited 200 ms
+    log 1107.228 missed 71 at 960 staff 0, waited 200 ms
+    log 1107.696 wrong 61 at 1440; the nearest open note is 60 at 1440 staff 1, 0 ms
+    log 1107.696 wrong 70 at 1440; the nearest open note is 60 at 1440 staff 1, 0 ms
+    log 1107.896 missed 60 at 1440 staff 1, waited 200 ms
+    log 1107.896 missed 69 at 1440 staff 0, waited 200 ms
+    log 1108.364 wrong 60 at 1920; the nearest open note is 59 at 1920 staff 1, 0 ms
+    log 1108.564 missed 59 at 1920 staff 1, waited 200 ms
+    log 1109.028 wrong 61 at 2399; the nearest open note is 60 at 2400 staff 1, 0 ms
+    log 1109.028 wrong 65 at 2399; the nearest open note is 60 at 2400 staff 1, 0 ms
+    log 1109.228 missed 60 at 2400 staff 1, waited 200 ms
+    log 1109.228 missed 64 at 2400 staff 0, waited 200 ms
+    log 1111.028 quiz voices:5 incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 10 red of 10, 9 other keys; timing within 100 ms, 100 % of the way to the next note; 10 wrong; red at 0 staff 1: C played instead of G; red at 0 staff 0: G♯ played instead of B; red at 480 staff 0: C♯ played instead of C; red at 960 staff 1: D♯ played instead of D; red at 960 staff 0: B missed; red at 1440 staff 1: C♯ played instead of C; red at 1440 staff 0: A♯ played instead of A; red at 1920 staff 1: C played instead of B; red at 2400 staff 1: C♯ played instead of C; red at 2400 staff 0: F played instead of E
+    log 1111.028 new music voices:5, try 3 with the beat: 0 of 100; it stays
+    log 1111.028 report 0% right · 1 note missed · in free tempo, then once more in time
+    log 1111.028 to hear: voices:5 at 1111.826
+    log 1111.028 line 11 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1111.028 line 12 ready, in time; 2 exercises stood there, 6 s to play
+    log 1111.028 line 13 ready, in time; 3 exercises stood there, 11 s to play
+    log 1111.028 0 beats counted before voices:5, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1111.332 line 14 ready, in time; 3 exercises stood there, 16 s to play
+    log 1111.428 the app plays 10 notes of voices:5 at 1111.826
+    log 1117.164 0 beats counted before voices:5, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1117.164 practice round voices:5 in C at 0.0 from 0: Two voices in C
+Free tempo
+    log 1117.164 hit 67 at 0 staff 1, no beat
+    log 1117.164 hit 71 at 0 staff 0, no beat
+    log 1117.468 hit 72 at 480 staff 0, no beat
+    log 1117.772 hit 62 at 960 staff 1, no beat
+    log 1117.772 hit 71 at 960 staff 0, no beat
+    log 1118.076 hit 69 at 1440 staff 0, no beat
+    log 1118.076 hit 60 at 1440 staff 1, no beat
+    log 1118.380 hit 59 at 1920 staff 1, no beat
+    log 1118.684 hit 60 at 2400 staff 1, no beat
+    log 1118.684 hit 64 at 2400 staff 0, no beat
+    log 1118.988 done with voices:5
+    log 1118.988 practice round voices:5 in C in free tempo
+    log 1118.988 to hear: voices:5 at 1120.087
+    log 1118.988 exercise voices:5 in C at 1129.421 from 0: Two voices in C
+90 quarter notes a minute
+    log 1119.292 0 beats counted before voices:5, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1119.692 the app plays 10 notes of voices:5 at 1120.087
+    log 1125.424 6 beats counted before voices:5, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1129.424 wrong 68 at 0; the nearest open note is 67 at 0 staff 1, 0 ms
+    log 1129.424 wrong 72 at 0; the nearest open note is 67 at 0 staff 1, 0 ms
+    log 1129.624 missed 67 at 0 staff 1, waited 200 ms
+    log 1129.624 missed 71 at 0 staff 0, waited 200 ms
+    log 1130.092 wrong 73 at 480; the nearest open note is 72 at 480 staff 0, 0 ms
+    log 1130.292 missed 72 at 480 staff 0, waited 200 ms
+    log 1130.756 wrong 63 at 959; the nearest open note is 62 at 960 staff 1, 0 ms
+    log 1130.756 far too late 72 666 ms at 480 staff 0
+    log 1130.956 missed 62 at 960 staff 1, waited 200 ms
+    log 1130.956 missed 71 at 960 staff 0, waited 200 ms
+    log 1131.424 wrong 61 at 1440; the nearest open note is 60 at 1440 staff 1, 0 ms
+    log 1131.424 wrong 70 at 1440; the nearest open note is 60 at 1440 staff 1, 0 ms
+    log 1131.624 missed 60 at 1440 staff 1, waited 200 ms
+    log 1131.624 missed 69 at 1440 staff 0, waited 200 ms
+    log 1132.092 wrong 60 at 1920; the nearest open note is 59 at 1920 staff 1, 0 ms
+    log 1132.292 missed 59 at 1920 staff 1, waited 200 ms
+    log 1132.756 wrong 61 at 2399; the nearest open note is 60 at 2400 staff 1, 0 ms
+    log 1132.756 wrong 65 at 2399; the nearest open note is 60 at 2400 staff 1, 0 ms
+    log 1132.956 missed 60 at 2400 staff 1, waited 200 ms
+    log 1132.956 missed 64 at 2400 staff 0, waited 200 ms
+    log 1134.756 quiz voices:5 incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 10 red of 10, 9 other keys; timing within 100 ms, 100 % of the way to the next note; 10 wrong; red at 0 staff 1: C played instead of G; red at 0 staff 0: G♯ played instead of B; red at 480 staff 0: C♯ played instead of C; red at 960 staff 1: D♯ played instead of D; red at 960 staff 0: B missed; red at 1440 staff 1: C♯ played instead of C; red at 1440 staff 0: A♯ played instead of A; red at 1920 staff 1: C played instead of B; red at 2400 staff 1: C♯ played instead of C; red at 2400 staff 0: F played instead of E
+    log 1134.756 new music voices:5, try 4 with the beat: 0 of 100; the next one comes
+    log 1134.756 report 0% right · 1 note missed · 4 tries, on to the next one
+    log 1134.756 no exercise after the 14 on the page: nothing was found; the last one stands there
+    log 1134.756 notes stops after 14 exercises: the last one is over
+134.76 what to do: nothing
+134.76 a row, stopped, round 13, says 0% right · 1 note missed · 4 tries, on to the next one, share 0, hidden 0 · 3 of 4 · turn - · gone -
+    log 1135.556 notes starts
+    log 1135.556 quiz mode:harmonic asked in F♯m, time 1
+    log 1135.556 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1135.556 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1135.556 to hear: mode:harmonic at 1136.055
+    log 1135.556 exercise mode:harmonic in F♯m at 1145.389 from 0: A scale
+90 quarter notes a minute
+    log 1135.660 the app plays 8 notes of mode:harmonic at 1136.055
+    log 1141.392 6 beats counted before mode:harmonic, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1145.392 hit 66 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1145.724 released 66 after 328 of 333 ms, 191 asked at 0
+    log 1145.724 hit 68 0 ms at 240 staff 0, green, 100 ms allowed
+    log 1146.060 released 68 after 328 of 333 ms, 191 asked at 240
+    log 1146.060 hit 69 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1146.392 released 69 after 328 of 333 ms, 191 asked at 480
+    log 1146.392 hit 71 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1146.724 released 71 after 328 of 333 ms, 191 asked at 720
+    log 1146.724 hit 73 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1147.060 released 73 after 328 of 333 ms, 191 asked at 960
+    log 1147.060 hit 74 0 ms at 1200 staff 0, green, 100 ms allowed
+    log 1147.392 released 74 after 328 of 333 ms, 191 asked at 1200
+    log 1147.392 hit 77 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1147.724 released 77 after 328 of 333 ms, 191 asked at 1440
+    log 1147.724 hit 78 0 ms at 1680 staff 0, green, 100 ms allowed
+    log 1148.724 released 78 after 1000 of 1000 ms, 575 asked at 1680
+    log 1150.724 quiz mode:harmonic correct, time 1, 1.0 of the points: 8 green, 0 yellow, 0 red of 8, 0 other keys; timing within 100 ms, 100 % of the way to the next note; clean
+    log 1150.724 answer after 3.333 s, any time is quick
+    log 1150.724 course Harmonic minor scale right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1150.724 new music mode:harmonic, try 1 with the beat: 100 of 100; the next one comes
+    log 1150.724 report F♯ harmonic minor scale · 100% right
+    log 1150.724 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1150.724 notes stops after 2 exercises: the last one is over
+150.72 the player, 3: wrong, then right
+150.72 a row, stopped, round 1, says F♯ harmonic minor scale · 100% right, share 1000, hidden 0 · 4 of 5 · turn - · gone -
+    log 1151.524 notes starts
+    log 1151.524 quiz mode:phrygian asked in Am, time 1
+    log 1151.524 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1151.524 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1151.524 to hear: mode:phrygian at 1152.023
+    log 1151.524 exercise mode:phrygian in Am at 1161.357 from 0: A scale
+90 quarter notes a minute
+151.52 what to do, number 4: Scales and modes | Play the scale you hear, from its lowest note up to the octave.
+  What to do: Listen for the half steps: in a major scale between 3 and 4 and between 7 and 8. A low third makes it minor, a high fourth or a low second gives a mode its colour. The sign at the top says when to listen and when to play. “Skip” goes on without the answer, and nothing counts.
+  What counts: Notes, lengths, tempo and rests, as strictly as in Sight reading, in the right octave. The first try counts.
+  How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. It sounds before each round. Skip leaves it.
+151.52 a row, playing, round 0, says F♯ harmonic minor scale · 100% right, share -1, hidden 0 · 4 of 5 · turn listen · gone -
+    log 1151.628 the app plays 8 notes of mode:phrygian at 1152.023
+    log 1157.360 6 beats counted before mode:phrygian, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1161.360 hit 64 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1161.692 released 64 after 328 of 333 ms, 191 asked at 0
+    log 1161.692 hit 65 0 ms at 240 staff 0, green, 100 ms allowed
+    log 1162.028 released 65 after 328 of 333 ms, 191 asked at 240
+    log 1162.028 hit 67 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1162.360 released 67 after 328 of 333 ms, 191 asked at 480
+    log 1162.360 hit 69 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1162.692 released 69 after 328 of 333 ms, 191 asked at 720
+    log 1162.692 hit 71 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1163.028 released 71 after 328 of 333 ms, 191 asked at 960
+    log 1163.028 hit 72 0 ms at 1200 staff 0, green, 100 ms allowed
+    log 1163.360 released 72 after 328 of 333 ms, 191 asked at 1200
+    log 1163.360 hit 74 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1163.692 released 74 after 328 of 333 ms, 191 asked at 1440
+    log 1163.692 hit 76 0 ms at 1680 staff 0, green, 100 ms allowed
+    log 1164.692 released 76 after 1000 of 1000 ms, 575 asked at 1680
+    log 1166.692 quiz mode:phrygian correct, time 1, 1.0 of the points: 8 green, 0 yellow, 0 red of 8, 0 other keys; timing within 100 ms, 100 % of the way to the next note; clean
+    log 1166.692 answer after 3.333 s, any time is quick
+    log 1166.692 course Phrygian scale right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1166.692 new music mode:phrygian, try 1 with the beat: 100 of 100; the next one comes
+    log 1166.692 report E Phrygian scale · 100% right
+    log 1166.692 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1166.692 notes stops after 2 exercises: the last one is over
+166.69 the player, 4: right
+166.69 what to do: nothing
+166.69 a row, stopped, round 1, says E Phrygian scale · 100% right, share 1000, hidden 0 · 5 of 6 · turn - · gone -
+    log 1167.492 notes starts
+    log 1167.492 quiz progression:IV-V-iii-vi asked in A, time 1
+    log 1167.492 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1167.492 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1167.492 to hear: progression:IV-V-iii-vi at 1167.991
+    log 1167.492 exercise progression:IV-V-iii-vi in A at 1177.325 from 0: Progression in A
+90 quarter notes a minute
+167.49 what to do: number 1
+167.49 a row, playing, round 0, says E Phrygian scale · 100% right, share -1, hidden 0 · 5 of 6 · turn listen · gone -
+    log 1167.996 the app plays 16 notes of progression:IV-V-iii-vi at 1167.991
+    log 1173.328 6 beats counted before progression:IV-V-iii-vi, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1177.328 hit 62 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1177.328 hit 66 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1177.328 hit 69 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1178.660 released 62 after 1328 of 1333 ms, 766 asked at 0
+    log 1178.660 released 66 after 1328 of 1333 ms, 766 asked at 0
+    log 1178.660 released 69 after 1328 of 1333 ms, 766 asked at 0
+    log 1178.660 hit 64 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1178.660 hit 68 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1178.660 hit 71 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1179.944 released 64 after 1283 of 1333 ms, 766 asked at 960
+    log 1179.944 released 68 after 1283 of 1333 ms, 766 asked at 960
+    log 1179.996 released 71 after 1328 of 1333 ms, 766 asked at 960
+    log 1179.996 hit 64 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1179.996 hit 68 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1179.996 hit 73 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1181.276 released 73 after 1283 of 1333 ms, 766 asked at 1920
+    log 1181.328 released 64 after 1328 of 1333 ms, 766 asked at 1920
+    log 1181.328 released 68 after 1328 of 1333 ms, 766 asked at 1920
+    log 1181.328 hit 66 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1181.328 hit 69 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1181.328 hit 73 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1182.660 quiz progression:IV-V-iii-vi correct, time 1, 1.0 of the points: 12 green, 0 yellow, 0 red of 12, 0 other keys; timing within 100 ms, 100 % of the way to the next note; clean
+    log 1182.660 answer after 5.333 s, any time is quick
+    log 1182.660 course IV V iii vi right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1182.660 new music progression:IV-V-iii-vi, try 1 with the beat: 100 of 100; the next one comes
+    log 1182.660 report D – E – C♯m – F♯m · 100% right
+    log 1182.660 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1182.660 notes stops after 2 exercises: the last one is over
+182.66 the player, 5: once more, then right
+182.66 what to do: nothing
+182.66 a row, stopped, round 1, says D – E – C♯m – F♯m · 100% right, share 1000, hidden 0 · 6 of 7 · turn - · gone -
+    log 1183.460 notes starts
+    log 1183.460 quiz progression:Imaj7-♭iii°7-ii7-V7 asked in C, time 1
+    log 1183.460 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1183.460 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1183.460 to hear: progression:Imaj7-♭iii°7-ii7-V7 at 1183.959
+    log 1183.460 exercise progression:Imaj7-♭iii°7-ii7-V7 in C at 1193.293 from 0: Progression in C
+90 quarter notes a minute
+183.46 what to do: number 1
+183.46 a row, playing, round 0, says D – E – C♯m – F♯m · 100% right, share -1, hidden 0 · 6 of 7 · turn listen · gone -
+    log 1183.460 paused; next progression:Imaj7-♭iii°7-ii7-V7 at 0, from 0
+    log 1183.460 skipped: progression:Imaj7-♭iii°7-ii7-V7
+    log 1183.460 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1183.460 notes stops after 2 exercises: nothing comes after it
+183.46 the player, 6: skip
+183.46 what to do: nothing
+183.46 a row, stopped, round 0, says D – E – C♯m – F♯m · 100% right, share -1, hidden 0 · 6 of 7 · turn - · gone -
+    log 1183.460 notes starts
+    log 1183.460 quiz mode:kumoi asked in B♭m, time 1
+    log 1183.460 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1183.460 line 2 ready, in time; 1 exercises stood there, 2 s to play
+    log 1183.460 to hear: mode:kumoi at 1183.959
+    log 1183.460 exercise mode:kumoi in B♭m at 1190.626 from 0: A scale
+90 quarter notes a minute
+183.46 what to do: number 4
+183.46 a row, playing, round 0, says D – E – C♯m – F♯m · 100% right, share -1, hidden 0 · 6 of 7 · turn listen · gone -
+183.46 the player, 7: I don't know
+    log 1189.664 6 beats counted before mode:kumoi, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1190.628 hit 58 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1190.964 released 58 after 328 of 333 ms, 191 asked at 0
+    log 1190.964 hit 60 0 ms at 240 staff 0, green, 100 ms allowed
+    log 1191.296 released 60 after 328 of 333 ms, 191 asked at 240
+    log 1191.296 hit 61 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1191.628 released 61 after 328 of 333 ms, 191 asked at 480
+    log 1191.628 hit 65 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1191.964 released 65 after 328 of 333 ms, 191 asked at 720
+    log 1191.964 hit 67 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1192.296 released 67 after 328 of 333 ms, 191 asked at 960
+    log 1192.296 hit 70 0 ms at 1200 staff 0, green, 100 ms allowed
+    log 1193.296 quiz mode:kumoi correct, time 1, 1.0 of the points: 6 green, 0 yellow, 0 red of 6, 0 other keys; timing within 100 ms, 100 % of the way to the next note; clean
+    log 1193.296 answer after 2.666 s, any time is quick
+    log 1193.296 course Kumoi scale right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1193.296 new music mode:kumoi, try 1 with the beat: 100 of 100; the next one comes
+    log 1193.296 report B♭ Kumoi · 100% right
+    log 1193.296 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1193.296 notes stops after 2 exercises: the last one is over
+193.30 the player, 8: one key and a rest, then right
+193.30 what to do: nothing
+193.30 a row, stopped, round 1, says B♭ Kumoi · 100% right, share -1, hidden 0 · 7 of 8 · turn - · gone -
+    log 1194.096 notes starts
+    log 1194.096 quiz bass:I-♭VII-IV-I asked in C, time 1
+    log 1194.096 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1194.096 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1194.096 to hear: bass:I-♭VII-IV-I at 1194.595
+    log 1194.096 exercise bass:I-♭VII-IV-I in C at 1203.929 from 0: Bass line in C
+90 quarter notes a minute
+194.10 what to do: number 2
+194.10 a row, playing, round 0, says B♭ Kumoi · 100% right, share -1, hidden 0 · 7 of 8 · turn listen · gone -
+    log 1194.200 the app plays 16 notes of bass:I-♭VII-IV-I at 1194.595
+    log 1199.932 6 beats counted before bass:I-♭VII-IV-I, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1203.932 wrong 49 at 0; the nearest open note is 48 at 0 staff 1, 0 ms
+    log 1204.132 missed 48 at 0 staff 1, waited 200 ms
+    log 1205.264 wrong 47 at 959; the nearest open note is 46 at 960 staff 1, 0 ms
+    log 1205.464 missed 46 at 960 staff 1, waited 200 ms
+    log 1206.600 wrong 42 at 1920; the nearest open note is 41 at 1920 staff 1, 0 ms
+    log 1206.800 missed 41 at 1920 staff 1, waited 200 ms
+    log 1207.932 wrong 49 at 2880; the nearest open note is 48 at 2880 staff 1, 0 ms
+    log 1208.132 missed 48 at 2880 staff 1, waited 200 ms
+    log 1209.264 quiz bass:I-♭VII-IV-I incorrect, time 1, 0.0 of the points: 0 green, 0 yellow, 4 red of 4, 4 other keys; timing within 100 ms, 100 % of the way to the next note; 4 wrong; red at 0 staff 1: C♯ played instead of C; red at 960 staff 1: B played instead of A♯; red at 1920 staff 1: F♯ played instead of F; red at 2880 staff 1: C♯ played instead of C
+    log 1209.264 answer after 5.333 s, any time is quick
+    log 1209.264 course Bass line of I ♭VII IV I wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1209.264 new music bass:I-♭VII-IV-I, try 1 with the beat: 0 of 100; it stays
+    log 1209.264 report 0% right · in free tempo, then once more in time
+    log 1209.264 to hear: bass:I-♭VII-IV-I at 1210.062
+    log 1209.264 line 3 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1209.264 line 4 ready, in time; 2 exercises stood there, 6 s to play
+    log 1209.264 line 5 ready, in time; 3 exercises stood there, 11 s to play
+    log 1209.264 0 beats counted before bass:I-♭VII-IV-I, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1209.568 line 6 ready, in time; 3 exercises stood there, 16 s to play
+    log 1209.664 the app plays 16 notes of bass:I-♭VII-IV-I at 1210.062
+    log 1215.400 0 beats counted before bass:I-♭VII-IV-I, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1215.400 practice round bass:I-♭VII-IV-I in C at 0.0 from 0: Bass line in C
+Free tempo
+    log 1215.400 hit 48 at 0 staff 1, no beat
+    log 1215.704 hit 46 at 960 staff 1, no beat
+    log 1216.008 hit 41 at 1920 staff 1, no beat
+    log 1216.312 hit 48 at 2880 staff 1, no beat
+    log 1216.616 done with bass:I-♭VII-IV-I
+    log 1216.616 practice round bass:I-♭VII-IV-I in C in free tempo
+    log 1216.616 to hear: bass:I-♭VII-IV-I at 1217.715
+    log 1216.616 exercise bass:I-♭VII-IV-I in C at 1227.049 from 0: Bass line in C
+90 quarter notes a minute
+    log 1216.920 0 beats counted before bass:I-♭VII-IV-I, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1217.320 the app plays 16 notes of bass:I-♭VII-IV-I at 1217.715
+    log 1223.052 6 beats counted before bass:I-♭VII-IV-I, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1227.052 wrong 49 at 0; the nearest open note is 48 at 0 staff 1, 0 ms
+    log 1227.252 missed 48 at 0 staff 1, waited 200 ms
+    log 1228.384 wrong 47 at 959; the nearest open note is 46 at 960 staff 1, 0 ms
+    log 1228.584 missed 46 at 960 staff 1, waited 200 ms
+    log 1229.720 wrong 42 at 1920; the nearest open note is 41 at 1920 staff 1, 0 ms
+    log 1229.920 missed 41 at 1920 staff 1, waited 200 ms
+    log 1231.052 wrong 49 at 2880; the nearest open note is 48 at 2880 staff 1, 0 ms
+    log 1231.252 missed 48 at 2880 staff 1, waited 200 ms
+    log 1232.384 quiz bass:I-♭VII-IV-I incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 4 red of 4, 4 other keys; timing within 100 ms, 100 % of the way to the next note; 4 wrong; red at 0 staff 1: C♯ played instead of C; red at 960 staff 1: B played instead of A♯; red at 1920 staff 1: F♯ played instead of F; red at 2880 staff 1: C♯ played instead of C
+    log 1232.384 new music bass:I-♭VII-IV-I, try 2 with the beat: 0 of 100; it stays
+    log 1232.384 report 0% right · in free tempo, then once more in time
+    log 1232.384 to hear: bass:I-♭VII-IV-I at 1233.182
+    log 1232.384 line 7 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1232.384 line 8 ready, in time; 2 exercises stood there, 6 s to play
+    log 1232.384 line 9 ready, in time; 3 exercises stood there, 11 s to play
+    log 1232.384 0 beats counted before bass:I-♭VII-IV-I, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1232.688 line 10 ready, in time; 3 exercises stood there, 16 s to play
+    log 1232.784 the app plays 16 notes of bass:I-♭VII-IV-I at 1233.182
+    log 1238.520 0 beats counted before bass:I-♭VII-IV-I, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1238.520 practice round bass:I-♭VII-IV-I in C at 0.0 from 0: Bass line in C
+Free tempo
+    log 1238.520 hit 48 at 0 staff 1, no beat
+    log 1238.824 hit 46 at 960 staff 1, no beat
+    log 1239.128 hit 41 at 1920 staff 1, no beat
+    log 1239.432 hit 48 at 2880 staff 1, no beat
+    log 1239.736 done with bass:I-♭VII-IV-I
+    log 1239.736 practice round bass:I-♭VII-IV-I in C in free tempo
+    log 1239.736 to hear: bass:I-♭VII-IV-I at 1240.835
+    log 1239.736 exercise bass:I-♭VII-IV-I in C at 1250.169 from 0: Bass line in C
+90 quarter notes a minute
+    log 1240.040 0 beats counted before bass:I-♭VII-IV-I, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1240.440 the app plays 16 notes of bass:I-♭VII-IV-I at 1240.835
+    log 1246.172 6 beats counted before bass:I-♭VII-IV-I, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1250.172 wrong 49 at 0; the nearest open note is 48 at 0 staff 1, 0 ms
+    log 1250.372 missed 48 at 0 staff 1, waited 200 ms
+    log 1251.504 wrong 47 at 959; the nearest open note is 46 at 960 staff 1, 0 ms
+    log 1251.704 missed 46 at 960 staff 1, waited 200 ms
+    log 1252.840 wrong 42 at 1920; the nearest open note is 41 at 1920 staff 1, 0 ms
+    log 1253.040 missed 41 at 1920 staff 1, waited 200 ms
+    log 1254.172 wrong 49 at 2880; the nearest open note is 48 at 2880 staff 1, 0 ms
+    log 1254.372 missed 48 at 2880 staff 1, waited 200 ms
+    log 1255.504 quiz bass:I-♭VII-IV-I incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 4 red of 4, 4 other keys; timing within 100 ms, 100 % of the way to the next note; 4 wrong; red at 0 staff 1: C♯ played instead of C; red at 960 staff 1: B played instead of A♯; red at 1920 staff 1: F♯ played instead of F; red at 2880 staff 1: C♯ played instead of C
+    log 1255.504 new music bass:I-♭VII-IV-I, try 3 with the beat: 0 of 100; it stays
+    log 1255.504 report 0% right · in free tempo, then once more in time
+    log 1255.504 to hear: bass:I-♭VII-IV-I at 1256.302
+    log 1255.504 line 11 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1255.504 line 12 ready, in time; 2 exercises stood there, 6 s to play
+    log 1255.504 line 13 ready, in time; 3 exercises stood there, 11 s to play
+    log 1255.504 0 beats counted before bass:I-♭VII-IV-I, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1255.808 line 14 ready, in time; 3 exercises stood there, 16 s to play
+    log 1255.904 the app plays 16 notes of bass:I-♭VII-IV-I at 1256.302
+    log 1261.640 0 beats counted before bass:I-♭VII-IV-I, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1261.640 practice round bass:I-♭VII-IV-I in C at 0.0 from 0: Bass line in C
+Free tempo
+    log 1261.640 hit 48 at 0 staff 1, no beat
+    log 1261.944 hit 46 at 960 staff 1, no beat
+    log 1262.248 hit 41 at 1920 staff 1, no beat
+    log 1262.552 hit 48 at 2880 staff 1, no beat
+    log 1262.856 done with bass:I-♭VII-IV-I
+    log 1262.856 practice round bass:I-♭VII-IV-I in C in free tempo
+    log 1262.856 to hear: bass:I-♭VII-IV-I at 1263.955
+    log 1262.856 exercise bass:I-♭VII-IV-I in C at 1273.289 from 0: Bass line in C
+90 quarter notes a minute
+    log 1263.160 0 beats counted before bass:I-♭VII-IV-I, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1263.560 the app plays 16 notes of bass:I-♭VII-IV-I at 1263.955
+    log 1269.292 6 beats counted before bass:I-♭VII-IV-I, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1273.292 wrong 49 at 0; the nearest open note is 48 at 0 staff 1, 0 ms
+    log 1273.492 missed 48 at 0 staff 1, waited 200 ms
+    log 1274.624 wrong 47 at 959; the nearest open note is 46 at 960 staff 1, 0 ms
+    log 1274.824 missed 46 at 960 staff 1, waited 200 ms
+    log 1275.960 wrong 42 at 1920; the nearest open note is 41 at 1920 staff 1, 0 ms
+    log 1276.160 missed 41 at 1920 staff 1, waited 200 ms
+    log 1277.292 wrong 49 at 2880; the nearest open note is 48 at 2880 staff 1, 0 ms
+    log 1277.492 missed 48 at 2880 staff 1, waited 200 ms
+    log 1278.624 quiz bass:I-♭VII-IV-I incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 4 red of 4, 4 other keys; timing within 100 ms, 100 % of the way to the next note; 4 wrong; red at 0 staff 1: C♯ played instead of C; red at 960 staff 1: B played instead of A♯; red at 1920 staff 1: F♯ played instead of F; red at 2880 staff 1: C♯ played instead of C
+    log 1278.624 new music bass:I-♭VII-IV-I, try 4 with the beat: 0 of 100; the next one comes
+    log 1278.624 report 0% right · 4 tries, on to the next one
+    log 1278.624 no exercise after the 14 on the page: nothing was found; the last one stands there
+    log 1278.624 notes stops after 14 exercises: the last one is over
+278.62 what to do: nothing
+278.62 a row, stopped, round 13, says 0% right · 4 tries, on to the next one, share 0, hidden 0 · 7 of 9 · turn - · gone -
+    log 1279.424 notes starts
+    log 1279.424 quiz progression:IV-I/3-ii-V asked in D♭, time 1
+    log 1279.424 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1279.424 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1279.424 to hear: progression:IV-I/3-ii-V at 1279.923
+    log 1279.424 exercise progression:IV-I/3-ii-V in D♭ at 1289.257 from 0: Progression in D♭
+90 quarter notes a minute
+281.62 what to do: number 1
+281.62 a row, playing, round 0, says 0% right · 4 tries, on to the next one, share -1, hidden 0 · 7 of 9 · turn listen · gone -
+    log 1281.628 the app plays 16 notes of progression:IV-I/3-ii-V at 1279.923
+    log 1285.260 6 beats counted before progression:IV-I/3-ii-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1289.260 wrong 67 at 0; the nearest open note is 66 at 0 staff 0, 0 ms
+    log 1289.260 wrong 71 at 0; the nearest open note is 66 at 0 staff 0, 0 ms
+    log 1289.260 wrong 74 at 0; the nearest open note is 66 at 0 staff 0, 0 ms
+    log 1289.460 missed 66 at 0 staff 0, waited 200 ms
+    log 1289.460 missed 70 at 0 staff 0, waited 200 ms
+    log 1289.460 missed 73 at 0 staff 0, waited 200 ms
+    log 1290.592 wrong 66 at 959; the nearest open note is 65 at 960 staff 0, 0 ms
+    log 1290.592 wrong 69 at 959; the nearest open note is 65 at 960 staff 0, 0 ms
+    log 1290.592 wrong 74 at 959; the nearest open note is 65 at 960 staff 0, 0 ms
+    log 1290.792 missed 65 at 960 staff 0, waited 200 ms
+    log 1290.792 missed 68 at 960 staff 0, waited 200 ms
+    log 1290.792 missed 73 at 960 staff 0, waited 200 ms
+    log 1291.928 wrong 67 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1291.928 wrong 71 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1291.928 wrong 76 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1292.128 missed 66 at 1920 staff 0, waited 200 ms
+    log 1292.128 missed 70 at 1920 staff 0, waited 200 ms
+    log 1292.128 missed 75 at 1920 staff 0, waited 200 ms
+    log 1293.260 wrong 69 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1293.260 wrong 73 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1293.260 wrong 76 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1293.460 missed 68 at 2880 staff 0, waited 200 ms
+    log 1293.460 missed 72 at 2880 staff 0, waited 200 ms
+    log 1293.460 missed 75 at 2880 staff 0, waited 200 ms
+    log 1294.592 quiz progression:IV-I/3-ii-V incorrect, time 1, 0.0 of the points: 0 green, 0 yellow, 12 red of 12, 12 other keys; timing within 100 ms, 100 % of the way to the next note; 12 wrong; red at 0 staff 0: G♮ played instead of G♭; red at 0 staff 0: B♮ played instead of B♭; red at 0 staff 0: D♮ played instead of D♭; red at 960 staff 0: G♭ played instead of F; red at 960 staff 0: A♮ played instead of A♭; red at 960 staff 0: D♮ played instead of D♭; red at 1920 staff 0: G♮ played instead of G♭; red at 1920 staff 0: B♮ played instead of B♭; red at 1920 staff 0: E♮ played instead of E♭; red at 2880 staff 0: A♮ played instead of A♭; red at 2880 staff 0: D♭ played instead of C; red at 2880 staff 0: E♮ played instead of E♭
+    log 1294.592 answer after 5.333 s, any time is quick
+    log 1294.592 course IV I/3 ii V wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1294.592 new music progression:IV-I/3-ii-V, try 1 with the beat: 0 of 100; it stays
+    log 1294.592 report 0% right · in free tempo, then once more in time
+    log 1294.592 to hear: progression:IV-I/3-ii-V at 1295.390
+    log 1294.592 line 3 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1294.592 line 4 ready, in time; 2 exercises stood there, 6 s to play
+    log 1294.592 line 5 ready, in time; 3 exercises stood there, 11 s to play
+    log 1294.592 0 beats counted before progression:IV-I/3-ii-V, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1294.896 line 6 ready, in time; 3 exercises stood there, 16 s to play
+    log 1294.992 the app plays 16 notes of progression:IV-I/3-ii-V at 1295.390
+    log 1300.728 0 beats counted before progression:IV-I/3-ii-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1300.728 practice round progression:IV-I/3-ii-V in D♭ at 0.0 from 0: Progression in D♭
+Free tempo
+    log 1300.728 hit 73 at 0 staff 0, no beat
+    log 1300.728 hit 66 at 0 staff 0, no beat
+    log 1300.728 hit 70 at 0 staff 0, no beat
+    log 1301.032 hit 73 at 960 staff 0, no beat
+    log 1301.032 hit 65 at 960 staff 0, no beat
+    log 1301.032 hit 68 at 960 staff 0, no beat
+    log 1301.336 hit 66 at 1920 staff 0, no beat
+    log 1301.336 hit 75 at 1920 staff 0, no beat
+    log 1301.336 hit 70 at 1920 staff 0, no beat
+    log 1301.640 hit 68 at 2880 staff 0, no beat
+    log 1301.640 hit 75 at 2880 staff 0, no beat
+    log 1301.640 hit 72 at 2880 staff 0, no beat
+    log 1301.944 done with progression:IV-I/3-ii-V
+    log 1301.944 practice round progression:IV-I/3-ii-V in D♭ in free tempo
+    log 1301.944 to hear: progression:IV-I/3-ii-V at 1303.043
+    log 1301.944 exercise progression:IV-I/3-ii-V in D♭ at 1312.377 from 0: Progression in D♭
+90 quarter notes a minute
+    log 1302.248 0 beats counted before progression:IV-I/3-ii-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1302.648 the app plays 16 notes of progression:IV-I/3-ii-V at 1303.043
+    log 1308.380 6 beats counted before progression:IV-I/3-ii-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1312.380 wrong 67 at 0; the nearest open note is 66 at 0 staff 0, 0 ms
+    log 1312.380 wrong 71 at 0; the nearest open note is 66 at 0 staff 0, 0 ms
+    log 1312.380 wrong 74 at 0; the nearest open note is 66 at 0 staff 0, 0 ms
+    log 1312.580 missed 66 at 0 staff 0, waited 200 ms
+    log 1312.580 missed 70 at 0 staff 0, waited 200 ms
+    log 1312.580 missed 73 at 0 staff 0, waited 200 ms
+    log 1313.712 wrong 66 at 959; the nearest open note is 65 at 960 staff 0, 0 ms
+    log 1313.712 wrong 69 at 959; the nearest open note is 65 at 960 staff 0, 0 ms
+    log 1313.712 wrong 74 at 959; the nearest open note is 65 at 960 staff 0, 0 ms
+    log 1313.912 missed 65 at 960 staff 0, waited 200 ms
+    log 1313.912 missed 68 at 960 staff 0, waited 200 ms
+    log 1313.912 missed 73 at 960 staff 0, waited 200 ms
+    log 1315.048 wrong 67 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1315.048 wrong 71 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1315.048 wrong 76 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1315.248 missed 66 at 1920 staff 0, waited 200 ms
+    log 1315.248 missed 70 at 1920 staff 0, waited 200 ms
+    log 1315.248 missed 75 at 1920 staff 0, waited 200 ms
+    log 1316.380 wrong 69 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1316.380 wrong 73 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1316.380 wrong 76 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1316.580 missed 68 at 2880 staff 0, waited 200 ms
+    log 1316.580 missed 72 at 2880 staff 0, waited 200 ms
+    log 1316.580 missed 75 at 2880 staff 0, waited 200 ms
+    log 1317.712 quiz progression:IV-I/3-ii-V incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 12 red of 12, 12 other keys; timing within 100 ms, 100 % of the way to the next note; 12 wrong; red at 0 staff 0: G♮ played instead of G♭; red at 0 staff 0: B♮ played instead of B♭; red at 0 staff 0: D♮ played instead of D♭; red at 960 staff 0: G♭ played instead of F; red at 960 staff 0: A♮ played instead of A♭; red at 960 staff 0: D♮ played instead of D♭; red at 1920 staff 0: G♮ played instead of G♭; red at 1920 staff 0: B♮ played instead of B♭; red at 1920 staff 0: E♮ played instead of E♭; red at 2880 staff 0: A♮ played instead of A♭; red at 2880 staff 0: D♭ played instead of C; red at 2880 staff 0: E♮ played instead of E♭
+    log 1317.712 new music progression:IV-I/3-ii-V, try 2 with the beat: 0 of 100; it stays
+    log 1317.712 report 0% right · in free tempo, then once more in time
+    log 1317.712 to hear: progression:IV-I/3-ii-V at 1318.510
+    log 1317.712 line 7 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1317.712 line 8 ready, in time; 2 exercises stood there, 6 s to play
+    log 1317.712 line 9 ready, in time; 3 exercises stood there, 11 s to play
+    log 1317.712 0 beats counted before progression:IV-I/3-ii-V, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1318.016 line 10 ready, in time; 3 exercises stood there, 16 s to play
+    log 1318.112 the app plays 16 notes of progression:IV-I/3-ii-V at 1318.510
+    log 1323.848 0 beats counted before progression:IV-I/3-ii-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1323.848 practice round progression:IV-I/3-ii-V in D♭ at 0.0 from 0: Progression in D♭
+Free tempo
+    log 1323.848 hit 73 at 0 staff 0, no beat
+    log 1323.848 hit 66 at 0 staff 0, no beat
+    log 1323.848 hit 70 at 0 staff 0, no beat
+    log 1324.152 hit 73 at 960 staff 0, no beat
+    log 1324.152 hit 65 at 960 staff 0, no beat
+    log 1324.152 hit 68 at 960 staff 0, no beat
+    log 1324.456 hit 66 at 1920 staff 0, no beat
+    log 1324.456 hit 75 at 1920 staff 0, no beat
+    log 1324.456 hit 70 at 1920 staff 0, no beat
+    log 1324.760 hit 68 at 2880 staff 0, no beat
+    log 1324.760 hit 75 at 2880 staff 0, no beat
+    log 1324.760 hit 72 at 2880 staff 0, no beat
+    log 1325.064 done with progression:IV-I/3-ii-V
+    log 1325.064 practice round progression:IV-I/3-ii-V in D♭ in free tempo
+    log 1325.064 to hear: progression:IV-I/3-ii-V at 1326.163
+    log 1325.064 exercise progression:IV-I/3-ii-V in D♭ at 1335.497 from 0: Progression in D♭
+90 quarter notes a minute
+    log 1325.368 0 beats counted before progression:IV-I/3-ii-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1325.768 the app plays 16 notes of progression:IV-I/3-ii-V at 1326.163
+    log 1331.500 6 beats counted before progression:IV-I/3-ii-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1335.500 wrong 67 at 0; the nearest open note is 66 at 0 staff 0, 0 ms
+    log 1335.500 wrong 71 at 0; the nearest open note is 66 at 0 staff 0, 0 ms
+    log 1335.500 wrong 74 at 0; the nearest open note is 66 at 0 staff 0, 0 ms
+    log 1335.700 missed 66 at 0 staff 0, waited 200 ms
+    log 1335.700 missed 70 at 0 staff 0, waited 200 ms
+    log 1335.700 missed 73 at 0 staff 0, waited 200 ms
+    log 1336.832 wrong 66 at 959; the nearest open note is 65 at 960 staff 0, 0 ms
+    log 1336.832 wrong 69 at 959; the nearest open note is 65 at 960 staff 0, 0 ms
+    log 1336.832 wrong 74 at 959; the nearest open note is 65 at 960 staff 0, 0 ms
+    log 1337.032 missed 65 at 960 staff 0, waited 200 ms
+    log 1337.032 missed 68 at 960 staff 0, waited 200 ms
+    log 1337.032 missed 73 at 960 staff 0, waited 200 ms
+    log 1338.168 wrong 67 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1338.168 wrong 71 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1338.168 wrong 76 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1338.368 missed 66 at 1920 staff 0, waited 200 ms
+    log 1338.368 missed 70 at 1920 staff 0, waited 200 ms
+    log 1338.368 missed 75 at 1920 staff 0, waited 200 ms
+    log 1339.500 wrong 69 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1339.500 wrong 73 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1339.500 wrong 76 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1339.700 missed 68 at 2880 staff 0, waited 200 ms
+    log 1339.700 missed 72 at 2880 staff 0, waited 200 ms
+    log 1339.700 missed 75 at 2880 staff 0, waited 200 ms
+    log 1340.832 quiz progression:IV-I/3-ii-V incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 12 red of 12, 12 other keys; timing within 100 ms, 100 % of the way to the next note; 12 wrong; red at 0 staff 0: G♮ played instead of G♭; red at 0 staff 0: B♮ played instead of B♭; red at 0 staff 0: D♮ played instead of D♭; red at 960 staff 0: G♭ played instead of F; red at 960 staff 0: A♮ played instead of A♭; red at 960 staff 0: D♮ played instead of D♭; red at 1920 staff 0: G♮ played instead of G♭; red at 1920 staff 0: B♮ played instead of B♭; red at 1920 staff 0: E♮ played instead of E♭; red at 2880 staff 0: A♮ played instead of A♭; red at 2880 staff 0: D♭ played instead of C; red at 2880 staff 0: E♮ played instead of E♭
+    log 1340.832 new music progression:IV-I/3-ii-V, try 3 with the beat: 0 of 100; it stays
+    log 1340.832 report 0% right · in free tempo, then once more in time
+    log 1340.832 to hear: progression:IV-I/3-ii-V at 1341.630
+    log 1340.832 line 11 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1340.832 line 12 ready, in time; 2 exercises stood there, 6 s to play
+    log 1340.832 line 13 ready, in time; 3 exercises stood there, 11 s to play
+    log 1340.832 0 beats counted before progression:IV-I/3-ii-V, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1341.136 line 14 ready, in time; 3 exercises stood there, 16 s to play
+    log 1341.232 the app plays 16 notes of progression:IV-I/3-ii-V at 1341.630
+    log 1346.968 0 beats counted before progression:IV-I/3-ii-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1346.968 practice round progression:IV-I/3-ii-V in D♭ at 0.0 from 0: Progression in D♭
+Free tempo
+    log 1346.968 hit 73 at 0 staff 0, no beat
+    log 1346.968 hit 66 at 0 staff 0, no beat
+    log 1346.968 hit 70 at 0 staff 0, no beat
+    log 1347.272 hit 73 at 960 staff 0, no beat
+    log 1347.272 hit 65 at 960 staff 0, no beat
+    log 1347.272 hit 68 at 960 staff 0, no beat
+    log 1347.576 hit 66 at 1920 staff 0, no beat
+    log 1347.576 hit 75 at 1920 staff 0, no beat
+    log 1347.576 hit 70 at 1920 staff 0, no beat
+    log 1347.880 hit 68 at 2880 staff 0, no beat
+    log 1347.880 hit 75 at 2880 staff 0, no beat
+    log 1347.880 hit 72 at 2880 staff 0, no beat
+    log 1348.184 done with progression:IV-I/3-ii-V
+    log 1348.184 practice round progression:IV-I/3-ii-V in D♭ in free tempo
+    log 1348.184 to hear: progression:IV-I/3-ii-V at 1349.283
+    log 1348.184 exercise progression:IV-I/3-ii-V in D♭ at 1358.617 from 0: Progression in D♭
+90 quarter notes a minute
+    log 1348.488 0 beats counted before progression:IV-I/3-ii-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1348.888 the app plays 16 notes of progression:IV-I/3-ii-V at 1349.283
+    log 1354.620 6 beats counted before progression:IV-I/3-ii-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1358.620 wrong 67 at 0; the nearest open note is 66 at 0 staff 0, 0 ms
+    log 1358.620 wrong 71 at 0; the nearest open note is 66 at 0 staff 0, 0 ms
+    log 1358.620 wrong 74 at 0; the nearest open note is 66 at 0 staff 0, 0 ms
+    log 1358.820 missed 66 at 0 staff 0, waited 200 ms
+    log 1358.820 missed 70 at 0 staff 0, waited 200 ms
+    log 1358.820 missed 73 at 0 staff 0, waited 200 ms
+    log 1359.952 wrong 66 at 959; the nearest open note is 65 at 960 staff 0, 0 ms
+    log 1359.952 wrong 69 at 959; the nearest open note is 65 at 960 staff 0, 0 ms
+    log 1359.952 wrong 74 at 959; the nearest open note is 65 at 960 staff 0, 0 ms
+    log 1360.152 missed 65 at 960 staff 0, waited 200 ms
+    log 1360.152 missed 68 at 960 staff 0, waited 200 ms
+    log 1360.152 missed 73 at 960 staff 0, waited 200 ms
+    log 1361.288 wrong 67 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1361.288 wrong 71 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1361.288 wrong 76 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1361.488 missed 66 at 1920 staff 0, waited 200 ms
+    log 1361.488 missed 70 at 1920 staff 0, waited 200 ms
+    log 1361.488 missed 75 at 1920 staff 0, waited 200 ms
+    log 1362.620 wrong 69 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1362.620 wrong 73 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1362.620 wrong 76 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1362.820 missed 68 at 2880 staff 0, waited 200 ms
+    log 1362.820 missed 72 at 2880 staff 0, waited 200 ms
+    log 1362.820 missed 75 at 2880 staff 0, waited 200 ms
+    log 1363.952 quiz progression:IV-I/3-ii-V incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 12 red of 12, 12 other keys; timing within 100 ms, 100 % of the way to the next note; 12 wrong; red at 0 staff 0: G♮ played instead of G♭; red at 0 staff 0: B♮ played instead of B♭; red at 0 staff 0: D♮ played instead of D♭; red at 960 staff 0: G♭ played instead of F; red at 960 staff 0: A♮ played instead of A♭; red at 960 staff 0: D♮ played instead of D♭; red at 1920 staff 0: G♮ played instead of G♭; red at 1920 staff 0: B♮ played instead of B♭; red at 1920 staff 0: E♮ played instead of E♭; red at 2880 staff 0: A♮ played instead of A♭; red at 2880 staff 0: D♭ played instead of C; red at 2880 staff 0: E♮ played instead of E♭
+    log 1363.952 new music progression:IV-I/3-ii-V, try 4 with the beat: 0 of 100; the next one comes
+    log 1363.952 report 0% right · 4 tries, on to the next one
+    log 1363.952 no exercise after the 14 on the page: nothing was found; the last one stands there
+    log 1363.952 notes stops after 14 exercises: the last one is over
+363.95 what to do: nothing
+363.95 a row, stopped, round 13, says 0% right · 4 tries, on to the next one, share 0, hidden 0 · 7 of 10 · turn - · gone -
+    log 1364.752 notes starts
+    log 1364.752 quiz progression:i-♭VI-iv-V asked in Am, time 1
+    log 1364.752 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1364.752 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1364.752 to hear: progression:i-♭VI-iv-V at 1365.251
+    log 1364.752 exercise progression:i-♭VI-iv-V in Am at 1374.585 from 0: Progression in Am
+90 quarter notes a minute
+366.95 what to do: number 1
+366.95 a row, playing, round 0, says 0% right · 4 tries, on to the next one, share -1, hidden 0 · 7 of 10 · turn listen · gone -
+    log 1366.956 the app plays 16 notes of progression:i-♭VI-iv-V at 1365.251
+    log 1370.588 6 beats counted before progression:i-♭VI-iv-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1374.588 wrong 70 at 0; the nearest open note is 69 at 0 staff 0, 0 ms
+    log 1374.588 wrong 73 at 0; the nearest open note is 69 at 0 staff 0, 0 ms
+    log 1374.588 wrong 77 at 0; the nearest open note is 69 at 0 staff 0, 0 ms
+    log 1374.788 missed 69 at 0 staff 0, waited 200 ms
+    log 1374.788 missed 72 at 0 staff 0, waited 200 ms
+    log 1374.788 missed 76 at 0 staff 0, waited 200 ms
+    log 1375.920 wrong 70 at 959; the nearest open note is 69 at 960 staff 0, 0 ms
+    log 1375.920 wrong 73 at 959; the nearest open note is 69 at 960 staff 0, 0 ms
+    log 1375.920 wrong 78 at 959; the nearest open note is 69 at 960 staff 0, 0 ms
+    log 1376.120 missed 69 at 960 staff 0, waited 200 ms
+    log 1376.120 missed 72 at 960 staff 0, waited 200 ms
+    log 1376.120 missed 77 at 960 staff 0, waited 200 ms
+    log 1377.256 wrong 70 at 1920; the nearest open note is 69 at 1920 staff 0, 0 ms
+    log 1377.256 wrong 75 at 1920; the nearest open note is 69 at 1920 staff 0, 0 ms
+    log 1377.256 wrong 78 at 1920; the nearest open note is 69 at 1920 staff 0, 0 ms
+    log 1377.456 missed 69 at 1920 staff 0, waited 200 ms
+    log 1377.456 missed 74 at 1920 staff 0, waited 200 ms
+    log 1377.456 missed 77 at 1920 staff 0, waited 200 ms
+    log 1378.588 wrong 69 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1378.588 wrong 72 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1378.588 wrong 77 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1378.788 missed 68 at 2880 staff 0, waited 200 ms
+    log 1378.788 missed 71 at 2880 staff 0, waited 200 ms
+    log 1378.788 missed 76 at 2880 staff 0, waited 200 ms
+    log 1379.920 quiz progression:i-♭VI-iv-V incorrect, time 1, 0.0 of the points: 0 green, 0 yellow, 12 red of 12, 12 other keys; timing within 100 ms, 100 % of the way to the next note; 12 wrong; red at 0 staff 0: A♯ played instead of A; red at 0 staff 0: C♯ played instead of C; red at 0 staff 0: F played instead of E; red at 960 staff 0: A♯ played instead of A; red at 960 staff 0: C♯ played instead of C; red at 960 staff 0: F♯ played instead of F; red at 1920 staff 0: A♯ played instead of A; red at 1920 staff 0: D♯ played instead of D; red at 1920 staff 0: F♯ played instead of F; red at 2880 staff 0: A played instead of G♯; red at 2880 staff 0: C played instead of B; red at 2880 staff 0: F played instead of E
+    log 1379.920 answer after 5.333 s, any time is quick
+    log 1379.920 course i ♭VI iv V wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1379.920 new music progression:i-♭VI-iv-V, try 1 with the beat: 0 of 100; it stays
+    log 1379.920 report 0% right · in free tempo, then once more in time
+    log 1379.920 to hear: progression:i-♭VI-iv-V at 1380.718
+    log 1379.920 line 3 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1379.920 line 4 ready, in time; 2 exercises stood there, 6 s to play
+    log 1379.920 line 5 ready, in time; 3 exercises stood there, 11 s to play
+    log 1379.920 0 beats counted before progression:i-♭VI-iv-V, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1380.224 line 6 ready, in time; 3 exercises stood there, 16 s to play
+    log 1380.320 the app plays 16 notes of progression:i-♭VI-iv-V at 1380.718
+    log 1386.056 0 beats counted before progression:i-♭VI-iv-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1386.056 practice round progression:i-♭VI-iv-V in Am at 0.0 from 0: Progression in Am
+Free tempo
+    log 1386.056 hit 69 at 0 staff 0, no beat
+    log 1386.056 hit 76 at 0 staff 0, no beat
+    log 1386.056 hit 72 at 0 staff 0, no beat
+    log 1386.360 hit 69 at 960 staff 0, no beat
+    log 1386.360 hit 77 at 960 staff 0, no beat
+    log 1386.360 hit 72 at 960 staff 0, no beat
+    log 1386.664 hit 69 at 1920 staff 0, no beat
+    log 1386.664 hit 77 at 1920 staff 0, no beat
+    log 1386.664 hit 74 at 1920 staff 0, no beat
+    log 1386.968 hit 68 at 2880 staff 0, no beat
+    log 1386.968 hit 76 at 2880 staff 0, no beat
+    log 1386.968 hit 71 at 2880 staff 0, no beat
+    log 1387.272 done with progression:i-♭VI-iv-V
+    log 1387.272 practice round progression:i-♭VI-iv-V in Am in free tempo
+    log 1387.272 to hear: progression:i-♭VI-iv-V at 1388.371
+    log 1387.272 exercise progression:i-♭VI-iv-V in Am at 1397.705 from 0: Progression in Am
+90 quarter notes a minute
+    log 1387.576 0 beats counted before progression:i-♭VI-iv-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1387.976 the app plays 16 notes of progression:i-♭VI-iv-V at 1388.371
+    log 1393.708 6 beats counted before progression:i-♭VI-iv-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1397.708 wrong 70 at 0; the nearest open note is 69 at 0 staff 0, 0 ms
+    log 1397.708 wrong 73 at 0; the nearest open note is 69 at 0 staff 0, 0 ms
+    log 1397.708 wrong 77 at 0; the nearest open note is 69 at 0 staff 0, 0 ms
+    log 1397.908 missed 69 at 0 staff 0, waited 200 ms
+    log 1397.908 missed 72 at 0 staff 0, waited 200 ms
+    log 1397.908 missed 76 at 0 staff 0, waited 200 ms
+    log 1399.040 wrong 70 at 959; the nearest open note is 69 at 960 staff 0, 0 ms
+    log 1399.040 wrong 73 at 959; the nearest open note is 69 at 960 staff 0, 0 ms
+    log 1399.040 wrong 78 at 959; the nearest open note is 69 at 960 staff 0, 0 ms
+    log 1399.240 missed 69 at 960 staff 0, waited 200 ms
+    log 1399.240 missed 72 at 960 staff 0, waited 200 ms
+    log 1399.240 missed 77 at 960 staff 0, waited 200 ms
+    log 1400.376 wrong 70 at 1920; the nearest open note is 69 at 1920 staff 0, 0 ms
+    log 1400.376 wrong 75 at 1920; the nearest open note is 69 at 1920 staff 0, 0 ms
+    log 1400.376 wrong 78 at 1920; the nearest open note is 69 at 1920 staff 0, 0 ms
+    log 1400.576 missed 69 at 1920 staff 0, waited 200 ms
+    log 1400.576 missed 74 at 1920 staff 0, waited 200 ms
+    log 1400.576 missed 77 at 1920 staff 0, waited 200 ms
+    log 1401.708 wrong 69 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1401.708 wrong 72 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1401.708 wrong 77 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1401.908 missed 68 at 2880 staff 0, waited 200 ms
+    log 1401.908 missed 71 at 2880 staff 0, waited 200 ms
+    log 1401.908 missed 76 at 2880 staff 0, waited 200 ms
+    log 1403.040 quiz progression:i-♭VI-iv-V incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 12 red of 12, 12 other keys; timing within 100 ms, 100 % of the way to the next note; 12 wrong; red at 0 staff 0: A♯ played instead of A; red at 0 staff 0: C♯ played instead of C; red at 0 staff 0: F played instead of E; red at 960 staff 0: A♯ played instead of A; red at 960 staff 0: C♯ played instead of C; red at 960 staff 0: F♯ played instead of F; red at 1920 staff 0: A♯ played instead of A; red at 1920 staff 0: D♯ played instead of D; red at 1920 staff 0: F♯ played instead of F; red at 2880 staff 0: A played instead of G♯; red at 2880 staff 0: C played instead of B; red at 2880 staff 0: F played instead of E
+    log 1403.040 new music progression:i-♭VI-iv-V, try 2 with the beat: 0 of 100; it stays
+    log 1403.040 report 0% right · in free tempo, then once more in time
+    log 1403.040 to hear: progression:i-♭VI-iv-V at 1403.838
+    log 1403.040 line 7 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1403.040 line 8 ready, in time; 2 exercises stood there, 6 s to play
+    log 1403.040 line 9 ready, in time; 3 exercises stood there, 11 s to play
+    log 1403.040 0 beats counted before progression:i-♭VI-iv-V, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1403.344 line 10 ready, in time; 3 exercises stood there, 16 s to play
+    log 1403.440 the app plays 16 notes of progression:i-♭VI-iv-V at 1403.838
+    log 1409.176 0 beats counted before progression:i-♭VI-iv-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1409.176 practice round progression:i-♭VI-iv-V in Am at 0.0 from 0: Progression in Am
+Free tempo
+    log 1409.176 hit 69 at 0 staff 0, no beat
+    log 1409.176 hit 76 at 0 staff 0, no beat
+    log 1409.176 hit 72 at 0 staff 0, no beat
+    log 1409.480 hit 69 at 960 staff 0, no beat
+    log 1409.480 hit 77 at 960 staff 0, no beat
+    log 1409.480 hit 72 at 960 staff 0, no beat
+    log 1409.784 hit 69 at 1920 staff 0, no beat
+    log 1409.784 hit 77 at 1920 staff 0, no beat
+    log 1409.784 hit 74 at 1920 staff 0, no beat
+    log 1410.088 hit 68 at 2880 staff 0, no beat
+    log 1410.088 hit 76 at 2880 staff 0, no beat
+    log 1410.088 hit 71 at 2880 staff 0, no beat
+    log 1410.392 done with progression:i-♭VI-iv-V
+    log 1410.392 practice round progression:i-♭VI-iv-V in Am in free tempo
+    log 1410.392 to hear: progression:i-♭VI-iv-V at 1411.491
+    log 1410.392 exercise progression:i-♭VI-iv-V in Am at 1420.825 from 0: Progression in Am
+90 quarter notes a minute
+    log 1410.696 0 beats counted before progression:i-♭VI-iv-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1411.096 the app plays 16 notes of progression:i-♭VI-iv-V at 1411.491
+    log 1416.828 6 beats counted before progression:i-♭VI-iv-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1420.828 wrong 70 at 0; the nearest open note is 69 at 0 staff 0, 0 ms
+    log 1420.828 wrong 73 at 0; the nearest open note is 69 at 0 staff 0, 0 ms
+    log 1420.828 wrong 77 at 0; the nearest open note is 69 at 0 staff 0, 0 ms
+    log 1421.028 missed 69 at 0 staff 0, waited 200 ms
+    log 1421.028 missed 72 at 0 staff 0, waited 200 ms
+    log 1421.028 missed 76 at 0 staff 0, waited 200 ms
+    log 1422.160 wrong 70 at 959; the nearest open note is 69 at 960 staff 0, 0 ms
+    log 1422.160 wrong 73 at 959; the nearest open note is 69 at 960 staff 0, 0 ms
+    log 1422.160 wrong 78 at 959; the nearest open note is 69 at 960 staff 0, 0 ms
+    log 1422.360 missed 69 at 960 staff 0, waited 200 ms
+    log 1422.360 missed 72 at 960 staff 0, waited 200 ms
+    log 1422.360 missed 77 at 960 staff 0, waited 200 ms
+    log 1423.496 wrong 70 at 1920; the nearest open note is 69 at 1920 staff 0, 0 ms
+    log 1423.496 wrong 75 at 1920; the nearest open note is 69 at 1920 staff 0, 0 ms
+    log 1423.496 wrong 78 at 1920; the nearest open note is 69 at 1920 staff 0, 0 ms
+    log 1423.696 missed 69 at 1920 staff 0, waited 200 ms
+    log 1423.696 missed 74 at 1920 staff 0, waited 200 ms
+    log 1423.696 missed 77 at 1920 staff 0, waited 200 ms
+    log 1424.828 wrong 69 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1424.828 wrong 72 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1424.828 wrong 77 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1425.028 missed 68 at 2880 staff 0, waited 200 ms
+    log 1425.028 missed 71 at 2880 staff 0, waited 200 ms
+    log 1425.028 missed 76 at 2880 staff 0, waited 200 ms
+    log 1426.160 quiz progression:i-♭VI-iv-V incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 12 red of 12, 12 other keys; timing within 100 ms, 100 % of the way to the next note; 12 wrong; red at 0 staff 0: A♯ played instead of A; red at 0 staff 0: C♯ played instead of C; red at 0 staff 0: F played instead of E; red at 960 staff 0: A♯ played instead of A; red at 960 staff 0: C♯ played instead of C; red at 960 staff 0: F♯ played instead of F; red at 1920 staff 0: A♯ played instead of A; red at 1920 staff 0: D♯ played instead of D; red at 1920 staff 0: F♯ played instead of F; red at 2880 staff 0: A played instead of G♯; red at 2880 staff 0: C played instead of B; red at 2880 staff 0: F played instead of E
+    log 1426.160 new music progression:i-♭VI-iv-V, try 3 with the beat: 0 of 100; it stays
+    log 1426.160 report 0% right · in free tempo, then once more in time
+    log 1426.160 to hear: progression:i-♭VI-iv-V at 1426.958
+    log 1426.160 line 11 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1426.160 line 12 ready, in time; 2 exercises stood there, 6 s to play
+    log 1426.160 line 13 ready, in time; 3 exercises stood there, 11 s to play
+    log 1426.160 0 beats counted before progression:i-♭VI-iv-V, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1426.464 line 14 ready, in time; 3 exercises stood there, 16 s to play
+    log 1426.560 the app plays 16 notes of progression:i-♭VI-iv-V at 1426.958
+    log 1432.296 0 beats counted before progression:i-♭VI-iv-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1432.296 practice round progression:i-♭VI-iv-V in Am at 0.0 from 0: Progression in Am
+Free tempo
+    log 1432.296 hit 69 at 0 staff 0, no beat
+    log 1432.296 hit 76 at 0 staff 0, no beat
+    log 1432.296 hit 72 at 0 staff 0, no beat
+    log 1432.600 hit 69 at 960 staff 0, no beat
+    log 1432.600 hit 77 at 960 staff 0, no beat
+    log 1432.600 hit 72 at 960 staff 0, no beat
+    log 1432.904 hit 69 at 1920 staff 0, no beat
+    log 1432.904 hit 77 at 1920 staff 0, no beat
+    log 1432.904 hit 74 at 1920 staff 0, no beat
+    log 1433.208 hit 68 at 2880 staff 0, no beat
+    log 1433.208 hit 76 at 2880 staff 0, no beat
+    log 1433.208 hit 71 at 2880 staff 0, no beat
+    log 1433.512 done with progression:i-♭VI-iv-V
+    log 1433.512 practice round progression:i-♭VI-iv-V in Am in free tempo
+    log 1433.512 to hear: progression:i-♭VI-iv-V at 1434.611
+    log 1433.512 exercise progression:i-♭VI-iv-V in Am at 1443.945 from 0: Progression in Am
+90 quarter notes a minute
+    log 1433.816 0 beats counted before progression:i-♭VI-iv-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1434.216 the app plays 16 notes of progression:i-♭VI-iv-V at 1434.611
+    log 1439.948 6 beats counted before progression:i-♭VI-iv-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1443.948 wrong 70 at 0; the nearest open note is 69 at 0 staff 0, 0 ms
+    log 1443.948 wrong 73 at 0; the nearest open note is 69 at 0 staff 0, 0 ms
+    log 1443.948 wrong 77 at 0; the nearest open note is 69 at 0 staff 0, 0 ms
+    log 1444.148 missed 69 at 0 staff 0, waited 200 ms
+    log 1444.148 missed 72 at 0 staff 0, waited 200 ms
+    log 1444.148 missed 76 at 0 staff 0, waited 200 ms
+    log 1445.280 wrong 70 at 959; the nearest open note is 69 at 960 staff 0, 0 ms
+    log 1445.280 wrong 73 at 959; the nearest open note is 69 at 960 staff 0, 0 ms
+    log 1445.280 wrong 78 at 959; the nearest open note is 69 at 960 staff 0, 0 ms
+    log 1445.480 missed 69 at 960 staff 0, waited 200 ms
+    log 1445.480 missed 72 at 960 staff 0, waited 200 ms
+    log 1445.480 missed 77 at 960 staff 0, waited 200 ms
+    log 1446.616 wrong 70 at 1920; the nearest open note is 69 at 1920 staff 0, 0 ms
+    log 1446.616 wrong 75 at 1920; the nearest open note is 69 at 1920 staff 0, 0 ms
+    log 1446.616 wrong 78 at 1920; the nearest open note is 69 at 1920 staff 0, 0 ms
+    log 1446.816 missed 69 at 1920 staff 0, waited 200 ms
+    log 1446.816 missed 74 at 1920 staff 0, waited 200 ms
+    log 1446.816 missed 77 at 1920 staff 0, waited 200 ms
+    log 1447.948 wrong 69 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1447.948 wrong 72 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1447.948 wrong 77 at 2880; the nearest open note is 68 at 2880 staff 0, 0 ms
+    log 1448.148 missed 68 at 2880 staff 0, waited 200 ms
+    log 1448.148 missed 71 at 2880 staff 0, waited 200 ms
+    log 1448.148 missed 76 at 2880 staff 0, waited 200 ms
+    log 1449.280 quiz progression:i-♭VI-iv-V incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 12 red of 12, 12 other keys; timing within 100 ms, 100 % of the way to the next note; 12 wrong; red at 0 staff 0: A♯ played instead of A; red at 0 staff 0: C♯ played instead of C; red at 0 staff 0: F played instead of E; red at 960 staff 0: A♯ played instead of A; red at 960 staff 0: C♯ played instead of C; red at 960 staff 0: F♯ played instead of F; red at 1920 staff 0: A♯ played instead of A; red at 1920 staff 0: D♯ played instead of D; red at 1920 staff 0: F♯ played instead of F; red at 2880 staff 0: A played instead of G♯; red at 2880 staff 0: C played instead of B; red at 2880 staff 0: F played instead of E
+    log 1449.280 new music progression:i-♭VI-iv-V, try 4 with the beat: 0 of 100; the next one comes
+    log 1449.280 report 0% right · 4 tries, on to the next one
+    log 1449.280 no exercise after the 14 on the page: nothing was found; the last one stands there
+    log 1449.280 notes stops after 14 exercises: the last one is over
+449.28 what to do: nothing
+449.28 a row, stopped, round 13, says 0% right · 4 tries, on to the next one, share 0, hidden 0 · 7 of 11 · turn - · gone -
+    log 1450.080 notes starts
+    log 1450.080 quiz mode:minorBlues asked in F♯m, time 1
+    log 1450.080 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1450.080 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1450.080 to hear: mode:minorBlues at 1450.579
+    log 1450.080 exercise mode:minorBlues in F♯m at 1459.913 from 0: A scale
+90 quarter notes a minute
+452.28 what to do: number 4
+452.28 a row, playing, round 0, says 0% right · 4 tries, on to the next one, share -1, hidden 0 · 7 of 11 · turn listen · gone -
+452.28 the player, 9: wrong three times
+    log 1452.280 the app plays 7 notes of mode:minorBlues at 1450.579
+    log 1452.280 paused; next mode:minorBlues at 0, from 0
+452.28 a row, paused, round 0, says 0% right · 4 tries, on to the next one, share -1, hidden 0 · 7 of 11 · turn - · gone - · told
+    log 1452.280 goes on
+    log 1452.280 to hear: mode:minorBlues at 1452.779
+    log 1452.280 exercise mode:minorBlues in F♯m at 1462.113 from 0: A scale
+90 quarter notes a minute
+452.28 the player, 10: stopped and begun again
+452.28 a row, playing, round 0, says 0% right · 4 tries, on to the next one, share -1, hidden 0 · 7 of 11 · turn - · gone -
+452.28 a row, playing, round 0, says 0% right · 4 tries, on to the next one, share -1, hidden 0 · 7 of 11 · turn listen · gone -
+    log 1452.384 the app plays 7 notes of mode:minorBlues at 1452.779
+    log 1458.116 6 beats counted before mode:minorBlues, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1462.116 hit 66 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1462.448 released 66 after 328 of 333 ms, 191 asked at 0
+    log 1462.448 hit 69 0 ms at 240 staff 0, green, 100 ms allowed
+    log 1462.784 released 69 after 328 of 333 ms, 191 asked at 240
+    log 1462.784 hit 71 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1463.116 released 71 after 328 of 333 ms, 191 asked at 480
+    log 1463.116 hit 72 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1463.448 released 72 after 328 of 333 ms, 191 asked at 720
+    log 1463.448 hit 73 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1463.784 released 73 after 328 of 333 ms, 191 asked at 960
+    log 1463.784 hit 76 0 ms at 1200 staff 0, green, 100 ms allowed
+    log 1464.116 released 76 after 328 of 333 ms, 191 asked at 1200
+    log 1464.116 hit 78 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1465.116 released 78 after 1000 of 1000 ms, 716 asked at 1440
+    log 1467.448 quiz mode:minorBlues correct, time 1, 1.0 of the points: 7 green, 0 yellow, 0 red of 7, 0 other keys; timing within 100 ms, 100 % of the way to the next note; clean
+    log 1467.448 answer after 3.000 s, any time is quick
+    log 1467.448 course Minor blues scale right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1467.448 new music mode:minorBlues, try 1 with the beat: 100 of 100; the next one comes
+    log 1467.448 report F♯ minor blues · 100% right
+    log 1467.448 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1467.448 notes stops after 2 exercises: the last one is over
+467.45 the player, 11: right
+467.45 what to do: nothing
+467.45 a row, stopped, round 1, says F♯ minor blues · 100% right, share 1000, hidden 0 · 8 of 12 · turn - · gone -
+    log 1468.248 notes starts
+    log 1468.248 quiz bass:I-IV-V-♭VI7-♭II*2 asked in A, time 1
+    log 1468.248 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1468.248 line 2 ready, in time; 1 exercises stood there, 7 s to play
+    log 1468.248 to hear: bass:I-IV-V-♭VI7-♭II*2 at 1468.747
+    log 1468.248 exercise bass:I-IV-V-♭VI7-♭II*2 in A at 1480.747 from 0: Bass line in A
+90 quarter notes a minute
+468.25 what to do: number 2
+468.25 a row, playing, round 0, says F♯ minor blues · 100% right, share -1, hidden 0 · 8 of 12 · turn listen · gone -
+    log 1468.352 the app plays 21 notes of bass:I-IV-V-♭VI7-♭II*2 at 1468.747
+    log 1476.752 6 beats counted before bass:I-IV-V-♭VI7-♭II*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1480.752 hit 45 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1482.084 released 45 after 1328 of 1333 ms, 766 asked at 0
+    log 1482.084 hit 50 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1483.416 released 50 after 1328 of 1333 ms, 766 asked at 960
+    log 1483.416 hit 52 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1484.752 released 52 after 1328 of 1333 ms, 766 asked at 1920
+    log 1484.752 hit 53 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1486.084 released 53 after 1328 of 1333 ms, 766 asked at 2880
+    log 1486.084 hit 46 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1488.752 quiz bass:I-IV-V-♭VI7-♭II*2 correct, time 1, 1.0 of the points: 5 green, 0 yellow, 0 red of 5, 0 other keys; timing within 100 ms, 100 % of the way to the next note; clean
+    log 1488.752 answer after 7.999 s, any time is quick
+    log 1488.752 course Bass line of A half step up right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1488.752 new music bass:I-IV-V-♭VI7-♭II*2, try 1 with the beat: 100 of 100; the next one comes
+    log 1488.752 report A half step up: A – D – E – F7 – B♭ · 100% right
+    log 1488.752 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1488.752 notes stops after 2 exercises: the last one is over
+488.75 the player, 12: right
+488.75 what to do: nothing
+488.75 a row, stopped, round 1, says A half step up: A – D – E – F7 – B♭ · 100% right, share 1000, hidden 0 · 9 of 13 · turn - · gone -
+    log 1489.552 notes starts
+    log 1489.552 quiz progression:i*2-iv*2 asked in F♯m, time 1
+    log 1489.552 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1489.552 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1489.552 to hear: progression:i*2-iv*2 at 1490.051
+    log 1489.552 exercise progression:i*2-iv*2 in F♯m at 1499.385 from 0: Progression in F♯m
+90 quarter notes a minute
+489.55 what to do: number 1
+489.55 a row, playing, round 0, says A half step up: A – D – E – F7 – B♭ · 100% right, share -1, hidden 0 · 9 of 13 · turn listen · gone -
+    log 1489.656 the app plays 8 notes of progression:i*2-iv*2 at 1490.051
+    log 1495.388 6 beats counted before progression:i*2-iv*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1499.388 hit 66 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1499.388 hit 69 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1499.388 hit 73 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1502.004 released 66 after 2616 of 2666 ms, 1999 asked at 0
+    log 1502.056 released 69 after 2661 of 2666 ms, 1999 asked at 0
+    log 1502.056 released 73 after 2661 of 2666 ms, 1999 asked at 0
+    log 1502.056 hit 66 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1502.056 hit 71 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1502.056 hit 74 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1504.720 quiz progression:i*2-iv*2 correct, time 1, 1.0 of the points: 6 green, 0 yellow, 0 red of 6, 0 other keys; timing within 100 ms, 100 % of the way to the next note; clean
+    log 1504.720 answer after 5.333 s, any time is quick
+    log 1504.720 course Two minor chords: i iv right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1504.720 new music progression:i*2-iv*2, try 1 with the beat: 100 of 100; the next one comes
+    log 1504.720 report Two minor chords: i iv: F♯m – Bm · 100% right
+    log 1504.720 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1504.720 notes stops after 2 exercises: the last one is over
+504.72 the player, 13: right
+504.72 what to do: nothing
+504.72 a row, stopped, round 1, says Two minor chords: i iv: F♯m – Bm · 100% right, share 1000, hidden 0 · 10 of 14 · turn - · gone -
+    log 1505.520 notes starts
+    log 1505.520 quiz bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 asked in C, time 1
+    log 1505.520 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1505.520 line 2 ready, in time; 1 exercises stood there, 10 s to play
+    log 1505.520 to hear: bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 1506.019
+    log 1505.520 exercise bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 in C at 1520.686 from 0: Bass line in C
+90 quarter notes a minute
+505.52 what to do: number 2
+505.52 a row, playing, round 0, says Two minor chords: i iv: F♯m – Bm · 100% right, share -1, hidden 0 · 10 of 14 · turn listen · gone -
+    log 1505.624 the app plays 35 notes of bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 1506.019
+    log 1516.688 6 beats counted before bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1520.688 wrong 43 at 0; the nearest open note is 42 at 0 staff 1, 0 ms
+    log 1520.888 missed 42 at 0 staff 1, waited 200 ms
+    log 1522.024 wrong 48 at 959; the nearest open note is 47 at 960 staff 1, 0 ms
+    log 1522.224 missed 47 at 960 staff 1, waited 200 ms
+    log 1523.356 wrong 41 at 1920; the nearest open note is 40 at 1920 staff 1, 0 ms
+    log 1523.556 missed 40 at 1920 staff 1, waited 200 ms
+    log 1524.688 wrong 46 at 2880; the nearest open note is 45 at 2880 staff 1, 0 ms
+    log 1524.888 missed 45 at 2880 staff 1, waited 200 ms
+    log 1526.024 wrong 51 at 3839; the nearest open note is 50 at 3840 staff 1, 0 ms
+    log 1526.224 missed 50 at 3840 staff 1, waited 200 ms
+    log 1527.356 wrong 44 at 4800; the nearest open note is 43 at 4800 staff 1, 0 ms
+    log 1527.556 missed 43 at 4800 staff 1, waited 200 ms
+    log 1528.688 wrong 49 at 5760; the nearest open note is 48 at 5760 staff 1, 0 ms
+    log 1528.888 missed 48 at 5760 staff 1, waited 200 ms
+    log 1531.356 quiz bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 incorrect, time 1, 0.0 of the points: 0 green, 0 yellow, 7 red of 7, 7 other keys; timing within 100 ms, 100 % of the way to the next note; 7 wrong; red at 0 staff 1: G played instead of F♯; red at 960 staff 1: C played instead of B; red at 1920 staff 1: F played instead of E; red at 2880 staff 1: A♯ played instead of A; red at 3840 staff 1: D♯ played instead of D; red at 4800 staff 1: G♯ played instead of G; red at 5760 staff 1: C♯ played instead of C
+    log 1531.356 answer after 10.666 s, any time is quick
+    log 1531.356 course Bass line of ♯ivø7 VII7 iii7 VI7 ii7 V7 Imaj7 wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1531.356 new music bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2, try 1 with the beat: 0 of 100; it stays
+    log 1531.356 report 0% right · in free tempo, then once more in time
+    log 1531.356 to hear: bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 1532.153
+    log 1531.356 line 3 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1531.356 line 4 ready, in time; 2 exercises stood there, 11 s to play
+    log 1531.356 line 5 ready, in time; 3 exercises stood there, 22 s to play
+    log 1531.356 0 beats counted before bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1531.660 line 6 ready, in time; 3 exercises stood there, 32 s to play
+    log 1531.756 the app plays 35 notes of bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 1532.153
+    log 1542.824 0 beats counted before bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1542.824 practice round bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 in C at 0.0 from 0: Bass line in C
+Free tempo
+    log 1542.824 hit 42 at 0 staff 1, no beat
+    log 1543.128 hit 47 at 960 staff 1, no beat
+    log 1543.432 hit 40 at 1920 staff 1, no beat
+    log 1543.736 hit 45 at 2880 staff 1, no beat
+    log 1544.040 hit 50 at 3840 staff 1, no beat
+    log 1544.344 hit 43 at 4800 staff 1, no beat
+    log 1544.648 hit 48 at 5760 staff 1, no beat
+    log 1544.952 done with bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2
+    log 1544.952 practice round bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 in C in free tempo
+    log 1544.952 to hear: bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 1546.051
+    log 1544.952 exercise bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 in C at 1560.718 from 0: Bass line in C
+90 quarter notes a minute
+    log 1545.256 0 beats counted before bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1545.656 the app plays 35 notes of bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 1546.051
+    log 1556.720 6 beats counted before bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1560.720 wrong 43 at 0; the nearest open note is 42 at 0 staff 1, 0 ms
+    log 1560.920 missed 42 at 0 staff 1, waited 200 ms
+    log 1562.056 wrong 48 at 959; the nearest open note is 47 at 960 staff 1, 0 ms
+    log 1562.256 missed 47 at 960 staff 1, waited 200 ms
+    log 1563.388 wrong 41 at 1920; the nearest open note is 40 at 1920 staff 1, 0 ms
+    log 1563.588 missed 40 at 1920 staff 1, waited 200 ms
+    log 1564.720 wrong 46 at 2880; the nearest open note is 45 at 2880 staff 1, 0 ms
+    log 1564.920 missed 45 at 2880 staff 1, waited 200 ms
+    log 1566.056 wrong 51 at 3839; the nearest open note is 50 at 3840 staff 1, 0 ms
+    log 1566.256 missed 50 at 3840 staff 1, waited 200 ms
+    log 1567.388 wrong 44 at 4800; the nearest open note is 43 at 4800 staff 1, 0 ms
+    log 1567.588 missed 43 at 4800 staff 1, waited 200 ms
+    log 1568.720 wrong 49 at 5760; the nearest open note is 48 at 5760 staff 1, 0 ms
+    log 1568.920 missed 48 at 5760 staff 1, waited 200 ms
+    log 1571.388 quiz bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 7 red of 7, 7 other keys; timing within 100 ms, 100 % of the way to the next note; 7 wrong; red at 0 staff 1: G played instead of F♯; red at 960 staff 1: C played instead of B; red at 1920 staff 1: F played instead of E; red at 2880 staff 1: A♯ played instead of A; red at 3840 staff 1: D♯ played instead of D; red at 4800 staff 1: G♯ played instead of G; red at 5760 staff 1: C♯ played instead of C
+    log 1571.388 new music bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2, try 2 with the beat: 0 of 100; it stays
+    log 1571.388 report 0% right · in free tempo, then once more in time
+    log 1571.388 to hear: bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 1572.185
+    log 1571.388 line 7 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1571.388 line 8 ready, in time; 2 exercises stood there, 11 s to play
+    log 1571.388 line 9 ready, in time; 3 exercises stood there, 22 s to play
+    log 1571.388 0 beats counted before bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1571.692 line 10 ready, in time; 3 exercises stood there, 32 s to play
+    log 1571.788 the app plays 35 notes of bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 1572.185
+    log 1582.856 0 beats counted before bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1582.856 practice round bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 in C at 0.0 from 0: Bass line in C
+Free tempo
+    log 1582.856 hit 42 at 0 staff 1, no beat
+    log 1583.160 hit 47 at 960 staff 1, no beat
+    log 1583.464 hit 40 at 1920 staff 1, no beat
+    log 1583.768 hit 45 at 2880 staff 1, no beat
+    log 1584.072 hit 50 at 3840 staff 1, no beat
+    log 1584.376 hit 43 at 4800 staff 1, no beat
+    log 1584.680 hit 48 at 5760 staff 1, no beat
+    log 1584.984 done with bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2
+    log 1584.984 practice round bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 in C in free tempo
+    log 1584.984 to hear: bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 1586.083
+    log 1584.984 exercise bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 in C at 1600.750 from 0: Bass line in C
+90 quarter notes a minute
+    log 1585.288 0 beats counted before bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1585.688 the app plays 35 notes of bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 1586.083
+    log 1596.752 6 beats counted before bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1600.752 wrong 43 at 0; the nearest open note is 42 at 0 staff 1, 0 ms
+    log 1600.952 missed 42 at 0 staff 1, waited 200 ms
+    log 1602.088 wrong 48 at 959; the nearest open note is 47 at 960 staff 1, 0 ms
+    log 1602.288 missed 47 at 960 staff 1, waited 200 ms
+    log 1603.420 wrong 41 at 1920; the nearest open note is 40 at 1920 staff 1, 0 ms
+    log 1603.620 missed 40 at 1920 staff 1, waited 200 ms
+    log 1604.752 wrong 46 at 2880; the nearest open note is 45 at 2880 staff 1, 0 ms
+    log 1604.952 missed 45 at 2880 staff 1, waited 200 ms
+    log 1606.088 wrong 51 at 3839; the nearest open note is 50 at 3840 staff 1, 0 ms
+    log 1606.288 missed 50 at 3840 staff 1, waited 200 ms
+    log 1607.420 wrong 44 at 4800; the nearest open note is 43 at 4800 staff 1, 0 ms
+    log 1607.620 missed 43 at 4800 staff 1, waited 200 ms
+    log 1608.752 wrong 49 at 5760; the nearest open note is 48 at 5760 staff 1, 0 ms
+    log 1608.952 missed 48 at 5760 staff 1, waited 200 ms
+    log 1611.420 quiz bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 7 red of 7, 7 other keys; timing within 100 ms, 100 % of the way to the next note; 7 wrong; red at 0 staff 1: G played instead of F♯; red at 960 staff 1: C played instead of B; red at 1920 staff 1: F played instead of E; red at 2880 staff 1: A♯ played instead of A; red at 3840 staff 1: D♯ played instead of D; red at 4800 staff 1: G♯ played instead of G; red at 5760 staff 1: C♯ played instead of C
+    log 1611.420 new music bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2, try 3 with the beat: 0 of 100; it stays
+    log 1611.420 report 0% right · in free tempo, then once more in time
+    log 1611.420 to hear: bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 1612.217
+    log 1611.420 line 11 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1611.420 line 12 ready, in time; 2 exercises stood there, 11 s to play
+    log 1611.420 line 13 ready, in time; 3 exercises stood there, 22 s to play
+    log 1611.420 0 beats counted before bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1611.724 line 14 ready, in time; 3 exercises stood there, 32 s to play
+    log 1611.820 the app plays 35 notes of bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 1612.217
+    log 1622.888 0 beats counted before bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1622.888 practice round bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 in C at 0.0 from 0: Bass line in C
+Free tempo
+    log 1622.888 hit 42 at 0 staff 1, no beat
+    log 1623.192 hit 47 at 960 staff 1, no beat
+    log 1623.496 hit 40 at 1920 staff 1, no beat
+    log 1623.800 hit 45 at 2880 staff 1, no beat
+    log 1624.104 hit 50 at 3840 staff 1, no beat
+    log 1624.408 hit 43 at 4800 staff 1, no beat
+    log 1624.712 hit 48 at 5760 staff 1, no beat
+    log 1625.016 done with bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2
+    log 1625.016 practice round bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 in C in free tempo
+    log 1625.016 to hear: bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 1626.115
+    log 1625.016 exercise bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 in C at 1640.782 from 0: Bass line in C
+90 quarter notes a minute
+    log 1625.320 0 beats counted before bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1625.720 the app plays 35 notes of bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 1626.115
+    log 1636.784 6 beats counted before bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1640.784 wrong 43 at 0; the nearest open note is 42 at 0 staff 1, 0 ms
+    log 1640.984 missed 42 at 0 staff 1, waited 200 ms
+    log 1642.120 wrong 48 at 959; the nearest open note is 47 at 960 staff 1, 0 ms
+    log 1642.320 missed 47 at 960 staff 1, waited 200 ms
+    log 1643.452 wrong 41 at 1920; the nearest open note is 40 at 1920 staff 1, 0 ms
+    log 1643.652 missed 40 at 1920 staff 1, waited 200 ms
+    log 1644.784 wrong 46 at 2880; the nearest open note is 45 at 2880 staff 1, 0 ms
+    log 1644.984 missed 45 at 2880 staff 1, waited 200 ms
+    log 1646.120 wrong 51 at 3839; the nearest open note is 50 at 3840 staff 1, 0 ms
+    log 1646.320 missed 50 at 3840 staff 1, waited 200 ms
+    log 1647.452 wrong 44 at 4800; the nearest open note is 43 at 4800 staff 1, 0 ms
+    log 1647.652 missed 43 at 4800 staff 1, waited 200 ms
+    log 1648.784 wrong 49 at 5760; the nearest open note is 48 at 5760 staff 1, 0 ms
+    log 1648.984 missed 48 at 5760 staff 1, waited 200 ms
+    log 1651.452 quiz bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 7 red of 7, 7 other keys; timing within 100 ms, 100 % of the way to the next note; 7 wrong; red at 0 staff 1: G played instead of F♯; red at 960 staff 1: C played instead of B; red at 1920 staff 1: F played instead of E; red at 2880 staff 1: A♯ played instead of A; red at 3840 staff 1: D♯ played instead of D; red at 4800 staff 1: G♯ played instead of G; red at 5760 staff 1: C♯ played instead of C
+    log 1651.452 new music bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2, try 4 with the beat: 0 of 100; the next one comes
+    log 1651.452 report 0% right · 4 tries, on to the next one
+    log 1651.452 no exercise after the 14 on the page: nothing was found; the last one stands there
+    log 1651.452 notes stops after 14 exercises: the last one is over
+651.45 what to do: nothing
+651.45 a row, stopped, round 13, says 0% right · 4 tries, on to the next one, share 0, hidden 0 · 10 of 15 · turn - · gone -
+    log 1652.252 notes starts
+    log 1652.252 quiz progression:i-iv-♭VII-♭III-♭VI-ii°-V-i asked in B♭m, time 1
+    log 1652.252 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1652.252 line 2 ready, in time; 1 exercises stood there, 10 s to play
+    log 1652.252 to hear: progression:i-iv-♭VII-♭III-♭VI-ii°-V-i at 1652.751
+    log 1652.252 exercise progression:i-iv-♭VII-♭III-♭VI-ii°-V-i in B♭m at 1667.418 from 0: Progression in B♭m
+90 quarter notes a minute
+    log 1652.356 the app plays 32 notes of progression:i-iv-♭VII-♭III-♭VI-ii°-V-i at 1652.751
+    log 1663.420 6 beats counted before progression:i-iv-♭VII-♭III-♭VI-ii°-V-i, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1667.420 hit 58 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1667.420 hit 61 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1667.420 hit 65 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1668.704 released 58 after 1283 of 1333 ms, 766 asked at 0
+    log 1668.756 released 61 after 1328 of 1333 ms, 766 asked at 0
+    log 1668.756 released 65 after 1328 of 1333 ms, 766 asked at 0
+    log 1668.756 hit 58 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1668.756 hit 63 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1668.756 hit 66 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1670.036 released 63 after 1283 of 1333 ms, 766 asked at 960
+    log 1670.088 released 58 after 1328 of 1333 ms, 766 asked at 960
+    log 1670.088 released 66 after 1328 of 1333 ms, 766 asked at 960
+    log 1670.088 hit 60 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1670.088 hit 63 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1670.088 hit 68 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1671.372 released 68 after 1283 of 1333 ms, 766 asked at 1920
+    log 1671.420 released 60 after 1328 of 1333 ms, 766 asked at 1920
+    log 1671.420 released 63 after 1328 of 1333 ms, 766 asked at 1920
+    log 1671.420 hit 61 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1671.420 hit 65 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1671.420 hit 68 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1672.704 released 61 after 1283 of 1333 ms, 766 asked at 2880
+    log 1672.756 released 65 after 1328 of 1333 ms, 766 asked at 2880
+    log 1672.756 released 68 after 1328 of 1333 ms, 766 asked at 2880
+    log 1672.756 hit 61 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1672.756 hit 66 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1672.756 hit 70 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1674.036 released 66 after 1283 of 1333 ms, 766 asked at 3840
+    log 1674.088 released 61 after 1328 of 1333 ms, 766 asked at 3840
+    log 1674.088 released 70 after 1328 of 1333 ms, 766 asked at 3840
+    log 1674.088 hit 63 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1674.088 hit 66 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1674.088 hit 72 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1675.372 released 72 after 1283 of 1333 ms, 766 asked at 4800
+    log 1675.420 released 63 after 1328 of 1333 ms, 766 asked at 4800
+    log 1675.420 released 66 after 1328 of 1333 ms, 766 asked at 4800
+    log 1675.420 hit 65 0 ms at 5760 staff 0, green, 100 ms allowed
+    log 1675.420 hit 69 0 ms at 5760 staff 0, green, 100 ms allowed
+    log 1675.420 hit 72 0 ms at 5760 staff 0, green, 100 ms allowed
+    log 1676.704 released 65 after 1283 of 1333 ms, 766 asked at 5760
+    log 1676.756 released 69 after 1328 of 1333 ms, 766 asked at 5760
+    log 1676.756 released 72 after 1328 of 1333 ms, 766 asked at 5760
+    log 1676.756 hit 65 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1676.756 hit 70 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1676.756 hit 73 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1678.088 quiz progression:i-iv-♭VII-♭III-♭VI-ii°-V-i correct, time 1, 1.0 of the points: 24 green, 0 yellow, 0 red of 24, 0 other keys; timing within 100 ms, 100 % of the way to the next note; clean
+    log 1678.088 answer after 10.666 s, any time is quick
+    log 1678.088 course Circle of fifths right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1678.088 new music progression:i-iv-♭VII-♭III-♭VI-ii°-V-i, try 1 with the beat: 100 of 100; the next one comes
+    log 1678.088 report Circle of fifths: B♭m – E♭m – A♭ – D♭ – G♭ – Cdim – F – B♭m · 100% right
+    log 1678.088 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1678.088 notes stops after 2 exercises: the last one is over
+678.09 the player, 14: wrong, then right
+678.09 a row, stopped, round 1, says Circle of fifths: B♭m – E♭m – A♭ – D♭ – G♭ – Cdim – F – B♭m · 100% right, share 1000, hidden 0 · 11 of 16 · turn - · gone -
+    log 1678.888 notes starts
+    log 1678.888 quiz mode:hirajoshi asked in B♭m, time 1
+    log 1678.888 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1678.888 line 2 ready, in time; 1 exercises stood there, 2 s to play
+    log 1678.888 to hear: mode:hirajoshi at 1679.387
+    log 1678.888 exercise mode:hirajoshi in B♭m at 1686.054 from 0: A scale
+90 quarter notes a minute
+678.89 what to do: number 4
+678.89 a row, playing, round 0, says Circle of fifths: B♭m – E♭m – A♭ – D♭ – G♭ – Cdim – F – B♭m · 100% right, share -1, hidden 0 · 11 of 16 · turn listen · gone -
+    log 1678.992 the app plays 6 notes of mode:hirajoshi at 1679.387
+    log 1682.056 6 beats counted before mode:hirajoshi, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1686.056 hit 58 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1686.392 released 58 after 328 of 333 ms, 191 asked at 0
+    log 1686.392 hit 60 0 ms at 240 staff 0, green, 100 ms allowed
+    log 1686.724 released 60 after 328 of 333 ms, 191 asked at 240
+    log 1686.724 hit 61 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1687.056 released 61 after 328 of 333 ms, 191 asked at 480
+    log 1687.056 hit 65 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1687.392 released 65 after 328 of 333 ms, 191 asked at 720
+    log 1687.392 hit 66 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1687.724 released 66 after 328 of 333 ms, 191 asked at 960
+    log 1687.724 hit 70 0 ms at 1200 staff 0, green, 100 ms allowed
+    log 1688.724 quiz mode:hirajoshi correct, time 1, 1.0 of the points: 6 green, 0 yellow, 0 red of 6, 0 other keys; timing within 100 ms, 100 % of the way to the next note; clean
+    log 1688.724 answer after 2.666 s, any time is quick
+    log 1688.724 course Hirajoshi scale right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1688.724 new music mode:hirajoshi, try 1 with the beat: 100 of 100; the next one comes
+    log 1688.724 report B♭ Hirajoshi · 100% right
+    log 1688.724 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1688.724 notes stops after 2 exercises: the last one is over
+688.72 the player, 15: right
+688.72 what to do: nothing
+688.72 a row, stopped, round 1, says B♭ Hirajoshi · 100% right, share -1, hidden 0 · 12 of 17 · turn - · gone -
+    log 1689.524 notes starts
+    log 1689.524 quiz bass:IV-I/3-ii-V asked in A, time 1
+    log 1689.524 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1689.524 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1689.524 to hear: bass:IV-I/3-ii-V at 1690.023
+    log 1689.524 exercise bass:IV-I/3-ii-V in A at 1699.357 from 0: Bass line in A
+90 quarter notes a minute
+689.52 what to do: number 2
+689.52 a row, playing, round 0, says B♭ Hirajoshi · 100% right, share -1, hidden 0 · 12 of 17 · turn listen · gone -
+    log 1690.028 the app plays 16 notes of bass:IV-I/3-ii-V at 1690.023
+    log 1695.360 6 beats counted before bass:IV-I/3-ii-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1699.360 hit 50 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1700.692 released 50 after 1328 of 1333 ms, 766 asked at 0
+    log 1700.692 hit 49 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1702.028 released 49 after 1328 of 1333 ms, 766 asked at 960
+    log 1702.028 hit 47 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1703.360 released 47 after 1328 of 1333 ms, 766 asked at 1920
+    log 1703.360 hit 40 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1704.692 quiz bass:IV-I/3-ii-V correct, time 1, 1.0 of the points: 4 green, 0 yellow, 0 red of 4, 0 other keys; timing within 100 ms, 100 % of the way to the next note; clean
+    log 1704.692 answer after 5.333 s, any time is quick
+    log 1704.692 course Bass line of IV I/3 ii V right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1704.692 new music bass:IV-I/3-ii-V, try 1 with the beat: 100 of 100; the next one comes
+    log 1704.692 report D – A/C♯ – Bm – E · 100% right
+    log 1704.692 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1704.692 notes stops after 2 exercises: the last one is over
+704.69 the player, 16: once more, then right
+704.69 what to do: nothing
+704.69 a row, stopped, round 1, says D – A/C♯ – Bm – E · 100% right, share 1000, hidden 0 · 13 of 18 · turn - · gone -
+    log 1705.492 notes starts
+    log 1705.492 quiz mode:minorPentatonic asked in Am, time 1
+    log 1705.492 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1705.492 line 2 ready, in time; 1 exercises stood there, 2 s to play
+    log 1705.492 to hear: mode:minorPentatonic at 1705.991
+    log 1705.492 exercise mode:minorPentatonic in Am at 1712.658 from 0: A scale
+90 quarter notes a minute
+705.49 what to do: number 4
+705.49 a row, playing, round 0, says D – A/C♯ – Bm – E · 100% right, share -1, hidden 0 · 13 of 18 · turn listen · gone -
+    log 1705.492 paused; next mode:minorPentatonic at 0, from 0
+    log 1705.492 skipped: mode:minorPentatonic
+    log 1705.492 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1705.492 notes stops after 2 exercises: nothing comes after it
+705.49 the player, 17: skip
+705.49 what to do: nothing
+705.49 a row, stopped, round 0, says D – A/C♯ – Bm – E · 100% right, share -1, hidden 0 · 13 of 18 · turn - · gone -
+    log 1705.492 notes starts
+    log 1705.492 quiz progression:I-I/3-IV-V asked in A, time 1
+    log 1705.492 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1705.492 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1705.492 to hear: progression:I-I/3-IV-V at 1705.991
+    log 1705.492 exercise progression:I-I/3-IV-V in A at 1715.325 from 0: Progression in A
+90 quarter notes a minute
+705.49 what to do: number 1
+705.49 a row, playing, round 0, says D – A/C♯ – Bm – E · 100% right, share -1, hidden 0 · 13 of 18 · turn listen · gone -
+705.49 the player, 18: I don't know
+    log 1711.696 6 beats counted before progression:I-I/3-IV-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1715.328 hit 69 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1715.328 hit 73 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1715.328 hit 76 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1716.612 released 69 after 1283 of 1333 ms, 766 asked at 0
+    log 1716.612 released 73 after 1283 of 1333 ms, 766 asked at 0
+    log 1716.612 released 76 after 1283 of 1333 ms, 766 asked at 0
+    log 1716.660 hit 69 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1716.660 hit 73 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1716.660 hit 76 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1717.944 released 69 after 1283 of 1333 ms, 766 asked at 960
+    log 1717.996 released 73 after 1328 of 1333 ms, 766 asked at 960
+    log 1717.996 released 76 after 1328 of 1333 ms, 766 asked at 960
+    log 1717.996 hit 69 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1717.996 hit 74 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1717.996 hit 78 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1719.328 released 69 after 1328 of 1333 ms, 766 asked at 1920
+    log 1719.328 released 74 after 1328 of 1333 ms, 766 asked at 1920
+    log 1719.328 released 78 after 1328 of 1333 ms, 766 asked at 1920
+    log 1719.328 hit 68 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1719.328 hit 71 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1719.328 hit 76 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1720.660 quiz progression:I-I/3-IV-V correct, time 1, 1.0 of the points: 12 green, 0 yellow, 0 red of 12, 0 other keys; timing within 100 ms, 100 % of the way to the next note; clean
+    log 1720.660 answer after 5.333 s, any time is quick
+    log 1720.660 course I I/3 IV V right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1720.660 new music progression:I-I/3-IV-V, try 1 with the beat: 100 of 100; the next one comes
+    log 1720.660 report A – A/C♯ – D – E · 100% right
+    log 1720.660 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1720.660 notes stops after 2 exercises: the last one is over
+720.66 the player, 19: one key and a rest, then right
+720.66 what to do: nothing
+720.66 a row, stopped, round 1, says A – A/C♯ – D – E · 100% right, share 1000, hidden 0 · 14 of 19 · turn - · gone -
+    log 1721.460 notes starts
+    log 1721.460 quiz mode:majorPentatonic asked in D♭, time 1
+    log 1721.460 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1721.460 line 2 ready, in time; 1 exercises stood there, 2 s to play
+    log 1721.460 to hear: mode:majorPentatonic at 1721.959
+    log 1721.460 exercise mode:majorPentatonic in D♭ at 1728.626 from 0: A scale
+90 quarter notes a minute
+721.46 what to do: number 4
+721.46 a row, playing, round 0, says A – A/C♯ – D – E · 100% right, share -1, hidden 0 · 14 of 19 · turn listen · gone -
+    log 1721.564 the app plays 6 notes of mode:majorPentatonic at 1721.959
+    log 1724.628 6 beats counted before mode:majorPentatonic, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1728.628 wrong 62 at 0; the nearest open note is 61 at 0 staff 0, 0 ms
+    log 1728.828 missed 61 at 0 staff 0, waited 200 ms
+    log 1728.964 wrong 64 at 239; the nearest open note is 63 at 240 staff 0, 0 ms
+    log 1729.164 missed 63 at 240 staff 0, waited 200 ms
+    log 1729.296 wrong 66 at 480; the nearest open note is 65 at 480 staff 0, 0 ms
+    log 1729.496 missed 65 at 480 staff 0, waited 200 ms
+    log 1729.628 wrong 69 at 720; the nearest open note is 68 at 720 staff 0, 0 ms
+    log 1729.828 missed 68 at 720 staff 0, waited 200 ms
+    log 1729.964 wrong 71 at 959; the nearest open note is 70 at 960 staff 0, 0 ms
+    log 1730.164 missed 70 at 960 staff 0, waited 200 ms
+    log 1730.296 wrong 74 at 1200; the nearest open note is 73 at 1200 staff 0, 0 ms
+    log 1730.496 missed 73 at 1200 staff 0, waited 200 ms
+    log 1731.296 quiz mode:majorPentatonic incorrect, time 1, 0.0 of the points: 0 green, 0 yellow, 6 red of 6, 6 other keys; timing within 100 ms, 100 % of the way to the next note; 6 wrong; red at 0 staff 0: D♮ played instead of D♭; red at 240 staff 0: E♮ played instead of E♭; red at 480 staff 0: G♭ played instead of F; red at 720 staff 0: A♮ played instead of A♭; red at 960 staff 0: B♮ played instead of B♭; red at 1200 staff 0: D♮ played instead of D♭
+    log 1731.296 answer after 2.666 s, any time is quick
+    log 1731.296 course Major pentatonic scale wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1731.296 new music mode:majorPentatonic, try 1 with the beat: 0 of 100; it stays
+    log 1731.296 report 0% right · in free tempo, then once more in time
+    log 1731.296 to hear: mode:majorPentatonic at 1732.093
+    log 1731.296 line 3 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1731.296 line 4 ready, in time; 2 exercises stood there, 3 s to play
+    log 1731.296 line 5 ready, in time; 3 exercises stood there, 6 s to play
+    log 1731.296 0 beats counted before mode:majorPentatonic, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1731.600 line 6 ready, in time; 3 exercises stood there, 8 s to play
+    log 1731.696 the app plays 6 notes of mode:majorPentatonic at 1732.093
+    log 1734.764 0 beats counted before mode:majorPentatonic, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1734.764 practice round mode:majorPentatonic in D♭ at 0.0 from 0: A scale
+Free tempo
+    log 1734.764 hit 61 at 0 staff 0, no beat
+    log 1735.068 hit 63 at 240 staff 0, no beat
+    log 1735.372 hit 65 at 480 staff 0, no beat
+    log 1735.676 hit 68 at 720 staff 0, no beat
+    log 1735.980 hit 70 at 960 staff 0, no beat
+    log 1736.284 hit 73 at 1200 staff 0, no beat
+    log 1736.588 done with mode:majorPentatonic
+    log 1736.588 practice round mode:majorPentatonic in D♭ in free tempo
+    log 1736.588 to hear: mode:majorPentatonic at 1737.687
+    log 1736.588 exercise mode:majorPentatonic in D♭ at 1744.354 from 0: A scale
+90 quarter notes a minute
+    log 1736.892 0 beats counted before mode:majorPentatonic, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1737.292 the app plays 6 notes of mode:majorPentatonic at 1737.687
+    log 1740.356 6 beats counted before mode:majorPentatonic, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1744.356 wrong 62 at 0; the nearest open note is 61 at 0 staff 0, 0 ms
+    log 1744.556 missed 61 at 0 staff 0, waited 200 ms
+    log 1744.692 wrong 64 at 239; the nearest open note is 63 at 240 staff 0, 0 ms
+    log 1744.892 missed 63 at 240 staff 0, waited 200 ms
+    log 1745.024 wrong 66 at 480; the nearest open note is 65 at 480 staff 0, 0 ms
+    log 1745.224 missed 65 at 480 staff 0, waited 200 ms
+    log 1745.356 wrong 69 at 720; the nearest open note is 68 at 720 staff 0, 0 ms
+    log 1745.556 missed 68 at 720 staff 0, waited 200 ms
+    log 1745.692 wrong 71 at 959; the nearest open note is 70 at 960 staff 0, 0 ms
+    log 1745.892 missed 70 at 960 staff 0, waited 200 ms
+    log 1746.024 wrong 74 at 1200; the nearest open note is 73 at 1200 staff 0, 0 ms
+    log 1746.224 missed 73 at 1200 staff 0, waited 200 ms
+    log 1747.024 quiz mode:majorPentatonic incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 6 red of 6, 6 other keys; timing within 100 ms, 100 % of the way to the next note; 6 wrong; red at 0 staff 0: D♮ played instead of D♭; red at 240 staff 0: E♮ played instead of E♭; red at 480 staff 0: G♭ played instead of F; red at 720 staff 0: A♮ played instead of A♭; red at 960 staff 0: B♮ played instead of B♭; red at 1200 staff 0: D♮ played instead of D♭
+    log 1747.024 new music mode:majorPentatonic, try 2 with the beat: 0 of 100; it stays
+    log 1747.024 report 0% right · in free tempo, then once more in time
+    log 1747.024 to hear: mode:majorPentatonic at 1747.821
+    log 1747.024 line 7 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1747.024 line 8 ready, in time; 2 exercises stood there, 3 s to play
+    log 1747.024 line 9 ready, in time; 3 exercises stood there, 6 s to play
+    log 1747.024 0 beats counted before mode:majorPentatonic, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1747.328 line 10 ready, in time; 3 exercises stood there, 8 s to play
+    log 1747.424 the app plays 6 notes of mode:majorPentatonic at 1747.821
+    log 1750.492 0 beats counted before mode:majorPentatonic, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1750.492 practice round mode:majorPentatonic in D♭ at 0.0 from 0: A scale
+Free tempo
+    log 1750.492 hit 61 at 0 staff 0, no beat
+    log 1750.796 hit 63 at 240 staff 0, no beat
+    log 1751.100 hit 65 at 480 staff 0, no beat
+    log 1751.404 hit 68 at 720 staff 0, no beat
+    log 1751.708 hit 70 at 960 staff 0, no beat
+    log 1752.012 hit 73 at 1200 staff 0, no beat
+    log 1752.316 done with mode:majorPentatonic
+    log 1752.316 practice round mode:majorPentatonic in D♭ in free tempo
+    log 1752.316 to hear: mode:majorPentatonic at 1753.415
+    log 1752.316 exercise mode:majorPentatonic in D♭ at 1760.082 from 0: A scale
+90 quarter notes a minute
+    log 1752.620 0 beats counted before mode:majorPentatonic, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1753.020 the app plays 6 notes of mode:majorPentatonic at 1753.415
+    log 1756.084 6 beats counted before mode:majorPentatonic, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1760.084 wrong 62 at 0; the nearest open note is 61 at 0 staff 0, 0 ms
+    log 1760.284 missed 61 at 0 staff 0, waited 200 ms
+    log 1760.420 wrong 64 at 239; the nearest open note is 63 at 240 staff 0, 0 ms
+    log 1760.620 missed 63 at 240 staff 0, waited 200 ms
+    log 1760.752 wrong 66 at 480; the nearest open note is 65 at 480 staff 0, 0 ms
+    log 1760.952 missed 65 at 480 staff 0, waited 200 ms
+    log 1761.084 wrong 69 at 720; the nearest open note is 68 at 720 staff 0, 0 ms
+    log 1761.284 missed 68 at 720 staff 0, waited 200 ms
+    log 1761.420 wrong 71 at 959; the nearest open note is 70 at 960 staff 0, 0 ms
+    log 1761.620 missed 70 at 960 staff 0, waited 200 ms
+    log 1761.752 wrong 74 at 1200; the nearest open note is 73 at 1200 staff 0, 0 ms
+    log 1761.952 missed 73 at 1200 staff 0, waited 200 ms
+    log 1762.752 quiz mode:majorPentatonic incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 6 red of 6, 6 other keys; timing within 100 ms, 100 % of the way to the next note; 6 wrong; red at 0 staff 0: D♮ played instead of D♭; red at 240 staff 0: E♮ played instead of E♭; red at 480 staff 0: G♭ played instead of F; red at 720 staff 0: A♮ played instead of A♭; red at 960 staff 0: B♮ played instead of B♭; red at 1200 staff 0: D♮ played instead of D♭
+    log 1762.752 new music mode:majorPentatonic, try 3 with the beat: 0 of 100; it stays
+    log 1762.752 report 0% right · in free tempo, then once more in time
+    log 1762.752 to hear: mode:majorPentatonic at 1763.549
+    log 1762.752 line 11 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1762.752 line 12 ready, in time; 2 exercises stood there, 3 s to play
+    log 1762.752 line 13 ready, in time; 3 exercises stood there, 6 s to play
+    log 1762.752 0 beats counted before mode:majorPentatonic, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1763.056 line 14 ready, in time; 3 exercises stood there, 8 s to play
+    log 1763.152 the app plays 6 notes of mode:majorPentatonic at 1763.549
+    log 1766.220 0 beats counted before mode:majorPentatonic, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1766.220 practice round mode:majorPentatonic in D♭ at 0.0 from 0: A scale
+Free tempo
+    log 1766.220 hit 61 at 0 staff 0, no beat
+    log 1766.524 hit 63 at 240 staff 0, no beat
+    log 1766.828 hit 65 at 480 staff 0, no beat
+    log 1767.132 hit 68 at 720 staff 0, no beat
+    log 1767.436 hit 70 at 960 staff 0, no beat
+    log 1767.740 hit 73 at 1200 staff 0, no beat
+    log 1768.044 done with mode:majorPentatonic
+    log 1768.044 practice round mode:majorPentatonic in D♭ in free tempo
+    log 1768.044 to hear: mode:majorPentatonic at 1769.143
+    log 1768.044 exercise mode:majorPentatonic in D♭ at 1775.810 from 0: A scale
+90 quarter notes a minute
+    log 1768.348 0 beats counted before mode:majorPentatonic, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1768.748 the app plays 6 notes of mode:majorPentatonic at 1769.143
+    log 1771.812 6 beats counted before mode:majorPentatonic, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1775.812 wrong 62 at 0; the nearest open note is 61 at 0 staff 0, 0 ms
+    log 1776.012 missed 61 at 0 staff 0, waited 200 ms
+    log 1776.148 wrong 64 at 239; the nearest open note is 63 at 240 staff 0, 0 ms
+    log 1776.348 missed 63 at 240 staff 0, waited 200 ms
+    log 1776.480 wrong 66 at 480; the nearest open note is 65 at 480 staff 0, 0 ms
+    log 1776.680 missed 65 at 480 staff 0, waited 200 ms
+    log 1776.812 wrong 69 at 720; the nearest open note is 68 at 720 staff 0, 0 ms
+    log 1777.012 missed 68 at 720 staff 0, waited 200 ms
+    log 1777.148 wrong 71 at 959; the nearest open note is 70 at 960 staff 0, 0 ms
+    log 1777.348 missed 70 at 960 staff 0, waited 200 ms
+    log 1777.480 wrong 74 at 1200; the nearest open note is 73 at 1200 staff 0, 0 ms
+    log 1777.680 missed 73 at 1200 staff 0, waited 200 ms
+    log 1778.480 quiz mode:majorPentatonic incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 6 red of 6, 6 other keys; timing within 100 ms, 100 % of the way to the next note; 6 wrong; red at 0 staff 0: D♮ played instead of D♭; red at 240 staff 0: E♮ played instead of E♭; red at 480 staff 0: G♭ played instead of F; red at 720 staff 0: A♮ played instead of A♭; red at 960 staff 0: B♮ played instead of B♭; red at 1200 staff 0: D♮ played instead of D♭
+    log 1778.480 new music mode:majorPentatonic, try 4 with the beat: 0 of 100; the next one comes
+    log 1778.480 report 0% right · 4 tries, on to the next one
+    log 1778.480 no exercise after the 14 on the page: nothing was found; the last one stands there
+    log 1778.480 notes stops after 14 exercises: the last one is over
+778.48 what to do: nothing
+778.48 a row, stopped, round 13, says 0% right · 4 tries, on to the next one, share 0, hidden 0 · 14 of 20 · turn - · gone -
+    log 1779.280 notes starts
+    log 1779.280 quiz progression:v7-I7-IVmaj7*2 asked in D♭, time 1
+    log 1779.280 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1779.280 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1779.280 to hear: progression:v7-I7-IVmaj7*2 at 1779.779
+    log 1779.280 exercise progression:v7-I7-IVmaj7*2 in D♭ at 1789.113 from 0: Progression in D♭
+90 quarter notes a minute
+781.48 what to do: number 1
+781.48 a row, playing, round 0, says 0% right · 4 tries, on to the next one, share -1, hidden 0 · 14 of 20 · turn listen · gone -
+    log 1781.484 the app plays 15 notes of progression:v7-I7-IVmaj7*2 at 1779.779
+    log 1785.116 6 beats counted before progression:v7-I7-IVmaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1789.116 wrong 69 at 0; the nearest open note is 68 at 0 staff 0, 0 ms
+    log 1789.116 wrong 72 at 0; the nearest open note is 68 at 0 staff 0, 0 ms
+    log 1789.116 wrong 76 at 0; the nearest open note is 68 at 0 staff 0, 0 ms
+    log 1789.116 wrong 79 at 0; the nearest open note is 68 at 0 staff 0, 0 ms
+    log 1789.316 missed 68 at 0 staff 0, waited 200 ms
+    log 1789.316 missed 71 at 0 staff 0, waited 200 ms
+    log 1789.316 missed 75 at 0 staff 0, waited 200 ms
+    log 1789.316 missed 78 at 0 staff 0, waited 200 ms
+    log 1790.448 wrong 69 at 959; the nearest open note is 68 at 960 staff 0, 0 ms
+    log 1790.448 wrong 72 at 959; the nearest open note is 68 at 960 staff 0, 0 ms
+    log 1790.448 wrong 74 at 959; the nearest open note is 68 at 960 staff 0, 0 ms
+    log 1790.448 wrong 78 at 959; the nearest open note is 68 at 960 staff 0, 0 ms
+    log 1790.648 missed 68 at 960 staff 0, waited 200 ms
+    log 1790.648 missed 71 at 960 staff 0, waited 200 ms
+    log 1790.648 missed 73 at 960 staff 0, waited 200 ms
+    log 1790.648 missed 77 at 960 staff 0, waited 200 ms
+    log 1791.784 wrong 67 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1791.784 wrong 71 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1791.784 wrong 74 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1791.784 wrong 78 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1791.984 missed 66 at 1920 staff 0, waited 200 ms
+    log 1791.984 missed 70 at 1920 staff 0, waited 200 ms
+    log 1791.984 missed 73 at 1920 staff 0, waited 200 ms
+    log 1791.984 missed 77 at 1920 staff 0, waited 200 ms
+    log 1794.448 quiz progression:v7-I7-IVmaj7*2 incorrect, time 1, 0.0 of the points: 0 green, 0 yellow, 12 red of 12, 12 other keys; timing within 100 ms, 100 % of the way to the next note; 12 wrong; red at 0 staff 0: A♮ played instead of A♭; red at 0 staff 0: C played instead of B♮; red at 0 staff 0: E♮ played instead of E♭; red at 0 staff 0: G♮ played instead of G♭; red at 960 staff 0: A♮ played instead of A♭; red at 960 staff 0: C played instead of B♮; red at 960 staff 0: D♮ played instead of D♭; red at 960 staff 0: G♭ played instead of F; red at 1920 staff 0: G♮ played instead of G♭; red at 1920 staff 0: B♮ played instead of B♭; red at 1920 staff 0: D♮ played instead of D♭; red at 1920 staff 0: G♭ played instead of F
+    log 1794.448 answer after 5.333 s, any time is quick
+    log 1794.448 course v7 I7 IVmaj7 wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1794.448 new music progression:v7-I7-IVmaj7*2, try 1 with the beat: 0 of 100; it stays
+    log 1794.448 report 0% right · in free tempo, then once more in time
+    log 1794.448 to hear: progression:v7-I7-IVmaj7*2 at 1795.246
+    log 1794.448 line 3 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1794.448 line 4 ready, in time; 2 exercises stood there, 6 s to play
+    log 1794.448 line 5 ready, in time; 3 exercises stood there, 11 s to play
+    log 1794.448 0 beats counted before progression:v7-I7-IVmaj7*2, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1794.752 line 6 ready, in time; 3 exercises stood there, 16 s to play
+    log 1794.848 the app plays 15 notes of progression:v7-I7-IVmaj7*2 at 1795.246
+    log 1800.584 0 beats counted before progression:v7-I7-IVmaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1800.584 practice round progression:v7-I7-IVmaj7*2 in D♭ at 0.0 from 0: Progression in D♭
+Free tempo
+    log 1800.584 hit 68 at 0 staff 0, no beat
+    log 1800.584 hit 71 at 0 staff 0, no beat
+    log 1800.584 hit 75 at 0 staff 0, no beat
+    log 1800.584 hit 78 at 0 staff 0, no beat
+    log 1800.888 hit 73 at 960 staff 0, no beat
+    log 1800.888 hit 68 at 960 staff 0, no beat
+    log 1800.888 hit 71 at 960 staff 0, no beat
+    log 1800.888 hit 77 at 960 staff 0, no beat
+    log 1801.192 hit 66 at 1920 staff 0, no beat
+    log 1801.192 hit 73 at 1920 staff 0, no beat
+    log 1801.192 hit 77 at 1920 staff 0, no beat
+    log 1801.192 hit 70 at 1920 staff 0, no beat
+    log 1801.496 done with progression:v7-I7-IVmaj7*2
+    log 1801.496 practice round progression:v7-I7-IVmaj7*2 in D♭ in free tempo
+    log 1801.496 to hear: progression:v7-I7-IVmaj7*2 at 1802.595
+    log 1801.496 exercise progression:v7-I7-IVmaj7*2 in D♭ at 1811.929 from 0: Progression in D♭
+90 quarter notes a minute
+    log 1801.800 0 beats counted before progression:v7-I7-IVmaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1802.200 the app plays 15 notes of progression:v7-I7-IVmaj7*2 at 1802.595
+    log 1807.932 6 beats counted before progression:v7-I7-IVmaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1811.932 wrong 69 at 0; the nearest open note is 68 at 0 staff 0, 0 ms
+    log 1811.932 wrong 72 at 0; the nearest open note is 68 at 0 staff 0, 0 ms
+    log 1811.932 wrong 76 at 0; the nearest open note is 68 at 0 staff 0, 0 ms
+    log 1811.932 wrong 79 at 0; the nearest open note is 68 at 0 staff 0, 0 ms
+    log 1812.132 missed 68 at 0 staff 0, waited 200 ms
+    log 1812.132 missed 71 at 0 staff 0, waited 200 ms
+    log 1812.132 missed 75 at 0 staff 0, waited 200 ms
+    log 1812.132 missed 78 at 0 staff 0, waited 200 ms
+    log 1813.264 wrong 69 at 959; the nearest open note is 68 at 960 staff 0, 0 ms
+    log 1813.264 wrong 72 at 959; the nearest open note is 68 at 960 staff 0, 0 ms
+    log 1813.264 wrong 74 at 959; the nearest open note is 68 at 960 staff 0, 0 ms
+    log 1813.264 wrong 78 at 959; the nearest open note is 68 at 960 staff 0, 0 ms
+    log 1813.464 missed 68 at 960 staff 0, waited 200 ms
+    log 1813.464 missed 71 at 960 staff 0, waited 200 ms
+    log 1813.464 missed 73 at 960 staff 0, waited 200 ms
+    log 1813.464 missed 77 at 960 staff 0, waited 200 ms
+    log 1814.600 wrong 67 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1814.600 wrong 71 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1814.600 wrong 74 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1814.600 wrong 78 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1814.800 missed 66 at 1920 staff 0, waited 200 ms
+    log 1814.800 missed 70 at 1920 staff 0, waited 200 ms
+    log 1814.800 missed 73 at 1920 staff 0, waited 200 ms
+    log 1814.800 missed 77 at 1920 staff 0, waited 200 ms
+    log 1817.264 quiz progression:v7-I7-IVmaj7*2 incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 12 red of 12, 12 other keys; timing within 100 ms, 100 % of the way to the next note; 12 wrong; red at 0 staff 0: A♮ played instead of A♭; red at 0 staff 0: C played instead of B♮; red at 0 staff 0: E♮ played instead of E♭; red at 0 staff 0: G♮ played instead of G♭; red at 960 staff 0: A♮ played instead of A♭; red at 960 staff 0: C played instead of B♮; red at 960 staff 0: D♮ played instead of D♭; red at 960 staff 0: G♭ played instead of F; red at 1920 staff 0: G♮ played instead of G♭; red at 1920 staff 0: B♮ played instead of B♭; red at 1920 staff 0: D♮ played instead of D♭; red at 1920 staff 0: G♭ played instead of F
+    log 1817.264 new music progression:v7-I7-IVmaj7*2, try 2 with the beat: 0 of 100; it stays
+    log 1817.264 report 0% right · in free tempo, then once more in time
+    log 1817.264 to hear: progression:v7-I7-IVmaj7*2 at 1818.062
+    log 1817.264 line 7 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1817.264 line 8 ready, in time; 2 exercises stood there, 6 s to play
+    log 1817.264 line 9 ready, in time; 3 exercises stood there, 11 s to play
+    log 1817.264 0 beats counted before progression:v7-I7-IVmaj7*2, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1817.568 line 10 ready, in time; 3 exercises stood there, 16 s to play
+    log 1817.664 the app plays 15 notes of progression:v7-I7-IVmaj7*2 at 1818.062
+    log 1823.400 0 beats counted before progression:v7-I7-IVmaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1823.400 practice round progression:v7-I7-IVmaj7*2 in D♭ at 0.0 from 0: Progression in D♭
+Free tempo
+    log 1823.400 hit 68 at 0 staff 0, no beat
+    log 1823.400 hit 71 at 0 staff 0, no beat
+    log 1823.400 hit 75 at 0 staff 0, no beat
+    log 1823.400 hit 78 at 0 staff 0, no beat
+    log 1823.704 hit 73 at 960 staff 0, no beat
+    log 1823.704 hit 68 at 960 staff 0, no beat
+    log 1823.704 hit 71 at 960 staff 0, no beat
+    log 1823.704 hit 77 at 960 staff 0, no beat
+    log 1824.008 hit 66 at 1920 staff 0, no beat
+    log 1824.008 hit 73 at 1920 staff 0, no beat
+    log 1824.008 hit 77 at 1920 staff 0, no beat
+    log 1824.008 hit 70 at 1920 staff 0, no beat
+    log 1824.312 done with progression:v7-I7-IVmaj7*2
+    log 1824.312 practice round progression:v7-I7-IVmaj7*2 in D♭ in free tempo
+    log 1824.312 to hear: progression:v7-I7-IVmaj7*2 at 1825.411
+    log 1824.312 exercise progression:v7-I7-IVmaj7*2 in D♭ at 1834.745 from 0: Progression in D♭
+90 quarter notes a minute
+    log 1824.616 0 beats counted before progression:v7-I7-IVmaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1825.016 the app plays 15 notes of progression:v7-I7-IVmaj7*2 at 1825.411
+    log 1830.748 6 beats counted before progression:v7-I7-IVmaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1834.748 wrong 69 at 0; the nearest open note is 68 at 0 staff 0, 0 ms
+    log 1834.748 wrong 72 at 0; the nearest open note is 68 at 0 staff 0, 0 ms
+    log 1834.748 wrong 76 at 0; the nearest open note is 68 at 0 staff 0, 0 ms
+    log 1834.748 wrong 79 at 0; the nearest open note is 68 at 0 staff 0, 0 ms
+    log 1834.948 missed 68 at 0 staff 0, waited 200 ms
+    log 1834.948 missed 71 at 0 staff 0, waited 200 ms
+    log 1834.948 missed 75 at 0 staff 0, waited 200 ms
+    log 1834.948 missed 78 at 0 staff 0, waited 200 ms
+    log 1836.080 wrong 69 at 959; the nearest open note is 68 at 960 staff 0, 0 ms
+    log 1836.080 wrong 72 at 959; the nearest open note is 68 at 960 staff 0, 0 ms
+    log 1836.080 wrong 74 at 959; the nearest open note is 68 at 960 staff 0, 0 ms
+    log 1836.080 wrong 78 at 959; the nearest open note is 68 at 960 staff 0, 0 ms
+    log 1836.280 missed 68 at 960 staff 0, waited 200 ms
+    log 1836.280 missed 71 at 960 staff 0, waited 200 ms
+    log 1836.280 missed 73 at 960 staff 0, waited 200 ms
+    log 1836.280 missed 77 at 960 staff 0, waited 200 ms
+    log 1837.416 wrong 67 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1837.416 wrong 71 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1837.416 wrong 74 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1837.416 wrong 78 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1837.616 missed 66 at 1920 staff 0, waited 200 ms
+    log 1837.616 missed 70 at 1920 staff 0, waited 200 ms
+    log 1837.616 missed 73 at 1920 staff 0, waited 200 ms
+    log 1837.616 missed 77 at 1920 staff 0, waited 200 ms
+    log 1840.080 quiz progression:v7-I7-IVmaj7*2 incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 12 red of 12, 12 other keys; timing within 100 ms, 100 % of the way to the next note; 12 wrong; red at 0 staff 0: A♮ played instead of A♭; red at 0 staff 0: C played instead of B♮; red at 0 staff 0: E♮ played instead of E♭; red at 0 staff 0: G♮ played instead of G♭; red at 960 staff 0: A♮ played instead of A♭; red at 960 staff 0: C played instead of B♮; red at 960 staff 0: D♮ played instead of D♭; red at 960 staff 0: G♭ played instead of F; red at 1920 staff 0: G♮ played instead of G♭; red at 1920 staff 0: B♮ played instead of B♭; red at 1920 staff 0: D♮ played instead of D♭; red at 1920 staff 0: G♭ played instead of F
+    log 1840.080 new music progression:v7-I7-IVmaj7*2, try 3 with the beat: 0 of 100; it stays
+    log 1840.080 report 0% right · in free tempo, then once more in time
+    log 1840.080 to hear: progression:v7-I7-IVmaj7*2 at 1840.878
+    log 1840.080 line 11 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1840.080 line 12 ready, in time; 2 exercises stood there, 6 s to play
+    log 1840.080 line 13 ready, in time; 3 exercises stood there, 11 s to play
+    log 1840.080 0 beats counted before progression:v7-I7-IVmaj7*2, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1840.384 line 14 ready, in time; 3 exercises stood there, 16 s to play
+    log 1840.480 the app plays 15 notes of progression:v7-I7-IVmaj7*2 at 1840.878
+    log 1846.216 0 beats counted before progression:v7-I7-IVmaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1846.216 practice round progression:v7-I7-IVmaj7*2 in D♭ at 0.0 from 0: Progression in D♭
+Free tempo
+    log 1846.216 hit 68 at 0 staff 0, no beat
+    log 1846.216 hit 71 at 0 staff 0, no beat
+    log 1846.216 hit 75 at 0 staff 0, no beat
+    log 1846.216 hit 78 at 0 staff 0, no beat
+    log 1846.520 hit 73 at 960 staff 0, no beat
+    log 1846.520 hit 68 at 960 staff 0, no beat
+    log 1846.520 hit 71 at 960 staff 0, no beat
+    log 1846.520 hit 77 at 960 staff 0, no beat
+    log 1846.824 hit 66 at 1920 staff 0, no beat
+    log 1846.824 hit 73 at 1920 staff 0, no beat
+    log 1846.824 hit 77 at 1920 staff 0, no beat
+    log 1846.824 hit 70 at 1920 staff 0, no beat
+    log 1847.128 done with progression:v7-I7-IVmaj7*2
+    log 1847.128 practice round progression:v7-I7-IVmaj7*2 in D♭ in free tempo
+    log 1847.128 to hear: progression:v7-I7-IVmaj7*2 at 1848.227
+    log 1847.128 exercise progression:v7-I7-IVmaj7*2 in D♭ at 1857.561 from 0: Progression in D♭
+90 quarter notes a minute
+    log 1847.432 0 beats counted before progression:v7-I7-IVmaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1847.832 the app plays 15 notes of progression:v7-I7-IVmaj7*2 at 1848.227
+    log 1853.564 6 beats counted before progression:v7-I7-IVmaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1857.564 wrong 69 at 0; the nearest open note is 68 at 0 staff 0, 0 ms
+    log 1857.564 wrong 72 at 0; the nearest open note is 68 at 0 staff 0, 0 ms
+    log 1857.564 wrong 76 at 0; the nearest open note is 68 at 0 staff 0, 0 ms
+    log 1857.564 wrong 79 at 0; the nearest open note is 68 at 0 staff 0, 0 ms
+    log 1857.764 missed 68 at 0 staff 0, waited 200 ms
+    log 1857.764 missed 71 at 0 staff 0, waited 200 ms
+    log 1857.764 missed 75 at 0 staff 0, waited 200 ms
+    log 1857.764 missed 78 at 0 staff 0, waited 200 ms
+    log 1858.896 wrong 69 at 959; the nearest open note is 68 at 960 staff 0, 0 ms
+    log 1858.896 wrong 72 at 959; the nearest open note is 68 at 960 staff 0, 0 ms
+    log 1858.896 wrong 74 at 959; the nearest open note is 68 at 960 staff 0, 0 ms
+    log 1858.896 wrong 78 at 959; the nearest open note is 68 at 960 staff 0, 0 ms
+    log 1859.096 missed 68 at 960 staff 0, waited 200 ms
+    log 1859.096 missed 71 at 960 staff 0, waited 200 ms
+    log 1859.096 missed 73 at 960 staff 0, waited 200 ms
+    log 1859.096 missed 77 at 960 staff 0, waited 200 ms
+    log 1860.232 wrong 67 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1860.232 wrong 71 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1860.232 wrong 74 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1860.232 wrong 78 at 1920; the nearest open note is 66 at 1920 staff 0, 0 ms
+    log 1860.432 missed 66 at 1920 staff 0, waited 200 ms
+    log 1860.432 missed 70 at 1920 staff 0, waited 200 ms
+    log 1860.432 missed 73 at 1920 staff 0, waited 200 ms
+    log 1860.432 missed 77 at 1920 staff 0, waited 200 ms
+    log 1862.896 quiz progression:v7-I7-IVmaj7*2 incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 12 red of 12, 12 other keys; timing within 100 ms, 100 % of the way to the next note; 12 wrong; red at 0 staff 0: A♮ played instead of A♭; red at 0 staff 0: C played instead of B♮; red at 0 staff 0: E♮ played instead of E♭; red at 0 staff 0: G♮ played instead of G♭; red at 960 staff 0: A♮ played instead of A♭; red at 960 staff 0: C played instead of B♮; red at 960 staff 0: D♮ played instead of D♭; red at 960 staff 0: G♭ played instead of F; red at 1920 staff 0: G♮ played instead of G♭; red at 1920 staff 0: B♮ played instead of B♭; red at 1920 staff 0: D♮ played instead of D♭; red at 1920 staff 0: G♭ played instead of F
+    log 1862.896 new music progression:v7-I7-IVmaj7*2, try 4 with the beat: 0 of 100; the next one comes
+    log 1862.896 report 0% right · 4 tries, on to the next one
+    log 1862.896 no exercise after the 14 on the page: nothing was found; the last one stands there
+    log 1862.896 notes stops after 14 exercises: the last one is over
+862.90 what to do: nothing
+862.90 a row, stopped, round 13, says 0% right · 4 tries, on to the next one, share 0, hidden 0 · 14 of 21 · turn - · gone -
+    log 1863.696 notes starts
+    log 1863.696 quiz mode:minorSixthDiminished asked in Am, time 1
+    log 1863.696 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1863.696 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1863.696 to hear: mode:minorSixthDiminished at 1864.195
+    log 1863.696 exercise mode:minorSixthDiminished in Am at 1873.529 from 0: A scale
+90 quarter notes a minute
+865.90 what to do: number 4
+865.90 a row, playing, round 0, says 0% right · 4 tries, on to the next one, share -1, hidden 0 · 14 of 21 · turn listen · gone -
+    log 1865.900 the app plays 9 notes of mode:minorSixthDiminished at 1864.195
+    log 1869.532 6 beats counted before mode:minorSixthDiminished, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1873.532 wrong 58 at 0; the nearest open note is 57 at 0 staff 0, 0 ms
+    log 1873.732 missed 57 at 0 staff 0, waited 200 ms
+    log 1873.864 wrong 60 at 239; the nearest open note is 59 at 240 staff 0, 0 ms
+    log 1874.064 missed 59 at 240 staff 0, waited 200 ms
+    log 1874.200 wrong 61 at 480; the nearest open note is 60 at 480 staff 0, 0 ms
+    log 1874.400 missed 60 at 480 staff 0, waited 200 ms
+    log 1874.532 wrong 63 at 720; the nearest open note is 62 at 720 staff 0, 0 ms
+    log 1874.732 missed 62 at 720 staff 0, waited 200 ms
+    log 1874.864 wrong 65 at 959; the nearest open note is 64 at 960 staff 0, 0 ms
+    log 1875.064 missed 64 at 960 staff 0, waited 200 ms
+    log 1875.200 wrong 66 at 1200; the nearest open note is 65 at 1200 staff 0, 0 ms
+    log 1875.400 missed 65 at 1200 staff 0, waited 200 ms
+    log 1875.532 wrong 67 at 1440; the nearest open note is 66 at 1440 staff 0, 0 ms
+    log 1875.732 missed 66 at 1440 staff 0, waited 200 ms
+    log 1875.864 wrong 69 at 1679; the nearest open note is 68 at 1680 staff 0, 0 ms
+    log 1876.064 missed 68 at 1680 staff 0, waited 200 ms
+    log 1876.200 wrong 70 at 1920; the nearest open note is 69 at 1920 staff 0, 0 ms
+    log 1876.400 missed 69 at 1920 staff 0, waited 200 ms
+    log 1878.864 quiz mode:minorSixthDiminished incorrect, time 1, 0.0 of the points: 0 green, 0 yellow, 9 red of 9, 9 other keys; timing within 100 ms, 100 % of the way to the next note; 9 wrong; red at 0 staff 0: A♯ played instead of A; red at 240 staff 0: C played instead of B; red at 480 staff 0: C♯ played instead of C; red at 720 staff 0: D♯ played instead of D; red at 960 staff 0: F played instead of E; red at 1200 staff 0: F♯ played instead of F; red at 1440 staff 0: G played instead of F♯; red at 1680 staff 0: A played instead of G♯; red at 1920 staff 0: A♯ played instead of A
+    log 1878.864 answer after 3.666 s, any time is quick
+    log 1878.864 course Minor sixth-diminished scale wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1878.864 new music mode:minorSixthDiminished, try 1 with the beat: 0 of 100; it stays
+    log 1878.864 report 0% right · in free tempo, then once more in time
+    log 1878.864 to hear: mode:minorSixthDiminished at 1879.662
+    log 1878.864 line 3 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1878.864 line 4 ready, in time; 2 exercises stood there, 6 s to play
+    log 1878.864 line 5 ready, in time; 3 exercises stood there, 11 s to play
+    log 1878.864 0 beats counted before mode:minorSixthDiminished, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1879.168 line 6 ready, in time; 3 exercises stood there, 16 s to play
+    log 1879.264 the app plays 9 notes of mode:minorSixthDiminished at 1879.662
+    log 1885.000 0 beats counted before mode:minorSixthDiminished, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1885.000 practice round mode:minorSixthDiminished in Am at 0.0 from 0: A scale
+Free tempo
+    log 1885.000 hit 57 at 0 staff 0, no beat
+    log 1885.304 hit 59 at 240 staff 0, no beat
+    log 1885.608 hit 60 at 480 staff 0, no beat
+    log 1885.912 hit 62 at 720 staff 0, no beat
+    log 1886.216 hit 64 at 960 staff 0, no beat
+    log 1886.520 hit 65 at 1200 staff 0, no beat
+    log 1886.824 hit 66 at 1440 staff 0, no beat
+    log 1887.128 hit 68 at 1680 staff 0, no beat
+    log 1887.432 hit 69 at 1920 staff 0, no beat
+    log 1887.736 done with mode:minorSixthDiminished
+    log 1887.736 practice round mode:minorSixthDiminished in Am in free tempo
+    log 1887.736 to hear: mode:minorSixthDiminished at 1888.835
+    log 1887.736 exercise mode:minorSixthDiminished in Am at 1898.169 from 0: A scale
+90 quarter notes a minute
+    log 1888.040 0 beats counted before mode:minorSixthDiminished, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1888.440 the app plays 9 notes of mode:minorSixthDiminished at 1888.835
+    log 1894.172 6 beats counted before mode:minorSixthDiminished, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1898.172 wrong 58 at 0; the nearest open note is 57 at 0 staff 0, 0 ms
+    log 1898.372 missed 57 at 0 staff 0, waited 200 ms
+    log 1898.504 wrong 60 at 239; the nearest open note is 59 at 240 staff 0, 0 ms
+    log 1898.704 missed 59 at 240 staff 0, waited 200 ms
+    log 1898.840 wrong 61 at 480; the nearest open note is 60 at 480 staff 0, 0 ms
+    log 1899.040 missed 60 at 480 staff 0, waited 200 ms
+    log 1899.172 wrong 63 at 720; the nearest open note is 62 at 720 staff 0, 0 ms
+    log 1899.372 missed 62 at 720 staff 0, waited 200 ms
+    log 1899.504 wrong 65 at 959; the nearest open note is 64 at 960 staff 0, 0 ms
+    log 1899.704 missed 64 at 960 staff 0, waited 200 ms
+    log 1899.840 wrong 66 at 1200; the nearest open note is 65 at 1200 staff 0, 0 ms
+    log 1900.040 missed 65 at 1200 staff 0, waited 200 ms
+    log 1900.172 wrong 67 at 1440; the nearest open note is 66 at 1440 staff 0, 0 ms
+    log 1900.372 missed 66 at 1440 staff 0, waited 200 ms
+    log 1900.504 wrong 69 at 1679; the nearest open note is 68 at 1680 staff 0, 0 ms
+    log 1900.704 missed 68 at 1680 staff 0, waited 200 ms
+    log 1900.840 wrong 70 at 1920; the nearest open note is 69 at 1920 staff 0, 0 ms
+    log 1901.040 missed 69 at 1920 staff 0, waited 200 ms
+    log 1903.504 quiz mode:minorSixthDiminished incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 9 red of 9, 9 other keys; timing within 100 ms, 100 % of the way to the next note; 9 wrong; red at 0 staff 0: A♯ played instead of A; red at 240 staff 0: C played instead of B; red at 480 staff 0: C♯ played instead of C; red at 720 staff 0: D♯ played instead of D; red at 960 staff 0: F played instead of E; red at 1200 staff 0: F♯ played instead of F; red at 1440 staff 0: G played instead of F♯; red at 1680 staff 0: A played instead of G♯; red at 1920 staff 0: A♯ played instead of A
+    log 1903.504 new music mode:minorSixthDiminished, try 2 with the beat: 0 of 100; it stays
+    log 1903.504 report 0% right · in free tempo, then once more in time
+    log 1903.504 to hear: mode:minorSixthDiminished at 1904.302
+    log 1903.504 line 7 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1903.504 line 8 ready, in time; 2 exercises stood there, 6 s to play
+    log 1903.504 line 9 ready, in time; 3 exercises stood there, 11 s to play
+    log 1903.504 0 beats counted before mode:minorSixthDiminished, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1903.808 line 10 ready, in time; 3 exercises stood there, 16 s to play
+    log 1903.904 the app plays 9 notes of mode:minorSixthDiminished at 1904.302
+    log 1909.640 0 beats counted before mode:minorSixthDiminished, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1909.640 practice round mode:minorSixthDiminished in Am at 0.0 from 0: A scale
+Free tempo
+    log 1909.640 hit 57 at 0 staff 0, no beat
+    log 1909.944 hit 59 at 240 staff 0, no beat
+    log 1910.248 hit 60 at 480 staff 0, no beat
+    log 1910.552 hit 62 at 720 staff 0, no beat
+    log 1910.856 hit 64 at 960 staff 0, no beat
+    log 1911.160 hit 65 at 1200 staff 0, no beat
+    log 1911.464 hit 66 at 1440 staff 0, no beat
+    log 1911.768 hit 68 at 1680 staff 0, no beat
+    log 1912.072 hit 69 at 1920 staff 0, no beat
+    log 1912.376 done with mode:minorSixthDiminished
+    log 1912.376 practice round mode:minorSixthDiminished in Am in free tempo
+    log 1912.376 to hear: mode:minorSixthDiminished at 1913.475
+    log 1912.376 exercise mode:minorSixthDiminished in Am at 1922.809 from 0: A scale
+90 quarter notes a minute
+    log 1912.680 0 beats counted before mode:minorSixthDiminished, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1913.080 the app plays 9 notes of mode:minorSixthDiminished at 1913.475
+    log 1918.812 6 beats counted before mode:minorSixthDiminished, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1922.812 wrong 58 at 0; the nearest open note is 57 at 0 staff 0, 0 ms
+    log 1923.012 missed 57 at 0 staff 0, waited 200 ms
+    log 1923.144 wrong 60 at 239; the nearest open note is 59 at 240 staff 0, 0 ms
+    log 1923.344 missed 59 at 240 staff 0, waited 200 ms
+    log 1923.480 wrong 61 at 480; the nearest open note is 60 at 480 staff 0, 0 ms
+    log 1923.680 missed 60 at 480 staff 0, waited 200 ms
+    log 1923.812 wrong 63 at 720; the nearest open note is 62 at 720 staff 0, 0 ms
+    log 1924.012 missed 62 at 720 staff 0, waited 200 ms
+    log 1924.144 wrong 65 at 959; the nearest open note is 64 at 960 staff 0, 0 ms
+    log 1924.344 missed 64 at 960 staff 0, waited 200 ms
+    log 1924.480 wrong 66 at 1200; the nearest open note is 65 at 1200 staff 0, 0 ms
+    log 1924.680 missed 65 at 1200 staff 0, waited 200 ms
+    log 1924.812 wrong 67 at 1440; the nearest open note is 66 at 1440 staff 0, 0 ms
+    log 1925.012 missed 66 at 1440 staff 0, waited 200 ms
+    log 1925.144 wrong 69 at 1679; the nearest open note is 68 at 1680 staff 0, 0 ms
+    log 1925.344 missed 68 at 1680 staff 0, waited 200 ms
+    log 1925.480 wrong 70 at 1920; the nearest open note is 69 at 1920 staff 0, 0 ms
+    log 1925.680 missed 69 at 1920 staff 0, waited 200 ms
+    log 1928.144 quiz mode:minorSixthDiminished incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 9 red of 9, 9 other keys; timing within 100 ms, 100 % of the way to the next note; 9 wrong; red at 0 staff 0: A♯ played instead of A; red at 240 staff 0: C played instead of B; red at 480 staff 0: C♯ played instead of C; red at 720 staff 0: D♯ played instead of D; red at 960 staff 0: F played instead of E; red at 1200 staff 0: F♯ played instead of F; red at 1440 staff 0: G played instead of F♯; red at 1680 staff 0: A played instead of G♯; red at 1920 staff 0: A♯ played instead of A
+    log 1928.144 new music mode:minorSixthDiminished, try 3 with the beat: 0 of 100; it stays
+    log 1928.144 report 0% right · in free tempo, then once more in time
+    log 1928.144 to hear: mode:minorSixthDiminished at 1928.942
+    log 1928.144 line 11 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1928.144 line 12 ready, in time; 2 exercises stood there, 6 s to play
+    log 1928.144 line 13 ready, in time; 3 exercises stood there, 11 s to play
+    log 1928.144 0 beats counted before mode:minorSixthDiminished, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1928.448 line 14 ready, in time; 3 exercises stood there, 16 s to play
+    log 1928.544 the app plays 9 notes of mode:minorSixthDiminished at 1928.942
+    log 1934.280 0 beats counted before mode:minorSixthDiminished, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1934.280 practice round mode:minorSixthDiminished in Am at 0.0 from 0: A scale
+Free tempo
+    log 1934.280 hit 57 at 0 staff 0, no beat
+    log 1934.584 hit 59 at 240 staff 0, no beat
+    log 1934.888 hit 60 at 480 staff 0, no beat
+    log 1935.192 hit 62 at 720 staff 0, no beat
+    log 1935.496 hit 64 at 960 staff 0, no beat
+    log 1935.800 hit 65 at 1200 staff 0, no beat
+    log 1936.104 hit 66 at 1440 staff 0, no beat
+    log 1936.408 hit 68 at 1680 staff 0, no beat
+    log 1936.712 hit 69 at 1920 staff 0, no beat
+    log 1937.016 done with mode:minorSixthDiminished
+    log 1937.016 practice round mode:minorSixthDiminished in Am in free tempo
+    log 1937.016 to hear: mode:minorSixthDiminished at 1938.115
+    log 1937.016 exercise mode:minorSixthDiminished in Am at 1947.449 from 0: A scale
+90 quarter notes a minute
+    log 1937.320 0 beats counted before mode:minorSixthDiminished, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1937.720 the app plays 9 notes of mode:minorSixthDiminished at 1938.115
+    log 1943.452 6 beats counted before mode:minorSixthDiminished, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1947.452 wrong 58 at 0; the nearest open note is 57 at 0 staff 0, 0 ms
+    log 1947.652 missed 57 at 0 staff 0, waited 200 ms
+    log 1947.784 wrong 60 at 239; the nearest open note is 59 at 240 staff 0, 0 ms
+    log 1947.984 missed 59 at 240 staff 0, waited 200 ms
+    log 1948.120 wrong 61 at 480; the nearest open note is 60 at 480 staff 0, 0 ms
+    log 1948.320 missed 60 at 480 staff 0, waited 200 ms
+    log 1948.452 wrong 63 at 720; the nearest open note is 62 at 720 staff 0, 0 ms
+    log 1948.652 missed 62 at 720 staff 0, waited 200 ms
+    log 1948.784 wrong 65 at 959; the nearest open note is 64 at 960 staff 0, 0 ms
+    log 1948.984 missed 64 at 960 staff 0, waited 200 ms
+    log 1949.120 wrong 66 at 1200; the nearest open note is 65 at 1200 staff 0, 0 ms
+    log 1949.320 missed 65 at 1200 staff 0, waited 200 ms
+    log 1949.452 wrong 67 at 1440; the nearest open note is 66 at 1440 staff 0, 0 ms
+    log 1949.652 missed 66 at 1440 staff 0, waited 200 ms
+    log 1949.784 wrong 69 at 1679; the nearest open note is 68 at 1680 staff 0, 0 ms
+    log 1949.984 missed 68 at 1680 staff 0, waited 200 ms
+    log 1950.120 wrong 70 at 1920; the nearest open note is 69 at 1920 staff 0, 0 ms
+    log 1950.320 missed 69 at 1920 staff 0, waited 200 ms
+    log 1952.784 quiz mode:minorSixthDiminished incorrect, time 2, 0.0 of the points: 0 green, 0 yellow, 9 red of 9, 9 other keys; timing within 100 ms, 100 % of the way to the next note; 9 wrong; red at 0 staff 0: A♯ played instead of A; red at 240 staff 0: C played instead of B; red at 480 staff 0: C♯ played instead of C; red at 720 staff 0: D♯ played instead of D; red at 960 staff 0: F played instead of E; red at 1200 staff 0: F♯ played instead of F; red at 1440 staff 0: G played instead of F♯; red at 1680 staff 0: A played instead of G♯; red at 1920 staff 0: A♯ played instead of A
+    log 1952.784 new music mode:minorSixthDiminished, try 4 with the beat: 0 of 100; the next one comes
+    log 1952.784 report 0% right · 4 tries, on to the next one
+    log 1952.784 no exercise after the 14 on the page: nothing was found; the last one stands there
+    log 1952.784 notes stops after 14 exercises: the last one is over
+952.78 what to do: nothing
+952.78 a row, stopped, round 13, says 0% right · 4 tries, on to the next one, share 0, hidden 0 · 14 of 22 · turn - · gone -
+    log 1953.584 notes starts
+    log 1953.584 quiz progression:i-♭VII-♭VI-♭VII asked in F♯m, time 1
+    log 1953.584 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1953.584 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1953.584 to hear: progression:i-♭VII-♭VI-♭VII at 1954.083
+    log 1953.584 exercise progression:i-♭VII-♭VI-♭VII in F♯m at 1963.417 from 0: Progression in F♯m
+90 quarter notes a minute
+955.78 what to do: number 1
+955.78 a row, playing, round 0, says 0% right · 4 tries, on to the next one, share -1, hidden 0 · 14 of 22 · turn listen · gone -
+955.78 the player, 20: wrong three times
+    log 1955.784 the app plays 16 notes of progression:i-♭VII-♭VI-♭VII at 1954.083
+    log 1955.784 paused; next progression:i-♭VII-♭VI-♭VII at 0, from 0
+955.78 a row, paused, round 0, says 0% right · 4 tries, on to the next one, share -1, hidden 0 · 14 of 22 · turn - · gone - · told
+    log 1955.784 goes on
+    log 1955.784 to hear: progression:i-♭VII-♭VI-♭VII at 1956.283
+    log 1955.784 exercise progression:i-♭VII-♭VI-♭VII in F♯m at 1965.617 from 0: Progression in F♯m
+90 quarter notes a minute
+955.78 the player, 21: stopped and begun again
+955.78 a row, playing, round 0, says 0% right · 4 tries, on to the next one, share -1, hidden 0 · 14 of 22 · turn - · gone -
+955.78 a row, playing, round 0, says 0% right · 4 tries, on to the next one, share -1, hidden 0 · 14 of 22 · turn listen · gone -
+    log 1955.888 the app plays 16 notes of progression:i-♭VII-♭VI-♭VII at 1956.283
+    log 1961.620 6 beats counted before progression:i-♭VII-♭VI-♭VII, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1965.620 hit 66 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1965.620 hit 69 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1965.620 hit 73 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1966.952 released 66 after 1328 of 1333 ms, 766 asked at 0
+    log 1966.952 released 69 after 1328 of 1333 ms, 766 asked at 0
+    log 1966.952 released 73 after 1328 of 1333 ms, 766 asked at 0
+    log 1966.952 hit 64 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1966.952 hit 68 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1966.952 hit 71 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1968.288 released 64 after 1328 of 1333 ms, 766 asked at 960
+    log 1968.288 released 68 after 1328 of 1333 ms, 766 asked at 960
+    log 1968.288 released 71 after 1328 of 1333 ms, 766 asked at 960
+    log 1968.288 hit 62 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1968.288 hit 66 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1968.288 hit 69 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1969.620 released 62 after 1328 of 1333 ms, 766 asked at 1920
+    log 1969.620 released 66 after 1328 of 1333 ms, 766 asked at 1920
+    log 1969.620 released 69 after 1328 of 1333 ms, 766 asked at 1920
+    log 1969.620 hit 64 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1969.620 hit 68 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1969.620 hit 71 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1970.952 quiz progression:i-♭VII-♭VI-♭VII correct, time 1, 1.0 of the points: 12 green, 0 yellow, 0 red of 12, 0 other keys; timing within 100 ms, 100 % of the way to the next note; clean
+    log 1970.952 answer after 5.333 s, any time is quick
+    log 1970.952 course i ♭VII ♭VI ♭VII right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1970.952 new music progression:i-♭VII-♭VI-♭VII, try 1 with the beat: 100 of 100; the next one comes
+    log 1970.952 report F♯m – E – D – E · 100% right
+    log 1970.952 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1970.952 notes stops after 2 exercises: the last one is over
+970.95 the player, 22: right
+970.95 what to do: nothing
+970.95 a row, stopped, round 1, says F♯m – E – D – E · 100% right, share 1000, hidden 0 · 15 of 23 · turn - · gone -
+    log 1971.752 notes starts
+    log 1971.752 quiz bass:viiø7-III7-vi7*2 asked in D♭, time 1
+    log 1971.752 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1971.752 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1971.752 to hear: bass:viiø7-III7-vi7*2 at 1972.251
+    log 1971.752 exercise bass:viiø7-III7-vi7*2 in D♭ at 1981.585 from 0: Bass line in D♭
+90 quarter notes a minute
+971.75 what to do: number 2
+971.75 a row, playing, round 0, says F♯m – E – D – E · 100% right, share -1, hidden 0 · 15 of 23 · turn listen · gone -
+    log 1971.856 the app plays 15 notes of bass:viiø7-III7-vi7*2 at 1972.251
+    log 1977.588 6 beats counted before bass:viiø7-III7-vi7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1981.588 hit 48 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1982.920 released 48 after 1328 of 1333 ms, 766 asked at 0
+    log 1982.920 hit 41 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1984.256 released 41 after 1328 of 1333 ms, 766 asked at 960
+    log 1984.256 hit 46 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1986.920 quiz bass:viiø7-III7-vi7*2 correct, time 1, 1.0 of the points: 3 green, 0 yellow, 0 red of 3, 0 other keys; timing within 100 ms, 100 % of the way to the next note; clean
+    log 1986.920 answer after 5.333 s, any time is quick
+    log 1986.920 course Bass line of viiø7 III7 vi7 right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1986.920 new music bass:viiø7-III7-vi7*2, try 1 with the beat: 100 of 100; the next one comes
+    log 1986.920 report Cm7♭5 – F7 – B♭m7 · 100% right
+    log 1986.920 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1986.920 notes stops after 2 exercises: the last one is over
+986.92 the player, 23: right
+986.92 what to do: nothing
+986.92 a row, stopped, round 1, says Cm7♭5 – F7 – B♭m7 · 100% right, share 1000, hidden 0 · 16 of 24 · turn - · gone -
+986.92 a row, stopped, round 1, says Cm7♭5 – F7 – B♭m7 · 100% right, share 1000, hidden 0 · 16 of 24 · turn - · gone - · told
+986.92 the app played 16 40 15 10 10 10 10 10 10 10 8 8 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16 7 7 21 8 35 35 35 35 35 35 35 32 6 16 6 6 6 6 6 6 6 15 15 15 15 15 15 15 9 9 9 9 9 9 9 16 16 15
+986.92 file /course/notes.json
+  {"asked":24,"day":{"day":309,"done":[],"parts":{"bass":6,"mode":7,"progression":10,"voices":1},"tries":{}},"items":{"60":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"64":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"bass:I-♭VII-IV-I":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"bass:I-IV-V-♭VI7-♭II*2":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"bass:IV-I\/3-ii-V":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"bass:iv7-♭VII7-Imaj7*2":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"bass:viiø7-III7-vi7*2":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"mode:harmonic":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"mode:hirajoshi":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"mode:kumoi":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"mode:majorPentatonic":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"mode:minorBlues":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"mode:minorSixthDiminished":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"mode:phrygian":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:i-♭VI-iv-V":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:i-♭VII-♭VI-♭VII":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:I-I\/3-IV-V":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:i-iv-♭VII-♭III-♭VI-ii°-V-i":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:I-vi-IV-V":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:i*2-iv*2":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:IV-I\/3-ii-V":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:IV-V-iii-vi":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:v7-I7-IVmaj7*2":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"side:12":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"voices:5":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0}},"seen":[],"times":[],"version":3}
+986.92 file /course/notes.json.before
+  {"asked":1,"day":{"day":309,"done":[],"parts":{"progression":1},"tries":{}},"items":{"60":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"64":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"side:12":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":[],"times":[],"version":3}
+986.92 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":false,"chord":"progression:I-vi-IV-V","kind":"byear","notes":[60,64,67,60,64,69,60,65,69,62,67,71],"played":[60,64,67,60,64,69,60,65,69,62,67,71],"right":true,"seconds":5.333,"symbol":"7","velocities":[60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"progression:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½","kind":"byear","notes":[61,65,68,70,62,65,68,70,61,63,66,70,60,63,66,68,60,63,65,68,58,62,65,68,58,61,63,66,56,60,63,66],"played":[61,65,68,70,62,65,68,70,61,63,66,70,60,63,66,68,60,63,65,68,58,62,65,68,58,61,63,66,56,60,63,66],"right":true,"seconds":5.333,"symbol":"2","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"bass:iv7-♭VII7-Imaj7*2","kind":"byear","notes":[42,47,49],"played":[42,47,49],"right":true,"seconds":5.333,"symbol":"2","velocities":[60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"voices:5","kind":"byear","notes":[67,71,72,62,71,60,69,59,60,64],"played":[68,72,73,63,72,61,70,60,61,65],"right":false,"seconds":4.666,"symbol":"7","velocities":[60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"voices:5","key":7,"kind":"practice round","notes":[[0,67,1,2,0,-1,60,1,3],[0,71,0,2,0,-1,60,0,0],[480,72,0,2,0,-1,60,0,0],[960,62,1,2,0,-1,60,1,1],[960,71,0,2,0,-1,60,0,0],[1440,60,1,2,0,-1,60,1,1],[1440,69,0,2,0,-1,60,0,0],[1920,59,1,2,0,-1,60,1,0],[2400,60,1,2,0,-1,60,1,1],[2400,64,0,2,0,-1,60,0,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"voices:5","key":7,"kind":"practice round","notes":[[0,67,1,2,0,-1,60,1,3],[0,71,0,2,0,-1,60,0,0],[480,72,0,2,0,-1,60,0,0],[960,62,1,2,0,-1,60,1,1],[960,71,0,2,0,-1,60,0,0],[1440,60,1,2,0,-1,60,1,1],[1440,69,0,2,0,-1,60,0,0],[1920,59,1,2,0,-1,60,1,0],[2400,60,1,2,0,-1,60,1,1],[2400,64,0,2,0,-1,60,0,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"voices:5","key":7,"kind":"practice round","notes":[[0,67,1,2,0,-1,60,1,3],[0,71,0,2,0,-1,60,0,0],[480,72,0,2,0,-1,60,0,0],[960,62,1,2,0,-1,60,1,1],[960,71,0,2,0,-1,60,0,0],[1440,60,1,2,0,-1,60,1,1],[1440,69,0,2,0,-1,60,0,0],[1920,59,1,2,0,-1,60,1,0],[2400,60,1,2,0,-1,60,1,1],[2400,64,0,2,0,-1,60,0,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":false,"chord":"mode:harmonic","kind":"byear","notes":[66,68,69,71,73,74,77,78],"played":[66,68,69,71,73,74,77,78],"right":true,"seconds":3.333,"symbol":"25","velocities":[60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"mode:phrygian","kind":"byear","notes":[64,65,67,69,71,72,74,76],"played":[64,65,67,69,71,72,74,76],"right":true,"seconds":3.333,"symbol":"22","velocities":[60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"progression:IV-V-iii-vi","kind":"byear","notes":[62,66,69,64,68,71,64,68,73,66,69,73],"played":[62,66,69,64,68,71,64,68,73,66,69,73],"right":true,"seconds":5.333,"symbol":"10","velocities":[60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"mode:kumoi","kind":"byear","notes":[58,60,61,65,67,70],"played":[58,60,61,65,67,70],"right":true,"seconds":2.666,"symbol":"17","velocities":[60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"bass:I-♭VII-IV-I","kind":"byear","notes":[48,46,41,48],"played":[49,47,42,49],"right":false,"seconds":5.333,"symbol":"7","velocities":[60,60,60,60]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"bass:I-♭VII-IV-I","hand":1,"key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,60,1,0],[960,46,1,2,0,-1,60,1,0],[1920,41,1,2,0,-1,60,1,0],[2880,48,1,2,0,-1,60,1,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"bass:I-♭VII-IV-I","hand":1,"key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,60,1,0],[960,46,1,2,0,-1,60,1,0],[1920,41,1,2,0,-1,60,1,0],[2880,48,1,2,0,-1,60,1,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"bass:I-♭VII-IV-I","hand":1,"key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,60,1,0],[960,46,1,2,0,-1,60,1,0],[1920,41,1,2,0,-1,60,1,0],[2880,48,1,2,0,-1,60,1,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":false,"chord":"progression:IV-I\/3-ii-V","kind":"byear","notes":[66,70,73,65,68,73,66,70,75,68,72,75],"played":[67,71,74,66,69,74,67,71,76,69,73,76],"right":false,"seconds":5.333,"symbol":"2","velocities":[60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"progression:IV-I\/3-ii-V","hand":0,"key":2,"kind":"practice round","notes":[[0,66,0,2,0,-1,60,0,0],[0,70,0,2,0,-1,60,0,0],[0,73,0,2,0,-1,60,0,0],[960,65,0,2,0,-1,60,0,0],[960,68,0,2,0,-1,60,0,0],[960,73,0,2,0,-1,60,0,0],[1920,66,0,2,0,-1,60,0,0],[1920,70,0,2,0,-1,60,0,0],[1920,75,0,2,0,-1,60,0,0],[2880,68,0,2,0,-1,60,0,0],[2880,72,0,2,0,-1,60,0,0],[2880,75,0,2,0,-1,60,0,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"progression:IV-I\/3-ii-V","hand":0,"key":2,"kind":"practice round","notes":[[0,66,0,2,0,-1,60,0,0],[0,70,0,2,0,-1,60,0,0],[0,73,0,2,0,-1,60,0,0],[960,65,0,2,0,-1,60,0,0],[960,68,0,2,0,-1,60,0,0],[960,73,0,2,0,-1,60,0,0],[1920,66,0,2,0,-1,60,0,0],[1920,70,0,2,0,-1,60,0,0],[1920,75,0,2,0,-1,60,0,0],[2880,68,0,2,0,-1,60,0,0],[2880,72,0,2,0,-1,60,0,0],[2880,75,0,2,0,-1,60,0,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"progression:IV-I\/3-ii-V","hand":0,"key":2,"kind":"practice round","notes":[[0,66,0,2,0,-1,60,0,0],[0,70,0,2,0,-1,60,0,0],[0,73,0,2,0,-1,60,0,0],[960,65,0,2,0,-1,60,0,0],[960,68,0,2,0,-1,60,0,0],[960,73,0,2,0,-1,60,0,0],[1920,66,0,2,0,-1,60,0,0],[1920,70,0,2,0,-1,60,0,0],[1920,75,0,2,0,-1,60,0,0],[2880,68,0,2,0,-1,60,0,0],[2880,72,0,2,0,-1,60,0,0],[2880,75,0,2,0,-1,60,0,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":false,"chord":"progression:i-♭VI-iv-V","kind":"byear","notes":[69,72,76,69,72,77,69,74,77,68,71,76],"played":[70,73,77,70,73,78,70,75,78,69,72,77],"right":false,"seconds":5.333,"symbol":"22","velocities":[60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"progression:i-♭VI-iv-V","hand":0,"key":22,"kind":"practice round","notes":[[0,69,0,2,0,-1,60,0,0],[0,72,0,2,0,-1,60,0,0],[0,76,0,2,0,-1,60,0,0],[960,69,0,2,0,-1,60,0,0],[960,72,0,2,0,-1,60,0,0],[960,77,0,2,0,-1,60,0,0],[1920,69,0,2,0,-1,60,0,0],[1920,74,0,2,0,-1,60,0,0],[1920,77,0,2,0,-1,60,0,0],[2880,68,0,2,0,-1,60,0,0],[2880,71,0,2,0,-1,60,0,0],[2880,76,0,2,0,-1,60,0,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"progression:i-♭VI-iv-V","hand":0,"key":22,"kind":"practice round","notes":[[0,69,0,2,0,-1,60,0,0],[0,72,0,2,0,-1,60,0,0],[0,76,0,2,0,-1,60,0,0],[960,69,0,2,0,-1,60,0,0],[960,72,0,2,0,-1,60,0,0],[960,77,0,2,0,-1,60,0,0],[1920,69,0,2,0,-1,60,0,0],[1920,74,0,2,0,-1,60,0,0],[1920,77,0,2,0,-1,60,0,0],[2880,68,0,2,0,-1,60,0,0],[2880,71,0,2,0,-1,60,0,0],[2880,76,0,2,0,-1,60,0,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"progression:i-♭VI-iv-V","hand":0,"key":22,"kind":"practice round","notes":[[0,69,0,2,0,-1,60,0,0],[0,72,0,2,0,-1,60,0,0],[0,76,0,2,0,-1,60,0,0],[960,69,0,2,0,-1,60,0,0],[960,72,0,2,0,-1,60,0,0],[960,77,0,2,0,-1,60,0,0],[1920,69,0,2,0,-1,60,0,0],[1920,74,0,2,0,-1,60,0,0],[1920,77,0,2,0,-1,60,0,0],[2880,68,0,2,0,-1,60,0,0],[2880,71,0,2,0,-1,60,0,0],[2880,76,0,2,0,-1,60,0,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":false,"chord":"mode:minorBlues","kind":"byear","notes":[66,69,71,72,73,76,78],"played":[66,69,71,72,73,76,78],"right":true,"seconds":3.000,"symbol":"25","velocities":[60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"bass:I-IV-V-♭VI7-♭II*2","kind":"byear","notes":[45,50,52,53,46],"played":[45,50,52,53,46],"right":true,"seconds":7.999,"symbol":"10","velocities":[60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"progression:i*2-iv*2","kind":"byear","notes":[66,69,73,66,71,74],"played":[66,69,73,66,71,74],"right":true,"seconds":5.333,"symbol":"25","velocities":[60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2","kind":"byear","notes":[42,47,40,45,50,43,48],"played":[43,48,41,46,51,44,49],"right":false,"seconds":10.666,"symbol":"7","velocities":[60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2","hand":1,"key":7,"kind":"practice round","notes":[[0,42,1,2,0,-1,60,1,0],[960,47,1,2,0,-1,60,1,0],[1920,40,1,2,0,-1,60,1,-1],[2880,45,1,2,0,-1,60,1,0],[3840,50,1,2,0,-1,60,1,0],[4800,43,1,2,0,-1,60,1,0],[5760,48,1,2,0,-1,60,1,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2","hand":1,"key":7,"kind":"practice round","notes":[[0,42,1,2,0,-1,60,1,0],[960,47,1,2,0,-1,60,1,0],[1920,40,1,2,0,-1,60,1,-1],[2880,45,1,2,0,-1,60,1,0],[3840,50,1,2,0,-1,60,1,0],[4800,43,1,2,0,-1,60,1,0],[5760,48,1,2,0,-1,60,1,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2","hand":1,"key":7,"kind":"practice round","notes":[[0,42,1,2,0,-1,60,1,0],[960,47,1,2,0,-1,60,1,0],[1920,40,1,2,0,-1,60,1,-1],[2880,45,1,2,0,-1,60,1,0],[3840,50,1,2,0,-1,60,1,0],[4800,43,1,2,0,-1,60,1,0],[5760,48,1,2,0,-1,60,1,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":false,"chord":"progression:i-iv-♭VII-♭III-♭VI-ii°-V-i","kind":"byear","notes":[58,61,65,58,63,66,60,63,68,61,65,68,61,66,70,63,66,72,65,69,72,65,70,73],"played":[58,61,65,58,63,66,60,63,68,61,65,68,61,66,70,63,66,72,65,69,72,65,70,73],"right":true,"seconds":10.666,"symbol":"17","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"mode:hirajoshi","kind":"byear","notes":[58,60,61,65,66,70],"played":[58,60,61,65,66,70],"right":true,"seconds":2.666,"symbol":"17","velocities":[60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"bass:IV-I\/3-ii-V","kind":"byear","notes":[50,49,47,40],"played":[50,49,47,40],"right":true,"seconds":5.333,"symbol":"10","velocities":[60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"progression:I-I\/3-IV-V","kind":"byear","notes":[69,73,76,69,73,76,69,74,78,68,71,76],"played":[69,73,76,69,73,76,69,74,78,68,71,76],"right":true,"seconds":5.333,"symbol":"10","velocities":[60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"mode:majorPentatonic","kind":"byear","notes":[61,63,65,68,70,73],"played":[62,64,66,69,71,74],"right":false,"seconds":2.666,"symbol":"2","velocities":[60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"mode:majorPentatonic","hand":0,"key":2,"kind":"practice round","notes":[[0,61,0,2,0,-1,60,0,0],[240,63,0,2,0,-1,60,0,0],[480,65,0,2,0,-1,60,0,0],[720,68,0,2,0,-1,60,0,0],[960,70,0,2,0,-1,60,0,0],[1200,73,0,2,0,-1,60,0,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"mode:majorPentatonic","hand":0,"key":2,"kind":"practice round","notes":[[0,61,0,2,0,-1,60,0,0],[240,63,0,2,0,-1,60,0,0],[480,65,0,2,0,-1,60,0,0],[720,68,0,2,0,-1,60,0,0],[960,70,0,2,0,-1,60,0,0],[1200,73,0,2,0,-1,60,0,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"mode:majorPentatonic","hand":0,"key":2,"kind":"practice round","notes":[[0,61,0,2,0,-1,60,0,0],[240,63,0,2,0,-1,60,0,0],[480,65,0,2,0,-1,60,0,0],[720,68,0,2,0,-1,60,0,0],[960,70,0,2,0,-1,60,0,0],[1200,73,0,2,0,-1,60,0,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":false,"chord":"progression:v7-I7-IVmaj7*2","kind":"byear","notes":[68,71,75,78,68,71,73,77,66,70,73,77],"played":[69,72,76,79,69,72,74,78,67,71,74,78],"right":false,"seconds":5.333,"symbol":"2","velocities":[60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"progression:v7-I7-IVmaj7*2","hand":0,"key":2,"kind":"practice round","notes":[[0,68,0,2,0,-1,60,0,0],[0,71,0,2,0,-1,60,0,0],[0,75,0,2,0,-1,60,0,0],[0,78,0,2,0,-1,60,0,0],[960,68,0,2,0,-1,60,0,0],[960,71,0,2,0,-1,60,0,0],[960,73,0,2,0,-1,60,0,0],[960,77,0,2,0,-1,60,0,0],[1920,66,0,2,0,-1,60,0,0],[1920,70,0,2,0,-1,60,0,0],[1920,73,0,2,0,-1,60,0,0],[1920,77,0,2,0,-1,60,0,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"progression:v7-I7-IVmaj7*2","hand":0,"key":2,"kind":"practice round","notes":[[0,68,0,2,0,-1,60,0,0],[0,71,0,2,0,-1,60,0,0],[0,75,0,2,0,-1,60,0,0],[0,78,0,2,0,-1,60,0,0],[960,68,0,2,0,-1,60,0,0],[960,71,0,2,0,-1,60,0,0],[960,73,0,2,0,-1,60,0,0],[960,77,0,2,0,-1,60,0,0],[1920,66,0,2,0,-1,60,0,0],[1920,70,0,2,0,-1,60,0,0],[1920,73,0,2,0,-1,60,0,0],[1920,77,0,2,0,-1,60,0,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"progression:v7-I7-IVmaj7*2","hand":0,"key":2,"kind":"practice round","notes":[[0,68,0,2,0,-1,60,0,0],[0,71,0,2,0,-1,60,0,0],[0,75,0,2,0,-1,60,0,0],[0,78,0,2,0,-1,60,0,0],[960,68,0,2,0,-1,60,0,0],[960,71,0,2,0,-1,60,0,0],[960,73,0,2,0,-1,60,0,0],[960,77,0,2,0,-1,60,0,0],[1920,66,0,2,0,-1,60,0,0],[1920,70,0,2,0,-1,60,0,0],[1920,73,0,2,0,-1,60,0,0],[1920,77,0,2,0,-1,60,0,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":false,"chord":"mode:minorSixthDiminished","kind":"byear","notes":[57,59,60,62,64,65,66,68,69],"played":[58,60,61,63,65,66,67,69,70],"right":false,"seconds":3.666,"symbol":"22","velocities":[60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"mode:minorSixthDiminished","hand":0,"key":22,"kind":"practice round","notes":[[0,57,0,2,0,-1,60,0,-2],[240,59,0,2,0,-1,60,0,-1],[480,60,0,2,0,-1,60,0,-1],[720,62,0,2,0,-1,60,0,0],[960,64,0,2,0,-1,60,0,0],[1200,65,0,2,0,-1,60,0,0],[1440,66,0,2,0,-1,60,0,0],[1680,68,0,2,0,-1,60,0,0],[1920,69,0,2,0,-1,60,0,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"mode:minorSixthDiminished","hand":0,"key":22,"kind":"practice round","notes":[[0,57,0,2,0,-1,60,0,-2],[240,59,0,2,0,-1,60,0,-1],[480,60,0,2,0,-1,60,0,-1],[720,62,0,2,0,-1,60,0,0],[960,64,0,2,0,-1,60,0,0],[1200,65,0,2,0,-1,60,0,0],[1440,66,0,2,0,-1,60,0,0],[1680,68,0,2,0,-1,60,0,0],[1920,69,0,2,0,-1,60,0,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"mode:minorSixthDiminished","hand":0,"key":22,"kind":"practice round","notes":[[0,57,0,2,0,-1,60,0,-2],[240,59,0,2,0,-1,60,0,-1],[480,60,0,2,0,-1,60,0,-1],[720,62,0,2,0,-1,60,0,0],[960,64,0,2,0,-1,60,0,0],[1200,65,0,2,0,-1,60,0,0],[1440,66,0,2,0,-1,60,0,0],[1680,68,0,2,0,-1,60,0,0],[1920,69,0,2,0,-1,60,0,0]],"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":false,"chord":"progression:i-♭VII-♭VI-♭VII","kind":"byear","notes":[66,69,73,64,68,71,62,66,69,64,68,71],"played":[66,69,73,64,68,71,62,66,69,64,68,71],"right":true,"seconds":5.333,"symbol":"25","velocities":[60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"bass:viiø7-III7-vi7*2","kind":"byear","notes":[48,41,46],"played":[48,41,46],"right":true,"seconds":5.333,"symbol":"2","velocities":[60,60,60]}
+986.92 file /statistics/2026-11-06.json
+  {"notes bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2":{"count":1,"points":0},"notes bass:I-♭VII-IV-I":{"count":1,"points":0},"notes bass:I-IV-V-♭VI7-♭II*2":{"count":1,"points":1},"notes bass:IV-I\/3-ii-V":{"count":1,"points":1},"notes bass:iv7-♭VII7-Imaj7*2":{"count":1,"points":1},"notes bass:viiø7-III7-vi7*2":{"count":1,"points":1},"notes mode:harmonic":{"count":1,"points":1},"notes mode:hirajoshi":{"count":1,"points":1},"notes mode:kumoi":{"count":1,"points":1},"notes mode:majorPentatonic":{"count":1,"points":0},"notes mode:minorBlues":{"count":1,"points":1},"notes mode:minorSixthDiminished":{"count":1,"points":0},"notes mode:phrygian":{"count":1,"points":1},"notes progression:i-♭VI-iv-V":{"count":1,"points":0},"notes progression:i-♭VII-♭VI-♭VII":{"count":1,"points":1},"notes progression:I-I\/3-IV-V":{"count":1,"points":1},"notes progression:i-iv-♭VII-♭III-♭VI-ii°-V-i":{"count":1,"points":1},"notes progression:I-vi-IV-V":{"count":1,"points":1},"notes progression:i*2-iv*2":{"count":1,"points":1},"notes progression:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½":{"count":1,"points":1},"notes progression:IV-I\/3-ii-V":{"count":1,"points":0},"notes progression:IV-V-iii-vi":{"count":1,"points":1},"notes progression:v7-I7-IVmaj7*2":{"count":1,"points":0},"notes voices:5":{"count":1,"points":0}}

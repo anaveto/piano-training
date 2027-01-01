@@ -1,0 +1,23 @@
+0.00 page: in one sharp
+0.00   8 staves, 8 with a clef, lines 12.0 points apart, 66 of 66 heads found again
+0.00   2 places read for words, taken for none: nothing read at 254, 1121 of the picture
+0.00   23 fingers, 71 places not sure, 0 of them likely
+0.00   bar 5: a figure had been read as a sign
+0.00   bar 2: a figure had been read as a sign
+0.00   bar 8: a figure had been read as a sign
+0.00   bar 6: a figure had been read as a sign
+0.00   bar 2: a figure had been read as a sign
+0.00   bar 7: a figure had been read as a sign
+0.00   bar 4: a figure had been read as a sign
+0.00   bar 6: a figure had been read as a sign
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   2 single small notes, 0 with the stroke, 2 without, 0 not clear
+0.00   bar 1: 1 sharps | right 0 C5(1):4, 480 D5(2):4, 960 E5(3):4, 1440 D5(4):4 | left 0 B2(5):4, 480 C3(4):4, 960 B2(3):4, 1440 A2(2):4
+0.00   bar 2: right 0 A4+E5(5):4, 480 D5:4, 960 A4+E5(5):4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   bar 3: right 0 A4+E#5(5):4, 480 C5:4, 960 A4+Eb5(5):4, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 4: right 0 D5:4, 480 A4+E5(5):4, 960 F5:4, 1440 A4+E5(5):4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   bar 5: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 C3+G3(5):4, 480 C3:4, 960 C3+G#3(5):4, 1440 A2:4
+0.00   bar 6: right 0 E5(3):4, 480 D5:4, 960 C#5(2):4, 1440 D5(1):4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   bar 7: right 0 B4:4, 480 G5(2):8g, 480 C5:4, 960 D5:4, 1440 G#5(2):8g, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 8: clef F4 right 0 | right 0 F3:4, 480 C3+G3(5):4, 960 A3:4, 1440 C3+G#3(5):4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4

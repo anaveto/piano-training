@@ -123,6 +123,15 @@ import Testing
         #expect(read.signsInWords == ["crescendo right 1.3", "stop right 2.2", "diminuendo left 2.2", "stop left 2.5"])
     }
 
+    /// The two lines of a long one are as close as one thick line for many spaces before they meet: it begins and ends where they meet.
+    @Test(arguments: [(0.0, 1.4, "crescendo"), (1.4, 0, "diminuendo")]) func aLongHairpin(_ open: Double, _ close: Double, _ name: String) throws {
+        let page = PrintedPage()
+        page.hairpin(PrintedPage.x(0, 0), PrintedPage.x(1, 960), PrintedPage.top(0, 0) + 7.5 * PrintedPage.u, open: open, close: close)
+        page.hairpin(PrintedPage.x(0, 480), PrintedPage.x(1, 480), PrintedPage.under(0, 3), open: open, close: close)
+        let read = try page.read().sheet
+        #expect(read.signsInWords == ["\(name) right 1.1", "\(name) left 1.2", "stop right 2.3", "stop left 2.2"])
+    }
+
     /// It begins anew in the next line with its lines apart.
     @Test func aHairpinOverTwoLines() throws {
         let page = PrintedPage(right: [[5, 6, 7, 6], [7, 6, 5, 6], [5, 6, 7, 6], [7, 6, 5, 6]], left: [[2, 3, 2, 1], [1, 2, 3, 2], [2, 3, 2, 1], [1, 2, 3, 2]])
@@ -220,6 +229,37 @@ import Testing
         #expect(read.marksInWords == [])
     }
 
+    /// "23" over one note is a number, or a change of finger: neither 2 nor 3 is its finger, and the page asks. Two fingers one over the other stay those of a chord.
+    @Test(arguments: ["23", "12", "35"]) func twoFiguresSideBySide(_ text: String) throws {
+        let page = PrintedPage()
+        for beat in 0..<4 { page.text("\(beat + 1)", PrintedPage.x(0, 480 * beat), PrintedPage.over(0, 1)) }
+        page.text(text, PrintedPage.x(1, 480), PrintedPage.over(1, 1))
+        let chord = page.note(1, 0, 1440, [4, 6])
+        page.change { $0.bars[1].voices[0].events[3] = chord }
+        page.text("1", PrintedPage.x(1, 1440), PrintedPage.over(1, 1)); page.text("3", PrintedPage.x(1, 1440), PrintedPage.over(1, 2.7))
+        let read = try page.read()
+        #expect(read.sheet.fingersInWords == ["right 1.1: 1", "right 1.2: 2", "right 1.3: 3", "right 1.4: 4", "right 2.4: 1 3"])
+        #expect(read.doubts.map(\.words) == ["A finger number in bar 2, right hand is not clear."])
+    }
+
+    /// In many letters a 6 looks much like a 5 and an 8 like a 3. They are no fingers; each 5 and each 3 beside them is one.
+    @Test(arguments: ["Helvetica", "Arial", "TimesNewRomanPSMT"]) func aSixIsNoFive(_ font: String) throws {
+        let page = PrintedPage()
+        for (place, digit) in [5, 4, 3, 5, 6, 3, 8, 5].enumerated() { page.text("\(digit)", PrintedPage.x(place / 4, place % 4 * 480), PrintedPage.over(place / 4, 1), font: font) }
+        let read = try page.read().sheet
+        #expect(read.fingersInWords == ["right 1.1: 5", "right 1.2: 4", "right 1.3: 3", "right 1.4: 5", "right 2.2: 3", "right 2.4: 5"])
+    }
+
+    /// A 5 that a slur goes through is found where figures are looked for a second time. The 6 beside it is none there, either.
+    @Test func aFiveOnASlurBesideASix() throws {
+        let page = PrintedPage(), x = PrintedPage.x(1, 960), y = PrintedPage.over(1, 4.1)
+        for (place, digit) in [5, 4, 3, 5, 6, 4].enumerated() { page.text("\(digit)", PrintedPage.x(place / 4, place % 4 * 480), PrintedPage.over(place / 4, 1)) }
+        page.text("5", x, y)
+        page.stroke(stride(from: -1, through: 1, by: 0.05).map { (x + 60 * $0, y + 6 - 2 * PrintedPage.u * (1 - $0 * $0)) }, 2)
+        let read = try page.read().sheet
+        #expect(read.fingersInWords == ["right 1.1: 5", "right 1.2: 4", "right 1.3: 3", "right 1.4: 5", "right 2.2: 4", "right 2.3: 5"])
+    }
+
     /// Two or three figures on a page are numbers of something else.
     @Test func aFewFiguresAreNoFingers() throws {
         let page = PrintedPage()
@@ -291,6 +331,15 @@ import Testing
         page.change { $0.bars[0].voices[0].events[1].marks = ["mordent"] }
         let read = try page.read().sheet
         #expect(read.marksInWords == ["right 1.3: trill-mark"])
+    }
+
+    /// A head over the notes that the reader left out is no ornament: the turn that it saw at this note, or at the one beside it, does not become another sign.
+    @Test(arguments: [0, 1], [9, 10]) func aHeadIsNoOrnament(_ event: Int, _ height: Int) throws {
+        let page = PrintedPage()
+        _ = page.note(0, 0, 480, [height], length: Sheet.Length(type: 2))
+        page.change { $0.bars[0].voices[0].events[event].marks = ["turn"] }
+        let read = try page.read().sheet
+        #expect(read.marksInWords == ["right 1.\(event + 1): turn"])
     }
 
     /// Between two notes it comes after the first one.

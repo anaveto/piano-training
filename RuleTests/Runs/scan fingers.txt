@@ -1,0 +1,49 @@
+0.00 page: bold letters
+0.00   4 staves, 4 with a clef, lines 12.0 points apart, 32 of 32 heads found again
+0.00   1 places read for words
+0.00   16 fingers, 30 places not sure, 9 of them likely
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   bar 1: right 0 C5(1):4, 480 D5(2):4, 960 E5(3):4, 1440 D5(4):4 | left 0 B2(5):4, 480 C3(4):4, 960 B2(3):4, 1440 A2(2):4
+0.00   bar 2: right 0 E5(5):4, 480 D5(4):4 {accent}, 960 C5(3):4, 1440 D5(1):4 | left 0 A2(1):4, 480 B2(1):4, 960 C3:4, 1440 B2(2):4
+0.00   bar 3: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3(3):4, 1440 B2:4
+0.00   bar 4: right 0 D5:4 {staccatissimo}, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   doubt: A finger number in bar 3, left hand is not clear.
+0.00   doubt: A finger number in bar 3, left hand is not clear.
+0.00   doubt: A finger number in bar 4, right hand is not clear.
+0.00   doubt: A finger number in bar 4, left hand is not clear.
+0.00   doubt: A finger number in bar 4, right hand is not clear.
+0.00   doubt: A finger number in bar 4, left hand is not clear.
+0.00   doubt: A finger number in bar 4, right hand is not clear.
+0.00   doubt: A finger number in bar 4, left hand is not clear.
+0.00   doubt: A finger number in bar 4, right hand is not clear.
+0.00 page: plain letters
+0.00   4 staves, 4 with a clef, lines 12.0 points apart, 32 of 32 heads found again
+0.00   1 places read for words
+0.00   16 fingers, 306 places not sure, 6 of them likely
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   bar 1: right 0 C5(1):4, 480 D5(2):4, 960 E5(3):4, 1440 D5(4):4 | left 0 B2(5):4, 480 C3(4):4, 960 B2(3):4, 1440 A2(2):4
+0.00   bar 2: right 0 E5(5):4, 480 D5(4):4 {accent}, 960 C5(3):4, 1440 D5(1):4 | left 0 A2(1):4, 480 B2(1):4, 960 C3:4, 1440 B2(2):4
+0.00   bar 3: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3(3):4, 1440 B2:4
+0.00   bar 4: right 0 D5:4 {staccatissimo}, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   doubt: A finger number in bar 3, left hand is not clear.
+0.00   doubt: A finger number in bar 3, left hand is not clear.
+0.00   doubt: A finger number in bar 4, right hand is not clear.
+0.00   doubt: A finger number in bar 4, right hand is not clear.
+0.00   doubt: A finger number in bar 4, right hand is not clear.
+0.00   doubt: A finger number in bar 4, right hand is not clear.
+0.00 page: the font of the signs
+0.00   4 staves, 4 with a clef, lines 12.0 points apart, 32 of 32 heads found again
+0.00   1 places read for words
+0.00   17 fingers, 16 places not sure, 4 of them likely
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   bar 1: right 0 C5(1):4, 480 D5(2):4, 960 E5(3):4, 1440 D5(4):4 | left 0 B2(5):4, 480 C3(4):4, 960 B2(3):4, 1440 A2(2):4
+0.00   bar 2: right 0 E5(5):4, 480 D5(4):4 {accent}, 960 C5(3):4, 1440 D5(1):4 | left 0 A2(1):4, 480 B2(1):4, 960 C3:4, 1440 B2(2):4
+0.00   bar 3: right 0 B4:4, 480 C5(2):4, 960 D5:4, 1440 A4(5):4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 4: right 0 D5:4 {staccatissimo}, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   doubt: A finger number in bar 4, right hand is not clear.
+0.00   doubt: A finger number in bar 4, right hand is not clear.
+0.00   doubt: A finger number in bar 4, right hand is not clear.
+0.00   doubt: A finger number in bar 4, right hand is not clear.

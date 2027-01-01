@@ -1,0 +1,339 @@
+0.00 “bass:0”
+    Lead sheets | #1= Left hand: only the note that each symbol names. The app plays the tune.
+    What a lead sheet is: #2= Just a tune with chord symbols above it. In sight reading every note is written; here you make the chords from the symbols.
+    On the page: #3= The chord symbols over empty bars: the app plays the tune. Only the first chord is written out, to show where to begin. The right notes of a bar appear when the next one begins.
+    What to play: #1
+    What the app plays: The tune.
+    Chord symbols: #4= The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note. m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, ø m7♭5. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number, or − or +: that note a half step lower or higher. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised.
+    What counts: #5= The right keys, those of the chords in any octave, on the beat, and held until the next chord. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+    How it goes on: #6= From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
+    From easy to hard: #7= Bass notes under a tune that the app plays; whole chords under it; the tune with bass notes, with chords, with shells; more notes under the tune; chords without their root; finally bass and chord in turn, a walking bass, and fills in the gaps of the tune. The tunes get harder, too.
+    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass
+0.00   waits: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   pushes: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   a piece: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   a piece that waits: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ Even or swung: #8= This tune is played both ways, so both are right. To be asked for swing: Tunes, on the page of Lead sheets. ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   a piece that is pushed: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ “Swing” over the music: #9= Of two eighths, or of two sixteenths where it says 16ths, play the first one longer: about 2 : 1 at slow tempos, closer to even at fast ones. To play a tune without it: Tunes, on the page of Lead sheets. ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   a practice round: Lead sheets | #1 ¦ Practice round: #10= Nothing of this round is graded or counted. After it the same music comes graded. ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ From easy to hard: #7 ¦ words Bar, Half step, Sharp ♯ and flat ♭, Octave, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   a practice round that waits: Lead sheets | #11= Left hand: only the note that each symbol names. The app plays the tune. No beat: play it as often as you like, then press Done. ¦ Practice round: #10 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ From easy to hard: #7 ¦ words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   in a check-up: Lead sheets | #1 | in a check-up ¦ On the page: #3 ¦ What counts: #5 ¦ In a check-up: #12= Nothing is explained yet: what you do not know is explained when you work on it. ¦ words  ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   in a check-up that waits: Lead sheets | #1 | in a check-up ¦ On the page: #3 ¦ What counts: #5 ¦ In a check-up: #12 ¦ words  ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   asked in C: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   asked in A minor: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   with its keys: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   loud: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   loud, in free tempo: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   in another key: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   swung: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ “Swing” over the music: #9 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   either: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ Even or swung: #8 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   with numerals: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   with its notes: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #13= The chord symbols and the notes: the app plays the tune. The chords are written out. ¦ Chord symbols: #4 ¦ What counts: #14= The right keys, those of the chords in the written octave, on the beat, and held until the next chord. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound. ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   with its notes, sought: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #13 ¦ Chord symbols: #4 ¦ What counts: #14 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   in quarters: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   as a Charleston: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   broken: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   under a left hand: Lead sheets | #15= Right hand the tune, left hand as in Made for the tests, on the notes of each chord. ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ What to play: #15 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, What to play, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   under a left hand that waits: Lead sheets | #15 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ What to play: #15 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, What to play, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   everything by hand: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   each once: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #16= Each passage comes once, and then the next one, however it went. ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   bars are scored: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   the octave counts: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   no bass is played: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   numbers: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   a beat: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   no beat: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   an echo: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   the page is empty: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   one key a day: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   the tune is played by the player: Lead sheets | #17= Left hand: only the note that each symbol names. ¦ What a lead sheet is: #2 ¦ On the page: #18= The chord symbols over empty bars. Only the first chord is written out, to show where to begin. The right notes of a bar appear when the next one begins. ¦ What to play: #17 ¦ What the app plays: Only the metronome. ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, What to play, What the app plays, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   a line alone: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   only the copy: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   other bars: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #16 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   another rule: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   everything by hand, sought: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   each once, sought: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #16 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   bars are scored, sought: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   the octave counts, sought: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   no bass is played, sought: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   numbers, sought: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   a beat, sought: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   no beat, sought: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   an echo, sought: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   the page is empty, sought: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   one key a day, sought: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   the tune is played by the player, sought: Lead sheets | #17 ¦ What a lead sheet is: #2 ¦ On the page: #18 ¦ What to play: #17 ¦ What the app plays: Only the metronome. ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, What to play, What the app plays, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   a line alone, sought: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   only the copy, sought: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   other bars, sought: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #16 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00   another rule, sought: Lead sheets | #1 ¦ What a lead sheet is: #2 ¦ On the page: #3 ¦ Chord symbols: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Lead sheets | #1= Left hand, What a lead sheet is, On the page, Chord symbols, What counts, How it goes on, From easy to hard
+0.00 “position:0”
+    Lead sheets | #19= Left hand: each chord from its root up. The app plays the tune.
+    What a lead sheet is: #2
+    On the page: #3
+    What to play: #19
+    What the app plays: The tune.
+    Chord symbols: #20= The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note. m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, ø m7♭5. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number, or − or +: that note a half step lower or higher. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised. Leave that bass note out here: a bass player would play it.
+    What counts: #21= The right keys, those of the chords in any octave, on the beat, and held until the next chord. In a chord a note may be doubled in another octave. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+    How it goes on: #6
+    From easy to hard: #7
+    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass
+0.00   waits: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   pushes: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   a piece: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   a piece that waits: Lead sheets | #19 ¦ Chord symbols: #20 ¦ Even or swung: #8 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   a piece that is pushed: Lead sheets | #19 ¦ Chord symbols: #20 ¦ “Swing” over the music: #9 ¦ What counts: #21 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts, words Beat, Bar, Half step, Sh
+0.00   a practice round: Lead sheets | #19 ¦ Practice round: #10 ¦ Chord symbols: #20 ¦ words Bar, Half step, Sharp ♯ and flat ♭, Octave, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts, How it goes on, words Beat, Bar, Half step, Sh
+0.00   a practice round that waits: Lead sheets | #22= Left hand: each chord from its root up. The app plays the tune. No beat: play it as often as you like, then press Done. ¦ Practice round: #10 ¦ Chord symbols: #20 ¦ words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts, How it goes on, words Beat, Bar, Half step, Sh
+0.00   in a check-up: Lead sheets | #19 | in a check-up ¦ What counts: #21 ¦ In a check-up: #12 ¦ words  ¦ without Lead sheets | #19= Left hand, What a lead sheet is, Chord symbols, What counts, How it goes on, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   in a check-up that waits: Lead sheets | #19 | in a check-up ¦ What counts: #21 ¦ In a check-up: #12 ¦ words  ¦ without Lead sheets | #19= Left hand, What a lead sheet is, Chord symbols, What counts, How it goes on, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   asked in C: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   asked in A minor: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   with its keys: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   loud: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   loud, in free tempo: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   in another key: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   swung: Lead sheets | #19 ¦ Chord symbols: #20 ¦ “Swing” over the music: #9 ¦ What counts: #21 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts, words Beat, Bar, Half step, Sh
+0.00   either: Lead sheets | #19 ¦ Chord symbols: #20 ¦ Even or swung: #8 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   with numerals: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   with its notes: Lead sheets | #19 ¦ On the page: #13 ¦ Chord symbols: #20 ¦ What counts: #14 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #19= Left hand, On the page, Chord symbols, What counts, words Beat, Bar, Half step, Sh
+0.00   with its notes, sought: Lead sheets | #19 ¦ On the page: #13 ¦ Chord symbols: #20 ¦ What counts: #14 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #19= Left hand, On the page, Chord symbols, What counts, words Beat, Bar, Half step, Sh
+0.00   in quarters: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   as a Charleston: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   broken: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   under a left hand: Lead sheets | #15 ¦ What to play: #15 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, What to play, Chord symbols, What counts
+0.00   under a left hand that waits: Lead sheets | #15 ¦ What to play: #15 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, What to play, Chord symbols, What counts
+0.00   everything by hand: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   each once: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ How it goes on: #16 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts, How it goes on
+0.00   bars are scored: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   the octave counts: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   no bass is played: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   numbers: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   a beat: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   no beat: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   an echo: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   the page is empty: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   one key a day: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   the tune is played by the player: Lead sheets | #23= Left hand: each chord from its root up. ¦ On the page: #18 ¦ What to play: #23 ¦ What the app plays: Only the metronome. ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, On the page, What to play, What the app plays, Chord symbols, What counts
+0.00   a line alone: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   only the copy: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   other bars: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ How it goes on: #16 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts, How it goes on
+0.00   another rule: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   everything by hand, sought: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   each once, sought: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ How it goes on: #16 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts, How it goes on
+0.00   bars are scored, sought: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   the octave counts, sought: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   no bass is played, sought: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   numbers, sought: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   a beat, sought: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   no beat, sought: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   an echo, sought: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   the page is empty, sought: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   one key a day, sought: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   the tune is played by the player, sought: Lead sheets | #23 ¦ On the page: #18 ¦ What to play: #23 ¦ What the app plays: Only the metronome. ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, On the page, What to play, What the app plays, Chord symbols, What counts
+0.00   a line alone, sought: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   only the copy, sought: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00   other bars, sought: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ How it goes on: #16 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts, How it goes on
+0.00   another rule, sought: Lead sheets | #19 ¦ Chord symbols: #20 ¦ What counts: #21 ¦ without Lead sheets | #19= Left hand, Chord symbols, What counts
+0.00 “roots:0”
+    Lead sheets | #24= Right hand the tune, left hand only the note that each symbol names.
+    What a lead sheet is: #2
+    On the page: #25= The tune, with the chord symbols above it. Only the first chord is written out, to show where to begin. The right notes of a bar appear when the next one begins.
+    What to play: #24
+    What the app plays: Only the metronome.
+    Chord symbols: #4
+    What counts: #5
+    How it goes on: #6
+    From easy to hard: #7
+    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass
+0.00   waits: Lead sheets | #24 ¦ On the page: #25 ¦ without Lead sheets | #24= Right hand , On the page
+0.00   in a check-up: Lead sheets | #24 | in a check-up ¦ On the page: #25 ¦ In a check-up: #12 ¦ words  ¦ without Lead sheets | #24= Right hand , What a lead sheet is, On the page, Chord symbols, How it goes on, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Lead sheets | #24 ¦ On the page: #25 ¦ without Lead sheets | #24= Right hand , On the page
+0.00   with its notes: Lead sheets | #24 ¦ On the page: #26= The tune, with the chord symbols above it. The chords are written out. ¦ What counts: #14 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #24= Right hand , On the page, What counts, words Beat, Bar, Half step, Sh
+0.00   everything by hand: Lead sheets | #24 ¦ On the page: #25 ¦ without Lead sheets | #24= Right hand , On the page
+0.00 “left:0”
+    Lead sheets | #27= Right hand the tune, left hand each chord, close to the one before.
+    What a lead sheet is: #2
+    On the page: #25
+    What to play: #27
+    What the app plays: Only the metronome.
+    Chord symbols: #20
+    What counts: #28= The right keys, those of the chords each chord in the position nearest to the one before, the first one in any octave, on the beat, and held until the next chord. In a chord a note may be doubled in another octave. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+    How it goes on: #6
+    From easy to hard: #7
+    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Shell, Walking bass
+0.00   waits: Lead sheets | #27 ¦ What counts: #28 ¦ without Lead sheets | #27= Right hand , What counts
+0.00   in a check-up: Lead sheets | #27 | in a check-up ¦ What counts: #28 ¦ In a check-up: #12 ¦ words  ¦ without Lead sheets | #27= Right hand , What a lead sheet is, Chord symbols, What counts, How it goes on, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Lead sheets | #27 ¦ What counts: #28 ¦ without Lead sheets | #27= Right hand , What counts
+0.00   with its notes: Lead sheets | #27 ¦ On the page: #26 ¦ What counts: #14 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #27= Right hand , On the page, What counts, words Beat, Bar, Half step, Sh
+0.00   everything by hand: Lead sheets | #27 ¦ What counts: #28 ¦ without Lead sheets | #27= Right hand , What counts
+0.00 “shell:0”
+    Lead sheets | #29= Right hand the tune, left hand root and seventh, or root and third, as the small line under the symbol says, close to the chord before.
+    What a lead sheet is: #2
+    On the page: #25
+    What to play: #29
+    What the app plays: Only the metronome.
+    Chord symbols: #20
+    What counts: #28
+    How it goes on: #6
+    From easy to hard: #7
+    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Shell, Walking bass
+0.00   waits: Lead sheets | #29 ¦ without Lead sheets | #29= Right hand 
+0.00   in a check-up: Lead sheets | #29 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Lead sheets | #29= Right hand , What a lead sheet is, Chord symbols, How it goes on, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Lead sheets | #29 ¦ without Lead sheets | #29= Right hand 
+0.00   with its notes: Lead sheets | #29 ¦ On the page: #26 ¦ What counts: #14 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #29= Right hand , On the page, What counts, words Beat, Bar, Half step, Sh
+0.00   everything by hand: Lead sheets | #29 ¦ without Lead sheets | #29= Right hand 
+0.00 “rootless:0”
+    Lead sheets | #30= Right hand the tune, left hand each chord without its root, close to the one before. The app plays the bass.
+    What a lead sheet is: #2
+    On the page: #25
+    What to play: #30
+    What the app plays: #31= The bass note of each chord.
+    Chord symbols: #4
+    What counts: #28
+    How it goes on: #6
+    From easy to hard: #7
+    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Shell, Walking bass
+0.00   waits: Lead sheets | #30 ¦ What the app plays: #31 ¦ without Lead sheets | #30= Right hand , What the app plays
+0.00   in a check-up: Lead sheets | #30 | in a check-up ¦ What the app plays: #31 ¦ In a check-up: #12 ¦ words  ¦ without Lead sheets | #30= Right hand , What a lead sheet is, What the app plays, Chord symbols, How it goes on, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Lead sheets | #30 ¦ What the app plays: #31 ¦ without Lead sheets | #30= Right hand , What the app plays
+0.00   with its notes: Lead sheets | #30 ¦ On the page: #26 ¦ What the app plays: #31 ¦ What counts: #14 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #30= Right hand , On the page, What the app plays, What counts, words Beat, Bar, Half step, Sh
+0.00   everything by hand: Lead sheets | #30 ¦ What the app plays: #31 ¦ without Lead sheets | #30= Right hand , What the app plays
+0.00 “under:0”
+    Lead sheets | #32= Right hand the tune with two notes of the chord under it, left hand the bass note.
+    What a lead sheet is: #2
+    On the page: #25
+    What to play: #32
+    What the app plays: Only the metronome.
+    Chord symbols: #4
+    What counts: #21
+    How it goes on: #6
+    From easy to hard: #7
+    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass
+0.00   waits: Lead sheets | #32 ¦ without Lead sheets | #32= Right hand 
+0.00   in a check-up: Lead sheets | #32 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Lead sheets | #32= Right hand , What a lead sheet is, Chord symbols, How it goes on, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Lead sheets | #32 ¦ without Lead sheets | #32= Right hand 
+0.00   with its notes: Lead sheets | #32 ¦ On the page: #26 ¦ What counts: #14 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #32= Right hand , On the page, What counts, words Beat, Bar, Half step, Sh
+0.00   everything by hand: Lead sheets | #32 ¦ without Lead sheets | #32= Right hand 
+0.00 “block:0”
+    Lead sheets | #33= Left hand the root, right hand the chord, close to the one before. The app plays the tune.
+    What a lead sheet is: #2
+    On the page: #3
+    What to play: #33
+    What the app plays: The tune.
+    Chord symbols: #4
+    What counts: #28
+    How it goes on: #6
+    From easy to hard: #7
+    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Shell, Walking bass
+0.00   waits: Lead sheets | #33 ¦ without Lead sheets | #33= Left hand t
+0.00   in a check-up: Lead sheets | #33 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Lead sheets | #33= Left hand t, What a lead sheet is, Chord symbols, How it goes on, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Lead sheets | #33 ¦ without Lead sheets | #33= Left hand t
+0.00   with its notes: Lead sheets | #33 ¦ On the page: #13 ¦ What counts: #14 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #33= Left hand t, On the page, What counts, words Beat, Bar, Half step, Sh
+0.00   everything by hand: Lead sheets | #33 ¦ without Lead sheets | #33= Left hand t
+0.00 “guide:0”
+    Lead sheets | #34= Left hand the root, right hand third and seventh, close to the ones before. The app plays the tune.
+    What a lead sheet is: #2
+    On the page: #3
+    What to play: #34
+    What the app plays: The tune.
+    Chord symbols: #4
+    What counts: #28
+    How it goes on: #6
+    From easy to hard: #7
+    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Shell, Walking bass
+0.00   waits: Lead sheets | #34 ¦ without Lead sheets | #34= Left hand t
+0.00   in a check-up: Lead sheets | #34 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Lead sheets | #34= Left hand t, What a lead sheet is, Chord symbols, How it goes on, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Lead sheets | #34 ¦ without Lead sheets | #34= Left hand t
+0.00   with its notes: Lead sheets | #34 ¦ On the page: #13 ¦ What counts: #14 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #34= Left hand t, On the page, What counts, words Beat, Bar, Half step, Sh
+0.00   everything by hand: Lead sheets | #34 ¦ without Lead sheets | #34= Left hand t
+0.00 “spread:0”
+    Lead sheets | #35= Left hand third and seventh, right hand ninth and fifth, close to the chord before. The app plays the tune and the bass.
+    What a lead sheet is: #2
+    On the page: #3
+    What to play: #35
+    What the app plays: #36= The tune, and the bass note of each chord.
+    Chord symbols: #4
+    What counts: #28
+    How it goes on: #6
+    From easy to hard: #7
+    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Shell, Walking bass
+0.00   waits: Lead sheets | #35 ¦ What the app plays: #36 ¦ without Lead sheets | #35= Left hand t, What the app plays
+0.00   in a check-up: Lead sheets | #35 | in a check-up ¦ What the app plays: #36 ¦ In a check-up: #12 ¦ words  ¦ without Lead sheets | #35= Left hand t, What a lead sheet is, What the app plays, Chord symbols, How it goes on, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Lead sheets | #35 ¦ What the app plays: #36 ¦ without Lead sheets | #35= Left hand t, What the app plays
+0.00   with its notes: Lead sheets | #35 ¦ On the page: #13 ¦ What the app plays: #36 ¦ What counts: #14 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #35= Left hand t, On the page, What the app plays, What counts, words Beat, Bar, Half step, Sh
+0.00   everything by hand: Lead sheets | #35 ¦ What the app plays: #36 ¦ without Lead sheets | #35= Left hand t, What the app plays
+0.00 “stride:0”
+    Lead sheets | #37= Right hand the tune, left hand the bass note on the strong beats and the chord on the others.
+    What a lead sheet is: #2
+    On the page: #25
+    What to play: #37
+    What the app plays: Only the metronome.
+    Chord symbols: #4
+    What counts: #21
+    How it goes on: #6
+    From easy to hard: #7
+    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass
+0.00   waits: Lead sheets | #37 ¦ without Lead sheets | #37= Right hand 
+0.00   in a check-up: Lead sheets | #37 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Lead sheets | #37= Right hand , What a lead sheet is, Chord symbols, How it goes on, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Lead sheets | #37 ¦ without Lead sheets | #37= Right hand 
+0.00   with its notes: Lead sheets | #37 ¦ On the page: #26 ¦ What counts: #14 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #37= Right hand , On the page, What counts, words Beat, Bar, Half step, Sh
+0.00   everything by hand: Lead sheets | #37 ¦ without Lead sheets | #37= Right hand 
+0.00 “walking:0”
+    Lead sheets | #38= Right hand the tune, left hand the written bass line, in even steps.
+    What a lead sheet is: #2
+    On the page: #39= The tune, with the chord symbols above it. Only the first chord is written out, to show where to begin. The right notes of a bar appear when the next one begins. The bass line is written.
+    What to play: #38
+    What the app plays: Only the metronome.
+    Chord symbols: #4
+    What counts: #21
+    How it goes on: #6
+    From easy to hard: #7
+    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass
+0.00   waits: Lead sheets | #38 ¦ On the page: #39 ¦ without Lead sheets | #38= Right hand , On the page
+0.00   in a check-up: Lead sheets | #38 | in a check-up ¦ On the page: #39 ¦ In a check-up: #12 ¦ words  ¦ without Lead sheets | #38= Right hand , What a lead sheet is, On the page, Chord symbols, How it goes on, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Lead sheets | #38 ¦ On the page: #39 ¦ without Lead sheets | #38= Right hand , On the page
+0.00   with its notes: Lead sheets | #38 ¦ On the page: #40= The tune, with the chord symbols above it. The chords are written out. The bass line is written. ¦ What counts: #14 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #38= Right hand , On the page, What counts, words Beat, Bar, Half step, Sh
+0.00   everything by hand: Lead sheets | #38 ¦ On the page: #39 ¦ without Lead sheets | #38= Right hand , On the page
+0.00 “fills:0”
+    Lead sheets | #41= Where the tune pauses, the right hand fills in with the written notes of the chord. Left hand each chord, close to the one before.
+    What a lead sheet is: #2
+    On the page: #42= The tune, with the chord symbols above it. Only the first chord is written out, to show where to begin. The right notes of a bar appear when the next one begins. The fills are written out.
+    What to play: #41
+    What the app plays: Only the metronome.
+    Chord symbols: #4
+    What counts: #28
+    How it goes on: #6
+    From easy to hard: #7
+    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Shell, Walking bass
+0.00   waits: Lead sheets | #41 ¦ On the page: #42 ¦ without Lead sheets | #41= Where the t, On the page
+0.00   in a check-up: Lead sheets | #41 | in a check-up ¦ On the page: #42 ¦ In a check-up: #12 ¦ words  ¦ without Lead sheets | #41= Where the t, What a lead sheet is, On the page, Chord symbols, How it goes on, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Lead sheets | #41 ¦ On the page: #42 ¦ without Lead sheets | #41= Where the t, On the page
+0.00   with its notes: Lead sheets | #41 ¦ On the page: #43= The tune, with the chord symbols above it. The chords are written out. The fills are written out. ¦ What counts: #14 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Shell, Walking bass ¦ without Lead sheets | #41= Where the t, On the page, What counts, words Beat, Bar, Half step, Sh
+0.00   everything by hand: Lead sheets | #41 ¦ On the page: #42 ¦ without Lead sheets | #41= Where the t, On the page
+0.00 “none:0”
+    no guide
+0.00 about it
+    Lead sheets | #44= Just a tune with chord symbols: you make up the rest.
+    What it is good for: #45= Playing songs and jazz standards from a songbook, alone or with a singer.
+    How hard: #46= So hard that you get 80 to 90% right: easier after mistakes, harder when it goes well.
+    From easy to hard: #47= Bass notes under a tune that the app plays, whole chords under it, then tune and chords together, and finally bass and chord in turn and a walking bass.
+    By hand: #48= Switch “Automatic” off to choose everything on this page.
+    words Chord, Bass note, Walking bass
+0.00 about it, everything by hand: Lead sheets | #44 ¦ What it is good for: #45 ¦ How hard: #46 ¦ From easy to hard: #47 ¦ By hand: #48 ¦ words Chord, Bass note, Walking bass
+0.00 about it, each once: Lead sheets | #44 ¦ What it is good for: #45 ¦ How hard: #46 ¦ From easy to hard: #47 ¦ By hand: #48 ¦ words Chord, Bass note, Walking bass
+0.00 about it, bars are scored: Lead sheets | #44 ¦ What it is good for: #45 ¦ How hard: #46 ¦ From easy to hard: #47 ¦ By hand: #48 ¦ words Chord, Bass note, Walking bass
+0.00 about it, the octave counts: Lead sheets | #44 ¦ What it is good for: #45 ¦ How hard: #46 ¦ From easy to hard: #47 ¦ By hand: #48 ¦ words Chord, Bass note, Walking bass
+0.00 about it, no bass is played: Lead sheets | #44 ¦ What it is good for: #45 ¦ How hard: #46 ¦ From easy to hard: #47 ¦ By hand: #48 ¦ words Chord, Bass note, Walking bass
+0.00 about it, numbers: Lead sheets | #44 ¦ What it is good for: #45 ¦ How hard: #46 ¦ From easy to hard: #47 ¦ By hand: #48 ¦ words Chord, Bass note, Walking bass
+0.00 about it, a beat: Lead sheets | #44 ¦ What it is good for: #45 ¦ How hard: #46 ¦ From easy to hard: #47 ¦ By hand: #48 ¦ words Chord, Bass note, Walking bass
+0.00 about it, no beat: Lead sheets | #44 ¦ What it is good for: #45 ¦ How hard: #46 ¦ From easy to hard: #47 ¦ By hand: #48 ¦ words Chord, Bass note, Walking bass
+0.00 about it, an echo: Lead sheets | #44 ¦ What it is good for: #45 ¦ How hard: #46 ¦ From easy to hard: #47 ¦ By hand: #48 ¦ words Chord, Bass note, Walking bass
+0.00 about it, the page is empty: Lead sheets | #44 ¦ What it is good for: #45 ¦ How hard: #46 ¦ From easy to hard: #47 ¦ By hand: #48 ¦ words Chord, Bass note, Walking bass
+0.00 about it, one key a day: Lead sheets | #44 ¦ What it is good for: #45 ¦ How hard: #46 ¦ From easy to hard: #47 ¦ By hand: #48 ¦ words Chord, Bass note, Walking bass
+0.00 about it, the tune is played by the player: Lead sheets | #44 ¦ What it is good for: #45 ¦ How hard: #46 ¦ From easy to hard: #47 ¦ By hand: #48 ¦ words Chord, Bass note, Walking bass
+0.00 about it, a line alone: Lead sheets | #44 ¦ What it is good for: #45 ¦ How hard: #46 ¦ From easy to hard: #47 ¦ By hand: #48 ¦ words Chord, Bass note, Walking bass
+0.00 about it, only the copy: Lead sheets | #44 ¦ What it is good for: #45 ¦ How hard: #46 ¦ From easy to hard: #47 ¦ By hand: #48 ¦ words Chord, Bass note, Walking bass
+0.00 about it, other bars: Lead sheets | #44 ¦ What it is good for: #45 ¦ How hard: #49= So hard that you get 60 to 75% right: easier after mistakes, harder when it goes well. ¦ From easy to hard: #47 ¦ By hand: #48 ¦ words Chord, Bass note, Walking bass
+0.00 about it, another rule: Lead sheets | #44 ¦ What it is good for: #45 ¦ How hard: #46 ¦ From easy to hard: #47 ¦ By hand: #48 ¦ words Chord, Bass note, Walking bass

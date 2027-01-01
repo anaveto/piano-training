@@ -1,0 +1,28 @@
+0.00 all bars: 0 notes, ["Repeat begins, bar 2", "Repeat ends, bar 3", "Final bar line, bar 4"]
+0.00   without Repeat begins, bar 2: bar 2: - repeat begins
+0.00   without Repeat ends, bar 3: bar 3: - repeat ends
+0.00   without Final bar line, bar 4: bar 4: - bar line light-heavy
+0.00 the right hand: 0 notes, ["Repeat begins, bar 2", "Repeat ends, bar 3", "Final bar line, bar 4"]
+0.00   without Repeat begins, bar 2: bar 2: - repeat begins
+0.00   without Repeat ends, bar 3: bar 3: - repeat ends
+0.00 the left hand of a bar: 0 notes, ["Repeat begins"]
+0.00   without Repeat begins: bar 2: - repeat begins
+0.00 nothing: 0 notes, []
+0.00 bars that are not there: 0 notes, []
+0.00 the first note: 1 notes, []
+0.00 to the left hand: 2 notes, []
+0.00 to the left hand, from there: 2 notes, []
+0.00 over the bar line: 3 notes, []
+0.00 over the bar line, from there: 3 notes, []
+0.00 to the last bar: 7 notes, []
+0.00 to the last bar, from there: 7 notes, []
+0.00 to nothing: 1 notes, []
+0.00 to nothing, from there: 1 notes, []
+0.00 0.0: 1 notes, []
+0.00 0.1: 1 notes, []
+0.00 1.0: 1 notes, []
+0.00 1.1: 1 notes, []
+0.00 2.0: 1 notes, []
+0.00 2.1: 1 notes, []
+0.00 3.0: 1 notes, []
+0.00 3.1: 1 notes, []

@@ -29,6 +29,13 @@ import Testing
         #expect(own.movements == [0..<1, 1..<3] && own.bars[0].isFirst == nil)
     }
 
+    /// A heading in capitals is written small, but its number keeps them; one that the page has in small letters stays as it is.
+    @Test(arguments: [("II. ROMANZE", "II. Romanze"), ("MENUETTO II", "Menuetto II"), ("XIV. AIR", "XIV. Air"), ("ROMANZE", "Romanze"), ("VIVACE", "Vivace"), ("II. Romanze", "II. Romanze")]) func aHeadingInCapitals(_ printed: String, _ name: String) {
+        var own = sheet([(0, "C4:1 | D4:1 | E4:1 | F4:1")])
+        (own.bars[2].isFirst, own.bars[2].signs) = (true, [.init(name: "movement", staff: 0, tick: 0, text: printed)])
+        #expect(own.name(ofMovement: 2..<4) == name)
+    }
+
     /// Nothing else that stood in the bar goes over with the name: not how loud it began, nor bold words in the middle of it.
     @Test func onlyTheNameGoesOver() {
         var own = sheet([(0, "C4:1 | D4:1 | E4:1")])

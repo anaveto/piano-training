@@ -3,8 +3,11 @@ import os
 
 private final class Here {}
 
-/// The app's files lie in the bundle of the tests, not in that of the program that runs them.
-enum Bundle { static let main = Foundation.Bundle(for: Here.self) }
+/// The app's files lie in the bundle of the tests, not in that of the program that runs them; or in the folder that a suite has made before anything asked for one of them (MadeMusic.swift).
+enum Bundle {
+    nonisolated(unsafe) static var made: URL?, isRead = false
+    static let main = { isRead = true; return made.flatMap(Foundation.Bundle.init(url:)) ?? Foundation.Bundle(for: Here.self) }()
+}
 
 /// What the app keeps lies in the folder of these tests, apart from the Mac's user and from other tests that run at the same time, of this tree or of another.
 final class UserDefaults: Foundation.UserDefaults, @unchecked Sendable {
@@ -28,6 +31,13 @@ extension URL {
     }
 }
 
+/// The day and hour, where a test sets it: what is kept with its date is the same in each run then.
+enum Today { nonisolated(unsafe) static var held: Date? }
+extension Date {
+    static var now: Date { Today.held ?? Date(timeIntervalSinceReferenceDate: CFAbsoluteTimeGetCurrent()) }
+    init() { self = .now }
+}
+
 /// What of these lies on few keys is known: it is looked for beside everything else.
 @MainActor func known(_ subject: Subject, _ items: [String], on room: Room) async {
     let own = Lying.of(subject)!
@@ -38,6 +48,7 @@ extension URL {
 @MainActor func begin() {
     if let lacking { print("error: wrong start: \(lacking)"); exit(2) }
     Chance.begin()
+    Today.held = nil
     Hand.stopAll()
     UserDefaults.standard.removePersistentDomain(forName: UserDefaults.name)
     UserDefaults.standard.register(defaults: ["checkUp": false])

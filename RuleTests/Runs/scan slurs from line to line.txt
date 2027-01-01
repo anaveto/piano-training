@@ -1,0 +1,20 @@
+0.00 page: six lines
+0.00   12 staves, 12 with a clef, lines 12.0 points apart, 96 of 97 heads found again
+0.00   11 places read for words, taken for none: nothing read at 200, 458 of the picture, nothing read at 200, 1354 of the picture, nothing read at 286, 693 of the picture, nothing read at 286, 1450 of the picture, nothing read at 834, 362 of the picture, nothing read at 867, 789 of the picture, nothing read at 930, 128 of the picture, nothing read at 931, 1354 of the picture, nothing read at 930, 1448 of the picture, nothing read at 930, 1778 of the picture, nothing read at 1010, 459 of the picture
+0.00   0 hairpins
+0.00   5 slurs seen, 0 by the reader, 5 kept
+0.00   1 single small notes, 0 with the stroke, 0 without, 1 not clear
+0.00   bar 1: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   bar 3: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 4: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   bar 5: right 0 G5:8g {slash}, 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 6: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   bar 7: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 8: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   bar 9: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 10: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4 | light-light
+0.00   bar 11: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 12: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   slurs 2/1/1 to 3/1/2, 2/0/2 to 3/0/1, 4/0/3 to 5/0/1, 6/0/1 to 7/0/0, 8/1/2 to 9/1/0
+0.00   asked about the small notes 5/0/0

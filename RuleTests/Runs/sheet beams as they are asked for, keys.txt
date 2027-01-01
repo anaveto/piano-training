@@ -1,0 +1,124 @@
+0.00 in -7: 47...82 26 lines ab6fe200c3b22ec9, -7 - - - - - - -, fits true
+0.00 in -6: "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key -6
+  0: Gb4:8 Ab4:8 Bb4:8 Cb5:8 Db5:8 Cb5:8 Bb4:8 Ab4:8
+  1: Gb2:4 Gb2:8 Ab2:8 Bb2:4. Cb3:8
+bar 1
+  0: Gb4:8 Ab4:8/off Bb4:8 Cb5:8/on Db5:8/on Cb5:8/on Bb4:8 Ab4:8/off
+  1: Gb2:8 r:8 Gb2:8 r:8 Gb2:16 r:16 Gb2:16 r:16 Gb2:4
+bar 2
+  0: Gb4:16 Ab4:16 Bb4:8 Cb5:8 Db5:16 Eb5:16 Db5:8 Cb5:8 Bb4:8 Ab4:8
+  1: Gb2:2 Gb2:8 Ab2:8 Bb2:8 Cb3:8
+bar 3
+  0: Gb4:8. Ab4:16 Bb4:16 Cb5:8. Db5:8 r:8 Eb5:8 F5:8
+  1: Gb2:1
+bar 4
+  0: Gb4:8 Ab4:4 Bb4:8 Cb5:8 Db5:4 Eb5:8
+  1: r:8 Gb2:8 Ab2:8 r:8 Gb2:8. r:16 Gb2:4
+bar 5
+  0: Gb4:32 Ab4:32 Bb4:16 Cb5:8 Db5:64 Cb5:64 Bb4:32 Ab4:16 Gb4:8 Ab4:8/on Bb4:16/on Ab4:16/on Bb4:8/on Ab4:8 Gb4:8
+  1: Gb2:1
+bar 6
+  0: Gb4:16g Ab4:16g Bb4:4 Ab4:16g/off Bb4:16g Cb5~:4 Cb5:8 Gb4:8g Db5:8 r:4
+  1: Gb2:2 Gb2:128 Ab2:128 Bb2:64 Cb3:32 Db3:16 Gb2:8 Gb2:4
+bar 7
+  0: Gb4:8/on Ab4:8/on Bb4:8/on Cb5:8/on Db5:8/on Cb5:8/on Bb4:8/on Ab4:8/on
+  1: Gb2:1, fits true
+0.00 in -5: 49...84 26 lines cff91f52f0c04d4b, -5 - - - - - - -, fits true
+0.00 in -4: 44...79 26 lines c637f3c07842ba59, -4 - - - - - - -, fits true
+0.00 in -3: 51...86 26 lines 3a99fb5d58cb495c, -3 - - - - - - -, fits true
+0.00 in -2: 46...81 26 lines 995e5e1150cc8d10, -2 - - - - - - -, fits true
+0.00 in -1: 41...76 26 lines 6a75a165e3152839, -1 - - - - - - -, fits true
+0.00 in 0: 48...83 26 lines 5bc100ebb8f17c91, 0 - - - - - - -, fits true
+0.00 in 1: "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 1
+  0: G4:8 A4:8 B4:8 C5:8 D5:8 C5:8 B4:8 A4:8
+  1: G2:4 G2:8 A2:8 B2:4. C3:8
+bar 1
+  0: G4:8 A4:8/off B4:8 C5:8/on D5:8/on C5:8/on B4:8 A4:8/off
+  1: G2:8 r:8 G2:8 r:8 G2:16 r:16 G2:16 r:16 G2:4
+bar 2
+  0: G4:16 A4:16 B4:8 C5:8 D5:16 E5:16 D5:8 C5:8 B4:8 A4:8
+  1: G2:2 G2:8 A2:8 B2:8 C3:8
+bar 3
+  0: G4:8. A4:16 B4:16 C5:8. D5:8 r:8 E5:8 F#5:8
+  1: G2:1
+bar 4
+  0: G4:8 A4:4 B4:8 C5:8 D5:4 E5:8
+  1: r:8 G2:8 A2:8 r:8 G2:8. r:16 G2:4
+bar 5
+  0: G4:32 A4:32 B4:16 C5:8 D5:64 C5:64 B4:32 A4:16 G4:8 A4:8/on B4:16/on A4:16/on B4:8/on A4:8 G4:8
+  1: G2:1
+bar 6
+  0: G4:16g A4:16g B4:4 A4:16g/off B4:16g C5~:4 C5:8 G4:8g D5:8 r:4
+  1: G2:2 G2:128 A2:128 B2:64 C3:32 D3:16 G2:8 G2:4
+bar 7
+  0: G4:8/on A4:8/on B4:8/on C5:8/on D5:8/on C5:8/on B4:8/on A4:8/on
+  1: G2:1, fits true
+0.00 in 2: 50...85 26 lines a2054c97e5c82587, 2 - - - - - - -, fits true
+0.00 in 3: 45...80 26 lines 899f7fe758146c52, 3 - - - - - - -, fits true
+0.00 in 4: 52...87 26 lines 52e97e8379b4056, 4 - - - - - - -, fits true
+0.00 in 5: 47...82 26 lines f359e29a0a1e854c, 5 - - - - - - -, fits true
+0.00 in 6: 42...77 26 lines 30c04ef23b738441, 6 - - - - - - -, fits true
+0.00 in 7: 49...84 26 lines 6e7cfe514b1f6b7f, 7 - - - - - - -, fits true
+0.00 bars 0..<1 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: C5:8 D5:8 E5:8 F5:8 G5:8 F5:8 E5:8 D5:8
+  1: C3:4 C3:8 D3:8 E3:4. F3:8
+bar 1
+480 long
+  0: C5:4
+  1: C3:4
+0.00 without the beat after them 5 lines 9c05718c875b2ae8, slurs 0
+0.00 bars 4..<8 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: C5:8 D5:4 E5:8 F5:8 G5:4 A5:8
+  1: r:8 C3:8 D3:8 r:8 C3:8. r:16 C3:4
+bar 1
+  0: C5:32 D5:32 E5:16 F5:8 G5:64 F5:64 E5:32 D5:16 C5:8 D5:8/on E5:16/on D5:16/on E5:8/on D5:8 C5:8
+  1: C3:1
+bar 2
+  0: C5:16g D5:16g E5:4 D5:16g/off E5:16g F5~:4 F5:8 C5:8g G5:8 r:4
+  1: C3:2 C3:128 D3:128 E3:64 F3:32 G3:16 C3:8 C3:4
+bar 3
+  0: C5:8/on D5:8/on E5:8/on F5:8/on G5:8/on F5:8/on E5:8/on D5:8/on
+  1: C3:1
+0.00 without the beat after them 14 lines ace9914adde049f9, slurs 0
+0.00 bars 1..<3 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: C5:8 D5:8/off E5:8 F5:8/on G5:8/on F5:8/on E5:8 D5:8/off
+  1: C3:8 r:8 C3:8 r:8 C3:16 r:16 C3:16 r:16 C3:4
+bar 1
+  0: C5:16 D5:16 E5:8 F5:8 G5:16 A5:16 G5:8 F5:8 E5:8 D5:8
+  1: C3:2 C3:8 D3:8 E3:8 F3:8
+bar 2
+480 long
+  0: C5:4
+  1: C3:4
+0.00 without the beat after them 8 lines 76fcca437ed5a7d1, slurs 0
+0.00 bars 2..<5 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: C5:16 D5:16 E5:8 F5:8 G5:16 A5:16 G5:8 F5:8 E5:8 D5:8
+  1: C3:2 C3:8 D3:8 E3:8 F3:8
+bar 1
+  0: C5:8. D5:16 E5:16 F5:8. G5:8 r:8 A5:8 B5:8
+  1: C3:1
+bar 2
+  0: C5:8 D5:4 E5:8 F5:8 G5:4 A5:8
+  1: r:8 C3:8 D3:8 r:8 C3:8. r:16 C3:4
+bar 3
+480 long
+  0: C5:4
+  1: C3:4
+0.00 without the beat after them 11 lines 34265331b693c255, slurs 0
+0.00 without what earlier versions did not keep: 26 lines 5bc100ebb8f17c91, fitted 27 lines 1a2af5124f6bfeb8, loose groups [0, 0, 0, 0, 0, 0, 0, 0], in bar 99 0

@@ -1,0 +1,50 @@
+0.00 lines [Range(0..<4)], missing [], reasons [], unread []
+spots 0.0.0.0 0.0.1.0 0.1.0.0 1.0.0.0 1.0.1.0 1.1.0.0 2.0.0.0 2.0.1.0 2.1.0.0 3.0.0.0 3.0.1.0 3.1.0.0
+C 4/4, exercise 0, upbeat 0, 7680 long, swings [], counted ["0 4/4", "1920 4/4", "3840 4/4", "5760 4/4"], signs [], extras []
+note 0: 0+960:72 0.1 plain
+note 1: 960+960:72 0.1 plain
+note 2: 0+1920:48 1.5 plain
+note 3: 1920+960:74 0.1 plain
+note 4: 2880+960:72 0.1 plain
+note 5: 1920+1920:48 1.5 plain
+note 6: 3840+960:76 0.1 plain
+note 7: 4800+960:72 0.1 plain
+note 8: 3840+1920:48 1.5 plain
+note 9: 5760+960:77 0.1 plain
+note 10: 6720+960:72 0.1 plain
+note 11: 5760+1920:48 1.5 plain
+line 0
+from 0 to 7680, 20 high, staves 3 13, edges 37.5 69.3 99.4 129.8
+columns 0:8.9 960:22.5 1920:42.2 2880:55.8 3840:71.7 4800:85.2 5760:102 6720:115.5 7680:130
+-1: e050@0.7,6 e084@4.3,4 e084@4.3,6 e062@0.7,14 e084@4.3,14 e084@4.3,16 e044@37.7,4.5 e044@37.7,5.5 e044@37.7,14.5 e044@37.7,15.5 e044@98.1,4.5 e044@98.1,5.5 e044@98.1,14.5 e044@98.1,15.5 |0.1,3-,17*27 |36.7,3-,7*90 |37.5,3-,7*27 |36.7,13-,17*90 |37.5,13-,17*27 |36.7,7-,13*90 |37.5,7-,13*27 |69.3,3-,7*27 |69.3,13-,17*27 |69.3,7-,13*27 |98.7,3-,7*27 |99.4,3-,7*90 |98.7,13-,17*27 |99.4,13-,17*90 |98.7,7-,13*27 |99.4,7-,13*90 |129,3-,7*27 |129.8,3-,7*90 |129,13-,17*27 |129.8,13-,17*90 |129,7-,13*27 |129.8,7-,13*90 curve 7 -2.4,10 to 0.5,16.9 curve 7 -2.4,3.1 to 0.5,10
+0: e0a3@8.9,4.5 |9,4.7-,8*18
+1: e0a3@22.5,4.5 |22.5,4.7-,8*18
+2: e0a2@8.9,15.5
+3: e0a3@42.2,4 |42.3,4.2-,7.5*18
+4: e0a3@55.8,4.5 |55.8,4.7-,8*18
+5: e0a2@42.2,15.5
+6: e0a3@71.7,3.5 |71.7,3.7-,7*18
+7: e0a3@85.2,4.5 |85.2,4.7-,8*18
+8: e0a2@71.7,15.5
+9: e0a3@102,3 |102.1,3.2-,6.5*18
+10: e0a3@115.5,4.5 |115.6,4.7-,8*18
+11: e0a2@102,15.5
+0.00 line 0 where the music goes on: -1: e050@0.7,6 e084@4.3,4 e084@4.3,6 e062@0.7,14 e084@4.3,14 e084@4.3,16 e044@37.7,4.5 e044@37.7,5.5 e044@37.7,14.5 e044@37.7,15.5 e044@98.1,4.5 e044@98.1,5.5 e044@98.1,14.5 e044@98.1,15.5 |0.1,3-,17*27 |36.7,3-,7*90 |37.5,3-,7*27 |36.7,13-,17*90 |37.5,13-,17*27 |36.7,7-,13*90 |37.5,7-,13*27 |69.3,3-,7*27 |69.3,13-,17*27 |69.3,7-,13*27 |98.7,3-,7*27 |99.4,3-,7*90 |98.7,13-,17*27 |99.4,13-,17*90 |98.7,7-,13*27 |99.4,7-,13*90 |129.8,3-,7*27 |129.8,13-,17*27 |129.8,7-,13*27 curve 7 -2.4,10 to 0.5,16.9 curve 7 -2.4,3.1 to 0.5,10
+0.00 1 bars at the most, tolerant, flowing, with empty voices: lines [Range(0..<1), Range(1..<2), Range(2..<3), Range(3..<4)], missing []
+line 0: 0 to 1920, 20 high, staves 3 13, 9 signs, 16 strokes, 2 curves, 0 words, 6 lines 9d5fa4bf13caad72
+line 1: 1920 to 3840, 20 high, staves 3 13, 9 signs, 22 strokes, 2 curves, 0 words, 6 lines 77cb056a860ce30e
+line 2: 3840 to 5760, 20 high, staves 3 13, 9 signs, 19 strokes, 2 curves, 0 words, 6 lines b8e27f61559bc780
+line 3: 5760 to 7680, 20 high, staves 3 13, 5 signs, 19 strokes, 2 curves, 0 words, 6 lines 70a93de32b467932
+notes 12 lines 9be0ba9d3494cde2, spots 12 lines c1b293962168b241
+0.00 2 bars at the most: lines [Range(0..<2), Range(2..<3), Range(3..<4)], missing []
+line 0: 0 to 3840, 20 high, staves 3 13, 16 signs, 24 strokes, 2 curves, 0 words, 9 lines 6991751dbec5d15e
+line 1: 3840 to 5760, 20 high, staves 3 13, 9 signs, 19 strokes, 2 curves, 0 words, 6 lines ff947ca92c238b6d
+line 2: 5760 to 7680, 20 high, staves 3 13, 5 signs, 19 strokes, 2 curves, 0 words, 6 lines 8c4f6b914fcf853f
+notes 12 lines 9be0ba9d3494cde2, spots 12 lines c1b293962168b241
+0.00 3 bars at the most, tolerant, with empty voices: lines [Range(0..<1), Range(1..<4)], missing []
+line 0: 0 to 1920, 20 high, staves 3 13, 9 signs, 16 strokes, 2 curves, 0 words, 6 lines a4f863b4c3093540
+line 1: 1920 to 7680, 20 high, staves 3 13, 19 signs, 38 strokes, 2 curves, 0 words, 12 lines 7aa8539a55490ec7
+notes 12 lines 9be0ba9d3494cde2, spots 12 lines c1b293962168b241
+0.00 8 bars at the most, tolerant, flowing: lines [Range(0..<4)], missing []
+line 0: 0 to 7680, 20 high, staves 3 13, 26 signs, 40 strokes, 2 curves, 0 words, 15 lines c2e5bf832ee3625d
+notes 12 lines 9be0ba9d3494cde2, spots 12 lines c1b293962168b241

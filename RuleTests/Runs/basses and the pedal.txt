@@ -1,0 +1,997 @@
+    log 1000.000 technique starts
+    log 1000.000 climb cadence:joined:1o2 key 7, graded(60) of 100; clean before: never, mistake before: none, clean today: [], 0 s today
+    log 1000.000 line 2 ready, in time; 0 exercises stood there, 0 s to play
+    log 1000.000 exercise cadence:joined:1o2 in C at 1004.5 from 0: C major: I–IV–V7–I, chords joined by the pedal
+60 quarter notes a minute · try at 60
+0.00 what to do, number 1: Scales and exercises: Pedal | Play it perfectly: every note right, even, on the beat.
+  What to play: The written notes.
+  Chords joined by the pedal: The pedal joins one chord to the next: lift it as you play the new chord, not before, and press it again at once, while your fingers still hold the keys.
+  What counts: Right notes, played evenly: each is compared with its neighbours, in time and in loudness, the way you hear it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: You work on it until it is done for the day. Perfect, it gets faster, in large steps until the first mistake. After a mistake you play it without a beat some times, so that your hands learn it right. Then it goes on from a slower tempo in smaller steps. At the fastest tempo below the mistake, at 120 beats a minute, or when it had its time, it rests until tomorrow. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself. One key is worked at a time, then the next one.
+  How fast: The goal is even sixteenth notes, four to a beat, at 120 beats a minute; less for chords, octaves and leaps. It gets faster than that only if you set the tempo yourself.
+0.00 playing, exercise 0, row 0 · 0 of 0
+0.50 playing, exercise 0, row 0 · count 4 · 0 of 0
+1.50 playing, exercise 0, row 0 · count 3 · 0 of 0
+2.50 playing, exercise 0, row 0 · count 2 · 0 of 0
+3.50 playing, exercise 0, row 0 · count 1 · 0 of 0
+    log 1004.500 hit 48 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1004.500 hit 64 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1004.500 hit 67 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1004.500 hit 72 0 ms at 0 staff 0, green, 100 ms allowed
+4.50 playing, exercise 0, row 0 · 0 of 0
+4.60 the player: pedal(true)
+    log 1006.452 released 72 after 1950 of 2000 ms, 1150 asked at 0
+    log 1006.500 released 48 after 1995 of 2000 ms, 1150 asked at 0
+    log 1006.500 released 64 after 1995 of 2000 ms, 1150 asked at 0
+    log 1006.500 released 67 after 1995 of 2000 ms, 1150 asked at 0
+    log 1006.500 hit 41 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1006.500 hit 65 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1006.500 hit 69 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1006.500 hit 72 0 ms at 960 staff 0, green, 100 ms allowed
+6.80 the player: pedal(false)
+7.00 the player: pedal(true)
+    log 1008.452 released 65 after 1950 of 2000 ms, 1150 asked at 960
+    log 1008.500 released 41 after 1995 of 2000 ms, 1150 asked at 960
+    log 1008.500 released 69 after 1995 of 2000 ms, 1150 asked at 960
+    log 1008.500 released 72 after 1995 of 2000 ms, 1150 asked at 960
+    log 1008.500 hit 43 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1008.500 hit 65 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1008.500 hit 67 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1008.500 hit 71 0 ms at 1920 staff 0, green, 100 ms allowed
+8.50 playing, exercise 0, row 0 · share 1000 · 0 of 0
+9.20 the player: pedal(false)
+9.40 the player: pedal(true)
+    log 1010.452 released 67 after 1950 of 2000 ms, 1150 asked at 1920
+    log 1010.500 released 43 after 1995 of 2000 ms, 1150 asked at 1920
+    log 1010.500 released 65 after 1995 of 2000 ms, 1150 asked at 1920
+    log 1010.500 released 71 after 1995 of 2000 ms, 1150 asked at 1920
+    log 1010.500 hit 48 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1010.500 hit 64 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1010.500 hit 67 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1010.500 hit 72 0 ms at 2880 staff 0, green, 100 ms allowed
+11.60 the player: pedal(false)
+11.80 the player: pedal(true)
+    log 1012.452 released 48 after 1950 of 2000 ms, 1150 asked at 2880
+    log 1012.452 released 64 after 1950 of 2000 ms, 1150 asked at 2880
+    log 1012.452 released 67 after 1950 of 2000 ms, 1150 asked at 2880
+    log 1012.452 released 72 after 1950 of 2000 ms, 1150 asked at 2880
+    log 1012.500 hit 48 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1012.500 hit 64 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1012.500 hit 67 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1012.500 hit 72 0 ms at 3840 staff 0, green, 100 ms allowed
+14.00 the player: pedal(false)
+14.20 the player: pedal(true)
+    log 1014.452 released 72 after 1950 of 2000 ms, 1150 asked at 3840
+    log 1014.500 released 48 after 1995 of 2000 ms, 1150 asked at 3840
+    log 1014.500 released 64 after 1995 of 2000 ms, 1150 asked at 3840
+    log 1014.500 released 67 after 1995 of 2000 ms, 1150 asked at 3840
+    log 1014.500 hit 41 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1014.500 hit 65 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1014.500 hit 69 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1014.500 hit 72 0 ms at 4800 staff 0, green, 100 ms allowed
+16.40 the player: pedal(false)
+    log 1016.452 released 65 after 1950 of 2000 ms, 1150 asked at 4800
+    log 1016.500 released 41 after 1995 of 2000 ms, 1150 asked at 4800
+    log 1016.500 released 69 after 1995 of 2000 ms, 1150 asked at 4800
+    log 1016.500 released 72 after 1995 of 2000 ms, 1150 asked at 4800
+    log 1016.500 hit 43 0 ms at 5760 staff 1, green, 100 ms allowed
+    log 1016.500 hit 65 0 ms at 5760 staff 0, green, 100 ms allowed
+    log 1016.500 hit 67 0 ms at 5760 staff 0, green, 100 ms allowed
+    log 1016.500 hit 71 0 ms at 5760 staff 0, green, 100 ms allowed
+16.60 the player: pedal(true)
+    log 1018.452 released 67 after 1950 of 2000 ms, 1150 asked at 5760
+    log 1018.500 released 43 after 1995 of 2000 ms, 1150 asked at 5760
+    log 1018.500 released 65 after 1995 of 2000 ms, 1150 asked at 5760
+    log 1018.500 released 71 after 1995 of 2000 ms, 1150 asked at 5760
+    log 1018.500 hit 48 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1018.500 hit 64 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1018.500 hit 67 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1018.500 hit 72 0 ms at 6720 staff 0, green, 100 ms allowed
+18.80 the player: pedal(false)
+19.00 the player: pedal(true)
+    log 1020.452 released 48 after 1950 of 2000 ms, 1150 asked at 6720
+    log 1020.452 released 64 after 1950 of 2000 ms, 1150 asked at 6720
+    log 1020.452 released 67 after 1950 of 2000 ms, 1150 asked at 6720
+    log 1020.452 released 72 after 1950 of 2000 ms, 1150 asked at 6720
+    log 1020.500 hit 48 0 ms at 7680 staff 1, green, 100 ms allowed
+    log 1020.500 hit 64 0 ms at 7680 staff 0, green, 100 ms allowed
+    log 1020.500 hit 67 0 ms at 7680 staff 0, green, 100 ms allowed
+    log 1020.500 hit 72 0 ms at 7680 staff 0, green, 100 ms allowed
+20.50 playing, exercise 0, row 1 · share 1000 · 0 of 0
+21.20 the player: pedal(false)
+21.40 the player: pedal(true)
+    log 1022.500 released 48 after 2000 of 2000 ms, 1150 asked at 7680
+    log 1022.500 released 64 after 2000 of 2000 ms, 1150 asked at 7680
+    log 1022.500 released 67 after 2000 of 2000 ms, 1150 asked at 7680
+    log 1022.500 released 72 after 2000 of 2000 ms, 1150 asked at 7680
+23.60 the player: pedal(false)
+23.80 the player: pedal(true)
+    log 1024.500 judged cadence:joined:1o2: 28 green, 8 yellow, 0 red of 36, 0 other keys; timing within 100 ms; loudness and pedal 1 of 10; yellow at 960 staff 1: pedal too late; yellow at 1920 staff 1: pedal missing; yellow at 2880 staff 1: pedal missing; yellow at 3840 staff 1: pedal missing; yellow at 4800 staff 1: pedal too early; yellow at 5760 staff 1: pedal too early; yellow at 6720 staff 1: pedal too late; yellow at 7680 staff 1: pedal missing, pedal missing
+    log 1024.500 report pedal 1 of 10 (too early at 2, too late at 2, missing at 5)
+    log 1024.500 exercise cadence:joined:1o2 in C right 0.804 staves [1.0, 1.0] tempo 60
+    log 1024.500 push cadence:joined:1o2 mistake: not clean at 60: 4 in free tempo, then 40
+    log 1024.500 report 80% right · not clean at 60: bar 1 of 5: pedal too late; bar 2 of 5: pedal missing; 5 more · 4 in free tempo, then 40 · pedal 1 of 10 (too early at 2, too late at 2, missing at 5)
+    log 1024.500 line 12 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1024.500 0 beats counted before cadence:joined:1o2, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1024.500 practice round cadence:joined:1o2 in C at 0.0 from 0: C major: I–IV–V7–I, chords joined by the pedal
+Free tempo, round 1 of 4
+    log 1024.500 hit 64 at 0 staff 0, no beat
+    log 1024.500 hit 67 at 0 staff 0, no beat
+    log 1024.500 hit 48 at 0 staff 1, no beat
+    log 1024.500 hit 72 at 0 staff 0, no beat
+24.50 what to do, number 2: Scales and exercises: Pedal | No beat: play it as often as you like, then press Done.
+  Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
+  What to play: The written notes.
+  Chords joined by the pedal: The pedal joins one chord to the next: lift it as you play the new chord, not before, and press it again at once, while your fingers still hold the keys.
+  How fast: The goal is even sixteenth notes, four to a beat, at 120 beats a minute; less for chords, octaves and leaps. It gets faster than that only if you set the tempo yourself.
+24.50 playing, exercise 1, row 2 · asks whether it is done · share 804 · 0 of 0 · says 80% right · not clean at 60: bar 1 of 5: pedal too late; bar 2 of 5: pedal missing; 5 more · 4 in free tempo, then 40 · pedal 1 of 10 (too early at 2, too late at 2, missing at 5) · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1024.804 hit 65 at 960 staff 0, no beat
+    log 1024.804 hit 69 at 960 staff 0, no beat
+    log 1024.804 hit 41 at 960 staff 1, no beat
+    log 1024.804 hit 72 at 960 staff 0, no beat
+    log 1025.108 hit 67 at 1920 staff 0, no beat
+    log 1025.108 hit 71 at 1920 staff 0, no beat
+    log 1025.108 hit 65 at 1920 staff 0, no beat
+    log 1025.108 free 31: not what comes at 1920
+    log 1025.412 hit 64 at 2880 staff 0, no beat
+    log 1025.412 free 79: not what comes at 2880
+    log 1025.412 hit 48 at 2880 staff 1, no beat
+    log 1025.412 hit 72 at 2880 staff 0, no beat
+    log 1025.716 hit 64 at 3840 staff 0, no beat
+    log 1025.716 hit 67 at 3840 staff 0, no beat
+    log 1025.716 hit 48 at 3840 staff 1, no beat
+    log 1025.716 hit 72 at 3840 staff 0, no beat
+26.00 the player: pedal(false)
+    log 1026.020 hit 65 at 4800 staff 0, no beat
+    log 1026.020 hit 69 at 4800 staff 0, no beat
+    log 1026.020 hit 41 at 4800 staff 1, no beat
+    log 1026.020 hit 72 at 4800 staff 0, no beat
+26.20 the player: pedal(true)
+    log 1026.324 hit 67 at 5760 staff 0, no beat
+    log 1026.324 hit 71 at 5760 staff 0, no beat
+    log 1026.324 hit 65 at 5760 staff 0, no beat
+    log 1026.324 hit 43 at 5760 staff 1, no beat
+    log 1026.628 hit 64 at 6720 staff 0, no beat
+    log 1026.628 hit 67 at 6720 staff 0, no beat
+    log 1026.628 hit 48 at 6720 staff 1, no beat
+    log 1026.628 hit 72 at 6720 staff 0, no beat
+26.63 playing, exercise 1, row 3 · asks whether it is done · share 804 · 0 of 0 · says 80% right · not clean at 60: bar 1 of 5: pedal too late; bar 2 of 5: pedal missing; 5 more · 4 in free tempo, then 40 · pedal 1 of 10 (too early at 2, too late at 2, missing at 5) · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1026.932 hit 64 at 7680 staff 0, no beat
+    log 1026.932 free 79: not what comes at 7680
+    log 1026.932 hit 48 at 7680 staff 1, no beat
+    log 1026.932 hit 72 at 7680 staff 0, no beat
+    log 1027.236 done with cadence:joined:1o2
+    log 1027.236 practice round cadence:joined:1o2 in C in free tempo
+    log 1027.236 0 beats counted before cadence:joined:1o2, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1027.236 practice round cadence:joined:1o2 in C at 0.0 from 0: C major: I–IV–V7–I, chords joined by the pedal
+Free tempo, round 2 of 4
+27.24 playing, exercise 2, row 4 · asks whether it is done · share 804 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1027.540 hit 64 at 0 staff 0, no beat
+    log 1027.540 hit 67 at 0 staff 0, no beat
+    log 1027.540 hit 48 at 0 staff 1, no beat
+    log 1027.540 hit 72 at 0 staff 0, no beat
+    log 1027.844 hit 65 at 960 staff 0, no beat
+    log 1027.844 hit 69 at 960 staff 0, no beat
+    log 1027.844 hit 41 at 960 staff 1, no beat
+    log 1027.844 hit 72 at 960 staff 0, no beat
+    log 1028.148 hit 67 at 1920 staff 0, no beat
+    log 1028.148 hit 71 at 1920 staff 0, no beat
+    log 1028.148 hit 65 at 1920 staff 0, no beat
+    log 1028.148 hit 43 at 1920 staff 1, no beat
+28.40 the player: pedal(false)
+    log 1028.452 hit 64 at 2880 staff 0, no beat
+    log 1028.452 hit 67 at 2880 staff 0, no beat
+    log 1028.452 hit 48 at 2880 staff 1, no beat
+    log 1028.452 hit 72 at 2880 staff 0, no beat
+28.60 the player: pedal(true)
+    log 1028.756 hit 64 at 3840 staff 0, no beat
+    log 1028.756 hit 67 at 3840 staff 0, no beat
+    log 1028.756 hit 48 at 3840 staff 1, no beat
+    log 1028.756 hit 72 at 3840 staff 0, no beat
+    log 1029.060 hit 65 at 4800 staff 0, no beat
+    log 1029.060 hit 69 at 4800 staff 0, no beat
+    log 1029.060 hit 41 at 4800 staff 1, no beat
+    log 1029.060 hit 72 at 4800 staff 0, no beat
+    log 1029.364 hit 67 at 5760 staff 0, no beat
+    log 1029.364 hit 71 at 5760 staff 0, no beat
+    log 1029.364 hit 65 at 5760 staff 0, no beat
+    log 1029.364 hit 43 at 5760 staff 1, no beat
+    log 1029.668 hit 64 at 6720 staff 0, no beat
+    log 1029.668 hit 67 at 6720 staff 0, no beat
+    log 1029.668 hit 48 at 6720 staff 1, no beat
+    log 1029.668 hit 72 at 6720 staff 0, no beat
+29.67 playing, exercise 2, row 5 · asks whether it is done · share 804 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1029.972 hit 64 at 7680 staff 0, no beat
+    log 1029.972 hit 67 at 7680 staff 0, no beat
+    log 1029.972 hit 48 at 7680 staff 1, no beat
+    log 1029.972 hit 72 at 7680 staff 0, no beat
+    log 1030.276 done with cadence:joined:1o2
+    log 1030.276 practice round cadence:joined:1o2 in C in free tempo
+    log 1030.276 0 beats counted before cadence:joined:1o2, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1030.276 practice round cadence:joined:1o2 in C at 0.0 from 0: C major: I–IV–V7–I, chords joined by the pedal
+Free tempo, round 3 of 4
+30.28 playing, exercise 3, row 6 · asks whether it is done · share 804 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1030.580 hit 64 at 0 staff 0, no beat
+    log 1030.580 hit 67 at 0 staff 0, no beat
+    log 1030.580 hit 48 at 0 staff 1, no beat
+    log 1030.580 hit 72 at 0 staff 0, no beat
+30.80 the player: pedal(false)
+    log 1030.884 hit 65 at 960 staff 0, no beat
+    log 1030.884 hit 69 at 960 staff 0, no beat
+    log 1030.884 hit 41 at 960 staff 1, no beat
+    log 1030.884 hit 72 at 960 staff 0, no beat
+31.00 the player: pedal(true)
+    log 1031.188 hit 67 at 1920 staff 0, no beat
+    log 1031.188 hit 71 at 1920 staff 0, no beat
+    log 1031.188 hit 65 at 1920 staff 0, no beat
+    log 1031.188 hit 43 at 1920 staff 1, no beat
+    log 1031.492 hit 64 at 2880 staff 0, no beat
+    log 1031.492 hit 67 at 2880 staff 0, no beat
+    log 1031.492 hit 48 at 2880 staff 1, no beat
+    log 1031.492 hit 72 at 2880 staff 0, no beat
+    log 1031.796 hit 64 at 3840 staff 0, no beat
+    log 1031.796 hit 67 at 3840 staff 0, no beat
+    log 1031.796 hit 48 at 3840 staff 1, no beat
+    log 1031.796 hit 72 at 3840 staff 0, no beat
+    log 1032.100 hit 65 at 4800 staff 0, no beat
+    log 1032.100 hit 69 at 4800 staff 0, no beat
+    log 1032.100 hit 41 at 4800 staff 1, no beat
+    log 1032.100 hit 72 at 4800 staff 0, no beat
+    log 1032.404 hit 67 at 5760 staff 0, no beat
+    log 1032.404 hit 71 at 5760 staff 0, no beat
+    log 1032.404 hit 65 at 5760 staff 0, no beat
+    log 1032.404 hit 43 at 5760 staff 1, no beat
+    log 1032.708 hit 64 at 6720 staff 0, no beat
+    log 1032.708 hit 67 at 6720 staff 0, no beat
+    log 1032.708 hit 48 at 6720 staff 1, no beat
+    log 1032.708 hit 72 at 6720 staff 0, no beat
+32.71 playing, exercise 3, row 7 · asks whether it is done · share 804 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1033.012 hit 64 at 7680 staff 0, no beat
+    log 1033.012 hit 67 at 7680 staff 0, no beat
+    log 1033.012 hit 48 at 7680 staff 1, no beat
+    log 1033.012 hit 72 at 7680 staff 0, no beat
+33.20 the player: pedal(false)
+    log 1033.316 done with cadence:joined:1o2
+    log 1033.316 practice round cadence:joined:1o2 in C in free tempo
+    log 1033.316 0 beats counted before cadence:joined:1o2, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1033.316 practice round cadence:joined:1o2 in C at 0.0 from 0: C major: I–IV–V7–I, chords joined by the pedal
+Free tempo, round 4 of 4
+33.32 playing, exercise 4, row 8 · asks whether it is done · share 804 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+33.40 the player: pedal(true)
+    log 1033.620 free 76: not what comes at 0
+    log 1033.620 hit 67 at 0 staff 0, no beat
+    log 1033.620 hit 48 at 0 staff 1, no beat
+    log 1033.620 hit 72 at 0 staff 0, no beat
+    log 1033.924 hit 65 at 960 staff 0, no beat
+    log 1033.924 hit 69 at 960 staff 0, no beat
+    log 1033.924 hit 41 at 960 staff 1, no beat
+    log 1033.924 hit 72 at 960 staff 0, no beat
+    log 1034.228 hit 67 at 1920 staff 0, no beat
+    log 1034.228 hit 71 at 1920 staff 0, no beat
+    log 1034.228 hit 65 at 1920 staff 0, no beat
+    log 1034.228 hit 43 at 1920 staff 1, no beat
+    log 1034.532 hit 64 at 2880 staff 0, no beat
+    log 1034.532 hit 67 at 2880 staff 0, no beat
+    log 1034.532 hit 48 at 2880 staff 1, no beat
+    log 1034.532 hit 72 at 2880 staff 0, no beat
+    log 1034.836 hit 64 at 3840 staff 0, no beat
+    log 1034.836 hit 67 at 3840 staff 0, no beat
+    log 1034.836 hit 48 at 3840 staff 1, no beat
+    log 1034.836 hit 72 at 3840 staff 0, no beat
+    log 1035.140 hit 65 at 4800 staff 0, no beat
+    log 1035.140 hit 69 at 4800 staff 0, no beat
+    log 1035.140 hit 41 at 4800 staff 1, no beat
+    log 1035.140 hit 72 at 4800 staff 0, no beat
+    log 1035.444 hit 67 at 5760 staff 0, no beat
+    log 1035.444 hit 71 at 5760 staff 0, no beat
+    log 1035.444 hit 65 at 5760 staff 0, no beat
+    log 1035.444 hit 43 at 5760 staff 1, no beat
+35.60 the player: pedal(false)
+    log 1035.748 hit 64 at 6720 staff 0, no beat
+    log 1035.748 hit 67 at 6720 staff 0, no beat
+    log 1035.748 hit 48 at 6720 staff 1, no beat
+    log 1035.748 free 84: not what comes at 6720
+35.80 the player: pedal(true)
+    log 1036.052 hit 64 at 7680 staff 0, no beat
+    log 1036.052 hit 67 at 7680 staff 0, no beat
+    log 1036.052 hit 48 at 7680 staff 1, no beat
+    log 1036.052 hit 72 at 7680 staff 0, no beat
+36.05 playing, exercise 4, row 9 · asks whether it is done · share 804 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1036.356 done with cadence:joined:1o2
+    log 1036.356 practice round cadence:joined:1o2 in C in free tempo
+    log 1036.356 exercise cadence:joined:1o2 in C at 1038.155 from 0: C major: I–IV–V7–I, chords joined by the pedal
+40 quarter notes a minute · try at 40
+36.36 playing, exercise 4, row 9 · share 804 · 0 of 0 · says Free tempo: now at 40
+    log 1036.660 1 beats counted before cadence:joined:1o2, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+36.66 what to do: number 1
+36.66 playing, exercise 5, row 10 · count 1 · share 804 · 0 of 0 · says Free tempo: now at 40
+38.00 the player: pedal(false)
+    log 1038.160 hit 48 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1038.160 hit 64 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1038.160 hit 67 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1038.160 hit 72 0 ms at 0 staff 0, green, 100 ms allowed
+38.16 playing, exercise 5, row 10 · share 804 · 0 of 0 · says Free tempo: now at 40
+38.20 the player: pedal(true)
+40.40 the player: pedal(false)
+40.60 the player: pedal(true)
+    log 1041.108 released 72 after 2950 of 3000 ms, 1800 asked at 0
+    log 1041.160 released 48 after 2994 of 3000 ms, 1800 asked at 0
+    log 1041.160 released 64 after 2994 of 3000 ms, 1800 asked at 0
+    log 1041.160 released 67 after 2994 of 3000 ms, 1800 asked at 0
+    log 1041.160 hit 41 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1041.160 hit 65 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1041.160 hit 69 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1041.160 hit 72 0 ms at 960 staff 0, green, 100 ms allowed
+42.80 the player: pedal(false)
+43.00 the player: pedal(true)
+    log 1044.108 released 65 after 2950 of 3000 ms, 1800 asked at 960
+    log 1044.160 released 41 after 2994 of 3000 ms, 1800 asked at 960
+    log 1044.160 released 69 after 2994 of 3000 ms, 1800 asked at 960
+    log 1044.160 released 72 after 2994 of 3000 ms, 1800 asked at 960
+    log 1044.160 hit 43 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1044.160 hit 65 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1044.160 hit 67 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1044.160 hit 71 0 ms at 1920 staff 0, green, 100 ms allowed
+44.16 playing, exercise 5, row 10 · share 833 · 0 of 0 · says Free tempo: now at 40
+45.20 the player: pedal(false)
+45.40 the player: pedal(true)
+    log 1047.108 released 67 after 2950 of 3000 ms, 1800 asked at 1920
+    log 1047.160 released 43 after 2994 of 3000 ms, 1800 asked at 1920
+    log 1047.160 released 65 after 2994 of 3000 ms, 1800 asked at 1920
+    log 1047.160 released 71 after 2994 of 3000 ms, 1800 asked at 1920
+    log 1047.160 hit 48 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1047.160 hit 64 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1047.160 hit 67 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1047.160 hit 72 0 ms at 2880 staff 0, green, 100 ms allowed
+47.60 the player: pedal(false)
+47.80 the player: pedal(true)
+50.00 the player: pedal(false)
+    log 1050.108 released 48 after 2950 of 3000 ms, 1800 asked at 2880
+    log 1050.108 released 64 after 2950 of 3000 ms, 1800 asked at 2880
+    log 1050.108 released 67 after 2950 of 3000 ms, 1800 asked at 2880
+    log 1050.108 released 72 after 2950 of 3000 ms, 1800 asked at 2880
+    log 1050.160 hit 48 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1050.160 hit 64 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1050.160 hit 67 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1050.160 hit 72 0 ms at 3840 staff 0, green, 100 ms allowed
+50.16 playing, exercise 5, row 10 · share 855 · 0 of 0 · says Free tempo: now at 40
+50.20 the player: pedal(true)
+52.40 the player: pedal(false)
+52.60 the player: pedal(true)
+    log 1053.108 released 72 after 2950 of 3000 ms, 1800 asked at 3840
+    log 1053.160 released 48 after 2994 of 3000 ms, 1800 asked at 3840
+    log 1053.160 released 64 after 2994 of 3000 ms, 1800 asked at 3840
+    log 1053.160 released 67 after 2994 of 3000 ms, 1800 asked at 3840
+    log 1053.160 hit 41 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1053.160 hit 65 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1053.160 hit 69 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1053.160 hit 72 0 ms at 4800 staff 0, green, 100 ms allowed
+54.80 the player: pedal(false)
+55.00 the player: pedal(true)
+    log 1056.108 released 65 after 2950 of 3000 ms, 1800 asked at 4800
+    log 1056.160 released 41 after 2994 of 3000 ms, 1800 asked at 4800
+    log 1056.160 released 69 after 2994 of 3000 ms, 1800 asked at 4800
+    log 1056.160 released 72 after 2994 of 3000 ms, 1800 asked at 4800
+    log 1056.160 hit 43 0 ms at 5760 staff 1, green, 100 ms allowed
+    log 1056.160 hit 65 0 ms at 5760 staff 0, green, 100 ms allowed
+    log 1056.160 hit 67 0 ms at 5760 staff 0, green, 100 ms allowed
+    log 1056.160 hit 71 0 ms at 5760 staff 0, green, 100 ms allowed
+56.16 playing, exercise 5, row 10 · share 871 · 0 of 0 · says Free tempo: now at 40
+57.20 the player: pedal(false)
+57.40 the player: pedal(true)
+    log 1059.108 released 67 after 2950 of 3000 ms, 1800 asked at 5760
+    log 1059.160 released 43 after 2994 of 3000 ms, 1800 asked at 5760
+    log 1059.160 released 65 after 2994 of 3000 ms, 1800 asked at 5760
+    log 1059.160 released 71 after 2994 of 3000 ms, 1800 asked at 5760
+    log 1059.160 hit 48 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1059.160 hit 64 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1059.160 hit 67 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1059.160 hit 72 0 ms at 6720 staff 0, green, 100 ms allowed
+59.60 the player: pedal(false)
+59.80 the player: pedal(true)
+62.00 the player: pedal(false)
+    log 1062.108 released 48 after 2950 of 3000 ms, 1800 asked at 6720
+    log 1062.108 released 64 after 2950 of 3000 ms, 1800 asked at 6720
+    log 1062.108 released 67 after 2950 of 3000 ms, 1800 asked at 6720
+    log 1062.108 released 72 after 2950 of 3000 ms, 1800 asked at 6720
+    log 1062.160 hit 48 0 ms at 7680 staff 1, green, 100 ms allowed
+    log 1062.160 hit 64 0 ms at 7680 staff 0, green, 100 ms allowed
+    log 1062.160 hit 67 0 ms at 7680 staff 0, green, 100 ms allowed
+    log 1062.160 hit 72 0 ms at 7680 staff 0, green, 100 ms allowed
+62.16 playing, exercise 5, row 11 · share 885 · 0 of 0 · says Free tempo: now at 40
+62.20 the player: pedal(true)
+64.40 the player: pedal(false)
+64.60 the player: pedal(true)
+    log 1065.160 released 48 after 3000 of 3000 ms, 1800 asked at 7680
+    log 1065.160 released 64 after 3000 of 3000 ms, 1800 asked at 7680
+    log 1065.160 released 67 after 3000 of 3000 ms, 1800 asked at 7680
+    log 1065.160 released 72 after 3000 of 3000 ms, 1800 asked at 7680
+66.80 the player: pedal(false)
+67.00 the player: pedal(true)
+    log 1068.160 judged cadence:joined:1o2: 28 green, 8 yellow, 0 red of 36, 0 other keys; timing within 100 ms; loudness and pedal 1 of 10; yellow at 960 staff 1: pedal missing; yellow at 1920 staff 1: pedal missing; yellow at 2880 staff 1: pedal too late; yellow at 3840 staff 1: pedal too early; yellow at 4800 staff 1: pedal missing; yellow at 5760 staff 1: pedal missing; yellow at 6720 staff 1: pedal too late; yellow at 7680 staff 1: pedal too early, pedal missing
+    log 1068.160 report pedal 1 of 10 (too early at 2, too late at 2, missing at 5)
+    log 1068.160 exercise cadence:joined:1o2 in C right 0.804 staves [1.0, 1.0] tempo 40
+    log 1068.160 push cadence:joined:1o2 mistake: not clean at 40: 4 in free tempo, then 20
+    log 1068.160 report 80% right · not clean at 40: bar 1 of 5: pedal missing; bar 2 of 5: pedal missing; 6 more · 4 in free tempo, then 20 · pedal 1 of 10 (too early at 2, too late at 2, missing at 5)
+    log 1068.160 line 22 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1068.160 0 beats counted before cadence:joined:1o2, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1068.160 practice round cadence:joined:1o2 in C at 0.0 from 0: C major: I–IV–V7–I, chords joined by the pedal
+Free tempo, round 1 of 4
+    log 1068.160 hit 64 at 0 staff 0, no beat
+    log 1068.160 hit 67 at 0 staff 0, no beat
+    log 1068.160 hit 48 at 0 staff 1, no beat
+    log 1068.160 hit 72 at 0 staff 0, no beat
+68.16 what to do: number 2
+68.16 playing, exercise 6, row 12 · asks whether it is done · share 804 · 0 of 0 · says 80% right · not clean at 40: bar 1 of 5: pedal missing; bar 2 of 5: pedal missing; 6 more · 4 in free tempo, then 20 · pedal 1 of 10 (too early at 2, too late at 2, missing at 5) · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1068.464 hit 65 at 960 staff 0, no beat
+    log 1068.464 hit 69 at 960 staff 0, no beat
+    log 1068.464 hit 41 at 960 staff 1, no beat
+    log 1068.464 hit 72 at 960 staff 0, no beat
+    log 1068.768 hit 67 at 1920 staff 0, no beat
+    log 1068.768 hit 71 at 1920 staff 0, no beat
+    log 1068.768 hit 65 at 1920 staff 0, no beat
+    log 1068.768 hit 43 at 1920 staff 1, no beat
+    log 1069.072 hit 64 at 2880 staff 0, no beat
+    log 1069.072 hit 67 at 2880 staff 0, no beat
+    log 1069.072 hit 48 at 2880 staff 1, no beat
+    log 1069.072 hit 72 at 2880 staff 0, no beat
+69.20 the player: pedal(false)
+    log 1069.376 hit 64 at 3840 staff 0, no beat
+    log 1069.376 hit 67 at 3840 staff 0, no beat
+    log 1069.376 hit 48 at 3840 staff 1, no beat
+    log 1069.376 hit 72 at 3840 staff 0, no beat
+69.40 the player: pedal(true)
+    log 1069.680 hit 65 at 4800 staff 0, no beat
+    log 1069.680 hit 69 at 4800 staff 0, no beat
+    log 1069.680 hit 41 at 4800 staff 1, no beat
+    log 1069.680 hit 72 at 4800 staff 0, no beat
+    log 1069.984 hit 67 at 5760 staff 0, no beat
+    log 1069.984 hit 71 at 5760 staff 0, no beat
+    log 1069.984 hit 65 at 5760 staff 0, no beat
+    log 1069.984 hit 43 at 5760 staff 1, no beat
+    log 1070.288 hit 64 at 6720 staff 0, no beat
+    log 1070.288 hit 67 at 6720 staff 0, no beat
+    log 1070.288 hit 48 at 6720 staff 1, no beat
+    log 1070.288 hit 72 at 6720 staff 0, no beat
+70.29 playing, exercise 6, row 13 · asks whether it is done · share 804 · 0 of 0 · says 80% right · not clean at 40: bar 1 of 5: pedal missing; bar 2 of 5: pedal missing; 6 more · 4 in free tempo, then 20 · pedal 1 of 10 (too early at 2, too late at 2, missing at 5) · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1070.592 hit 64 at 7680 staff 0, no beat
+    log 1070.592 hit 67 at 7680 staff 0, no beat
+    log 1070.592 hit 48 at 7680 staff 1, no beat
+    log 1070.592 hit 72 at 7680 staff 0, no beat
+    log 1070.896 done with cadence:joined:1o2
+    log 1070.896 practice round cadence:joined:1o2 in C in free tempo
+    log 1070.896 0 beats counted before cadence:joined:1o2, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1070.896 practice round cadence:joined:1o2 in C at 0.0 from 0: C major: I–IV–V7–I, chords joined by the pedal
+Free tempo, round 2 of 4
+70.90 playing, exercise 7, row 14 · asks whether it is done · share 804 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1071.200 hit 64 at 0 staff 0, no beat
+    log 1071.200 hit 67 at 0 staff 0, no beat
+    log 1071.200 hit 48 at 0 staff 1, no beat
+    log 1071.200 hit 72 at 0 staff 0, no beat
+    log 1071.504 hit 65 at 960 staff 0, no beat
+    log 1071.504 hit 69 at 960 staff 0, no beat
+    log 1071.504 hit 41 at 960 staff 1, no beat
+    log 1071.504 hit 72 at 960 staff 0, no beat
+71.60 the player: pedal(false)
+71.80 the player: pedal(true)
+    log 1071.808 hit 67 at 1920 staff 0, no beat
+    log 1071.808 hit 71 at 1920 staff 0, no beat
+    log 1071.808 hit 65 at 1920 staff 0, no beat
+    log 1071.808 hit 43 at 1920 staff 1, no beat
+    log 1072.112 hit 64 at 2880 staff 0, no beat
+    log 1072.112 hit 67 at 2880 staff 0, no beat
+    log 1072.112 hit 48 at 2880 staff 1, no beat
+    log 1072.112 hit 72 at 2880 staff 0, no beat
+    log 1072.416 hit 64 at 3840 staff 0, no beat
+    log 1072.416 hit 67 at 3840 staff 0, no beat
+    log 1072.416 hit 48 at 3840 staff 1, no beat
+    log 1072.416 hit 72 at 3840 staff 0, no beat
+    log 1072.720 hit 65 at 4800 staff 0, no beat
+    log 1072.720 hit 69 at 4800 staff 0, no beat
+    log 1072.720 hit 41 at 4800 staff 1, no beat
+    log 1072.720 hit 72 at 4800 staff 0, no beat
+    log 1073.024 hit 67 at 5760 staff 0, no beat
+    log 1073.024 hit 71 at 5760 staff 0, no beat
+    log 1073.024 hit 65 at 5760 staff 0, no beat
+    log 1073.024 hit 43 at 5760 staff 1, no beat
+    log 1073.328 hit 64 at 6720 staff 0, no beat
+    log 1073.328 hit 67 at 6720 staff 0, no beat
+    log 1073.328 hit 48 at 6720 staff 1, no beat
+    log 1073.328 hit 72 at 6720 staff 0, no beat
+73.33 playing, exercise 7, row 15 · asks whether it is done · share 804 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1073.632 hit 64 at 7680 staff 0, no beat
+    log 1073.632 hit 67 at 7680 staff 0, no beat
+    log 1073.632 hit 48 at 7680 staff 1, no beat
+    log 1073.632 hit 72 at 7680 staff 0, no beat
+    log 1073.936 done with cadence:joined:1o2
+    log 1073.936 practice round cadence:joined:1o2 in C in free tempo
+    log 1073.936 0 beats counted before cadence:joined:1o2, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1073.936 practice round cadence:joined:1o2 in C at 0.0 from 0: C major: I–IV–V7–I, chords joined by the pedal
+Free tempo, round 3 of 4
+73.94 playing, exercise 8, row 16 · asks whether it is done · share 804 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+74.00 the player: pedal(false)
+74.20 the player: pedal(true)
+    log 1074.240 hit 64 at 0 staff 0, no beat
+    log 1074.240 hit 67 at 0 staff 0, no beat
+    log 1074.240 hit 48 at 0 staff 1, no beat
+    log 1074.240 hit 72 at 0 staff 0, no beat
+    log 1074.544 hit 65 at 960 staff 0, no beat
+    log 1074.544 hit 69 at 960 staff 0, no beat
+    log 1074.544 hit 41 at 960 staff 1, no beat
+    log 1074.544 hit 72 at 960 staff 0, no beat
+    log 1074.848 hit 67 at 1920 staff 0, no beat
+    log 1074.848 hit 71 at 1920 staff 0, no beat
+    log 1074.848 hit 65 at 1920 staff 0, no beat
+    log 1074.848 hit 43 at 1920 staff 1, no beat
+    log 1075.152 hit 64 at 2880 staff 0, no beat
+    log 1075.152 hit 67 at 2880 staff 0, no beat
+    log 1075.152 hit 48 at 2880 staff 1, no beat
+    log 1075.152 hit 72 at 2880 staff 0, no beat
+    log 1075.456 hit 64 at 3840 staff 0, no beat
+    log 1075.456 hit 67 at 3840 staff 0, no beat
+    log 1075.456 hit 48 at 3840 staff 1, no beat
+    log 1075.456 hit 72 at 3840 staff 0, no beat
+    log 1075.760 hit 65 at 4800 staff 0, no beat
+    log 1075.760 hit 69 at 4800 staff 0, no beat
+    log 1075.760 hit 41 at 4800 staff 1, no beat
+    log 1075.760 hit 72 at 4800 staff 0, no beat
+    log 1076.064 hit 67 at 5760 staff 0, no beat
+    log 1076.064 hit 71 at 5760 staff 0, no beat
+    log 1076.064 hit 65 at 5760 staff 0, no beat
+    log 1076.064 hit 43 at 5760 staff 1, no beat
+    log 1076.368 hit 64 at 6720 staff 0, no beat
+    log 1076.368 hit 67 at 6720 staff 0, no beat
+    log 1076.368 hit 48 at 6720 staff 1, no beat
+    log 1076.368 hit 72 at 6720 staff 0, no beat
+76.37 playing, exercise 8, row 17 · asks whether it is done · share 804 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+76.40 the player: pedal(false)
+76.60 the player: pedal(true)
+    log 1076.672 hit 64 at 7680 staff 0, no beat
+    log 1076.672 hit 67 at 7680 staff 0, no beat
+    log 1076.672 hit 48 at 7680 staff 1, no beat
+    log 1076.672 hit 72 at 7680 staff 0, no beat
+    log 1076.976 done with cadence:joined:1o2
+    log 1076.976 practice round cadence:joined:1o2 in C in free tempo
+    log 1076.976 0 beats counted before cadence:joined:1o2, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1076.976 practice round cadence:joined:1o2 in C at 0.0 from 0: C major: I–IV–V7–I, chords joined by the pedal
+Free tempo, round 4 of 4
+76.98 playing, exercise 9, row 18 · asks whether it is done · share 804 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1077.280 hit 64 at 0 staff 0, no beat
+    log 1077.280 hit 67 at 0 staff 0, no beat
+    log 1077.280 hit 48 at 0 staff 1, no beat
+    log 1077.280 hit 72 at 0 staff 0, no beat
+    log 1077.584 hit 65 at 960 staff 0, no beat
+    log 1077.584 hit 69 at 960 staff 0, no beat
+    log 1077.584 hit 41 at 960 staff 1, no beat
+    log 1077.584 hit 72 at 960 staff 0, no beat
+    log 1077.888 hit 67 at 1920 staff 0, no beat
+    log 1077.888 hit 71 at 1920 staff 0, no beat
+    log 1077.888 hit 65 at 1920 staff 0, no beat
+    log 1077.888 hit 43 at 1920 staff 1, no beat
+    log 1078.192 hit 64 at 2880 staff 0, no beat
+    log 1078.192 hit 67 at 2880 staff 0, no beat
+    log 1078.192 hit 48 at 2880 staff 1, no beat
+    log 1078.192 hit 72 at 2880 staff 0, no beat
+    log 1078.496 hit 64 at 3840 staff 0, no beat
+    log 1078.496 hit 67 at 3840 staff 0, no beat
+    log 1078.496 hit 48 at 3840 staff 1, no beat
+    log 1078.496 hit 72 at 3840 staff 0, no beat
+    log 1078.800 hit 65 at 4800 staff 0, no beat
+    log 1078.800 hit 69 at 4800 staff 0, no beat
+    log 1078.800 hit 41 at 4800 staff 1, no beat
+    log 1078.800 hit 72 at 4800 staff 0, no beat
+78.80 the player: pedal(false)
+79.00 the player: pedal(true)
+    log 1079.104 hit 67 at 5760 staff 0, no beat
+    log 1079.104 hit 71 at 5760 staff 0, no beat
+    log 1079.104 hit 65 at 5760 staff 0, no beat
+    log 1079.104 hit 43 at 5760 staff 1, no beat
+    log 1079.408 hit 64 at 6720 staff 0, no beat
+    log 1079.408 hit 67 at 6720 staff 0, no beat
+    log 1079.408 hit 48 at 6720 staff 1, no beat
+    log 1079.408 hit 72 at 6720 staff 0, no beat
+79.41 playing, exercise 9, row 19 · asks whether it is done · share 804 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1079.712 hit 64 at 7680 staff 0, no beat
+    log 1079.712 hit 67 at 7680 staff 0, no beat
+    log 1079.712 hit 48 at 7680 staff 1, no beat
+    log 1079.712 hit 72 at 7680 staff 0, no beat
+    log 1080.016 done with cadence:joined:1o2
+    log 1080.016 practice round cadence:joined:1o2 in C in free tempo
+    log 1080.016 exercise cadence:joined:1o2 in C at 1083.315 from 0: C major: I–IV–V7–I, chords joined by the pedal
+20 quarter notes a minute · try at 20
+80.02 playing, exercise 9, row 19 · share 804 · 0 of 0 · says Free tempo: now at 20
+    log 1080.320 1 beats counted before cadence:joined:1o2, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+80.32 what to do: number 1
+80.32 playing, exercise 10, row 20 · count 1 · share 804 · 0 of 0 · says Free tempo: now at 20
+81.20 the player: pedal(false)
+81.40 the player: pedal(true)
+    log 1083.320 hit 48 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1083.320 hit 64 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1083.320 hit 67 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1083.320 hit 72 0 ms at 0 staff 0, green, 100 ms allowed
+83.32 playing, exercise 10, row 20 · share 804 · 0 of 0 · says Free tempo: now at 20
+83.60 the player: pedal(false)
+83.80 the player: pedal(true)
+86.00 the player: pedal(false)
+86.20 the player: pedal(true)
+88.40 the player: pedal(false)
+88.60 the player: pedal(true)
+    log 1089.268 released 72 after 5950 of 6000 ms, 4800 asked at 0
+    log 1089.320 released 48 after 5994 of 6000 ms, 4800 asked at 0
+    log 1089.320 released 64 after 5994 of 6000 ms, 4800 asked at 0
+    log 1089.320 released 67 after 5994 of 6000 ms, 4800 asked at 0
+    log 1089.320 hit 41 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1089.320 hit 65 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1089.320 hit 69 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1089.320 hit 72 0 ms at 960 staff 0, green, 100 ms allowed
+90.80 the player: pedal(false)
+91.00 the player: pedal(true)
+93.20 the player: pedal(false)
+93.40 the player: pedal(true)
+    log 1095.268 released 65 after 5950 of 6000 ms, 4800 asked at 960
+    log 1095.320 released 41 after 5994 of 6000 ms, 4800 asked at 960
+    log 1095.320 released 69 after 5994 of 6000 ms, 4800 asked at 960
+    log 1095.320 released 72 after 5994 of 6000 ms, 4800 asked at 960
+    log 1095.320 hit 43 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1095.320 hit 65 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1095.320 hit 67 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1095.320 hit 71 0 ms at 1920 staff 0, green, 100 ms allowed
+95.32 playing, exercise 10, row 20 · share 820 · 0 of 0 · says Free tempo: now at 20
+95.60 the player: pedal(false)
+95.80 the player: pedal(true)
+98.00 the player: pedal(false)
+98.20 the player: pedal(true)
+100.40 the player: pedal(false)
+100.60 the player: pedal(true)
+    log 1101.268 released 67 after 5950 of 6000 ms, 4800 asked at 1920
+    log 1101.320 released 43 after 5994 of 6000 ms, 4800 asked at 1920
+    log 1101.320 released 65 after 5994 of 6000 ms, 4800 asked at 1920
+    log 1101.320 released 71 after 5994 of 6000 ms, 4800 asked at 1920
+    log 1101.320 hit 48 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1101.320 hit 64 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1101.320 hit 67 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1101.320 hit 72 0 ms at 2880 staff 0, green, 100 ms allowed
+102.80 the player: pedal(false)
+103.00 the player: pedal(true)
+105.20 the player: pedal(false)
+105.40 the player: pedal(true)
+    log 1107.268 released 48 after 5950 of 6000 ms, 4800 asked at 2880
+    log 1107.268 released 64 after 5950 of 6000 ms, 4800 asked at 2880
+    log 1107.268 released 67 after 5950 of 6000 ms, 4800 asked at 2880
+    log 1107.320 hit 48 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1107.320 hit 64 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1107.320 hit 67 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1107.320 released 72 after 5994 of 6000 ms, 4800 asked at 2880
+    log 1107.320 hit 72 0 ms at 3840 staff 0, green, 100 ms allowed
+107.32 playing, exercise 10, row 20 · share 833 · 0 of 0 · says Free tempo: now at 20
+107.60 the player: pedal(false)
+107.80 the player: pedal(true)
+110.00 the player: pedal(false)
+110.20 the player: pedal(true)
+112.40 the player: pedal(false)
+112.60 the player: pedal(true)
+    log 1113.268 released 72 after 5950 of 6000 ms, 4800 asked at 3840
+    log 1113.320 released 48 after 5994 of 6000 ms, 4800 asked at 3840
+    log 1113.320 released 64 after 5994 of 6000 ms, 4800 asked at 3840
+    log 1113.320 released 67 after 5994 of 6000 ms, 4800 asked at 3840
+    log 1113.320 hit 41 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1113.320 hit 65 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1113.320 hit 69 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1113.320 hit 72 0 ms at 4800 staff 0, green, 100 ms allowed
+114.80 the player: pedal(false)
+115.00 the player: pedal(true)
+117.20 the player: pedal(false)
+117.40 the player: pedal(true)
+    log 1119.268 released 65 after 5950 of 6000 ms, 4800 asked at 4800
+    log 1119.320 released 41 after 5994 of 6000 ms, 4800 asked at 4800
+    log 1119.320 released 69 after 5994 of 6000 ms, 4800 asked at 4800
+    log 1119.320 released 72 after 5994 of 6000 ms, 4800 asked at 4800
+    log 1119.320 hit 43 0 ms at 5760 staff 1, green, 100 ms allowed
+    log 1119.320 hit 65 0 ms at 5760 staff 0, green, 100 ms allowed
+    log 1119.320 hit 67 0 ms at 5760 staff 0, green, 100 ms allowed
+    log 1119.320 hit 71 0 ms at 5760 staff 0, green, 100 ms allowed
+119.32 playing, exercise 10, row 20 · share 845 · 0 of 0 · says Free tempo: now at 20
+119.60 the player: pedal(false)
+119.80 the player: pedal(true)
+122.00 the player: pedal(false)
+122.20 the player: pedal(true)
+124.40 the player: pedal(false)
+124.60 the player: pedal(true)
+    log 1125.268 released 67 after 5950 of 6000 ms, 4800 asked at 5760
+    log 1125.320 released 43 after 5994 of 6000 ms, 4800 asked at 5760
+    log 1125.320 released 65 after 5994 of 6000 ms, 4800 asked at 5760
+    log 1125.320 released 71 after 5994 of 6000 ms, 4800 asked at 5760
+    log 1125.320 hit 48 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1125.320 hit 64 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1125.320 hit 67 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1125.320 hit 72 0 ms at 6720 staff 0, green, 100 ms allowed
+126.80 the player: pedal(false)
+127.00 the player: pedal(true)
+129.20 the player: pedal(false)
+129.40 the player: pedal(true)
+    log 1131.268 released 64 after 5950 of 6000 ms, 4800 asked at 6720
+    log 1131.268 released 67 after 5950 of 6000 ms, 4800 asked at 6720
+    log 1131.268 released 72 after 5950 of 6000 ms, 4800 asked at 6720
+    log 1131.320 released 48 after 5994 of 6000 ms, 4800 asked at 6720
+    log 1131.320 hit 48 0 ms at 7680 staff 1, green, 100 ms allowed
+    log 1131.320 hit 64 0 ms at 7680 staff 0, green, 100 ms allowed
+    log 1131.320 hit 67 0 ms at 7680 staff 0, green, 100 ms allowed
+    log 1131.320 hit 72 0 ms at 7680 staff 0, green, 100 ms allowed
+131.32 playing, exercise 10, row 21 · share 855 · 0 of 0 · says Free tempo: now at 20
+131.60 the player: pedal(false)
+131.80 the player: pedal(true)
+134.00 the player: pedal(false)
+134.20 the player: pedal(true)
+136.40 the player: pedal(false)
+136.60 the player: pedal(true)
+    log 1137.320 released 48 after 6000 of 6000 ms, 4800 asked at 7680
+    log 1137.320 released 64 after 6000 of 6000 ms, 4800 asked at 7680
+    log 1137.320 released 67 after 6000 of 6000 ms, 4800 asked at 7680
+    log 1137.820 held too long 72 at 7680 staff 0, 6500 ms allowed
+    log 1137.820 rest not kept at 8640 staff 0: [72] still down
+138.80 the player: pedal(false)
+139.00 the player: pedal(true)
+141.20 the player: pedal(false)
+141.40 the player: pedal(true)
+    log 1142.720 released 72 after 11400 of 6000 ms, 4800 asked at 7680
+    log 1143.320 judged cadence:joined:1o2: 31 green, 5 yellow, 0 red of 36, 0 other keys; timing within 100 ms; 1 wrong, loudness and pedal 5 of 10; yellow at 960 staff 1: pedal missing; yellow at 2880 staff 1: pedal missing; yellow at 4800 staff 1: pedal missing; yellow at 6720 staff 1: pedal missing; yellow at 7680 staff 1: pedal missing; red at 8640 staff 0: A key is still down in the rest
+    log 1143.320 report pedal 5 of 10 (missing at 5)
+    log 1143.320 exercise cadence:joined:1o2 in C right 0.872 staves [0.964, 1.0] tempo 20
+    log 1143.320 push cadence:joined:1o2 mistake: not clean at 20: 4 in free tempo, then it rests until tomorrow
+    log 1143.320 report 87% right · not clean at 20: bar 5 of 5: A key is still down in the rest; bar 1 of 5: pedal missing; 4 more · 4 in free tempo, then it rests until tomorrow · pedal 5 of 10 (missing at 5)
+    log 1143.320 line 30 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1143.320 0 beats counted before cadence:joined:1o2, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1143.320 practice round cadence:joined:1o2 in C at 0.0 from 0: C major: I–IV–V7–I, chords joined by the pedal
+Free tempo, round 1 of 4
+    log 1143.320 hit 64 at 0 staff 0, no beat
+    log 1143.320 hit 67 at 0 staff 0, no beat
+    log 1143.320 hit 48 at 0 staff 1, no beat
+    log 1143.320 hit 72 at 0 staff 0, no beat
+143.32 what to do: number 2
+143.32 playing, exercise 11, row 22 · asks whether it is done · share 827 · 0 of 0 · says 87% right · not clean at 20: bar 5 of 5: A key is still down in the rest; bar 1 of 5: pedal missing; 4 more · 4 in free tempo, then it rests until tomorrow · pedal 5 of 10 (missing at 5) · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+143.60 the player: pedal(false)
+    log 1143.624 hit 65 at 960 staff 0, no beat
+    log 1143.624 hit 69 at 960 staff 0, no beat
+    log 1143.624 hit 41 at 960 staff 1, no beat
+    log 1143.624 hit 72 at 960 staff 0, no beat
+143.80 the player: pedal(true)
+    log 1143.928 hit 67 at 1920 staff 0, no beat
+    log 1143.928 hit 71 at 1920 staff 0, no beat
+    log 1143.928 hit 65 at 1920 staff 0, no beat
+    log 1143.928 hit 43 at 1920 staff 1, no beat
+    log 1144.232 hit 64 at 2880 staff 0, no beat
+    log 1144.232 hit 67 at 2880 staff 0, no beat
+    log 1144.232 hit 48 at 2880 staff 1, no beat
+    log 1144.232 hit 72 at 2880 staff 0, no beat
+    log 1144.536 hit 64 at 3840 staff 0, no beat
+    log 1144.536 hit 67 at 3840 staff 0, no beat
+    log 1144.536 hit 48 at 3840 staff 1, no beat
+    log 1144.536 hit 72 at 3840 staff 0, no beat
+    log 1144.840 hit 65 at 4800 staff 0, no beat
+    log 1144.840 hit 69 at 4800 staff 0, no beat
+    log 1144.840 hit 41 at 4800 staff 1, no beat
+    log 1144.840 hit 72 at 4800 staff 0, no beat
+    log 1145.144 hit 67 at 5760 staff 0, no beat
+    log 1145.144 hit 71 at 5760 staff 0, no beat
+    log 1145.144 hit 65 at 5760 staff 0, no beat
+    log 1145.144 hit 43 at 5760 staff 1, no beat
+    log 1145.448 hit 64 at 6720 staff 0, no beat
+    log 1145.448 hit 67 at 6720 staff 0, no beat
+    log 1145.448 hit 48 at 6720 staff 1, no beat
+    log 1145.448 hit 72 at 6720 staff 0, no beat
+145.45 playing, exercise 11, row 23 · asks whether it is done · share 827 · 0 of 0 · says 87% right · not clean at 20: bar 5 of 5: A key is still down in the rest; bar 1 of 5: pedal missing; 4 more · 4 in free tempo, then it rests until tomorrow · pedal 5 of 10 (missing at 5) · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1145.752 hit 64 at 7680 staff 0, no beat
+    log 1145.752 hit 67 at 7680 staff 0, no beat
+    log 1145.752 hit 48 at 7680 staff 1, no beat
+    log 1145.752 hit 72 at 7680 staff 0, no beat
+146.00 the player: pedal(false)
+    log 1146.056 done with cadence:joined:1o2
+    log 1146.056 practice round cadence:joined:1o2 in C in free tempo
+    log 1146.056 0 beats counted before cadence:joined:1o2, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1146.056 practice round cadence:joined:1o2 in C at 0.0 from 0: C major: I–IV–V7–I, chords joined by the pedal
+Free tempo, round 2 of 4
+146.06 playing, exercise 12, row 24 · asks whether it is done · share 827 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+146.20 the player: pedal(true)
+    log 1146.360 hit 64 at 0 staff 0, no beat
+    log 1146.360 hit 67 at 0 staff 0, no beat
+    log 1146.360 hit 48 at 0 staff 1, no beat
+    log 1146.360 hit 72 at 0 staff 0, no beat
+    log 1146.664 hit 65 at 960 staff 0, no beat
+    log 1146.664 hit 69 at 960 staff 0, no beat
+    log 1146.664 hit 41 at 960 staff 1, no beat
+    log 1146.664 hit 72 at 960 staff 0, no beat
+    log 1146.968 hit 67 at 1920 staff 0, no beat
+    log 1146.968 hit 71 at 1920 staff 0, no beat
+    log 1146.968 hit 65 at 1920 staff 0, no beat
+    log 1146.968 hit 43 at 1920 staff 1, no beat
+    log 1147.272 hit 64 at 2880 staff 0, no beat
+    log 1147.272 hit 67 at 2880 staff 0, no beat
+    log 1147.272 hit 48 at 2880 staff 1, no beat
+    log 1147.272 hit 72 at 2880 staff 0, no beat
+    log 1147.576 hit 64 at 3840 staff 0, no beat
+    log 1147.576 hit 67 at 3840 staff 0, no beat
+    log 1147.576 hit 48 at 3840 staff 1, no beat
+    log 1147.576 hit 72 at 3840 staff 0, no beat
+    log 1147.880 hit 65 at 4800 staff 0, no beat
+    log 1147.880 hit 69 at 4800 staff 0, no beat
+    log 1147.880 hit 41 at 4800 staff 1, no beat
+    log 1147.880 hit 72 at 4800 staff 0, no beat
+    log 1148.184 hit 67 at 5760 staff 0, no beat
+    log 1148.184 hit 71 at 5760 staff 0, no beat
+    log 1148.184 hit 65 at 5760 staff 0, no beat
+    log 1148.184 hit 43 at 5760 staff 1, no beat
+148.40 the player: pedal(false)
+    log 1148.488 hit 64 at 6720 staff 0, no beat
+    log 1148.488 hit 67 at 6720 staff 0, no beat
+    log 1148.488 hit 48 at 6720 staff 1, no beat
+    log 1148.488 hit 72 at 6720 staff 0, no beat
+148.49 playing, exercise 12, row 25 · asks whether it is done · share 827 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1148.792 hit 64 at 7680 staff 0, no beat
+    log 1148.792 hit 67 at 7680 staff 0, no beat
+    log 1148.792 hit 48 at 7680 staff 1, no beat
+    log 1148.792 hit 72 at 7680 staff 0, no beat
+    log 1149.096 done with cadence:joined:1o2
+    log 1149.096 practice round cadence:joined:1o2 in C in free tempo
+    log 1149.096 0 beats counted before cadence:joined:1o2, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1149.096 practice round cadence:joined:1o2 in C at 0.0 from 0: C major: I–IV–V7–I, chords joined by the pedal
+Free tempo, round 3 of 4
+149.10 playing, exercise 13, row 26 · asks whether it is done · share 827 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1149.400 hit 64 at 0 staff 0, no beat
+    log 1149.400 hit 67 at 0 staff 0, no beat
+    log 1149.400 hit 48 at 0 staff 1, no beat
+    log 1149.400 hit 72 at 0 staff 0, no beat
+    log 1149.704 hit 65 at 960 staff 0, no beat
+    log 1149.704 hit 69 at 960 staff 0, no beat
+    log 1149.704 hit 41 at 960 staff 1, no beat
+    log 1149.704 hit 72 at 960 staff 0, no beat
+    log 1150.004 technique stops after 13 exercises
+150.00 stopped, exercise 13, row 26 · share 827 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+150.00 exercise 0: cadence:joined:1o2, C, 60 a minute, 9600 long, C major: I–IV–V7–I, chords joined by the pedal
+60 quarter notes a minute · try at 60, all by the player, hand both
+  notes 0+960:64 0+960:67 0+960:72 960+960:65 960+960:69 960+960:72 0+960:48l 960+960:41l 1920+960:65 1920+960:67 1920+960:71 2880+960:64 2880+960:67 2880+960:72 1920+960:43l 2880+960:48l 3840+960:64 3840+960:67 3840+960:72 4800+960:65 4800+960:69 4800+960:72 3840+960:48l 4800+960:41l 5760+960:65 5760+960:67 5760+960:71 6720+960:64 6720+960:67 6720+960:72 5760+960:43l 6720+960:48l 7680+960:64 7680+960:67 7680+960:72 8640+960:0 7680+960:48l 8640+960:0l
+  marks gggggggyggggggyyggggggyyggggggyyggggyg, 37.0 of 46
+  signs down@0 up@960 down@960 up@1920 down@1920 up@2880 down@2880 up@3840 down@3840 up@4800 down@4800 up@5760 down@5760 up@6720 down@6720 up@7680 down@7680 up@8640
+  off at 960: pedal up late | pedal too late
+  off at 1920: pedal down late | pedal missing
+  off at 2880: pedal down late | pedal missing
+  off at 3840: pedal down late | pedal missing
+  off at 4800: pedal up early | pedal too early
+  off at 5760: pedal up early | pedal too early
+  off at 6720: pedal up late | pedal too late
+  off at 7680: pedal down late | pedal missing | pedal missing
+  wrong keys 
+  28 green, 8 yellow, 0 red of 36, 0 other keys; timing within 100 ms; loudness and pedal 1 of 10; yellow at 960 staff 1: pedal too late; yellow at 1920 staff 1: pedal missing; yellow at 2880 staff 1: pedal missing; yellow at 3840 staff 1: pedal missing; yellow at 4800 staff 1: pedal too early; yellow at 5760 staff 1: pedal too early; yellow at 6720 staff 1: pedal too late; yellow at 7680 staff 1: pedal missing, pedal missing
+150.00 exercise 1: cadence:joined:1o2, C, 40 a minute, 9600 long, C major: I–IV–V7–I, chords joined by the pedal
+Free tempo, round 1 of 4, all by the player, hand both, in free tempo
+  notes 0+960:64 0+960:67 0+960:72 960+960:65 960+960:69 960+960:72 0+960:48l 960+960:41l 1920+960:65 1920+960:67 1920+960:71 2880+960:64 2880+960:67 2880+960:72 1920+960:43l 2880+960:48l 3840+960:64 3840+960:67 3840+960:72 4800+960:65 4800+960:69 4800+960:72 3840+960:48l 4800+960:41l 5760+960:65 5760+960:67 5760+960:71 6720+960:64 6720+960:67 6720+960:72 5760+960:43l 6720+960:48l 7680+960:64 7680+960:67 7680+960:72 8640+960:0 7680+960:48l 8640+960:0l
+  marks gggggggggggg-g-gggggggggggggggggg-g-g-, 0.0 of 0
+  signs down@0 up@960 down@960 up@1920 down@1920 up@2880 down@2880 up@3840 down@3840 up@4800 down@4800 up@5760 down@5760 up@6720 down@6720 up@7680 down@7680 up@8640
+
+  wrong keys 
+  33 green, 0 yellow, 0 red of 36, 3 other keys; no beat; not to its end
+150.00 exercise 2: cadence:joined:1o2, C, 40 a minute, 9600 long, C major: I–IV–V7–I, chords joined by the pedal
+Free tempo, round 2 of 4, all by the player, hand both, in free tempo
+  notes 0+960:64 0+960:67 0+960:72 960+960:65 960+960:69 960+960:72 0+960:48l 960+960:41l 1920+960:65 1920+960:67 1920+960:71 2880+960:64 2880+960:67 2880+960:72 1920+960:43l 2880+960:48l 3840+960:64 3840+960:67 3840+960:72 4800+960:65 4800+960:69 4800+960:72 3840+960:48l 4800+960:41l 5760+960:65 5760+960:67 5760+960:71 6720+960:64 6720+960:67 6720+960:72 5760+960:43l 6720+960:48l 7680+960:64 7680+960:67 7680+960:72 8640+960:0 7680+960:48l 8640+960:0l
+  marks ggggggggggggggggggggggggggggggggggg-g-, 0.0 of 0
+  signs down@0 up@960 down@960 up@1920 down@1920 up@2880 down@2880 up@3840 down@3840 up@4800 down@4800 up@5760 down@5760 up@6720 down@6720 up@7680 down@7680 up@8640
+
+  wrong keys 
+  36 green, 0 yellow, 0 red of 36, 0 other keys; no beat; clean
+150.00 exercise 3: cadence:joined:1o2, C, 40 a minute, 9600 long, C major: I–IV–V7–I, chords joined by the pedal
+Free tempo, round 3 of 4, all by the player, hand both, in free tempo
+  notes 0+960:64 0+960:67 0+960:72 960+960:65 960+960:69 960+960:72 0+960:48l 960+960:41l 1920+960:65 1920+960:67 1920+960:71 2880+960:64 2880+960:67 2880+960:72 1920+960:43l 2880+960:48l 3840+960:64 3840+960:67 3840+960:72 4800+960:65 4800+960:69 4800+960:72 3840+960:48l 4800+960:41l 5760+960:65 5760+960:67 5760+960:71 6720+960:64 6720+960:67 6720+960:72 5760+960:43l 6720+960:48l 7680+960:64 7680+960:67 7680+960:72 8640+960:0 7680+960:48l 8640+960:0l
+  marks ggggggggggggggggggggggggggggggggggg-g-, 0.0 of 0
+  signs down@0 up@960 down@960 up@1920 down@1920 up@2880 down@2880 up@3840 down@3840 up@4800 down@4800 up@5760 down@5760 up@6720 down@6720 up@7680 down@7680 up@8640
+
+  wrong keys 
+  36 green, 0 yellow, 0 red of 36, 0 other keys; no beat; clean
+150.00 exercise 4: cadence:joined:1o2, C, 40 a minute, 9600 long, C major: I–IV–V7–I, chords joined by the pedal
+Free tempo, round 4 of 4, all by the player, hand both, in free tempo
+  notes 0+960:64 0+960:67 0+960:72 960+960:65 960+960:69 960+960:72 0+960:48l 960+960:41l 1920+960:65 1920+960:67 1920+960:71 2880+960:64 2880+960:67 2880+960:72 1920+960:43l 2880+960:48l 3840+960:64 3840+960:67 3840+960:72 4800+960:65 4800+960:69 4800+960:72 3840+960:48l 4800+960:41l 5760+960:65 5760+960:67 5760+960:71 6720+960:64 6720+960:67 6720+960:72 5760+960:43l 6720+960:48l 7680+960:64 7680+960:67 7680+960:72 8640+960:0 7680+960:48l 8640+960:0l
+  marks -gggggggggggggggggggggggggggg-ggggg-g-, 0.0 of 0
+  signs down@0 up@960 down@960 up@1920 down@1920 up@2880 down@2880 up@3840 down@3840 up@4800 down@4800 up@5760 down@5760 up@6720 down@6720 up@7680 down@7680 up@8640
+
+  wrong keys 
+  34 green, 0 yellow, 0 red of 36, 2 other keys; no beat; not to its end
+150.00 exercise 5: cadence:joined:1o2, C, 40 a minute, 9600 long, C major: I–IV–V7–I, chords joined by the pedal
+40 quarter notes a minute · try at 40, all by the player, hand both
+  notes 0+960:64 0+960:67 0+960:72 960+960:65 960+960:69 960+960:72 0+960:48l 960+960:41l 1920+960:65 1920+960:67 1920+960:71 2880+960:64 2880+960:67 2880+960:72 1920+960:43l 2880+960:48l 3840+960:64 3840+960:67 3840+960:72 4800+960:65 4800+960:69 4800+960:72 3840+960:48l 4800+960:41l 5760+960:65 5760+960:67 5760+960:71 6720+960:64 6720+960:67 6720+960:72 5760+960:43l 6720+960:48l 7680+960:64 7680+960:67 7680+960:72 8640+960:0 7680+960:48l 8640+960:0l
+  marks gggggggyggggggyyggggggyyggggggyyggggyg, 37.0 of 46
+  signs down@0 up@960 down@960 up@1920 down@1920 up@2880 down@2880 up@3840 down@3840 up@4800 down@4800 up@5760 down@5760 up@6720 down@6720 up@7680 down@7680 up@8640
+  off at 960: pedal down late | pedal missing
+  off at 1920: pedal down late | pedal missing
+  off at 2880: pedal up late | pedal too late
+  off at 3840: pedal up early | pedal too early
+  off at 4800: pedal down late | pedal missing
+  off at 5760: pedal down late | pedal missing
+  off at 6720: pedal up late | pedal too late
+  off at 7680: pedal up early, pedal down late | pedal too early | pedal missing
+  wrong keys 
+  28 green, 8 yellow, 0 red of 36, 0 other keys; timing within 100 ms; loudness and pedal 1 of 10; yellow at 960 staff 1: pedal missing; yellow at 1920 staff 1: pedal missing; yellow at 2880 staff 1: pedal too late; yellow at 3840 staff 1: pedal too early; yellow at 4800 staff 1: pedal missing; yellow at 5760 staff 1: pedal missing; yellow at 6720 staff 1: pedal too late; yellow at 7680 staff 1: pedal too early, pedal missing
+150.00 exercise 6: cadence:joined:1o2, C, 20 a minute, 9600 long, C major: I–IV–V7–I, chords joined by the pedal
+Free tempo, round 1 of 4, all by the player, hand both, in free tempo
+  notes 0+960:64 0+960:67 0+960:72 960+960:65 960+960:69 960+960:72 0+960:48l 960+960:41l 1920+960:65 1920+960:67 1920+960:71 2880+960:64 2880+960:67 2880+960:72 1920+960:43l 2880+960:48l 3840+960:64 3840+960:67 3840+960:72 4800+960:65 4800+960:69 4800+960:72 3840+960:48l 4800+960:41l 5760+960:65 5760+960:67 5760+960:71 6720+960:64 6720+960:67 6720+960:72 5760+960:43l 6720+960:48l 7680+960:64 7680+960:67 7680+960:72 8640+960:0 7680+960:48l 8640+960:0l
+  marks ggggggggggggggggggggggggggggggggggg-g-, 0.0 of 0
+  signs down@0 up@960 down@960 up@1920 down@1920 up@2880 down@2880 up@3840 down@3840 up@4800 down@4800 up@5760 down@5760 up@6720 down@6720 up@7680 down@7680 up@8640
+
+  wrong keys 
+  36 green, 0 yellow, 0 red of 36, 0 other keys; no beat; clean
+150.00 exercise 7: cadence:joined:1o2, C, 20 a minute, 9600 long, C major: I–IV–V7–I, chords joined by the pedal
+Free tempo, round 2 of 4, all by the player, hand both, in free tempo
+  notes 0+960:64 0+960:67 0+960:72 960+960:65 960+960:69 960+960:72 0+960:48l 960+960:41l 1920+960:65 1920+960:67 1920+960:71 2880+960:64 2880+960:67 2880+960:72 1920+960:43l 2880+960:48l 3840+960:64 3840+960:67 3840+960:72 4800+960:65 4800+960:69 4800+960:72 3840+960:48l 4800+960:41l 5760+960:65 5760+960:67 5760+960:71 6720+960:64 6720+960:67 6720+960:72 5760+960:43l 6720+960:48l 7680+960:64 7680+960:67 7680+960:72 8640+960:0 7680+960:48l 8640+960:0l
+  marks ggggggggggggggggggggggggggggggggggg-g-, 0.0 of 0
+  signs down@0 up@960 down@960 up@1920 down@1920 up@2880 down@2880 up@3840 down@3840 up@4800 down@4800 up@5760 down@5760 up@6720 down@6720 up@7680 down@7680 up@8640
+
+  wrong keys 
+  36 green, 0 yellow, 0 red of 36, 0 other keys; no beat; clean
+150.00 exercise 8: cadence:joined:1o2, C, 20 a minute, 9600 long, C major: I–IV–V7–I, chords joined by the pedal
+Free tempo, round 3 of 4, all by the player, hand both, in free tempo
+  notes 0+960:64 0+960:67 0+960:72 960+960:65 960+960:69 960+960:72 0+960:48l 960+960:41l 1920+960:65 1920+960:67 1920+960:71 2880+960:64 2880+960:67 2880+960:72 1920+960:43l 2880+960:48l 3840+960:64 3840+960:67 3840+960:72 4800+960:65 4800+960:69 4800+960:72 3840+960:48l 4800+960:41l 5760+960:65 5760+960:67 5760+960:71 6720+960:64 6720+960:67 6720+960:72 5760+960:43l 6720+960:48l 7680+960:64 7680+960:67 7680+960:72 8640+960:0 7680+960:48l 8640+960:0l
+  marks ggggggggggggggggggggggggggggggggggg-g-, 0.0 of 0
+  signs down@0 up@960 down@960 up@1920 down@1920 up@2880 down@2880 up@3840 down@3840 up@4800 down@4800 up@5760 down@5760 up@6720 down@6720 up@7680 down@7680 up@8640
+
+  wrong keys 
+  36 green, 0 yellow, 0 red of 36, 0 other keys; no beat; clean
+150.00 exercise 9: cadence:joined:1o2, C, 20 a minute, 9600 long, C major: I–IV–V7–I, chords joined by the pedal
+Free tempo, round 4 of 4, all by the player, hand both, in free tempo
+  notes 0+960:64 0+960:67 0+960:72 960+960:65 960+960:69 960+960:72 0+960:48l 960+960:41l 1920+960:65 1920+960:67 1920+960:71 2880+960:64 2880+960:67 2880+960:72 1920+960:43l 2880+960:48l 3840+960:64 3840+960:67 3840+960:72 4800+960:65 4800+960:69 4800+960:72 3840+960:48l 4800+960:41l 5760+960:65 5760+960:67 5760+960:71 6720+960:64 6720+960:67 6720+960:72 5760+960:43l 6720+960:48l 7680+960:64 7680+960:67 7680+960:72 8640+960:0 7680+960:48l 8640+960:0l
+  marks ggggggggggggggggggggggggggggggggggg-g-, 0.0 of 0
+  signs down@0 up@960 down@960 up@1920 down@1920 up@2880 down@2880 up@3840 down@3840 up@4800 down@4800 up@5760 down@5760 up@6720 down@6720 up@7680 down@7680 up@8640
+
+  wrong keys 
+  36 green, 0 yellow, 0 red of 36, 0 other keys; no beat; clean
+150.00 exercise 10: cadence:joined:1o2, C, 20 a minute, 9600 long, C major: I–IV–V7–I, chords joined by the pedal
+20 quarter notes a minute · try at 20, all by the player, hand both
+  notes 0+960:64 0+960:67 0+960:72 960+960:65 960+960:69 960+960:72 0+960:48l 960+960:41l 1920+960:65 1920+960:67 1920+960:71 2880+960:64 2880+960:67 2880+960:72 1920+960:43l 2880+960:48l 3840+960:64 3840+960:67 3840+960:72 4800+960:65 4800+960:69 4800+960:72 3840+960:48l 4800+960:41l 5760+960:65 5760+960:67 5760+960:71 6720+960:64 6720+960:67 6720+960:72 5760+960:43l 6720+960:48l 7680+960:64 7680+960:67 7680+960:72 8640+960:0 7680+960:48l 8640+960:0l
+  marks gggggggygggggggygggggggygggggggygggryg, 41.0 of 47
+  signs down@0 up@960 down@960 up@1920 down@1920 up@2880 down@2880 up@3840 down@3840 up@4800 down@4800 up@5760 down@5760 up@6720 down@6720 up@7680 down@7680 up@8640
+  off at 960: pedal down late | pedal missing
+  off at 2880: pedal down late | pedal missing
+  off at 4800: pedal down late | pedal missing
+  off at 6720: pedal down late | pedal missing
+  off at 7680: pedal down late | pedal missing
+  wrong at 8640: held into rest | A key is still down in the rest
+  wrong keys 
+  31 green, 5 yellow, 0 red of 36, 0 other keys; timing within 100 ms; 1 wrong, loudness and pedal 5 of 10; yellow at 960 staff 1: pedal missing; yellow at 2880 staff 1: pedal missing; yellow at 4800 staff 1: pedal missing; yellow at 6720 staff 1: pedal missing; yellow at 7680 staff 1: pedal missing; red at 8640 staff 0: A key is still down in the rest
+150.00 exercise 11: cadence:joined:1o2, C, 20 a minute, 9600 long, C major: I–IV–V7–I, chords joined by the pedal
+Free tempo, round 1 of 4, all by the player, hand both, in free tempo
+  notes 0+960:64 0+960:67 0+960:72 960+960:65 960+960:69 960+960:72 0+960:48l 960+960:41l 1920+960:65 1920+960:67 1920+960:71 2880+960:64 2880+960:67 2880+960:72 1920+960:43l 2880+960:48l 3840+960:64 3840+960:67 3840+960:72 4800+960:65 4800+960:69 4800+960:72 3840+960:48l 4800+960:41l 5760+960:65 5760+960:67 5760+960:71 6720+960:64 6720+960:67 6720+960:72 5760+960:43l 6720+960:48l 7680+960:64 7680+960:67 7680+960:72 8640+960:0 7680+960:48l 8640+960:0l
+  marks ggggggggggggggggggggggggggggggggggg-g-, 0.0 of 0
+  signs down@0 up@960 down@960 up@1920 down@1920 up@2880 down@2880 up@3840 down@3840 up@4800 down@4800 up@5760 down@5760 up@6720 down@6720 up@7680 down@7680 up@8640
+
+  wrong keys 
+  36 green, 0 yellow, 0 red of 36, 0 other keys; no beat; clean
+150.00 exercise 12: cadence:joined:1o2, C, 20 a minute, 9600 long, C major: I–IV–V7–I, chords joined by the pedal
+Free tempo, round 2 of 4, all by the player, hand both, in free tempo
+  notes 0+960:64 0+960:67 0+960:72 960+960:65 960+960:69 960+960:72 0+960:48l 960+960:41l 1920+960:65 1920+960:67 1920+960:71 2880+960:64 2880+960:67 2880+960:72 1920+960:43l 2880+960:48l 3840+960:64 3840+960:67 3840+960:72 4800+960:65 4800+960:69 4800+960:72 3840+960:48l 4800+960:41l 5760+960:65 5760+960:67 5760+960:71 6720+960:64 6720+960:67 6720+960:72 5760+960:43l 6720+960:48l 7680+960:64 7680+960:67 7680+960:72 8640+960:0 7680+960:48l 8640+960:0l
+  marks ggggggggggggggggggggggggggggggggggg-g-, 0.0 of 0
+  signs down@0 up@960 down@960 up@1920 down@1920 up@2880 down@2880 up@3840 down@3840 up@4800 down@4800 up@5760 down@5760 up@6720 down@6720 up@7680 down@7680 up@8640
+
+  wrong keys 
+  36 green, 0 yellow, 0 red of 36, 0 other keys; no beat; clean
+150.00 exercise 13: cadence:joined:1o2, C, 20 a minute, 9600 long, C major: I–IV–V7–I, chords joined by the pedal
+Free tempo, round 3 of 4, all by the player, hand both, in free tempo
+  notes 0+960:64 0+960:67 0+960:72 960+960:65 960+960:69 960+960:72 0+960:48l 960+960:41l 1920+960:65 1920+960:67 1920+960:71 2880+960:64 2880+960:67 2880+960:72 1920+960:43l 2880+960:48l 3840+960:64 3840+960:67 3840+960:72 4800+960:65 4800+960:69 4800+960:72 3840+960:48l 4800+960:41l 5760+960:65 5760+960:67 5760+960:71 6720+960:64 6720+960:67 6720+960:72 5760+960:43l 6720+960:48l 7680+960:64 7680+960:67 7680+960:72 8640+960:0 7680+960:48l 8640+960:0l
+  marks gggggggg------------------------------, 0.0 of 0
+  signs down@0 up@960 down@960 up@1920 down@1920 up@2880 down@2880 up@3840 down@3840 up@4800 down@4800 up@5760 down@5760 up@6720 down@6720 up@7680 down@7680 up@8640
+
+  wrong keys 
+  8 green, 0 yellow, 0 red of 36, 0 other keys; no beat; not to its end
+150.00 the app played 
+150.00 beats 0.50! 1.50 2.50 3.50 4.50! 5.50 6.50 7.50 8.50! 9.50 10.50 11.50 12.50! 13.50 14.50 15.50 16.50! 17.50 18.50 19.50 20.50! 21.50 22.50 23.50 36.66 38.16! 39.66 41.16 42.66 44.16! 45.66 47.16 48.66 50.16! 51.66 53.16 54.66 56.16! 57.66 59.16 60.66 62.16! 63.66 65.16 66.66 80.32 83.32! 86.32 89.32 92.32 95.32! 98.32 101.32 104.32 107.32! 110.32 113.32 116.32 119.32! 122.32 125.32 128.32 131.32! 134.32 137.32 140.32
+150.00 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":false,"beat":480,"even":1,"exercise":"cadence:joined:1o2","key":7,"kind":"technique","notes":[[0,48,1,2,0,1995,66,1,0],[0,64,0,2,0,1995,63,0,0],[0,67,0,2,0,1995,63,0,0],[0,72,0,2,0,1950,60,0,0],[960,41,1,1,0,1995,66,1,0],[960,65,0,2,0,1950,63,0,0],[960,69,0,2,0,1995,66,0,0],[960,72,0,2,0,1995,66,0,0],[1920,43,1,1,0,1995,60,1,0],[1920,65,0,2,0,1995,66,0,0],[1920,67,0,2,0,1950,63,0,0],[1920,71,0,2,0,1995,60,0,0],[2880,48,1,1,0,1950,63,1,0],[2880,64,0,2,0,1950,60,0,0],[2880,67,0,2,0,1950,60,0,0],[2880,72,0,2,0,1950,60,0,0],[3840,48,1,1,0,1995,60,1,0],[3840,64,0,2,0,1995,66,0,0],[3840,67,0,2,0,1995,66,0,0],[3840,72,0,2,0,1950,63,0,0],[4800,41,1,1,0,1995,63,1,0],[4800,65,0,2,0,1950,66,0,0],[4800,69,0,2,0,1995,60,0,0],[4800,72,0,2,0,1995,60,0,0],[5760,43,1,1,0,1995,63,1,0],[5760,65,0,2,0,1995,63,0,0],[5760,67,0,2,0,1950,60,0,0],[5760,71,0,2,0,1995,63,0,0],[6720,48,1,1,0,1950,60,1,0],[6720,64,0,2,0,1950,63,0,0],[6720,67,0,2,0,1950,63,0,0],[6720,72,0,2,0,1950,63,0,0],[7680,48,1,1,0,2000,63,1,0],[7680,64,0,2,0,2000,60,0,0],[7680,67,0,2,0,2000,60,0,0],[7680,72,0,2,0,2000,60,0,0]],"share":0.804,"tempo":60,"uneven":[],"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"cadence:joined:1o2","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,61,1,0],[0,64,0,2,0,-1,67,0,0],[0,67,0,2,0,-1,67,0,0],[0,72,0,2,0,-1,67,0,0],[960,41,1,2,0,-1,64,1,0],[960,65,0,2,0,-1,67,0,0],[960,69,0,2,0,-1,61,0,0],[960,72,0,2,0,-1,61,0,0],[1920,43,1,-1,-9999,-1,-1,1,0],[1920,65,0,2,0,-1,64,0,0],[1920,67,0,2,0,-1,61,0,0],[1920,71,0,2,0,-1,64,0,0],[2880,48,1,2,0,-1,61,1,0],[2880,64,0,2,0,-1,67,0,0],[2880,67,0,-1,-9999,-1,-1,0,0],[2880,72,0,2,0,-1,64,0,0],[3840,48,1,2,0,-1,67,1,0],[3840,64,0,2,0,-1,61,0,0],[3840,67,0,2,0,-1,64,0,0],[3840,72,0,2,0,-1,61,0,0],[4800,41,1,2,0,-1,67,1,0],[4800,65,0,2,0,-1,61,0,0],[4800,69,0,2,0,-1,64,0,0],[4800,72,0,2,0,-1,67,0,0],[5760,43,1,2,0,-1,61,1,0],[5760,65,0,2,0,-1,67,0,0],[5760,67,0,2,0,-1,64,0,0],[5760,71,0,2,0,-1,67,0,0],[6720,48,1,2,0,-1,64,1,0],[6720,64,0,2,0,-1,61,0,0],[6720,67,0,2,0,-1,61,0,0],[6720,72,0,2,0,-1,67,0,0],[7680,48,1,2,0,-1,61,1,0],[7680,64,0,2,0,-1,67,0,0],[7680,67,0,-1,-9999,-1,-1,0,0],[7680,72,0,2,0,-1,64,0,0]],"tempo":40,"wrong":[[1920,31,1],[2880,79,0],[7680,79,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"cadence:joined:1o2","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,68,1,0],[0,64,0,2,0,-1,65,0,0],[0,67,0,2,0,-1,65,0,0],[0,72,0,2,0,-1,62,0,0],[960,41,1,2,0,-1,68,1,0],[960,65,0,2,0,-1,65,0,0],[960,69,0,2,0,-1,68,0,0],[960,72,0,2,0,-1,68,0,0],[1920,43,1,2,0,-1,62,1,0],[1920,65,0,2,0,-1,68,0,0],[1920,67,0,2,0,-1,65,0,0],[1920,71,0,2,0,-1,62,0,0],[2880,48,1,2,0,-1,65,1,0],[2880,64,0,2,0,-1,62,0,0],[2880,67,0,2,0,-1,62,0,0],[2880,72,0,2,0,-1,62,0,0],[3840,48,1,2,0,-1,62,1,0],[3840,64,0,2,0,-1,68,0,0],[3840,67,0,2,0,-1,68,0,0],[3840,72,0,2,0,-1,65,0,0],[4800,41,1,2,0,-1,65,1,0],[4800,65,0,2,0,-1,68,0,0],[4800,69,0,2,0,-1,62,0,0],[4800,72,0,2,0,-1,62,0,0],[5760,43,1,2,0,-1,65,1,0],[5760,65,0,2,0,-1,65,0,0],[5760,67,0,2,0,-1,62,0,0],[5760,71,0,2,0,-1,65,0,0],[6720,48,1,2,0,-1,62,1,0],[6720,64,0,2,0,-1,65,0,0],[6720,67,0,2,0,-1,65,0,0],[6720,72,0,2,0,-1,65,0,0],[7680,48,1,2,0,-1,65,1,0],[7680,64,0,2,0,-1,62,0,0],[7680,67,0,2,0,-1,62,0,0],[7680,72,0,2,0,-1,62,0,0]],"tempo":40,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"cadence:joined:1o2","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,63,1,0],[0,64,0,2,0,-1,60,0,0],[0,67,0,2,0,-1,60,0,0],[0,72,0,2,0,-1,60,0,0],[960,41,1,2,0,-1,66,1,0],[960,65,0,2,0,-1,60,0,0],[960,69,0,2,0,-1,63,0,0],[960,72,0,2,0,-1,63,0,0],[1920,43,1,2,0,-1,60,1,0],[1920,65,0,2,0,-1,66,0,0],[1920,67,0,2,0,-1,63,0,0],[1920,71,0,2,0,-1,66,0,0],[2880,48,1,2,0,-1,63,1,0],[2880,64,0,2,0,-1,60,0,0],[2880,67,0,2,0,-1,60,0,0],[2880,72,0,2,0,-1,66,0,0],[3840,48,1,2,0,-1,60,1,0],[3840,64,0,2,0,-1,63,0,0],[3840,67,0,2,0,-1,66,0,0],[3840,72,0,2,0,-1,63,0,0],[4800,41,1,2,0,-1,60,1,0],[4800,65,0,2,0,-1,63,0,0],[4800,69,0,2,0,-1,60,0,0],[4800,72,0,2,0,-1,60,0,0],[5760,43,1,2,0,-1,63,1,0],[5760,65,0,2,0,-1,60,0,0],[5760,67,0,2,0,-1,66,0,0],[5760,71,0,2,0,-1,60,0,0],[6720,48,1,2,0,-1,66,1,0],[6720,64,0,2,0,-1,63,0,0],[6720,67,0,2,0,-1,63,0,0],[6720,72,0,2,0,-1,60,0,0],[7680,48,1,2,0,-1,63,1,0],[7680,64,0,2,0,-1,60,0,0],[7680,67,0,2,0,-1,60,0,0],[7680,72,0,2,0,-1,66,0,0]],"tempo":40,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"cadence:joined:1o2","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,61,1,0],[0,64,0,-1,-9999,-1,-1,0,0],[0,67,0,2,0,-1,67,0,0],[0,72,0,2,0,-1,64,0,0],[960,41,1,2,0,-1,61,1,0],[960,65,0,2,0,-1,67,0,0],[960,69,0,2,0,-1,61,0,0],[960,72,0,2,0,-1,61,0,0],[1920,43,1,2,0,-1,64,1,0],[1920,65,0,2,0,-1,61,0,0],[1920,67,0,2,0,-1,61,0,0],[1920,71,0,2,0,-1,64,0,0],[2880,48,1,2,0,-1,67,1,0],[2880,64,0,2,0,-1,64,0,0],[2880,67,0,2,0,-1,64,0,0],[2880,72,0,2,0,-1,64,0,0],[3840,48,1,2,0,-1,64,1,0],[3840,64,0,2,0,-1,61,0,0],[3840,67,0,2,0,-1,61,0,0],[3840,72,0,2,0,-1,67,0,0],[4800,41,1,2,0,-1,67,1,0],[4800,65,0,2,0,-1,61,0,0],[4800,69,0,2,0,-1,64,0,0],[4800,72,0,2,0,-1,64,0,0],[5760,43,1,2,0,-1,61,1,0],[5760,65,0,2,0,-1,67,0,0],[5760,67,0,2,0,-1,64,0,0],[5760,71,0,2,0,-1,67,0,0],[6720,48,1,2,0,-1,64,1,0],[6720,64,0,2,0,-1,67,0,0],[6720,67,0,2,0,-1,61,0,0],[6720,72,0,-1,-9999,-1,-1,0,0],[7680,48,1,2,0,-1,67,1,0],[7680,64,0,2,0,-1,64,0,0],[7680,67,0,2,0,-1,64,0,0],[7680,72,0,2,0,-1,64,0,0]],"tempo":40,"wrong":[[0,76,0],[6720,84,0]]}
+  {"at":1793966400,"automatic":false,"beat":480,"even":1,"exercise":"cadence:joined:1o2","key":7,"kind":"technique","notes":[[0,48,1,2,0,2994,65,1,0],[0,64,0,2,0,2994,62,0,0],[0,67,0,2,0,2994,62,0,0],[0,72,0,2,0,2950,62,0,0],[960,41,1,1,0,2994,68,1,0],[960,65,0,2,0,2950,62,0,0],[960,69,0,2,0,2994,65,0,0],[960,72,0,2,0,2994,65,0,0],[1920,43,1,1,0,2994,62,1,0],[1920,65,0,2,0,2994,68,0,0],[1920,67,0,2,0,2950,65,0,0],[1920,71,0,2,0,2994,68,0,0],[2880,48,1,1,0,2950,65,1,0],[2880,64,0,2,0,2950,62,0,0],[2880,67,0,2,0,2950,62,0,0],[2880,72,0,2,0,2950,68,0,0],[3840,48,1,1,0,2994,62,1,0],[3840,64,0,2,0,2994,65,0,0],[3840,67,0,2,0,2994,68,0,0],[3840,72,0,2,0,2950,65,0,0],[4800,41,1,1,0,2994,62,1,0],[4800,65,0,2,0,2950,65,0,0],[4800,69,0,2,0,2994,62,0,0],[4800,72,0,2,0,2994,62,0,0],[5760,43,1,1,0,2994,65,1,0],[5760,65,0,2,0,2994,62,0,0],[5760,67,0,2,0,2950,68,0,0],[5760,71,0,2,0,2994,62,0,0],[6720,48,1,1,0,2950,68,1,0],[6720,64,0,2,0,2950,65,0,0],[6720,67,0,2,0,2950,65,0,0],[6720,72,0,2,0,2950,62,0,0],[7680,48,1,1,0,3000,65,1,0],[7680,64,0,2,0,3000,62,0,0],[7680,67,0,2,0,3000,62,0,0],[7680,72,0,2,0,3000,68,0,0]],"share":0.804,"tempo":40,"uneven":[],"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"cadence:joined:1o2","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,63,1,0],[0,64,0,2,0,-1,60,0,0],[0,67,0,2,0,-1,60,0,0],[0,72,0,2,0,-1,66,0,0],[960,41,1,2,0,-1,63,1,0],[960,65,0,2,0,-1,60,0,0],[960,69,0,2,0,-1,63,0,0],[960,72,0,2,0,-1,63,0,0],[1920,43,1,2,0,-1,66,1,0],[1920,65,0,2,0,-1,63,0,0],[1920,67,0,2,0,-1,63,0,0],[1920,71,0,2,0,-1,66,0,0],[2880,48,1,2,0,-1,60,1,0],[2880,64,0,2,0,-1,66,0,0],[2880,67,0,2,0,-1,66,0,0],[2880,72,0,2,0,-1,66,0,0],[3840,48,1,2,0,-1,66,1,0],[3840,64,0,2,0,-1,63,0,0],[3840,67,0,2,0,-1,63,0,0],[3840,72,0,2,0,-1,60,0,0],[4800,41,1,2,0,-1,60,1,0],[4800,65,0,2,0,-1,63,0,0],[4800,69,0,2,0,-1,66,0,0],[4800,72,0,2,0,-1,66,0,0],[5760,43,1,2,0,-1,63,1,0],[5760,65,0,2,0,-1,60,0,0],[5760,67,0,2,0,-1,66,0,0],[5760,71,0,2,0,-1,60,0,0],[6720,48,1,2,0,-1,66,1,0],[6720,64,0,2,0,-1,60,0,0],[6720,67,0,2,0,-1,63,0,0],[6720,72,0,2,0,-1,60,0,0],[7680,48,1,2,0,-1,60,1,0],[7680,64,0,2,0,-1,66,0,0],[7680,67,0,2,0,-1,66,0,0],[7680,72,0,2,0,-1,66,0,0]],"tempo":20,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"cadence:joined:1o2","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,61,1,0],[0,64,0,2,0,-1,64,0,0],[0,67,0,2,0,-1,64,0,0],[0,72,0,2,0,-1,64,0,0],[960,41,1,2,0,-1,61,1,0],[960,65,0,2,0,-1,64,0,0],[960,69,0,2,0,-1,67,0,0],[960,72,0,2,0,-1,61,0,0],[1920,43,1,2,0,-1,64,1,0],[1920,65,0,2,0,-1,61,0,0],[1920,67,0,2,0,-1,67,0,0],[1920,71,0,2,0,-1,61,0,0],[2880,48,1,2,0,-1,67,1,0],[2880,64,0,2,0,-1,64,0,0],[2880,67,0,2,0,-1,64,0,0],[2880,72,0,2,0,-1,61,0,0],[3840,48,1,2,0,-1,64,1,0],[3840,64,0,2,0,-1,61,0,0],[3840,67,0,2,0,-1,61,0,0],[3840,72,0,2,0,-1,67,0,0],[4800,41,1,2,0,-1,64,1,0],[4800,65,0,2,0,-1,67,0,0],[4800,69,0,2,0,-1,64,0,0],[4800,72,0,2,0,-1,64,0,0],[5760,43,1,2,0,-1,67,1,0],[5760,65,0,2,0,-1,64,0,0],[5760,67,0,2,0,-1,61,0,0],[5760,71,0,2,0,-1,64,0,0],[6720,48,1,2,0,-1,61,1,0],[6720,64,0,2,0,-1,67,0,0],[6720,67,0,2,0,-1,67,0,0],[6720,72,0,2,0,-1,64,0,0],[7680,48,1,2,0,-1,67,1,0],[7680,64,0,2,0,-1,64,0,0],[7680,67,0,2,0,-1,64,0,0],[7680,72,0,2,0,-1,61,0,0]],"tempo":20,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"cadence:joined:1o2","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,65,1,0],[0,64,0,2,0,-1,62,0,0],[0,67,0,2,0,-1,62,0,0],[0,72,0,2,0,-1,68,0,0],[960,41,1,2,0,-1,65,1,0],[960,65,0,2,0,-1,62,0,0],[960,69,0,2,0,-1,65,0,0],[960,72,0,2,0,-1,65,0,0],[1920,43,1,2,0,-1,68,1,0],[1920,65,0,2,0,-1,65,0,0],[1920,67,0,2,0,-1,65,0,0],[1920,71,0,2,0,-1,68,0,0],[2880,48,1,2,0,-1,62,1,0],[2880,64,0,2,0,-1,68,0,0],[2880,67,0,2,0,-1,68,0,0],[2880,72,0,2,0,-1,68,0,0],[3840,48,1,2,0,-1,68,1,0],[3840,64,0,2,0,-1,65,0,0],[3840,67,0,2,0,-1,65,0,0],[3840,72,0,2,0,-1,62,0,0],[4800,41,1,2,0,-1,62,1,0],[4800,65,0,2,0,-1,65,0,0],[4800,69,0,2,0,-1,68,0,0],[4800,72,0,2,0,-1,68,0,0],[5760,43,1,2,0,-1,65,1,0],[5760,65,0,2,0,-1,62,0,0],[5760,67,0,2,0,-1,68,0,0],[5760,71,0,2,0,-1,62,0,0],[6720,48,1,2,0,-1,68,1,0],[6720,64,0,2,0,-1,62,0,0],[6720,67,0,2,0,-1,65,0,0],[6720,72,0,2,0,-1,62,0,0],[7680,48,1,2,0,-1,62,1,0],[7680,64,0,2,0,-1,68,0,0],[7680,67,0,2,0,-1,68,0,0],[7680,72,0,2,0,-1,68,0,0]],"tempo":20,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"cadence:joined:1o2","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,63,1,0],[0,64,0,2,0,-1,66,0,0],[0,67,0,2,0,-1,60,0,0],[0,72,0,2,0,-1,66,0,0],[960,41,1,2,0,-1,63,1,0],[960,65,0,2,0,-1,66,0,0],[960,69,0,2,0,-1,60,0,0],[960,72,0,2,0,-1,63,0,0],[1920,43,1,2,0,-1,66,1,0],[1920,65,0,2,0,-1,63,0,0],[1920,67,0,2,0,-1,60,0,0],[1920,71,0,2,0,-1,63,0,0],[2880,48,1,2,0,-1,60,1,0],[2880,64,0,2,0,-1,66,0,0],[2880,67,0,2,0,-1,66,0,0],[2880,72,0,2,0,-1,63,0,0],[3840,48,1,2,0,-1,66,1,0],[3840,64,0,2,0,-1,63,0,0],[3840,67,0,2,0,-1,63,0,0],[3840,72,0,2,0,-1,60,0,0],[4800,41,1,2,0,-1,66,1,0],[4800,65,0,2,0,-1,60,0,0],[4800,69,0,2,0,-1,66,0,0],[4800,72,0,2,0,-1,66,0,0],[5760,43,1,2,0,-1,60,1,0],[5760,65,0,2,0,-1,66,0,0],[5760,67,0,2,0,-1,63,0,0],[5760,71,0,2,0,-1,60,0,0],[6720,48,1,2,0,-1,63,1,0],[6720,64,0,2,0,-1,60,0,0],[6720,67,0,2,0,-1,60,0,0],[6720,72,0,2,0,-1,66,0,0],[7680,48,1,2,0,-1,60,1,0],[7680,64,0,2,0,-1,66,0,0],[7680,67,0,2,0,-1,66,0,0],[7680,72,0,2,0,-1,63,0,0]],"tempo":20,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"even":1,"exercise":"cadence:joined:1o2","key":7,"kind":"technique","notes":[[0,48,1,2,0,5994,67,1,0],[0,64,0,2,0,5994,64,0,0],[0,67,0,2,0,5994,64,0,0],[0,72,0,2,0,5950,61,0,0],[960,41,1,1,0,5994,61,1,0],[960,65,0,2,0,5950,64,0,0],[960,69,0,2,0,5994,67,0,0],[960,72,0,2,0,5994,67,0,0],[1920,43,1,2,0,5994,61,1,0],[1920,65,0,2,0,5994,61,0,0],[1920,67,0,2,0,5950,67,0,0],[1920,71,0,2,0,5994,61,0,0],[2880,48,1,1,0,5950,64,1,0],[2880,64,0,2,0,5950,61,0,0],[2880,67,0,2,0,5950,61,0,0],[2880,72,0,2,0,5994,61,0,0],[3840,48,1,2,0,5994,61,1,0],[3840,64,0,2,0,5994,67,0,0],[3840,67,0,2,0,5994,67,0,0],[3840,72,0,2,0,5950,64,0,0],[4800,41,1,1,0,5994,64,1,0],[4800,65,0,2,0,5950,67,0,0],[4800,69,0,2,0,5994,61,0,0],[4800,72,0,2,0,5994,61,0,0],[5760,43,1,2,0,5994,67,1,0],[5760,65,0,2,0,5994,64,0,0],[5760,67,0,2,0,5950,61,0,0],[5760,71,0,2,0,5994,64,0,0],[6720,48,1,1,0,5994,61,1,0],[6720,64,0,2,0,5950,64,0,0],[6720,67,0,2,0,5950,67,0,0],[6720,72,0,2,0,5950,64,0,0],[7680,48,1,1,0,6000,64,1,0],[7680,64,0,2,0,6000,61,0,0],[7680,67,0,2,0,6000,61,0,0],[7680,72,0,2,0,11400,61,0,0]],"share":0.872,"tempo":20,"uneven":[],"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"cadence:joined:1o2","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,65,1,0],[0,64,0,2,0,-1,68,0,0],[0,67,0,2,0,-1,62,0,0],[0,72,0,2,0,-1,68,0,0],[960,41,1,2,0,-1,65,1,0],[960,65,0,2,0,-1,68,0,0],[960,69,0,2,0,-1,62,0,0],[960,72,0,2,0,-1,65,0,0],[1920,43,1,2,0,-1,68,1,0],[1920,65,0,2,0,-1,65,0,0],[1920,67,0,2,0,-1,62,0,0],[1920,71,0,2,0,-1,65,0,0],[2880,48,1,2,0,-1,62,1,0],[2880,64,0,2,0,-1,68,0,0],[2880,67,0,2,0,-1,68,0,0],[2880,72,0,2,0,-1,65,0,0],[3840,48,1,2,0,-1,68,1,0],[3840,64,0,2,0,-1,65,0,0],[3840,67,0,2,0,-1,65,0,0],[3840,72,0,2,0,-1,62,0,0],[4800,41,1,2,0,-1,68,1,0],[4800,65,0,2,0,-1,62,0,0],[4800,69,0,2,0,-1,68,0,0],[4800,72,0,2,0,-1,68,0,0],[5760,43,1,2,0,-1,62,1,0],[5760,65,0,2,0,-1,68,0,0],[5760,67,0,2,0,-1,65,0,0],[5760,71,0,2,0,-1,62,0,0],[6720,48,1,2,0,-1,65,1,0],[6720,64,0,2,0,-1,62,0,0],[6720,67,0,2,0,-1,62,0,0],[6720,72,0,2,0,-1,68,0,0],[7680,48,1,2,0,-1,62,1,0],[7680,64,0,2,0,-1,68,0,0],[7680,67,0,2,0,-1,68,0,0],[7680,72,0,2,0,-1,65,0,0]],"tempo":20,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"cadence:joined:1o2","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,60,1,0],[0,64,0,2,0,-1,66,0,0],[0,67,0,2,0,-1,66,0,0],[0,72,0,2,0,-1,63,0,0],[960,41,1,2,0,-1,63,1,0],[960,65,0,2,0,-1,66,0,0],[960,69,0,2,0,-1,60,0,0],[960,72,0,2,0,-1,60,0,0],[1920,43,1,2,0,-1,63,1,0],[1920,65,0,2,0,-1,63,0,0],[1920,67,0,2,0,-1,60,0,0],[1920,71,0,2,0,-1,63,0,0],[2880,48,1,2,0,-1,60,1,0],[2880,64,0,2,0,-1,63,0,0],[2880,67,0,2,0,-1,63,0,0],[2880,72,0,2,0,-1,63,0,0],[3840,48,1,2,0,-1,63,1,0],[3840,64,0,2,0,-1,60,0,0],[3840,67,0,2,0,-1,60,0,0],[3840,72,0,2,0,-1,60,0,0],[4800,41,1,2,0,-1,66,1,0],[4800,65,0,2,0,-1,60,0,0],[4800,69,0,2,0,-1,63,0,0],[4800,72,0,2,0,-1,63,0,0],[5760,43,1,2,0,-1,60,1,0],[5760,65,0,2,0,-1,66,0,0],[5760,67,0,2,0,-1,63,0,0],[5760,71,0,2,0,-1,66,0,0],[6720,48,1,2,0,-1,63,1,0],[6720,64,0,2,0,-1,60,0,0],[6720,67,0,2,0,-1,60,0,0],[6720,72,0,2,0,-1,66,0,0],[7680,48,1,2,0,-1,60,1,0],[7680,64,0,2,0,-1,63,0,0],[7680,67,0,2,0,-1,63,0,0],[7680,72,0,2,0,-1,63,0,0]],"tempo":20,"wrong":[]}
+150.00 file /statistics/2026-11-06.json
+  {"technique cadence:joined":{"count":139,"points":115}}

@@ -1,0 +1,245 @@
+0.00 a note up two steps: 
+  bar 1 right: 1. of 4: D5:4 staccato E5:4 tenuto … → F#5:4 staccato E5:4 tenuto …
+bar 0
+metre 4/4, key 2
+  0: F#5:4/staccato E5:4/tenuto F#5:4/accent G5:4/strong-accent
+  1: D3'5:2 A3'1:2
+0.00 an octave down: 
+  bar 1 right: 2. of 4: F#5:4 staccato E5:4 tenuto F#5:4 accent … → F#5:4 staccato E4:4 tenuto F#5:4 accent …
+bar 0
+metre 4/4, key 2
+  0: F#5:4/staccato E4:4/tenuto F#5:4/accent G5:4/strong-accent
+  1: D3'5:2 A3'1:2
+0.00 below the piano: 
+  bar 1 left: 1. of 2: D3'5:2 A3'1:2 → A0'5:2 A3'1:2
+bar 0
+metre 4/4, key 2
+  0: F#5:4/staccato E4:4/tenuto F#5:4/accent G5:4/strong-accent
+  1: A0'5:2 A3'1:2
+0.00 above the piano: 
+  bar 2 right: 1. of 6: A5:8 staccatissimo G5:8 spiccato … → C#8:8 staccatissimo G5:8 spiccato …
+bar 1
+  0: C#8:8/staccatissimo G5:8/spiccato F#5:8/detached-legato E5:8/stress D5:4/breath-mark/unstress E5:4/caesura/staccato
+  1: D3'5o+A3'1o:2 F#3:2/accent
+0.00 a note that is not there: Spot(bar: 0, voice: 0, event: 99, pitch: nil)
+  nothing that can be named
+
+0.00 a chord in its place: 
+  bar 1 right: 1. of 4: F#5:4 staccato E4:4 tenuto … → C4+E4+G4:4 staccato E4:4 tenuto …
+bar 0
+metre 4/4, key 2
+  0: C4+E4+G4:4/staccato E4:4/tenuto F#5:4/accent G5:4/strong-accent
+  1: A0'5:2 A3'1:2
+0.00 other notes in a chord: 
+  bar 1 right: 1. of 4: C4+E4+G4:4 staccato E4:4 tenuto … → C#4+F#4+A#4:4 staccato E4:4 tenuto …
+bar 0
+metre 4/4, key 2
+  0: C#4+F#4+A#4:4/staccato E4:4/tenuto F#5:4/accent G5:4/strong-accent
+  1: A0'5:2 A3'1:2
+0.00 one of them up to the next: 
+  bar 1 right: 1. of 4: C#4+F#4+A#4:4 staccato E4:4 tenuto … → F#4+A#4:4 staccato E4:4 tenuto …
+bar 0
+metre 4/4, key 2
+  0: F#4+A#4:4/staccato E4:4/tenuto F#5:4/accent G5:4/strong-accent
+  1: A0'5:2 A3'1:2
+0.00 the lowest one away: 
+  bar 1 right: 1. of 4: F#4+A#4:4 staccato E4:4 tenuto … → A#4:4 staccato E4:4 tenuto …
+bar 0
+metre 4/4, key 2
+  0: A#4:4/staccato E4:4/tenuto F#5:4/accent G5:4/strong-accent
+  1: A0'5:2 A3'1:2
+0.00 a note for the rest of a bar: 
+  bar 3 left: 1. of 1: D3+F#3+A3:1 arpeggiate → C3:1 arpeggiate
+bar 2
+  0: F#5:2/fermata D5+F#5+A5:4/arpeggiate D5+F#5+A5:4/arpeggiate-down
+  1: C3:1/arpeggiate
+0.00 a note in silence: 
+  bar 3 left: 1. of 1: C3:1 arpeggiate → D3:1 arpeggiate
+bar 2
+  0: F#5:2/fermata D5+F#5+A5:4/arpeggiate D5+F#5+A5:4/arpeggiate-down
+  1: D3:1/arpeggiate
+0.00 one more after it: Spot(bar: 0, voice: 0, event: 2, pitch: nil)
+  bar 1 right: 3. of 4: … E4:4 tenuto F#5:4 accent … → … E4:4 tenuto E4:4 F#5:4 accent …
+bar 0
+metre 4/4, key 2
+  0: A#4:4/staccato E4:4/tenuto E4:4 F#5:4/accent G5:4/strong-accent
+  1: A0'5:2 A3'1:2
+0.00 one more after a rest for the bar: Spot(bar: 2, voice: 1, event: 1, pitch: nil)
+  bar 3 left: 1. of 1: D3:1 arpeggiate → r:bar r:4
+bar 2
+  0: F#5:2/fermata D5+F#5+A5:4/arpeggiate D5+F#5+A5:4/arpeggiate-down
+  1: r:0 r:4
+0.00 three in the time of two: 
+  bar 1 right: 2. of 5: A#4:4 staccato E4:4 tenuto E4:4 F#5:4 accent G5:4 strong-accent → A#4:4 staccato E4:4t3/2 tenuto E4:4t3/2 F#5:4t3/2 accent G5:4 strong-accent
+bar 0
+metre 4/4, key 2
+  0: A#4:4/staccato E4:4*3/2/tenuto E4:4*3/2 F#5:4*3/2/accent G5:4/strong-accent
+  1: A0'5:2 A3'1:2
+0.00 plain again from the middle: 
+  bar 1 right: 2. of 5: A#4:4 staccato E4:4t3/2 tenuto E4:4t3/2 F#5:4t3/2 accent G5:4 strong-accent → A#4:4 staccato E4:4 tenuto E4:4 F#5:4 accent G5:4 strong-accent
+bar 0
+metre 4/4, key 2
+  0: A#4:4/staccato E4:4/tenuto E4:4 F#5:4/accent G5:4/strong-accent
+  1: A0'5:2 A3'1:2
+0.00 one alone: 
+  bar 2 right: 1. of 6: C#8:8 staccatissimo G5:8 spiccato F#5:8 detached-legato E5:8 stress … → C#8:8t3/2 staccatissimo G5:8t3/2 spiccato F#5:8t3/2 detached-legato E5:8 stress …
+bar 1
+  0: C#8:8*3/2/staccatissimo G5:8*3/2/spiccato F#5:8*3/2/detached-legato E5:8/stress D5:4/breath-mark/unstress E5:4/caesura/staccato
+  1: D3'5o+A3'1o:2 F#3:2/accent
+0.00 all notes of a voice away: 
+  bar 2 right: 1. of 6: C#8:8t3/2 staccatissimo G5:8t3/2 spiccato F#5:8t3/2 detached-legato E5:8 stress D5:4 breath-mark unstress E5:4 caesura staccato → r:bar
+bar 1
+  0: r:0
+  1: D3'5o+A3'1o:2 F#3:2/accent
+0.00 a bar after the first: 
+  1 bars put in, bar 2
+bar 1
+  0: r:0
+  1: r:0
+bar 2
+  0: r:0
+  1: D3'5o+A3'1o:2 F#3:2/accent
+bar 3
+  0: F#5:2/fermata D5+F#5+A5:4/arpeggiate D5+F#5+A5:4/arpeggiate-down
+  1: r:0 r:4
+bar 4
+repaired
+  0: D5'1+F#5'3+A5'5:4/non-arpeggiate D5'1-2:4 E5'2v:4 F#5'3o:4/staccato/tenuto
+  1: G3:4/mordent A3:4/strong-accent D3:2
+bar 5
+repaired
+  0: C#5!:4 C5?:4 F5:4 F#5!:4
+  1: A2'5+A3:2/stem-up G3:2/stem-down
+bar 6
+repaired
+  0: C5:4/cue D5:4/cue C#5:2
+  1: D3:1/staccato/tenuto
+bar 7
+repaired
+  0: D5:4/staccato/(1 E5:4/staccato F#5:4/staccato/)1 G5:4/(2
+  1: r:4 D3:4/staccatissimo r:2/fermata
+bar 8
+repaired
+  0: A5:2/accent/fermata/)2 D5~:2/fermata
+  1: D3:2/caesura r:2
+0.00 a bar after the last: 
+  1 bars put in, bar 11
+
+0.00 the first bar away: 
+  1 bars taken out, bars 1 to 2
+bar 0
+metre 4/4, key 2
+  0: r:0
+  1: r:0
+bar 1
+  0: r:0
+  1: D3'5o+A3'1o:2 F#3:2/accent
+bar 2
+  0: F#5:2/fermata D5+F#5+A5:4/arpeggiate D5+F#5+A5:4/arpeggiate-down
+  1: r:0 r:4
+bar 3
+repaired
+  0: D5'1+F#5'3+A5'5:4/non-arpeggiate D5'1-2:4 E5'2v:4 F#5'3o:4/staccato/tenuto
+  1: G3:4/mordent A3:4/strong-accent D3:2
+bar 4
+repaired
+  0: C#5!:4 C5?:4 F5:4 F#5!:4
+  1: A2'5+A3:2/stem-up G3:2/stem-down
+bar 5
+repaired
+  0: C5:4/cue D5:4/cue C#5:2
+  1: D3:1/staccato/tenuto
+bar 6
+repaired
+  0: D5:4/staccato/(1 E5:4/staccato F#5:4/staccato/)1 G5:4/(2
+  1: r:4 D3:4/staccatissimo r:2/fermata
+bar 7
+repaired
+  0: A5:2/accent/fermata/)2 D5~:2/fermata
+  1: D3:2/caesura r:2
+bar 8
+repaired
+  0: D5:1/fermata
+  1: D3:1
+bar 9
+  0: r:0
+  1: r:0
+0.00 a bar that is not there away: 
+  nothing that can be named
+
+0.00 the last bar away: 
+  1 bars taken out, bar 10
+
+0.00 another clef: 
+  bar 2: + clef G2 left at 0
+bar 1
+clef G2 of 1 at 0
+  0: r:0
+  1: D3'5o+A3'1o:2 F#3:2/accent
+0.00 the old clef again: 
+  bar 2: - clef G2 left at 0
+bar 1
+  0: r:0
+  1: D3'5o+A3'1o:2 F#3:2/accent
+0.00 another metre: 
+  bar 2: + metre 3/4
+bar 1
+metre 3/4
+  0: r:0
+  1: D3'5o+A3'1o:2 F#3:2/accent
+0.00 another key: 
+  bar 1: - key 2, + key -1; bar 2: + key -3
+bar 0
+metre 4/4, key -1
+  0: r:0
+  1: r:0
+bar 1
+metre 3/4, key -3
+  0: r:0
+  1: D3'5o+A3'1o:2 F#3:2/accent
+0.00 written over the bar line: Spot(bar: 2, voice: 0, event: 1, pitch: nil)
+  bar 2 right: 1. of 1: r:bar → F4~:2.; bar 3 right: 1. of 3: F#5:2 fermata D5+F#5+A5:4 arpeggiate D5+F#5+A5:4 arpeggiate-down → F4:2. D5+F#5+A5:4 arpeggiate-down
+bar 1
+metre 3/4, key -3
+  0: F4~:2.
+  1: D3'5o+A3'1o:2 F#3:2/accent
+bar 2
+  0: F4:2. D5+F#5+A5:4/arpeggiate-down
+  1: r:0 r:4
+0.00 a short note written: Spot(bar: 1, voice: 0, event: 1, pitch: nil)
+  bar 2 right: 1. of 1: F4~:2. → F4+A4:16 r:2 r:8.
+bar 1
+metre 3/4, key -3
+  0: F4+A4:16 r:2 r:8.
+  1: D3'5o+A3'1o:2 F#3:2/accent
+0.00 a triplet written: Spot(bar: 1, voice: 0, event: 2, pitch: nil)
+  bar 2 right: 2. of 3: F4+A4:16 r:2 r:8. → F4+A4:16 F4:8t3/2 r:4t3/2 r:4 r:8.
+bar 1
+metre 3/4, key -3
+  0: F4+A4:16 F4:8*3/2 r:4*3/2 r:4 r:8.
+  1: D3'5o+A3'1o:2 F#3:2/accent
+0.00 a rest written at the end: Spot(bar: 10, voice: 0, event: 0, pitch: nil)
+  2 bars put in, bars 9 to 11
+bar 8
+  0: r:2.
+  1: D3:1
+0.00 written where nothing is: Spot(bar: 0, voice: 7, event: 0, pitch: nil)
+  nothing that can be named
+
+0.00 before and after: 0.0.0: -, 1.0.0  0.1.0: -, 1.1.0  1.0.0: -, 1.0.1  1.0.1: 1.0.0, 1.0.2  1.0.2: 1.0.1, 1.0.3  1.0.3: 1.0.1, 1.0.4  1.0.4: 1.0.1, 2.0.0  1.1.0: -, 1.1.1  1.1.1: 1.1.0, 2.1.0  2.0.0: 1.0.1, 2.0.1  2.0.1: 2.0.0, 3.0.0  2.1.0: 1.1.1, 2.1.1  2.1.1: 1.1.1, 3.1.0  3.0.0: 2.0.1, 3.0.1  3.0.1: 3.0.0, 3.0.2  3.0.2: 3.0.1, 3.0.3  3.0.3: 3.0.2, 4.0.0  3.1.0: -, 3.1.1  3.1.1: 3.1.0, 3.1.2  3.1.2: 3.1.1, 4.1.0  4.0.0: 3.0.3, 4.0.1  4.0.1: 4.0.0, 4.0.2  4.0.2: 4.0.1, 4.0.3  4.0.3: 4.0.2, 5.0.0  4.1.0: 3.1.2, 4.1.1  4.1.1: 4.1.0, 5.1.0  5.0.0: 4.0.3, 5.0.1  5.0.1: 5.0.0, 5.0.2  5.0.2: 5.0.1, 6.0.0  5.1.0: 4.1.1, 6.1.0  6.0.0: 5.0.2, 6.0.1  6.0.1: 6.0.0, 6.0.2  6.0.2: 6.0.1, 6.0.3  6.0.3: 6.0.2, 7.0.0  6.1.0: 5.1.0, 6.1.1  6.1.1: 5.1.0, 6.1.2  6.1.2: 6.1.1, 7.1.0  7.0.0: 6.0.3, 7.0.1  7.0.1: 7.0.0, 8.0.0  7.1.0: 6.1.1, 7.1.1  7.1.1: 7.1.0, 8.1.0  8.0.0: 7.0.1, 9.0.0  8.1.0: 7.1.0, 9.1.0  9.0.0: -, 10.0.0  9.1.0: 8.1.0, 10.1.0  10.0.0: -, -  10.1.0: -, -
+  nothing that can be named
+
+0.00 three bars more: slurs 6
+  3 bars put in, bars 12 to 14
+
+0.00 all bars away: 1
+  13 bars taken out, bars 1 to 14
+bar 0
+metre 4/4, key 0, swing 0
+  0: B5:4 C6:4/)6 r:2
+  1: G3~+C4~:1
+0.00 "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, swing 0
+  0: B5:4 C6:4/)6 r:2
+  1: G3~+C4~:1

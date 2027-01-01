@@ -1,0 +1,180 @@
+0.00 signature:tonic7: Signature of C major, 1 keys from C to C
+  No signs: C major.
+0.00   C: Optional("Play the tonic of the major key") → C major | C4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 signature:tonic6: Signature of F major, 1 keys from F to F
+  A single flat: F major.
+0.00   F: Optional("Play the tonic of the major key") → F major | F4 | given  | names  | lacks [] may [] others [] | signature -1  
+0.00 signature:tonic8: Signature of G major, 1 keys from G to G
+  The last sharp, F♯, is a half step below the first note of the major key: G.
+0.00   G: Optional("Play the tonic of the major key") → G major | G4 | given  | names  | lacks [] may [] others [] | signature 1  
+0.00 signature:tonic9: Signature of D major, 1 keys from D to D
+  The last sharp, C♯, is a half step below the first note of the major key: D.
+0.00   D: Optional("Play the tonic of the major key") → D major | D4 | given  | names  | lacks [] may [] others [] | signature 2  
+0.00 signature:tonic4: Signature of E♭ major, 1 keys from E♭ to E♭
+  The last flat but one names the major key: E♭.
+0.00   E♭: Optional("Play the tonic of the major key") → E♭ major | E♭4 | given  | names  | lacks [] may [] others [] | signature -3  
+0.00 signature:tonic22: Signature of A minor, 1 keys from Am to Am
+  No signs: C major. The minor key with the same signs is three half steps lower: A minor.
+0.00   Am: Optional("Play the tonic of the minor key") → A minor | A3 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 signature:tonic21: Signature of D minor, 1 keys from Dm to Dm
+  A single flat: F major. The minor key with the same signs is three half steps lower: D minor.
+0.00   Dm: Optional("Play the tonic of the minor key") → D minor | D4 | given  | names  | lacks [] may [] others [] | signature -1  
+0.00 signature:tonic23: Signature of E minor, 1 keys from Em to Em
+  The last sharp, F♯, is a half step below the first note of the major key: G. The minor key with the same signs is three half steps lower: E minor.
+0.00   Em: Optional("Play the tonic of the minor key") → E minor | E4 | given  | names  | lacks [] may [] others [] | signature 1  
+0.00 signature:tonic20: Signature of G minor, 1 keys from Gm to Gm
+  The last flat but one names the major key: B♭. The minor key with the same signs is three half steps lower: G minor.
+0.00   Gm: Optional("Play the tonic of the minor key") → G minor | G4 | given  | names  | lacks [] may [] others [] | signature -2  
+0.00 signature:tonic19: Signature of C minor, 1 keys from Cm to Cm
+  The last flat but one names the major key: E♭. The minor key with the same signs is three half steps lower: C minor.
+0.00   Cm: Optional("Play the tonic of the minor key") → C minor | C4 | given  | names  | lacks [] may [] others [] | signature -3  
+0.00 signature:signs8: Signs of G major, 1 keys from G to G
+  Sharps come in the order F C G D A E B. The last one is a half step below the first note of the major key, G.
+0.00   G: Optional("Play the sharps or flats of G major in their order, then G") → F♯ | F♯4 G4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:signs6: Signs of F major, 1 keys from F to F
+  F major is the one key with a single flat, B♭.
+0.00   F: Optional("Play the sharps or flats of F major in their order, then F") → B♭ | B♭4 F4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:signs9: Signs of D major, 1 keys from D to D
+  Sharps come in the order F C G D A E B. The last one is a half step below the first note of the major key, D.
+0.00   D: Optional("Play the sharps or flats of D major in their order, then D") → F♯ C♯ | F♯4 C♯4 D4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:signs4: Signs of E♭ major, 1 keys from E♭ to E♭
+  Flats come in the order B E A D G C F. The last but one names the major key, E♭.
+0.00   E♭: Optional("Play the sharps or flats of E♭ major in their order, then E♭") → B♭ E♭ A♭ | B♭4 E♭4 A♭4 E♭4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:tonic5: Signature of B♭ major, 1 keys from B♭ to B♭
+  The last flat but one names the major key: B♭.
+0.00   B♭: Optional("Play the tonic of the major key") → B♭ major | B♭3 | given  | names  | lacks [] may [] others [] | signature -2  
+0.00 signature:signs5: Signs of B♭ major, 1 keys from B♭ to B♭
+  Flats come in the order B E A D G C F. The last but one names the major key, B♭.
+0.00   B♭: Optional("Play the sharps or flats of B♭ major in their order, then B♭") → B♭ E♭ | B♭4 E♭4 B♭4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:signs21: Signs of D minor, 1 keys from Dm to Dm
+  D minor has the signs of F major, three half steps higher. F major is the one key with a single flat, B♭.
+0.00   Dm: Optional("Play the sharps or flats of D minor in their order, then D") → B♭ | B♭4 D4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:signs23: Signs of E minor, 1 keys from Em to Em
+  E minor has the signs of G major, three half steps higher. Sharps come in the order F C G D A E B. The last one is a half step below the first note of the major key, G.
+0.00   Em: Optional("Play the sharps or flats of E minor in their order, then E") → F♯ | F♯4 E4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:signs20: Signs of G minor, 1 keys from Gm to Gm
+  G minor has the signs of B♭ major, three half steps higher. Flats come in the order B E A D G C F. The last but one names the major key, B♭.
+0.00   Gm: Optional("Play the sharps or flats of G minor in their order, then G") → B♭ E♭ | B♭4 E♭4 G4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:signs19: Signs of C minor, 1 keys from Cm to Cm
+  C minor has the signs of E♭ major, three half steps higher. Flats come in the order B E A D G C F. The last but one names the major key, E♭.
+0.00   Cm: Optional("Play the sharps or flats of C minor in their order, then C") → B♭ E♭ A♭ | B♭4 E♭4 A♭4 C4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:tonic10: Signature of A major, 1 keys from A to A
+  The last sharp, G♯, is a half step below the first note of the major key: A.
+0.00   A: Optional("Play the tonic of the major key") → A major | A3 | given  | names  | lacks [] may [] others [] | signature 3  
+0.00 signature:signs10: Signs of A major, 1 keys from A to A
+  Sharps come in the order F C G D A E B. The last one is a half step below the first note of the major key, A.
+0.00   A: Optional("Play the sharps or flats of A major in their order, then A") → F♯ C♯ G♯ | F♯4 C♯4 G♯4 A4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:tonic3: Signature of A♭ major, 1 keys from A♭ to A♭
+  The last flat but one names the major key: A♭.
+0.00   A♭: Optional("Play the tonic of the major key") → A♭ major | A♭4 | given  | names  | lacks [] may [] others [] | signature -4  
+0.00 signature:signs3: Signs of A♭ major, 1 keys from A♭ to A♭
+  Flats come in the order B E A D G C F. The last but one names the major key, A♭.
+0.00   A♭: Optional("Play the sharps or flats of A♭ major in their order, then A♭") → B♭ E♭ A♭ D♭ | B♭4 E♭4 A♭4 D♭4 A♭4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:tonic11: Signature of E major, 1 keys from E to E
+  The last sharp, D♯, is a half step below the first note of the major key: E.
+0.00   E: Optional("Play the tonic of the major key") → E major | E4 | given  | names  | lacks [] may [] others [] | signature 4  
+0.00 signature:signs11: Signs of E major, 1 keys from E to E
+  Sharps come in the order F C G D A E B. The last one is a half step below the first note of the major key, E.
+0.00   E: Optional("Play the sharps or flats of E major in their order, then E") → F♯ C♯ G♯ D♯ | F♯4 C♯4 G♯4 D♯4 E4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:tonic24: Signature of B minor, 1 keys from Bm to Bm
+  The last sharp, C♯, is a half step below the first note of the major key: D. The minor key with the same signs is three half steps lower: B minor.
+0.00   Bm: Optional("Play the tonic of the minor key") → B minor | B3 | given  | names  | lacks [] may [] others [] | signature 2  
+0.00 signature:signs24: Signs of B minor, 1 keys from Bm to Bm
+  B minor has the signs of D major, three half steps higher. Sharps come in the order F C G D A E B. The last one is a half step below the first note of the major key, D.
+0.00   Bm: Optional("Play the sharps or flats of B minor in their order, then B") → F♯ C♯ | F♯4 C♯4 B4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:tonic18: Signature of F minor, 1 keys from Fm to Fm
+  The last flat but one names the major key: A♭. The minor key with the same signs is three half steps lower: F minor.
+0.00   Fm: Optional("Play the tonic of the minor key") → F minor | F4 | given  | names  | lacks [] may [] others [] | signature -4  
+0.00 signature:signs18: Signs of F minor, 1 keys from Fm to Fm
+  F minor has the signs of A♭ major, three half steps higher. Flats come in the order B E A D G C F. The last but one names the major key, A♭.
+0.00   Fm: Optional("Play the sharps or flats of F minor in their order, then F") → B♭ E♭ A♭ D♭ | B♭4 E♭4 A♭4 D♭4 F4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:tonic25: Signature of F♯ minor, 1 keys from F♯m to F♯m
+  The last sharp, G♯, is a half step below the first note of the major key: A. The minor key with the same signs is three half steps lower: F♯ minor.
+0.00   F♯m: Optional("Play the tonic of the minor key") → F♯ minor | F♯4 | given  | names  | lacks [] may [] others [] | signature 3  
+0.00 signature:signs25: Signs of F♯ minor, 1 keys from F♯m to F♯m
+  F♯ minor has the signs of A major, three half steps higher. Sharps come in the order F C G D A E B. The last one is a half step below the first note of the major key, A.
+0.00   F♯m: Optional("Play the sharps or flats of F♯ minor in their order, then F♯") → F♯ C♯ G♯ | F♯4 C♯4 G♯4 F♯4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:tonic26: Signature of C♯ minor, 1 keys from C♯m to C♯m
+  The last sharp, D♯, is a half step below the first note of the major key: E. The minor key with the same signs is three half steps lower: C♯ minor.
+0.00   C♯m: Optional("Play the tonic of the minor key") → C♯ minor | C♯4 | given  | names  | lacks [] may [] others [] | signature 4  
+0.00 signature:signs26: Signs of C♯ minor, 1 keys from C♯m to C♯m
+  C♯ minor has the signs of E major, three half steps higher. Sharps come in the order F C G D A E B. The last one is a half step below the first note of the major key, E.
+0.00   C♯m: Optional("Play the sharps or flats of C♯ minor in their order, then C♯") → F♯ C♯ G♯ D♯ | F♯4 C♯4 G♯4 D♯4 C♯4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:tonic2: Signature of D♭ major, 1 keys from D♭ to D♭
+  The last flat but one names the major key: D♭.
+0.00   D♭: Optional("Play the tonic of the major key") → D♭ major | D♭4 | given  | names  | lacks [] may [] others [] | signature -5  
+0.00 signature:signs2: Signs of D♭ major, 1 keys from D♭ to D♭
+  Flats come in the order B E A D G C F. The last but one names the major key, D♭.
+0.00   D♭: Optional("Play the sharps or flats of D♭ major in their order, then D♭") → B♭ E♭ A♭ D♭ G♭ | B♭4 E♭4 A♭4 D♭4 G♭4 D♭4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:tonic17: Signature of B♭ minor, 1 keys from B♭m to B♭m
+  The last flat but one names the major key: D♭. The minor key with the same signs is three half steps lower: B♭ minor.
+0.00   B♭m: Optional("Play the tonic of the minor key") → B♭ minor | B♭3 | given  | names  | lacks [] may [] others [] | signature -5  
+0.00 signature:signs17: Signs of B♭ minor, 1 keys from B♭m to B♭m
+  B♭ minor has the signs of D♭ major, three half steps higher. Flats come in the order B E A D G C F. The last but one names the major key, D♭.
+0.00   B♭m: Optional("Play the sharps or flats of B♭ minor in their order, then B♭") → B♭ E♭ A♭ D♭ G♭ | B♭4 E♭4 A♭4 D♭4 G♭4 B♭4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:tonic12: Signature of B major, 1 keys from B to B
+  The last sharp, A♯, is a half step below the first note of the major key: B.
+0.00   B: Optional("Play the tonic of the major key") → B major | B3 | given  | names  | lacks [] may [] others [] | signature 5  
+0.00 signature:signs12: Signs of B major, 1 keys from B to B
+  Sharps come in the order F C G D A E B. The last one is a half step below the first note of the major key, B.
+0.00   B: Optional("Play the sharps or flats of B major in their order, then B") → F♯ C♯ G♯ D♯ A♯ | F♯4 C♯4 G♯4 D♯4 A♯4 B4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:tonic1: Signature of G♭ major, 1 keys from G♭ to G♭
+  The last flat but one names the major key: G♭.
+0.00   G♭: Optional("Play the tonic of the major key") → G♭ major | G♭4 | given  | names  | lacks [] may [] others [] | signature -6  
+0.00 signature:signs1: Signs of G♭ major, 1 keys from G♭ to G♭
+  Flats come in the order B E A D G C F. The last but one names the major key, G♭.
+0.00   G♭: Optional("Play the sharps or flats of G♭ major in their order, then G♭") → B♭ E♭ A♭ D♭ G♭ C♭ | B♭4 E♭4 A♭4 D♭4 G♭4 C♭4 G♭4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:tonic16: Signature of E♭ minor, 1 keys from E♭m to E♭m
+  The last flat but one names the major key: G♭. The minor key with the same signs is three half steps lower: E♭ minor.
+0.00   E♭m: Optional("Play the tonic of the minor key") → E♭ minor | E♭4 | given  | names  | lacks [] may [] others [] | signature -6  
+0.00 signature:signs16: Signs of E♭ minor, 1 keys from E♭m to E♭m
+  E♭ minor has the signs of G♭ major, three half steps higher. Flats come in the order B E A D G C F. The last but one names the major key, G♭.
+0.00   E♭m: Optional("Play the sharps or flats of E♭ minor in their order, then E♭") → B♭ E♭ A♭ D♭ G♭ C♭ | B♭4 E♭4 A♭4 D♭4 G♭4 C♭4 E♭4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:tonic27: Signature of G♯ minor, 1 keys from G♯m to G♯m
+  The last sharp, A♯, is a half step below the first note of the major key: B. The minor key with the same signs is three half steps lower: G♯ minor.
+0.00   G♯m: Optional("Play the tonic of the minor key") → G♯ minor | G♯4 | given  | names  | lacks [] may [] others [] | signature 5  
+0.00 signature:signs27: Signs of G♯ minor, 1 keys from G♯m to G♯m
+  G♯ minor has the signs of B major, three half steps higher. Sharps come in the order F C G D A E B. The last one is a half step below the first note of the major key, B.
+0.00   G♯m: Optional("Play the sharps or flats of G♯ minor in their order, then G♯") → F♯ C♯ G♯ D♯ A♯ | F♯4 C♯4 G♯4 D♯4 A♯4 G♯4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:tonic13: Signature of F♯ major, 1 keys from F♯ to F♯
+  The last sharp, E♯, is a half step below the first note of the major key: F♯.
+0.00   F♯: Optional("Play the tonic of the major key") → F♯ major | F♯4 | given  | names  | lacks [] may [] others [] | signature 6  
+0.00 signature:signs13: Signs of F♯ major, 1 keys from F♯ to F♯
+  Sharps come in the order F C G D A E B. The last one is a half step below the first note of the major key, F♯.
+0.00   F♯: Optional("Play the sharps or flats of F♯ major in their order, then F♯") → F♯ C♯ G♯ D♯ A♯ E♯ | F♯4 C♯4 G♯4 D♯4 A♯4 E♯4 F♯4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:tonic28: Signature of D♯ minor, 1 keys from D♯m to D♯m
+  The last sharp, E♯, is a half step below the first note of the major key: F♯. The minor key with the same signs is three half steps lower: D♯ minor.
+0.00   D♯m: Optional("Play the tonic of the minor key") → D♯ minor | D♯4 | given  | names  | lacks [] may [] others [] | signature 6  
+0.00 signature:signs28: Signs of D♯ minor, 1 keys from D♯m to D♯m
+  D♯ minor has the signs of F♯ major, three half steps higher. Sharps come in the order F C G D A E B. The last one is a half step below the first note of the major key, F♯.
+0.00   D♯m: Optional("Play the sharps or flats of D♯ minor in their order, then D♯") → F♯ C♯ G♯ D♯ A♯ E♯ | F♯4 C♯4 G♯4 D♯4 A♯4 E♯4 D♯4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:tonic14: Signature of C♯ major, 1 keys from C♯ to C♯
+  The last sharp, B♯, is a half step below the first note of the major key: C♯.
+0.00   C♯: Optional("Play the tonic of the major key") → C♯ major | C♯4 | given  | names  | lacks [] may [] others [] | signature 7  
+0.00 signature:signs14: Signs of C♯ major, 1 keys from C♯ to C♯
+  Sharps come in the order F C G D A E B. The last one is a half step below the first note of the major key, C♯.
+0.00   C♯: Optional("Play the sharps or flats of C♯ major in their order, then C♯") → F♯ C♯ G♯ D♯ A♯ E♯ B♯ | F♯4 C♯4 G♯4 D♯4 A♯4 E♯4 B♯4 C♯4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:tonic29: Signature of A♯ minor, 1 keys from A♯m to A♯m
+  The last sharp, B♯, is a half step below the first note of the major key: C♯. The minor key with the same signs is three half steps lower: A♯ minor.
+0.00   A♯m: Optional("Play the tonic of the minor key") → A♯ minor | A♯3 | given  | names  | lacks [] may [] others [] | signature 7  
+0.00 signature:signs29: Signs of A♯ minor, 1 keys from A♯m to A♯m
+  A♯ minor has the signs of C♯ major, three half steps higher. Sharps come in the order F C G D A E B. The last one is a half step below the first note of the major key, C♯.
+0.00   A♯m: Optional("Play the sharps or flats of A♯ minor in their order, then A♯") → F♯ C♯ G♯ D♯ A♯ E♯ B♯ | F♯4 C♯4 G♯4 D♯4 A♯4 E♯4 B♯4 A♯4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:tonic0: Signature of C♭ major, 1 keys from C♭ to C♭
+  The last flat but one names the major key: C♭.
+0.00   C♭: Optional("Play the tonic of the major key") → C♭ major | C♭4 | given  | names  | lacks [] may [] others [] | signature -7  
+0.00 signature:tonic15: Signature of A♭ minor, 1 keys from A♭m to A♭m
+  The last flat but one names the major key: C♭. The minor key with the same signs is three half steps lower: A♭ minor.
+0.00   A♭m: Optional("Play the tonic of the minor key") → A♭ minor | A♭4 | given  | names  | lacks [] may [] others [] | signature -7  
+0.00 signature:signs0: Signs of C♭ major, 1 keys from C♭ to C♭
+  Flats come in the order B E A D G C F. The last but one names the major key, C♭.
+0.00   C♭: Optional("Play the sharps or flats of C♭ major in their order, then C♭") → B♭ E♭ A♭ D♭ G♭ C♭ F♭ | B♭4 E♭4 A♭4 D♭4 G♭4 C♭4 F♭4 C♭5 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:signs15: Signs of A♭ minor, 1 keys from A♭m to A♭m
+  A♭ minor has the signs of C♭ major, three half steps higher. Flats come in the order B E A D G C F. The last but one names the major key, C♭.
+0.00   A♭m: Optional("Play the sharps or flats of A♭ minor in their order, then A♭") → B♭ E♭ A♭ D♭ G♭ C♭ F♭ | B♭4 E♭4 A♭4 D♭4 G♭4 C♭4 F♭4 A♭4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:none: no name, 1 keys from C to C
+  not explained
+0.00   C: Optional("Play the sharps or flats of C major in their order, then C") →  | C4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count
+0.00 signature:: no name, 1 keys from C to C
+  not explained
+0.00   C: Optional("Play the sharps or flats of C major in their order, then C") →  | C4 | given  | names  | lacks [] may [] others [] | signature 0   hides its count

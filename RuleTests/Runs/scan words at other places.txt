@@ -1,0 +1,23 @@
+0.00 page: around the staves
+0.00   4 staves, 4 with a clef, lines 12.0 points apart, 32 of 32 heads found again
+0.00   bar 1: "legato"
+0.00   bar 1: "Lento"
+0.00   bar 3: "simile"
+0.00   bar 1: "moderato"
+0.00   bar 2: "tenuto"
+0.00   bar 4: "dolce"
+0.00   10 places read for words, taken for none: "No." 0.3: not sure, "dolce" 1.0: there already, "sotto" 1.0: far from the notes, "Anon" 1.0: far from the notes
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   bar 1: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4 | words "legato" left 0 below | tempo "Lento" right 0 | tempo "moderato" right 1440
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4 | words "tenuto" left 480 below
+0.00   bar 3: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4 | words "dolce" right 0 | words "simile" left 0 below
+0.00   bar 4: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4 | words "dolce" right 960 above
+0.00 page: left of an indented line
+0.00   2 staves, 0 with a clef, lines 12.0 points apart, 16 of 16 heads found again
+0.00   bar 1: "dolce"
+0.00   2 places read for words, taken for none: "legato" 1.0: far from the notes
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   bar 1: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4 | words "dolce" left 960 below
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4

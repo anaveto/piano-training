@@ -1,0 +1,19 @@
+0.00 read: no notes
+0.00 "Made up" "" by "" "" from "" "", 1 bars, free 4
+0.00 notes n0 -1 
+0.00 lines at []
+score-partwise[version:4.0]
+work(work-title=Made up)
+part-list(score-part[id:P1](part-name=  ))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=1 key(fifths=0) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  note[id:n0](rest[measure:yes] duration=4 voice=1 staff=1)
+0.00 lines at [1, 2, 5]
+7 lines e033feaa3abb46ff
+0.00 lines at [0, 3, 99]
+7 lines e033feaa3abb46ff
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["4"]
+page 0: line 0 at 31.4
+line 0: 1 bars ["182"], scale 1, staves ["4.9", "27.5"], from 2.6 to 27.7, right 182.1, 0 notes, touching []
+  24 lines c45fa3d1645f0e16

@@ -1,0 +1,83 @@
+0.00 all bars: 0 notes, ["Slur D–F, bar 7", "Accent", "Glissando", "Long grace note", "Short grace note", "Slide", "Tremolo", "Tremolo between two"]
+0.00   without Slur D–F, bar 7: - slur small D3:8 bar 7 to F3:2 bar 7 left
+0.00   without Accent: bar 8 right: 3. of 8: … small D5:16 long E5:4 accent small D5+F5:8 … → … small D5:16 long E5:4 small D5+F5:8 …
+0.00   without Glissando: bar 4 right: 1. of 2: C5:2 glissando C6:2 → C5:2 C6:2; and 2 more bars, to bar 6
+0.00   without Long grace note: bar 7 right: 3. of 7: … D5:4 small E5:8 long F5:4 … → … D5:4 small E5:8 F5:4 …; and 1 more bars, to bar 8
+0.00   without Short grace note: bar 6 left: 1. of 2: small G3:8 slash G3:1 → small G3:8 G3:1; and 1 more bars, to bar 7
+0.00   without Slide: bar 4 left: 1. of 2: C3:2 slide C4:2 → C3:2 C4:2; and 1 more bars, to bar 5
+0.00   without Tremolo: bar 1 right: 3. of 3: … D5:4 tremolo-2 E5:4 tremolo-3 → … D5:4 tremolo-2 E5:4; and 1 more bars, to bar 2
+0.00   without Tremolo between two: bar 2 right: 1. of 2: C5+E5:2 tremolo-to-3 G5:2 → C5+E5:2 G5:2; and 1 more bars, to bar 3
+0.00 the right hand: 0 notes, ["Accent", "Glissando", "Long grace note", "Short grace note", "Slide", "Tremolo", "Tremolo between two"]
+0.00   without Accent: bar 8 right: 3. of 8: … small D5:16 long E5:4 accent small D5+F5:8 … → … small D5:16 long E5:4 small D5+F5:8 …
+0.00   without Glissando: bar 4 right: 1. of 2: C5:2 glissando C6:2 → C5:2 C6:2; and 2 more bars, to bar 6
+0.00 the left hand of a bar: 0 notes, ["Short grace note"]
+0.00   without Short grace note: bar 6 left: 1. of 2: small G3:8 slash G3:1 → small G3:8 G3:1
+0.00 nothing: 0 notes, []
+0.00 bars that are not there: 0 notes, []
+0.00 the first note: 1 notes, []
+0.00 to the left hand: 2 notes, []
+0.00 to the left hand, from there: 2 notes, []
+0.00 over the bar line: 4 notes, ["Tremolo", "Tremolo between two"]
+0.00   without Tremolo: bar 1 right: 3. of 3: … D5:4 tremolo-2 E5:4 tremolo-3 → … D5:4 tremolo-2 E5:4
+0.00   without Tremolo between two: bar 2 right: 1. of 2: C5+E5:2 tremolo-to-3 G5:2 → C5+E5:2 G5:2
+0.00 over the bar line, from there: 4 notes, ["Tremolo", "Tremolo between two"]
+0.00   without Tremolo: bar 1 right: 3. of 3: … D5:4 tremolo-2 E5:4 tremolo-3 → … D5:4 tremolo-2 E5:4
+0.00   without Tremolo between two: bar 2 right: 1. of 2: C5+E5:2 tremolo-to-3 G5:2 → C5+E5:2 G5:2
+0.00 to the last bar: 36 notes, ["Accent", "Glissando", "Long grace note", "Short grace note", "Slide", "Tremolo", "Tremolo between two"]
+0.00   without Accent: bar 8 right: 3. of 8: … small D5:16 long E5:4 accent small D5+F5:8 … → … small D5:16 long E5:4 small D5+F5:8 …
+0.00   without Glissando: bar 4 right: 1. of 2: C5:2 glissando C6:2 → C5:2 C6:2; and 2 more bars, to bar 6
+0.00 to the last bar, from there: 36 notes, ["Accent", "Glissando", "Long grace note", "Short grace note", "Slide", "Tremolo", "Tremolo between two"]
+0.00   without Accent: bar 8 right: 3. of 8: … small D5:16 long E5:4 accent small D5+F5:8 … → … small D5:16 long E5:4 small D5+F5:8 …
+0.00   without Glissando: bar 4 right: 1. of 2: C5:2 glissando C6:2 → C5:2 C6:2; and 2 more bars, to bar 6
+0.00 to nothing: 1 notes, []
+0.00 to nothing, from there: 1 notes, []
+0.00 0.0: 1 notes, []
+0.00 0.1: 1 notes, []
+0.00 0.2: 1 notes, ["Tremolo"]
+0.00   without Tremolo: bar 1 right: 3. of 3: … D5:4 tremolo-2 E5:4 tremolo-3 → … D5:4 tremolo-2 E5:4
+0.00 1.0: 1 notes, ["Tremolo between two"]
+0.00   without Tremolo between two: bar 2 right: 1. of 2: C5+E5:2 tremolo-to-3 G5:2 → C5+E5:2 G5:2
+0.00 1.1: 1 notes, []
+0.00 2.0: 1 notes, []
+0.00 2.1: 1 notes, []
+0.00 2.2: 1 notes, []
+0.00 2.3: 1 notes, []
+0.00 2.4: 1 notes, []
+0.00 2.5: 1 notes, []
+0.00 3.0: 1 notes, ["Glissando"]
+0.00   without Glissando: bar 4 right: 1. of 2: C5:2 glissando C6:2 → C5:2 C6:2
+0.00 3.1: 1 notes, []
+0.00 4.0: 1 notes, ["Glissando"]
+0.00   without Glissando: bar 5 right: 1. of 4: C6:4 glissando A5:4 … → C6:4 A5:4 …
+0.00 4.1: 1 notes, []
+0.00 4.2: 1 notes, ["Slide"]
+0.00   without Slide: bar 5 right: 3. of 4: … A5:4 G5:4 slide C6:4 → … A5:4 G5:4 C6:4
+0.00 4.3: 1 notes, []
+0.00 5.0: 1 notes, ["Glissando"]
+0.00   without Glissando: bar 6 right: 1. of 2: C5:2 glissando D5:2 glissando → C5:2 D5:2 glissando
+0.00 5.1: 1 notes, ["Glissando"]
+0.00   without Glissando: bar 6 right: 2. of 2: C5:2 glissando D5:2 glissando → C5:2 glissando D5:2
+0.00 6.0: 1 notes, ["Short grace note"]
+0.00   without Short grace note: bar 7 right: 1. of 7: small C5:8 slash D5:4 … → small C5:8 D5:4 …
+0.00 6.1: 1 notes, []
+0.00 6.2: 1 notes, ["Long grace note"]
+0.00   without Long grace note: bar 7 right: 3. of 7: … D5:4 small E5:8 long F5:4 … → … D5:4 small E5:8 F5:4 …
+0.00 6.3: 1 notes, []
+0.00 6.4: 1 notes, []
+0.00 6.5: 1 notes, []
+0.00 6.6: 1 notes, []
+0.00 7.0: 1 notes, ["Long grace note"]
+0.00   without Long grace note: bar 8 right: 1. of 8: small C5:16 long small D5:16 long … → small C5:16 small D5:16 long …
+0.00 7.1: 1 notes, ["Long grace note"]
+0.00   without Long grace note: bar 8 right: 2. of 8: small C5:16 long small D5:16 long E5:4 accent … → small C5:16 long small D5:16 E5:4 accent …
+0.00 7.2: 1 notes, ["Accent"]
+0.00   without Accent: bar 8 right: 3. of 8: … small D5:16 long E5:4 accent small D5+F5:8 … → … small D5:16 long E5:4 small D5+F5:8 …
+0.00 7.3: 1 notes, []
+0.00 7.4: 1 notes, []
+0.00 7.5: 1 notes, []
+0.00 7.6: 1 notes, []
+0.00 7.7: 1 notes, []
+0.00 8.0: 1 notes, []
+0.00 9.0: 1 notes, []
+0.00 10.0: 1 notes, []
+0.00 10.1: 1 notes, []
