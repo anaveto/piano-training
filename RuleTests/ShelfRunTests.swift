@@ -1322,7 +1322,12 @@ import Testing
                 if silent.contains(where: url.absoluteString.contains) { throw URLError(.timedOut) }
                 return url.absoluteString.contains("harvard") ? Data((Self.mods("Evening Rain", composer: "Corvin, Anna") + Self.mods("Evening Rain", composer: "") + Self.mods("The Evening Rain over the town", composer: "Brandt, Hugo")).utf8) : Self.marc([[("245", [("a", "Evening Rain")]), ("100", [("a", "Corvin, Anna")]), ("650", [("a", "piano")])], [("245", [("a", "Evening Rain")]), ("100", [("a", "Brandt, Hugo")]), ("650", [("a", "piano")])]])
             }
-            for most in [12, 2] { let answer = await lookup.pieces("evening rain", most: most); run.say("\(name), at most \(most): " + answer.pieces.map { "“\($0.title)” · \($0.composer) · \($0.library)" }.joined(separator: " | ") + " · silent \(answer.silent)") }
+            for most in [12, 2] {
+                let said = Log.lines.count, answer = await lookup.pieces("evening rain", most: most)
+                // They answer side by side: which one is first differs from run to run.
+                Log.lines[said...].sort()
+                run.say("\(name), at most \(most): " + answer.pieces.map { "“\($0.title)” · \($0.composer) · \($0.library)" }.joined(separator: " | ") + " · silent \(answer.silent)")
+            }
         }
         try run.compare("shelf libraries")
     }
