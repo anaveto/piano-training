@@ -93,6 +93,36 @@ import Testing
         #expect(own.score.answers == 1 && statistics.session(.chords) == before)
     }
 
+    /// With the player's own verdict first: the right chord, which sounds for four seconds, is heard to its end.
+    @Test func afterTheVerdictTheRightAnswerSoundsToItsEnd() async throws {
+        let settings = try byHand(#"{"verdictEverywhere":true,"chordRepeat":true,"chordDuration":4}"#), own = trainer(settings).own, sounds = Sounds()
+        own.enter(); own.start(settings)
+        let chord = try await next(own), notes = try #require(own.chord).notes.map(\.key)
+        for key in notes { own.key(key, true) }
+        for key in notes { own.key(key, false) }
+        own.verdict.act(.right)
+        try #require(own.correct == true && sounds.all == [notes])
+        await go(3.9)
+        #expect(own.correct == true && own.chord?.id == chord)
+        #expect(try await next(own) != chord)
+        own.stop()
+    }
+    /// And after a wrong one the next chord comes as soon as the player goes on, though the right one still sounds.
+    @Test func afterTheVerdictAWrongAnswerWaitsForThePlayerAlone() async throws {
+        let settings = try byHand(#"{"verdictEverywhere":true,"chordShowAnswer":true,"chordDuration":4}"#), own = trainer(settings).own
+        own.enter(); own.start(settings)
+        let chord = try await next(own)
+        for key in [60, 61, 62] { own.key(key, true) }
+        for key in [60, 61, 62] { own.key(key, false) }
+        own.verdict.act(.right)
+        await go(1)
+        #expect(own.verdict.stage == .told && own.correct == false && own.chord?.id == chord)
+        own.verdict.act(.confirm)
+        await go(1) { own.takesAnswer }
+        #expect(own.takesAnswer && own.chord?.id != chord)
+        own.stop()
+    }
+
     /// The errors of the session and of all time: the first answer to each chord, by its name; after a new start the session is empty, and all time is not.
     @Test func errorsOfTheSessionAndOfAllTime() async throws {
         let settings = try byHand(), (own, statistics) = trainer(settings)
