@@ -31,6 +31,7 @@ extension Sheet {
 
     /// Up or down the scale: a letter takes the sign that the signature gives it.
     mutating func move(_ spot: Spot, steps: Int) {
+        guard event(spot) != nil else { return }
         let key = key(at: spot.bar)
         changePitches(spot) { pitch in
             // From the lowest key of a piano to the highest.
@@ -41,6 +42,7 @@ extension Sheet {
 
     /// The keys in place of the chosen notes; a rest becomes a note.
     mutating func set(_ spot: Spot, keys: [Int], length: Length? = nil) {
+        guard event(spot) != nil else { return }
         let sharps = sharps(at: spot.bar)
         change(spot) { event in
             let old = event.pitches, isAcross = old.first?.isAcross ?? false
@@ -201,7 +203,7 @@ extension Sheet {
 
     /// Notes of each staff, in ticks from the beginning, as bars with their rests and ties. `upbeat`: the ticks of a first bar that is not whole.
     init(_ staves: [[(pitches: [Pitch], start: Int, end: Int)]], time: Time, upbeat: Int = 0, key: MusicKey, tempo: Int) {
-        let whole = time.ticks, beat = time.beat, end = staves.joined().map(\.end).max() ?? 0, first = upbeat > 0 ? 1 : 0, count = first + max(0, end - upbeat + whole - 1) / whole
+        let whole = time.ticks, beat = time.beat, end = staves.joined().map(\.end).max() ?? 0, first = upbeat > 0 ? 1 : 0, count = max(1, first + max(0, end - upbeat + whole - 1) / whole)
         (self.tempo, isMinor) = (tempo, key.isMinor)
         bars = (0..<count).map { _ in Bar() }
         (bars[0].time, bars[0].sharps, bars[0].ticks) = (time, key.sharps, upbeat > 0 ? upbeat : nil)
