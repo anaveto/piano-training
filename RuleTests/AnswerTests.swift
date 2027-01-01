@@ -64,6 +64,36 @@ import Testing
         own.stop()
     }
 
+    // MARK: What sounds after it
+
+    /// "Play the answer": what was heard in one key and played in another sounds once more in the one in which it was played; switched off, as it is at first, nothing of it sounds.
+    @Test(arguments: [true, false]) func aMovedAnswerSoundsWhereItWasPlayed(_ plays: Bool) async throws {
+        let item = try #require(Settings().shifted.items(.row).first), settings = try Settings(saved: Data(#"{"autoShift":false,"shifted":{"kinds":["row"],"chosen":["\#(item)"],"repeats":\#(plays)}}"#.utf8))
+        let (reader, player, statistics, _) = session(.shift, settings), own = Asker(player, statistics, reader.course)
+        own.enter(); own.start(settings)
+        await go(20) { own.takesAnswer }
+        let question = try #require(own.question), before = player.performed.count, played = question.answer.joined().map(\.key)
+        for moment in question.moments {
+            moment.forEach { own.key($0, true) }
+            await go(0.2)
+            moment.forEach { own.key($0, false) }
+        }
+        #expect(own.phase == .shown && own.score.right == 1)
+        await go(settings.shifted.spacing + 0.1)
+        let after = player.performed.dropFirst(before).first?.notes.map(\.key) ?? []
+        #expect(Set(played).isSubset(of: after) == plays, "played in \(question.key.name): \(after)")
+        own.stop()
+    }
+
+    /// A whole tune chosen by hand, which Automatic practice has not reached yet: built up and played right once it comes from memory from then on. It was heard again each time.
+    @Test(.enabled(if: LeadBook.isThere), arguments: [Subject.byEar, .shift]) func aTuneChosenByHandComesFromMemoryOnceItWasRight(_ subject: Subject) throws {
+        let course = Course(subject, Settings(), scratch.appending(path: UUID().uuidString)), item = try #require(course.path.last { Quiz.isWhole($0) && course[$0].stage == .waiting })
+        course.answer(whole: item, right: false, isAlone: true)
+        #expect(!course.isBuilt(item))
+        course.answer(whole: item, right: true, isAlone: true)
+        #expect(course.isBuilt(item))
+    }
+
     // MARK: Counted as it is played
 
     nonisolated private static let items = ["interval:u7", "chord:m:0", "degree:major4", "scale:major", "cadence:major:perfect", "numeral:major:V", "place:major4"]
