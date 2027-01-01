@@ -242,12 +242,20 @@ struct EngravedPage {
                 + ink.strokes.filter { !$0.isUpright && $0.width > 0.35 * gap && isNear($0.from.y) && $0.right - $0.left > 0.6 * gap }.map { line in
                     [CGPoint(x: line.from.x, y: line.from.y - line.width / 2), CGPoint(x: line.to.x, y: line.to.y - line.width / 2), CGPoint(x: line.to.x, y: line.to.y + line.width / 2), CGPoint(x: line.from.x, y: line.from.y + line.width / 2)]
                 }
-            let curves = ink.shapes.filter { $0.isCurved && isNear($0.box.midY) && $0.box.width > 0.5 * gap && $0.box.width > $0.box.height && $0.points.count >= 4 }
+            // Steeper than wide it is a slur only from one note to another: a brace and brackets around a note begin and end at one place from left to right.
+            let curves = ink.shapes.filter { [gap] in $0.isCurved && isNear($0.box.midY) && $0.box.width > 0.5 * gap && $0.points.count >= 4 && ($0.box.width > $0.box.height || Self.tips($0.points).to.x - Self.tips($0.points).from.x > gap) }
             for curve in curves where curve.isFilled || !curves.contains(where: { $0.isFilled && abs($0.points[0].x - curve.points[0].x) < 0.3 && abs($0.points[0].y - curve.points[0].y) < 0.3 }) {
                 let ends = curve.points.sorted { $0.x < $1.x }, box = curve.box
-                let from = ends[0], to = ends[ends.count - 1]
+                let (from, to) = box.width > box.height ? (ends[0], ends[ends.count - 1]) : Self.tips(curve.points)
                 arcs.append((from, to, box.minY < min(from.y, to.y) - 0.1))
             }
+        }
+
+        /// The two points of a curve that are farthest from each other, from left to right.
+        private static func tips(_ points: [CGPoint]) -> (from: CGPoint, to: CGPoint) {
+            func farthest(_ from: CGPoint) -> CGPoint { points.max { hypot($0.x - from.x, $0.y - from.y) < hypot($1.x - from.x, $1.y - from.y) }! }
+            let one = farthest(points[0]), other = farthest(one)
+            return one.x < other.x ? (one, other) : (other, one)
         }
 
         // MARK: Bars

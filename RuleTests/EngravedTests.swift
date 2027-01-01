@@ -345,5 +345,25 @@ import Testing
         for x in stride(from: 207.0, to: 315, by: 8) { leaf.stroke(x, dash, min(315, x + 4), dash) }
         #expect(keys(events(leaf, staff)) == expected.map { [$0] } && doubts(leaf).isEmpty)
     }
+
+    /// A slur between two notes far apart in height and close beside each other is steeper than it is wide. Its curve stands at a right angle to the line from end to end, `high` above it or below.
+    @Test(arguments: [(9, -3, 20.0, 4.0), (-3, 9, 20, 4), (9, -3, 12, 10), (-3, 9, 12, -10), (12, -5, 9, -4), (5, 4, 60, 4)]) func aSteepSlur(_ from: Int, _ to: Int, _ wide: Double, _ high: Double) {
+        var leaf = PrintedLines(time: "2/4")
+        leaf.note(120, 1, 4, kind: 2); leaf.note(120, 0, from); leaf.note(120 + wide, 0, to)
+        let side = high > 0 ? -5.0 : 5, start = CGPoint(x: 123.5, y: leaf.y(0, Double(from)) + side), end = CGPoint(x: 123.5 + wide, y: leaf.y(0, Double(to)) + side), long = hypot(end.x - start.x, end.y - start.y)
+        func point(_ share: Double, _ up: Double) -> CGPoint { CGPoint(x: start.x + share * (end.x - start.x) + up * (end.y - start.y) / long, y: start.y + share * (end.y - start.y) - up * (end.x - start.x) / long) }
+        for isFilled in [true, false] { leaf.ink.shapes.append(.init(points: [start, point(0.25, high + 1), point(0.75, high + 1), end, point(0.75, high - 1), point(0.25, high - 1), start], isCurved: true, isFilled: isFilled)) }
+        #expect(events(leaf).map { ($0.slurs ?? []).map(\.begins) } == [[true], [false]] && doubts(leaf).isEmpty)
+    }
+
+    /// The brace before two staves and the brackets around a note are no slurs.
+    @Test func aBraceAndBrackets() {
+        var leaf = PrintedLines(time: "2/4")
+        leaf.note(120, 1, 4, kind: 2); leaf.note(120, 0, 5); leaf.note(132, 0, 3)
+        func curve(_ points: [(Double, Double)]) { leaf.ink.shapes.append(.init(points: points.map { CGPoint(x: $0.0, y: $0.1) }, isCurved: true, isFilled: true)) }
+        curve([(48, 100), (41, 110), (48, 130), (41, 140), (48, 150), (41, 170), (48, 180), (44, 170), (50, 150), (43, 140), (50, 130), (44, 110), (48, 100)])
+        for (x, way) in [(118.0, -1.0), (128, 1)] { let y = leaf.y(0, 5); curve([(x, y - 6), (x + 3 * way, y - 2), (x + 3 * way, y + 2), (x, y + 6), (x + 2 * way, y + 2), (x + 2 * way, y - 2), (x, y - 6)]) }
+        #expect(events(leaf).allSatisfy { $0.slurs == nil } && doubts(leaf).isEmpty)
+    }
 }
 private extension EngravedInk { init(nothing: Void) {} }
