@@ -48,7 +48,7 @@ import Testing
     /// The note with the sign stroke by stroke, the last one held to its end; all else as written.
     private func strokes(_ own: Passage, _ names: String, each: Double) throws -> [Hit] {
         let note = try #require(own.piece.notes.filter { $0.ornament != nil }.max { $0.key < $1.key }), on = own.start + own.sounds(note.start) * own.tick, keys = names.split(separator: " ").map { key($0, note) }
-        return exact(own).flatMap { hit in
+        return exact(own, adorns: false).flatMap { hit in
             hit.key != note.key || abs(hit.on - on) > 0.001 ? [hit] : keys.enumerated().map { place, key in
                 Hit(key: key, on: on + Double(place) * each, off: place == keys.count - 1 ? hit.off : on + Double(place + 1) * each - 0.01)
             }
@@ -75,9 +75,18 @@ import Testing
         } }
     }
 
-    /// Its own keys are green, however many strokes and however fast; and left out it is no mistake.
+    /// Left out, the note alone is red: what was asked for was not played. It costs one note, no key is shown as wrong, and the notes beside it stay green.
+    @Test(arguments: signs, [false, true]) func leftOutItIsRed(_ sign: Sign, _ isLeft: Bool) throws {
+        let own = try passage(sign, isLeft: isLeft)
+        play(own, exact(own, adorns: false))
+        let marks = marks(own)
+        #expect(marks.sign == .wrong && marks.others.allSatisfy { $0 == .right }, "\(row(own))")
+        #expect(own.extras.isEmpty && Double(own.score.count) - own.score.points == 1, "\(own.score)")
+    }
+
+    /// Its own keys are green, however many strokes and however fast.
     @Test(arguments: signs, [false, true]) func itsOwnKeysAreGreen(_ sign: Sign, _ isLeft: Bool) throws {
-        for names in sign.right + [String(sign.line.split(separator: " ")[1].last { $0.isLetter }!)] { for each in [0.06, 0.12] {
+        for names in sign.right { for each in [0.06, 0.12] {
             let own = try passage(sign, isLeft: isLeft)
             play(own, try strokes(own, names, each: each))
             let marks = marks(own)

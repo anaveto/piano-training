@@ -44,6 +44,21 @@ import Testing
         #expect(own.marks[note] == .right && own.extras.isEmpty, "\(sign): \(own.marks[note].map { "\($0)" } ?? "none"), wrong keys \(own.extras.map(\.key))")
     }
 
+    /// A grace note before the first beat is struck before the exercise begins. It is heard there, in the first round and in the next.
+    @Test func graceNoteBeforeTheFirstBeat() throws {
+        let work = Work(id: Pieces.newID(), sheet: sheet([(0, "A4:8g G4:4 F4:4 E4:4 D4:4 | C4:1")]), source: .hand)
+        Pieces.shared.save(work)
+        let settings = try Settings(saved: Data(#"{"gap":4,"gapSame":4,"playing":{"practice":"Off"}}"#.utf8))
+        let own = Sitting(.passages, with: settings, .init(id: work.id, bars: 0..<2, tempo: 60)), reader = own.reader
+        own.hand.go(Clock.now + 60) { reader.playing > 1 }
+        try #require(reader.playing > 1)
+        #expect(own.hand.struck == [60, 62, 64, 65, 67, 69])
+        for (number, round) in reader.passages.prefix(2).enumerated() {
+            #expect(round.extras.isEmpty && !round.marks.contains { $0 == .wrong || $0 == .off }, "round \(number): \(round.reasons.map(\.info))")
+        }
+        reader.stop()
+    }
+
     /// An ornament that is left out and a wrong key after it are two mistakes; a wrong key in place of a grace note is one.
     @Test(arguments: [("trill-mark", 0.4, 2), ("mordent", 0.7, 2), ("grace", 0.4, 2), ("grace", -0.06, 1)]) func leftOutAndAWrongKey(_ sign: String, _ after: Double, _ mistakes: Int) throws {
         var line = sheet([(0, sign == "grace" ? "C5:4 E5:8g D5:4 E5:4 F5:4 | G5:1" : "C5:4 D5:4 E5:4 F5:4 | G5:1")])

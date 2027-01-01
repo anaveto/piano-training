@@ -455,9 +455,10 @@ struct MetronomeListenTimeSignatureRow: Row {
         @Bindable var player = player
         let own = player.listenMetre
         SwiftUI.Picker(selection: Binding<MetronomeMetre?> { own } set: { if let metre = $0 { player.listenMetre = metre } else { isOpen = true } }) {
-            ForEach(MetronomeMetre.all) { Text($0.name).tag(Optional($0)) }
-            if !MetronomeMetre.all.contains(own) { Text(own.written).tag(Optional(own)) }
+            // Below the 29 it would lie under the edge of the menu, which opens at its top.
             Text("Other…").tag(MetronomeMetre?.none)
+            if !MetronomeMetre.all.contains(own) { Text(own.written).tag(Optional(own)) }
+            ForEach(MetronomeMetre.all) { Text($0.name).tag(Optional($0)) }
         } label: { Named(words) }
             .pickerStyle(.menu)
             .popover(isPresented: $isOpen) { TypedMetre(name: words.name, metre: $player.listenMetre, isOpen: $isOpen) }

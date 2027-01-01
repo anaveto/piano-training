@@ -219,7 +219,10 @@ import Testing
         let own = try #require(came.first)
         #expect(own.sheet.title == "Nocturne" && own.sheet.bars.count == 6)
         #expect(own.sheet.movements == [0..<2, 2..<4, 4..<6])
-        #expect(originals.all.first { $0.kind == .reading }?.chosen == [0, 1, 2])
+        // No choice among the pages: all of them.
+        let pages = try #require(originals.all.first { $0.kind == .reading })
+        let file = try #require(originals.pages(of: own).flatMap(originals.url(of:)).flatMap(PDFDocument.init(url:)))
+        #expect(pages.chosen == nil && file.pageCount == 3)
     }
 
     /// Pages of a book that are the piece: the last one goes to the end of the choice, the one before it ends where it begins.

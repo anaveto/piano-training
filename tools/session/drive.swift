@@ -97,7 +97,8 @@ import Foundation
                 for h in written[n]!.hits {
                     let tick = Int(((h.on - p.start) / p.tick).rounded()), id = "\(n) \(tick) \(h.key)"
                     guard !done.contains(id), h.on <= Clock.now + 0.5 else { continue }
-                    if n == r.playing, tick < r.from { continue }
+                    // A grace note before the first beat belongs to an exercise that begins at its beginning.
+                    if n == r.playing, r.from > 0, tick < r.from { continue }
                     done.insert(id)
                     queue += change(n, tick, h.key, p.tapping?.split == nil ? h : Hit(key: tap(h.key), on: h.on, off: h.off, vel: h.vel))
                 }
@@ -113,7 +114,7 @@ import Foundation
         }
     }
     /// After a break, or when the exercise was left: what is due again from the beat on. The row at the top may be another one.
-    func again() { queue = []; (shown, isOverdue) = (r.current, false); done = done.filter { let w = $0.split(separator: " "); return Int(w[0])! < r.playing || Int(w[0])! == r.playing && Int(w[1])! < r.from } }
+    func again() { queue = []; (shown, isOverdue) = (r.current, false); done = done.filter { let w = $0.split(separator: " "); return Int(w[0])! < r.playing || Int(w[0])! == r.playing && r.from > 0 && Int(w[1])! < r.from } }
 }
 /// What the app keeps beside the folder of a session, as on the first day. What one part of a check leaves there would choose the exercises of the next one: after questions on loudness
 /// Technique asked one more, an exercise without a ladder, and check-session broke off (31 December 2026).
