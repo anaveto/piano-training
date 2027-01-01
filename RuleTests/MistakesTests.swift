@@ -24,13 +24,25 @@ import Testing
     }
 
     /// A mistake is marked by its key: with fewer than twelve there is nothing to ask, and it says so.
-    @Test func onTooFewKeysItEnds() async {
+    @Test(arguments: [true, false]) func onTooFewKeysItEnds(_ isPlacing: Bool) async {
         var settings = Settings()
         (settings.autoFinding, settings.keyCount, settings.keyRange) = (true, 88, 60...70)
-        let own = MistakeFinder(Player(), Statistics(scratch.appending(path: UUID().uuidString)), course(.mistakes, settings))
+        let course = course(.mistakes, settings), own = MistakeFinder(Player(), Statistics(scratch.appending(path: UUID().uuidString)), course)
+        if !isPlacing { course.leaveCheckUp() }
         own.enter(); own.start(settings)
         await go(20) { own.isOut }
         #expect(own.isOut && own.phase == .stopped && own.question == nil)
+    }
+
+    /// Whichever training asks: where nothing is left there is no next one, in the check-up and after it. It ended the app.
+    @Test(arguments: [Subject.mistakes, .chords, .transposing], [true, false]) func whereNothingIsLeftThereIsNoNextOne(_ subject: Subject, _ isPlacing: Bool) throws {
+        var settings = try Settings(saved: Data(#"{"heard":{},"transposing":{"chosen":true,"far":[]}}"#.utf8))
+        settings.keyRange = 60...60
+        let course = course(subject, settings)
+        if !isPlacing { course.leaveCheckUp() }
+        try #require(course.path.isEmpty)
+        #expect(course.next().isEmpty)
+        #expect(course.next(not: nil) { _ in true }.isEmpty)
     }
 
     /// An area of Automatic practice of which nothing is left, such as one's own playing on a day without any, does not go on with another area.
