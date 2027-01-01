@@ -59,4 +59,14 @@ import Foundation
 @MainActor func hold() {
     Clock.now = Clock.now
     Clock.wait = { try await Waiting.shared.wait($0) }
+    takeTurns()
 }
+
+/// Every task goes on in the main thread, in its turn, for the whole program and for good: where tests run side by side, one that took it back would do so for the others.
+/// Left to the threads of the Mac, a task that is woken goes through another one first: 2,954 of 20,000 came later than the 20 turns of `others`, and the time ran on without them, so that a right chord did not count (`check-session questions`, 1 January 2027).
+/// After pointfreeco/swift-concurrency-extras, MainSerialExecutor.swift (MIT).
+@MainActor func takeTurns() {
+    guard let place = dlsym(dlopen(nil, 0), "swift_task_enqueueGlobal_hook") else { fatalError("this Swift has no swift_task_enqueueGlobal_hook") }
+    place.assumingMemoryBound(to: Enqueue?.self).pointee = { job, _ in MainActor.shared.enqueue(job) }
+}
+private typealias Enqueue = @convention(thin) (UnownedJob, @convention(thin) (UnownedJob) -> Void) -> Void
