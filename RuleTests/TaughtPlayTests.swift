@@ -53,11 +53,11 @@ import Testing
     // MARK: The name of a note
 
     /// In D minor the seventh step is raised: D E F G A B♭ C♯ (viva.pressbooks.pub/openmusictheory, Minor Scales). It is printed C♯, and a D♭ stands nowhere in the key.
-    private static let line = "G4:4 A4:4 C#5:4 D5:4 | E5:4 D5:4 C#5:4 D5:4"
+    private static let line = "F4:4 G4:4 A4:4 C#5:4 | D5:4 E5:4 D5:4 C#5:4"
     @Test func aReasonNamesTheNoteAsItIsPrinted() {
         let moments = sheet([(0, Self.line)], sharps: -1).moments(staff: 0)
-        #expect(Fingering.reason(moments, [[2], [3], [1], [2], [3], [2], [1], [2]], at: 2, 0, -1).hasPrefix("The thumb goes under to C♯, after the third finger"))
-        #expect(moments[6].name(73, -1) == "C♯" && moments[5].name(74, -1) == "D")
+        #expect(Fingering.reason(moments, [[1], [2], [3], [1], [2], [3], [2], [1]], at: 3, 0, -1).hasPrefix("The thumb goes under to C♯, after the third finger"))
+        #expect(moments[7].name(73, -1) == "C♯" && moments[6].name(74, -1) == "D")
     }
     /// Without the signature giving it: a B♭ in C major is no A♯, and an A♯ on the way to B is no B♭.
     @Test func oneKeyHasTheNameOfItsPlace() {
@@ -65,8 +65,8 @@ import Testing
         #expect(moments.map { $0.name($0.keys[0], 0) } == ["C", "B♭", "A", "A♯", "B"])
     }
     @Test func aNoteForTheOtherHandKeepsItsName() throws {
-        let line = Fingering.Line(sheet([(0, Self.line), (1, "D3:1 | A3:1")], sharps: -1), .page, source: "x", title: "x", level: 1, hand: nil, moved: [.init(staff: 0, key: 73, tick: 960, end: 1440)])
-        let moment = try #require(line.moments[1].first { $0.tick == 960 })
+        let line = Fingering.Line(sheet([(0, Self.line), (1, "D3:1 | A3:1")], sharps: -1), .page, source: "x", title: "x", level: 1, hand: nil, moved: [.init(staff: 0, key: 73, tick: 1440, end: 1920)])
+        let moment = try #require(line.moments[1].first { $0.tick == 1440 })
         #expect(moment.keys == [73] && moment.name(73, -1) == "C♯")
     }
 }
