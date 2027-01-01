@@ -7,8 +7,9 @@
   faults.py OUT --all                 every file that the unit tests take in
   faults.py --push                    before a push, by git: refuses main a change that no run without a name of a file has shown to be held
       --some N                        N of the faults, the same ones each time; --draw NUMBER takes others
-      --most N                        at most N tests for a fault (20), the quickest first
+      --most N                        the N quickest tests first (20), the others only where none of these finds it
 
+With --all --some N the share goes into docs/faults-found.tsv, a line for each time, with the lines of the app that no fault can reach; when it has fallen by more than the draw explains, the last line says so, and it ends with 3.
 All faults stand in one build, asleep; a run wakes one of them (Planted.swift) and runs only the tests that came by its place. OUT/faults.tsv: number, file, line, kind, code, what became of it: found by a TEST,
 "found by none", or "no test comes here". Ends with 1 when a fault is not found, with 2 when the tests fail without one. A line that says why it needs none, "// no fault: REASON", has none.
 Before: Muter, whose faults leave out what stands between commas (plant.swift).
@@ -53,6 +54,12 @@ def begun():
     return [c for c in named if not sh("git", "-C", TREE, "cat-file", "-e", c + "^{commit}").returncode]
 
 
+def later():
+    """The state of main from which on one run looks at everything new, after the install (tools/later.txt); "" when each push is asked for its own run."""
+    try: return next((l.split()[0] for l in open(HERE + "/later.txt") if l.strip() and l[0] != "#"), "")
+    except FileNotFoundError: return ""
+
+
 def key(lines, rules):
     """The name under which it is kept that these lines are held by the tests: the same after main was merged in."""
     return hashlib.sha1("\n".join(f"{f}\t{t.strip()}" for f, own in sorted(lines.items()) if f in rules for _, t in own).encode()).hexdigest()
@@ -73,6 +80,8 @@ def push():
         rules = set(ruled(sh("git", "-C", TREE, "show", new + ":PianoTraining.xcodeproj/project.pbxproj").stdout, sh("git", "-C", TREE, "ls-tree", "--name-only", new, "PianoTraining/").stdout.split()))
         lines = {f: own for f, own in changed([old, *begun()], new).items() if f in rules}
         if not lines or os.path.exists(f"{HELD}/{key(lines, rules)}"): continue
+        if since := later():
+            print(f"Goes into main: {sum(map(len, lines.values()))} new lines in {len(lines)} files of rules that no run has shown to be held. The one run after the install looks at them (tools/later.txt):\n  one-job python3 -I tools/faults.py OUT --since {since}", file=sys.stderr); continue
         print(f"Not pushed to main: {sum(map(len, lines.values()))} new lines in {', '.join(lines)}, and no run has shown that a unit test finds a fault in them (docs/tests.md, \"Held by the tests\").\n"
               f"  one-job python3 -I tools/faults.py FOLDER/fpush-NAME\nBy a folder whose name begins with fpush the run stands early in the Mac's queue. It runs all unit tests, too. What it names gets a test, or its line says why it needs none: // no fault: REASON", file=sys.stderr)
         return 1
@@ -154,6 +163,51 @@ def drawn(faults, some, number, plant):
     return out
 
 
+def batches(tests, most):
+    """So many, then twice as many, until all had their turn."""
+    at = 0
+    while at < len(tests): yield tests[at:at + most]; at, most = at + most, 2 * most
+
+
+def met(text, done):
+    """By which faults the tests of a suite came, from its .reached: number -> tests. "*" is a block of a queue: whose it was nobody knows, so all that ran are tried (the clean-up of LogFiles.swift was called missed, 1 January 2027)."""
+    out = {}
+    for line in filter(None, text.splitlines()):
+        number, *tests = line.split("\t"); out[number] = set(tests) - {"*"} | (set(done) if "*" in tests else set())
+    return out
+
+
+def tried(run, number, tests, seconds, most):
+    """What the tests that come by a fault make of it. With the 20 quickest alone 33 of 150 faults were called missed that had slower tests, too (1 January 2027)."""
+    for some in batches(tests, most):
+        done, code = run.run("", ["/".join(t.split(".", 1)[-1].split("/")[:2]) for t in some], limit=20 + 5 * sum(seconds[t] for t in some), FAULT=number)
+        failed = [t for t, (ok, _) in done.items() if not ok]
+        if failed: return "found by " + failed[0].split("/")[1]
+        if isinstance(code, str): return "found: it stands still"
+        if len(done) < len(some): return "found: it ends the program"
+    return "found by none" if tests else "no test comes here"
+
+
+TITLES = "time\tcommit\tdraw\tplaces\tdrawn\tfound\tfound by none\tno test comes\tlines outside\tlines\n"
+
+
+def outside(rules):
+    """How many lines of the app no fault of this program can reach, and how many it has: the files of pages."""
+    count = lambda f: sum(1 for _ in open(f, errors="replace")); all_ = glob.glob(TREE + "/PianoTraining/*.swift")
+    return sum(count(f) for f in all_ if os.path.basename(f) not in rules), sum(map(count, all_))
+
+
+def measured(table, now, draw, places, kinds, lines):
+    """Writes down what one draw has shown, and says when the share of faults found has fallen since the last line, by more than two draws of the same tests would differ (two standard errors, 19 of 20 times).
+    Until 1 January 2027 the share was one number, counted by hand, and nobody would have heard that it fell."""
+    isNew = not os.path.exists(table); old = [] if isNew else [l.split("\t") for l in open(table).read().splitlines()[1:]]
+    found, drawn = kinds["found"], sum(kinds.values())
+    with open(table, "a") as f: f.write((TITLES if isNew else "") + "\t".join(map(str, [*now, draw, places, drawn, found, kinds["found by none"], kinds["no test comes here"], *lines])) + "\n")
+    if not old: return ""
+    was, of = int(old[-1][5]), int(old[-1][4]); both = (was + found) / (of + drawn)
+    return f"FALLEN: {found} of {drawn} found, and {was} of {of} on {old[-1][0]} ({old[-1][1]})" if was / of - found / drawn > 2 * (both * (1 - both) * (1 / of + 1 / drawn)) ** 0.5 else ""
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     if sys.argv[1:] == ["--push"]: return push()
@@ -173,7 +227,7 @@ def main():
         r = sh(planter(build), planted, out + "/list.tsv", *[f"{TREE}/PianoTraining/{f}" + (":" + ",".join(l) if l else "") for f, l in sorted(chosen.items())])
         if r.returncode: sys.exit("not planted:\n" + r.stdout + r.stderr)
         return [l.split("\t") for l in open(out + "/list.tsv").read().splitlines() if l]
-    planted = None; faults = plant(chosen)
+    planted = None; faults = plant(chosen); places = len(faults)
     if a.some and a.some < len(faults): print(f"{a.some} drawn of {len(faults)} places"); faults = drawn(faults, a.some, a.draw, plant)
     if not faults:
         if own is not None: keep(own, rules)
@@ -188,24 +242,20 @@ def main():
         for suite, (done, said) in zip(suites, pool.map(lambda suite: first(run, suite, text), suites)):
             seconds.update({t: s for t, (ok, s) in done.items() if ok}); bad += [t for t, (ok, _) in done.items() if not ok] + said
             if os.path.exists(f"{out}/{suite}.reached"):
-                for line in open(f"{out}/{suite}.reached").read().splitlines():
-                    number, *tests = line.split("\t"); came[number] |= set(tests)
+                for number, tests in met(open(f"{out}/{suite}.reached").read(), done).items(): came[number] |= tests
     if bad: print("The tests fail without a fault" + (", so nothing can be said:" if own is not None else "; these are left out:"), *sorted(bad)[:20], sep="\n  ")
     if bad and own is not None: return 2
     looked = time.time(); print(f"{sum(any(t in seconds for t in came[f[0]]) for f in faults)} of {len(faults)} places are reached by a test")
 
-    def told(fault):
-        tests = sorted((t for t in came[fault[0]] if t in seconds), key=seconds.get)[:a.most]
-        if not tests: return fault, "no test comes here"
-        usual = sum(seconds[t] for t in tests)
-        done, code = run.run("", ["/".join(t.split(".", 1)[-1].split("/")[:2]) for t in tests], limit=20 + 5 * usual, FAULT=fault[0])
-        failed = [t for t, (ok, _) in done.items() if not ok]
-        return fault, "found by " + failed[0].split("/")[1] if failed else "found: it stands still" if isinstance(code, str) else f"found: it ends the program" if len(done) < len(tests) else "found by none"
+    def told(fault): return fault, tried(run, fault[0], sorted((t for t in came[fault[0]] if t in seconds), key=seconds.get), seconds, a.most)
     with concurrent.futures.ThreadPoolExecutor(a.at_once) as pool: results = list(pool.map(told, faults))
     with open(out + "/faults.tsv", "w") as f: f.writelines("\t".join([*fault, what]) + "\n" for fault, what in results)
     kinds = collections.Counter("found" if w.startswith("found") and w != "found by none" else w for _, w in results)
-    for fault, what in [r for r in results if r[1] in ("found by none", "no test comes here")][:60]: print(f"{fault[1]}:{fault[2]}: {what}: {fault[3]}: {fault[4][:150]}")
+    for fault, what in [r for r in results if r[1] in ("found by none", "no test comes here")]: print(f"{fault[1]}:{fault[2]}: {what}: {fault[3]}: {fault[4][:150]}")
     print(f"{kinds['found']} of {len(results)} faults found, {kinds['found by none']} found by none, {kinds['no test comes here']} where no test comes; built in {built - start:.0f} s, tests alone {looked - built:.0f} s, with the faults {time.time() - looked:.0f} s")
+    if a.all and a.some:
+        now = sh("date", "-u", "+%Y-%m-%d %H:%M UTC").stdout.strip(), sh("git", "-C", TREE, "log", "-1", "--format=%h").stdout.strip()
+        if fell := measured(TREE + "/docs/faults-found.tsv", now, a.draw, places, kinds, outside(rules)): print(fell); return 3
     if bad: return 2
     if kinds["found"] < len(results): return 1
     if own is not None and not a.some: keep(own, rules)

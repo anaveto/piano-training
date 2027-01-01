@@ -572,6 +572,22 @@ import Testing
         day.engine.stop()
     }
 
+    /// Once the hardest was too easy as well nothing of it is played again in that session: its block ends, and it does not come back after another one.
+    @Test func everythingIsTooEasy() async throws {
+        let day = day(.byEar)
+        var stood: [String] = []
+        while day.practice.stage == .training, stood.count < 30 {
+            await go(20) { day.stands != nil || day.practice.stage != .training }
+            guard day.practice.stage == .training, let item = day.stands else { break }
+            stood.append(item)
+            day.press(.easy)
+            await go(1)
+        }
+        #expect(stood.count > 2 && Set(stood).count == stood.count, "\(stood)")
+        #expect(day.practice.stage != .training)
+        day.engine.stop()
+    }
+
     /// In a check-up "Too easy" counts as right and "Too hard" as not known: all of the one leads far, all of the other ends it at the beginning.
     @Test(arguments: trainings.filter { $0 != .keys }) func inACheckUp(_ subject: Subject) async throws {
         guard there(subject) else { return }

@@ -34,12 +34,14 @@ struct Figure: Hashable {
         ticks = Int(signs.reduce(0) { $0 + $1.length.ticks }.rounded())
     }
 
-    /// Whether it can begin at one of these beats: it fills beats of its kind, up to the end of the bar at most. What lasts two beats and hides the second one begins on the first or third one.
-    func fits(at beat: Int, of parts: [Int]) -> Bool {
-        let part = parts[beat], count = ticks / part
+    /// Whether it can begin at a beat of a bar: it fills beats of its kind, up to the end of the bar at most. What lasts two beats and hides the second one begins on the first or third one, and lies in one group of 5/4.
+    func fits(at beat: Int, in metre: Metre) -> Bool {
+        let metre = metre.plain, parts = metre.parts, part = parts[beat], count = ticks / part
         guard Skill.isThree(self) == (part == 720), ticks % part == 0, beat + count <= parts.count, parts[beat..<beat + count].allSatisfy({ $0 == part }) else { return false }
         let starts = signs.indices.map { index in Int(signs[..<index].reduce(0) { $0 + $1.length.ticks }.rounded()) }
-        return beat % count == 0 || parts.count % 2 != 0 || (1..<count).allSatisfy { starts.contains($0 * part) }
+        func isOpen(_ beat: Int) -> Bool { starts.contains(beat * part) }
+        if metre.unit == 4, metre.groups.count > 1 { return metre.groups.indices.map { metre.groups[...$0].reduce(0, +) }.filter { beat < $0 && $0 < beat + count }.allSatisfy { isOpen($0 - beat) } }
+        return beat % count == 0 || parts.count % 2 != 0 || (1..<count).allSatisfy(isOpen)
     }
 }
 
@@ -97,7 +99,7 @@ struct Skill: Identifiable, Hashable {
         Skill("swing", "Swing eighths", .dotted, 4.2, ["8 8", "8 8", "4"], twos + [Metre([3], 4)]),
         Skill("swingoff", "Swing eighths off the beat", .dotted, 5.5, ["8r 8", "8 4 8", "8 8", "8 8r", "4. 8"], twos, moving: ["8r 8", "8 4 8", "8 8r", "4. 8"]),
         Skill("dotted8", "Dotted eighths", .dotted, 5, ["8. 16", "8. 16", "16 8."]),
-        Skill("syncopes16", "Syncopated sixteenths", .dotted, 6, ["16 8 16", "16 8 8 8 16", "16 8."], twos),
+        Skill("syncopes16", "Syncopated sixteenths", .dotted, 6, ["16 8 16", "16 8 16~ 16 8 16", "16 8."], twos),
         Skill("rests16", "Sixteenth rests", .dotted, 6, ["16r 16 16 16", "16 16r 16 16", "16 16 16r 16", "8r 16 16", "16r 16 8", "8r 16r 16"]),
         Skill("compound", "Three to a beat", .threes, 3, ["8 8 8", "4 8", "4."], threes),
         Skill("compoundrests", "Three to a beat, with rests", .threes, 4.5, ["8 8r 8", "8r 8 8", "8 4", "4r 8", "8 8 8r"], threes),
@@ -155,7 +157,7 @@ struct Skill: Identifiable, Hashable {
     /// None for a pattern of whole bars, a change of the tempo or of the metre: they come as they are from the beginning.
     func steps(in metre: Metre) -> [Rhythm.Step] {
         guard bars.isEmpty, group != .tempo, id != "changing" else { return [] }
-        let parts = metre.plain.parts, places = parts.indices.filter { beat in moving.contains { $0.fits(at: beat, of: parts) } }, most = bar(.all, 0, in: metre).filter(\.isOwn).count
+        let parts = metre.plain.parts, places = parts.indices.filter { beat in moving.contains { $0.fits(at: beat, in: metre) } }, most = bar(.all, 0, in: metre).filter(\.isOwn).count
         return places.map(Rhythm.Step.beat) + (most > 2 ? [.two] : []) + (most > 1 && moving.contains { $0.signs.contains { !$0.isRest } } ? [.all] : []) + [.mixed] + (isAlsoSwung ? [.swung] : [])
     }
     /// Eighths off the beat, which jazz has straight and swung. Swing eighths themselves have the bars of the plain ones.
@@ -164,7 +166,7 @@ struct Skill: Identifiable, Hashable {
     /// A bar of a step: its own figures in their places, the plain beat elsewhere. Several of them take turns by the `number` of the bar, and so do two places.
     func bar(_ step: Rhythm.Step, _ number: Int, in metre: Metre) -> [(figure: Figure, isOwn: Bool)] {
         let parts = metre.plain.parts
-        func own(_ beat: Int, to end: Int) -> [Figure] { moving.filter { $0.fits(at: beat, of: parts) && beat + $0.ticks / parts[beat] <= end } }
+        func own(_ beat: Int, to end: Int) -> [Figure] { moving.filter { $0.fits(at: beat, in: metre) && beat + $0.ticks / parts[beat] <= end } }
         /// The shortest ones, so that there is room for more.
         func short(_ beat: Int, to end: Int) -> [Figure] { let all = own(beat, to: end), least = all.map(\.ticks).min(); return all.filter { $0.ticks == least } }
         var bar: [(figure: Figure, isOwn: Bool)] = [], places: [Int: [Figure]] = [:]
@@ -185,6 +187,9 @@ struct Skill: Identifiable, Hashable {
         }
         return bar
     }
+
+    /// It gets faster by itself, sometimes or always.
+    var getsFaster: Bool { ["faster", "waves", "alone"].contains(id) }
 
     /// How the tempo changes over so many bars of so many ticks, and the words for it; nothing where it stays.
     func bends(_ bars: Int, of bar: Int, _ bending: Bending = Bending(), by dice: inout Leap.Dice) -> (bends: [Bend], words: [(tick: Int, name: String, part: Double?)]) {
@@ -208,19 +213,19 @@ struct Skill: Identifiable, Hashable {
 
     /// What is played, in plain words.
     var about: String {
-        ["quarters": "notes of one beat and of two", "eighths": "two notes to a beat", "rests": "silences of a whole beat", "accents": "even eighths, some of them louder", "accents16": "four even notes to a beat, some of them louder", "accents32": "eight even notes to a beat, some of them louder", "sixteenths": "four notes to a beat", "mixed": "one longer and two short notes in a beat", "thirtyseconds": "up to eight notes to a beat",
-         "dotted": "a note of a beat and a half, then a short one", "offbeats": "a rest on the beat, or a note on it and a rest after it", "ties": "a note held into the next beat, which is not struck again", "syncopes": "longer notes that begin between the beats",
+        ["quarters": "a quarter note lasts one beat, a half note two; in 2/2 half a beat and one", "eighths": "two equal notes in the time of a quarter", "rests": "silences as long as a quarter note or a half note", "accents": "even eighths, some of them louder", "accents16": "four even notes in the time of a quarter, some of them louder", "accents32": "eight even notes in the time of a quarter, some of them louder", "sixteenths": "four equal notes in the time of a quarter", "mixed": "one longer and two short notes in the time of a quarter", "thirtyseconds": "up to eight notes in the time of a quarter",
+         "dotted": "a note as long as three eighths, then one eighth", "offbeats": "a rest on the beat, or a note on it and a rest after it", "ties": "a note held into the next beat, which is not struck again", "syncopes": "longer notes that begin between the beats",
          "swing": "long and short in turn instead of two equal notes, as in jazz", "swingoff": "long and short in turn, with notes that begin between the beats", "dotted8": "a long and a very short note in one beat, or the other way round",
-         "syncopes16": "longer notes that begin a quarter of a beat after the beat", "rests16": "silences of a quarter of a beat",
+         "syncopes16": "longer notes that begin a quarter of a beat after the beat", "rests16": "silences of a quarter, a half or three quarters of a beat",
          "compound": "as in 6/8: beats of three eighths", "compoundrests": "as in 6/8, with silences in the beat", "compoundaccents": "as in 6/8: three even notes to a beat, some of them louder", "siciliano": "as in 6/8: long, short, middle, the rhythm of a siciliano", "compound16": "as in 6/8, with up to six notes to a beat",
          "duplets": "as in 6/8, with two or four equal notes in the time of three", "triplets": "three equal notes to a beat", "accents3": "three equal notes to a beat, some of them louder", "accents6": "six equal notes to a beat, with accents in twos or threes", "accents5": "five equal notes to a beat, some of them louder", "accents7": "seven equal notes to a beat, some of them louder", "tripletmixed": "a beat in three parts, with a note of two parts or a silence", "bigtriplets": "three equal notes over two beats",
          "sixes": "sextuplets: six equal notes in one beat", "fives": "quintuplets: five equal notes in one beat", "sevens": "septuplets: seven equal notes in one beat",
-         "five4": "bars of five beats: three and two, or two and three", "uneven": "as in 5/8 or 7/8: short and long beats in one bar", "changing": "each bar can have another metre",
+         "five4": "bars of five beats: three and two, or two and three", "uneven": "as in 5/8 or 7/8: short and long beats in one bar", "changing": "each bar can have another metre; an eighth lasts as long in all of them",
          "slower": "the beat gets slower towards the end", "faster": "the beat gets faster towards the end", "atempo": "the beat gets slower, then goes on as at the beginning", "waves": "the beat gets faster, then slower again",
          "alone": "while the tempo changes, the metronome ticks only on the first beat of each bar",
          "tresillo": "long, long, short: three notes over four beats", "charleston": "a note on the first beat, and one half a beat before the third", "habanera": "long, short and two equal notes: the bass of a tango", "cinquillo": "long, short, long, short, long, in two beats",
          "hemiola": "two bars of three beats played as three times two", "hemiola8": "six eighths, first as two times three, then as three times two",
-         "son32": "a rhythm of Cuban music over two bars: three notes, then two", "son23": "a rhythm of Cuban music over two bars: two notes, then three", "rumba32": "as the son clave 3-2, with the third note half a beat later", "bossa": "as the son clave 3-2, with the last note half a beat later"][id]!
+         "son32": "a rhythm of Cuban music over two bars: three notes, then two", "son23": "a rhythm of Cuban music over two bars: two notes, then three", "rumba32": "as the son clave 3-2, with the third note half a beat later", "bossa": "as the son clave, 3-2 or 2-3, with the last note of the bar of two half a beat later"][id]!
     }
 
     /// The second eighth of each beat comes late.
@@ -248,6 +253,8 @@ struct Bending: Codable, Equatable {
         }
         return shares.map { max(0.3, min(2, (100 * (1 + most * $0)).rounded() / 100)) }
     }
+    /// So many times as fast as at its beginning the beat can get on such notes.
+    var fastest: Double { [true, false].flatMap { near(isFaster: true, isLong: $0) }.max()! }
 }
 
 /// So many notes of the right hand against so many of the left, over some beats.

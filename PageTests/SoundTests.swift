@@ -33,15 +33,15 @@ import Testing
     /// The beats and what is between them each have a volume of their own, the same one on the page of a training; the lowest is 5%.
     @Test func volumes() async throws {
         let app = try await page()
-        try await app.step("100%, Beat volume", up: false, 8)
+        try await app.jump("100%, Beat volume", up: false, 4)
         #expect((player.beatLevel, player.subdivisionLevel) == (60, 100))
-        try await app.step("100%, Subdivision volume", up: false, 4)
+        try await app.jump("100%, Subdivision volume", up: false, 2)
         #expect((player.beatLevel, player.subdivisionLevel) == (60, 80))
         isKept()
         try await app.tap("Done")
         try await app.tap("Rhythm")
         try await app.scroll(to: "80%, Subdivision volume")
-        try await app.step("60%, Beat volume", up: false, 13)
+        try await app.jump("60%, Beat volume", up: false, 6)
         try await app.see("5%, Beat volume")
         #expect((player.beatLevel, player.subdivisionLevel) == (5, 80))
         try await app.close()
@@ -120,7 +120,7 @@ import Testing
         try await after("no click") { $0.count > 2 }
         let loud = try #require(Visit.clicks.map(\.force).max())
         try await app.tap("Metronome sound")
-        try await app.step("100%, Beat volume", up: false, 12)
+        try await app.jump("100%, Beat volume", up: false, 6)
         #expect((player.beatLevel, player.subdivisionLevel) == (40, 100))
         try await after("not softer") { $0.count > 2 && $0.suffix(2).allSatisfy { $0.force < loud } }
         try await app.tap("Next keyboard beat sound")
@@ -221,13 +221,18 @@ import Testing
             #expect(player.listenTempo == value && app.says("\(value) quarter notes a minute"))
         }
         try await app.scroll(to: "Listen to the metronome")
-        let wheel = try #require(app.drawn.views(UIPickerView.self).first), frame = wheel.convert(wheel.bounds, to: app.drawn.window)
+        let wheel = try #require(app.wheel("Listen tempo")), frame = wheel.convert(wheel.bounds, to: app.drawn.window)
         func at(_ x: CGFloat) -> CGPoint { CGPoint(x: frame.midX + x, y: frame.midY) }
         try await app.hand.fingerTap(at: at(46))
         try await app.wait(5, "not one more, \(frame)") { player.listenTempo == 121 }
         try await app.drag(at(100), at(-38), 1.2)
         try await app.wait(5, "a slow turn, \(player.listenTempo)") { (123...125).contains(player.listenTempo) }
+        // Ten less and ten more, with the buttons beside it, and back where it was.
         let before = player.listenTempo
+        try await app.jump("\(before) quarter notes a minute, Listen tempo", up: true)
+        #expect(player.listenTempo == before + 10)
+        try await app.jump("\(before + 10) quarter notes a minute, Listen tempo", up: false)
+        #expect(player.listenTempo == before)
         try await app.drag(at(150), at(-150), 0.1)
         // 300 points are six or seven numbers: the rest it runs by itself.
         try await app.wait(5, "a fast turn does not run on") { player.listenTempo > before + 10 }
@@ -269,11 +274,11 @@ import Testing
     @Test func loudnessAndFirstValues() async throws {
         player.output = .separate
         let app = try await page()
-        try await app.step("soft (49 of 127), Loudness of the app", up: true)
-        try await app.see("soft (54 of 127), Loudness of the app")
-        #expect(player.velocity == 54 && UserDefaults.standard.integer(forKey: "velocity") == 54)
+        try await app.jump("soft (49 of 127), Loudness of the app", up: true)
+        try await app.see("medium soft (59 of 127), Loudness of the app")
+        #expect(player.velocity == 59 && UserDefaults.standard.integer(forKey: "velocity") == 59)
         // The recordings play on the iPad, and a note of theirs fades out.
-        try await app.step("20 ms, Each question note fades out in", up: true)
+        try await app.jump("20 ms, Each question note fades out in", up: true)
         #expect(player.fading == 30)
         (player.beatLevel, player.output) = (50, .keyboard)
         try await app.back()

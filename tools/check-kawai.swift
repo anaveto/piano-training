@@ -12,12 +12,16 @@ func check(_ name: String, _ isRight: Bool, _ more: String = "") { if !isRight {
     var app: Kawai!
     /// How late it answers, and how late it speaks of a sign-out; nil: not at all, as nearly always.
     var delay = 0, farewell: Int?
+    /// It keeps its answers until `go`: which comes first, the end of the wait or the answer, hangs on no clock.
+    var isHeld = false, held: [[UInt8]] = []
+    func go() { isHeld = false; held.forEach { app.receive($0) }; held = [] }
     func say(_ bytes: [UInt8]) {
         let message: [UInt8] = [0x40, 0x7F] + bytes
         if [0x10, 0x03].contains(bytes[0]) { open += 1 }
         var rest: [UInt8] = []
         let back = exclusiveMessages(exclusiveWords(message), &rest)
         check("the packets hold the message", back == [message] && rest.isEmpty)
+        if isHeld { held.append(message); return }
         DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(bytes[0] == 0x7E && bytes[3] == 0x01 ? farewell ?? 0 : delay)) { self.app.receive(message) }
     }
     func take(_ message: [UInt8]) {
@@ -38,6 +42,8 @@ func check(_ name: String, _ isRight: Bool, _ more: String = "") { if !isRight {
 
 @MainActor func run() async {
     func wait(_ ms: Int) async { try? await Task.sleep(for: .milliseconds(ms)) }
+    /// Until it is so: a Mac with much else to do is late by any time.
+    func until(_ isSo: () -> Bool) async { for _ in 0..<1000 where !isSo() { await wait(10) } }
     func pair() -> (Piano, Kawai) {
         let piano = Piano(), app = Kawai { [weak piano] in piano?.take($0) }
         piano.app = app
@@ -107,13 +113,14 @@ func check(_ name: String, _ isRight: Bool, _ more: String = "") { if !isRight {
     await wait(80)
     check("signed out it stays, whatever the piano says of it", app.state == .out)
     (piano, app) = pair()
-    piano.delay = 450
+    piano.isHeld = true
     clicks = []
+    let asked = ContinuousClock.now
     app.begin(voice: false)
     app.whenKnown { clicks.append($0) }
-    await wait(350)
-    check("no answer in time: the iPad clicks", clicks == [false] && app.state == .refused)
-    await wait(200)
+    await until { !clicks.isEmpty }
+    check("no answer in time: the iPad clicks, and not before the 300 ms are over", clicks == [false] && app.state == .refused && .now - asked >= .milliseconds(300))
+    piano.go()
     app.whenKnown { clicks.append($0) }
     check("the answer comes late: from then on the piano clicks", clicks == [false, true] && app.state == .signedIn)
 
@@ -122,7 +129,7 @@ func check(_ name: String, _ isRight: Bool, _ more: String = "") { if !isRight {
     clicks = []
     app.begin(voice: Kawai.voice)
     app.whenKnown { clicks.append($0) }
-    await wait(400)
+    await until { !clicks.isEmpty }
     check("no answer: the iPad clicks", clicks == [false] && app.state == .refused && !app.sings)
     check("and nothing but the sign-in was sent", piano.got.count == 1)
     app.end()

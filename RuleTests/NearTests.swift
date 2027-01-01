@@ -60,6 +60,86 @@ import Testing
         #expect(try play(id, voicing, key).share == 100)
     }
 
+    /// "I continued going up instead of going down": with no note in common "the second chord moves in the opposite direction of the bass" (Keyboard Skills for the Practical Musician, page 20), "to the nearest
+    /// chord-tones, to avoid Consecutive Fifths and Octaves" (Heacox, Keyboard Training in Harmony, chapter 1). The page has the chord so, and the same chord up or down with the bass is wrong, be it as near or nearer.
+    @Test(arguments: [("i-♭VI-♭VII-i", Voicing.close, 23, 2, [62, 66, 69], [66, 69, 74]), ("I-IV-V-I", .close, 7, 2, [59, 62, 67], [62, 67, 71]), ("I-iii-IV-V", .close, 7, 2, [57, 60, 65], [60, 65, 69]),
+                      ("vi-IV-V-I", .left, 7, 2, [55, 59, 62], [59, 62, 67])])
+    func againstTheBass(_ id: String, _ voicing: Voicing, _ key: Int, _ place: Int, _ keys: [Int], _ along: [Int]) throws {
+        let own = try play(id, voicing, key) { _ in [place: along] }
+        #expect(own.page[place] == keys, "\(own.page)")
+        #expect(own.right[place - 1] && !own.right[place] && own.share < 100)
+        #expect(own.told.joined().filter { $0.contains("with the bass") }.count == 1, "\(own.told)")
+        #expect(try play(id, voicing, key).share == 100)
+    }
+
+    /// G to Am: the B goes up to C, as in the songs that have I V vi IV, or the whole hand goes against the bass.
+    @Test(arguments: [[60, 64, 69], [57, 60, 64]]) func fromFiveToSixBothAreRight(_ keys: [Int]) throws {
+        let own = try play("I-V-vi-IV", .close, 7) { _ in [2: keys] }
+        #expect(Array(own.page.prefix(4)) == [[60, 64, 67], [59, 62, 67], [60, 64, 69], [60, 65, 69]], "\(own.page)")
+        #expect(own.right[1] && own.right[2], "\(own.told)")
+    }
+
+    /// Of two equally near positions the one that keeps the shared note: C E G B to Dm7 is C D F A, and not D F A C.
+    @Test func aSharedNoteStays() {
+        let all = turned([62, 65, 69, 72]), way = Positions.Way(bass: 1, hand: -1, rule: .nearest)
+        #expect(moved([60, 64, 67, 71], [60, 62, 65, 69]) == moved([60, 64, 67, 71], [62, 65, 69, 72]))
+        #expect(Positions.right(all, after: [60, 64, 67, 71], way) == [[60, 62, 65, 69]])
+    }
+
+    /// G7♭9 to Cm7 over their roots, both 6 half steps away with no shared note: F goes down to E♭ and A♭ to G ("fa goes down to mi", Keyboard Skills for the Practical Musician, page 21).
+    @Test func aSeventhGoesDown() throws {
+        let chords = [Numeral("V7♭9"), Numeral("i7")], way = try #require(Voicing.close.ways(chords, in: MusicKey(rawValue: 19))[1])
+        #expect(Positions.right(turned([60, 63, 67, 70]), after: [59, 62, 65, 68], way) == [[58, 60, 63, 67]])
+    }
+
+    /// A♭7 to F7 for two hands without their roots, 12 half steps up or down and no shared note: G♭ goes down to F (the same page 21).
+    @Test func aSeventhGoesDownInBothHands() throws {
+        let hands = try #require(Voicing.spread.voiced([Numeral("I7"), Numeral("VI7")], in: MusicKey(rawValue: 3))), all = hands.map { $0.flatMap { $0 }.map(\.key).sorted() }
+        #expect(moved(all[0], all[1]) == 12 && all[1].reduce(0, +) < all[0].reduce(0, +), "\(all)")
+    }
+
+    /// Open chords, E♭m to B♭m, both 20 half steps away: B♭ was the fifth and would be the root, in another finger. So it has not stayed, and both are right.
+    @Test func aNoteInAnotherFingerHasNotStayed() {
+        let all = [[46, 53, 61, 70], [58, 65, 70, 73]], before = [51, 58, 66, 75]
+        #expect(all.map { moved(before, $0) } == [20, 20])
+        #expect(Positions.right(all, after: before, .init(bass: 0, hand: 0, rule: .nearest)) == all)
+    }
+
+    /// What the page has is right, in every key: of two equally near positions, too, the one that is asked for. Chords in fourths have one form and turn back at the end of the keys (tools/check-near.swift).
+    @Test(arguments: Voicing.allCases.filter { !$0.near.isEmpty && $0 != .fourths }) func thePageHasTheRightOne(_ voicing: Voicing) {
+        var count = 0, odd: [String] = []
+        for progression in Progression.all where voicing.suits(progression) { for key in progression.keys {
+            let hands = voicing.voiced(progression.chords, in: key)!, ways = voicing.ways(progression.chords, in: key)
+            let page = hands.map { own in voicing.near.flatMap { own[$0].map(\.key) }.sorted() }
+            for index in page.indices.dropFirst() where progression.chords[index].text != progression.chords[index - 1].text {
+                let all = voicing.positions(hands[index], progression.chords[index], in: key).flatMap { form in (-5...5).map { octave in form.map { $0 + 12 * octave } } }.filter { $0[0] >= 21 }
+                count += 1
+                if !Positions.right(all, after: page[index - 1], ways[index]).contains(page[index]) { odd.append("\(progression.id) in \(key.name): \(page[index - 1]), then \(page[index])") }
+            }
+        } }
+        #expect(odd.isEmpty && count > 1000, "\(odd.count) of \(count): \(odd.prefix(5))")
+    }
+
+    /// All progressions in all keys, from each beginning: three notes over a bass that goes a step never go with it, apart from what the books let go up with its leading note.
+    @Test(arguments: [Voicing.close, .left]) func noPageRunsBesideTheBass(_ voicing: Voicing) {
+        let led: Set = ["V vi", "♭VII i", "V ♭VI", "♭VI V", "V ♭VI7", "V VI", "VI V"], scale = ["C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11]
+        var count = 0, odd: [String] = []
+        for progression in Progression.all where voicing.suits(progression) { for key in progression.keys { for start in 0..<4 {
+            guard let own = HarmonyExercise(progression, voicing, in: key, tempo: 60, rounds: 1, start: start, isFree: true) else { continue }
+            let hands = voicing.voiced(progression.chords, in: key, start: start)!.map { $0[voicing == .close ? 0 : 1].map(\.key) }
+            for index in hands.indices.dropFirst() {
+                let (from, to) = (hands[index - 1], hands[index]), (a, b) = (progression.chords[index - 1], progression.chords[index]), names = own.symbols.prefix(hands.count).map(\.name)
+                func low(_ name: String) -> Int { let note = name.split(separator: "/").last!; return scale[String(note.prefix(1))]! + (note.dropFirst().hasPrefix("♭") ? -1 : note.dropFirst().hasPrefix("♯") ? 1 : 0) }
+                guard names.count == hands.count, from.count == 3, !led.contains("\(a.text) \(b.text)"), !a.text.contains("°"), Set(from.map { $0 % 12 }).isDisjoint(with: to.map { $0 % 12 }) else { continue }
+                let bass = (low(names[index]) - low(names[index - 1]) + 24) % 12
+                guard [1, 2, 10, 11].contains(bass) else { continue }
+                count += 1
+                if (to.reduce(0, +) * from.count > from.reduce(0, +) * to.count) == (bass < 3) { odd.append("\(progression.id) in \(key.name): \(from), then \(to)") }
+            }
+        } } }
+        #expect(odd.isEmpty && count > 1000, "\(odd.count) of \(count): \(odd.prefix(5))")
+    }
+
     /// Where the hands begin is free: all of it an octave higher.
     @Test func anotherOctaveThroughout() throws { #expect(try play("I-V-vi-IV", .left, 7, up: 12).share == 100) }
 
@@ -73,6 +153,26 @@ import Testing
         } == [true, false, true, true])
         // Each from its root is far each time that another one is nearer.
         #expect(try right { [0: root($0[0], 48), 1: root($0[1], 55), 2: root($0[2], 57), 3: root($0[3], 65)] } == [true, false, true, false])
+    }
+
+    /// The chord was far, and then the keys of the near position come as well: it has the colour that it had before. `off`: when the first keys are let go, in parts of their length; held too short they are yellow.
+    @Test(arguments: [(1.0, 0.3, Mark.right), (0.2, 0.3, .off)]) func theNearKeysComeLater(_ off: Double, _ later: Double, _ mark: Mark) throws {
+        let own = sitting("I-V-vi-IV", .left, 7), number = try #require(own.reader.passages.firstIndex { !$0.isBefore }), passage = own.reader.passages[number], all = chords(passage, [1])
+        let place = try #require(all.firstIndex { $0.keys != all[0].keys }), chord = all[place], far = root(chord.keys, 55)
+        try #require(moved(all[0].keys, far) > moved(all[0].keys, chord.keys))
+        var seen: [Mark?] = []
+        own.hand.change = { at, tick, key, hit in
+            guard at == number, tick == chord.tick, chord.keys.contains(key) else { return [hit] }
+            let long = hit.off - hit.on
+            return key == chord.keys[0] ? far.map { Hit(key: $0, on: hit.on, off: hit.on + off * long) } + chord.keys.filter { !far.contains($0) }.map { Hit(key: $0, on: hit.on + later * long, off: hit.on + max(off, later + 0.2) * long) } : []
+        }
+        let note = try #require(passage.piece.notes.firstIndex { $0.start == chord.tick && $0.key == chord.keys[0] })
+        try own.until { _ in
+            if seen.last != passage.marks[note] { seen.append(passage.marks[note]) }
+            return own.reader.answered > number
+        }
+        #expect(seen.contains(.wrong) && passage.marks[note] == mark, "\(seen) \(passage.account)")
+        #expect(!passage.reasons.flatMap(\.info).contains(where: isFar))
     }
 
     /// Wrong tones, a tone that is missing and one that is doubled are told as they were, and nothing of the position.

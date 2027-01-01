@@ -143,8 +143,9 @@ extension Sheet {
         if from > 0 { out.bars[bar].opens = nil }
         if !isLast {
             (out.bars[bar].closes, out.bars[bar].edge) = (nil, "none")
-            // As if the rest of the bar were the next one.
-            if bar + 1 < bars.count { out.bars[bar + 1].signs = signs.filter { $0.tick == to }.map { var own = $0; own.tick = 0; return own } }
+            // As if the rest of the bar were the next one, after the last bar too.
+            if bar + 1 == bars.count { out.bars.append(Bar()) }
+            out.bars[bar + 1].signs = signs.filter { $0.tick == to }.map { var own = $0; own.tick = 0; return own }
         }
         return out
     }
@@ -261,7 +262,7 @@ extension Sheet {
         for index in spots.indices where split.contains(spots[index].bar) && spots[index].pitch != nil && notes[index].touch != .grace {
             let theirs = spots[index].voice >= 100 ? above : nil, voice = spots[index].voice - (theirs == nil ? 0 : 100), voices = (theirs ?? self).bars[spots[index].bar].voices
             let spot = spots[index], own = notes[index], edge = piece.lines[rows[spot]!].end, end = begins[spot.bar] + Self.starts(voices[voice].events, bar: ticks(of: spot.bar))[spot.event + 1]
-            func change(_ index: Int, end: Int? = nil, touch: Piece.Touch? = nil) { let own = notes[index]; notes[index] = Piece.Note(key: own.key, start: own.start, end: end ?? own.end, staff: own.staff, voice: own.voice, touch: touch ?? own.touch, row: own.row, last: own.last, marks: own.marks, ornament: own.ornament) }
+            func change(_ index: Int, end: Int? = nil, touch: Piece.Touch? = nil) { let own = notes[index]; notes[index] = Piece.Note(key: own.key, start: own.start, end: end ?? own.end, staff: own.staff, voice: own.voice, touch: touch ?? own.touch, row: own.row, ties: own.ties, marks: own.marks, ornament: own.ornament, leans: own.leans) }
             // One that is tied to the note before it has no time of its own.
             if end > edge, let long = own.end > own.start ? index : notes.indices.first(where: { notes[$0].key == own.key && notes[$0].start < own.start && notes[$0].end == edge }), notes[long].end == edge { change(long, end: end) }
             if theirs == nil, own.touch == .plain, own.end > own.start, slurs.contains(where: { ($0.from.bar, $0.from.event) <= (spot.bar, spot.event) && (spot.bar, spot.event) < ($0.to.bar, $0.to.event) && lane($0.from.bar, $0.from.voice) == lane(spot.bar, spot.voice) }) { change(index, touch: .legato) }
@@ -274,7 +275,7 @@ extension Sheet {
                 let voice = last.voice
                 for index in spots.indices where spots[index].bar == last.bar && spots[index].voice == voice && spots[index].event == last.event && notes[index].touch == .plain && notes[index].end > notes[index].start {
                     let own = notes[index]
-                    notes[index] = Piece.Note(key: own.key, start: own.start, end: own.end, staff: own.staff, voice: own.voice, touch: .legato, last: own.last, marks: own.marks, ornament: own.ornament)
+                    notes[index] = Piece.Note(key: own.key, start: own.start, end: own.end, staff: own.staff, voice: own.voice, touch: .legato, ties: own.ties, marks: own.marks, ornament: own.ornament, leans: own.leans)
                 }
             }
         }
@@ -539,7 +540,10 @@ extension Sheet {
                         if p != nil {
                             var kinds: [String] = []
                             if stops.contains(spot) { kinds.append("stop") }
-                            if let next = ties[spot], range.contains(next.bar) { kinds.append("start") }
+                            if let next = ties[spot],
+                               range.contains(next.bar) {   // no fault: Verovio draws no tie that has no end on its line
+                                kinds.append("start")
+                            }
                             note.children += kinds.map { Node("tie", ["type": $0]) }
                             notations = kinds.map { Node("tied", ["type": $0]) } + notations
                             if let finger = event.pitches[p!].finger { notations.append(Node("technical", [:], [Node("fingering", ["placement": event.pitches[p!].isFingerBelow ?? (voice.staff == 1) ? "below" : "above"], text: finger)])) }
@@ -946,6 +950,9 @@ extension Sheet {
         let late = max(0, time.ticks - ticks(of: bar)), shift = late % beat
         // The groups of an uneven metre, as the page says or as its notes show.
         let edges = (time.unit >= 8 && shift == 0 ? time.groups ?? (Set(metre.groups).count > 1 ? metre.groups : []) : []).reduce(into: [0]) { $0.append($0.last! + $1 * 1920 / time.unit) }
+        // Eighths stand together over two beats where these hold nothing shorter and no triplet, and where the bar has its halves there: 6/4 is 3 + 3.
+        let isHalved = (time.unit < 4 || time.unit == 4 && time.beats % 2 == 0 && (time.groups ?? metre.groups).allSatisfy { $0 % 2 == 0 }) && shift == 0
+        let mixed = Set(events.indices.filter { !events[$0].isGrace && (events[$0].length.type > 8 || events[$0].length.isTuplet) }.map { starts[$0] / (2 * beat) })
         /// Notes of one group of five over two beats stay together, too.
         func isApart(_ a: Int, _ b: Int, _ wide: Int) -> Bool {
             let one = tuplets.all.firstIndex { $0.contains(a) }, other = tuplets.all.firstIndex { $0.contains(b) }
@@ -976,8 +983,8 @@ extension Sheet {
         for (index, event) in events.enumerated() where !event.isGrace {
             guard event.gap == nil, !event.pitches.isEmpty, flags(event) > 0 else { close(); continue }
             if group.isEmpty { from = index } else {
-                let wide = !isCompound && (time.unit < 4 || time.unit == 4 && time.beats % 2 == 0) && shift == 0 && (group + [index]).allSatisfy { flags(events[$0]) == 1 && !events[$0].length.isTuplet } ? 2 * beat : beat
-                if event.beam == false || crosses(index) || event.beam == nil && isApart(from, index, wide) { close(); from = index } else if event.beam == true, isApart(from, index, wide) { from = index }
+                let wide = isHalved && !mixed.contains(starts[index] / (2 * beat)) ? 2 * beat : beat
+                if event.beam == false || crosses(index) || event.beam == nil && isApart(from, index, wide) { close(); from = index } else if isApart(from, index, wide) { from = index }
             }
             group.append(index)
         }
@@ -1016,9 +1023,9 @@ extension Piece {
                 .max { (notes[$0].voice == own.voice ? 1 : 0, notes[$0].end, -$0) < (notes[$1].voice == own.voice ? 1 : 0, notes[$1].end, -$1) } ?? tie.first
             let a = notes[struck]
             // Two voices may be tied to one note.
-            let end = ends[tie.next] ?? b.end, last = b.end > b.start ? b.last ?? b.start : a.last, begin = b.end > b.start || ends[tie.next] == nil ? b.start : a.end
+            let end = ends[tie.next] ?? b.end, held = b.end > b.start ? a.ties + [b.start] + b.ties : a.ties, begin = b.end > b.start || ends[tie.next] == nil ? b.start : a.end
             ends[tie.next] = end
-            notes[struck] = Note(key: a.key, start: a.start, end: max(a.end, end), staff: a.staff, voice: a.voice, touch: a.touch, last: last, marks: a.marks.union(b.marks.intersection(.fermata)), ornament: a.ornament)
+            notes[struck] = Note(key: a.key, start: a.start, end: max(a.end, end), staff: a.staff, voice: a.voice, touch: a.touch, ties: held, marks: a.marks.union(b.marks.intersection(.fermata)), ornament: a.ornament, leans: a.leans)
             // With those that the line holds on from there: they have no time of their own.
             for index in notes.indices where index == tie.next || notes[index].key == b.key && notes[index].start == b.start && notes[index].end == b.start && notes[index].touch != .grace {
                 notes[index] = Note(key: b.key, start: a.start, end: a.start, staff: notes[index].staff, voice: notes[index].voice, touch: .plain)

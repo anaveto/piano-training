@@ -23,6 +23,9 @@ import Testing
     /// "i first tried the g major scale and it reasked it": major and minor come in turns, and each of them goes through all its keys before one comes again; with two keys chosen, with three and with all fifteen.
     @Test(arguments: [["scale:major", "scale:harmonic"], ["cadence:major:perfect", "cadence:minor:perfect"], ["numeral:major:V", "numeral:minor:V"], ["degree:major4", "degree:minor3"], ["chord::0", "chord:m:0"]], [[7, 8], [6, 7, 8], Array(0..<15)])
     func noKeyAgainBeforeAllHadTheirTurn(_ items: [String], _ keys: [Int]) async throws {
+        // It failed once on a full Mac (1 January 2027) and in none of 204 runs since: when it fails again, it says all that the app wrote down.
+        (Log.on, Log.lines) = (true, [])
+        defer { (Log.on, Log.lines) = (false, []) }
         let (subject, settings) = try settings(items, keys: keys), (own, _, statistics) = asker(subject, settings)
         var asked: [String: [MusicKey]] = [:]
         for _ in 0..<(2 * items.count * keys.count) {
@@ -34,8 +37,8 @@ import Testing
         for item in items {
             let all = try #require(asked[item])
             #expect(all.count == 2 * keys.count)
-            #expect(Set(all.prefix(keys.count)).count == keys.count, "\(item): \(all.map(\.name))")
-            #expect(Set(all.suffix(keys.count)).count == keys.count, "\(item), the second time: \(all.map(\.name))")
+            #expect(Set(all.prefix(keys.count)).count == keys.count, "\(item): \(all.map(\.name))\n\(Log.lines.joined(separator: "\n"))")
+            #expect(Set(all.suffix(keys.count)).count == keys.count, "\(item), the second time: \(all.map(\.name))\n\(Log.lines.joined(separator: "\n"))")
         }
         own.stop()
     }

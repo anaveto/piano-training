@@ -143,9 +143,63 @@ func down(_ n: Int) -> Int { Planted.leftOut(1, n < 10) ? 1 + down(n + 1) : 0 }
     def test_what_runs_from_the_main_queue_is_reached_by_its_test(self):
         with tempfile.TemporaryDirectory() as home:
             faults.unit.begin(self.bundle, ["later"], home + "/log", home, REACHED=home + "/reached").wait(timeout=60)
-            self.assertEqual([(l.split("\t")[0], "later()" in l) for l in Path(home + "/reached").read_text().splitlines()], [("3", True), ("4", True)])
+            # What the queue runs is in no test for Swift: all that ran are tried for it, this one too.
+            self.assertEqual(faults.met(Path(home + "/reached").read_text(), ["later", "another"]), {"3": {"RuleTests.later()/Ends.swift:7:2"}, "4": {"later", "another"}})
 
     def test_a_condition_that_has_to_hold(self): self.assertEqual([self.code("stops", 99), self.code("stops", 2)], [0, 99])
+
+
+class Met(unittest.TestCase):
+    def test_a_block_of_a_queue_belongs_to_any_test_of_its_suite(self):
+        self.assertEqual(faults.met("7\tA/one()\n8\t*\n9\t*\tA/one()\n\n", {"A/one()": (True, 1), "A/two()": (True, 1)}),
+                         {"7": {"A/one()"}, "8": {"A/one()", "A/two()"}, "9": {"A/one()", "A/two()"}})
+
+
+class Tried(unittest.TestCase):
+    """Which tests a fault meets, and what is said of it."""
+    TESTS = [f"RuleTests.OneTests/test{n}()/OneTests.swift:{n}:6" for n in range(50)]
+
+    def tried(self, tests, finds=(), code=0, ends=None):
+        """50 tests, the quickest first, of which `finds` fail; with `ends` the program ends at that one. What was said, and how many were run each time."""
+        runs = []
+        class Run:
+            def run(self, name, wanted, limit, FAULT):
+                runs.append(len(wanted)); own = [t for t in tests if "/".join(t.split(".", 1)[-1].split("/")[:2]) in wanted]
+                if ends in own: own = own[:own.index(ends)]
+                return {t: (t not in finds, 1) for t in own}, code
+        return faults.tried(Run(), "7", tests, dict.fromkeys(tests, 0.1), 20), runs
+
+    def test_one_of_the_quickest_finds_it(self): self.assertEqual(self.tried(self.TESTS, [self.TESTS[3]]), ("found by test3()", [20]))
+    def test_a_slow_one_finds_it(self): self.assertEqual(self.tried(self.TESTS, [self.TESTS[49]]), ("found by test49()", [20, 30]))
+    def test_none_finds_it(self): self.assertEqual(self.tried(self.TESTS), ("found by none", [20, 30]))
+    def test_no_test_comes_by(self): self.assertEqual(self.tried([]), ("no test comes here", []))
+    def test_it_stands_or_ends(self):
+        self.assertEqual(self.tried(self.TESTS, code="it computed 99 s"), ("found: it stands still", [20]))
+        self.assertEqual(self.tried(self.TESTS, ends=self.TESTS[30]), ("found: it ends the program", [20, 30]))
+
+
+class Measured(unittest.TestCase):
+    """Each draw leaves a line, and a share that has fallen is told."""
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory(); self.addCleanup(folder.cleanup); self.table = folder.name + "/found.tsv"
+
+    def draw(self, found, drawn=150, number=2, when="2027-01-01 12:00 UTC"):
+        return faults.measured(self.table, (when, "abc1234"), number, 22233, faults.collections.Counter({"found": found, "found by none": drawn - found}), (5762, 63278))
+
+    def test_the_first_draw_leaves_its_line(self):
+        self.assertEqual(self.draw(49), "")
+        self.assertEqual(Path(self.table).read_text(), faults.TITLES + "2027-01-01 12:00 UTC\tabc1234\t2\t22233\t150\t49\t101\t0\t5762\t63278\n")
+    def test_a_share_that_fell_is_told(self):
+        self.draw(135); self.assertEqual(self.draw(115, when="2027-01-02 02:00 UTC"), "FALLEN: 115 of 150 found, and 135 of 150 on 2027-01-01 12:00 UTC (abc1234)")
+    def test_what_the_draw_explains_is_not(self):
+        self.draw(135); self.assertEqual([self.draw(128), self.draw(140), self.draw(140)], ["", "", ""]); self.assertEqual(len(Path(self.table).read_text().splitlines()), 5)
+    def test_all_found_and_one_missed(self):
+        self.draw(150); self.assertEqual([self.draw(149), self.draw(150)], ["", ""])
+    def test_another_number_of_faults(self):
+        self.draw(135); self.assertEqual(self.draw(30, 50)[:7], "FALLEN:")
+
+    def test_the_lines_of_pages_are_counted(self):
+        rules = set(faults.ruled()); left, every = faults.outside(rules); self.assertTrue(0 < left < every); self.assertEqual(faults.outside(set(os.listdir(faults.TREE + "/PianoTraining")))[0], 0)
 
 
 class First(unittest.TestCase):
@@ -258,6 +312,17 @@ class Push(unittest.TestCase):
         self.assertIs(self.push(), True)
         self.write("Rule.swift", "func a() {}", "func c() {}", "func d() {}"); self.commit()
         self.assertIn("1 new lines", self.push())
+
+    def test_what_waits_for_the_one_run_after_the_install_goes_in_and_is_told(self):
+        """The user, 1 January 2027: "just get main onto the ipad with quick checks [...] and then do the comprehensive regression testing and fixes as a follow up"."""
+        was = self.git("rev-parse", "HEAD").stdout.strip(); later = Path(self.top + "/tools/later.txt"); later.write_text(f"# one run\n{was} main\n")
+        self.write("Rule.swift", "func a() {}", "func c() {}"); self.commit()
+        r = self.git("push", "origin", "HEAD:refs/heads/main")
+        self.assertIn("Goes into main: 1 new lines in 1 files", r.stderr); self.assertIn("--since " + was, r.stderr)
+        os.makedirs(self.top + "/RuleTests"); suite = Path(self.top + "/RuleTests/NewTests.swift"); suite.write_text("struct NewTests {\n}\n"); self.commit()
+        self.assertIn("WITHOUT begin() IN init(): NewTests.swift", self.push())
+        suite.unlink(); later.unlink(); self.write("Rule.swift", "func a() {}", "func c() {}", "func d() {}"); self.commit()
+        self.assertIn("Not pushed to main: 1 new lines in Rule.swift", self.push())
 
     def test_a_page_and_another_branch_go_through(self):
         self.write("Page.swift", "func b() {}", "func f() {}"); self.commit()

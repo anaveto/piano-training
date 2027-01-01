@@ -130,21 +130,34 @@ struct KeyboardBook: Codable, Equatable {
     private(set) var all: [Paired] = []
     /// The one in use, or the one that was used last.
     private(set) var used: String?
-    /// New ones that the user does not want to be asked about.
-    private(set) var refused: Set<String> = []
+    /// The hidden ones, paired or new, with their names: none of them is offered, connected by itself or the one in use. What is set for a paired one stays.
+    private(set) var hidden: [String: String] = [:]
+
+    init() {}
+    init(from decoder: Decoder) throws {
+        let saved = try decoder.container(keyedBy: CodingKeys.self)
+        all = try saved.decode([Paired].self, forKey: .all)
+        used = try saved.decodeIfPresent(String.self, forKey: .used)
+        hidden = try saved.decodeIfPresent([String: String].self, forKey: .hidden) ?? [:]
+        // Until version 36.8 only a new one could be kept from being offered; its name comes when it is seen again.
+        for id in try decoder.container(keyedBy: Before.self).decodeIfPresent(Set<String>.self, forKey: .refused) ?? [] { hidden[id] = "" }
+    }
+    private enum Before: String, CodingKey { case refused }
 
     var current: Paired? { self[used] }
+    /// The paired ones that are not hidden.
+    var shown: [Paired] { all.filter { hidden[$0.id] == nil } }
     subscript(_ id: String?) -> Paired? { all.first { $0.id == id } }
 
     mutating func pair(_ new: Paired) {
         if self[new.id] == nil { all = (all + [new]).sorted { ($0.name, $0.id) < ($1.name, $1.id) } }
-        refused.remove(new.id)
         use(new.id)
     }
 
     mutating func use(_ id: String) {
         guard let index = all.firstIndex(where: { $0.id == id }) else { return }
         used = id
+        hidden[id] = nil
         all[index].turn = 1 + (all.map(\.turn).max() ?? 0)
     }
 
@@ -156,14 +169,23 @@ struct KeyboardBook: Codable, Equatable {
     /// The name that it tells now: at first it may have told none.
     mutating func name(_ id: String, _ name: String) {
         if let index = all.firstIndex(where: { $0.id == id }), all[index].name != name { all[index].name = name }
+        if let own = hidden[id], own != name { hidden[id] = name }
     }
 
     mutating func forget(_ id: String) {
         all.removeAll { $0.id == id }
-        if used == id { used = all.max { $0.turn < $1.turn }?.id }
+        hidden[id] = nil
+        giveWay(id)
     }
 
-    mutating func refuse(_ id: String) { refused.insert(id) }
+    mutating func hide(_ id: String, _ name: String) {
+        hidden[id] = name
+        giveWay(id)
+    }
+    mutating func show(_ id: String) { hidden[id] = nil }
+
+    /// Of the others the one that was used last is the one in use.
+    private mutating func giveWay(_ id: String) { if used == id { used = shown.max { $0.turn < $1.turn }?.id } }
 
     /// The keyboards that these sources are. All ports of one device are one keyboard. A paired one that comes another way, by Bluetooth before and on a cable now, is that one and not a new one; it may be there both ways.
     func there(_ sources: [MIDISource]) -> [(id: String, name: String, ports: [UInt32])] {
@@ -191,7 +213,7 @@ struct KeyboardBook: Codable, Equatable {
     /// The one that takes over: another paired one that is there while the one in use is not. That one goes first, as long as `waits`.
     func next(there: [String], waits: Bool) -> String? {
         guard !waits, !(used.map(there.contains) ?? false) else { return nil }
-        return all.filter { there.contains($0.id) }.max { $0.turn < $1.turn }?.id
+        return shown.filter { there.contains($0.id) }.max { $0.turn < $1.turn }?.id
     }
 }
 
@@ -267,7 +289,7 @@ struct Takeover {
     }
 
     /// Without any the app goes by all 88 keys.
-    private func take() { adopt?(book.current, book.all.map(\.room.keys).max() ?? 88) }
+    private func take() { adopt?(book.current, book.shown.map(\.room.keys).max() ?? 88) }
 
     var output: Output {
         get { book.current?.output ?? plain ?? .separate }
@@ -287,7 +309,8 @@ struct Takeover {
     }
     func use(_ id: String) { turn { $0.use(id) } }
     func forget(_ id: String) { turn { $0.forget(id) } }
-    func refuse(_ id: String) { book.refuse(id) }
+    func hide(_ id: String, _ name: String) { turn { $0.hide(id, name) } }
+    func show(_ id: String) { turn { $0.show(id) } }
     func name(_ id: String, _ name: String) { book.name(id, name) }
     func set(keys: Int) {
         book.change { $0.set(keys, $0.only) }

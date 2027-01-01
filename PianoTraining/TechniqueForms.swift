@@ -6,24 +6,40 @@ import Foundation
 /// A finger pattern that moves through a scale or chord step by step: the notes counted from the lowest one of its place, 1 to 9.
 struct Pattern: Identifiable, Hashable {
     let id: String, name: String, up: [Int], down: [Int]
+    /// The fingers as they are printed: the right and the left hand's upward, then both downward. None for other patterns than Hanon's.
+    private(set) var printed: [[Int]] = []
+
+    private static func read(_ text: String) -> [Int] { text.compactMap(\.wholeNumberValue) }
 
     /// On the way down it is turned over, if it is not written otherwise.
     private init(_ id: String, _ name: String, _ up: String, _ down: String? = nil) {
-        func read(_ text: String) -> [Int] { text.compactMap(\.wholeNumberValue) }
-        (self.id, self.name, self.up) = (id, name, read(up))
-        self.down = down.map(read) ?? Self.turned(read(up))
+        (self.id, self.name, self.up) = (id, name, Self.read(up))
+        self.down = down.map(Self.read) ?? Self.turned(Self.read(up))
     }
 
     static func turned(_ up: [Int]) -> [Int] { let top = up.max() ?? 1; return up.map { top + 1 - $0 } }
 
-    /// "The Virtuoso Pianist" by Charles-Louis Hanon (1819 to 1900), numbers 1 to 30, read from the notes.
-    static let hanon: [Pattern] = ["13456543", "13654543 63123234", "13654345 63123432", "12136543 65631234", "16564534 12132435", "16564636", "13243543", "13564534", "13435465", "16543434",
-                                   "13656545 63121232", "61321231", "31425345 35243123", "12434354", "13243546", "13236545 63431232", "13657656 74231231", "12435423", "16456435", "13686564 86313231",
-                                   "1232134565456543", "1323134564546543", "1232123216543454", "3231323132316453 4656465646561324", "1231234234543543 5435432432132123",
-                                   "3453234212316565 5345423431232121", "3423134565656543 6564543212121234", "1323132316564534", "1213232434354545 5453434232312323", "1212121365656564"]
+    /// "The Virtuoso Pianist" by Charles-Louis Hanon (1819 to 1900), numbers 1 to 30, read from the notes: the keys, the right hand's fingers and the left hand's, and the same for
+    /// the way down where that is no mirror image, in which the hands change their fingers. Where the print leaves a finger out, the next key has the next one.
+    static let hanon: [Pattern] = ["13456543 12345432 54321234", "13654543 12543432 53123234 | 63123234 52123234 13543432", "13654345 12543234 53123432 | 63123432 52123432 13543234",
+                                   "12136543 12125432 54531234 | 65631234 54521234 12135432", "16564534 15453423 51213243 | 12132435 12132435 54534231", "16564636 15453525 51213141",
+                                   "13243543 13243543 53423134", "13564534 12453423 54213243", "13435465 12324354 54342312", "16543434 15432323 51234343",
+                                   "13656545 12545434 53121232 | 63121232 52121232 13545434", "61321231 51321231 15345435", "31425345 31425345 35241321 | 35243123 35243134 31423532",
+                                   "12434354 12434354 54232313", "13243546 12132435 53423121", "13236545 13235434 53431232 | 63431232 52321232 13235434",
+                                   "13657656 12435434 54231232 | 74231231 53231231 12435435", "12435423 12435423 54231243", "16456435 15345324 51321342", "13686564 12454342 54212324 | 86313231 54213231 12453435",
+                                   "1232134565456543 1232123454345432 5434543212321234", "1323134564546543 1323123453435432 5343543213231234", "1232123216543454 1232123215432343 5434543451234323",
+                                   "3231323132316453 3231323132315342 3435343534351324 | 4656465646561324 3545354535451324 3121312131215342",
+                                   "1231234234543543 1231234234543543 5435432432123134 | 5435432432132123 5435432432132134 1231234234534543",
+                                   "3453234212316565 3453234212315454 3213432454351212 | 5345423431232121 5345423431232132 1321243235434534",
+                                   "3423134565656543 3423123454545432 3243543212121234 | 6564543212121234 5453543212121234 1213123454545432",
+                                   "1323132316564534 1323132315453423 5343534351213243",
+                                   "1213232434354545 1213232434354534 5453434232312132 | 5453434232312323 5453434232313434 1213232434354343",
+                                   "1212121365656564 1212121254545453 5454545312121213"]
         .enumerated().map { number, text in
-            let parts = text.split(separator: " ").map(String.init)
-            return Pattern("h\(number + 1)", "Hanon \(number + 1)", parts[0], parts.count > 1 ? parts[1] : nil)
+            let ways = text.components(separatedBy: " | ").map { $0.components(separatedBy: " ") }, fingers = ways.map { Array($0.dropFirst()) }
+            var own = Pattern("h\(number + 1)", "Hanon \(number + 1)", ways[0][0], ways.count > 1 ? ways[1][0] : nil)
+            own.printed = (fingers[0] + (fingers.count > 1 ? fingers[1] : fingers[0].reversed())).map(read)
+            return own
         }
     static let short: [Pattern] = [("13", "Broken thirds"), ("14", "Broken fourths"), ("16", "Broken sixths"), ("123", "1 2 3"), ("1234", "1 2 3 4"), ("1235", "1 2 3 5"), ("1353", "1 3 5 3"), ("1324", "1 3 2 4"), ("12131415", "1 2 1 3 1 4 1 5")]
         .map { Pattern("p" + $0.0, $0.1, $0.0) }
@@ -72,6 +88,12 @@ extension Drill {
     static func above(_ root: Tone, _ step: Int, _ alter: Int) -> Tone {
         let octave = Int((Double(step) / 7).rounded(.down)), key = root.key + [0, 2, 4, 5, 7, 9, 11][step - 7 * octave] + 12 * octave + alter
         return Tone(step: root.step + step, alter: key - Tone(step: root.step + step, alter: 0).key)
+    }
+
+    /// The same, unless it would need a double sign that the lower one has not.
+    static func interval(above low: Tone, _ step: Int, _ alter: Int) -> Tone? {
+        let own = above(low, step, alter)
+        return abs(own.alter) > max(1, abs(low.alter)) ? nil : own
     }
 
     /// The left hand's pattern over the changes with the chords in the right one, and the root at the end.

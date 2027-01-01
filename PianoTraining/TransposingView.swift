@@ -74,7 +74,7 @@ struct TransposingMaterial: Rowed {
             Choice("Up or down", "Whether you play higher or lower than what is written.", Transposing.Way.allCases, $settings.transposing.way, \.rawValue)
             Number("Sharps or flats, at most", "In the key of the page and in the key that you play. Fewer is easier.", usual: Settings.first.transposing.signs, $settings.transposing.signs, 1...7) { "\($0)" }.padding(.vertical, 6)
         } header: { Text("How far") } footer: {
-            Text("A part for a wind instrument goes only down: a whole step or a minor third for a clarinet, a fifth for a horn, a major sixth for a saxophone.")
+            Text("A part for a wind instrument goes only down: a whole step for a trumpet or clarinet in B♭, a minor third for a clarinet in A, a fifth for a horn in F, a major sixth for an alto saxophone in E♭.")
         }
         Section("Keys of the page") { SightKeyPicker(keys: keys(\.written)) }
         Section { SightKeyPicker(keys: keys(\.played)) } header: { Text("Keys to play in") } footer: {
@@ -120,7 +120,7 @@ struct TransposingBeat: Rowed {
 
     var rows: some Part {
         Section("Beat") {
-            When(!settings.autoTransposing, "Automatic", "off") { Number(.tempo, usual: nil, $settings.transposing.tempo, 20...240, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
+            When(!settings.autoTransposing, "Automatic", "off") { Tempo(.tempo, usual: nil, $settings.transposing.tempo, 20...240) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
             When(settings.autoTransposing, "Automatic") { SetTempo(tempo: $settings.transposing.fixed) }
             Toggle(.free, isOn: $settings.transposing.isFree).padding(.vertical, 6)
             Toggle(.listen, isOn: $settings.transposing.listens).padding(.vertical, 6)

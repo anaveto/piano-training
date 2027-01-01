@@ -27,9 +27,9 @@ struct Sheet: Codable, Equatable {
             return 12 * (octave + 1) + [0, 2, 4, 5, 7, 9, 11][step - 7 * octave] + alter
         }
 
-        /// The key as it is written with this signature.
-        init(key: Int, sharps: Int) {
-            let note = MusicKey(rawValue: sharps + 7).written(key).note
+        /// The key as it is written with this signature, in minor with the raised notes of its scale.
+        init(key: Int, sharps: Int, isMinor: Bool = false) {
+            let note = MusicKey(rawValue: sharps + (isMinor ? 22 : 7)).written(key).note
             (step, alter) = (note.step, note.alter)
         }
         init(step: Int, alter: Int, isTied: Bool = false, isAcross: Bool = false) { (self.step, self.alter, self.isTied, self.isAcross) = (step, alter, isTied, isAcross) }
@@ -449,7 +449,7 @@ extension Sheet {
                 for e in measure.children {
                     switch e.name {
                     case "attributes":
-                        if let text = e.text("divisions"), let own = Double(text), own > 0 { divisions = own }
+                        divisions = e.divisions ?? divisions
                         if let own = e.first("transpose") {
                             sounds = (own.number("chromatic") ?? 0) + 12 * (own.number("octave-change") ?? 0)
                             turn = ((7 * sounds) % 12 + 17) % 12 - 5
@@ -489,7 +489,7 @@ extension Sheet {
                         if number == 0, let own = bars[index].time, let mark = e.first("direction-type/metronome"), mark.first("per-minute") != nil, mark.first("beat-unit-dot") == nil {
                             let metre = Metre(own.beats, own.unit), unit = mark.text("beat-unit")
                             if unit == "half", metre.halved != metre { bars[index].time!.counted = metre.halved }
-                            if unit == "eighth", own.unit == 8, own.beats % 3 == 0, own.beats > 3 { bars[index].time!.counted = Metre([own.beats], 8) }
+                            if unit == "eighth", own.unit == 8, own.beats % 3 == 0 { bars[index].time!.counted = Metre(own.beats == 3 ? [1, 1, 1] : [own.beats], 8) }
                         }
                         let at = max(0, Int(now.rounded())), new = Sign.read(e, staff: staff(e), tick: at)
                         if !new.isEmpty { bars[index].signs = (bars[index].signs ?? []) + new }

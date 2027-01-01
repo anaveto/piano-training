@@ -65,7 +65,7 @@ extension Sheet {
                 // Only the longest voice has to fill it.
                 guard let voice = bars[bar].voices.indices.filter({ bars[bar].voices[$0].staff == staff }).max(by: { Self.starts(bars[bar].voices[$0].events, bar: whole).last! < Self.starts(bars[bar].voices[$1].events, bar: whole).last! }) else { continue }
                 let left = whole - Self.starts(bars[bar].voices[voice].events, bar: whole).last!
-                if left > 2 { bars[bar].voices[voice].events += Self.lengths(left).map { Event(length: $0) } }
+                if left > 2 { bars[bar].voices[voice].events += rests(left, upTo: whole, in: bar) }
                 while Self.starts(bars[bar].voices[voice].events, bar: whole).last! > whole, let last = bars[bar].voices[voice].events.last, last.pitches.isEmpty, bars[bar].voices[voice].events.count > 1 { bars[bar].voices[voice].events.removeLast() }
             }
         }
@@ -187,7 +187,8 @@ extension Sheet {
 
     private func fitting(_ events: [Event], bar: Int, voice: Int, shift: Double) -> (events: [Event], cost: Double)? {
         let whole = ticks(of: bar), time = times(bar), sounding = events.filter { $0.gap == nil && !$0.isGrace && $0.length.type != 0 }, count = sounding.count
-        guard whole % 240 == 0, count > 0, count <= 64 else { return nil }
+        guard whole % 240 == 0, count > 0 else { return nil }
+        guard count <= 64 else { return nil }   // no fault: so many fill no bar, and to find that out takes long
         let isAlone = !bars[bar].voices.indices.contains { $0 != voice && bars[bar].voices[$0].staff == bars[bar].voices[voice].staff }
         let places = sounding.map { event in event.spot.flatMap { spot in time.map { $0.time(spot.x) + shift } } }
         // Where the reader had put a silence, one is likely.

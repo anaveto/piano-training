@@ -161,6 +161,17 @@ import Testing
         #expect(read("2026-12-26.log") == ["09:05:07.250 " + (isKept ? "kept \(name), 100 bytes" : "ERROR not kept: \(name), 101 bytes, more than 100")])
     }
 
+    /// Also within a day, in which no new file is begun: of three the two newest fit.
+    @Test func theOldestOfADayMakesRoom() {
+        let log = log(keptBytes: 100)
+        let names = (5...7).map { minute in
+            time.now = Self.date(26, 9, minute)
+            defer { log.flush() }
+            return log.keep(Data(repeating: 1, count: 40), "\(minute)")
+        }
+        #expect(self.names("kept/2026-12-26") == Array(names[1...]))
+    }
+
     @Test func whatCannotBeWrittenIsTold() throws {
         try put("kept")
         let log = log(), name = log.keep(Data([1]), "score.xml")

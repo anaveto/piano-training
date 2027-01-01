@@ -492,13 +492,13 @@ struct TrainingRows: Rowed {
             Text("Chord notation")
         }
         Section {
-            Toggle("The fifth may be missing", "Chords of four and more notes are right without their fifth, as they are often played.", isOn: $settings.omissions)
+            Toggle("The fifth may be missing", "Chords of four and more notes are right without their fifth, as they are often played; m11 and chords with a 13 without their ninth, 11 and maj11 without their third.", isOn: $settings.omissions)
             Toggle("The root may be missing", "Larger chords are right without their root, as when a bass player has it.", isOn: $settings.rootless)
             Toggle("The root has to be the lowest note", "Only chords with the root at the bottom are right. Off: the notes may lie in any order.", isOn: $settings.rootLowest)
         } header: {
             Text("What is right")
         } footer: {
-            Text("Where the symbol changes the fifth, it is needed. In thirteenths the ninth may be missing, too. With a bass note in the symbol, that one is always the lowest.")
+            Text("Where the symbol changes the fifth, it is needed. With a bass note in the symbol, that one is always the lowest.")
         }
     }
 
@@ -601,8 +601,8 @@ struct TrainingRows: Rowed {
             Number("Right in the first reading, at least", "With fewer notes right, or slower than the slowest tempo with the metronome, the piece is put back and an easier one comes. A piece that you chose stays.", usual: first.pieces.right, $settings.pieces.right, 0...100, step: 5) { "\($0)%" }
             Number("Easier after one that was too hard, by", "By so much of a level. After one that went well the next is harder by as much again.", usual: first.pieces.step, $settings.pieces.step, 1...20) { "\(Double($0) / 10)" }
             Number("Harder to play than to read, at most by", "So many levels may a new piece be harder to play at its tempo than it is to read.", usual: first.pieces.above, $settings.pieces.above, 0...60, step: 5) { "\(Double($0) / 10)" }
-            Number("Bars of a new piece, at most", "Short pieces come first.", usual: first.pieces.bars, $settings.pieces.bars, 8...first.pieces.longer) { "\($0)" }
-            Number("When no short one is left", "So many bars at most has a new piece then; after that come harder ones.", usual: first.pieces.longer, $settings.pieces.longer, settings.pieces.bars...400, step: 10) { "\($0)" }
+            Number("Bars of a new piece, at most", "Short pieces come first.", usual: first.pieces.bars, $settings.pieces.bars, 8...first.pieces.longer, spins: true) { "\($0)" }
+            Number("When no short one is left", "So many bars at most has a new piece then; after that come harder ones.", usual: first.pieces.longer, $settings.pieces.longer, settings.pieces.bars...400, step: 10, spins: true) { "\($0)" }
         } header: { Text("New pieces in Automatic practice") }
         Section {
             Toggle("Hands apart at first", "Off: both hands play a new passage from the beginning. On: on the first day each hand plays it alone.", isOn: $settings.pieces.apart)
@@ -721,8 +721,8 @@ struct TrainingRows: Rowed {
         let own = settings.transposing
         Section {
             Aside { Aim() }
-            Number(.firstTempo, usual: first.transposing.first, $settings.transposing.first, 20...own.most, step: 5) { "\($0) quarter notes a minute" }
-            Number(.fastest, usual: first.transposing.most, $settings.transposing.most, own.first...240, step: 5) { "\($0) quarter notes a minute" }
+            Tempo(.firstTempo, usual: first.transposing.first, $settings.transposing.first, 20...own.most) { "\($0) quarter notes a minute" }
+            Tempo(.fastest, usual: first.transposing.most, $settings.transposing.most, own.first...240) { "\($0) quarter notes a minute" }
             Slowest(subject: .transposing)
             Number(.change, usual: first.transposing.step, $settings.transposing.step, 1...20) { "\($0)%" }
         } header: {
@@ -792,7 +792,7 @@ struct TrainingRows: Rowed {
     @Tree private var technique: some Part {
         let own = settings.technique
         Section {
-            Number("The check-up begins at", "The check-up begins at this tempo and gets faster while it goes well.", usual: first.technique.first, $settings.technique.first, 20...own.most, step: 10) { "\($0) notes a minute" }
+            Number("The check-up begins at", "The check-up begins at this tempo and gets faster while it goes well.", usual: first.technique.first, $settings.technique.first, 20...own.most, step: 20, spins: true) { "\($0) notes a minute" }
             Goal(subject: .technique)
             Slowest(subject: .technique)
             Number("Wider leaps come when these are clean at", "When the present leaps are perfect at this share of their goal tempo, wider ones come in. Lower: sooner.", usual: first.technique.opens, $settings.technique.opens, 20...100, step: 5) { "\($0)% of the goal tempo" }
@@ -844,8 +844,8 @@ struct StrictRows: Rowed {
             Number("Legato: leeway", "Under a slur the notes have to join. This much of the leeway for note length is left there. Lower is stricter.",
                    usual: first.legato, $settings.legato, 0...200, step: 5) { "\($0)%" }
             Number("Staccato: held for at most", "A staccato note that lasts longer than this much of its written length is too long. Shorter is right, too.",
-                   usual: first.staccatoMost, $settings.staccatoMost, 5...100, step: 5) { "\($0)% of the note" }
-            Number("Staccato: always right up to", "A staccato note this short is right in any case, however fast the music is.",
+                   usual: first.staccatoMost, $settings.staccatoMost, 5...90, step: 5) { "\($0)% of the note" }
+            Number("Staccato: always right up to", "However fast the music is, a staccato note this short is right, as long as it ends before the next note.",
                    usual: first.staccatoLeast, $settings.staccatoLeast, 0...1000, step: 10) { "\($0) ms" }
         }
         Evenly(strict: $settings.strict)
@@ -865,7 +865,7 @@ struct LoudnessRows: Rowed {
         Section {
             Each(Array(settings.levels.indices), id: \.self) { level in
                 Number(["ppp", "pp", "p", "mp", "mf", "f", "ff", "fff"][level], nil, usual: nil, $settings.levels[level],
-                       (level == 0 ? 1 : settings.levels[level - 1] + 1)...(level == settings.levels.count - 1 ? 127 : settings.levels[level + 1] - 1)) { "\($0)" }
+                       (level == 0 ? 1 : settings.levels[level - 1] + 1)...(level == settings.levels.count - 1 ? 127 : settings.levels[level + 1] - 1), spins: true) { "\($0)" }
             }
         } header: { Text("Loudness") } footer: { Text("How hard a key is struck for each sign, from 1 to 127, as the keyboard sends it. Higher: the sign asks for a firmer touch.") }
     }
@@ -905,7 +905,7 @@ struct BeatRows: Rowed {
                 Number("Loudness of these ticks", "How loud they are beside the beats after the first of a bar. Lower is softer.", usual: first.betweenBeat, $settings.betweenBeat, 5...100, step: 5) { "\($0)% as loud as those" }
             }
         } header: { Text("Beat") } footer: {
-            Text("Ticks between beats sound a little higher and shorter than a beat. They follow the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")
+            Text("Ticks between beats are softer and, with the usual sounds, a little higher than a beat. They follow the music: two or four to a beat, three or six where it goes in threes, five or seven where the notes do. Where the hands divide a beat too differently, they go with one of them.")
         }
         Section("Between exercises") {
             OnceEach(settings: $settings)
@@ -944,8 +944,8 @@ struct Aim: Rowed {
     private let first = Settings.first
 
     var rows: some Part {
-        Number("Easier below", "With fewer right notes or answers than this, the app gives you easier questions, easier music or a slower tempo, and new music comes again. From here on it is enough the first time. One setting for Automatic practice and for every training that shows it.", usual: first.practiceLow, $settings.practiceLow, 10...settings.practiceHigh - 2) { "\($0)%" }
-        Number("Harder above", "With more right notes or answers than this, the app gives you harder questions, harder music or a faster tempo. One setting for Automatic practice and for every training that shows it.", usual: first.practiceHigh, $settings.practiceHigh, settings.practiceLow + 2...100) { "\($0)%" }
+        Number("Easier below", "With fewer right notes or answers than this, the app gives you easier questions, easier music or a slower tempo, and new music comes again. From here on it is enough the first time. One setting for Automatic practice and for every training that shows it.", usual: first.practiceLow, $settings.practiceLow, 10...settings.practiceHigh - 2, spins: true) { "\($0)%" }
+        Number("Harder above", "With more right notes or answers than this, the app gives you harder questions, harder music or a faster tempo. One setting for Automatic practice and for every training that shows it.", usual: first.practiceHigh, $settings.practiceHigh, settings.practiceLow + 2...100, spins: true) { "\($0)%" }
     }
 }
 
@@ -956,8 +956,8 @@ struct Goal: Rowed {
     private let first = Settings.first
 
     var rows: some Part {
-        if subject == .rhythm { Tempo(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, settings.push.firstTempo...300) { "\($0) quarter notes a minute" } } else {
-            Number(.goalScales, usual: first.technique.most, $settings.technique.most, settings.technique.first...1200, step: 20) { "\($0) notes a minute, sixteenths at \($0 / 4)" }
+        if subject == .rhythm { Tempo(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, settings.push.firstTempo...300) { "\($0) beats a minute" } } else {
+            Number(.goalScales, usual: first.technique.most, $settings.technique.most, settings.technique.first...1200, step: 20, spins: true) { "\($0) notes a minute, sixteenths at \($0 / 4)" }
         }
     }
 }
@@ -977,7 +977,7 @@ struct Slowest: Rowed {
     var rows: some Part {
         let all = $settings, usual = Settings.first[slowest: subject]
         Limit(Words.slowest.usual(usual == 0 ? "off" : nil), usual: usual == 0 ? nil : usual, on: Binding { all.wrappedValue[slowest: subject] > 0 } set: { all.wrappedValue[slowest: subject] = $0 ? min(most, max(60, usual)) : 0 },
-              Binding { max(Climb.slowest, all.wrappedValue[slowest: subject]) } set: { all.wrappedValue[slowest: subject] = $0 }, Climb.slowest...max(Climb.slowest, most), step: 5) { "\($0) beats a minute" }
+              Binding { max(Climb.slowest, all.wrappedValue[slowest: subject]) } set: { all.wrappedValue[slowest: subject] = $0 }, Climb.slowest...max(Climb.slowest, most), step: 5, spins: true) { "\($0) beats a minute" }
     }
 }
 
@@ -987,7 +987,7 @@ struct TempoRows: Rowed {
 
     var rows: some Part {
         Section("A new exercise") {
-            Tempo("First tempo", "The tempo of the first graded round. Slow pieces begin at their own tempo. Used in “Progressions”, “Scales and exercises”, “Rhythm” and “Learn a piece”. In 6/8, 9/8 and 12/8: dotted quarter notes.",
+            Tempo("First tempo", "The tempo of the first graded round. Slow pieces begin at their own tempo. Used in “Progressions”, “Scales and exercises”, “Rhythm” and “Learn a piece”. In 3/8, 6/8, 9/8 and 12/8: dotted quarter notes.",
                    usual: Settings.first.push.firstTempo, $settings.push.firstTempo, 20...min(settings.rhythm.most, settings.harmony.most)) { "\($0) quarter notes a minute" }
             Number("A new exercise after slower ones", "If your progressions were perfect only below the first tempo, a new one begins at this share of their tempo. So does an exercise of “Key of the day” after the same one in another key.", usual: Settings.first.push.known, $settings.push.known, 40...100, step: 5) { "\($0)% of their tempo" }
         }
@@ -1248,7 +1248,7 @@ struct WallRules: Rowed {
             Section {
                 Number("Turns without a gain", "So many times with an exercise, one after the other, it got no faster. A turn is a day on which you play it, whether you play every day or twice a week.", usual: first.turns, $settings.wall.turns, 3...30) { "\($0) turns" }
                 Number("A gain is at least", "How much faster than before it has to have been clean.", usual: first.gain, $settings.wall.gain, 1...20) { "\($0)%" }
-                Number("At the same place on", "In so many of these turns it went wrong at the same place. A single slip does not show that.", usual: first.days, $settings.wall.days, 1...max(1, rule.turns)) { counted($0, "turn") }
+                Number("At the same place on", "In so many of these turns it went wrong at the same place. A single slip does not show that.", usual: first.days, $settings.wall.days, 1...max(1, rule.turns), spins: true) { counted($0, "turn") }
                 Number("Only mistakes near the limit", "What goes wrong slower than this does not count here.", usual: first.near, $settings.wall.near, 50...100, step: 5) { "from \($0)% of it" }
                 Number("Clean below the limit", "Otherwise the exercise is not learned yet, and needs time.", usual: first.clean, $settings.wall.clean, 50...100, step: 5) { "\($0) of 100 times" }
                 Number("Below the limit means", nil, usual: first.below, $settings.wall.below, 50...100, step: 5) { "up to \($0)% of it" }
@@ -1273,30 +1273,29 @@ struct TimingBar: View {
 
     var body: some View {
         if let now = engine.timing {
-            HStack(spacing: 12) {
-                step("Slower", "minus", now, -Timing.step)
-                Text("\(now.tempo) a minute").font(.title3).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7).frame(width: 128)
-                    .accessibilityLabel("Tempo").accessibilityValue("\(now.tempo) beats a minute")
-                step("Faster", "plus", now, Timing.step)
-                Spacer(minLength: 12)
-                SwiftUI.Picker("Beat", selection: Binding { now.isFree } set: { engine.set(free: $0) }) {
-                    Text("Metronome").tag(false)
-                    Text("Free tempo").tag(true)
-                }
-                .pickerStyle(.segmented).frame(maxWidth: 300)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) { tempo(now); Spacer(minLength: 0); beat(now) }
+                // In a narrow window.
+                VStack(spacing: 6) { tempo(now); beat(now) }
             }
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .padding(.horizontal, 20).frame(height: 56)
+            .padding(.horizontal, 20).padding(.vertical, 6).frame(minHeight: 56)
             // In a break the lines that were played go up behind it.
             .background(Color.paper)
             .onAppear { engine.onSetting = { $0(&Store.shared.settings) } }
         }
     }
 
-    /// In free tempo there is none to change; the buttons keep their place.
-    private func step(_ name: String, _ sign: String, _ now: Timing, _ by: Int) -> some View {
-        Button { engine.set(tempo: now.tempo + by) } label: { Image(systemName: sign).font(.title2.weight(.semibold)).frame(width: 52, height: 44).background(Color.button, in: .rect(cornerRadius: 10)).contentShape(.rect) }
-            .buttonStyle(.plain).disabled(now.isFree || !Timing.range.contains(now.tempo + by)).opacity(now.isFree ? 0.35 : 1)
-            .accessibilityLabel(name)
+    /// In free tempo there is none to change; it keeps its place.
+    private func tempo(_ now: Timing) -> some View {
+        Spinner("Tempo", Binding { now.tempo } set: { engine.set(tempo: $0) }, Timing.range) { "\($0) beats a minute" }
+            .frame(minWidth: 220, idealWidth: 270, maxWidth: 330).disabled(now.isFree).opacity(now.isFree ? 0.35 : 1)
+    }
+    private func beat(_ now: Timing) -> some View {
+        SwiftUI.Picker("Beat", selection: Binding { now.isFree } set: { engine.set(free: $0) }) {
+            Text("Metronome").tag(false)
+            Text("Free tempo").tag(true)
+        }
+        .pickerStyle(.segmented).frame(maxWidth: 300)
     }
 }

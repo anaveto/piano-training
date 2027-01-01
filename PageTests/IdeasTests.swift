@@ -8,7 +8,7 @@ import Testing
     init() { Drawn.step("silent") }
 
     private func open(_ solo: String, automatic: Bool = false, _ size: CGSize) async throws -> Visit {
-        try await Visit.at(.solo, #"{"waitForPedal":false,"autoSolo":\#(automatic),"gap":4,"gapSame":4,"solo":{"chosen":true,\#(solo)}}"#, size)
+        try await Visit.at(.solo, #"{"waitForPedal":false,"earMetronome":false,"autoSolo":\#(automatic),"gap":4,"gapSame":4,"solo":{"chosen":true,\#(solo)}}"#, size)
     }
     /// An idea over chords, as fast as the page may be read.
     private let idea = #""progressions":["I-V-vi-IV"],"ways":["tones"],"tempo":140,"first":140"#

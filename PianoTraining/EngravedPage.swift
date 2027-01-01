@@ -855,7 +855,8 @@ struct EngravedPage {
             guard run.count > 1, run.allSatisfy({ items[$0].actual == 1 && items[$0].own == nil }), Set(run.map { items[$0].staff }).count == 1 else { return nil }
             let all = run.reduce(0) { $0 + items[$1].plain }
             if Set(run.map { items[$0].plain }).count == 1 { return [3, 5, 6, 7, 9, 10, 11, 12, 13].contains(run.count) ? run.count : nil }
-            return all % 3 == 0 && [960, 480, 240, 120, 60].contains(all / 3) ? 3 : nil
+            guard all % 3 == 0 else { return nil }   // no fault: no sum of written lengths lies one or two ticks above three times one of these
+            return [960, 480, 240, 120, 60].contains(all / 3) ? 3 : nil
         }
         private mutating func tried(_ notes: [Int], _ time: Sheet.Time, _ way: Way) -> (cost: Int, orphans: Int, isShort: Bool) {
             let kept = items
@@ -1121,7 +1122,7 @@ struct EngravedPage {
                 let x = (word.left + word.right) / 2 - 0.7 * gap
                 guard let head = heads.min(by: { abs($0.glyph.x - x) < abs($1.glyph.x - x) }), abs(head.glyph.x - x) < 1.4 * gap else { continue }
                 var side: (staff: Int, isBelow: Bool)?
-                if word.y < staves[0].top { side = (0, false) } else if word.y > staves[staves.count - 1].bottom { side = (staves.count - 1, true) } else if staves.count > 1, word.y > staves[0].bottom, word.y < staves[1].top {
+                if word.y < staves[0].top { side = (0, false) } else if word.y > staves[staves.count - 1].bottom { side = (staves.count - 1, true) } else if word.y > staves[0].bottom, word.y < staves[1].top {
                     // Between the staves: at the note that is nearer, with its stem.
                     let own = [0, 1].map { staff in heads.filter { $0.staff == staff && abs($0.glyph.x - head.glyph.x) < 1.5 * gap } }
                     let low = own[0].flatMap { one in [Double(one.glyph.y)] + one.stems.map { stems[$0].stroke.bottom } }.max().map { max($0, staves[0].bottom) }

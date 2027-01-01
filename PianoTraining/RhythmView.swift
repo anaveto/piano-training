@@ -38,7 +38,7 @@ struct RhythmStart: Rowed {
                             LabeledContent("Your tempo", value: course.levels.sorted { $0.value > $1.value }.compactMap { item, tempo in Rhythm.name(item).map { "\($0) \(Int(tempo))" } }.prefix(4).joined(separator: " · "))
                                 .padding(.vertical, 6)
                         }
-                        LabeledContent("Target", value: "perfect, up to \(own.most) quarter notes a minute").padding(.vertical, 6)
+                        LabeledContent("Target", value: "perfect, up to \(own.most) beats a minute").padding(.vertical, 6)
                     }
                     When(!settings.autoRhythm, "Automatic", "off") {
                         Choice("Exercise", "Read: play what is written. Echo: listen, then play the same. Polyrhythm: two rhythms at once, one in each hand.", Rhythm.Kind.allCases, $settings.rhythm.kind, \.rawValue)
@@ -102,7 +102,7 @@ struct RhythmBeat: Rowed {
 
     var rows: some Part {
                 Section("Beat") {
-                    When(!settings.autoRhythm, "Automatic", "off") { Tempo(Words.tempo.name, "In 6/8, 9/8 and 12/8: dotted quarter notes.", usual: nil, $settings.rhythm.tempo, 20...300) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
+                    When(!settings.autoRhythm, "Automatic", "off") { Tempo(Words.tempo.name, "A beat is a quarter; in 3/8, 6/8, 9/8 and 12/8 a dotted quarter.", usual: nil, $settings.rhythm.tempo, 20...300) { "\($0) beats a minute" }.padding(.vertical, 6) }
                     When(!settings.echoes, "Exercise", "other than Echo") { OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) } }
                     When(settings.echoes, "Exercise", "at Echo") { OnStart { Toggle(.earMetronome, isOn: $settings.earMetronome).padding(.vertical, 6) } }
                     OnStart { MetronomeBeatVolume().padding(.vertical, 6) }
@@ -116,7 +116,7 @@ struct RhythmBeat: Rowed {
                     OnStart { MetronomeListenTempoRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenTimeSignatureRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenRow().padding(.vertical, 6) }
-                    Number(.swing, usual: nil, $settings.rhythm.swing, 52...75) { "\($0) : \(100 - $0)" + ($0 == 67 ? ", as in triplets" : "") }.padding(.vertical, 6)
+                    Number(.swing, usual: nil, $settings.rhythm.swing, 52...75, spins: true) { "\($0) : \(100 - $0)" + ($0 == 67 ? ", as in triplets" : "") }.padding(.vertical, 6)
                     Number("Bars of an exercise", "How long one exercise is.", usual: nil, $settings.rhythm.bars, 1...16) { "\($0)" }.padding(.vertical, 6)
                     When(settings.autoRhythm || own.kind != .echo, "Exercise", "other than Echo") { Toggle(.listen, isOn: $settings.listens).padding(.vertical, 6) }
                     OnStart { When(settings.autoRhythm || own.kind == .echo || own.on == .pieces, "Played on", "at real pieces, or at Echo") { OnceEach(settings: $settings) } }
@@ -182,7 +182,7 @@ struct RhythmMaterial: View {
     @ViewBuilder private func groups(_ metre: Metre) -> some View {
         Text(metre.draft).frame(minWidth: 200, alignment: .leading)
         ForEach([2, 3, 4], id: \.self) { group in Button("+\(group)") { self.metre?.groups.append(group) }.buttonStyle(.tall).disabled(metre.isFull) }
-        Picker("Each beat", nil, selection: Binding { metre.unit } set: { self.metre?.unit = $0 }) { ForEach([4, 8, 16], id: \.self) { Text("/\($0)") } }.pickerStyle(.segmented).fixedSize()
+        Picker("Lower number", nil, selection: Binding { metre.unit } set: { self.metre?.unit = $0 }) { ForEach([4, 8, 16], id: \.self) { Text("/\($0)") } }.pickerStyle(.segmented).fixedSize()
     }
     @ViewBuilder private func ends(_ metre: Metre) -> some View {
         Button("Cancel") { self.metre = nil }.buttonStyle(.borderless)

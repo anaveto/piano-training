@@ -115,14 +115,14 @@ import Foundation
         return (count, seen, min(at / 4, count - seen))
     }
 
-    /// Its bars. A chord that goes on from the bar before is not named again.
+    /// Its bars. A chord that goes on from the bar before is a slash, as in chord charts.
     var chart: [[Cell]] {
         let count = exercise.progression.chords.count, bars = bars, long = exercise.bar, first = Array(exercise.moments.prefix(count).enumerated()), at = marked, now = at.map(exercise.moment)
         return (0..<bars).map { bar in
             let from = long * Double(bar)
             return first.filter { $0.element.from < from + long && $0.element.to > from }.map { index, own in
                 let mark = exercise.place(of: index)
-                return Cell(id: index, symbol: own.from >= from ? own.symbol : "–", isNow: now.map { $0 % count == index } == true && Int(at! / long) % bars == bar, isMarked: trainer.verdict.marks.contains(mark), fault: trainer.faults[index], place: mark)
+                return Cell(id: index, symbol: own.from >= from ? own.symbol : "/", isNow: now.map { $0 % count == index } == true && Int(at! / long) % bars == bar, isMarked: trainer.verdict.marks.contains(mark), fault: trainer.faults[index], place: mark)
             }
         }
     }

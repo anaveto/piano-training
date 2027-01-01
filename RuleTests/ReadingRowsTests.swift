@@ -171,6 +171,24 @@ import Testing
         #expect(Reading.foot("Such as leaps.", ["leaps"]) == "Such as leaps." && Reading.foot(nil, ["3/4"]) == "")
     }
 
+    // MARK: Music for four voices
+
+    /// The same bars come on two staves, on three, on four, and with the old clefs, each of them a level harder than the one before; no music is harder than 10. Other music has two staves.
+    @Test(arguments: [(20, [2.0, 3, 4, 5]), (90, [9, 10, 10, 10]), (100, [10, 10, 10, 10])]) func fourVoicesComeOnMoreStaves(_ level: Int, _ levels: [Double]) throws {
+        let library = try Self.library([("Four parts", "Nobody", "Parts", [level]), ("Hymns", "Nobody", "Hymns", [level])]), parts = try #require(library.styles["Four parts"]), hymns = try #require(library.styles["Hymns"])
+        #expect(parts.map(library.id) == ["w0:1-1", "w0:1-1/3", "w0:1-1/4", "w0:1-1/c"] && hymns.map(library.id) == ["w1:1-1"])
+        #expect(parts.map { library.level($0, sharps: 0) } == levels && hymns.map { library.level($0, sharps: 0) } == [levels[0]])
+        #expect(parts.map { library.title($0) } == ["", ", on three staves", ", on four staves", ", on four staves with alto and tenor clefs"].map { "Nobody: A piece, bar 1" + $0 })
+    }
+
+    /// Who wants to read more staves gets them alone.
+    @Test(arguments: [("three staves", ["w0:1-1/3"]), ("four staves", ["w0:1-1/4"]), ("alto and tenor clefs", ["w0:1-1/c"]), ("leaps", [])]) func theStavesAreChosen(_ mark: String, _ ids: [String]) throws {
+        let library = try Self.library([("Four parts", "Nobody", "Parts", [20]), ("Hymns", "Nobody", "Hymns", [20])])
+        var own = Reading()
+        own.marks = [mark]
+        #expect(own.extracts(of: library).values.joined().map(library.id) == ids)
+    }
+
     // MARK: Names that are like another one
 
     /// The composers' names have signs in them: "AC/DC".

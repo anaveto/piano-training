@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The keyboards on the first page: all paired ones alike, the one in use with a tick, a tap takes another one; and each new one in reach, which is paired here. One that is not to be offered stands beside the paired ones, and a tap pairs it.
+/// The keyboards on the first page: all paired ones alike, the one in use with a tick, a tap takes another one; and each new one in reach, which is paired or hidden here.
 struct KeyboardCard: View {
     @Environment(Midi.self) private var midi
     @ScaledMetric(relativeTo: .title3) private var height = 44.0
@@ -73,6 +73,6 @@ struct KeyboardOffer: View {
     @ViewBuilder private func choices(_ keys: Int) -> some View {
         Menu { ForEach(Paired.sizes, id: \.self) { size in Button("\(size) keys") { chosen = size } } } label: { Text("\(keys) keys").frame(minHeight: 44).contentShape(.rect) }.fixedSize()
         Button("Pair") { midi.select(keyboard, keys: keys) }.buttonStyle(.main).fixedSize()
-        Button { Keyboards.shared.refuse(keyboard.id) } label: { Image(systemName: "xmark").frame(minWidth: 44, minHeight: 44).contentShape(.rect) }.foregroundStyle(.secondary).accessibilityLabel("Do not offer \(keyboard.name)")
+        Button { midi.hide(keyboard) } label: { Image(systemName: "xmark").frame(minWidth: 44, minHeight: 44).contentShape(.rect) }.foregroundStyle(.secondary).accessibilityLabel("Hide \(keyboard.name)")
     }
 }

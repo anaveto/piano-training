@@ -115,7 +115,7 @@ import Testing
         #expect(names(page.shown) == ["C4", "F♯4"] && page.colors == [[true], [false]] && page.isRight == false && page.prompt == "Play the 2 notes: 0 of 2")
         await press(own, 60)
         await press(own, 67)
-        #expect(names(page.shown) == ["C4", "G4"] && page.colors == [[true], [true]] && page.isRight == true && page.prompt == "Fifth up: C – G")
+        #expect(names(page.shown) == ["C4", "G4"] && page.colors == [[true], [true]] && page.isRight == true && page.prompt == "Perfect fifth up: C – G")
         own.stop()
     }
 
@@ -126,6 +126,22 @@ import Testing
         await go(0.4)
         question.answer[0].forEach { own.key($0.key, false) }
         #expect(own.done == 1 && page.names == "·   ·   ·   ·")
+        own.stop()
+    }
+
+    /// Broken off in the middle, and after a wrong answer: it is asked again with an empty page, and nothing of what was played before stands there.
+    @Test(arguments: [[60], [60, 66]]) func begunAgainNothingOfBeforeStandsThere(_ keys: [Int]) async throws {
+        let (page, own, _) = try await asked("interval:u7")
+        for key in keys { await press(own, key) }
+        try #require(page.shown.count == keys.count)
+        own.stop()
+        own.start(page.settings)
+        #expect(page.shown.isEmpty && page.colors.isEmpty)
+        await go(20) { own.takesAnswer }
+        #expect(own.question?.item == "interval:u7" && page.shown.isEmpty)
+        await press(own, 60)
+        await press(own, 67)
+        #expect(names(page.shown) == ["C4", "G4"] && page.isRight == true)
         own.stop()
     }
 
@@ -156,7 +172,7 @@ import Testing
         own.stop()
     }
 
-    @Test(arguments: [("interval:u7", "A new interval", "New: Fifth up"), ("chord:m:0", "A new chord", "New: Minor chord")])
+    @Test(arguments: [("interval:u7", "A new interval", "New: Perfect fifth up"), ("chord:m:0", "A new chord", "New: Minor chord")])
     func whatIsNewByEarIsNamedAndExplainedOnceItIsFound(_ item: String, _ before: String, _ after: String) async throws {
         let (page, own, statistics) = try await new(item)
         #expect(page.title == before && page.explained == nil)

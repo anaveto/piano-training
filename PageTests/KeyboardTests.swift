@@ -15,9 +15,9 @@ import Testing
     private func keyboard(_ name: String) -> Keyboard? { Drawn.midi.keyboards.first { $0.name == name && $0.online } }
     private func picture(_ app: Visit, _ name: String) { if let data = app.drawn.picture.pngData() { Attachment.record([UInt8](data), named: "\(name).png") } }
 
-    /// Every one is new again, also one that was not to be offered.
+    /// Every one is new again, also one that is hidden.
     private func forget() {
-        for id in Keyboards.shared.book.refused { Keyboards.shared.pair(id, "") }
+        for id in Keyboards.shared.book.hidden.keys { Keyboards.shared.show(id) }
         for own in Keyboards.shared.book.all { Drawn.midi.forget(own.id) }
     }
     /// As after an installation: nothing is paired, and nothing is there.
@@ -81,7 +81,7 @@ import Testing
         try await end(app)
     }
 
-    /// Its number of keys can be changed before it is paired; what is not wanted is not offered again, and still stands on the page.
+    /// Its number of keys can be changed before it is paired; what is not wanted is hidden, and the settings show it again.
     @Test func theNumberIsChosenFirst() async throws {
         let app = try await bare()
         Drawn.step("add B")
@@ -93,15 +93,22 @@ import Testing
         #expect(Keyboards.shared.book.current?.keys == 49 && Store.shared.settings.keyCount == 49)
         Drawn.step("add S")
         try await app.see("New keyboard: SMK25Mini", within: long)
-        try await app.tap("Do not offer SMK25Mini")
+        try await app.tap("Hide SMK25Mini")
         try await app.gone("New keyboard: SMK25Mini")
         #expect(Drawn.midi.connected?.name == "Piano-B")
-        // It stays on the page, and a tap pairs it.
-        try await app.see("SMK25Mini, Not paired")
-        picture(app, "one that is not offered")
-        try await app.tap("SMK25Mini, Not paired")
-        try await app.see("SMK25Mini, Connected", within: long)
-        #expect(Store.shared.settings.keyCount == 25)
+        #expect(!app.says("SMK25Mini"))
+        picture(app, "one that is hidden")
+        try await app.tap("Settings")
+        try await app.tap("Sound and keyboard")
+        try await app.scroll(to: "Show SMK25Mini", .button)
+        picture(app, "the hidden keyboards")
+        // The one in use is hidden here, too, and the other one is shown again.
+        try await app.tap("Hide Piano-B")
+        try await app.see("Show Piano-B")
+        #expect(Drawn.midi.connected == nil && Drawn.midi.shown.isEmpty)
+        try await app.tap("Show SMK25Mini")
+        try await app.gone("Show SMK25Mini")
+        #expect(Drawn.midi.offered.map(\.name) == ["SMK25Mini"] && Drawn.midi.hidden.map(\.name) == ["Piano-B"])
         try await end(app)
     }
 
@@ -349,26 +356,48 @@ import Testing
         try await end(app)
     }
 
+    /// How long the whole app stood still at most, on a full Mac: none of its threads ran.
+    private final class Gaps: @unchecked Sendable {
+        private let lock = NSLock(), timer = DispatchSource.makeTimerSource(queue: .global(qos: .userInteractive))
+        private var last = ProcessInfo.processInfo.systemUptime, most = 0.0
+        init() {
+            timer.schedule(deadline: .now(), repeating: 0.01)
+            timer.setEventHandler { [self] in lock.withLock { let now = ProcessInfo.processInfo.systemUptime; (most, last) = (max(most, now - last), now) } }
+            timer.resume()
+        }
+        func end() -> Double { timer.cancel(); return lock.withLock { max(most, ProcessInfo.processInfo.systemUptime - last) } }
+    }
+
     /// The small one sends one time stamp with all its keys, as the real one does by Bluetooth: played in time, it is in time.
+    /// Its keys count when they come, so those that come while the whole app stands still are late by right, and nobody can tell it: an exercise with such a moment shows nothing, and another one is played.
     @Test func itsClockStands() async throws {
         defer { Drawn.step("goes") }
-        let app = try await bare()
-        Drawn.step("add S")
-        try await app.see("New keyboard: SMK25Mini", within: long)
-        try await app.tap("Pair")
-        try await app.see("SMK25Mini, Connected", within: long)
-        for step in ["stands", "loud", "perfect", "exact"] { Drawn.step(step) }
-        try await app.scroll(to: Subject.technique.title, .button)
-        try await app.tap(Subject.technique.title)
-        try await app.see("Start", within: long)
-        try await app.tap("Start")
-        try await app.see("Begin", within: long)
-        Drawn.step("pedal")
-        try await app.see("Pause", within: long)
-        try await app.wait(40, "what was played in time is not in time") { app.all.contains { $0.label!.contains(#/Accuracy (9\d|100)%/#) } }
-        picture(app, "its clock stands")
-        Drawn.step("silent")
-        try await end(app)
+        var accuracy: Int?, stood: [Double] = []
+        while accuracy == nil, stood.count < 5 {
+            let app = try await bare()
+            Drawn.step("add S")
+            try await app.see("New keyboard: SMK25Mini", within: long)
+            try await app.tap("Pair")
+            try await app.see("SMK25Mini, Connected", within: long)
+            for step in ["stands", "loud", "perfect", "exact"] { Drawn.step(step) }
+            try await app.scroll(to: Subject.technique.title, .button)
+            try await app.tap(Subject.technique.title)
+            try await app.see("Start", within: long)
+            try await app.tap("Start")
+            try await app.see("Begin", within: long)
+            let gaps = Gaps()
+            Drawn.step("pedal")
+            try await app.see("Pause", within: long)
+            func shown() -> Int? { app.all.lazy.compactMap { $0.label!.firstMatch(of: #/Accuracy (\d+)%/#).flatMap { Int($0.1) } }.first }
+            try await app.wait(40, "no exercise was judged") { shown() != nil }
+            stood.append(gaps.end())
+            // Later than this a note is no longer green.
+            if stood.last! < 0.08 { accuracy = try #require(shown()) }
+            picture(app, "its clock stands")
+            Drawn.step("silent")
+            try await end(app)
+        }
+        #expect(try #require(accuracy, "the app stood still in each exercise: \(stood) s") >= 90, "what was played in time is not in time")
     }
 
     /// Paired by Bluetooth and then on its cable, where it has another name, it is the same keyboard and is not offered as a new one.
@@ -431,7 +460,7 @@ import Testing
         try await app.see("New keyboard: SMK25Mini", within: long)
         try await app.drawn.settle()
         picture(app, "\(Int(size.width)) \(type)")
-        let own = try ["Piano-A, On", "Piano-B, Connected", "25 keys", "Pair", "Do not offer SMK25Mini"].map { try #require(app.one($0, .button), "\($0) is not there").frame }
+        let own = try ["Piano-A, On", "Piano-B, Connected", "25 keys", "Pair", "Hide SMK25Mini"].map { try #require(app.one($0, .button), "\($0) is not there").frame }
         for (index, frame) in own.enumerated() {
             #expect(app.drawn.window.bounds.insetBy(dx: -1, dy: 0).contains(frame), "\(frame) goes over the edge")
             #expect(frame.height >= 43.5)

@@ -165,10 +165,13 @@ struct Piece {
     struct Note {
         let key: Int, start: Int, end: Int, staff: Int, voice: Int, touch: Touch
         var row: Int?
-        /// Where the last of the notes begins that are tied to it.
-        var last: Int?
+        /// Where each of the notes begins that are tied to it, and the last one.
+        var ties: [Int] = []
+        var last: Int? { ties.last }
         var marks: Marks = []
         var ornament: Ornament?
+        /// So many ticks later a long grace note before it puts it: there it is as right as on its beat.
+        var leans: Int?
         var place: Int { row ?? staff }
     }
     /// The keys above and below its note that an ornament goes to. How many strokes, how fast, and whether it begins with the note or the key beside it, is free
@@ -177,6 +180,11 @@ struct Piece {
         /// Which of the two comes first; `ending`: the key below only at the end, after the one above, as a trill closes.
         enum Order { case free, above, below, ending }
         var above: Set<Int> = [], below: Set<Int> = [], order = Order.free, isKnown = true
+        /// Half steps to the key beside a note, by the signs that its letter may have there, first the one that is played. `natural`: to the letter without a sign; `way`: so many steps up or down, each a half or a whole one.
+        static func steps(_ signs: [Int], natural: Int, way: Int) -> [Int] {
+            let side = way.signum(), all = signs.map { natural + $0 }.filter { (1...2 * abs(way)).contains($0 * side) }
+            return all.isEmpty ? [side * min(2, max(1, (natural + signs[0]) * side))] : all
+        }
         /// Of a sign that the app does not know: these keys may be played, and none has to be.
         static func any(_ key: Int) -> Ornament { Ornament(above: [key + 1, key + 2], below: [key - 1, key - 2], isKnown: false) }
     }
@@ -262,13 +270,23 @@ struct Piece {
     struct Sign: Equatable {
         enum Kind: Equatable { case level(Double), louder, softer, down, up }
         let kind: Kind, staff: Int, start: Int, end: Int
-        static let levels = ["pppp": 0.0, "ppp": 0, "pp": 1, "p": 2, "mp": 3, "mf": 4, "f": 5, "ff": 6, "fff": 7, "ffff": 7, "fp": 2]
-        /// Also of more letters: from three on they are as soft or as loud as it goes, and after "mfp" or "ffp" it is soft.
-        static func level(_ name: String) -> Double? {
-            if let own = levels[name] { return own }
-            if name.count > 4, name.allSatisfy({ $0 == "p" }) { return 0 }
-            if name.count > 4, name.allSatisfy({ $0 == "f" }) { return 7 }
-            return ["mfp", "ffp", "fffp"].contains(name) ? 2 : nil
+
+        /// What letters of loudness ask for: of the note at which they stand, a level or an accent, and where they end with p, `after` it. "fp denotes a forte followed immediately by piano", and "pf
+        /// abbreviates poco forte" (Wikipedia, "Dynamics (music)"); "sfp. sforzato or sforzando immediately dropping to piano" (Dolmetsch, "musictheory21"). From three p or f on they are as soft or as loud as it goes.
+        struct Letters: Equatable { var level: Double?, after: Double?, isAccent = false }
+        static func letters(_ name: String) -> Letters? {
+            if name == "pf" { return Letters(level: 4.5) }
+            let soft = name.reversed().prefix { $0 == "p" }.count, head = String(name.dropLast(soft)), after = soft == 0 ? nil : Double(max(0, 3 - soft))
+            if head.isEmpty { return after.map { Letters(level: $0) } }
+            if head == "m" { return soft == 1 ? Letters(level: 3) : nil }
+            if head == "mf" { return Letters(level: 4, after: after) }
+            if head.allSatisfy({ $0 == "f" }) { return Letters(level: Double(min(7, 4 + head.count)), after: after) }
+            return head.contains("f") && head.contains { "srz".contains($0) } && head.allSatisfy { "fsrz".contains($0) } ? Letters(after: after, isAccent: true) : nil
+        }
+        /// The same as signs: what comes after the note holds from the next tick on.
+        static func read(_ name: String, staff: Int, at tick: Int) -> [Sign] {
+            guard let own = letters(name) else { return [] }
+            return [(own.level, tick), (own.after, tick + 1)].compactMap { level, at in level.map { Sign(kind: .level($0), staff: staff, start: at, end: at) } }
         }
     }
     var signs: [Sign] = []
@@ -328,7 +346,8 @@ struct MusicKey: Hashable, Codable, RawRepresentable {
         return "\(letter)\(place < 0 ? "♭" : place > 6 ? "♯" : "")\(isMinor ? "m" : "")"
     }
 
-    /// A key of the keyboard as a note: with the sign of the signature where that fits, else a sharp (a flat in flat keys).
+    /// A key of the keyboard as a note: with the sign of the signature where that fits; in minor the raised seventh and sixth on their own letters, as the harmonic and the melodic
+    /// minor scale have them, C♯ in D minor and F𝄪 in G♯ minor; else a sharp (a flat in flat keys).
     func written(_ key: Int) -> (note: Written, sign: Bool) {
         let order = [3, 0, 4, 1, 5, 2, 6]    // F C G D A E B, as letters from C
         let changed = Set(sharps > 0 ? order.prefix(sharps) : order.suffix(-min(sharps, 0)))
@@ -336,6 +355,10 @@ struct MusicKey: Hashable, Codable, RawRepresentable {
         for step in (key / 12 - 1) * 7 - 1...(key / 12) * 7 {
             let note = Written(step: step, alter: changed.contains((step + 7) % 7) ? alter : 0)
             if step >= 0, note.key == key { return (note, false) }
+        }
+        for up in isMinor ? [6, 5] : [] {
+            let letter = (order[(sharps + 11) % 7] + up) % 7
+            if let note = Written(key: key, letter: letter), note.alter == (changed.contains(letter) ? alter : 0) + 1 { return (note, true) }
         }
         let natural = Written(key: key)
         if natural.alter == 0 { return (natural, true) }
@@ -394,12 +417,32 @@ extension Piece {
         return out
     }
 
+    /// The line of each clef, as a step: G4, F3 and C4, and these an octave or two away.
+    static let clefSteps = [0xE050: 32, 0xE07A: 32, 0xE062: 24, 0xE07C: 24, 0xE05C: 28, 0xE07B: 28,
+                            0xE051: 18, 0xE052: 25, 0xE053: 39, 0xE054: 46, 0xE05D: 21, 0xE063: 10, 0xE064: 17, 0xE065: 31, 0xE066: 38]
+
+    /// Each note as the page writes it: on the letter of its place under the clef that holds there, whatever octave line stands over it.
+    var written: [Written?] {
+        var out = [Written?](repeating: nil, count: notes.count)
+        for line in lines {
+            let clefs = line.glyphs.filter { $0.note < 0 && Self.clefSteps[$0.code] != nil }.sorted { $0.x < $1.x }
+            func staff(_ y: Int) -> Int { line.staves.indices.min { abs(y - line.staves[$0] - 360) < abs(y - line.staves[$1] - 360) }! }
+            let held = Dictionary(grouping: clefs) { staff($0.y) }
+            for head in line.heads where notes.indices.contains(head.note) && notes[head.note].key > 0 && out[head.note] == nil {
+                guard let clef = held[notes[head.note].place]?.last(where: { $0.x < head.x }) else { continue }
+                let step = Self.clefSteps[clef.code]! + (clef.y - head.y) / 90
+                out[head.note] = Written(key: notes[head.note].key, letter: (step % 7 + 7) % 7)
+            }
+        }
+        return out
+    }
+
     /// The hidden note that a ledger line is there for, if none that is seen needs it: the line stands between the staff and the note.
     func hidden(under stroke: Stroke, in line: Line, _ heads: [Glyph], _ secret: Set<Int>) -> Int? {
         guard line.isLedger(stroke) else { return nil }
         let own = heads.filter { head in
-            let top = line.staves[notes[head.note].place], bottom = top + 4 * 180, slack = 45
-            return head.x + 180 > min(stroke.x1, stroke.x2) && head.x < max(stroke.x1, stroke.x2) && (stroke.y1 < top ? head.y <= stroke.y1 + slack : stroke.y1 > bottom && head.y >= stroke.y1 - slack)
+            let isAbove = stroke.y1 < line.staves[notes[head.note].place], slack = 45
+            return head.x + 180 > min(stroke.x1, stroke.x2) && head.x < max(stroke.x1, stroke.x2) && (isAbove ? head.y <= stroke.y1 + slack : head.y >= stroke.y1 - slack)
         }
         return own.allSatisfy { secret.contains($0.note) } ? own.last?.note : nil
     }

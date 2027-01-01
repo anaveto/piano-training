@@ -218,7 +218,7 @@ let root = CommandLine.folder(1)
     _ = now
     // Two exercises by hand: what makes each note hard.
     let c = MusicKey(rawValue: 7), e = MusicKey(rawValue: 7 + 4)
-    let marks = Ability.reading([(0, 60, 0), (0, 36, 1), (240, 64, 0), (480, 84, 0), (600, 61, 0), (1120, 72, 0), (1120, 76, 0)], in: c)
+    let marks = Ability.reading([(0, 60, 0), (0, 36, 1), (240, 64, 0), (480, 84, 0), (600, 61, 0), (1120, 72, 0), (1120, 76, 0)], in: c, beats: [[0, 480]])
     expect("middle C", marks[0] == ["r", "r.signs.0", "r.right"])
     expect("below the left staff", marks[1] == ["r", "r.signs.0", "r.left", "r.ledger.1.down"])
     expect("above the staff, a leap", marks[3].isSuperset(of: ["r.ledger.0.up", "r.leap"]))

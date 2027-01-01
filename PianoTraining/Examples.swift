@@ -138,6 +138,38 @@ struct ExampleBook {
         return (row, numbers[row.id], sharps(row))
     }
 
+    /// The chords that the experts name before the end and at it bear out the words of the answer: V, then I on its root, in the key that is named. A chord of another
+    /// key, "V7/IV", ends in that one; vii° before I is no V.
+    static func bearsOut(_ ending: String, _ before: String, _ last: String) -> Bool {
+        func degree(_ name: String) -> String { String(name.drop { "♭♯".contains($0) }.prefix { "ivIV".contains($0) }) }
+        // What comes before a V on which the music stops may be its own dominant.
+        guard Quiz.parts(last).goal == nil, ending == "half" || Quiz.parts(before).goal == nil else { return false }
+        let isHome = last == "I" || last == "i"
+        return switch ending {
+        // The strongest ending has both chords on their roots.
+        case "perfect": degree(before) == "V" && isHome && Quiz.parts(before).figure.isEmpty
+        case "imperfect": degree(before) == "V" && isHome
+        case "plagal": degree(before).uppercased() == "IV" && isHome
+        case "deceptive": degree(before) == "V" && !["", "I"].contains(degree(last).uppercased())
+        case "half": degree(last) == "V"
+        default: true
+        }
+    }
+
+    /// The chord that comes is the one that the numeral leads to, major or minor: V7 in A♭ major may be followed by A♭m, and the page would name I. `item`: "major:V7/ii".
+    static func isGoal(_ type: ChordType, of item: String) -> Bool {
+        let goal = item.split(separator: ":").last.flatMap { Quiz.parts(String($0)).goal } ?? (item.hasPrefix("minor") ? "i" : "I")
+        return type.intervals.contains { $0.letters == 2 && $0.semitones == 3 } == (goal.first { "iIvV".contains($0) }?.isLowercase == true)
+    }
+
+    /// What the page shows bears out which note is on top: the highest one that sounds when the tonic comes in the bass, after the chord before, which begins at `from`.
+    /// `tonic`: 0 to 11.
+    static func shows(_ ending: String, tonic: Int, from: Int, _ notes: [(key: Int, start: Int, end: Int)]) -> Bool {
+        guard ending == "perfect" || ending == "imperfect" else { return true }
+        let last = Set(notes.map(\.start)).filter { $0 > from }.sorted().lazy.map { at in notes.filter { $0.start <= at && at < $0.end }.map(\.key) }.first { $0.min()! % 12 == tonic }
+        return last.map { ($0.max()! % 12 == tonic) == (ending == "perfect") } ?? false
+    }
+
     func count(_ item: String) -> Int { Quiz.kind(item).flatMap { rows[$0]?[Quiz.rest(item)]?.count } ?? 0 }
 }
 
@@ -196,7 +228,16 @@ extension Question {
         // The help goes step by step: its notes are gathered, then it is named, then it is to be found in a passage without any mark.
         func bar(_ row: ExampleBook.Row) -> Int { row.more.count > 11 ? row.more[11] as? Int ?? 0 : 0 }
         let sought = kind == .made && level >= 7 ? ExampleBook.shared.row(kind, rest, most: level, sharps: sharps) { bar($0) > 0 } : nil
-        guard let (row, extract, signs) = sought ?? ExampleBook.shared.row(kind, rest, most: level, sharps: sharps, where: { kind == .suits ? suits($0, in: key) : kind != .carry || $0.goesOnInKey }) else { return nil }
+        func fits(_ row: ExampleBook.Row) -> Bool {
+            switch kind {
+            case .ending: row.more.count > 6 && ExampleBook.bearsOut(rest, row.more[5] as? String ?? "", row.more[6] as? String ?? "")
+            case .leads: (row.more[2] as? String).flatMap(ChordType.init).map { ExampleBook.isGoal($0, of: rest) } ?? false
+            case .suits: suits(row, in: key)
+            case .carry: row.goesOnInKey
+            default: true
+            }
+        }
+        guard let (row, extract, signs) = sought ?? ExampleBook.shared.row(kind, rest, most: level, sharps: sharps, where: fits) else { return nil }
         let isWhole = kind == .home || kind == .moved || kind == .modal
         out.example = Example(id: row.id, extract: extract, key: MusicKey(rawValue: signs + (row.isMinor ? 22 : 7)), marked: isWhole ? nil : row.from..<row.to, isNote: kind == .foreign)
         let isOfKind = [.chain, .carry, .pattern, .swap, .modal, .modern, .subject, .long].contains(kind)
@@ -257,9 +298,13 @@ extension Question {
             (out.example!.stop, out.example!.end, out.example!.tones) = (row.to, end, goal.map { $0.key % 12 })
             // With its seventh, too. And V may go to the sixth degree instead of the first.
             (out.answer, out.may) = ([goal], [type == .minor ? [(goal[0].key + 10) % 12] : [(goal[0].key + 10) % 12, (goal[0].key + 11) % 12]])
-            if parts[1] == "V" || parts[1] == "V7" { out.others = [0: [key.isMinor ? chord((letter + 5) % 7, (semitones + 8) % 12, .major) : chord((letter + 5) % 7, (semitones + 9) % 12, .minor)]] }
+            func symbol(_ numeral: Numeral) -> String { numeral.symbol(in: MusicKey(rawValue: signs + 7)) }
             out.asks = "Which chord comes next?"
-            out.says = "\(parts[1]) leads to \(Quiz.parts(parts[1]).goal ?? (key.isMinor ? "i" : "I")) in \(key.full): \(Numeral(letter: letter, semitones: semitones, type: type).symbol(in: MusicKey(rawValue: signs + 7)))"
+            out.says = "\(parts[1]) leads to \(Quiz.parts(parts[1]).goal ?? (key.isMinor ? "i" : "I")) in \(key.full): \(symbol(Numeral(letter: letter, semitones: semitones, type: type)))"
+            if parts[1] == "V" || parts[1] == "V7" {
+                let sixth = Numeral(letter: (letter + 5) % 7, semitones: (semitones + (key.isMinor ? 8 : 9)) % 12, type: key.isMinor ? .major : .minor)
+                out.others = [0: [Question.Other(notes: chord(sixth.letter, sixth.semitones, sixth.type), lacks: [], name: key.isMinor ? "♭VI" : "vi", says: "After \(parts[1]) \(key.isMinor ? "♭VI" : "vi") is right, too: \(symbol(sixth)). Here \(out.says)")]]
+            }
         case .home:
             (out.answer, out.asks, out.says) = ([[tonic(key, from: 57)]], "Which key is this in? Play its tonic", key.full)
         case .moved:
@@ -294,11 +339,12 @@ extension Question {
 
     /// What is asked for is there: the note, or a chord with all its notes and the right one at the bottom.
     private var isAsked: Bool {
-        guard let example, let piece = example.piece, example.marked != nil else { return example != nil }
+        guard let example, let piece = example.piece, let marked = example.marked else { return example != nil }
         // The lines are counted.
         if let song = example.song, song.first != nil { return piece.lines.count == song.lines }
         let keys = example.chosen.map { piece.notes[$0].key }
         guard let low = keys.min() else { return false }
+        if kind == .ending { return ExampleBook.shows(Quiz.rest(item), tonic: Question.tonic(self.key, from: 60).key % 12, from: marked.lowerBound, example.chosen.map { (piece.notes[$0].key, piece.notes[$0].start, piece.notes[$0].end) }) }
         // And what follows a dominant begins with a note of its goal.
         if let stop = example.stop { return piece.notes.contains { $0.start == stop && $0.key > 0 && example.tones.contains($0.key % 12) } }
         return kind != .made || low % 12 == example.tones[0] && Set(example.tones).subtracting(example.free).isSubset(of: Set(keys.map { $0 % 12 }))

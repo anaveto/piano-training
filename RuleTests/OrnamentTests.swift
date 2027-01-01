@@ -95,6 +95,28 @@ import Testing
         } }
     }
 
+    /// The last stroke may have the key of the note that follows, a moment before it, a slow or a quick one: the key struck again at its time is that note, green. By the rhythm alone any key is a stroke.
+    /// Without that it was the note, too early or let go at once, and it stays yellow.
+    @Test(arguments: [("A4:4 D5:2 E5:4 | A4:1", "trill-mark", "D E D E"), ("A4:4 D5:2 E5:32 F5:32 G5:16 A5:8 | A4:1", "trill-mark", "D E D E"), ("A4:4 D5:2 D5:4 | A4:1", "trill-mark", "D E D E D"),
+                      ("A4:4 D5:2 D5:4 | A4:1", "tremolo-3", "D D D D D D")], [(true, false), (true, true), (false, false)])
+    func aStrokeBeforeTheSameKey(_ own: (line: String, mark: String, strokes: String), _ way: (comes: Bool, isRhythm: Bool)) throws {
+        for before in [0.06, 0.09] {
+            var music = sheet([(0, own.line)]), settings = Settings()
+            music.bars[0].voices[0].events[1].marks.insert(own.mark)
+            (settings.options.dynamics, settings.options.rhythmOnly) = (.no, way.isRhythm)
+            let passage = Passage(try music.engraved(theEngraver, tolerant: true).piece, settings, tempo: 60, extract: ("x", "", 1))
+            passage.bars = music.begins
+            passage.schedule(start: 100, tick: passage.pace)
+            let keys = own.strokes.split(separator: " ").map { pitch($0 + "5").key }, next = 103.0, each = (2 - before) / Double(keys.count - 1)
+            let strokes = keys.enumerated().map { place, key in Hit(key: way.isRhythm ? 60 : key, on: 101 + each * Double(place), off: min(next - 0.01, 101 + each * Double(place + 1) - 0.02)) }
+            let hits = exact(passage, adorns: false).filter { abs($0.on - 101) > 0.001 && (way.comes || abs($0.on - next) > 0.001) }
+            play(passage, (strokes + hits).sorted { $0.on < $1.on })
+            let marks = passage.piece.notes.indices.filter { passage.piece.notes[$0].key > 0 }.map { passage.marks[$0] }
+            #expect(marks == marks.indices.map { $0 == 2 && !way.comes ? .off : .right }, "\(before) s before; \(row(passage))")
+            #expect(passage.extras.isEmpty, "\(passage.extras.map(\.key))")
+        }
+    }
+
     /// A round of a piece with it, as the player meets it: the round is not clean, and what is said names the key.
     @Test(arguments: [("D C D E D", false), ("D E D E D", true)]) func inASession(_ names: String, _ isRight: Bool) throws {
         var line = sheet([(0, "A4:4 D5:2 G4:4 | A4:1")])
@@ -167,4 +189,11 @@ import Testing
         #expect(own.extras.isEmpty && own.marks.allSatisfy { $0 == nil || $0 == .right }, "\(row(own)), wrong keys \(own.extras.map(\.key))")
     }
 
+    /// The keys of a sign belong to it from its first moment until a little after its end, so that none is taken for a note of what follows; other keys never do.
+    @Test func itsKeysAreItsOwn() throws {
+        let own = try passage(Self.signs[0], isLeft: false), note = try #require(own.piece.notes.first { $0.ornament != nil }), late = Double(Settings().timing) / 1000
+        let on = own.start + own.sounds(note.start) * own.tick, off = own.start + own.sounds(note.end) * own.tick, upper = note.key + 2
+        #expect([on - 0.05, on + 0.02, (on + off) / 2, off - 0.02, off + late / 2, off + 2 * late].map { own.isTurning(upper, at: $0) } == [false, true, true, true, true, false])
+        #expect(!own.isTurning(note.key + 7, at: on + 0.02))
+    }
 }
