@@ -337,7 +337,8 @@ struct StatisticsPage: OpenPage {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     Circle().fill(subject.color).frame(width: 12, height: 12)
-                    Text(subject.title).bold()
+                    // Larger, "Improvisation" has no room beside the arrow in the narrowest window, and breaks.
+                    Text(subject.title).bold().dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 }
                 Facts(facts: facts)
             }
