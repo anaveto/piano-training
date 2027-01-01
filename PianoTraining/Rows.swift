@@ -768,7 +768,7 @@ extension Words {
     static let staffSize = Words("Size of the staff", "How large the notes are. The same in “Notes and chords by ear”, “Playing by ear”, “Chord notation” and “Keys, intervals, analysis”.")
     static let errors = Words("Rows under “Most errors”", "How many lines the list of most errors has, in every training.")
     static let frequent = Words("Most frequent chords", "How many of the most frequent chords are asked. The percentage: how much of all written chords they are.")
-    static let levels = Words("Level to read", "Only music between these two levels comes. The scale is the same in the whole app: 0 is the easiest, 12 the hardest.")
+    static let levels = Words("Level to read", "Only music between these two levels comes. The scale is the same in the whole app: 0 is the easiest, 12 the hardest. 1 to 8 are about the grades of the exams of the Associated Board (ABRSM), 9 to 11 its diplomas.")
     static let tunes = Words("Level to read", "Only tunes between these two levels come. The scale is the same in the whole app, from 0 to 12; the tunes here go up to 6.")
     static let book = Words("Bach exercises, level to read", "How hard they are to read. The book's own number is in brackets.")
     static let range = Words("Range", "The lowest and the highest note that is asked.")

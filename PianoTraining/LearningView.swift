@@ -32,7 +32,7 @@ struct LearningView: OpenPage {
                 Section {
                     ForEach(steps.sections, id: \.stage) { row($0) }
                     Button("Change the sections") { changes = true }
-                } header: { Text("Section by section") } footer: { Text("With the metronome, faster when it is clean. A section is secure after three right times in a row, and done when the first try on a later day is right too.") }
+                } header: { Text("Section by section") } footer: { Text("With the metronome, faster after each right time. Right means 95% of the notes and no stop. A section is secure after three right times in a row, and done when the first try on a later day is right too.") }
                 if !hard.isEmpty {
                     Section { ForEach(hard, id: \.stage) { row($0) } } header: { Text("Hard spots") }
                 }

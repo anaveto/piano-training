@@ -33,7 +33,7 @@ struct OptionsSection: Rowed {
         Section {
             choice("Dynamics", "Whether you follow the signs for loud and soft in the music. How much louder the accents are is told, not judged.", $options.dynamics)
             When(options.dynamics != .no, "Dynamics") { Number("Signs where the music has none", "How much of the music without p, f or crescendo gets such signs from the app.", usual: Options().shaded, $options.shaded, 0...100, step: 10) { $0 == 0 ? "never" : "in \($0)% of the exercises" }.padding(.vertical, 6) }
-            choice("Melody louder", "Whether the highest note of the right hand sounds louder than the rest.", $options.melody)
+            choice("Melody louder", "Whether the highest note of the right hand sounds louder than the rest. Only for music that has its melody there.", $options.melody)
             When(options.melody != .no, "Melody louder") { Number("Louder by at least", "How much louder the melody has to be, in 127 steps from softest to loudest. Higher is harder.", usual: Options().melodyLeast, $options.melodyLeast, 1...40) { "\($0) of 127" }.padding(.vertical, 6) }
             choice("Right pedal", "Whether the right pedal follows its signs or, where there are none, changes with the bass.", $options.pedal)
         } header: { Text("Expression") } footer: {

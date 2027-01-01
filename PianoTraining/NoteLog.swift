@@ -44,6 +44,8 @@ final class NoteLog {
         let automatic: Bool
         /// The same music once more, no longer at sight.
         var again: Bool?
+        /// Where beats of another length begin: [[0, 720]] in 6/8 (Ticks.swift).
+        var beats: [[Int]]?
     }
 
     /// A step of automatic practice. `needs`: at a choice all that waited, by the training or its area, with the number it was chosen by.

@@ -564,9 +564,11 @@ struct CountOff: View {
             Text(beats.map { "Count-off: \($0) beat\($0 == 1 ? "" : "s")" } ?? "Count-off").font(.headline)
             TimelineView(.animation(minimumInterval: 0.05, paused: reader.phase != .playing)) { _ in
                 // A long one gets smaller dots.
-                let done = reader.counted(after: row), size = 14 * min(1, 24 / Double(max(1, beats ?? 0)))
+                let done = reader.counted(after: row), size = 14 * min(1, 24 / Double(max(1, beats ?? 0))), strong = reader.strong(after: row, beats ?? 0)
                 HStack(spacing: size * 4 / 7) {
                     ForEach(0..<(beats ?? 0), id: \.self) { beat in
+                        // The first beat of a bar is larger, as it is louder.
+                        let size = strong[beat] ? 1.5 * size : size
                         Circle().fill(beat < done ? Color.accentColor : .clear).overlay { Circle().strokeBorder(Color.accentColor, lineWidth: size / 7) }.frame(width: size, height: size)
                     }
                 }

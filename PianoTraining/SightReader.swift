@@ -1420,6 +1420,12 @@ final class SightReader {
         return min(all, max(0, passage.beats.number(at: (Self.now - passage.start) / passage.tick + Double(passage.beats[0].tick)) + 1 + all))
     }
 
+    /// Which of the beats that are counted after a row begin a bar.
+    func strong(after row: Row, _ count: Int) -> [Bool] {
+        guard let next = passages.firstIndex(where: { $0 === row.passage }).map({ $0 + 1 }), next < passages.count else { return Array(repeating: false, count: count) }
+        return passages[next].beats.strong(count)
+    }
+
     /// When the music begins or goes on.
     private var begin: Double { passages[playing].start + passages[playing].sounds(from) * passages[playing].tick }
 
@@ -2974,7 +2980,7 @@ final class SightReader {
         }
         statistics.notes.add(NoteLog.Exercise(kind: move != nil ? "transposed" : beat != nil ? "rhythm" : chords != nil ? "progression" : sheet != nil ? "lead" : own != nil ? "technique" : part == nil ? isFree ? "free" : "reading" : part!.item == nil ? "piece" : "passage", exercise: passage.id, key: passage.piece.key.rawValue, tempo: passage.tempo,
                                               beat: Int((1 / passage.pace * 60 / Double(passage.tempo)).rounded()), hand: passage.hand, share: share(score), notes: passage.played,
-                                              wrong: passage.extras.map { [Int($0.tick), $0.key, $0.staff] }, uneven: passage.evenly?.problems, even: passage.evenShare, figures: move == nil ? passage.figures() : nil, shade: passage.shade?.id ?? (loud == nil ? nil : "signs"), shaded: loud, automatic: isAutomatic, again: isFirst && !passage.isRepeated ? nil : true))
+                                              wrong: passage.extras.map { [Int($0.tick), $0.key, $0.staff] }, uneven: passage.evenly?.problems, even: passage.evenShare, figures: move == nil ? passage.figures() : nil, shade: passage.shade?.id ?? (loud == nil ? nil : "signs"), shaded: loud, automatic: isAutomatic, again: isFirst && !passage.isRepeated ? nil : true, beats: move == nil && beat == nil && chords == nil && own == nil ? passage.beats.runs : nil))
         if passage.isRepeated {
             report = own.map { reported(passage, $0.drill, share(score)) } ?? ["\(AtSight.percent(share(score)))% right", passage.loss, expression.text].compactMap { $0 }.joined(separator: " · ")
             return log.notice("report \(self.report!, privacy: .public), once more")

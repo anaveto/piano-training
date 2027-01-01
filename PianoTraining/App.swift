@@ -380,7 +380,7 @@ struct AreaRows: Rowed {
     @Stored var settings
 
     var rows: some Part {
-            Section { Aside { EmptyView() } } footer: { Text("An area is one skill, such as 3 against 2. One that is off does not come. The number says how well it is learned, from 0 to 100%; what comes most often in music counts most. The lowest number comes first.") }
+            Section { Aside { EmptyView() } } footer: { Text("An area is one skill, such as 3 against 2. One that is off does not come. The number says how well it is learned, from 0 to 100%; what comes most often in music counts most. It falls a little on each day without practice. Of Sight reading it is your level: 100% is level 10. The lowest number comes first.") }
             Each(Subject.there.filter { !settings.practiceWithout.contains($0.rawValue) }) { subject in
                 let areas = ([subject] + (subject == .technique ? [.passages] : [])).flatMap { own in courses[own].parts.map { Area(subject: own, part: $0) } }.filter { $0.home == subject }
                 Only(!areas.isEmpty) {
@@ -463,7 +463,7 @@ struct PracticeRows: Rowed {
             } header: {
                 Text("Target for exercises, rhythms and pieces: perfect")
             } footer: {
-                Text("Perfect: every note right, on the beat and even. An exercise begins slowly and gets faster after each perfect time, until the first mistake. Then you play it some times in free tempo, and it comes back at the tempo that was perfect. Perfect there again, it rests until the next day. So it gets up to its goal tempo over the days. It goes faster than that only when you set the tempo yourself, in the training itself. How large the steps are stands under “\(Words.gettingFaster.name)”.")
+                Text("Perfect: every note right, on the beat and even. An exercise begins slowly and gets faster after each perfect time, until the first mistake. Then you play it some times in free tempo, and it comes back at the tempo that was perfect and goes on in smaller steps. At the fastest tempo below the mistake it rests until the next day. So it gets up to its goal tempo over the days. It goes faster than that only when you set the tempo yourself, in the training itself. How large the steps are stands under “\(Words.gettingFaster.name)”.")
             }
             Section {
                 Number("An area has its turn for at least", "Before this time an area does not end because all of it is learned or nothing gets better. A rhythm has its turn until it rests.", usual: first.practiceShort, $settings.practiceShort, 1...settings.practiceBlock) { "\($0) min" }

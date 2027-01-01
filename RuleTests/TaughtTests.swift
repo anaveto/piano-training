@@ -340,3 +340,62 @@ import Testing
         #expect(abs(strongest) <= 45, "\(strongest) cents")
     }
 }
+
+/// What the app says of the player's own playing: skills, check-ups, the count before the music.
+@MainActor struct TaughtSkillTests {
+    init() { begin() }
+
+    private func marks(_ ticks: [Int], _ beats: [[Int]]?) -> [Set<String>] {
+        Ability.reading(ticks.map { ($0, 60, 0) }, in: MusicKey(rawValue: 7), beats: beats).map { $0.intersection(["r.offbeat", "r.syncopes"]) }
+    }
+    /// Open Music Theory, "Compound Meter": in 6/8 the beat is a dotted quarter, 720 ticks. Two of them in each bar stand on the beat; in 3/4 the second one does not.
+    @Test func dottedQuartersInCompoundMetre() {
+        #expect(marks([0, 720, 1440, 2160], [[0, 720]]) == [[], [], [], []])
+        #expect(marks([0, 720, 1440, 2160], [[0, 480]])[1] == ["r.offbeat", "r.syncopes"])
+        // An eighth before the second beat that is held over it.
+        #expect(marks([0, 480, 1200], [[0, 720]])[1] == ["r.syncopes"])
+    }
+    /// A record from before the beats stood in it says nothing of them.
+    @Test func withoutBeatsNothingIsOffTheBeat() { #expect(marks([0, 720, 1440], nil) == [[], [], []]) }
+    /// "Simple Meter" and "Compound Meter": quarters in 3/4, dotted quarters in 6/8 and 9/8, halves in 2/2; 3/8 has three eighths.
+    @Test(arguments: [(Metre([3], 4), 480), (Metre([3, 3], 8), 720), (Metre([3, 3, 3], 8), 720), (Metre([2], 2), 960), (Metre([3], 8), 240)])
+    func beatsInTheRecord(_ metre: Metre, _ length: Int) {
+        var piece = Piece(exercise: 0, key: MusicKey(rawValue: 7), beats: metre.beats, unit: metre.unit, upbeat: 0, ticks: 4 * metre.ticks, notes: [], lines: [])
+        piece.counted = (0..<4).map { ($0 * metre.ticks, metre) }
+        #expect(Beats(piece).runs == [[0, length]])
+    }
+
+    /// Four beats before a piece in 3/4 are 3, 1, 2, 3: the second one begins a bar.
+    @Test func theCountShowsWhereABarBegins() {
+        #expect(Beats(Metre([3], 4)).strong(4) == [false, true, false, false])
+        #expect(Beats(Metre([4], 4)).strong(4) == [true, false, false, false] && Beats(Metre([3, 3], 8)).strong(2) == [true, false])
+    }
+
+    /// Three answers stand open in "Higher or lower" and two keys in "Keys of real pieces": one right answer in three or in two is luck. Two right ones say nothing yet, three do.
+    @Test(arguments: [(Subject.notes, "side"), (.theory, "home")]) func twoLuckyAnswersAreNotKnowing(_ subject: Subject, _ kind: String) throws {
+        let course = Course(subject, Settings(), scratch.appending(path: UUID().uuidString)), item = try #require(course.path.first { course.kind(of: $0) == kind })
+        course.waiting = [.init(item: "")]
+        course.startCheckUp()
+        for right in 1...3 {
+            course.placed(item, 1)
+            #expect(course.placement?.kinds?[kind]?.verdict == (right < 3 ? nil : 2), "after \(right)")
+        }
+    }
+
+    /// A small note with a stroke is short, one without it is long (dolmetsch.com, "Music theory online" 23). Where the picture does not show it and nothing else tells, the app says that it guessed, and the other way is one tap away.
+    @Test func aGuessedStrokeIsTold() throws {
+        var small = Sheet.Event(pitches: [Sheet.Pitch(key: 76, sharps: 0)], length: Sheet.Length(type: 8))
+        small.isGrace = true
+        var sheet = Sheet()
+        sheet.bars = [Sheet.Bar()]
+        sheet.bars[0].voices[0].events.insert(small, at: 0)
+        let place = Sheet.Place(bar: 0, voice: 0, event: 0)
+        let read = KnownPiece.strokes(sheet, [place], known: Sheet(), tops: [0], isBaroque: false)
+        #expect(read.guessed == [place])
+        let told = KnownPiece.otherwise(read.sheet, place, id: 1)
+        #expect(told.text.contains("bar 1 was not clear") && told.text.contains("with a stroke, short"))
+        var other = read.sheet
+        other = told.made(in: other)
+        #expect(!other.bars[0].voices[0].events[0].marks.contains("slash") && read.sheet.bars[0].voices[0].events[0].marks.contains("slash"))
+    }
+}

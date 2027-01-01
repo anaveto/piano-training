@@ -16,8 +16,8 @@ struct Ability: Identifiable, Hashable {
     var unit: String { subject.isPlayed ? "notes" : "answers" }
 
     private static let reading = ["right": "Right hand", "left": "Left hand", "signs.0": "Keys without signs", "sharps.1": "1 to 3 sharps", "sharps.4": "4 to 7 sharps", "flats.1": "1 to 3 flats", "flats.4": "4 to 7 flats",
-                                  "accidentals": "Accidentals", "ledger.0.up": "Right hand above the staff", "ledger.0.down": "Right hand below the staff", "ledger.1.up": "Left hand above the staff",
-                                  "ledger.1.down": "Left hand below the staff", "leap": "Leaps of a sixth and more", "two": "Two notes in one hand", "chords": "Chords of three and more in one hand",
+                                  "accidentals": "Accidentals", "ledger.0.up": "Right hand on ledger lines above", "ledger.0.down": "Right hand on ledger lines below", "ledger.1.up": "Left hand on ledger lines above",
+                                  "ledger.1.down": "Left hand on ledger lines below", "leap": "Leaps of a sixth and more", "two": "Two notes in one hand", "chords": "Chords of three and more in one hand",
                                   "offbeat": "Entries off the beat", "syncopes": "Syncopation", "triplets": "Triplets", "sixteenths": "Sixteenths", "against": "Different rhythms in the hands", "score": "Three and four staves"]
     private static let intervals = ["", "half step", "whole step", "minor third", "major third", "fourth", "tritone", "fifth", "minor sixth", "major sixth", "minor seventh", "major seventh", "octave"]
 
@@ -111,8 +111,13 @@ struct Ability: Identifiable, Hashable {
 
     /// What makes each note of a line of music hard to read. A quarter has 480 ticks.
     /// `isScore`: on more than two staves, where nothing stands far from them. `drawn`: the staff and the ledger lines of each note on the page
-    /// (`Piece.drawn`); where that is not known, the place without octave lines and in the usual clef.
-    static func reading(_ notes: [(tick: Int, key: Int, staff: Int)], in key: MusicKey, isScore: Bool = false, drawn: [(staff: Int, ledgers: Int)?] = []) -> [Set<String>] {
+    /// (`Piece.drawn`); where that is not known, the place without octave lines and in the usual clef. `beats`: where beats of another length begin (`Beats.runs`);
+    /// without them nobody knows what lies off the beat: a dotted quarter in 6/8 does not.
+    static func reading(_ notes: [(tick: Int, key: Int, staff: Int)], in key: MusicKey, isScore: Bool = false, drawn: [(staff: Int, ledgers: Int)?] = [], beats runs: [[Int]]? = nil) -> [Set<String>] {
+        func beat(at tick: Int) -> (begin: Int, length: Int) {
+            guard let own = runs?.last(where: { $0[0] <= tick }) ?? runs?.first, own.count == 2, own[1] > 0 else { return (tick / 480 * 480, 480) }
+            return (own[0] + Int((Double(tick - own[0]) / Double(own[1])).rounded(.down)) * own[1], own[1])
+        }
         var out = notes.enumerated().map { number, note -> Set<String> in
             var own: Set = ["r", signature(key.sharps), note.staff == 0 ? "r.right" : "r.left"]
             let (written, sign) = key.written(note.key), low = note.staff == 0 ? 30 : 18
@@ -130,7 +135,8 @@ struct Ability: Identifiable, Hashable {
         for staff in 0...1 {
             let moments = Dictionary(grouping: notes.indices.filter { notes[$0].staff == staff }) { notes[$0].tick }.sorted { $0.key < $1.key }, ticks = Set(moments.map(\.key))
             for (index, (tick, own)) in moments.enumerated() {
-                var all: [String] = [], beat = tick / 480 * 480
+                var all: [String] = []
+                let (beat, length) = beat(at: tick)
                 beats[staff][beat, default: []].insert(tick - beat)
                 if own.count > 1 { all.append(own.count == 2 ? "r.two" : "r.chords") }
                 // The nearest way from what the hand played before.
@@ -138,16 +144,15 @@ struct Ability: Identifiable, Hashable {
                     let before = moments[index - 1].value
                     if own.map({ note in before.map { abs(notes[$0].key - notes[note].key) }.min()! }).min()! >= 8 { all.append("r.leap") }
                 }
-                if tick != beat, !ticks.contains(beat) {
-                    all.append("r.offbeat")
+                if runs != nil, tick != beat {
+                    if !ticks.contains(beat) { all.append("r.offbeat") }
+                    if index + 1 < moments.count, moments[index + 1].key > beat + length { all.append("r.syncopes") }
                 }
-                beat += 480
-                if tick % 480 != 0, index + 1 < moments.count, moments[index + 1].key > beat { all.append("r.syncopes") }
                 for note in own { out[note].formUnion(all) }
             }
         }
         for (index, note) in notes.enumerated() {
-            let beat = note.tick / 480 * 480
+            let beat = beat(at: note.tick).begin
             if let one = beats[0][beat], let other = beats[1][beat], one.count > 1 || other.count > 1, !one.isSubset(of: other), !other.isSubset(of: one) { out[index].insert("r.against") }
         }
         return out
@@ -160,7 +165,7 @@ struct Ability: Identifiable, Hashable {
 final class SkillMap {
     /// Notes and answers that have the same abilities in them, counted together: "r r.left r.signs.0".
     typealias Rows = [String: Tally]
-    private struct Saved: Codable, Sendable { var version = 3, sizes: [String: Int] = [:], days: [String: Rows] = [:] }
+    private struct Saved: Codable, Sendable { var version = 4, sizes: [String: Int] = [:], days: [String: Rows] = [:] }
 
     /// The checks set another record.
     static var shared = SkillMap()
@@ -222,7 +227,7 @@ final class SkillMap {
 
     private struct Kind: Decodable { let kind: String }
     private struct Answer: Decodable { let notes: [Int]?, chord: String?, symbol: String?, played: [Int], right: Bool }
-    private struct Exercise: Decodable { let exercise: String, key: Int, hand: Int?, notes: [[Int]]; let share: Double?, shade: String?, shaded: Double?, even: Double?, figures: [String: [Double]]?, again: Bool? }
+    private struct Exercise: Decodable { let exercise: String, key: Int, hand: Int?, notes: [[Int]]; let share: Double?, shade: String?, shaded: Double?, even: Double?, figures: [String: [Double]]?, again: Bool?, beats: [[Int]]? }
 
     /// Counts a line of the record.
     nonisolated static func count(_ line: Data, in rows: inout Rows) {
@@ -259,7 +264,7 @@ final class SkillMap {
             var ids: [String] = []
             switch kind {
             case "reading", "free", "passage", "piece":
-                for (own, note) in zip(Ability.reading(notes.map { ($0[0], $0[1], $0[2]) }, in: MusicKey(rawValue: exercise.key), isScore: ["reading", "free"].contains(kind) && parts.last?.contains("/") == true, drawn: notes.map { $0.count > 8 ? ($0[7], $0[8]) : nil }), notes) { add(own, Double(note[3]) / 2) }
+                for (own, note) in zip(Ability.reading(notes.map { ($0[0], $0[1], $0[2]) }, in: MusicKey(rawValue: exercise.key), isScore: ["reading", "free"].contains(kind) && parts.last?.contains("/") == true, drawn: notes.map { $0.count > 8 ? ($0[7], $0[8]) : nil }, beats: exercise.beats), notes) { add(own, Double(note[3]) / 2) }
                 return
             case "rhythm":
                 ids = ["h"] + (parts.first.map { [Ratio($0) != nil ? "h.ratio.\($0)" : "h.\($0)"] } ?? [])

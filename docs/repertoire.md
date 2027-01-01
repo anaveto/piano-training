@@ -44,7 +44,7 @@ Its lists, its scores and its notes for the search are files that are not in thi
 4. The whole piece with the metronome.
 5. The whole piece, free. After it a curve shows the tempo bar by bar.
 
-Bars are numbered as in print: an upbeat has no number. The number stands at the beginning of each line, on the page and in print; Options has every bar, or none. Fingerings stand above the right hand and below the left one, unless the file places them. Repeats, endings and changes of tempo are not played yet.
+Bars are numbered as in print: an upbeat has no number. The number stands at the beginning of each line, on the page and in print; Options has every bar, or none. Fingerings stand above the right hand and below the left one, unless the file places them. Repeats and endings are played as printed in the readings and in the whole piece; a section has each bar once.
 
 ## Printing
 

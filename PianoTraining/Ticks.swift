@@ -89,6 +89,18 @@ struct Beats {
         return Beat(tick: zero + bar * metre.ticks + starts[own], length: lengths[own], isStrong: metre.strong.contains(starts[own]), part: all.first?.part ?? Self.part([metre]))
     }
 
+    /// Of so many beats before the music, which ones begin a bar, as the metronome strikes them: in 3/4 the first of four is a third beat.
+    func strong(_ count: Int) -> [Bool] { (0..<count).map { self[$0 - count].isStrong } }
+    /// Where beats of another length begin, each as its tick and its length. A bar of one beat counts by its three parts: a note on the second eighth of 3/8 is no syncopation.
+    var runs: [[Int]] {
+        let one = metre.lengths.count == 1 ? 1920 / metre.unit : nil
+        return all.reduce(into: [[Int]]()) { out, beat in
+            let length = one ?? beat.length
+            if let last = out.last, last[1] == length, (beat.tick - last[0]) % length == 0 { return }
+            out.append([beat.tick, length])
+        }
+    }
+
     /// How long so many beats are that come before another one, in ticks.
     func span(_ count: Int, before number: Int = 0) -> Int { self[number].tick - self[number - count].tick }
 
