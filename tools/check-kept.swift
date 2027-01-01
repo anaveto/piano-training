@@ -224,7 +224,8 @@ let left: [(places: String, why: String)] = [
 ]
 
 /// Numbers that stand in another measure now, where the one beside the first comes out as the first does, and those that are tried. What got faster went by per cent, by five beats at least: 7 % and 9 % of 60 were five beats as 8 % was.
-let measured: [String: [Any]] = ["push.faster": [20, 30]]
+/// The eight levels of loudness count together, each above the one before: others, and not one fewer.
+let measured: [String: [Any]] = ["push.faster": [20, 30], "levels": [[20, 30, 42, 54, 66, 80, 94, 108]]]
 
 /// Each value of an earlier version is another one than at first: it is read, and stands where it did or moves on.
 func chosen(_ name: String, _ all: [String: Any], _ known: [String: [String]]) {
