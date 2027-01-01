@@ -416,7 +416,10 @@ struct Question {
             let chords = Self.cadence(key, on: room), place = room.lying(chords.joined())
             next.sounds = zip(before, chords).flatMap { chord, keys in Set(keys.map(place)).sorted().map { Sheet.Sounding(key: $0, on: chord[0].on, off: chord[0].off, velocity: chord[0].velocity) } } + [note.at(note.key + 12 * octaves)]
         }
-        if octaves == 0 { return next }
+        if octaves == 0 {
+            next.seat(on: room)
+            return next
+        }
         (next.answer, next.given) = (answer.map { $0.map { $0.up(octaves) } }, given.map { $0.map { $0.up(octaves) } })
         for index in sounds.indices where kind != .degree { next.sounds[index] = sounds[index].at(sounds[index].key + 12 * octaves) }
         if let side, let first = next.given.first?.first, let second = next.answer.first?.first { next.says = Self.says(side, first, second) }
@@ -426,7 +429,26 @@ struct Question {
             hand == nil || staff == hand || own.contains { $0.notes.contains { $0.key >= low } } ? own.map { Part(notes: $0.notes.map { $0.up(octaves) }, start: $0.start, end: $0.end) } : own
         }
         if isRow || isLine, let hand, parts.indices.contains(hand) { next.write(line: next.parts[hand]) }
+        next.seat(on: room)
         return next
+    }
+    /// The chords over a bass that is asked for, and the bass below chords, lie on the keys as well: what sounds beyond them would be looked for in vain. The bass stays the lowest: a note that has no key above it is left out. Chords that leave no key below them have their bass on its lowest one.
+    @MainActor private mutating func seat(on room: Room) {
+        guard let hand, parts.count == 2, kind == .bass || kind == .progression else { return }
+        let keys = room.range.lowerBound + Room.moved...room.range.upperBound + Room.moved, other = 1 - hand, starts = Set(sounds.map(\.on)).sorted()
+        var all: [Sheet.Sounding] = []
+        for place in parts[other].indices where starts.indices.contains(place) {
+            let part = parts[other][place], low = parts[hand][place].notes.map(\.key).min() ?? 0, moment = sounds.filter { $0.on == starts[place] }
+            let notes = part.notes.compactMap { note -> Written? in
+                let there = keys.filter { $0 % 12 == note.key % 12 }, best = there.filter { hand == 1 ? $0 > low : $0 < low }.min { abs($0 - note.key) < abs($1 - note.key) }
+                return (best ?? (hand == 1 ? nil : there.first)).map { note.up(($0 - note.key) / 12) }
+            }
+            parts[other][place] = Part(notes: notes, start: part.start, end: part.end)
+            // The chord stands before its bass.
+            let beside = notes.map { (hand == 1 ? moment[0] : moment[moment.count - 1]).at($0.key) }
+            all += hand == 1 ? beside + moment.suffix(1) : moment.dropLast() + beside
+        }
+        sounds = all
     }
     /// A line by itself stands in the clef that it lies in.
     private mutating func write(line: [Part]) {
