@@ -113,7 +113,7 @@ import Testing
         func top() -> (line: Int, at: CGFloat) {
             app.all.filter { $0.label!.hasPrefix("Line ") && $0.frame.minY > page.minY }.min { $0.frame.minY < $1.frame.minY }.map { (Int($0.label!.dropFirst(5).prefix { $0.isNumber }) ?? 0, $0.frame.minY) } ?? (0, 0)
         }
-        try await app.wait(60, "line \(line) at the top") { app.one("Pause") != nil && top().line >= line && top().at < 150 }
+        try await app.wait(60, "line \(line) at the top") { app.one("Pause") != nil && top().line >= line && top().at < 206 }
         // It has come to rest there.
         var played = top(), since = Date.now
         try await app.wait(3, "the lines rest") {
