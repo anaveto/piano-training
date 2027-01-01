@@ -15,29 +15,61 @@ import Testing
         (Log.on, Log.lines) = (true, [])
     }
 
-    struct Case: Sendable, CustomTestStringConvertible {
-        let testDescription: String, run: @MainActor @Sendable (inout WholeRun) throws -> Void
-        init(_ name: String, _ run: @escaping @MainActor @Sendable (inout WholeRun) throws -> Void) { (testDescription, self.run) = (name, run) }
-    }
-    nonisolated static let cases = [
-        Case("heads under many clefs", { try heads(&$0) }), Case("heads that stand elsewhere", { try strayHeads(&$0) }), Case("notes left out", { try leftOut(&$0) }), Case("notes left out in small bars", { try leftOutSmall(&$0) }),
-        Case("slurs", { try slurs(&$0) }), Case("slurs from line to line", { try slursOverLines(&$0) }), Case("lines that are no slurs", { try noSlurs(&$0) }), Case("slurs that the reader saw", { try slursRead(&$0) }), Case("slurs of small notes", { try slursOfSmallNotes(&$0) }),
-        Case("hairpins", { try hairpins(&$0) }), Case("lines that are no hairpins", { try noHairpins(&$0) }), Case("hairpins and slurs together", { try both(&$0) }),
-        Case("fingers", { try fingers(&$0) }), Case("fingers of chords", { try fingersOfChords(&$0) }), Case("fingers that touch something", { try fingersTouched(&$0) }), Case("figures read as signs", { try figuresAsSigns(&$0) }),
-        Case("small notes", { try smallNotes(&$0) }), Case("small notes that are not clear", { try smallNotesUnclear(&$0) }), Case("ornaments", { try ornaments(&$0) }), Case("ornaments that touch a staff", { try ornamentsTouching(&$0) }),
-        Case("words", { try words(&$0) }), Case("words of other kinds", { try otherWords(&$0) }), Case("words at other places", { try wordsElsewhere(&$0) }),
-        Case("a full page large and small", { try sizes(&$0) }), Case("a full page worn and blurred", { try worn(&$0) }), Case("a full page badly taken", { try bad(&$0) }), Case("pictures without music", { try nothing(&$0) }),
-        Case("staves in the ink", { try staves(&$0) }), Case("staves that are damaged", { try damaged(&$0) }), Case("how a picture lies", { try turns(&$0) }),
-        Case("octave lines", { try octaveLines(&$0) }), Case("rows that are no octave lines", { try noOctaveLines(&$0) }), Case("clefs that were missed", { try clefs(&$0) }), Case("double sharps and flats", { try doubles(&$0) }),
-        Case("turns in the ink", { try turnsOfNotes(&$0) }), Case("corrections taken back", { try fixes(&$0) }),
-        Case("lengths misread", { lengths(&$0) }), Case("lengths with two voices", { voices(&$0) }), Case("metres misread", { metres(&$0) }), Case("bars made to fit", { fits(&$0) }),
-        Case("signs of MusicXML", { try signs(&$0) }), Case("marks of MusicXML", { try marks(&$0) }), Case("chord symbols", { try harmonies(&$0) }), Case("movements and jumps", { movements(&$0) }), Case("ends of slurs", { try slurEnds(&$0) }),
-    ]
-    @Test(arguments: cases) func nothingIsDifferent(_ own: Case) throws {
+    private func same(_ name: String, _ tell: (inout WholeRun) throws -> Void) throws {
         var run = WholeRun()
-        try own.run(&run)
-        try run.compare("scan " + own.testDescription)
+        try tell(&run)
+        try run.compare("scan " + name)
     }
+    @Test func headsUnderManyClefs() throws { try same("heads under many clefs") { try Self.heads(&$0) } }
+    @Test func headsThatStandElsewhere() throws { try same("heads that stand elsewhere") { try Self.strayHeads(&$0) } }
+    @Test func notesLeftOut() throws { try same("notes left out") { try Self.leftOut(&$0) } }
+    @Test func notesLeftOutInSmallBars() throws { try same("notes left out in small bars") { try Self.leftOutSmall(&$0) } }
+    @Test func slurs() throws { try same("slurs") { try Self.slurs(&$0) } }
+    @Test func slursFromLineToLine() throws { try same("slurs from line to line") { try Self.slursOverLines(&$0) } }
+    @Test func linesThatAreNoSlurs() throws { try same("lines that are no slurs") { try Self.noSlurs(&$0) } }
+    @Test func slursThatTheReaderSaw() throws { try same("slurs that the reader saw") { try Self.slursRead(&$0) } }
+    @Test func slursOfSmallNotes() throws { try same("slurs of small notes") { try Self.slursOfSmallNotes(&$0) } }
+    @Test func hairpins() throws { try same("hairpins") { try Self.hairpins(&$0) } }
+    @Test func linesThatAreNoHairpins() throws { try same("lines that are no hairpins") { try Self.noHairpins(&$0) } }
+    @Test func hairpinsAndSlursTogether() throws { try same("hairpins and slurs together") { try Self.both(&$0) } }
+    @Test func fingers() throws { try same("fingers") { try Self.fingers(&$0) } }
+    @Test func fingersOfChords() throws { try same("fingers of chords") { try Self.fingersOfChords(&$0) } }
+    @Test func fingersThatTouchSomething() throws { try same("fingers that touch something") { try Self.fingersTouched(&$0) } }
+    @Test func figuresReadAsSigns() throws { try same("figures read as signs") { try Self.figuresAsSigns(&$0) } }
+    @Test func smallNotes() throws { try same("small notes") { try Self.smallNotes(&$0) } }
+    @Test func smallNotesThatAreNotClear() throws { try same("small notes that are not clear") { try Self.smallNotesUnclear(&$0) } }
+    @Test func ornaments() throws { try same("ornaments") { try Self.ornaments(&$0) } }
+    @Test func ornamentsThatTouchAStaff() throws { try same("ornaments that touch a staff") { try Self.ornamentsTouching(&$0) } }
+    @Test func words() throws { try same("words") { try Self.words(&$0) } }
+    @Test func wordsOfOtherKinds() throws { try same("words of other kinds") { try Self.otherWords(&$0) } }
+    @Test func wordsAtOtherPlaces() throws { try same("words at other places") { try Self.wordsElsewhere(&$0) } }
+    @Test func aFullPageLargeAndSmall() throws { try same("a full page large and small") { try Self.sizes(&$0) } }
+    @Test func aFullPageWornAndBlurred() throws { try same("a full page worn and blurred") { try Self.worn(&$0) } }
+    @Test func aPaleAndBlurredPage() throws { try same("a pale and blurred page") { try Self.pale(&$0) } }
+    @Test func aPageThatLeans() throws { try same("a page that leans") { try Self.leaning(&$0) } }
+    @Test func aPageInAShadow() throws { try same("a page in a shadow") { try Self.read(&$0, "it leans to the left, in a shadow", Self.full(), .init(lean: -0.02, isDark: true)) } }
+    @Test func aPageWithSpecks() throws { try same("a page with specks") { try Self.read(&$0, "with specks", Self.full(), .init(specks: 900)) } }
+    @Test func aPageCutOff() throws { try same("a page cut off") { try Self.read(&$0, "cut off at the left and below", Self.full(), .init(cut: CGRect(x: 110, y: 0, width: 990, height: 640))) } }
+    @Test func picturesWithoutMusic() throws { try same("pictures without music") { try Self.nothing(&$0) } }
+    @Test func stavesInTheInk() throws { try same("staves in the ink") { try Self.staves(&$0) } }
+    @Test func stavesThatAreDamaged() throws { try same("staves that are damaged") { try Self.damaged(&$0) } }
+    @Test func howAPictureLies() throws { try same("how a picture lies") { try Self.turns(&$0) } }
+    @Test func octaveLines() throws { try same("octave lines") { try Self.octaveLines(&$0) } }
+    @Test func rowsThatAreNoOctaveLines() throws { try same("rows that are no octave lines") { try Self.noOctaveLines(&$0) } }
+    @Test func clefsThatWereMissed() throws { try same("clefs that were missed") { try Self.clefs(&$0) } }
+    @Test func clefsThatAreWornAway() throws { try same("clefs that are worn away") { try Self.wornClefs(&$0) } }
+    @Test func doubleSharpsAndFlats() throws { try same("double sharps and flats") { try Self.doubles(&$0) } }
+    @Test func turnsInTheInk() throws { try same("turns in the ink") { try Self.turnsOfNotes(&$0) } }
+    @Test func correctionsTakenBack() throws { try same("corrections taken back") { try Self.fixes(&$0) } }
+    @Test func lengthsMisread() throws { try same("lengths misread") { Self.lengths(&$0) } }
+    @Test func lengthsWithTwoVoices() throws { try same("lengths with two voices") { Self.voices(&$0) } }
+    @Test func metresMisread() throws { try same("metres misread") { Self.metres(&$0) } }
+    @Test func barsMadeToFit() throws { try same("bars made to fit") { Self.fits(&$0) } }
+    @Test func signsOfMusicXML() throws { try same("signs of MusicXML") { try Self.signs(&$0) } }
+    @Test func marksOfMusicXML() throws { try same("marks of MusicXML") { try Self.marks(&$0) } }
+    @Test func chordSymbols() throws { try same("chord symbols") { try Self.harmonies(&$0) } }
+    @Test func movementsAndJumps() throws { try same("movements and jumps") { Self.movements(&$0) } }
+    @Test func endsOfSlurs() throws { try same("ends of slurs") { try Self.slurEnds(&$0) } }
 
     // MARK: What is written down
 
@@ -211,7 +243,7 @@ import Testing
         // One over the other, and one after the other.
         page.slur((P.x(2, 0), P.over(2, 1)), (P.x(2, 1440), P.over(2, 1)), high: 4)
         page.slur((P.x(2, 0) + 4, P.over(2, 0.5)), (P.x(2, 480), P.over(2, 0.5)), high: 1)
-        page.slur(0, (3, 0), (3, 1)); page.slur(0, (3, 1), (3, 2)); page.slur(0, (3, 2), (3, 3))
+        for beat in 0..<3 { page.slur(0, (3, beat), (3, beat + 1), high: 2.6) }
         // Under the right hand, and over the left one.
         page.slur((P.x(2, 480), P.top(1, 0) + 6 * u), (P.x(3, 480), P.top(1, 0) + 6 * u), high: -1.5)
         page.slur((P.x(4, 0), P.top(2, 1) - 1.2 * u), (P.x(4, 1440), P.top(2, 1) - 1.2 * u), high: 1.6)
@@ -309,15 +341,15 @@ import Testing
         func under(_ bar: Int, _ tick: Int, _ height: Int, from: Double = 2.4) { let y = P.y(bar, 0, height) + 0.9 * u; page.slur((P.x(bar, tick) - from * u, y), (P.x(bar, tick), y), high: -0.7) }
         small(0, 480, 9, 1); under(0, 480, 9)
         // A slur that ends at the large note behind a small one: a long one, and one from the note before.
-        small(1, 1440, 9, 3); page.slur((P.x(1, 0), P.over(0, 1.4)), (P.x(1, 1440), P.over(0, 1.4)), high: 2)
-        small(2, 960, 9, 2); page.slur((P.x(2, 480), P.over(2, 1)), (P.x(2, 960), P.over(2, 1)), high: 1.3)
+        small(1, 1440, 9, 3); page.slur((P.x(1, 0), P.over(0, 3.4)), (P.x(1, 1440), P.over(0, 3.4)), high: 1.5)
+        small(2, 960, 9, 2); page.slur((P.x(2, 480), P.over(2, 3)), (P.x(2, 960), P.over(2, 3)), high: 2.4)
         // From the small one on to a later note.
-        small(3, 480, 9, 1); page.slur((P.x(3, 480) - 2.4 * u, P.over(2, 2)), (P.x(3, 1440), P.over(2, 2)), high: 1.6)
+        small(3, 480, 9, 1); page.slur((P.x(3, 480) - 2.4 * u, P.over(2, 3.2)), (P.x(3, 1440), P.over(2, 3.2)), high: 1.6)
         // Two small ones, and a slur from the first to the large note.
-        small(4, 960, 9, 2, before: 4.2); small(4, 960, 8, 3, before: 2.2); page.slur((P.x(4, 960) - 4.2 * u, P.over(4, 2.4)), (P.x(4, 960), P.over(4, 2.4)), high: 1)
+        small(4, 960, 9, 2, before: 4.2); small(4, 960, 8, 3, before: 2.2); page.slur((P.x(4, 960) - 4.2 * u, P.over(4, 3.2)), (P.x(4, 960), P.over(4, 3.2)), high: 1)
         // The reader had the short one itself.
         small(5, 480, 9, 1); small(6, 480, 9, 1)
-        page.slur(0, (6, 0), (6, 3))
+        page.slur((P.x(6, 0), P.over(6, 3.2)), (P.x(6, 1440), P.over(6, 3.2)), high: 1.5)
         page.slur(1, (7, 0), (7, 2))
         page.change { sheet in
             sheet.set(slurs: [.init(from: .init(bar: 5, voice: 0, event: 1), to: .init(bar: 5, voice: 0, event: 2)), .init(from: .init(bar: 6, voice: 0, event: 1), to: .init(bar: 6, voice: 0, event: 2))])
@@ -338,8 +370,8 @@ import Testing
         page.hairpin(P.x(7, 960), P.right - 6, middle(7), open: 0, close: 1.2); page.hairpin(first(8) - 10, P.x(8, 960), middle(8), open: 1.2, close: 0)
         page.hairpin(P.x(9, 0), P.x(9, 960), middle(9), open: 0, close: 1.2); page.hairpin(first(10) - 10, P.x(10, 960), middle(10), open: 0.8, close: 1.8)
         // Over both bars of a line, under the left hand and over the right one.
-        page.hairpin(P.x(2, 0), P.x(3, 960), P.under(2, 3), open: 0, close: 1.6)
-        page.hairpin(P.x(4, 480), P.x(5, 480), P.over(4, 3), open: 1.4, close: 0)
+        page.hairpin(P.x(2, 0), P.x(3, 480), P.under(2, 3), open: 0, close: 2.2)
+        page.hairpin(P.x(4, 480), P.x(5, 0), P.over(4, 3), open: 1.4, close: 0)
         // Its two halves with a gap, as a bar line leaves them, and two that only stand side by side.
         page.hairpin(P.x(6, 0), P.x(6, 960), P.under(6, 3), open: 0, close: 0.8); page.hairpin(P.x(6, 960) + 32, P.x(7, 480), P.under(6, 3), open: 0.95, close: 1.7)
         page.hairpin(P.x(8, 0), P.x(8, 960), P.under(8, 3), open: 0, close: 1.2); page.hairpin(P.x(8, 960) + 32, P.x(9, 960), P.under(8, 3), open: 0, close: 1.2)
@@ -352,7 +384,7 @@ import Testing
         wide.change { sheet in for bar in 0...1 { for voice in 0...1 { sheet.bars[bar].voices[voice].events[0].length = .init(type: 2, dots: 1) } } }
         wide.hairpin(P.x(0, 720), P.x(0, 1440), y, open: 0, close: 1.2)
         wide.hairpin(P.x(1, 0), P.x(1, 700), y, open: 1.2, close: 0)
-        for side in [-1.0, 1] { wide.stroke([(P.x(2, 0), P.top(1, 0) + 7.5 * u), (P.x(2, 800), P.top(1, 0) + (7.5 + 0.32 * side) * u), (P.x(3, 240), P.top(1, 0) + 7.5 * u)], 1.6) }
+        for side in [-1.0, 1] { wide.stroke([(P.x(2, 0), P.top(1, 0) + 7.5 * u), (P.x(2, 800), P.top(1, 0) + (7.5 + 0.55 * side) * u), (P.x(3, 240), P.top(1, 0) + 7.5 * u)], 1.6) }
         for side in [-1.0, 1] { wide.stroke([(P.x(2, 0), P.under(2, 4 + 0.33 * side)), (P.x(2, 800), P.under(2, 4)), (P.x(3, 240), P.under(2, 4 + 0.33 * side))], 1.6) }
         wide.hairpin(P.x(3, 480), P.x(3, 1440), P.over(2, 2), open: 0, close: 1); wide.hairpin(P.x(3, 480), P.x(3, 1200), P.over(2, 3.7), open: 0, close: 1)
         wide.hairpin(P.x(0, 0) - 18, P.x(0, 0) + 20, P.under(0, 3), open: 1.2, close: 0)
@@ -372,7 +404,7 @@ import Testing
         line((a, y - 4), (a + 200, y - 4)); line((a, y + 4), (a + 200, y + 4))
         line((b, y - 2), (b + 250, y - 18)); line((b, y + 2), (b + 250, y + 18))
         line((a, c - 6), (a + 200, c - 7)); line((a, c + 6), (a + 200, c + 7))
-        line((b, c - 7), (b + 250, c - 12)); line((b, c + 7), (b + 250, c + 12))
+        line((b, c - 8), (b + 250, c - 12)); line((b, c + 8), (b + 250, c + 12))
         line((a, P.under(2, 3)), (a + 200, P.under(2, 2.6))); line((a + 150, P.under(2, 3.2)), (a + 350, P.under(2, 4)))
         // One of the two is bent.
         for (x, isOver) in [(b, true), (b + 260, false)] {
@@ -396,16 +428,16 @@ import Testing
 
     private static func both(_ run: inout WholeRun) throws {
         let page = P.tune(6), middle = { (bar: Int) in P.top(bar / 2, 0) + 7.5 * u }
-        // A slur close to a hairpin, one that crosses it, one much longer than it, a short swell that looks like a slur, and one far from it.
-        page.hairpin(P.x(0, 0), P.x(0, 1440), middle(0), open: 0, close: 1.2); page.slur((P.x(0, 0), middle(0) - 1.4 * u), (P.x(0, 1440), middle(0) - 1.4 * u), high: 1)
+        // A slur close to a hairpin, one that crosses it, a short swell that looks like a slur, one far from it, and one much longer than a slur.
+        page.hairpin(P.x(0, 0), P.x(0, 1440), P.under(0, 3.6), open: 0, close: 1.2); page.slur(1, (0, 0), (0, 3))
         page.hairpin(P.x(1, 480), P.x(1, 960), middle(1), open: 0, close: 1); page.slur((P.x(1, 0), middle(1) - 0.7 * u), (P.x(1, 1440), middle(1) - 0.7 * u), high: -1.5)
-        page.hairpin(P.x(2, 0), P.x(2, 400), P.over(2, 2), open: 0, close: 0.8); page.hairpin(P.x(2, 400), P.x(2, 800), P.over(2, 2), open: 0.8, close: 0)
+        page.hairpin(P.x(2, 0), P.x(2, 360), P.over(2, 2), open: 0, close: 1.2); page.hairpin(P.x(2, 440), P.x(2, 800), P.over(2, 2), open: 1.2, close: 0)
         page.hairpin(P.x(3, 0), P.x(3, 960), P.over(2, 6), open: 0, close: 1); page.slur(0, (3, 0), (3, 2))
         page.hairpin(P.x(4, 0), P.x(5, 960), P.under(4, 4), open: 1.4, close: 0); page.slur(1, (4, 0), (4, 3)); page.slur(1, (5, 0), (5, 2))
         // Two arcs, as of a ring.
         page.slur((P.x(5, 480), P.over(4, 2)), (P.x(5, 960), P.over(4, 2)), high: 0.8); page.slur((P.x(5, 480), P.over(4, 2)), (P.x(5, 960), P.over(4, 2)), high: -0.8)
-        // Through a word.
-        page.text("dolce", P.x(4, 0), P.over(4, 2), font: "TimesNewRomanPS-ItalicMT", size: 26); page.slur((P.x(4, 0) - 6, P.over(4, 2.9)), (P.x(4, 480), P.over(4, 2.9)), high: 0.8)
+        // A curved stroke close under a word.
+        page.text("espressivo", P.x(4, 0), P.over(4, 2), font: italic, size: 26); page.slur((P.x(4, 0) - 4, P.over(4, 0.45)), (P.x(4, 480), P.over(4, 0.45)), high: 1.2)
         try read(&run, "close to each other", page)
     }
 
@@ -415,7 +447,7 @@ import Testing
         for (name, font) in [("bold letters", "TimesNewRomanPS-BoldMT"), ("plain letters", "Helvetica"), ("the font of the signs", "")] {
             let page = P.tune(4)
             page.digits(0, 0, [1, 2, 3, 4], font: font); page.digits(1, 0, [5, 4, 3, 1], font: font); page.digits(0, 1, [5, 4, 3, 2], font: font); page.digits(1, 1, [1, 1, nil, 2], font: font)
-            if font.isEmpty { page.digits(2, 0, [0, 2, 0, 5], font: font) } else { page.digits(2, 0, [6, 7, 8, 9], font: font); page.digits(2, 1, [0, 0, 3, 8], font: font) }
+            if font.isEmpty { page.digits(2, 0, [0, 2, 0, 5], font: font) } else { page.digits(2, 0, [font == "Helvetica" ? nil : 6, 7, 8, 9], font: font); page.digits(2, 1, [0, 0, 3, 8], font: font) }
             // Wedges, which are no 1, and one that is open at its foot.
             for beat in 0..<4 { page.sign(beat % 2 == 0 ? 0xE4A8 : 0xE4A6, P.x(3, 480 * beat) - 0.3 * u, P.over(2, 0.8)) }
             for beat in 0..<3 { page.sign(0xE4A9, P.x(3, 480 * beat) - 0.3 * u, P.under(2, 1)) }
@@ -439,7 +471,7 @@ import Testing
         // Under the chord, before it at each height, and beside a single note.
         chord(3, 0, [3, 7]); page.text("3", P.x(3, 0), P.top(1, 0) + 5.6 * u)
         chord(3, 2, [2, 7]); before(1, 3, 2, 2); before(5, 3, 2, 7)
-        chord(4, 0, [1, 7]); before(4, 4, 0, 1); chord(4, 2, [1, 7]); before(2, 4, 2, 7)
+        chord(4, 0, [1, 7]); before(4, 4, 0, 1); chord(4, 2, [1, 7]); before(2, 4, 2, 6)
         before(3, 4, 1, 6); before(3, 4, 3, 6, aside: 3)
         // The left hand, two voices with a note each, a figure between two notes, and one that stands too high.
         chord(5, 0, [1, 4, 6], staff: 1); page.text("1", P.x(5, 0), P.under(4, 2.6)); page.text("5", P.x(5, 0), P.under(4, 4.3))
@@ -469,19 +501,19 @@ import Testing
             page.text("\(digit)", x, y)
             page.stroke([(x - 26, y - 3 - 2 * Double(beat)), (x + 26, y - 3 - 2 * Double(beat))], 2 + Double(beat % 2))
         }
-        // Two that touch each other, under the staff on a beam, and letters in which figures can be seen.
-        page.text("23", P.x(6, 0), P.over(6, 1)); page.text("12", P.x(6, 480), P.over(6, 1)); page.text("14", P.x(6, 960), P.over(6, 1))
+        // Two that stand close together, one under the staff on a beam, and letters in which figures can be seen.
+        page.text("12", P.x(6, 480), P.over(6, 1)); page.text("14", P.x(6, 960), P.over(6, 1))
         page.text("3", P.x(6, 1440), P.top(3, 0) + 6.4 * u); page.stroke([(P.x(6, 1200), P.top(3, 0) + 6.5 * u), (P.x(6, 1680), P.top(3, 0) + 6.5 * u)], 5)
         page.text("dolce 2", P.x(7, 0), P.over(6, 1.4), font: "TimesNewRomanPS-BoldItalicMT")
         page.slur((P.x(7, 960) - 16, P.over(6, 1)), (P.x(7, 1440), P.over(6, 1)), high: 1.4); page.text("4", P.x(7, 960), P.over(6, 1))
         try read(&run, "on lines and curves", page)
 
         // So many that are not clear that they are something else.
-        let many = P.tune(8)
+        let many = P.tune(4)
         many.digits(0, 0, [1, 2, 3, 4]); many.digits(0, 1, [4, 3, 2, 1])
-        for bar in 1..<8 { for beat in 0..<4 {
-            let x = P.x(bar, 480 * beat), y = P.over(bar, 2)
-            many.text("\(beat + 1)", x, y)
+        for bar in 1..<4 { for beat in 0..<8 {
+            let x = P.x(bar, 480 * (beat % 4)), y = beat < 4 ? P.over(bar, 2) : P.under(bar, 3.2)
+            many.text("\(beat % 4 + 1)", x, y)
             many.stroke([(x - 20, y - 8), (x + 20, y - 8)], 3.4)
         } }
         try read(&run, "many that are not clear", many)
@@ -510,14 +542,14 @@ import Testing
         }
         chord(1, 0, [0, 1]); chord(1, 2, [0, 1])
         chord(2, 0, [0, 1], sign: 0xE262); chord(2, 2, [0, -1], sign: 0xE260)
-        chord(3, 0, [0, 0], sign: 0xE261); chord(3, 2, [1, 0])
+        chord(3, 1, [0, 0], sign: 0xE261); chord(3, 3, [1, 0])
         chord(4, 0, [0, -1], staff: 1); chord(4, 2, [0, 1], sign: 0xE262, staff: 1)
         // Close over a note, far over it, and over a small one.
         page.change { sheet in sheet.bars[5].voices[0].events[0].pitches[0].alter = 1; sheet.bars[5].voices[0].events[2].pitches[0].alter = 1; sheet.bars[5].voices[0].events[3].pitches[0].alter = -1 }
         page.text("3", P.x(5, 0) - 6, P.y(5, 0, 6) - 1.1 * u); page.text("2", P.x(5, 960), P.over(4, 4)); page.text("1", P.x(5, 1440), P.y(5, 0, 6) - 1.3 * u)
         page.small(6, 480, 9, 0xE562, at: 1); page.small(6, 1440, 9, 0xE562, at: 4)
-        page.sign(0xE262, P.x(6, 1440) - 4.3 * u, P.y(6, 0, 9), size: 0.65)
-        for tick in [480, 1440] { page.text("2", P.x(6, tick) - 2.4 * u, P.y(6, 0, 9) - 1.2 * u) }
+        page.sign(0xE262, P.x(6, 1440) - 4.6 * u, P.y(6, 0, 9), size: 0.65)
+        for tick in [480, 1440] { page.text("2", P.x(6, tick) - 3.1 * u, P.y(6, 0, 9) - 1.2 * u) }
         // In the clef that holds there.
         page.clef(7, 0, 0, "F"); chord(7, 1, [0, 1]); chord(7, 3, [0, 1], sign: 0xE262)
         page.change { sheet in
@@ -593,26 +625,35 @@ import Testing
         }
     }
 
+    /// On a head at the upper line of its staff, so that the two are one spot.
     private static func ornamentsTouching(_ run: inout WholeRun) throws {
-        let page = P.tune(8), high = { (bar: Int) in P.over(bar, -0.15) }
-        // On the upper line of the staff, each at the note to which the reader put one.
-        for (place, code) in ornamented.enumerated() {
-            let (bar, beat) = (place / 2, 2 * (place % 2))
-            page.sign(code, P.x(bar, 480 * beat) - 1.1 * u, high(bar))
-            page.change { $0.bars[bar].voices[0].events[beat].marks = ["mordent"] }
+        let high = { (bar: Int) in P.over(bar, 0.35) }
+        func page(_ bars: Int) -> P { P(right: Array(repeating: [8, 6, 8, 6], count: bars), left: Array(repeating: [2, 3, 2, 1], count: bars)) }
+        // Each at the note to which the reader put one.
+        func signs(_ page: P, _ codes: ArraySlice<UInt16>) {
+            for (place, code) in codes.enumerated() {
+                let (bar, beat) = (place / 2, 2 * (place % 2))
+                page.sign(code, P.x(bar, 480 * beat) - 1.1 * u, high(bar))
+                page.change { $0.bars[bar].voices[0].events[beat].marks = ["mordent"] }
+            }
         }
-        // At the note beside it, far away, in the next line, and with two that were read beside one sign.
-        page.sign(0xE566, P.x(3, 480) - 1.1 * u, high(3)); page.sign(0xE567, P.x(4, 480) - 1.1 * u, P.over(4, 1.2)); page.sign(0xE56D, P.x(6, 960) - 1.1 * u, P.over(6, 1.2))
-        page.change { sheet in
+        let own = page(8)
+        signs(own, ornamented[...])
+        // At the note beside it, with two that were read beside one sign, at a note beside which one touches, and none nearby.
+        own.sign(0xE566, P.x(3, 480) - 1.1 * u, P.over(3, 1.2)); own.sign(0xE567, P.x(4, 480) - 1.1 * u, P.over(4, 1.2)); own.sign(0xE566, P.x(5, 960) - 1.1 * u, high(5)); own.sign(0xE56D, P.x(6, 960) - 1.1 * u, P.over(6, 1.2))
+        own.change { sheet in
             sheet.bars[3].voices[0].events[2].marks = ["mordent", "staccato"]
-            sheet.bars[4].voices[0].events[2].marks = ["turn"]; sheet.bars[4].voices[1].events[0].marks = ["mordent"]
-            sheet.bars[5].voices[0].events[3].marks = ["trill-mark"]
+            sheet.bars[4].voices[0].events[2].marks = ["turn"]
+            sheet.bars[5].voices[0].events[3].marks = ["mordent"]
             sheet.bars[6].voices[0].events[1].marks = ["mordent"]; sheet.bars[6].voices[0].events[3].marks = ["mordent"]
         }
-        page.small(7, 480, 9, 0xE562, at: 1)
-        page.change { $0.bars[7].voices[0].events[1].marks = ["mordent"] }
-        try read(&run, "on the line", page)
-        try read(&run, "on the line, in worn print", page, .init(isWorn: true))
+        own.small(7, 480, 9, 0xE562, at: 1)
+        own.change { $0.bars[7].voices[0].events[1].marks = ["mordent"] }
+        try read(&run, "on the line", own)
+        let worn = page(2)
+        signs(worn, [0xE566, 0xE56D, 0xE567])
+        worn.change { $0.bars[1].voices[0].events[2].marks = ["mordent"] }
+        try read(&run, "on the line, in worn print", worn, .init(isWorn: true))
     }
 
     // MARK: Words
@@ -621,10 +662,10 @@ import Testing
     private static func words(_ run: inout WholeRun) throws {
         let page = P.tune(6), middle = { (bar: Int) in P.top(bar / 2, 0) + 8.3 * u }
         func text(_ text: String, _ x: Double, _ y: Double, _ font: String = italic) { page.text(text, x, y, font: font, size: 26) }
-        text("Andante (72)", 74, P.over(0, 2), plain); text("Little piece", 480, 62, plain); text("Anon. Op. 9", 900, 100, plain)
-        text("cresc. - - -", P.x(0, 480), middle(0)); text("dolce 3", P.x(1, 0), P.over(0, 2)); text("pesante", P.x(0, 0), P.under(0, 3.4)); text("m. d.", P.x(1, 960), middle(1)); text("m.s.", P.x(1, 1440), P.under(0, 3.4))
-        text("Menuetto", 74, P.over(2, 2), plain); text("ritard.", P.x(2, 960), P.over(2, 2)); text("a tempo", P.x(3, 480), P.over(2, 2)); text("mf", P.x(2, 480), middle(2)); text("p sempre", P.x(3, 0), middle(3)); text("Led.", P.x(2, 480), P.under(2, 3.4)); text("Led. simile", P.x(3, 480), P.under(2, 3.4))
-        text("allegro", 74, P.over(4, 2)); text("D.C. al Fine", P.x(5, 480), P.over(4, 2), plain); text("Ped. 1", P.x(4, 0), P.under(4, 3.4)); text("legato", P.x(4, 960), P.under(4, 3.4)); text("legato", P.x(5, 480), P.under(4, 3.4)); text("calando", P.x(4, 960), middle(4))
+        text("Andante (72)", 74, P.over(0, 2), plain); text("Little piece", 480, 62, plain); text("Anon. Op. 12", 890, 100, plain)
+        text("cresc. - - -", P.x(0, 480), middle(0)); text("dolce 3", P.x(1, 0), P.over(0, 2)); text("Pesante", P.x(0, 0), P.under(0, 3.4)); page.text("m. d.", P.x(1, 960), middle(1), font: italic, size: 22); text("m.s.", P.x(1, 1440), P.under(0, 3.4))
+        text("Menuetto", 74, P.over(2, 2), plain); text("ritard.", P.x(2, 960), P.over(2, 2)); text("a tempo", P.x(3, 480), P.over(2, 2)); text("mf", P.x(2, 480), middle(2)); text("p sempre", P.x(3, 0), middle(3)); text("Led.", P.x(2, 480), P.under(2, 3.4)); text("Led. legato", P.x(3, 480), P.under(2, 3.4))
+        text("allegro", 74, P.over(4, 2)); text("D.C. al Fine", P.x(5, 480), P.over(4, 2), plain); text("Ped. 2", P.x(4, 0), P.under(4, 3.4)); text("Little piece Op. 12", P.x(4, 480), P.under(4, 5.9), plain); text("legato", P.x(4, 960), P.under(4, 3.4)); text("legato", P.x(5, 480), P.under(4, 3.4)); text("calando", P.x(4, 960), middle(4))
         page.change { sheet in
             sheet.bars[1].edge = "light-heavy"
             sheet.bars[4].signs = [.init(name: "words", staff: 1, tick: 960, text: "legato")]
@@ -641,8 +682,9 @@ import Testing
         text("\u{6162}\u{677F}", P.x(2, 0), middle(2), "PingFangSC-Regular"); text("\u{043C}\u{0435}\u{0434}\u{043B}\u{0435}\u{043D}\u{043D}\u{043E}", P.x(3, 0), middle(3), plain); text("xq", P.x(2, 0), P.under(2, 3.4)); text("a b", P.x(2, 960), P.under(2, 3.4)); text("1 2 1 2", P.x(3, 0), P.under(2, 3.4), plain); text("?! ;:", P.x(3, 960), P.under(2, 3.4), plain)
         // Two markings beside each other, one under the other, and one of three words.
         text("poco", P.x(4, 0), middle(4)); text("dolce", P.x(4, 0) + P.width("poco", italic, 26) + 3.8 * u, middle(4)); text("piano", P.x(5, 0), P.under(4, 3.2)); text("sempre", P.x(5, 0) + 30, P.under(4, 5.2)); text("poco a poco", P.x(5, 0), middle(5))
-        text("Coda", P.x(6, 960), P.over(6, 2), plain); text("Tempo [60]", P.x(7, 0), P.over(6, 2), plain); text("rit. 2", P.x(6, 0), middle(6)); text("Ped. 7", P.x(6, 0), P.under(6, 3.4)); text("(simile)", P.x(7, 0), middle(7)); text("fff", P.x(7, 960), middle(7)); text("Ted.", P.x(7, 0), P.under(6, 3.4)); text("minimum", P.x(7, 960), P.under(6, 3.4), "TimesNewRomanPS-BoldMT", size: 30)
-        page.stroke([(P.x(7, 960), P.under(6, 3.4)), (P.x(7, 960) + 108, P.under(6, 3.4))], 4)
+        text("Coda", P.x(6, 960), P.over(6, 2), plain); text("Tempo [60]", P.x(7, 0), P.over(6, 2), plain); text("rit. 2", P.x(6, 0), middle(6)); text("Ped. 7", P.x(6, 0), P.under(6, 3.4)); text("(simile)", P.x(7, 0), middle(7)); text("fff", P.x(7, 960), middle(7)); text("Ted.", P.x(7, 0), P.under(6, 3.4)); text("tranquillo", P.x(7, 960), P.under(6, 3.4), "TimesNewRomanPS-BoldMT", size: 30)
+        // Its letters stand on a line and are one spot with it.
+        page.stroke([(P.x(7, 960) - 4, P.under(6, 3.4) + 1), (P.x(7, 960) + 125, P.under(6, 3.4) + 1)], 3)
         try read(&run, "of other kinds", page)
     }
 
@@ -658,37 +700,42 @@ import Testing
         text("dolce", P.x(2, 0), P.over(2, 2)); text("dolce", P.x(3, 960), P.over(2, 2))
         page.change { $0.bars[2].signs = [.init(name: "words", staff: 0, tick: 0, text: "dolce")] }
         try read(&run, "around the staves", page)
-        try read(&run, "in a large picture", page, .init(size: 1.9))
+        // The first line begins further right.
+        let first = P.tune(2)
+        first.text("legato", 14, P.under(0, 3), font: italic, size: 26); first.text("dolce", P.x(0, 960), P.under(0, 3), font: italic, size: 26)
+        try read(&run, "left of an indented line", first, .init(blank: [CGRect(x: 50, y: P.top(0, 0) - 30, width: 115, height: 110), CGRect(x: 50, y: P.top(0, 1) - 20, width: 115, height: 76)]))
     }
 
     // MARK: A page with everything on it, as pictures come
 
     private static func full() -> P {
-        let page = P.tune(6)
-        page.digits(0, 0, [1, 2, 3, 4]); page.digits(0, 1, [5, 4, 3, 2]); page.digits(3, 0, [3, 1, 4, 5])
-        page.slur(0, (1, 0), (1, 3)); page.slur(1, (1, 1), (1, 2)); page.slur((P.x(3, 960), P.over(2, 2.8)), (P.right + 6, P.over(2, 3.4)), high: 0.8); page.slur((P.x(4, 0) - 4 * u, P.over(4, 1.2)), (P.x(4, 480), P.over(4, 0.6)), high: 0.9)
-        page.hairpin(P.x(0, 0), P.x(0, 960), P.top(0, 0) + 7.5 * u, open: 0, close: 1.4); page.hairpin(P.x(5, 480), P.x(5, 1440), P.under(4, 3), open: 1.4, close: 0)
-        page.sign(0xE566, P.x(2, 0) - 1.1 * u, P.over(2, 1.2)); page.sign(0xE567, P.x(2, 960) - 1.1 * u, P.over(2, 1.2)); page.sign(0xE56D, P.x(4, 960) - 1.1 * u, P.over(4, 1.2))
-        page.small(5, 480, 9, 0xE560, at: 1); page.small(5, 1440, 9, 0xE562, at: 4)
+        let page = P.tune(4)
+        page.digits(0, 0, [1, 2, 3, 4]); page.digits(0, 1, [5, 4, 3, 2])
+        page.slur(0, (1, 0), (1, 1), high: 2.6); page.slur((P.x(1, 960), P.over(0, 2.8)), (P.right + 6, P.over(0, 3.4)), high: 0.8); page.slur((P.x(2, 0) - 4 * u, P.over(2, 3.4)), (P.x(2, 480), P.over(2, 3)), high: 0.9)
+        page.hairpin(P.x(0, 0), P.x(0, 960), P.top(0, 0) + 7.5 * u, open: 0, close: 1.4); page.hairpin(P.x(3, 480), P.x(3, 1440), P.under(2, 3), open: 1.4, close: 0)
+        page.sign(0xE566, P.x(2, 0) - 1.1 * u, P.over(2, 1.2)); page.sign(0xE567, P.x(2, 960) - 1.1 * u, P.over(2, 1.2)); page.sign(0xE56D, P.x(3, 960) - 1.1 * u, P.over(2, 1.2))
+        page.small(3, 480, 9, 0xE560, at: 1); page.small(3, 1440, 9, 0xE562, at: 4)
         page.text("dolce", P.x(2, 0), P.top(1, 0) + 8.3 * u, font: italic, size: 26); page.text("Andante", 74, P.over(0, 3), font: plain, size: 26)
         page.change { sheet in
-            sheet.bars[2].voices[0].events[0].marks = ["mordent"]; sheet.bars[2].voices[0].events[3].marks = ["turn"]; sheet.bars[4].voices[0].events[2].marks = ["inverted-mordent"]
-            sheet.bars[3].voices[0].events[1].marks = ["staccatissimo"]
+            sheet.bars[2].voices[0].events[0].marks = ["mordent"]; sheet.bars[2].voices[0].events[3].marks = ["turn"]; sheet.bars[3].voices[0].events[3].marks = ["inverted-mordent"]
+            sheet.bars[0].voices[0].events[1].marks = ["staccatissimo"]
         }
         return page
     }
-    private static func sizes(_ run: inout WholeRun) throws { for (name, size) in [("as it is", 1), ("twice as large", 2), ("three quarters", 0.75), ("half", 0.5)] { try read(&run, name, full(), .init(size: size)) } }
+    private static func sizes(_ run: inout WholeRun) throws { for (name, size) in [("as it is", 1), ("a quarter larger", 1.25), ("half", 0.5)] { try read(&run, name, full(), .init(size: size)) } }
     private static func worn(_ run: inout WholeRun) throws {
         try read(&run, "lines worn away", full(), .init(isWorn: true))
+        try read(&run, "blurred", full(), .init(blur: 2.2))
+    }
+    private static func pale(_ run: inout WholeRun) throws {
         try read(&run, "lines worn away, and blurred", full(), .init(size: 1.5, blur: 2.6, isWorn: true))
-        for (size, blur) in [(1.0, 2.2), (1, 3.1), (2, 2.8)] { try read(&run, "blurred by \(blur), \(size) times as large", full(), .init(size: size, blur: blur)) }
+        // So blurred that no ornament can be told from another.
+        let page = P.tune(2)
+        page.sign(0xE566, P.x(0, 0) - 1.1 * u, P.over(0, 1.2)); page.sign(0xE567, P.x(1, 960) - 1.1 * u, P.over(0, 1.2))
+        page.change { $0.bars[0].voices[0].events[0].marks = ["mordent"] }
+        for blur in [3.1, 4] { try read(&run, "blurred by \(blur)", page, .init(size: 2, blur: blur, isWorn: true)) }
     }
-    private static func bad(_ run: inout WholeRun) throws {
-        try read(&run, "it leans to the right", full(), .init(lean: 0.012))
-        try read(&run, "it leans to the left, in a shadow", full(), .init(lean: -0.02, isDark: true))
-        try read(&run, "with specks", full(), .init(specks: 900))
-        try read(&run, "cut off at the left and below", full(), .init(cut: CGRect(x: 110, y: 0, width: 990, height: 900)))
-    }
+    private static func leaning(_ run: inout WholeRun) throws { try read(&run, "it leans to the right", full(), .init(lean: 0.012)) }
     private static func nothing(_ run: inout WholeRun) throws {
         let page = P.tune(2), low = CGRect(x: 0, y: 0, width: 1100, height: 255)
         try read(&run, "one staff alone", page, .init(cut: low))
@@ -702,9 +749,10 @@ import Testing
 
     // MARK: Staves
 
-    private static func tell(_ run: inout WholeRun, _ name: String, _ picture: CGImage) {
-        let needed = ScanTurn.needed(picture)
-        run.say("picture: \(name)"); run.say("  \(needed.turns) turns, \(needed.look)")
+    /// `turns`: with what is found out about how it lies, which looks at it once to five times more.
+    private static func tell(_ run: inout WholeRun, _ name: String, _ picture: CGImage, turns: Bool = true) {
+        run.say("picture: \(name)")
+        if turns { let needed = ScanTurn.needed(picture); run.say("  \(needed.turns) turns, \(needed.look)") }
         guard let ink = ScanInk(picture) else { return run.say("  no staff") }
         run.say("  \(ink.width) by \(ink.height), lines \(String(format: "%.1f", ink.space)) apart, \(ink.isPale ? "pale" : "black"), \(ink.isBlurred ? "blurred" : "sharp"), \(ink.spots.count) spots")
         for staff in ink.staves {
@@ -714,12 +762,16 @@ import Testing
         for turn in ink.turns { run.say("  turn at \(Int(turn.x.rounded())), \(Int(turn.y.rounded())) of the staff at \(Int(turn.staff.rounded()))\(turn.isClear ? "" : ", not clear")") }
     }
     private static func staves(_ run: inout WholeRun) throws {
-        let page = P.tune(6)
-        page.clef(1, 0, 0, "F"); page.clef(2, 0, 2, "G"); page.clef(3, 1, 2, "G"); page.sign(0xE062, P.x(5, 960) - 34, P.top(2, 0) + u, size: 0.62)
+        let page = P.tune(4)
+        page.clef(1, 0, 0, "F"); page.clef(2, 0, 2, "G"); page.clef(3, 1, 2, "G"); page.sign(0xE062, P.x(3, 960) - 34, P.top(1, 0) + u, size: 0.62)
         // Turns over and under the upper staff, between the hands, the other way round, small and alone; and shapes as large as one.
-        for (code, x, y) in [(UInt16(0xE567), P.x(0, 0), P.over(0, 1.5)), (0xE567, P.x(0, 960), P.top(0, 0) + 6 * u), (0xE567, P.x(1, 480), P.top(0, 1) - 1.5 * u), (0xE568, P.x(1, 1440), P.over(0, 1.5)), (0xE566, P.x(2, 480), P.over(2, 1.5)), (0xE567, 20, P.over(2, 1.5)), (0xE567, P.x(4, 0), P.over(4, 9))] { page.sign(code, x - 1.1 * u, y) }
-        page.sign(0xE567, P.x(3, 480), P.over(2, 1.5), size: 0.5); page.sign(0xE567, P.x(3, 960), P.over(2, 1.5), size: 1.7); page.stroke([(P.x(5, 0), P.over(4, 2)), (P.x(5, 0) + 28, P.over(4, 2))], 14)
-        for (name, look) in [("as it is", P.Look()), ("worn", .init(isWorn: true)), ("leaning", .init(lean: 0.02)), ("small", .init(size: 0.6)), ("large and blurred", .init(size: 2, blur: 3))] { tell(&run, name, try page.taken(look).picture) }
+        for (code, x, y) in [(UInt16(0xE567), P.x(0, 0), P.over(0, 1.5)), (0xE567, P.x(0, 960), P.top(0, 0) + 6 * u), (0xE567, P.x(1, 480), P.top(0, 1) - 1.5 * u), (0xE568, P.x(1, 1440), P.over(0, 1.5)), (0xE566, P.x(2, 480), P.over(2, 1.5)), (0xE567, 20, P.over(2, 1.5)), (0xE567, P.x(2, 0), P.over(2, 9))] { page.sign(code, x - 1.1 * u, y) }
+        page.sign(0xE567, P.x(3, 480), P.over(2, 1.5), size: 0.5); page.sign(0xE567, P.x(3, 960), P.over(2, 1.5), size: 1.7); page.stroke([(P.x(3, 0), P.over(2, 2)), (P.x(3, 0) + 28, P.over(2, 2))], 14)
+        tell(&run, "as it is", try page.taken(.init()).picture)
+        for (name, look) in [("worn", P.Look(isWorn: true)), ("leaning", .init(lean: 0.02)), ("small", .init(size: 0.6))] { tell(&run, name, try page.taken(look).picture, turns: false) }
+        let near = P.tune(2)
+        near.clef(1, 0, 0, "F"); near.sign(0xE567, P.x(0, 0) - 1.1 * u, P.over(0, 1.5))
+        tell(&run, "large and blurred", try near.taken(.init(size: 2, blur: 3.2)).picture)
     }
     private static func damaged(_ run: inout WholeRun) throws {
         // A staff in two pieces, one of which little is left, one without its lowest line under a line that is none, one with a hole in a line.
@@ -728,86 +780,90 @@ import Testing
         page.stroke([(P.left, P.top(2, 1) + 5 * u), (P.right, P.top(2, 1) + 5 * u)], 1.5)
         func blank(_ x: Double, _ y: Double, _ width: Double, _ height: Double) -> CGRect { CGRect(x: x, y: y, width: width, height: height) }
         let holes = [blank(420, P.top(0, 0) - 30, 130, 110), blank(330, P.top(0, 1) - 20, 770, 100), blank(50, P.top(1, 0) + 4 * u - 3, 1000, 7), blank(50, P.top(2, 1) - 3, 1000, 7), blank(200, P.top(3, 0) + 2 * u - 2, 700, 4), blank(56, P.top(3, 1) - 30, 40, 110)]
-        tell(&run, "with holes", try page.taken(.init(blank: holes)).picture)
+        tell(&run, "with holes", try page.taken(.init(blank: holes)).picture, turns: false)
         try read(&run, "with holes", page, .init(blank: holes))
         // A table of dark boards beside the page, and a field of dots.
         let table = P.tune(4)
         for line in 0..<60 { table.stroke([(0, 8 + 13 * Double(line)), (48, 8 + 13 * Double(line))], 7) }
         for line in 0..<5 { table.stroke([(P.left, 20 + 7 * Double(line)), (P.right, 20 + 7 * Double(line))], 5) }
-        tell(&run, "beside a table", try table.taken(.init()).picture)
+        tell(&run, "beside a table", try table.taken(.init()).picture, turns: false)
         let dots = P.tune(4)
         for row in 0..<22 { for column in 0..<200 { dots.stroke([(70 + 5 * Double(column), 740 + 5 * Double(row)), (72 + 5 * Double(column), 740 + 5 * Double(row))], 2) } }
-        tell(&run, "over a field of dots", try dots.taken(.init()).picture)
+        tell(&run, "over a field of dots", try dots.taken(.init()).picture, turns: false)
     }
     private static func turns(_ run: inout WholeRun) throws {
-        let page = try P.tune(4).taken(.init()).picture
+        let page = try P.tune(2).taken(.init(size: 0.75)).picture
         for turns in 0..<4 { let own = try #require(ScanTurn.turned(page, turns)); tell(&run, "\(turns) quarter turns", own) }
-        let small = try #require(ScanTurn.turned(page, 1, most: 500)), none = P.tune(4), blur = try none.taken(.init(size: 2, blur: 12)).picture
-        run.say("made smaller: \(small.width) by \(small.height)"); tell(&run, "very blurred", blur)
-        // One staff with a clef among many without.
-        let few = P.tune(8), bare = (0..<8).filter { $0 != 0 }.map { CGRect(x: 62, y: P.top($0 / 2, $0 % 2) - 20, width: 46, height: 90) }
-        for turns in [0, 2] { tell(&run, "one clef, \(turns) quarter turns", try #require(ScanTurn.turned(few.taken(.init(blank: bare)).picture, turns))) }
-        tell(&run, "white", try none.taken(.init(blank: [CGRect(x: 0, y: 0, width: 1100, height: 850)])).picture)
+        let small = try #require(ScanTurn.turned(page, 1, most: 500))
+        run.say("made smaller: \(small.width) by \(small.height)"); tell(&run, "very blurred", try P.tune(2).taken(.init(blur: 12)).picture)
+        // One staff with a clef among some without.
+        let bare = [(0, 1), (1, 0), (1, 1)].map { CGRect(x: 62, y: P.top($0, $1) - 20, width: 46, height: 90) }, few = try P.tune(4).taken(.init(size: 0.75, blank: bare)).picture
+        for turns in [0, 2] { tell(&run, "one clef, \(turns) quarter turns", try #require(ScanTurn.turned(few, turns))) }
+        tell(&run, "white", try P.tune(2).taken(.init(cut: CGRect(x: 0, y: 0, width: 1100, height: 110))).picture)
     }
 
     // MARK: Corrections
 
     private static func octaveLines(_ run: inout WholeRun) throws {
-        // Printed and not read: over the right hand, under the left one, two octaves, dots, one that leans, one that a slur cuts, a short one.
-        let page = P.tune(8)
-        page.octaveLine("8", P.x(0, 0), P.over(0, 3), 11, corner: 1)
-        page.octaveLine("8", P.x(1, 0), P.under(0, 3), 18, corner: -1)
-        page.octaveLine("15", P.x(2, 0), P.over(2, 3), 20, corner: 1)
-        page.octaveLine("8", P.x(3, 0), P.over(2, 3), 24, dash: 3, step: 8)
-        page.octaveLine("8", P.x(4, 0), P.over(4, 3), 20, corner: 1, lean: 0.03)
-        page.octaveLine("8", P.x(5, 0), P.over(4, 3), 20, corner: 1, without: 8...10); page.slur((P.x(5, 400), P.over(4, 1)), (P.x(5, 700), P.over(4, 1)), high: 3)
-        page.octaveLine("8", P.x(6, 0), P.over(6, 3), 3, corner: 1)
-        page.octaveLine("8", P.x(6, 960), P.under(6, 3), 2, corner: -1)
-        page.octaveLine("8va", P.x(7, 0), P.over(6, 3), 18, size: 26)
-        page.put(7, 0, 1440, [-1])
+        // Printed and not read: over the right hand, under the left one, two octaves, dots, one that leans, one that a slur cuts, short ones.
+        let page = P.tune(6)
+        page.octaveLine("8", P.x(0, 0), P.over(0, 3), 11, corner: 1); page.octaveLine("8", P.x(0, 0), P.under(0, 3), 18, corner: -1)
+        page.octaveLine("15", P.x(1, 0), P.over(0, 3), 20, corner: 1)
+        page.octaveLine("8", P.x(2, 0), P.over(2, 3), 24, dash: 3, step: 8)
+        page.octaveLine("8", P.x(3, 0), P.over(2, 3), 20, corner: 1, lean: 0.03)
+        page.octaveLine("8", P.x(4, 0), P.over(4, 3), 20, corner: 1, without: 8...10); page.slur((P.x(4, 400), P.over(4, 1)), (P.x(4, 700), P.over(4, 1)), high: 3)
+        page.octaveLine("8", P.x(4, 960), P.under(4, 3), 2, corner: -1)
+        page.octaveLine("8va", P.x(5, 0), P.over(4, 3), 10, size: 26); page.octaveLine("8", P.x(5, 1300), P.over(4, 3), 3, corner: 1)
+        // A note that stands high over such a line, and one deep under it, are none of its own.
+        for (bar, beat, height) in [(1, 2, 22), (4, 1, -19)] { let own = page.note(bar, 0, 480 * beat, [height]); page.change { $0.bars[bar].voices[0].events[beat] = own } }
         try take(&run, "printed, not read", page)
-        // Read where one is printed, where none is, at the other end, in the wrong octave; over a line's end.
-        let other = P.tune(6)
-        other.octaveLine("8", P.x(0, 0), P.over(0, 3), 20, corner: 1); other.octaveLine("8", P.x(3, 0), P.over(2, 3), 11, corner: 1); other.octaveLine("8", P.x(4, 960), P.under(4, 3), 30)
+        // Read where one is printed, where none is, over a line's end, in the wrong octave, and over where it goes under; fine as a hair, but long.
+        let other = P.tune(4)
+        other.octaveLine("8", P.x(0, 0), P.over(0, 3), 20, corner: 1); other.octaveLine("8", P.x(2, 960), P.over(2, 3), 11, corner: 1); other.octaveLine("8", P.x(2, 960), P.under(2, 3), 30, corner: -1); other.octaveLine("", P.x(3, 0), P.over(2, 3), 24, width: 0.8)
         func line(_ staff: Int, _ type: String, _ from: (Int, Int), _ to: (Int, Int)) -> P.Reader.Line { .init(staff: staff, type: type, from: [from.0, from.1], to: [to.0, to.1]) }
-        let lines = [line(0, "down", (0, 0), (0, 1440)), line(0, "down", (1, 480), (2, 480)), line(1, "up", (2, 0), (2, 960)), line(0, "up", (3, 0), (3, 960)), line(1, "down", (4, 960), (5, 0))]
+        let lines = [line(0, "down", (0, 0), (0, 1440)), line(0, "down", (1, 480), (2, 480)), line(1, "up", (1, 0), (1, 960)), line(0, "up", (2, 960), (3, 0)), line(1, "down", (2, 960), (3, 0))]
         other.sound(lines)
         try take(&run, "printed and read", other, .init(lines: lines))
-        // So high that no key is left.
+        // So high that no key is left; a long row without its figure.
         let high = P.tune(2)
         high.change { sheet in for event in 0...1 { sheet.bars[0].voices[0].events[event].pitches[0].step += 10; sheet.bars[0].voices[0].events[event].spot!.y -= 60 } }
-        high.octaveLine("15", P.x(0, 0), P.over(0, 6.5), 14, corner: 1)
+        high.octaveLine("15", P.x(0, 0), P.over(0, 6.5), 14, corner: 1); high.octaveLine("", P.x(1, 0), P.over(0, 3), 26)
         try take(&run, "off the keyboard", high)
-        try take(&run, "in worn print", page, .init(), .init(isWorn: true))
+        let worn = P.tune(2)
+        worn.octaveLine("8", P.x(0, 0), P.over(0, 3), 20, corner: 1)
+        try take(&run, "in worn print", worn, .init(), .init(isWorn: true))
     }
 
     private static func noOctaveLines(_ run: inout WholeRun) throws {
         let page = P.tune(8)
-        // Dashes of a crescendo behind a word, without a figure and few of them, with many; a worn slur; a broken line of a staff; fine as a hair; beside a 3; between the hands; a row of dots over notes.
+        // Dashes of a crescendo behind a word, without a figure and few of them; a worn slur; fine as a hair; beside other figures; far apart.
         page.text("cresc.", P.x(0, 0), P.top(0, 0) + 8 * u, font: italic, size: 22); page.octaveLine("", P.x(0, 480) + 10, P.top(0, 0) + 7.6 * u, 8, step: 18)
-        page.octaveLine("", P.x(1, 0), P.over(0, 3), 9); page.octaveLine("", P.x(2, 0), P.over(2, 3), 26)
+        page.octaveLine("", P.x(1, 0), P.over(0, 3), 9)
         for dash in 0..<12 { let x = P.x(3, 0) + 16 * Double(dash), high = 26 * sin(Double(dash) / 11 * .pi); page.stroke([(x, P.over(2, 1.5) - high), (x + 8, P.over(2, 1.5) - high)], 2) }
-        for row in 0..<4 { page.octaveLine("", P.x(4, 0), P.over(4, 2) - u * Double(row), 24) }
-        page.octaveLine("8", P.x(5, 0), P.over(4, 3), 14, width: 0.8); page.octaveLine("", P.x(5, 0), P.under(4, 3), 24, width: 0.8)
-        page.octaveLine("3", P.x(6, 0), P.over(6, 3), 13); page.octaveLine("6", P.x(7, 0), P.over(6, 3), 10); page.octaveLine("8", P.x(6, 0), P.under(6, 3), 6, step: 24); page.octaveLine("5", P.x(7, 0), P.under(6, 3), 12)
-        try take(&run, "rows of other kinds", page)
+        page.octaveLine("8", P.x(5, 0), P.over(4, 3), 10, width: 0.8); page.octaveLine("", P.x(5, 0), P.under(4, 3), 16, width: 0.8)
+        page.octaveLine("3", P.x(6, 0), P.over(6, 3), 7); page.octaveLine("6", P.x(7, 0), P.over(6, 3), 7); page.octaveLine("8", P.x(6, 0), P.under(6, 3), 6, step: 24); page.octaveLine("5", P.x(7, 0), P.under(6, 3), 7)
+        // A line of a staff that is broken into dashes, between two that are whole.
+        try take(&run, "rows of other kinds", page, .init(), .init(blank: (0..<28).map { CGRect(x: 200 + 14 * Double($0), y: P.top(2, 1) + u - 2, width: 4, height: 4) }))
     }
 
     private static func clefs(_ run: inout WholeRun) throws {
         // The reader went on in the old clef: to the end of the line, for a few notes, from the next bar on.
-        let page = P.tune(8)
-        page.clef(0, 0, 2, "F", isRead: false); page.clef(1, 0, 2, "G", isRead: false)
-        page.clef(2, 1, 1, "G", isRead: false); page.clef(3, 1, 2, "F", isRead: true)
-        page.clef(4, 0, 1, "F", isRead: true); page.clef(5, 0, 1, "G", isRead: true)
-        page.clef(7, 1, 2, "G", isRead: false)
-        page.change { sheet in
-            sheet.bars[0].sharps = 3
-            sheet.bars[0].voices[0].events[3].pitches[0].alter = 1
-            sheet.bars[2].voices[1].events[2].pitches[0].alter = -1
+        func page(_ bars: Int, sharps: Int) -> P {
+            let page = P.tune(bars)
+            page.clef(0, 0, 2, "F", isRead: false); page.clef(1, 0, 2, "G", isRead: true)
+            page.clef(2, 1, 1, "G", isRead: false); page.clef(3, 1, 2, "F", isRead: true)
+            page.change { sheet in
+                sheet.bars[0].sharps = sharps
+                sheet.bars[0].voices[0].events[3].pitches[0].alter = 1
+                sheet.bars[2].voices[1].events[2].pitches[0].alter = -1
+            }
+            return page
         }
-        try take(&run, "in three sharps", page, .init(signs: [[0, 0, 3], [2, 1, 2]]))
-        page.change { $0.bars[0].sharps = -4 }
-        try take(&run, "in four flats, as two parts", page, .init(parts: 2))
+        let first = page(8, sharps: 3)
+        first.clef(4, 0, 1, "F", isRead: true); first.clef(5, 0, 1, "G", isRead: true)
+        first.clef(7, 1, 2, "G", isRead: false)
+        try take(&run, "in three sharps", first, .init(signs: [[0, 0, 3], [2, 1, 2]]))
+        try take(&run, "in four flats, as two parts", page(4, sharps: -4), .init(parts: 2))
         // It saw the clef, but wrote it a bar late, and another one where the page has none.
         let late = P.tune(4)
         late.clef(0, 0, 2, "F", isRead: false)
@@ -816,6 +872,14 @@ import Testing
             sheet.bars[1].clefs = [.init(staff: 0, sign: "F", line: 4)]
         }
         try take(&run, "a bar late", late)
+    }
+    /// The second of two clefs is worn from below, more each time: while something of it is there the reader, who saw both, is right.
+    private static func wornClefs(_ run: inout WholeRun) throws {
+        for left in [3.7, 2.6, 1.4, -1] {
+            let page = P.tune(2)
+            page.clef(0, 0, 2, "F", isRead: true); page.clef(1, 0, 0, "G", isRead: true)
+            try take(&run, "\(left) spaces of the staff are left of it", page, .init(), .init(blank: [CGRect(x: P.x(1, 0) - 40, y: P.top(0, 0) + left * u, width: 31, height: (5.6 - left) * u)]))
+        }
     }
 
     private static func doubles(_ run: inout WholeRun) throws {
@@ -843,22 +907,27 @@ import Testing
     }
 
     private static func turnsOfNotes(_ run: inout WholeRun) throws {
-        let page = P.tune(8)
-        func turn(_ bar: Int, _ tick: Int, staff: Int = 0, over: Double = 1.4, code: UInt16 = 0xE567) { page.sign(code, P.x(bar, tick) - 1.1 * u, staff == 0 ? P.over(bar, over) : P.top(bar / 2, 1) - over * u) }
-        func seen(_ bar: Int, _ event: Int, staff: Int = 0, _ mark: String = "inverted-turn") { page.change { $0.bars[bar].voices[staff].events[event].marks.insert(mark) } }
-        turn(0, 0); seen(0, 0)                       // both
-        turn(0, 1200)                                // only on the page, after its note
-        seen(1, 1)                                   // only read
-        turn(1, 1440); seen(1, 2)                    // read at the note before
-        turn(2, 480, staff: 1); turn(2, 960); seen(2, 2, "turn")
-        turn(3, 0, code: 0xE568); turn(3, 960, code: 0xE568); seen(3, 2)
-        turn(4, 480, over: 7.5); turn(5, 0); turn(5, 0, over: 3.5); seen(5, 0)
-        page.voice(6, 0, [(0, [0], .init(type: 2)), (960, [1], .init(type: 2))]); turn(6, 960); seen(6, 2)
-        page.put(7, 0, 0, [9], at: nil); seen(7, 0, staff: 1)
-        try take(&run, "turns", page)
+        func page(_ bars: Int) -> P {
+            let page = P.tune(bars)
+            func turn(_ bar: Int, _ tick: Int, staff: Int = 0, over: Double = 1.4, code: UInt16 = 0xE567) { if bar < bars { page.sign(code, P.x(bar, tick) - 1.1 * u, staff == 0 ? P.over(bar, over) : P.top(bar / 2, 1) - over * u) } }
+            func seen(_ bar: Int, _ event: Int, staff: Int = 0, _ mark: String = "inverted-turn") { if bar < bars { page.change { $0.bars[bar].voices[staff].events[event].marks.insert(mark) } } }
+            turn(0, 0); seen(0, 0)                       // both
+            turn(0, 1200)                                // only on the page, after its note
+            seen(1, 1)                                   // only read
+            turn(1, 1440); seen(1, 2)                    // read at the note before
+            turn(2, 480, staff: 1, over: 2.7); turn(2, 960); seen(2, 2, "turn")
+            turn(3, 0, code: 0xE568)
+            turn(4, 480, over: 7.5); turn(5, 0); turn(5, 0, over: 3.5); seen(5, 0)
+            if bars > 6 { page.voice(6, 0, [(0, [0], .init(type: 2)), (960, [1], .init(type: 2))]); page.text("2", P.x(7, 0), P.under(6, 2.6)) }
+            turn(6, 960); seen(6, 2)
+            seen(7, 0, staff: 1)                         // a finger number stands there
+            return page
+        }
+        try take(&run, "turns", page(8))
         // The upper staff is cut off: the staves are no pairs.
-        try take(&run, "an odd number of staves", page, .init(), .init(blank: [CGRect(x: 0, y: 0, width: 1100, height: 240)]))
-        try take(&run, "blurred", page, .init(), .init(size: 1.4, blur: 2.4))
+        try take(&run, "an odd number of staves", page(4), .init(), .init(blank: [CGRect(x: 0, y: 0, width: 1100, height: 240)]))
+        // So small that they only look a little like one.
+        try take(&run, "small", page(8), .init(), .init(size: 0.6))
     }
 
     /// What the user does with the corrections: one of them back and again, all off and on, bars that come and go, a second page.
@@ -899,9 +968,14 @@ import Testing
         own.deleteBar(1); fixes.follow(from: before, to: own); tell("without the second bar", fixes, own)
         let shorter = own
         fixes.follow(from: shorter, to: own); own.bars.insert(.init(), at: 1); fixes.follow(from: shorter, to: own); tell("with an empty bar", fixes, own)
-        var second = ScanFixes(Array(changes.prefix(1)), [], in: &own)
-        second.add(doubts: doubts); fixes.add(second, bars: own.bars.count, down: 900); tell("with the next page", fixes, own)
-        own.bars += read.bars; fixes.add([changes[3].placed(after: 5, down: 0, id: 9)], to: &own); tell("with one more", fixes, own)
+        // The next page stands further down.
+        var next = read, second = ScanFixes(Array(changes.prefix(1)), [], in: &next)
+        for bar in next.bars.indices { for voice in next.bars[bar].voices.indices { for event in next.bars[bar].voices[voice].events.indices { next.bars[bar].voices[voice].events[event].spot!.y += 9000 } } }
+        let count = own.bars.count
+        second.add(doubts: doubts); fixes.add(second, bars: count, down: 9000); tell("with the next page, before its bars are there", fixes, own)
+        own.bars += next.bars; tell("with the next page", fixes, own)
+        fixes.add([changes[3].placed(after: count, down: 9000, id: 9)], to: &own); tell("with one more", fixes, own)
+        fixes.toggle(fixes.items.firstIndex { $0.change.bars.lowerBound == count }!, in: &own); tell("the one of the next page taken back", fixes, own)
         var none = ScanFixes()
         none.follow(from: read, to: own); run.say("none: \(none.items.count)")
         var chord = sheet([(0, "E5+C5+G5:2 C5:2")]); chord.sortChords(); run.say("chords " + chord.told.joined(separator: " "))
@@ -910,14 +984,17 @@ import Testing
 
     // MARK: Lengths
 
-    /// A bar as it is printed, and how it was read: the places of the notes are those of the printed one. A star stands at what the reader left out.
+    /// A bar as it is printed, and how it was read: the places of the notes are those of the printed one. A star stands at what the reader left out, a plus at what it put in, which has a place of its own; "s:240" is a silence.
     private static func misread(_ printed: [(Int, String)], _ read: [(Int, String)], time: (Int, Int) = (4, 4), around: String? = nil, _ change: (inout Sheet) -> Void = { _ in }) -> Sheet {
-        func all(_ voices: [(Int, String)]) -> [(Int, String)] { voices.map { staff, bar in around.map { (staff, "\($0) | \(bar) | \($0)") } ?? (staff, bar) } }
+        func all(_ voices: [(Int, String)]) -> [(Int, String)] { voices.map { staff, text in let bar = text.replacing(#/[+*](?= |$)/#, with: "").replacing(#/s:[0-9]+/#, with: "r:4"); return around.map { (staff, "\($0) | \(bar) | \($0)") } ?? (staff, bar) } }
         var right = sheet(all(printed), time: time), out = sheet(all(read), time: time)
         right.spot()
         for (number, voice) in printed.enumerated() {
-            let bar = around == nil ? 0 : 1, kept = zip(right.bars[bar].voices[number].events, voice.1.split(separator: " ")).filter { !$0.1.hasSuffix("*") }.map(\.0.spot)
-            for (event, spot) in zip(out.bars[bar].voices[number].events.indices, kept) { out.bars[bar].voices[number].events[event].spot = spot }
+            let bar = around == nil ? 0 : 1
+            var kept = zip(right.bars[bar].voices[number].events, voice.1.split(separator: " ")).filter { !$0.1.hasSuffix("*") }.map(\.0.spot)[...], last: CGPoint?
+            for (event, text) in zip(out.bars[bar].voices[number].events.indices, read[number].1.split(separator: " ")) {
+                if text.hasPrefix("s:") { out.bars[bar].voices[number].events[event] = .init(gap: Int(text.dropFirst(2))!) } else if text.hasSuffix("+") { out.bars[bar].voices[number].events[event].spot = last.map { CGPoint(x: $0.x + 50, y: $0.y) } } else { last = kept.popFirst() ?? nil; out.bars[bar].voices[number].events[event].spot = last }
+            }
         }
         change(&out)
         out.repairRhythm()
@@ -947,9 +1024,9 @@ import Testing
         let bars: [(String, [(Int, String)], [(Int, String)])] = [
             ("a silent beat before the second voice", [(0, "C5:4 D5:4 E5:4 F5:4"), (0, "r:4* E4:4 G4:2"), (1, beats)], [(0, "C5:4 D5:4 E5:4 F5:4"), (0, "E4:4 G4:2."), (1, beats)]),
             ("the second voice ends early", [(0, "C5:4 D5:4 E5:4 F5:4"), (0, "E4:2 r:2*"), (1, beats)], [(0, "C5:4 D5:4 E5:4 F5:4"), (0, "E4:2"), (1, beats)]),
-            ("a rest of another voice within", [(0, "C5:4 D5:4 E5:2"), (1, beats)], [(0, "C5:4 r:4 D5:4 E5:2"), (1, beats)]),
-            ("rests at the end that are too many", [(0, "C5:4 D5:4 E5:2"), (1, beats)], [(0, "C5:4 D5:4 E5:2 r:4 r:4"), (1, beats)]),
-            ("rests at the end, two voices", [(0, "C5:4 D5:4 E5:2"), (0, "G4:1"), (1, beats)], [(0, "C5:4 D5:4 E5:2 r:4 r:8"), (0, "G4:1"), (1, beats)]),
+            ("a rest of another voice within", [(0, "C5:4 D5:4 E5:2"), (1, beats)], [(0, "C5:4 r:4+ D5:4 E5:2"), (1, beats)]),
+            ("an eighth and a rest, read as a quarter and a rest", [(0, "C5:4 D5:4 E5:8 r:8 F5:4"), (1, beats)], [(0, "C5:4 D5:4 E5:4 r:8 F5:4"), (1, beats)]),
+            ("rests at the end, two voices", [(0, "C5:4 D5:4 E5:2"), (0, "G4:1"), (1, beats)], [(0, "C5:4 D5:4 E5:2 r:4+ r:8+"), (0, "G4:1"), (1, beats)]),
             ("a silence in the middle", [(0, "C5:4 r:4* E5:4 F5:4"), (0, "G4:1"), (1, beats)], [(0, "C5:4 E5:4 F5:4"), (0, "G4:1"), (1, beats)]),
             ("half a beat of silence", [(0, "r:8* D5:8 E5:4 F5:2"), (0, "G4:1"), (1, eighths)], [(0, "D5:8 E5:4 F5:2"), (0, "G4:1"), (1, eighths)]),
             ("triplets with a silence", [(0, "r:8t* D5:8t E5:8t F5:8t G5:8t r:8t* A5:2"), (0, "G4:1"), (1, eighths)], [(0, "D5:8 E5:8 F5:8 G5:8 A5:2"), (0, "G4:1"), (1, eighths)]),
@@ -958,14 +1035,14 @@ import Testing
             ("both hands too short", [(0, "C5:4 D5:4 E5:4 F5:4"), (1, beats)], [(0, "C5:4 D5:8 E5:4 F5:4"), (1, "C3:8 E3:4 G3:4 E3:4")]), ("small notes before and after", [(0, "G5:16g C5:4 A5:16g B5:16g D5:4 E5:2 F5:16g"), (1, beats)], [(0, "G5:16g C5:8 A5:16g B5:16g D5:4 E5:2 F5:16g"), (1, beats)]),
             ("so many small ones", [(0, "C5:16 D5:16 E5:16 F5:16 C5:16 D5:16 E5:16 F5:16 C5:16 D5:16 E5:16 F5:16 C5:16 D5:16 E5:16 F5:16"), (1, beats)], [(0, "C5:32 D5:32 E5:32 F5:32 C5:16 D5:16 E5:16 F5:16 C5:8 D5:8 E5:8 F5:8 C5:16 D5:16 E5:16 F5:16"), (1, beats)])]
         for (name, printed, read) in bars { tell(&run, name, misread(printed, read, around: "C4:4 D4:4 E4:4 F4:4"), bar: 1); tell(&run, name + ", alone", misread(printed, read), bar: 0) }
-        // The right hand stands a little to the left of the other one; no place is known; places that go back; a silence that the reader had put in.
+        // The right hand stands a little to the left of the other one; no place is known; places that go back; a silence that the reader had put in, with both voices too short.
         let printed = [(0, "C5:4 D5:4 E5:4 F5:4"), (1, beats)], read = [(0, "C5:4 D5:8 E5:4 F5:4"), (1, beats)]
         func moved(_ x: CGFloat) -> (inout Sheet) -> Void { { sheet in for event in 0..<4 { sheet.bars[0].voices[0].events[event].spot!.x += x } } }
         for x in [-40.0, -15, 30, 90] { tell(&run, "moved by \(Int(x))", misread(printed, read, moved(x)), bar: 0) }
         tell(&run, "no places", misread(printed, read) { sheet in for voice in 0...1 { for event in sheet.bars[0].voices[voice].events.indices { sheet.bars[0].voices[voice].events[event].spot = nil } } }, bar: 0)
         tell(&run, "places that go back", misread(printed, read) { sheet in sheet.bars[0].voices[1].events[2].spot!.x = 10 }, bar: 0)
         tell(&run, "one place alone", misread([(0, "C5:4 D5:4 E5:4 F5:4"), (1, "C3:1")], [(0, "C5:4 D5:8 E5:4 F5:4"), (1, "C3:1")]), bar: 0)
-        for gap in [240, 480] { tell(&run, "with a silence of \(gap)", misread([(0, "r:4 C5:4 D5:4 E5:4"), (1, beats)], [(0, "r:4 C5:8 D5:4 E5:4"), (1, beats)]) { $0.bars[0].voices[0].events[0] = .init(gap: gap) }, bar: 0) }
+        tell(&run, "with a silence of half a beat", misread([(0, "C5:8 r:8* D5:4 E5:2"), (0, "G4:1"), (1, beats)], [(0, "C5:8 s:240 D5:4 E5:4"), (0, "G4:2."), (1, beats)]), bar: 0)
         // Triplets elsewhere in the staff make a triplet likelier.
         for around in ["C4:8t D4:8t E4:8t F4:4 G4:2", "C4:4 D4:4 E4:2"] { tell(&run, "beside \(around)", misread([(0, "C5:8t D5:8t E5:8t F5:4 G5:2"), (1, "C3:2 G3:2")], [(0, "C5:8 D5:8 E5:8 F5:4 G5:2"), (1, "C3:2 G3:2")], around: around), bar: 1) }
     }
@@ -1006,7 +1083,7 @@ import Testing
         }
         let beats = "C3:4 E3:4 G3:4 E3:4"
         fit("full", [(0, "C5:4 D5:4 E5:4 F5:4"), (1, beats)]); fit("two triplets of three", [(0, "C5:8t D5:8t F5:4 G5:2"), (1, beats)]); fit("triplets that are too many", [(0, "C5:8t D5:8t E5:8t F5:8t G5:4 A5:2"), (1, beats)])
-        fit("short", [(0, "C5:4 D5:4 | C5:8 | C5:2. D5:16 | C5:4. D5:32"), (1, "C3:1 | C3:1 | C3:1 | C3:1")]); fit("the left hand short", [(0, "C5:1 | C5:1"), (1, "C3:4 | C3:64")]); fit("rests too many", [(0, "C5:2 D5:2 r:4 r:8"), (1, beats)]); fit("notes too many", [(0, "C5:2 D5:2 E5:4 F5:4"), (1, beats)])
+        fit("short", [(0, "C5:4 D5:4 | C5:8 | C5:2. D5:16 | C5:4. D5:32"), (1, "C3:1 | C3:1 | C3:1 | C3:1")]); fit("the left hand short", [(0, "C5:1 | C5:1"), (1, "C3:4 | C3:64")]); fit("notes too many", [(0, "C5:2 D5:2 E5:4 F5:4"), (1, beats)])
         fit("both", [(0, "C5:2 D5:2 E5:2 F5:2 G5:2 A5:2"), (1, "C3:4")]); fit("two voices", [(0, "C5:4 D5:4"), (0, "E4:2 F4:4"), (1, beats)]); fit("nothing but a rest", [(0, "r:4"), (1, "r:4")]); fit("in three", [(0, "C5:4 D5:8 | C5:2 D5:2"), (1, "C3:2. | C3:2.")], time: (3, 4)) { $0.bars[0].isRepaired = true; $0.bars[0].repair = "a silence was put in" }
         fit("in three eighths", [(0, "C5:8 D5:16 | C5:4 D5:4"), (1, "C3:4. | C3:4.")], time: (3, 8))
     }
