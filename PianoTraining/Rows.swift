@@ -755,10 +755,11 @@ struct Limit: Row {
     @Binding var value: Int
     let range: ClosedRange<Int>
     let step: Int
+    let spins: Bool
     let text: (Int) -> String
 
-    init(_ words: Words, usual: Int?, on: Binding<Bool>, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int, text: @escaping (Int) -> String) {
-        (self.words, _on, _value, self.range, self.step, self.text) = (words.usual(usual.map(text)), on, value, range, step, text)
+    init(_ words: Words, usual: Int?, on: Binding<Bool>, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int, spins: Bool? = nil, text: @escaping (Int) -> String) {
+        (self.words, _on, _value, self.range, self.step, self.spins, self.text) = (words.usual(usual.map(text)), on, value, range, step, spins ?? Stops.areMany(range, step), text)
     }
     init(_ name: String, _ about: String?, usual: Int?, on: Binding<Bool>, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int, text: @escaping (Int) -> String) {
         self.init(Words(name, about), usual: usual, on: on, value, range, step: step, text: text)
@@ -796,7 +797,6 @@ struct Limit: Row {
 
     @ViewBuilder private var name: some View { Text(words.name); Spacer(minLength: 0) }
     var typed: TypedNumber { TypedNumber(words.name, $value, range, text) }
-    var spins: Bool { Stops.areMany(range, step) }
     private var spinner: Spinner { Spinner(words.name, $value, range, step: step, text: text) }
     private var stepper: some View { Stepper(value: $value, in: range, step: step) { typed } }
     private var toggle: some View { Toggle(words.name, nil, isOn: $on).labelsHidden() }

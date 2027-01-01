@@ -601,8 +601,8 @@ struct TrainingRows: Rowed {
             Number("Right in the first reading, at least", "With fewer notes right, or slower than the slowest tempo with the metronome, the piece is put back and an easier one comes. A piece that you chose stays.", usual: first.pieces.right, $settings.pieces.right, 0...100, step: 5) { "\($0)%" }
             Number("Easier after one that was too hard, by", "By so much of a level. After one that went well the next is harder by as much again.", usual: first.pieces.step, $settings.pieces.step, 1...20) { "\(Double($0) / 10)" }
             Number("Harder to play than to read, at most by", "So many levels may a new piece be harder to play at its tempo than it is to read.", usual: first.pieces.above, $settings.pieces.above, 0...60, step: 5) { "\(Double($0) / 10)" }
-            Number("Bars of a new piece, at most", "Short pieces come first.", usual: first.pieces.bars, $settings.pieces.bars, 8...first.pieces.longer) { "\($0)" }
-            Number("When no short one is left", "So many bars at most has a new piece then; after that come harder ones.", usual: first.pieces.longer, $settings.pieces.longer, settings.pieces.bars...400, step: 10) { "\($0)" }
+            Number("Bars of a new piece, at most", "Short pieces come first.", usual: first.pieces.bars, $settings.pieces.bars, 8...first.pieces.longer, spins: true) { "\($0)" }
+            Number("When no short one is left", "So many bars at most has a new piece then; after that come harder ones.", usual: first.pieces.longer, $settings.pieces.longer, settings.pieces.bars...400, step: 10, spins: true) { "\($0)" }
         } header: { Text("New pieces in Automatic practice") }
         Section {
             Toggle("Hands apart at first", "Off: both hands play a new passage from the beginning. On: on the first day each hand plays it alone.", isOn: $settings.pieces.apart)
@@ -977,7 +977,7 @@ struct Slowest: Rowed {
     var rows: some Part {
         let all = $settings, usual = Settings.first[slowest: subject]
         Limit(Words.slowest.usual(usual == 0 ? "off" : nil), usual: usual == 0 ? nil : usual, on: Binding { all.wrappedValue[slowest: subject] > 0 } set: { all.wrappedValue[slowest: subject] = $0 ? min(most, max(60, usual)) : 0 },
-              Binding { max(Climb.slowest, all.wrappedValue[slowest: subject]) } set: { all.wrappedValue[slowest: subject] = $0 }, Climb.slowest...max(Climb.slowest, most), step: 5) { "\($0) beats a minute" }
+              Binding { max(Climb.slowest, all.wrappedValue[slowest: subject]) } set: { all.wrappedValue[slowest: subject] = $0 }, Climb.slowest...max(Climb.slowest, most), step: 5, spins: true) { "\($0) beats a minute" }
     }
 }
 
@@ -1248,7 +1248,7 @@ struct WallRules: Rowed {
             Section {
                 Number("Turns without a gain", "So many times with an exercise, one after the other, it got no faster. A turn is a day on which you play it, whether you play every day or twice a week.", usual: first.turns, $settings.wall.turns, 3...30) { "\($0) turns" }
                 Number("A gain is at least", "How much faster than before it has to have been clean.", usual: first.gain, $settings.wall.gain, 1...20) { "\($0)%" }
-                Number("At the same place on", "In so many of these turns it went wrong at the same place. A single slip does not show that.", usual: first.days, $settings.wall.days, 1...max(1, rule.turns)) { counted($0, "turn") }
+                Number("At the same place on", "In so many of these turns it went wrong at the same place. A single slip does not show that.", usual: first.days, $settings.wall.days, 1...max(1, rule.turns), spins: true) { counted($0, "turn") }
                 Number("Only mistakes near the limit", "What goes wrong slower than this does not count here.", usual: first.near, $settings.wall.near, 50...100, step: 5) { "from \($0)% of it" }
                 Number("Clean below the limit", "Otherwise the exercise is not learned yet, and needs time.", usual: first.clean, $settings.wall.clean, 50...100, step: 5) { "\($0) of 100 times" }
                 Number("Below the limit means", nil, usual: first.below, $settings.wall.below, 50...100, step: 5) { "up to \($0)% of it" }

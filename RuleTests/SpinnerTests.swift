@@ -86,6 +86,11 @@ import Testing
         #expect(seen.isSuperset(of: ["Tempo", "Slowest tempo", "Goal tempo for rhythms"]), "\(seen.sorted())")
         #expect(wrong.isEmpty, "\(wrong)")
     }
+    /// A goal that the player set low leaves few tempos below it; it is a tempo all the same.
+    @Test func aTempoWithFewStops() throws {
+        let row = try #require(OpenMenu { ($0.rhythm.most, $0.push.firstTempo) = (30, 30) }.line("Slowest tempo", "Rhythm").row as? Limit)
+        #expect(row.range == 20...30 && row.spins)
+    }
     /// The dynamic signs, whose ends are their neighbours, look alike, however near these are.
     @Test func allEightSignsAlike() { #expect(OpenMenu { $0.levels = [10, 20, 30, 90, 100, 110, 120, 127] }.lines("Loudness signs").compactMap { ($0.row as? Number)?.spins } == Array(repeating: true, count: 8)) }
 
