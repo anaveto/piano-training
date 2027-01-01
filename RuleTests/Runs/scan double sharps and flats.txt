@@ -1,0 +1,83 @@
+0.00 page: in four sharps
+0.00   change 0: Double sharp before C in bar 1, right hand. [doubleSign] 1/0/0 by 0, 0 to 2
+0.00   change 1: Double sharp before B in bar 4, left hand. [doubleSign] 4/1/0 by 0, 0 to 2
+0.00   change 2: Double sharp before D in bar 6, right hand. [doubleSign] 6/0/0 by 0, 0 to 2
+0.00   change 3: Double sharp before B in bar 6, left hand. [doubleSign] 6/1/0 by 0, 0 to 2; 6/1/0 by 0, 0 to 2
+0.00   change 4: Double sharp before C in bar 7, right hand. [doubleSign] 7/0/0 by 0, 0 to 2; 7/0/0 by 0, 0 to 2
+0.00   change 5: Double sharp before B in bar 8, right hand. [doubleSign] 8/0/0 by 0, 0 to 2
+0.00   doubt 6: No flat to be seen before E in bar 5, right hand. It may be a finger number. [sign] 5/0/0 by 0, -1 to 0
+0.00   doubt 7: No flat to be seen before D in bar 5, right hand. It may be a finger number. [sign] 5/0/0 by 0, -1 to 1
+0.00   8 staves, 8 with a clef, lines 12.0 points apart, 63 of 64 heads found again
+0.00   0 places read for words
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   bar 1: 4/4 | 4 sharps | clef G2 right 0 | clef F4 left 0 | right 0 C##5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   bar 3: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 4: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B##2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   bar 5: right 0 Cb5:4, 480 D5:4, 960 Eb5:4, 1440 Db5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 6: right 0 Eb5:4, 480 D5:4, 960 C5:4, 1440 D##5:4 | left 0 A2:4, 480 B##2:4, 960 C3:4, 1440 B##2:4
+0.00   bar 7: right 0 B4:4, 480 C##5:4, 960 D5:4, 1440 C5:4 | right 0 rest:4, 480 C5:2 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 8: right 0 D5:4, 480 E5:4, 960 B##4+F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   taken back:
+0.00     bar 1: 4/4 | 4 sharps | clef G2 right 0 | clef F4 left 0 | right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00     bar 4: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00     bar 6: right 0 Eb5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00     bar 7: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 C5:4 | right 0 rest:4, 480 C5:2 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00     bar 8: right 0 D5:4, 480 E5:4, 960 B4+F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00 page: in five flats
+0.00   change 0: Double sharp before C in bar 1, right hand. [doubleSign] 1/0/0 by 0, 0 to 2
+0.00   change 1: Double flat before E in bar 1, right hand. [doubleSign] 1/0/0 by 0, 0 to -2
+0.00   change 2: Double sharp before B in bar 4, left hand. [doubleSign] 4/1/0 by 0, 0 to 2
+0.00   change 3: Double sharp before D in bar 6, right hand. [doubleSign] 6/0/0 by 0, 0 to 2
+0.00   change 4: Double sharp before B in bar 6, left hand. [doubleSign] 6/1/0 by 0, 0 to 2; 6/1/0 by 0, 0 to 2
+0.00   change 5: Double sharp before C in bar 7, right hand. [doubleSign] 7/0/0 by 0, 0 to 2; 7/0/0 by 0, 0 to 2
+0.00   change 6: Double sharp before B in bar 8, right hand. [doubleSign] 8/0/0 by 0, 0 to 2
+0.00   8 staves, 8 with a clef, lines 12.0 points apart, 63 of 64 heads found again
+0.00   0 places read for words
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   bar 1: 4/4 | -5 sharps | clef G2 right 0 | clef F4 left 0 | right 0 C##5:4, 480 D5:4, 960 Ebb5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   bar 3: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 4: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B##2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   bar 5: right 0 Cb5:4, 480 D5:4, 960 Eb5:4, 1440 Db5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 6: right 0 Eb5:4, 480 D5:4, 960 C5:4, 1440 D##5:4 | left 0 A2:4, 480 B##2:4, 960 C3:4, 1440 B##2:4
+0.00   bar 7: right 0 B4:4, 480 C##5:4, 960 D5:4, 1440 C5:4 | right 0 rest:4, 480 C5:2 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 8: right 0 D5:4, 480 E5:4, 960 B##4+F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   taken back:
+0.00     bar 1: 4/4 | -5 sharps | clef G2 right 0 | clef F4 left 0 | right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00     bar 4: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00     bar 6: right 0 Eb5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00     bar 7: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 C5:4 | right 0 rest:4, 480 C5:2 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00     bar 8: right 0 D5:4, 480 E5:4, 960 B4+F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00 page: in no key
+0.00   change 0: Double sharp before C in bar 1, right hand. [doubleSign] 1/0/0 by 0, 0 to 2
+0.00   change 1: Double sharp before B in bar 4, left hand. [doubleSign] 4/1/0 by 0, 0 to 2
+0.00   change 2: Double sharp before D in bar 6, right hand. [doubleSign] 6/0/0 by 0, 0 to 2
+0.00   change 3: Double sharp before B in bar 6, left hand. [doubleSign] 6/1/0 by 0, 0 to 2; 6/1/0 by 0, 0 to 2
+0.00   change 4: Double sharp before C in bar 7, right hand. [doubleSign] 7/0/0 by 0, 0 to 2; 7/0/0 by 0, 0 to 2
+0.00   change 5: Double sharp before B in bar 8, right hand. [doubleSign] 8/0/0 by 0, 0 to 2
+0.00   doubt 6: No flat to be seen before E in bar 5, right hand. It may be a finger number. [sign] 5/0/0 by 0, -1 to 0
+0.00   doubt 7: No flat to be seen before D in bar 5, right hand. It may be a finger number. [sign] 5/0/0 by 0, -1 to 0
+0.00   doubt 8: Two readings of bar 3, right hand. [bar] 
+0.00   doubt 9: Two readings of bar 6, left hand. [bar] 
+0.00   8 staves, 8 with a clef, lines 12.0 points apart, 63 of 64 heads found again
+0.00   0 places read for words
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   bar 1: 4/4 | clef G2 right 0 | clef F4 left 0 | right 0 C##5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   bar 3: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 4: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B##2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   bar 5: right 0 Cb5:4, 480 D5:4, 960 Eb5:4, 1440 Db5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 6: right 0 Eb5:4, 480 D5:4, 960 C5:4, 1440 D##5:4 | left 0 A2:4, 480 B##2:4, 960 C3:4, 1440 B##2:4
+0.00   bar 7: right 0 B4:4, 480 C##5:4, 960 D5:4, 1440 C5:4 | right 0 rest:4, 480 C5:2 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 8: right 0 D5:4, 480 E5:4, 960 B##4+F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   taken back:
+0.00     bar 1: 4/4 | clef G2 right 0 | clef F4 left 0 | right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00     bar 4: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00     bar 6: right 0 Eb5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00     bar 7: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 C5:4 | right 0 rest:4, 480 C5:2 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00     bar 8: right 0 D5:4, 480 E5:4, 960 B4+F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00 its doubts alone: No flat to be seen before E in bar 5, right hand. It may be a finger number. No flat to be seen before D in bar 5, right hand. It may be a finger number.

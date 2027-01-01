@@ -984,7 +984,7 @@ extension Sheet {
             guard event.gap == nil, !event.pitches.isEmpty, flags(event) > 0 else { close(); continue }
             if group.isEmpty { from = index } else {
                 let wide = isHalved && !mixed.contains(starts[index] / (2 * beat)) ? 2 * beat : beat
-                if event.beam == false || crosses(index) || event.beam == nil && isApart(from, index, wide) { close(); from = index } else if event.beam == true, isApart(from, index, wide) { from = index }
+                if event.beam == false || crosses(index) || event.beam == nil && isApart(from, index, wide) { close(); from = index } else if isApart(from, index, wide) { from = index }
             }
             group.append(index)
         }

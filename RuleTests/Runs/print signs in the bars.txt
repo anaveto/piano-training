@@ -1,0 +1,71 @@
+0.00 "Made up" by "", 140 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, mf of 0 at 0 above, sffp of 0 at 0 above, words "quasi f" of 0 at 0 above, crescendo 2 of 0 at 0, stop 2 of 0 at 960, pedal start of 0 at 960, pedal change of 1 at 1920
+  0: C5:2 D5:2
+  1: r:0
+bar 1
+segno of 0 at 0, coda of 0 at 0, rehearsal "B" of 0 at 0, tempo "Andante" of 0 at 0, movement "Second part" of 0 at 0, words "below all" of 0 at 0, tempo "loud" of 0 at 0, words "dolce e legato" of 0 at 0
+  0: C5:1
+  1: r:0
+bar 2
+tempo 140 "quick" of 0 at 0, metronome 140 "quarter" of 0 at 0, words "quick" of 0 at 0, tempo "fast of 3" of 0 at 0, words "as before" of 0 at 0, jump "D.C." of 0 at 1920, jump "To Coda" of 0 at 1920, jump "Fine" of 0 at 1920
+  0: C5:1
+  1: r:0
+bar 3
+metronome 50 "half." of 0 at 0
+  0: C5:1
+  1: r:0
+0.00 read by an earlier version and mended: nothing that can be named
+0.00 drawn in lines [Range(0..<1), Range(1..<4)], missing [], 45 lines 136b74b70308fdbc
+0.00 as it is, over its file: the file itself, changed: 57 lines f0279473029ef9d6
+0.00 "Made up" "" by "" "" from "" "", 4 bars, free 8 8 8 4
+0.00 notes n0 0 0:0:72, n1 0 0:960:74, n2 1 1:0:72, n3 2 2:0:72, n4 3 3:0:72
+0.00 lines at []
+score-partwise[version:4.0]
+work(work-title=Made up)
+part-list(score-part[id:P1](part-name=  ))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=2 key(fifths=0) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  direction[placement:above](direction-type(dynamics(mf other-dynamics=sff p other-dynamics=quasi f)) staff=1)
+  direction(direction-type(wedge[number:2 type:crescendo]) staff=1)
+  direction(direction-type(wedge[type:continue]) staff=1)
+  note[id:n0](pitch(step=C octave=5) duration=4 voice=1 type=half staff=1)
+  direction(direction-type(wedge[number:2 type:stop]) staff=1)
+  direction(direction-type(pedal[type:start]) staff=1)
+  direction(direction-type(pedal[type:continue]) staff=1)
+  note[id:n1](pitch(step=D octave=5) duration=4 voice=1 type=half staff=1)
+  direction(direction-type(pedal[type:change]) staff=2)
+measure[number:2]
+  direction(direction-type(segno) staff=1)
+  direction(direction-type(coda) staff=1)
+  direction(direction-type(rehearsal=B) staff=1)
+  direction(direction-type(rehearsal= ) staff=1)
+  direction(direction-type(words[font-weight:bold]=Andante) staff=1)
+  direction(direction-type(words[font-weight:bold]=Second part) staff=1)
+  direction[placement:below](direction-type(words[font-weight:bold]=below all) staff=1)
+  direction[placement:above](direction-type(words[font-weight:bold]=loud) staff=1)
+  direction(direction-type(words=<b>dolce</b>  e  legato) staff=1)
+  note[id:n2](pitch(step=C octave=5) duration=8 voice=1 type=whole staff=1)
+measure[number:3]
+  direction(direction-type(words=quick) staff=1 sound)
+  direction(direction-type(words=quick) direction-type(metronome(beat-unit=quarter per-minute=140)) staff=1 sound[tempo:140])
+  direction(direction-type(words=fast of 3) staff=1 sound)
+  note[id:n3](pitch(step=C octave=5) duration=8 voice=1 type=whole staff=1)
+  sound[dacapo:yes]
+  sound[dalsegno:no]
+  direction(direction-type(words=To Coda) staff=1)
+  direction(direction-type(symbol=x) staff=1 sound[fine:yes])
+measure[number:4]
+  direction(direction-type(metronome(beat-unit=half beat-unit-dot per-minute=c. 50-60)) staff=1)
+  note[id:n4](pitch(step=C octave=5) duration=8 voice=1 type=whole staff=1)
+0.00 lines at [1, 2, 5]
+40 lines 6280cd27c5db130c
+0.00 lines at [0, 3, 99]
+39 lines ed5873cc2bee47c2
+0.00 with fingers of one's own:   note[id:n0](pitch(step=C octave=5) duration=4 voice=1 type=half staff=1 notations(technical(fingering[placement:above]=5)))
+  note[id:n2](pitch(step=C octave=5) duration=8 voice=1 type=whole staff=1 notations(technical(fingering[placement:above]=1-2)))
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["4"]
+page 0: line 0 at 34
+line 0: 4 bars ["67.1", "101.1", "135.1", "182"], scale 1, staves ["17.1", "48.2"], from 0 to 52.3, right 182.1, 5 notes, touching []
+  92 lines 8640827c57263ac3

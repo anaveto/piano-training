@@ -1,0 +1,38 @@
+0.00 "C": (step: "C", alter: 0) "" over nothing, written C, in other keys ["D♭", "F", "D", "C♯"] | <harmony><root><root-step>C</root-step></root><kind text="">major</kind><staff>2</staff></harmony> | read again C
+0.00 "Bb": (step: "B", alter: -1) "" over nothing, written B♭, in other keys ["C♭", "E♭", "C", "B"] | <harmony><root><root-step>B</root-step><root-alter>-1</root-alter></root><kind text="">major</kind><staff>2</staff></harmony> | read again B♭
+0.00 "F#m7": (step: "F", alter: 1) "m7" over nothing, written F♯m7, in other keys ["Gm7", "Bm7", "G♯m7", "F𝄪m7"] | <harmony><root><root-step>F</root-step><root-alter>1</root-alter></root><kind text="m7">minor-seventh</kind><staff>2</staff></harmony> | read again F♯m7
+0.00 "B♭m7/E♭": (step: "B", alter: -1) "m7" over (step: "E", alter: -1), written B♭m7/E♭, in other keys ["C♭m7/F♭", "E♭m7/A♭", "Cm7/F", "Bm7/E"] | <harmony><root><root-step>B</root-step><root-alter>-1</root-alter></root><kind text="m7">minor-seventh</kind><bass><bass-step>E</bass-step><bass-alter>-1</bass-alter></bass><staff>2</staff></harmony> | read again B♭m7/E♭
+0.00 "Dbb": (step: "D", alter: -2) "" over nothing, written D𝄫, in other keys ["D♭", "G𝄫", "E𝄫", "D♭"] | <harmony><root><root-step>D</root-step><root-alter>-2</root-alter></root><kind text="">major</kind><staff>2</staff></harmony> | read again D𝄫
+0.00 "C##": (step: "C", alter: 2) "" over nothing, written C𝄪, in other keys ["D♯", "F𝄪", "D𝄪", "D♯"] | <harmony><root><root-step>C</root-step><root-alter>2</root-alter></root><kind text="">major</kind><staff>2</staff></harmony> | read again C𝄪
+0.00 "C###": (step: "C", alter: 2) "#" over nothing, written C𝄪♯, in other keys ["D♯#", "F𝄪#", "D𝄪#", "D♯#"] | <harmony><root><root-step>C</root-step><root-alter>2</root-alter></root><kind text="#">other</kind><staff>2</staff></harmony> | read again C𝄪♯
+0.00 "Ebmaj7/G": (step: "E", alter: -1) "maj7" over (step: "G", alter: 0), written E♭maj7/G, in other keys ["F♭maj7/A♭", "A♭maj7/C", "Fmaj7/A", "Emaj7/G♯"] | <harmony><root><root-step>E</root-step><root-alter>-1</root-alter></root><kind text="maj7">major-seventh</kind><bass><bass-step>G</bass-step></bass><staff>2</staff></harmony> | read again E♭maj7/G
+0.00 "G7b5#9": (step: "G", alter: 0) "7b5#9" over nothing, written G7♭5♯9, in other keys ["A♭7b5#9", "C7b5#9", "A7b5#9", "G♯7b5#9"] | <harmony><root><root-step>G</root-step></root><kind text="7b5#9">dominant</kind><staff>2</staff></harmony> | read again G7♭5♯9
+0.00 "Am7(add11)": (step: "A", alter: 0) "m7(add11)" over nothing, written Am7(add11), in other keys ["B♭m7(add11)", "Dm7(add11)", "Bm7(add11)", "A♯m7(add11)"] | <harmony><root><root-step>A</root-step></root><kind text="m7(add11)">minor-seventh</kind><staff>2</staff></harmony> | read again Am7(add11)
+0.00 "C/": (step: "C", alter: 0) "/" over nothing, written C/, in other keys ["D♭/", "F/", "D/", "C♯/"] | <harmony><root><root-step>C</root-step></root><kind text="/">other</kind><staff>2</staff></harmony> | read again C/
+0.00 "C/H": (step: "C", alter: 0) "/H" over nothing, written C/H, in other keys ["D♭/H", "F/H", "D/H", "C♯/H"] | <harmony><root><root-step>C</root-step></root><kind text="/H">other</kind><staff>2</staff></harmony> | read again C/H
+0.00 "C6/9": (step: "C", alter: 0) "6/9" over nothing, written C6/9, in other keys ["D♭6/9", "F6/9", "D6/9", "C♯6/9"] | <harmony><root><root-step>C</root-step></root><kind text="6/9">major-sixth</kind><staff>2</staff></harmony> | read again C6/9
+0.00 "N.C.": no root, written N.C., in other keys ["N.C.", "N.C.", "N.C.", "N.C."] | <harmony><root><root-step text="">C</root-step></root><kind text="N.C.">none</kind><staff>2</staff></harmony> | read again N.C.
+0.00 "": no root, written , in other keys ["", "", "", ""] | <harmony><root><root-step text="">C</root-step></root><kind text="">none</kind><staff>2</staff></harmony> | read again N.C.
+0.00 " D ": (step: "D", alter: 0) "" over nothing, written D, in other keys ["E♭", "G", "E", "D♯"] | <harmony><root><root-step>D</root-step></root><kind text="">major</kind><staff>2</staff></harmony> | read again D
+0.00 "c": no root, written c, in other keys ["c", "c", "c", "c"] | <harmony><root><root-step text="">C</root-step></root><kind text="c">none</kind><staff>2</staff></harmony> | read again c
+0.00 "Asus4": (step: "A", alter: 0) "sus4" over nothing, written Asus4, in other keys ["B♭sus4", "Dsus4", "Bsus4", "A♯sus4"] | <harmony><root><root-step>A</root-step></root><kind text="sus4">suspended-fourth</kind><staff>2</staff></harmony> | read again Asus4
+0.00 "F7(add13)": (step: "F", alter: 0) "7(add13)" over nothing, written F7(add13), in other keys ["G♭7(add13)", "B♭7(add13)", "G7(add13)", "F♯7(add13)"] | <harmony><root><root-step>F</root-step></root><kind text="7(add13)">dominant</kind><staff>2</staff></harmony> | read again F7(add13)
+0.00 "E♯dim7": (step: "E", alter: 1) "dim7" over nothing, written E♯dim7, in other keys ["F♯dim7", "A♯dim7", "F𝄪dim7", "E𝄪dim7"] | <harmony><root><root-step>E</root-step><root-alter>1</root-alter></root><kind text="dim7">diminished-seventh</kind><staff>2</staff></harmony> | read again E♯dim7
+0.00 "Gm(maj7)": (step: "G", alter: 0) "m(maj7)" over nothing, written Gm(maj7), in other keys ["A♭m(maj7)", "Cm(maj7)", "Am(maj7)", "G♯m(maj7)"] | <harmony><root><root-step>G</root-step></root><kind text="m(maj7)">major-minor</kind><staff>2</staff></harmony> | read again Gm(maj7)
+0.00 "B13/D#": (step: "B", alter: 0) "13" over (step: "D", alter: 1), written B13/D♯, in other keys ["C13/E", "E13/G♯", "C♯13/E♯", "B♯13/D𝄪"] | <harmony><root><root-step>B</root-step></root><kind text="13">dominant-13th</kind><bass><bass-step>D</bass-step><bass-alter>1</bass-alter></bass><staff>2</staff></harmony> | read again B13/D♯
+0.00 "Cxyz": (step: "C", alter: 0) "xyz" over nothing, written Cxyz, in other keys ["D♭xyz", "Fxyz", "Dxyz", "C♯xyz"] | <harmony><root><root-step>C</root-step></root><kind text="xyz">other</kind><staff>2</staff></harmony> | read again Cxyz
+0.00 <root><root-step>C</root-step></root><kind>minor</kind>: Cm
+0.00 <root><root-step> D </root-step><root-alter>1</root-alter></root><kind text="m7">minor-seventh</kind><bass><bass-step>A</bass-step><bass-alter>-1</bass-alter></bass>: D♯m7/A♭
+0.00 <root><root-step>G</root-step></root><kind>dominant</kind><degree><degree-value>9</degree-value><degree-alter>-1</degree-alter><degree-type>alter</degree-type></degree>: G7♭9
+0.00 <root><root-step>G</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-type>add</degree-type></degree><degree><degree-value>3</degree-value><degree-type>subtract</degree-type></degree>: G(add9,no3)
+0.00 <root><root-step>G</root-step></root><kind text="7b9">dominant</kind><degree><degree-value>9</degree-value><degree-alter>-1</degree-alter></degree><degree><degree-value>13</degree-value></degree>: G7♭9(add13)
+0.00 <root><root-step>G</root-step></root><kind>major</kind><degree><degree-type>add</degree-type></degree>: G
+0.00 <root><root-step>G</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-type>add</degree-type></degree>: G(add9)
+0.00 <root><root-step>G</root-step></root><kind>major</kind><degree><degree-value>3</degree-value><degree-type>subtract</degree-type></degree>: G(no3)
+0.00 <root><root-step>C</root-step></root><kind text="">none</kind>: N.C.
+0.00 <root><root-step>C</root-step></root><kind text="tacet">none</kind>: tacet
+0.00 <root><root-step>C</root-step></root><kind>none</kind>: N.C.
+0.00 <root><root-step>X</root-step></root><kind>major</kind>: nothing
+0.00 <kind>major</kind>: nothing
+0.00 <root><root-step>C</root-step></root>: nothing
+0.00 <root><root-step>C</root-step></root><kind>Tristan</kind>: C

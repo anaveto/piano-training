@@ -1,0 +1,17 @@
+0.00 cut off at 0 of 100: no file
+0.00 cut off at 2 of 100: no file
+0.00 cut off at 30 of 100: no file
+0.00 cut off at 60 of 100: no file
+0.00 cut off at 90 of 100: no file
+0.00 cut off at 99 of 100: no file
+    log 1000.000 notes in the file: pages 1, pieces 1, bars 2, doubtful 0
+0.00 no page: Page 1 (0/0), 2 bars, C, 2 notes at once, on the pages 1 1, without places: [4/4, 0 sharps] R C5/4 C5/4 C5/4 C5/4 ; L E3/4 E3/4 E3/4 E3/4 | [light-heavy] R C5/4 C5/4 C5/4 C5/4 ; L E3/4 E3/4 E3/4 C3/4
+0.00 no commands: no notes
+0.00 no fonts: no notes
+0.00 no table of letters: no notes
+0.00 no sheets: no file
+0.00 no root: no file
+0.00 a command that is none: no notes
+    log 1000.000 notes in the file: pages 1, pieces 1, bars 2, doubtful 0
+0.00 numbers of another kind: Page 1 (0/0), 2 bars, C, 2 notes at once, on the pages 1 1, without places: [4/4, 0 sharps] R C5/4 C5/4 C5/4 C5/4 ; L E3/4 E3/4 E3/4 E3/4 | [light-heavy] R C5/4 C5/4 C5/4 C5/4 ; L E3/4 E3/4 E3/4 C3/4
+0.00 no file at all: no file

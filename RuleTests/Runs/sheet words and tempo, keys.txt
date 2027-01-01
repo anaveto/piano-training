@@ -1,0 +1,141 @@
+0.00 in -7: 47...76 32 lines 3b7f5842dbd9e689, -7 - - - - - - -, fits true
+0.00 in -6: "Made up" by "Nobody", 96 a minute
+bar 0
+metre 4/4, key -6, tempo 132 "Allegro" of 0 at 0, metronome 120 "quarter" of 0 at 0, words "legato" of 1 at 480, harmony "G♭" of 0 at 0, harmony "A𝄫m7♭5/C" of 0 at 960, harmony "no chord" of 0 at 1440
+  0: Gb4:4 Ab4:4 Bb4:4 Cb5:4
+  1: Gb2:2 Db3:2
+bar 1
+words "sotto voce" of 0 at 0 above, tempo "rit." of 0 at 960, metronome 90 "eighth.." of 0 at 1440
+  0: Gb4:4 Ab4:4 Bb4:4 Cb5:4
+  1: Gb2:2 Db3:2
+bar 2
+rehearsal "A" of 0 at 0, tempo "a tempo" of 0 at 0 below, words "very long words very long words very long words very long words very long words very long words very long words very long words very long words " of 0 at 0
+  0: Gb4:4 Ab4:4 Bb4:4 Cb5:4
+  1: Gb2:2 Db3:2
+bar 3
+metronome 40 "half." of 0 at 0, segno of 0 at 0, words "near its end of the line of it" of 0 at 1919
+  0: Gb4:4 Ab4:4 Bb4:4 Cb5:4
+  1: Gb2:2 Db3:2
+bar 4
+words "behind the end" of 0 at 2500, coda of 0 at 960, jump "To Coda" of 0 at 1920
+  0: Gb4:4 Ab4:4 Bb4:4 Cb5:4
+  1: Gb2:2 Db3:2
+bar 5
+metronome 30 "whole" of 0 at 480, metronome 400 "16th" of 0 at 960, harmony "D♭7sus" of 1 at 0, harmony "B♭m7/" of 0 at 480
+  0: Gb4:4 Ab4:4 Bb4:4 Cb5:4
+  1: Gb2:2 Db3:2
+bar 6
+  0: Gb4:4 Ab4:4 Bb4:4 Cb5:4
+  1: Gb2:2 Db3:2
+bar 7
+jump "Fine" of 0 at 1920
+  0: Gb4:4 Ab4:4 Bb4:4 Cb5:4
+  1: Gb2:2 Db3:2, fits true
+0.00 in -5: 49...78 32 lines eec541a4a4116e03, -5 - - - - - - -, fits true
+0.00 in -4: 44...73 32 lines 3856915fe41c53b0, -4 - - - - - - -, fits true
+0.00 in -3: 51...80 32 lines d041035c65ee7b3d, -3 - - - - - - -, fits true
+0.00 in -2: 46...75 32 lines 3e4d293270d09e59, -2 - - - - - - -, fits true
+0.00 in -1: 41...70 32 lines 1fb97ad5cfed8f93, -1 - - - - - - -, fits true
+0.00 in 0: 48...77 32 lines e09ca4839393cc0b, 0 - - - - - - -, fits true
+0.00 in 1: "Made up" by "Nobody", 96 a minute
+bar 0
+metre 4/4, key 1, tempo 132 "Allegro" of 0 at 0, metronome 120 "quarter" of 0 at 0, words "legato" of 1 at 480, harmony "G" of 0 at 0, harmony "A♭m7♭5/C♯" of 0 at 960, harmony "no chord" of 0 at 1440
+  0: G4:4 A4:4 B4:4 C5:4
+  1: G2:2 D3:2
+bar 1
+words "sotto voce" of 0 at 0 above, tempo "rit." of 0 at 960, metronome 90 "eighth.." of 0 at 1440
+  0: G4:4 A4:4 B4:4 C5:4
+  1: G2:2 D3:2
+bar 2
+rehearsal "A" of 0 at 0, tempo "a tempo" of 0 at 0 below, words "very long words very long words very long words very long words very long words very long words very long words very long words very long words " of 0 at 0
+  0: G4:4 A4:4 B4:4 C5:4
+  1: G2:2 D3:2
+bar 3
+metronome 40 "half." of 0 at 0, segno of 0 at 0, words "near its end of the line of it" of 0 at 1919
+  0: G4:4 A4:4 B4:4 C5:4
+  1: G2:2 D3:2
+bar 4
+words "behind the end" of 0 at 2500, coda of 0 at 960, jump "To Coda" of 0 at 1920
+  0: G4:4 A4:4 B4:4 C5:4
+  1: G2:2 D3:2
+bar 5
+metronome 30 "whole" of 0 at 480, metronome 400 "16th" of 0 at 960, harmony "D7sus" of 1 at 0, harmony "Bm7/" of 0 at 480
+  0: G4:4 A4:4 B4:4 C5:4
+  1: G2:2 D3:2
+bar 6
+  0: G4:4 A4:4 B4:4 C5:4
+  1: G2:2 D3:2
+bar 7
+jump "Fine" of 0 at 1920
+  0: G4:4 A4:4 B4:4 C5:4
+  1: G2:2 D3:2, fits true
+0.00 in 2: 50...79 32 lines fb65dd18e653eff9, 2 - - - - - - -, fits true
+0.00 in 3: 45...74 32 lines 723eb295ce5650fa, 3 - - - - - - -, fits true
+0.00 in 4: 52...81 32 lines ea031d6b5751af61, 4 - - - - - - -, fits true
+0.00 in 5: 47...76 32 lines 7190fb89eea2fe33, 5 - - - - - - -, fits true
+0.00 in 6: 42...71 32 lines 5759fa0569b91485, 6 - - - - - - -, fits true
+0.00 in 7: 49...78 32 lines fc465e56ad592a23, 7 - - - - - - -, fits true
+0.00 bars 0..<1 alone
+"Made up" by "Nobody", 96 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, tempo 132 "Allegro" of 0 at 0, metronome 120 "quarter" of 0 at 0, words "legato" of 1 at 480, harmony "C" of 0 at 0, harmony "D♭m7♭5/F♯" of 0 at 960, harmony "no chord" of 0 at 1440, swing 0
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 1
+480 long
+  0: C5:4
+  1: C3:4
+0.00 without the beat after them 5 lines a896070246afe918, slurs 0
+0.00 bars 4..<8 alone
+"Made up" by "Nobody", 96 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, words "behind the end" of 0 at 2500, coda of 0 at 960, jump "To Coda" of 0 at 1920, swing 0
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 1
+metronome 30 "whole" of 0 at 480, metronome 400 "16th" of 0 at 960, harmony "G7sus" of 1 at 0, harmony "Em7/" of 0 at 480
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 2
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 3
+jump "Fine" of 0 at 1920
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+0.00 without the beat after them 16 lines 3a28ca75fd8c5fb0, slurs 0
+0.00 bars 1..<3 alone
+"Made up" by "Nobody", 96 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, words "sotto voce" of 0 at 0 above, tempo "rit." of 0 at 960, metronome 90 "eighth.." of 0 at 1440, swing 0
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 1
+rehearsal "A" of 0 at 0, tempo "a tempo" of 0 at 0 below, words "very long words very long words very long words very long words very long words very long words very long words very long words very long words " of 0 at 0
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 2
+480 long
+  0: C5:4
+  1: C3:4
+0.00 without the beat after them 9 lines 27ffbb446060e15d, slurs 0
+0.00 bars 2..<5 alone
+"Made up" by "Nobody", 96 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, rehearsal "A" of 0 at 0, tempo "a tempo" of 0 at 0 below, words "very long words very long words very long words very long words very long words very long words very long words very long words very long words " of 0 at 0, swing 0
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 1
+metronome 40 "half." of 0 at 0, segno of 0 at 0, words "near its end of the line of it" of 0 at 1919
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 2
+words "behind the end" of 0 at 2500, coda of 0 at 960, jump "To Coda" of 0 at 1920
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 3
+480 long
+  0: C5:4
+  1: C3:4
+0.00 without the beat after them 13 lines 47cafd25a3162d78, slurs 0
+0.00 without what earlier versions did not keep: 26 lines aa62360b6c89731c, fitted 32 lines e09ca4839393cc0b, loose groups [0, 0, 0, 0, 0, 0, 0, 0], in bar 99 0

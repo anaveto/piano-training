@@ -1,0 +1,41 @@
+0.00 all bars: 0 notes, ["Repeat ends, bar 4", "“Trio”", "Repeat begins, bar 5", "“Menuetto da capo”", "Repeat ends, bar 8"]
+0.00   without Repeat ends, bar 4: bar 4: - repeat ends
+0.00   without “Trio”: bar 5: - words “Trio” at 0
+0.00   without Repeat begins, bar 5: bar 5: - repeat begins
+0.00   without “Menuetto da capo”: bar 8: - jump “Menuetto da capo” at 1920
+0.00   without Repeat ends, bar 8: bar 8: - repeat ends
+0.00 the right hand: 0 notes, ["Repeat ends, bar 4", "“Trio”", "Repeat begins, bar 5", "“Menuetto da capo”", "Repeat ends, bar 8"]
+0.00   without Repeat ends, bar 4: bar 4: - repeat ends
+0.00   without “Trio”: bar 5: - words “Trio” at 0
+0.00 the left hand of a bar: 0 notes, ["Repeat ends"]
+0.00   without Repeat ends: bar 4: - repeat ends
+0.00 nothing: 0 notes, []
+0.00 bars that are not there: 0 notes, []
+0.00 the first note: 1 notes, []
+0.00 to the left hand: 2 notes, []
+0.00 to the left hand, from there: 2 notes, []
+0.00 over the bar line: 3 notes, []
+0.00 over the bar line, from there: 3 notes, []
+0.00 to the last bar: 15 notes, ["“Trio”"]
+0.00   without “Trio”: bar 5: - words “Trio” at 0
+0.00 to the last bar, from there: 15 notes, ["“Trio”"]
+0.00   without “Trio”: bar 5: - words “Trio” at 0
+0.00 to nothing: 1 notes, []
+0.00 to nothing, from there: 1 notes, []
+0.00 0.0: 1 notes, []
+0.00 0.1: 1 notes, []
+0.00 1.0: 1 notes, []
+0.00 1.1: 1 notes, []
+0.00 2.0: 1 notes, []
+0.00 2.1: 1 notes, []
+0.00 3.0: 1 notes, []
+0.00 3.1: 1 notes, []
+0.00 4.0: 1 notes, ["“Trio”"]
+0.00   without “Trio”: bar 5: - words “Trio” at 0
+0.00 4.1: 1 notes, []
+0.00 5.0: 1 notes, []
+0.00 5.1: 1 notes, []
+0.00 6.0: 1 notes, []
+0.00 6.1: 1 notes, []
+0.00 7.0: 1 notes, []
+0.00 7.1: 1 notes, []

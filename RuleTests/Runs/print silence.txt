@@ -1,0 +1,63 @@
+0.00 "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: r:2 C5:2
+  1: s480 C3:4
+bar 1
+  0: s1440 C5:4
+  1: r:0
+bar 2
+  0: r:0
+  1: s480 C3:4
+bar 3
+960 long
+  0: C5:1
+  1: r:0
+bar 4
+  0: r:0
+  1: r:0
+bar 5
+  0: C5:1
+  1: r:0
+0.00 read by an earlier version and mended: nothing that can be named
+0.00 drawn in lines [Range(0..<4), Range(4..<6)], missing [], 37 lines c98b7a111ef5f8f1
+0.00 as it is, over its file: the file itself, changed: 39 lines f727c75a3954578a
+0.00 "Made up" "" by "" "" from "" "", 6 bars, free 6 5 4 6 8 4
+0.00 notes n0 0 0:960:72, n1 0 0:480:48, n2 1 1:1440:72, n3 2 2:480:48, n4 3 3:-960:72, n5 5 5:0:72
+0.00 lines at []
+score-partwise[version:4.0]
+work(work-title=Made up)
+part-list(score-part[id:P1](part-name=  ))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=1 key(fifths=0) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  forward(duration=2)
+  note[id:n0](pitch(step=C octave=5) duration=2 voice=1 type=half staff=1)
+  backup(duration=4)
+  forward(duration=1)
+  note[id:n1](pitch(step=C octave=3) duration=1 voice=5 type=quarter staff=2)
+  forward(duration=2)
+measure[number:2]
+  forward(duration=3)
+  note[id:n2](pitch(step=C octave=5) duration=1 voice=1 type=quarter staff=1)
+measure[number:3]
+  forward(duration=4)
+  backup(duration=3)
+  note[id:n3](pitch(step=C octave=3) duration=1 voice=5 type=quarter staff=2)
+measure[number:4]
+  backup(duration=2)
+  note[id:n4](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1)
+measure[number:5]
+  forward(duration=4)
+measure[number:6]
+  note[id:n5](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1)
+0.00 lines at [1, 2, 5]
+29 lines f554aaa83f767a12
+0.00 lines at [0, 3, 99]
+27 lines 87901062c3b74bd2
+0.00 with fingers of one's own:   note[id:n0](pitch(step=C octave=5) duration=2 voice=1 type=half staff=1 notations(technical(fingering[placement:above]=5)))
+  note[id:n3](pitch(step=C octave=3) duration=1 voice=5 type=quarter staff=2 notations(technical(fingering[placement:below]=1-2)))
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["4"]
+page 0: line 0 at 31.4
+line 0: 6 bars ["58.8", "94.3", "115", "139.8", "157.2", "182"], scale 1, staves ["4.9", "27.5"], from 2.6 to 27.7, right 182.1, 6 notes, touching []
+  98 lines 58a24f85cf552f03

@@ -1,0 +1,183 @@
+0.00 the sheet
+"Made up" by "Nobody", 96 a minute
+bar 0
+metre 4/4, key 0, tempo 132 "Allegro" of 0 at 0, metronome 120 "quarter" of 0 at 0, words "legato" of 1 at 480, harmony "C" of 0 at 0, harmony "D♭m7♭5/F♯" of 0 at 960, harmony "no chord" of 0 at 1440
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 1
+words "sotto voce" of 0 at 0 above, tempo "rit." of 0 at 960, metronome 90 "eighth.." of 0 at 1440
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 2
+rehearsal "A" of 0 at 0, tempo "a tempo" of 0 at 0 below, words "very long words very long words very long words very long words very long words very long words very long words very long words very long words " of 0 at 0
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 3
+metronome 40 "half." of 0 at 0, segno of 0 at 0, words "near its end of the line of it" of 0 at 1919
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 4
+words "behind the end" of 0 at 2500, coda of 0 at 960, jump "To Coda" of 0 at 1920
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 5
+metronome 30 "whole" of 0 at 480, metronome 400 "16th" of 0 at 960, harmony "G7sus" of 1 at 0, harmony "Em7/" of 0 at 480
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 6
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 7
+jump "Fine" of 0 at 1920
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+0.00 the file
+score-partwise[version:4.0]
+work(work-title=Made up)
+identification(creator[type:composer]=Nobody encoding(software=Piano Training))
+part-list(score-part[id:P1](part-name))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=480 key(fifths=0 mode=major) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  sound[tempo:96]
+  direction[placement:above](direction-type(words[font-weight:bold]=Allegro) staff=1 sound[tempo:132])
+  direction[placement:above](direction-type(metronome(beat-unit=quarter per-minute=120)) staff=1)
+  forward(duration=480)
+  direction[placement:below](direction-type(words[font-style:italic]=legato) staff=2)
+  backup(duration=480)
+  harmony(root(root-step=C) kind[text:]=major staff=1)
+  forward(duration=960)
+  harmony(root(root-step=D root-alter=-1) kind[text:m7♭5]=half-diminished bass(bass-step=F bass-alter=1) staff=1)
+  forward(duration=480)
+  harmony(root(root-step[text:]=C) kind[text:no chord]=none staff=1)
+  backup(duration=1440)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(pitch(step=G alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:2]
+  direction[placement:above](direction-type(words[font-style:italic]=sotto voce) staff=1)
+  forward(duration=960)
+  direction[placement:above](direction-type(words[font-weight:bold]=rit.) staff=1)
+  forward(duration=480)
+  direction[placement:above](direction-type(metronome(beat-unit=eighth beat-unit-dot beat-unit-dot per-minute=90)) staff=1)
+  backup(duration=1440)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(pitch(step=G alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:3]
+  direction[placement:above](direction-type(rehearsal=A) staff=1)
+  direction[placement:below](direction-type(words[font-weight:bold]=a tempo) staff=1)
+  direction[placement:below](direction-type(words[font-style:italic]=very long words very long words very long words very long words very long words very long words very long words very long words very long words ) staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(pitch(step=G alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:4]
+  direction[placement:above](direction-type(metronome(beat-unit=half beat-unit-dot per-minute=40)) staff=1)
+  direction[placement:above](direction-type(segno) staff=1)
+  forward(duration=1919)
+  direction[placement:below](direction-type(words[font-style:italic]=near its end of the line of it) staff=1)
+  backup(duration=1919)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(pitch(step=G alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:5]
+  forward(duration=1920)
+  direction[placement:below](direction-type(words[font-style:italic]=behind the end) staff=1)
+  backup(duration=960)
+  direction[placement:above](direction-type(coda) staff=1)
+  forward(duration=960)
+  direction[placement:above](direction-type(words[font-weight:bold]=To Coda) staff=1 sound[tocoda:coda])
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(pitch(step=G alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:6]
+  forward(duration=480)
+  direction[placement:above](direction-type(metronome(beat-unit=whole per-minute=30)) staff=1)
+  forward(duration=480)
+  direction[placement:above](direction-type(metronome(beat-unit=16th per-minute=400)) staff=1)
+  backup(duration=960)
+  harmony(root(root-step=G) kind[text:7sus]=dominant staff=2)
+  forward(duration=480)
+  harmony(root(root-step=E) kind[text:m7/]=minor-seventh staff=1)
+  backup(duration=480)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(pitch(step=G alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:7]
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(pitch(step=G alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:8]
+  forward(duration=1920)
+  direction[placement:above](direction-type(words[font-weight:bold]=Fine) staff=1 sound[fine:yes])
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(pitch(step=G alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+0.00 read back: bar 1: + clef G2 right at 0, + clef F4 left at 0; bar 3: - tempo “a tempo” at 0, - words “very long words very long words very long words very long words very long words very long words very long words very long words very long words ” at 0, + words “a tempo” at 0, + words “very long words very long words very long words very long words very long words very long words very long words very long words very long words” at 0; bar 5: - words “behind the end” at 2500, + words “behind the end” at 1920; bar 6: 
+"Made up" by "Nobody", 96 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, tempo 132 "Allegro" of 0 at 0, metronome 120 "quarter" of 0 at 0, harmony "C" of 0 at 0, words "legato" of 1 at 480, harmony "D♭m7♭5/F♯" of 0 at 960, harmony "no chord" of 0 at 1440
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 1
+words "sotto voce" of 0 at 0 above, tempo "rit." of 0 at 960, metronome 90 "eighth.." of 0 at 1440
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 2
+rehearsal "A" of 0 at 0, words "a tempo" of 0 at 0, words "very long words very long words very long words very long words very long words very long words very long words very long words very long words" of 0 at 0
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 3
+metronome 40 "half." of 0 at 0, segno of 0 at 0, words "near its end of the line of it" of 0 at 1919
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 4
+coda of 0 at 960, words "behind the end" of 0 at 1920, jump "To Coda" of 0 at 1920
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 5
+harmony "G7sus" of 1 at 0, metronome 30 "whole" of 0 at 480, harmony "Em7/" of 0 at 480, metronome 400 "16th" of 0 at 960
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 6
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 7
+jump "Fine" of 0 at 1920
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+0.00 with a bar more: 1 bars put in, bars 1 to 9

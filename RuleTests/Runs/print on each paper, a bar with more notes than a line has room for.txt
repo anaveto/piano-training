@@ -1,0 +1,144 @@
+0.00 A4, 5.0 high, numbers Every bar
+"Nocturne in C" "for the tests of this app, a name that is longer than the page is wide", right ["Nobody", "Op. 99 No. 3, KV 9"], foot "Made up", missing [], starts left false, sides [[0]], free ["0"]
+page 0: line 0 at 39.5, line 1 at 39.4, line 2 at 38.4
+line 0: 1 bars ["182"], scale 1, staves ["3.7", "21.2"], from 0.5 to 21.3, right 182, 4 notes, touching []
+  31 lines 104776f313e68e89
+line 1: 1 bars ["182"], scale 1, staves ["31.1", "57"], from 27.4 to 60.3, right 182, 132 notes, touching []
+  814 lines 3419498202a57c55
+line 2: 2 bars ["151.9", "182"], scale 1, staves ["67.8", "85.2"], from 63.2 to 91.4, right 182.1, 44 notes, touching []
+  208 lines 1431fec2077d2437
+0.00 PDF "Nocturne in C", 1 pages
+0.00   595 x 842, ink [3, 2, 56, 80], J 0 4, J 1 5, areas 591, back 481, dash  1, dash 24 48 1, j 0 4, j 1 5, kept 481, letters 216, lines 263, w 12 8, w 15 3, w 18 10, w 6 2, w 62 6, w 9 7
+0.00 touched on page 0: 1:195:74 37 71 3 2, 1:465:77 60 69 2 3, 1:750:76 83 70 3 2, 1:1035:74 107 71 2 2, 0:960:76 128 43 2 2, 1:1305:77 129 69 2 3, 2:0:48 129 128 2 2, 1:1590:76 153 70 2 2, 1:1845:77 174 69 2 3 there true true
+0.00 A4, 6.5 high, numbers Each line
+"Nocturne in C" "for the tests of this app, a name that is longer than the page is wide", right ["Nobody", "Op. 99 No. 3, KV 9"], foot "", missing [], starts left false, sides [[0]], free ["0"]
+page 0: line 0 at 37.4, line 1 at 37.2, line 2 at 35.8
+line 0: 1 bars ["182"], scale 1, staves ["4.9", "27.5"], from 2.6 to 27.7, right 182.1, 4 notes, touching []
+  30 lines 1f8bcc5e54b063e
+line 1: 1 bars ["182"], scale 1, staves ["40.5", "73.5"], from 36.1 to 77.8, right 182.1, 132 notes, touching []
+  814 lines bfb265f8e6fe9f64
+line 2: 2 bars ["156.4", "182"], scale 1, staves ["87.7", "110.3"], from 81.6 to 118.4, right 182.1, 44 notes, touching []
+  207 lines 5f8ac1f21f6440c6
+0.00 PDF "Nocturne in C", 1 pages
+0.00   595 x 842, ink [3, 40, 56, 80], J 0 4, J 1 5, areas 591, back 478, dash  1, dash 32 64 1, j 0 4, j 1 5, kept 478, letters 213, lines 263, w 12 7, w 16 8, w 20 3, w 24 10, w 8 2, w 81 6
+0.00 touched on page 0:  there true true
+0.00 A4, 8.0 high, numbers None
+"Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["0"]
+page 0: line 0 at 30.8, line 1 at 30.4, line 2 at 27.9
+line 0: 1 bars ["182"], scale 1, staves ["6", "34"], from 3.2 to 34.2, right 182.1, 4 notes, touching []
+  30 lines 1744d0796dc9006d
+line 1: 1 bars ["182"], scale 1, staves ["50", "90.2"], from 44.9 to 95.5, right 182.1, 132 notes, touching []
+  813 lines 32c6e16d29059e48
+line 2: 2 bars ["159.7", "182"], scale 1, staves ["108.4", "136.4"], from 100.2 to 146.4, right 182.1, 44 notes, touching []
+  206 lines 62a5f2b09d7cdaef
+0.00 PDF "Made up", 1 pages
+0.00   595 x 842, ink [3, 35, 56, 80], J 0 4, J 1 5, areas 591, back 473, dash  1, dash 40 80 1, j 0 4, j 1 5, kept 473, letters 208, lines 263, w 10 2, w 100 6, w 15 7, w 20 8, w 25 3, w 30 10
+0.00 touched on page 0:  there true true
+0.00 A4, 10.0 high, numbers Each line
+"Nocturne in C" "for the tests of this app, a name that is longer than the page is wide", right ["Op. 99 No. 3, KV 9"], foot "", missing [], starts left false, sides [[0]], free ["0"]
+page 0: line 0 at 36, line 1 at 35.5, line 2 at 31.9
+line 0: 1 bars ["182"], scale 1.042, staves ["7.5", "42.5"], from 4 to 42.7, right 182.1, 4 notes, touching []
+  30 lines 879d22aa9ecb46c0
+line 1: 1 bars ["182"], scale 1.042, staves ["62.5", "112.2"], from 55.9 to 118.8, right 182.1, 132 notes, touching []
+  814 lines 3b004106142fc848
+line 2: 2 bars ["162.3", "182"], scale 1.042, staves ["135.8", "170.8"], from 124.7 to 183.3, right 182.1, 44 notes, touching []
+  207 lines 5a2bf9c2c9893814
+0.00 PDF "Nocturne in C", 1 pages
+0.00   595 x 842, ink [3, 23, 56, 80], J 0 4, J 1 5, areas 591, back 477, dash  1, dash 48 96 1, j 0 4, j 1 5, kept 477, letters 212, lines 263, w 12 2, w 120 6, w 18 7, w 24 8, w 30 3, w 36 10
+0.00 touched on page 0: 1:120:72 37 100 4 4, 1:375:74 58 99 4 3, 1:660:72 81 100 4 4, 1:960:72 106 100 4 4, 1:1215:74 127 99 4 3, 1:1500:72 151 100 4 4, 1:1800:72 176 100 4 4 there true true
+0.00 A3 booklet, 5.0 high, numbers Every bar
+"Nocturne in C" "for the tests of this app, a name that is longer than the page is wide", right ["Nobody", "Op. 99 No. 3, KV 9"], foot "Made up", missing [], starts left true, sides [[-1, 0]], free ["0"]
+page 0: line 0 at 39.5, line 1 at 39.4, line 2 at 38.4
+line 0: 1 bars ["182"], scale 1, staves ["3.7", "21.2"], from 0.5 to 21.3, right 182, 4 notes, touching []
+  31 lines 104776f313e68e89
+line 1: 1 bars ["182"], scale 1, staves ["31.1", "57"], from 27.4 to 60.3, right 182, 132 notes, touching []
+  814 lines 3419498202a57c55
+line 2: 2 bars ["151.9", "182"], scale 1, staves ["67.8", "85.2"], from 63.2 to 91.4, right 182.1, 44 notes, touching []
+  208 lines 1431fec2077d2437
+0.00 PDF "Nocturne in C", 1 pages
+0.00   1191 x 842, ink [63, 2, 115, 80], J 0 4, J 1 5, areas 591, back 481, dash  1, dash 24 48 1, j 0 4, j 1 5, kept 481, letters 216, lines 263, w 12 8, w 15 3, w 18 10, w 6 2, w 62 6, w 9 7
+0.00 touched on page 0: 1:195:74 37 71 3 2, 1:465:77 60 69 2 3, 1:750:76 83 70 3 2, 1:1035:74 107 71 2 2, 0:960:76 128 43 2 2, 1:1305:77 129 69 2 3, 2:0:48 129 128 2 2, 1:1590:76 153 70 2 2, 1:1845:77 174 69 2 3 there true true
+0.00 A3 booklet, 6.5 high, numbers Each line
+"Nocturne in C" "for the tests of this app, a name that is longer than the page is wide", right ["Nobody", "Op. 99 No. 3, KV 9"], foot "", missing [], starts left true, sides [[-1, 0]], free ["0"]
+page 0: line 0 at 37.4, line 1 at 37.2, line 2 at 35.8
+line 0: 1 bars ["182"], scale 1, staves ["4.9", "27.5"], from 2.6 to 27.7, right 182.1, 4 notes, touching []
+  30 lines 1f8bcc5e54b063e
+line 1: 1 bars ["182"], scale 1, staves ["40.5", "73.5"], from 36.1 to 77.8, right 182.1, 132 notes, touching []
+  814 lines bfb265f8e6fe9f64
+line 2: 2 bars ["156.4", "182"], scale 1, staves ["87.7", "110.3"], from 81.6 to 118.4, right 182.1, 44 notes, touching []
+  207 lines 5f8ac1f21f6440c6
+0.00 PDF "Nocturne in C", 1 pages
+0.00   1191 x 842, ink [63, 40, 115, 80], J 0 4, J 1 5, areas 591, back 478, dash  1, dash 32 64 1, j 0 4, j 1 5, kept 478, letters 213, lines 263, w 12 7, w 16 8, w 20 3, w 24 10, w 8 2, w 81 6
+0.00 touched on page 0:  there true true
+0.00 A3 booklet, 8.0 high, numbers None
+"Made up" "", right [], foot "", missing [], starts left true, sides [[-1, 0]], free ["0"]
+page 0: line 0 at 30.8, line 1 at 30.4, line 2 at 27.9
+line 0: 1 bars ["182"], scale 1, staves ["6", "34"], from 3.2 to 34.2, right 182.1, 4 notes, touching []
+  30 lines 1744d0796dc9006d
+line 1: 1 bars ["182"], scale 1, staves ["50", "90.2"], from 44.9 to 95.5, right 182.1, 132 notes, touching []
+  813 lines 32c6e16d29059e48
+line 2: 2 bars ["159.7", "182"], scale 1, staves ["108.4", "136.4"], from 100.2 to 146.4, right 182.1, 44 notes, touching []
+  206 lines 62a5f2b09d7cdaef
+0.00 PDF "Made up", 1 pages
+0.00   1191 x 842, ink [62, 35, 115, 80], J 0 4, J 1 5, areas 591, back 473, dash  1, dash 40 80 1, j 0 4, j 1 5, kept 473, letters 208, lines 263, w 10 2, w 100 6, w 15 7, w 20 8, w 25 3, w 30 10
+0.00 touched on page 0:  there true true
+0.00 A3 booklet, 10.0 high, numbers Each line
+"Nocturne in C" "for the tests of this app, a name that is longer than the page is wide", right ["Op. 99 No. 3, KV 9"], foot "", missing [], starts left true, sides [[-1, 0]], free ["0"]
+page 0: line 0 at 36, line 1 at 35.5, line 2 at 31.9
+line 0: 1 bars ["182"], scale 1.042, staves ["7.5", "42.5"], from 4 to 42.7, right 182.1, 4 notes, touching []
+  30 lines 879d22aa9ecb46c0
+line 1: 1 bars ["182"], scale 1.042, staves ["62.5", "112.2"], from 55.9 to 118.8, right 182.1, 132 notes, touching []
+  814 lines 3b004106142fc848
+line 2: 2 bars ["162.3", "182"], scale 1.042, staves ["135.8", "170.8"], from 124.7 to 183.3, right 182.1, 44 notes, touching []
+  207 lines 5a2bf9c2c9893814
+0.00 PDF "Nocturne in C", 1 pages
+0.00   1191 x 842, ink [62, 23, 115, 80], J 0 4, J 1 5, areas 591, back 477, dash  1, dash 48 96 1, j 0 4, j 1 5, kept 477, letters 212, lines 263, w 12 2, w 120 6, w 18 7, w 24 8, w 30 3, w 36 10
+0.00 touched on page 0: 1:120:72 37 100 4 4, 1:375:74 58 99 4 3, 1:660:72 81 100 4 4, 1:960:72 106 100 4 4, 1:1215:74 127 99 4 3, 1:1500:72 151 100 4 4, 1:1800:72 176 100 4 4 there true true
+0.00 Henle's size, 5.0 high, numbers Every bar
+"Nocturne in C" "for the tests of this app, a name that is longer than the page is wide", right ["Nobody", "Op. 99 No. 3, KV 9"], foot "Made up", missing [], starts left false, sides [[0]], free ["0"]
+page 0: line 0 at 39.5, line 1 at 39.2, line 2 at 38.2
+line 0: 1 bars ["207"], scale 1, staves ["3.7", "21.2"], from 0.5 to 21.3, right 207, 4 notes, touching []
+  31 lines a40f0f07aaf3e2d1
+line 1: 1 bars ["207"], scale 1, staves ["31.2", "57.5"], from 27.3 to 60.7, right 207, 132 notes, touching []
+  814 lines d6bbaa367abb7529
+line 2: 2 bars ["172.7", "207"], scale 1, staves ["68.3", "85.7"], from 63.6 to 91.9, right 207.1, 44 notes, touching []
+  208 lines a99bc7f803384e72
+0.00 PDF "Nocturne in C", 1 pages
+0.00   666 x 879, ink [3, 2, 63, 84], J 0 4, J 1 5, areas 591, back 481, dash  1, dash 24 48 1, j 0 4, j 1 5, kept 481, letters 216, lines 263, w 12 8, w 15 3, w 18 10, w 6 2, w 62 6, w 9 7
+0.00 touched on page 0: 1:165:77 37 69 2 3, 1:405:77 60 69 2 3, 1:645:77 82 69 3 3, 1:885:77 105 69 2 3, 1:1125:77 128 69 2 3, 1:1380:72 152 71 2 2, 1:1635:74 176 71 2 2, 1:1875:74 199 71 2 2 there true true
+0.00 Henle's size, 6.5 high, numbers Each line
+"Nocturne in C" "for the tests of this app, a name that is longer than the page is wide", right ["Nobody", "Op. 99 No. 3, KV 9"], foot "", missing [], starts left false, sides [[0]], free ["0"]
+page 0: line 0 at 37.4, line 1 at 37.2, line 2 at 35.8
+line 0: 1 bars ["207"], scale 1, staves ["4.9", "27.5"], from 2.6 to 27.7, right 207.1, 4 notes, touching []
+  30 lines 4db1ad882d80a9e1
+line 1: 1 bars ["207"], scale 1, staves ["40.5", "73.9"], from 35.9 to 78.1, right 207.1, 132 notes, touching []
+  814 lines d2f58d8f5efbe153
+line 2: 2 bars ["177.7", "207"], scale 1, staves ["87.9", "110.6"], from 81.9 to 118.7, right 207.1, 44 notes, touching []
+  207 lines 9b7d24da3307b05a
+0.00 PDF "Nocturne in C", 1 pages
+0.00   666 x 879, ink [3, 44, 63, 84], J 0 4, J 1 5, areas 591, back 478, dash  1, dash 32 64 1, j 0 4, j 1 5, kept 478, letters 213, lines 263, w 12 7, w 16 8, w 20 3, w 24 10, w 8 2, w 81 6
+0.00 touched on page 0:  there true true
+0.00 Henle's size, 8.0 high, numbers None
+"Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["0"]
+page 0: line 0 at 30.8, line 1 at 30.4, line 2 at 28.5
+line 0: 1 bars ["207"], scale 1, staves ["6", "34"], from 3.2 to 34.2, right 207.1, 4 notes, touching []
+  30 lines b3c5bceb93b1490e
+line 1: 1 bars ["207"], scale 1, staves ["50", "90.6"], from 44.7 to 95.8, right 207.1, 132 notes, touching []
+  813 lines e5d2c6c695b7c0f4
+line 2: 2 bars ["181.5", "207"], scale 1, staves ["108.1", "136.1"], from 100.5 to 146.1, right 207.1, 44 notes, touching []
+  206 lines b4b1086eca0edb45
+0.00 PDF "Made up", 1 pages
+0.00   666 x 879, ink [3, 38, 63, 84], J 0 4, J 1 5, areas 591, back 473, dash  1, dash 40 80 1, j 0 4, j 1 5, kept 473, letters 208, lines 263, w 10 2, w 100 6, w 15 7, w 20 8, w 25 3, w 30 10
+0.00 touched on page 0: 0:0:72 56 38 3 3, 0:480:74 103 37 3 3, 0:960:76 149 36 4 3 there true true
+0.00 Henle's size, 10.0 high, numbers Each line
+"Nocturne in C" "for the tests of this app, a name that is longer than the page is wide", right ["Op. 99 No. 3, KV 9"], foot "", missing [], starts left false, sides [[0]], free ["0"]
+page 0: line 0 at 36, line 1 at 35.5, line 2 at 31.9
+line 0: 1 bars ["207"], scale 1.042, staves ["7.5", "42.5"], from 4 to 42.7, right 207.1, 4 notes, touching []
+  30 lines e2cd44f2f78274f4
+line 1: 1 bars ["207"], scale 1.042, staves ["62.5", "112.5"], from 55.9 to 119.1, right 207.1, 132 notes, touching []
+  814 lines b80813f19f8d4235
+line 2: 2 bars ["184.4", "207"], scale 1.042, staves ["136", "171"], from 125 to 183.5, right 207.1, 44 notes, touching []
+  207 lines 7e2b67c14523fc43
+0.00 PDF "Nocturne in C", 1 pages
+0.00   666 x 879, ink [3, 27, 63, 84], J 0 4, J 1 5, areas 591, back 477, dash  1, dash 48 96 1, j 0 4, j 1 5, kept 477, letters 212, lines 263, w 12 2, w 120 6, w 18 7, w 24 8, w 30 3, w 36 10
+0.00 touched on page 0: 1:75:74 34 99 4 3, 1:360:72 61 100 4 4, 1:600:72 84 100 4 4, 1:840:72 107 100 4 4, 1:1080:72 130 100 4 4, 1:1320:72 152 100 4 4, 1:1560:72 175 100 4 4, 1:1800:72 198 100 4 4 there true true

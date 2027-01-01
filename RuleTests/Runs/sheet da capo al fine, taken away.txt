@@ -1,0 +1,37 @@
+0.00 all bars: 0 notes, ["Repeat begins, bar 1", "Repeat ends, bar 2", "“Fine”", "Final bar line, bar 3", "“D.C. al Fine”"]
+0.00   without Repeat begins, bar 1: bar 1: - repeat begins
+0.00   without Repeat ends, bar 2: bar 2: - repeat ends
+0.00   without “Fine”: bar 3: - jump “Fine” at 1920
+0.00   without Final bar line, bar 3: bar 3: - bar line light-heavy
+0.00   without “D.C. al Fine”: bar 6: - jump “D.C. al Fine” at 1920
+0.00 the right hand: 0 notes, ["Repeat begins, bar 1", "Repeat ends, bar 2", "“Fine”", "Final bar line, bar 3", "“D.C. al Fine”"]
+0.00   without Repeat begins, bar 1: bar 1: - repeat begins
+0.00   without Repeat ends, bar 2: bar 2: - repeat ends
+0.00 the left hand of a bar: 0 notes, ["“Fine”", "Final bar line"]
+0.00   without “Fine”: bar 3: - jump “Fine” at 1920
+0.00   without Final bar line: bar 3: - bar line light-heavy
+0.00 nothing: 0 notes, []
+0.00 bars that are not there: 0 notes, []
+0.00 the first note: 1 notes, []
+0.00 to the left hand: 2 notes, []
+0.00 to the left hand, from there: 2 notes, []
+0.00 over the bar line: 3 notes, []
+0.00 over the bar line, from there: 3 notes, []
+0.00 to the last bar: 11 notes, ["“Fine”"]
+0.00   without “Fine”: bar 3: - jump “Fine” at 1920
+0.00 to the last bar, from there: 11 notes, ["“Fine”"]
+0.00   without “Fine”: bar 3: - jump “Fine” at 1920
+0.00 to nothing: 1 notes, []
+0.00 to nothing, from there: 1 notes, []
+0.00 0.0: 1 notes, []
+0.00 0.1: 1 notes, []
+0.00 1.0: 1 notes, []
+0.00 1.1: 1 notes, []
+0.00 2.0: 1 notes, []
+0.00 2.1: 1 notes, []
+0.00 3.0: 1 notes, []
+0.00 3.1: 1 notes, []
+0.00 4.0: 1 notes, []
+0.00 4.1: 1 notes, []
+0.00 5.0: 1 notes, []
+0.00 5.1: 1 notes, []

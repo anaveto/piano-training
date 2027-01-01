@@ -65,7 +65,7 @@ def begin(bundle, filters, log, home, *more, **variables):
     binary = bundle + "/Contents/MacOS/RuleTests"
     words = [CHAIN + "/libexec/swift/pm/swiftpm-testing-helper", "--test-bundle-path", binary, binary, "--testing-library", "swift-testing", "--no-parallel", *more]
     for f in filters: words += ["--filter", f]
-    env = dict(ENV, HOMEDIR=home, DYLD_FRAMEWORK_PATH=PLATFORM + "/Library/Frameworks", DYLD_LIBRARY_PATH=PLATFORM + "/usr/lib", SWIFT_DETERMINISTIC_HASHING="1", **variables)
+    env = dict(ENV, HOMEDIR=home, TREE=TREE, DYLD_FRAMEWORK_PATH=PLATFORM + "/Library/Frameworks", DYLD_LIBRARY_PATH=PLATFORM + "/usr/lib", SWIFT_DETERMINISTIC_HASHING="1", **variables)
     with open(log, "w") as to: return subprocess.Popen(words, stdout=to, stderr=to, env=env, start_new_session=True)
 
 

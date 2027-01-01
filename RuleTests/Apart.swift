@@ -27,10 +27,18 @@ extension URL {
     }
 }
 
+/// The day and hour, where a test sets it: what is kept with its date is the same in each run then.
+enum Today { nonisolated(unsafe) static var held: Date? }
+extension Date {
+    static var now: Date { Today.held ?? Date(timeIntervalSinceReferenceDate: CFAbsoluteTimeGetCurrent()) }
+    init() { self = .now }
+}
+
 /// As at the first start of the app: nothing is kept, no check-up comes first, and what the test before left playing has stopped: with the time set back it held the thread for minutes. The same draws come in each run.
 @MainActor func begin() {
     if let lacking { print("error: wrong start: \(lacking)"); exit(2) }
     Chance.begin()
+    Today.held = nil
     Hand.stopAll()
     UserDefaults.standard.removePersistentDomain(forName: UserDefaults.name)
     UserDefaults.standard.register(defaults: ["checkUp": false])

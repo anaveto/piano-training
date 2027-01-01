@@ -1,0 +1,36 @@
+    log 1000.000 ERROR Made up, not drawn: bar 2, bar 2 is too long; bar 3, bar 3 is too long
+0.00 lines [Range(0..<3)], missing [1, 2], reasons ["1: bar 2 is too long", "2: bar 3 is too long"], unread []
+spots 0.0.0.0 0.1.0.0 1.0.0 1.1.0 2.0.0 2.1.0
+C 4/4, exercise 0, upbeat 0, 5760 long, swings [], counted ["0 4/4", "1920 4/4", "3840 4/4"], signs [], extras []
+note 0: 0+1920:72 0.1 plain
+note 1: 0+1920:48 1.5 plain
+note 2: 1920+1920:0 0.1 plain
+note 3: 1920+1920:0 1.5 plain
+note 4: 3840+1920:0 0.1 plain
+note 5: 3840+1920:0 1.5 plain
+line 0
+from 0 to 5760, 20 high, staves 3 13, edges 49.1 89.5 129.9
+columns 0:10.9 5760:130
+-1: e050@0.7,6 e084@4.3,4 e084@4.3,6 e062@0.7,14 e084@4.3,14 e084@4.3,16 |0.1,3-,17*27 |49.1,3-,7*27 |49.1,13-,17*27 |49.1,7-,13*27 |89.5,3-,7*27 |89.5,13-,17*27 |89.5,7-,13*27 |129.9,3-,7*27 |129.9,13-,17*27 |129.9,7-,13*27 curve 7 -2.4,10 to 0.5,16.9 curve 7 -2.4,3.1 to 0.5,10
+0: e0a2@10.9,4.5
+1: e0a2@10.9,15.5
+2: e4e3@68.8,4
+3: e4e3@68.8,14
+4: e4e3@109.2,4
+5: e4e3@109.2,14
+    log 1000.000 ERROR Made up, not drawn: bar 2, bar 2 is too long; bar 3, bar 3 is too long
+0.00 1 bars at the most, tolerant, flowing, with empty voices: lines [Range(0..<1), Range(1..<2), Range(2..<3)], missing [1, 2]
+line 0: 0 to 1920, 20 high, staves 3 13, 8 signs, 14 strokes, 2 curves, 0 words, 5 lines ecb25b4eb050ff94
+line 1: 1920 to 3840, 20 high, staves 3 13, 4 signs, 14 strokes, 2 curves, 0 words, 5 lines b397b26adc424337
+line 2: 3840 to 5760, 20 high, staves 3 13, 4 signs, 14 strokes, 2 curves, 0 words, 5 lines a0ce379c2818c7ed
+notes 6 lines c4297d6f051cfff3, spots 6 lines 87cca968482a5a34
+0.00 2 bars at the most, lines at [3]: bar 2 is too long
+    log 1000.000 ERROR Made up, not drawn: bar 2, bar 2 is too long; bar 3, bar 3 is too long
+0.00 3 bars at the most, tolerant, with empty voices: lines [Range(0..<1), Range(1..<3)], missing [1, 2]
+line 0: 0 to 1920, 20 high, staves 3 13, 8 signs, 14 strokes, 2 curves, 0 words, 5 lines 684baf10aa835106
+line 1: 1920 to 5760, 20 high, staves 3 13, 6 signs, 17 strokes, 2 curves, 0 words, 7 lines 4547f99c753f4be6
+notes 6 lines c4297d6f051cfff3, spots 6 lines 87cca968482a5a34
+    log 1000.000 ERROR Made up, not drawn: bar 2, bar 2 is too long; bar 3, bar 3 is too long
+0.00 8 bars at the most, tolerant, flowing: lines [Range(0..<3)], missing [1, 2]
+line 0: 0 to 5760, 20 high, staves 3 13, 12 signs, 20 strokes, 2 curves, 0 words, 9 lines 472ae343e1a79b08
+notes 6 lines c4297d6f051cfff3, spots 6 lines 87cca968482a5a34

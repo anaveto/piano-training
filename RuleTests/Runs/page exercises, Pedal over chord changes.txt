@@ -1,0 +1,927 @@
+0.00 Chords joined by the pedal, cadence, C, 1 octaves, touch Legato, Even, Growing, then fading
+"I–IV–V7–I, chords joined by the pedal" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0, pedal change of 1 at 960, p of 0 at 0, crescendo of 0 at 0
+  0: E4+G4+C5:2/begins 1 F4+A4+C5:2
+  1: C3:2/begins 1 F2:2
+bar 1
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: F4+G4+B4:2 E4+G4+C5:2
+  1: G2:2 C3:2
+bar 2
+pedal change of 1 at 0, pedal change of 1 at 960, stop of 0 at 0, f of 0 at 0, diminuendo of 0 at 0
+  0: E4+G4+C5:2 F4+A4+C5:2
+  1: C3:2 F2:2
+bar 3
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: F4+G4+B4:2 E4+G4+C5:2
+  1: G2:2 C3:2
+bar 4
+pedal change of 1 at 0, pedal stop of 1 at 960, stop of 0 at 960, p of 0 at 960
+  0: E4+G4+C5:2/ends 1 r:2
+  1: C3:2/ends 1 r:2
+0.00 None: 0-7680 4100 [540, 2483]  | 7680-9600 3600 [540, 2340] , notes 38 lines 2f702b91c0d1c263
+0.00 Where the hand turns: 0-7680 4100 [540, 2483]  | 7680-9600 3600 [540, 2340] , notes 38 lines 2f702b91c0d1c263
+0.00 Every note: 0-7680 4100 [540, 2483]  | 7680-9600 3600 [540, 2340] , notes 38 lines 2f702b91c0d1c263
+0.00 Chords joined by the pedal, cadence, G♭, 2 octaves, touch Staccato, Long, short, Right hand louder
+"I–IV–V7–I, chords joined by the pedal" by "", 80 a minute
+bar 0
+metre 4/4, key -6, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0, pedal change of 1 at 960, f of 0 at 0, p of 1 at 0
+  0: Db4+Gb4+Bb4:2/accent/staccato Eb4+Gb4+Cb5:2/staccato
+  1: Gb2:2/accent Cb3:2
+bar 1
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: Db4+F4+Cb5:2/staccato Db4+Gb4+Bb4:2/accent/staccato
+  1: Db3:2 Gb2:2/accent
+bar 2
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: Db4+Gb4+Bb4:2/staccato Eb4+Gb4+Cb5:2/staccato
+  1: Gb2:2 Cb3:2
+bar 3
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: Db4+F4+Cb5:2/accent/staccato Db4+Gb4+Bb4:2/staccato
+  1: Db3:2/accent Gb2:2
+bar 4
+pedal change of 1 at 0, pedal stop of 1 at 960
+  0: Db4+Gb4+Bb4:2/staccato r:2
+  1: Gb2:2 r:2
+0.00 Every note: 0-7680 4180 [540, 2340]  | 7680-9600 3600 [540, 2340] , notes 38 lines f33f189fe7013bd1
+0.00 Chords joined by the pedal, cadence, B, 3 octaves, touch Two-note slurs, Even, Lowest note of each chord louder
+"I–IV–V7–I, chords joined by the pedal" by "", 80 a minute
+bar 0
+metre 4/4, key 5, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0, pedal change of 1 at 960
+  0: D#4+F#4+B4:2/accent E4+G#4+B4:2
+  1: r:0
+bar 1
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: E4+F#4+A#4:2 D#4+F#4+B4:2
+  1: r:0
+bar 2
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: D#4+F#4+B4:2/accent E4+G#4+B4:2
+  1: r:0
+bar 3
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: E4+F#4+A#4:2 D#4+F#4+B4:2
+  1: r:0
+bar 4
+pedal change of 1 at 0, pedal stop of 1 at 960
+  0: D#4+F#4+B4:2/accent r:2
+  1: r:0
+0.00 Every note: 0-7680 3600 [540, 2340]  | 7680-9600 3600 [540, 2340] , notes 33 lines 702f83ac8cec36c3
+0.00 Chords joined by the pedal, twoFiveMinor, Am, 1 octaves, touch Staccato, Even, Fading, then growing
+"iiø7–V7–i, chords joined by the pedal" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0, pedal change of 1 at 960, f of 0 at 0, diminuendo of 0 at 0
+  0: D4+A4+B4:2/staccato E4+G#4+D5:2/staccato
+  1: B2:2/staccato E2:2/staccato
+bar 1
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: E4+A4+C5:2/staccato E4+A4+C5:2/staccato
+  1: A2:2/staccato A2:2/staccato
+bar 2
+pedal change of 1 at 0, pedal change of 1 at 960, stop of 0 at 0, p of 0 at 0, crescendo of 0 at 0
+  0: D4+A4+B4:2/staccato E4+G#4+D5:2/staccato
+  1: B2:2/staccato E2:2/staccato
+bar 3
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: E4+A4+C5:2/staccato E4+A4+C5:2/staccato
+  1: A2:2/staccato A2:2/staccato
+bar 4
+pedal change of 1 at 0, pedal stop of 1 at 960, stop of 0 at 960, f of 0 at 960
+  0: E4+A4+C5:2/staccato r:2
+  1: A2:2/staccato r:2
+0.00 None: 0-7680 3870 [540, 2340]  | 7680-9600 3630 [540, 2340] , notes 38 lines e5c63dad7de3d3b2
+0.00 Where the hand turns: 0-7680 3870 [540, 2340]  | 7680-9600 3630 [540, 2340] , notes 38 lines e5c63dad7de3d3b2
+0.00 Every note: 0-7680 3870 [540, 2340]  | 7680-9600 3630 [540, 2340] , notes 38 lines e5c63dad7de3d3b2
+0.00 Chords joined by the pedal, twoFiveMinor, E♭m, 2 octaves, touch Two-note slurs, Two short, one long, Left hand louder
+"iiø7–V7–i, chords joined by the pedal" by "", 80 a minute, minor
+bar 0
+metre 4/4, key -6, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0, pedal change of 1 at 960, p of 0 at 0, f of 1 at 0
+  0: Eb4+F4+Ab4:2/accent D4+Ab4+Bb4:2
+  1: F2:2/accent Bb2:2
+bar 1
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: Eb4+Gb4+Bb4:2 Eb4+Gb4+Bb4:2/accent
+  1: Eb3:2 Eb3:2/accent
+bar 2
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: Eb4+F4+Ab4:2 D4+Ab4+Bb4:2
+  1: F2:2 Bb2:2
+bar 3
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: Eb4+Gb4+Bb4:2/accent Eb4+Gb4+Bb4:2
+  1: Eb3:2/accent Eb3:2
+bar 4
+pedal change of 1 at 0, pedal stop of 1 at 960
+  0: Eb4+Gb4+Bb4:2 r:2
+  1: Eb3:2 r:2
+0.00 Every note: 0-7680 4400 [540, 2340]  | 7680-9600 3690 [540, 2340] , notes 38 lines 5cd36d8938cd7887
+0.00 Chords joined by the pedal, twoFiveMinor, G♯m, 3 octaves, touch Rolled chords, Even, Free
+"iiø7–V7–i, chords joined by the pedal" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 5, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0, pedal change of 1 at 960
+  0: r:0
+  1: A#2:2/accent D#3:2
+bar 1
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: r:0
+  1: G#2:2 G#2:2
+bar 2
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: r:0
+  1: A#2:2/accent D#3:2
+bar 3
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: r:0
+  1: G#2:2 G#2:2
+bar 4
+pedal change of 1 at 0, pedal stop of 1 at 960
+  0: r:0
+  1: G#2:2/accent r:2
+0.00 Every note: 0-7680 3750 [540, 2340]  | 7680-9600 3840 [540, 2340] , notes 15 lines 3de2e8b3bd1cf0f7
+0.00 Chords joined by the pedal, blues, C, 1 octaves, touch Two-note slurs, Even, Loud and soft in turn
+"12-bar blues, chords joined by the pedal" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0, pedal change of 1 at 960, f of 0 at 0
+  0: C4+E4+Bb4:2 Eb4+F4+A4:2
+  1: C3:2 F2:2
+bar 1
+pedal change of 1 at 0, pedal change of 1 at 960, p of 0 at 0
+  0: C4+E4+Bb4:2 C4+E4+Bb4:2
+  1: C3:2 C3:2
+bar 2
+pedal change of 1 at 0, pedal change of 1 at 960, f of 0 at 0
+  0: Eb4+F4+A4:2 Eb4+F4+A4:2
+  1: F2:2 F2:2
+bar 3
+pedal change of 1 at 0, pedal change of 1 at 960, p of 0 at 0
+  0: C4+E4+Bb4:2 C4+E4+Bb4:2
+  1: C3:2 C3:2
+bar 4
+pedal change of 1 at 0, pedal change of 1 at 960, f of 0 at 0
+  0: F4+G4+B4:2 F4+A4+Eb5:2
+  1: G2:2 F2:2
+bar 5
+pedal change of 1 at 0, pedal change of 1 at 960, p of 0 at 0
+  0: E4+Bb4+C5:2 F4+G4+B4:2
+  1: C3:2 G2:2
+bar 6
+pedal change of 1 at 0, pedal change of 1 at 960, f of 0 at 0
+  0: E4+Bb4+C5:2 F4+A4+Eb5:2
+  1: C3:2 F2:2
+bar 7
+pedal change of 1 at 0, pedal change of 1 at 960, p of 0 at 0
+  0: E4+Bb4+C5:2 E4+Bb4+C5:2
+  1: C3:2 C3:2
+bar 8
+pedal change of 1 at 0, pedal change of 1 at 960, f of 0 at 0
+  0: F4+A4+Eb5:2 F4+A4+Eb5:2
+  1: F2:2 F2:2
+bar 9
+pedal change of 1 at 0, pedal change of 1 at 960, p of 0 at 0
+  0: E4+Bb4+C5:2 E4+Bb4+C5:2
+  1: C3:2 C3:2
+bar 10
+pedal change of 1 at 0, pedal change of 1 at 960, f of 0 at 0
+  0: F4+G4+B4:2 F4+A4+Eb5:2
+  1: G2:2 F2:2
+bar 11
+pedal change of 1 at 0, pedal change of 1 at 960, p of 0 at 0
+  0: E4+Bb4+C5:2 F4+G4+B4:2
+  1: C3:2 G2:2
+bar 12
+pedal change of 1 at 0, pedal stop of 1 at 960, f of 0 at 0
+  0: E4+G4+C5:2 r:2
+  1: C3:2 r:2
+0.00 None: 0-7680 3690 [540, 2340]  | 7680-15360 3690 [540, 2340]  | 15360-23040 3690 [540, 2340]  | 23040-24960 3600 [540, 2340] , notes 102 lines c6a4f79a96f0dcd9
+0.00 Where the hand turns: 0-7680 3690 [540, 2340]  | 7680-15360 3690 [540, 2340]  | 15360-23040 3690 [540, 2340]  | 23040-24960 3600 [540, 2340] , notes 102 lines c6a4f79a96f0dcd9
+0.00 Every note: 0-7680 3690 [540, 2340]  | 7680-15360 3690 [540, 2340]  | 15360-23040 3690 [540, 2340]  | 23040-24960 3600 [540, 2340] , notes 102 lines c6a4f79a96f0dcd9
+0.00 Chords joined by the pedal, blues, G♭, 2 octaves, touch Rolled chords, 2, 3 and 4 to a beat in turn, Highest note of each chord louder
+"12-bar blues, chords joined by the pedal" by "", 80 a minute
+bar 0
+metre 4/4, key -6, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0, pedal change of 1 at 960
+  0: Fb4+Gb4+Bb4:2/accent/arpeggiate Eb4+Bbb4+Cb5:2/arpeggiate
+  1: Gb2:2/accent Cb3:2
+bar 1
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: Fb4+Gb4+Bb4:2/arpeggiate Fb4+Gb4+Bb4:2/accent/arpeggiate
+  1: Gb2:2 Gb2:2/accent
+bar 2
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: Eb4+Bbb4+Cb5:2/arpeggiate Eb4+Bbb4+Cb5:2/arpeggiate
+  1: Cb3:2 Cb3:2
+bar 3
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: Fb4+Gb4+Bb4:2/accent/arpeggiate Fb4+Gb4+Bb4:2/arpeggiate
+  1: Gb2:2/accent Gb2:2
+bar 4
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: Db4+F4+Cb5:2/arpeggiate Eb4+Bbb4+Cb5:2/accent/arpeggiate
+  1: Db3:2 Cb3:2/accent
+bar 5
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: Fb4+Gb4+Bb4:2/arpeggiate Db4+F4+Cb5:2/arpeggiate
+  1: Gb2:2 Db3:2
+bar 6
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: Fb4+Gb4+Bb4:2/accent/arpeggiate Eb4+Bbb4+Cb5:2/arpeggiate
+  1: Gb2:2/accent Cb3:2
+bar 7
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: Fb4+Gb4+Bb4:2/arpeggiate Fb4+Gb4+Bb4:2/accent/arpeggiate
+  1: Gb2:2 Gb2:2/accent
+bar 8
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: Eb4+Bbb4+Cb5:2/arpeggiate Eb4+Bbb4+Cb5:2/arpeggiate
+  1: Cb3:2 Cb3:2
+bar 9
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: Fb4+Gb4+Bb4:2/accent/arpeggiate Fb4+Gb4+Bb4:2/arpeggiate
+  1: Gb2:2/accent Gb2:2
+bar 10
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: Db4+F4+Cb5:2/arpeggiate Eb4+Bbb4+Cb5:2/accent/arpeggiate
+  1: Db3:2 Cb3:2/accent
+bar 11
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: Fb4+Gb4+Bb4:2/arpeggiate Db4+F4+Cb5:2/arpeggiate
+  1: Gb2:2 Db3:2
+bar 12
+pedal change of 1 at 0, pedal stop of 1 at 960
+  0: Db4+Gb4+Bb4:2/accent/arpeggiate r:2
+  1: Gb2:2/accent r:2
+0.00 Every note: 0-7680 3840 [540, 2340]  | 7680-15360 3840 [540, 2340]  | 15360-23040 3840 [540, 2340]  | 23040-24960 3840 [540, 2340] , notes 102 lines a2c2ddfe714e2ed3
+0.00 Chords joined by the pedal, blues, B, 3 octaves, touch As written, Even, One level
+"12-bar blues, chords joined by the pedal" by "", 80 a minute
+bar 0
+metre 4/4, key 5, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0, pedal change of 1 at 960, p of 0 at 0
+  0: D#4+A4+B4:2/accent E4+G#4+D5:2
+  1: r:0
+bar 1
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: D#4+A4+B4:2 D#4+A4+B4:2
+  1: r:0
+bar 2
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: E4+G#4+D5:2/accent E4+G#4+D5:2
+  1: r:0
+bar 3
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: D#4+A4+B4:2 D#4+A4+B4:2
+  1: r:0
+bar 4
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: E4+F#4+A#4:2/accent E4+G#4+D5:2
+  1: r:0
+bar 5
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: D#4+A4+B4:2 E4+F#4+A#4:2
+  1: r:0
+bar 6
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: D#4+A4+B4:2/accent E4+G#4+D5:2
+  1: r:0
+bar 7
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: D#4+A4+B4:2 D#4+A4+B4:2
+  1: r:0
+bar 8
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: E4+G#4+D5:2/accent E4+G#4+D5:2
+  1: r:0
+bar 9
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: D#4+A4+B4:2 D#4+A4+B4:2
+  1: r:0
+bar 10
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: E4+F#4+A#4:2/accent E4+G#4+D5:2
+  1: r:0
+bar 11
+pedal change of 1 at 0, pedal change of 1 at 960
+  0: D#4+A4+B4:2 E4+F#4+A#4:2
+  1: r:0
+bar 12
+pedal change of 1 at 0, pedal stop of 1 at 960
+  0: D#4+F#4+B4:2/accent r:2
+  1: r:0
+0.00 Every note: 0-7680 3600 [540, 2340]  | 7680-15360 3600 [540, 2340]  | 15360-23040 3600 [540, 2340]  | 23040-24960 3600 [540, 2340] , notes 89 lines e58ec008529a4451
+0.00 Broken chords in the pedal, cadence, C, 1 octaves, touch Legato, Even, Growing, then fading
+"I–IV–V7–I, broken chords in the pedal" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0, p of 0 at 0, crescendo of 0 at 0
+  0: r:2 E4:8/begins 1 G4:8 C5:8 E5:8
+  1: C2:8/begins 1 G2:8 C3:8 E3:8 r:2
+bar 1
+pedal change of 1 at 0
+  0: r:2 F4:8 A4:8 C5:8 F5:8
+  1: F1:8 C2:8 F2:8 A2:8 r:2
+bar 2
+pedal change of 1 at 0, stop of 0 at 0, f of 0 at 0, diminuendo of 0 at 0
+  0: r:2 F4:8 G4:8 B4:8 F5:8
+  1: G1:8 D2:8 G2:8 B2:8 r:2
+bar 3
+pedal change of 1 at 0
+  0: r:2 E4:8 G4:8 C5:8 E5:8
+  1: C2:8 G2:8 C3:8 E3:8 r:2
+bar 4
+pedal change of 1 at 0, pedal stop of 1 at 960, stop of 0 at 960, p of 0 at 960
+  0: E4+G4+C5:2/ends 1 r:2
+  1: C3:2/ends 1 r:2
+0.00 None: 0-7680 4760 [771, 2571]  | 7680-9600 3600 [540, 2340] , notes 46 lines ef682aff0e311300
+0.00 Where the hand turns: 0-7680 4760 [771, 2571]  | 7680-9600 3600 [540, 2340] , notes 46 lines ef682aff0e311300
+0.00 Every note: 0-7680 4760 [771, 2571]  | 7680-9600 3600 [540, 2340] , notes 46 lines ef682aff0e311300
+0.00 Broken chords in the pedal, cadence, G♭, 2 octaves, touch Staccato, 2, 3 and 4 to a beat in turn, Right hand louder
+"I–IV–V7–I, broken chords in the pedal" by "", 80 a minute
+bar 0
+metre 4/4, key -6, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0, f of 0 at 0, p of 1 at 0
+  0: r:2 Db4:8/staccato Gb4:8/staccato Bb4:8/accent/staccato Db5:8/staccato
+  1: Gb1:8/accent Db2:8 Gb2:8 Bb2:8/accent r:2
+bar 1
+pedal change of 1 at 0
+  0: r:2 Eb4:8/accent/staccato Gb4:8/staccato Cb5:8/staccato Eb5:8/accent/staccato
+  1: Cb2:8 Gb2:8/accent Cb3:8 Eb3:8 r:2
+bar 2
+pedal change of 1 at 0
+  0: r:2 Db4:8/staccato F4:8/accent/staccato Cb5:8/staccato Db5:8/staccato
+  1: Db2:8 Ab2:8 Db3:8/accent F3:8 r:2
+bar 3
+pedal change of 1 at 0
+  0: r:2 Db4:8/staccato Gb4:8/staccato Bb4:8/accent/staccato Db5:8/staccato
+  1: Gb1:8/accent Db2:8 Gb2:8 Bb2:8/accent r:2
+bar 4
+pedal change of 1 at 0, pedal stop of 1 at 960
+  0: Db4+Gb4+Bb4:2/staccato r:2
+  1: Gb2:2 r:2
+0.00 Every note: 0-7680 4810 [540, 2340]  | 7680-9600 3600 [540, 2340] , notes 46 lines 8f2b1db0e34489b1
+0.00 Broken chords in the pedal, cadence, B, 3 octaves, touch Two-note slurs, Even, Lowest note of each chord louder
+"I–IV–V7–I, broken chords in the pedal" by "", 80 a minute
+bar 0
+metre 4/4, key 5, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0
+  0: r:2 D#4:8 F#4:8 B4:8 D#5:8/accent
+  1: r:0
+bar 1
+pedal change of 1 at 0
+  0: r:2 E4:8 G#4:8 B4:8/accent E5:8
+  1: r:0
+bar 2
+pedal change of 1 at 0
+  0: r:2 E4:8 F#4:8/accent A#4:8 E5:8
+  1: r:0
+bar 3
+pedal change of 1 at 0
+  0: r:2 D#4:8/accent F#4:8 B4:8 D#5:8
+  1: r:0
+bar 4
+pedal change of 1 at 0, pedal stop of 1 at 960
+  0: D#4+F#4+B4:2/accent r:2
+  1: r:0
+0.00 Every note: 0-7680 3600 [540, 2340]  | 7680-9600 3600 [540, 2340] , notes 29 lines 139a949f30a61
+0.00 Broken chords in the pedal, twoFiveMinor, Am, 1 octaves, touch Staccato, Even, Fading, then growing
+"iiø7–V7–i, broken chords in the pedal" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0, f of 0 at 0, diminuendo of 0 at 0
+  0: r:2 D4:8/staccato A4:8/staccato B4:8/staccato D5:8/staccato
+  1: B1:8/staccato F2:8/staccato B2:8/staccato D3:8/staccato r:2
+bar 1
+pedal change of 1 at 0
+  0: r:2 E4:8/staccato G#4:8/staccato D5:8/staccato E5:8/staccato
+  1: E1:8/staccato B1:8/staccato E2:8/staccato G#2:8/staccato r:2
+bar 2
+pedal change of 1 at 0, stop of 0 at 0, p of 0 at 0, crescendo of 0 at 0
+  0: r:2 E4:8/staccato A4:8/staccato C5:8/staccato E5:8/staccato
+  1: A1:8/staccato E2:8/staccato A2:8/staccato C3:8/staccato r:2
+bar 3
+pedal change of 1 at 0
+  0: r:2 E4:8/staccato A4:8/staccato C5:8/staccato E5:8/staccato
+  1: A1:8/staccato E2:8/staccato A2:8/staccato C3:8/staccato r:2
+bar 4
+pedal change of 1 at 0, pedal stop of 1 at 960, stop of 0 at 960, f of 0 at 960
+  0: E4+A4+C5:2/staccato r:2
+  1: A2:2/staccato r:2
+0.00 None: 0-7680 4500 [540, 2340]  | 7680-9600 3630 [540, 2340] , notes 46 lines 86f9ddae5094fe20
+0.00 Where the hand turns: 0-7680 4500 [540, 2340]  | 7680-9600 3630 [540, 2340] , notes 46 lines 86f9ddae5094fe20
+0.00 Every note: 0-7680 4500 [540, 2340]  | 7680-9600 3630 [540, 2340] , notes 46 lines 86f9ddae5094fe20
+0.00 Broken chords in the pedal, twoFiveMinor, E♭m, 2 octaves, touch Two-note slurs, Long, short, Left hand louder
+"iiø7–V7–i, broken chords in the pedal" by "", 80 a minute, minor
+bar 0
+metre 4/4, key -6, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0, p of 0 at 0, f of 1 at 0
+  0: r:2 Eb4:8 F4:8 Ab4:8/accent Eb5:8
+  1: F1:8/accent Cb2:8 F2:8 Ab2:8/accent r:2
+bar 1
+pedal change of 1 at 0
+  0: r:2 D4:8/accent Ab4:8 Bb4:8 D5:8/accent
+  1: Bb1:8 F2:8/accent Bb2:8 D3:8 r:2
+bar 2
+pedal change of 1 at 0
+  0: r:2 Eb4:8 Gb4:8/accent Bb4:8 Eb5:8
+  1: Eb2:8 Bb2:8 Eb3:8/accent Gb3:8 r:2
+bar 3
+pedal change of 1 at 0
+  0: r:2 Eb4:8 Gb4:8 Bb4:8/accent Eb5:8
+  1: Eb2:8/accent Bb2:8 Eb3:8 Gb3:8/accent r:2
+bar 4
+pedal change of 1 at 0, pedal stop of 1 at 960
+  0: Eb4+Gb4+Bb4:2 r:2
+  1: Eb3:2 r:2
+0.00 Every note: 0-7680 5030 [540, 2340]  | 7680-9600 3690 [540, 2340] , notes 46 lines b19ba2552620c71f
+0.00 Broken chords in the pedal, twoFiveMinor, G♯m, 3 octaves, touch Rolled chords, Even, Free
+"iiø7–V7–i, broken chords in the pedal" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 5, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0
+  0: r:0
+  1: A#1:8/accent E2:8 A#2:8 C#3:8 r:2
+bar 1
+pedal change of 1 at 0
+  0: r:0
+  1: D#2:8 A#2:8 D#3:8 F##3:8/accent r:2
+bar 2
+pedal change of 1 at 0
+  0: r:0
+  1: G#1:8 D#2:8 G#2:8/accent B2:8 r:2
+bar 3
+pedal change of 1 at 0
+  0: r:0
+  1: G#1:8 D#2:8/accent G#2:8 B2:8 r:2
+bar 4
+pedal change of 1 at 0, pedal stop of 1 at 960
+  0: r:0
+  1: G#2:2/accent r:2
+0.00 Every note: 0-7680 4380 [540, 2340]  | 7680-9600 3840 [540, 2340] , notes 27 lines 1f3a1e96c7cd6c43
+0.00 Broken chords in the pedal, blues, C, 1 octaves, touch Two-note slurs, Even, Loud and soft in turn
+"12-bar blues, broken chords in the pedal" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0, f of 0 at 0
+  0: r:2 C4:8 E4:8 Bb4:8 C5:8
+  1: C2:8 G2:8 C3:8 E3:8 r:2
+bar 1
+pedal change of 1 at 0, p of 0 at 0
+  0: r:2 Eb4:8 F4:8 A4:8 Eb5:8
+  1: F1:8 C2:8 F2:8 A2:8 r:2
+bar 2
+pedal change of 1 at 0, f of 0 at 0
+  0: r:2 C4:8 E4:8 Bb4:8 C5:8
+  1: C2:8 G2:8 C3:8 E3:8 r:2
+bar 3
+pedal change of 1 at 0, p of 0 at 0
+  0: r:2 C4:8 E4:8 Bb4:8 C5:8
+  1: C2:8 G2:8 C3:8 E3:8 r:2
+bar 4
+pedal change of 1 at 0, f of 0 at 0
+  0: r:2 Eb4:8 F4:8 A4:8 Eb5:8
+  1: F1:8 C2:8 F2:8 A2:8 r:2
+bar 5
+pedal change of 1 at 0, p of 0 at 0
+  0: r:2 Eb4:8 F4:8 A4:8 Eb5:8
+  1: F1:8 C2:8 F2:8 A2:8 r:2
+bar 6
+pedal change of 1 at 0, f of 0 at 0
+  0: r:2 C4:8 E4:8 Bb4:8 C5:8
+  1: C2:8 G2:8 C3:8 E3:8 r:2
+bar 7
+pedal change of 1 at 0, p of 0 at 0
+  0: r:2 C4:8 E4:8 Bb4:8 C5:8
+  1: C2:8 G2:8 C3:8 E3:8 r:2
+bar 8
+pedal change of 1 at 0, f of 0 at 0
+  0: r:2 F4:8 G4:8 B4:8 F5:8
+  1: G1:8 D2:8 G2:8 B2:8 r:2
+bar 9
+pedal change of 1 at 0, p of 0 at 0
+  0: r:2 F4:8 A4:8 Eb5:8 F5:8
+  1: F1:8 C2:8 F2:8 A2:8 r:2
+bar 10
+pedal change of 1 at 0, f of 0 at 0
+  0: r:2 E4:8 Bb4:8 C5:8 E5:8
+  1: C2:8 G2:8 C3:8 E3:8 r:2
+bar 11
+pedal change of 1 at 0, p of 0 at 0
+  0: r:2 F4:8 G4:8 B4:8 F5:8
+  1: G1:8 D2:8 G2:8 B2:8 r:2
+bar 12
+pedal change of 1 at 0, pedal stop of 1 at 960, f of 0 at 0
+  0: E4+G4+C5:2 r:2
+  1: C3:2 r:2
+0.00 None: 0-7680 4320 [540, 2340]  | 7680-15360 4675 [540, 2340]  | 15360-23040 4320 [540, 2340]  | 23040-24960 3600 [540, 2340] , notes 126 lines a000af6f4cf8a5ce
+0.00 Where the hand turns: 0-7680 4320 [540, 2340]  | 7680-15360 4675 [540, 2340]  | 15360-23040 4320 [540, 2340]  | 23040-24960 3600 [540, 2340] , notes 126 lines a000af6f4cf8a5ce
+0.00 Every note: 0-7680 4320 [540, 2340]  | 7680-15360 4675 [540, 2340]  | 15360-23040 4320 [540, 2340]  | 23040-24960 3600 [540, 2340] , notes 126 lines a000af6f4cf8a5ce
+0.00 Broken chords in the pedal, blues, G♭, 2 octaves, touch Rolled chords, Even, Highest note of each chord louder
+"12-bar blues, broken chords in the pedal" by "", 80 a minute
+bar 0
+metre 4/4, key -6, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0
+  0: r:2 Fb4:8 Gb4:8 Bb4:8/accent Fb5:8
+  1: Gb1:8/accent Db2:8 Gb2:8 Bb2:8/accent r:2
+bar 1
+pedal change of 1 at 0
+  0: r:2 Eb4:8/accent Bbb4:8 Cb5:8 Eb5:8/accent
+  1: Cb2:8 Gb2:8/accent Cb3:8 Eb3:8 r:2
+bar 2
+pedal change of 1 at 0
+  0: r:2 Fb4:8 Gb4:8/accent Bb4:8 Fb5:8
+  1: Gb1:8 Db2:8 Gb2:8/accent Bb2:8 r:2
+bar 3
+pedal change of 1 at 0
+  0: r:2 Fb4:8 Gb4:8 Bb4:8/accent Fb5:8
+  1: Gb1:8/accent Db2:8 Gb2:8 Bb2:8/accent r:2
+bar 4
+pedal change of 1 at 0
+  0: r:2 Eb4:8/accent Bbb4:8 Cb5:8 Eb5:8/accent
+  1: Cb2:8 Gb2:8/accent Cb3:8 Eb3:8 r:2
+bar 5
+pedal change of 1 at 0
+  0: r:2 Eb4:8 Bbb4:8/accent Cb5:8 Eb5:8
+  1: Cb2:8 Gb2:8 Cb3:8/accent Eb3:8 r:2
+bar 6
+pedal change of 1 at 0
+  0: r:2 Fb4:8 Gb4:8 Bb4:8/accent Fb5:8
+  1: Gb1:8/accent Db2:8 Gb2:8 Bb2:8/accent r:2
+bar 7
+pedal change of 1 at 0
+  0: r:2 Fb4:8/accent Gb4:8 Bb4:8 Fb5:8/accent
+  1: Gb1:8 Db2:8/accent Gb2:8 Bb2:8 r:2
+bar 8
+pedal change of 1 at 0
+  0: r:2 Db4:8 F4:8/accent Cb5:8 Db5:8
+  1: Db2:8 Ab2:8 Db3:8/accent F3:8 r:2
+bar 9
+pedal change of 1 at 0
+  0: r:2 Eb4:8 Bbb4:8 Cb5:8/accent Eb5:8
+  1: Cb2:8/accent Gb2:8 Cb3:8 Eb3:8/accent r:2
+bar 10
+pedal change of 1 at 0
+  0: r:2 Fb4:8/accent Gb4:8 Bb4:8 Fb5:8/accent
+  1: Gb1:8 Db2:8/accent Gb2:8 Bb2:8 r:2
+bar 11
+pedal change of 1 at 0
+  0: r:2 Db4:8 F4:8/accent Cb5:8 Db5:8
+  1: Db2:8 Ab2:8 Db3:8/accent F3:8 r:2
+bar 12
+pedal change of 1 at 0, pedal stop of 1 at 960
+  0: Db4+Gb4+Bb4:2/accent/arpeggiate r:2
+  1: Gb2:2/accent r:2
+0.00 Every note: 0-7680 4470 [540, 2340]  | 7680-15360 4470 [540, 2340]  | 15360-23040 4230 [540, 2340]  | 23040-24960 3840 [540, 2340] , notes 126 lines cb0c3a6ac4c719f0
+0.00 Broken chords in the pedal, blues, B, 3 octaves, touch As written, Even, One level
+"12-bar blues, broken chords in the pedal" by "", 80 a minute
+bar 0
+metre 4/4, key 5, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0, p of 0 at 0
+  0: r:2 D#4:8 A4:8 B4:8 D#5:8/accent
+  1: r:0
+bar 1
+pedal change of 1 at 0
+  0: r:2 E4:8 G#4:8 D5:8/accent E5:8
+  1: r:0
+bar 2
+pedal change of 1 at 0
+  0: r:2 D#4:8 A4:8/accent B4:8 D#5:8
+  1: r:0
+bar 3
+pedal change of 1 at 0
+  0: r:2 D#4:8/accent A4:8 B4:8 D#5:8
+  1: r:0
+bar 4
+pedal change of 1 at 0
+  0: r:2 E4:8 G#4:8 D5:8 E5:8/accent
+  1: r:0
+bar 5
+pedal change of 1 at 0
+  0: r:2 E4:8 G#4:8 D5:8/accent E5:8
+  1: r:0
+bar 6
+pedal change of 1 at 0
+  0: r:2 D#4:8 A4:8/accent B4:8 D#5:8
+  1: r:0
+bar 7
+pedal change of 1 at 0
+  0: r:2 D#4:8/accent A4:8 B4:8 D#5:8
+  1: r:0
+bar 8
+pedal change of 1 at 0
+  0: r:2 E4:8 F#4:8 A#4:8 E5:8/accent
+  1: r:0
+bar 9
+pedal change of 1 at 0
+  0: r:2 E4:8 G#4:8 D5:8/accent E5:8
+  1: r:0
+bar 10
+pedal change of 1 at 0
+  0: r:2 D#4:8 A4:8/accent B4:8 D#5:8
+  1: r:0
+bar 11
+pedal change of 1 at 0
+  0: r:2 E4:8/accent F#4:8 A#4:8 E5:8
+  1: r:0
+bar 12
+pedal change of 1 at 0, pedal stop of 1 at 960
+  0: D#4+F#4+B4:2/accent r:2
+  1: r:0
+0.00 Every note: 0-7680 3600 [540, 2340]  | 7680-15360 3600 [540, 2340]  | 15360-23040 3600 [540, 2340]  | 23040-24960 3600 [540, 2340] , notes 77 lines a8c1204d26ec6b04
+0.00 Bass notes held by the pedal, cadence, C, 1 octaves, touch Two-note slurs, Even, Loud and soft in turn
+"I–IV–V7–I, bass notes held by the pedal" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0, f of 0 at 0
+  0: E4+G4+C5:1
+  1: C2:4 E3+G3+C4:4 E3+G3+C4:4 E3+G3+C4:4
+bar 1
+pedal change of 1 at 0, p of 0 at 0
+  0: F4+A4+C5:1
+  1: F1:4 F3+A3+C4:4 F3+A3+C4:4 F3+A3+C4:4
+bar 2
+pedal change of 1 at 0, f of 0 at 0
+  0: F4+G4+B4:1
+  1: G1:4 F3+G3+B3:4 F3+G3+B3:4 F3+G3+B3:4
+bar 3
+pedal change of 1 at 0, p of 0 at 0
+  0: E4+G4+C5:1
+  1: C2:4 E3+G3+C4:4 E3+G3+C4:4 E3+G3+C4:4
+bar 4
+pedal change of 1 at 0, pedal stop of 1 at 960, f of 0 at 0
+  0: E4+G4+C5:2 r:2
+  1: C3:2 r:2
+0.00 None: 0-7680 4320 [540, 2340]  | 7680-9600 3600 [540, 2340] , notes 58 lines caf82e1bb0379dad
+0.00 Where the hand turns: 0-7680 4320 [540, 2340]  | 7680-9600 3600 [540, 2340] , notes 58 lines caf82e1bb0379dad
+0.00 Every note: 0-7680 4320 [540, 2340]  | 7680-9600 3600 [540, 2340] , notes 58 lines caf82e1bb0379dad
+0.00 Bass notes held by the pedal, cadence, G♭, 2 octaves, touch Rolled chords, Even, Highest note of each chord louder
+"I–IV–V7–I, bass notes held by the pedal" by "", 80 a minute
+bar 0
+metre 4/4, key -6, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0
+  0: Db4+Gb4+Bb4:1/accent/arpeggiate
+  1: Gb1:4/accent/staccato Db3+Gb3+Bb3:4/staccato Db3+Gb3+Bb3:4/staccato Db3+Gb3+Bb3:4/accent/staccato
+bar 1
+pedal change of 1 at 0
+  0: Eb4+Gb4+Cb5:1/arpeggiate
+  1: Cb2:4/staccato Eb3+Gb3+Cb4:4/staccato Eb3+Gb3+Cb4:4/accent/staccato Eb3+Gb3+Cb4:4/staccato
+bar 2
+pedal change of 1 at 0
+  0: Db4+F4+Cb5:1/arpeggiate
+  1: Db2:4/staccato Db3+F3+Cb4:4/accent/staccato Db3+F3+Cb4:4/staccato Db3+F3+Cb4:4/staccato
+bar 3
+pedal change of 1 at 0
+  0: Db4+Gb4+Bb4:1/accent/arpeggiate
+  1: Gb1:4/accent/staccato Db3+Gb3+Bb3:4/staccato Db3+Gb3+Bb3:4/staccato Db3+Gb3+Bb3:4/accent/staccato
+bar 4
+pedal change of 1 at 0, pedal stop of 1 at 960
+  0: Db4+Gb4+Bb4:2/arpeggiate r:2
+  1: Gb2:2/staccato r:2
+0.00 Every note: 0-7680 4560 [540, 2340]  | 7680-9600 3690 [540, 2340] , notes 58 lines ac0dcc512dba3230
+0.00 Bass notes held by the pedal, cadence, B, 3 octaves, touch As written, Even, One level
+"I–IV–V7–I, bass notes held by the pedal" by "", 80 a minute
+bar 0
+metre 4/4, key 5, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0, p of 0 at 0
+  0: D#4+F#4+B4:1/accent
+  1: r:0
+bar 1
+pedal change of 1 at 0
+  0: E4+G#4+B4:1
+  1: r:0
+bar 2
+pedal change of 1 at 0
+  0: E4+F#4+A#4:1
+  1: r:0
+bar 3
+pedal change of 1 at 0
+  0: D#4+F#4+B4:1
+  1: r:0
+bar 4
+pedal change of 1 at 0, pedal stop of 1 at 960
+  0: D#4+F#4+B4:2/accent r:2
+  1: r:0
+0.00 Every note: 0-7680 3600 [540, 2340]  | 7680-9600 3600 [540, 2340] , notes 21 lines 6b9d780270ff9df4
+0.00 Bass notes held by the pedal, twoFiveMinor, Am, 1 octaves, touch Rolled chords, Even, Right hand louder
+"iiø7–V7–i, bass notes held by the pedal" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0, f of 0 at 0, p of 1 at 0
+  0: D4+A4+B4:1/arpeggiate
+  1: B1:4 D3+A3+B3:4/arpeggiate D3+A3+B3:4/arpeggiate D3+A3+B3:4/arpeggiate
+bar 1
+pedal change of 1 at 0
+  0: E4+G#4+D5:1/arpeggiate
+  1: E1:4 E3+G#3+D4:4/arpeggiate E3+G#3+D4:4/arpeggiate E3+G#3+D4:4/arpeggiate
+bar 2
+pedal change of 1 at 0
+  0: E4+A4+C5:1/arpeggiate
+  1: A1:4 E3+A3+C4:4/arpeggiate E3+A3+C4:4/arpeggiate E3+A3+C4:4/arpeggiate
+bar 3
+pedal change of 1 at 0
+  0: E4+A4+C5:1/arpeggiate
+  1: A1:4 E3+A3+C4:4/arpeggiate E3+A3+C4:4/arpeggiate E3+A3+C4:4/arpeggiate
+bar 4
+pedal change of 1 at 0, pedal stop of 1 at 960
+  0: E4+A4+C5:2/arpeggiate r:2
+  1: A2:2 r:2
+0.00 None: 0-7680 4410 [540, 2340]  | 7680-9600 3600 [540, 2340] , notes 58 lines 3da435921c6a2b8b
+0.00 Where the hand turns: 0-7680 4410 [540, 2340]  | 7680-9600 3600 [540, 2340] , notes 58 lines 3da435921c6a2b8b
+0.00 Every note: 0-7680 4410 [540, 2340]  | 7680-9600 3600 [540, 2340] , notes 58 lines 3da435921c6a2b8b
+0.00 Bass notes held by the pedal, twoFiveMinor, E♭m, 2 octaves, touch As written, Short, long, Lowest note of each chord louder
+"iiø7–V7–i, bass notes held by the pedal" by "", 80 a minute, minor
+bar 0
+metre 4/4, key -6, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0
+  0: Eb4+F4+Ab4:1/accent
+  1: F1:4/accent Eb3+F3+Ab3:4/arpeggiate Eb3+F3+Ab3:4/arpeggiate Eb3+F3+Ab3:4/accent/arpeggiate
+bar 1
+pedal change of 1 at 0
+  0: D4+Ab4+Bb4:1
+  1: Bb1:4 D3+Ab3+Bb3:4/arpeggiate D3+Ab3+Bb3:4/accent/arpeggiate D3+Ab3+Bb3:4/arpeggiate
+bar 2
+pedal change of 1 at 0
+  0: Eb4+Gb4+Bb4:1
+  1: Eb2:4 Eb3+Gb3+Bb3:4/accent/arpeggiate Eb3+Gb3+Bb3:4/arpeggiate Eb3+Gb3+Bb3:4/arpeggiate
+bar 3
+pedal change of 1 at 0
+  0: Eb4+Gb4+Bb4:1/accent
+  1: Eb2:4/accent Eb3+Gb3+Bb3:4/arpeggiate Eb3+Gb3+Bb3:4/arpeggiate Eb3+Gb3+Bb3:4/accent/arpeggiate
+bar 4
+pedal change of 1 at 0, pedal stop of 1 at 960
+  0: Eb4+Gb4+Bb4:2 r:2
+  1: Eb3:2 r:2
+0.00 Every note: 0-7680 4560 [540, 2340]  | 7680-9600 3690 [540, 2340] , notes 58 lines 5d8266e7276b29d8
+0.00 Bass notes held by the pedal, twoFiveMinor, G♯m, 3 octaves, touch Legato, Even, Growing
+"iiø7–V7–i, bass notes held by the pedal" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 5, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0, p of 0 at 0, crescendo of 0 at 0
+  0: r:0
+  1: A#1:4/accent/begins 1 C#3+G#3+A#3:4 C#3+G#3+A#3:4 C#3+G#3+A#3:4
+bar 1
+pedal change of 1 at 0
+  0: r:0
+  1: D#2:4/accent D#3+F##3+C#4:4 D#3+F##3+C#4:4 D#3+F##3+C#4:4
+bar 2
+pedal change of 1 at 0
+  0: r:0
+  1: G#1:4/accent D#3+G#3+B3:4 D#3+G#3+B3:4 D#3+G#3+B3:4
+bar 3
+pedal change of 1 at 0
+  0: r:0
+  1: G#1:4/accent D#3+G#3+B3:4 D#3+G#3+B3:4 D#3+G#3+B3:4
+bar 4
+pedal change of 1 at 0, pedal stop of 1 at 960, stop of 0 at 960, f of 0 at 960
+  0: r:0
+  1: G#2:2/accent/ends 1 r:2
+0.00 Every note: 0-7680 4470 [540, 2340]  | 7680-9600 3840 [540, 2340] , notes 47 lines bbc7d9412b8d859c
+0.00 Bass notes held by the pedal, blues, C, 1 octaves, touch As written, Even, Left hand louder
+"12-bar blues, bass notes held by the pedal" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0, p of 0 at 0, f of 1 at 0
+  0: C4+E4+Bb4:1
+  1: C2:4 C3+E3+Bb3:4 C3+E3+Bb3:4 C3+E3+Bb3:4
+bar 1
+pedal change of 1 at 0
+  0: Eb4+F4+A4:1
+  1: F1:4 Eb3+F3+A3:4 Eb3+F3+A3:4 Eb3+F3+A3:4
+bar 2
+pedal change of 1 at 0
+  0: C4+E4+Bb4:1
+  1: C2:4 C3+E3+Bb3:4 C3+E3+Bb3:4 C3+E3+Bb3:4
+bar 3
+pedal change of 1 at 0
+  0: C4+E4+Bb4:1
+  1: C2:4 C3+E3+Bb3:4 C3+E3+Bb3:4 C3+E3+Bb3:4
+bar 4
+pedal change of 1 at 0
+  0: Eb4+F4+A4:1
+  1: F1:4 Eb3+F3+A3:4 Eb3+F3+A3:4 Eb3+F3+A3:4
+bar 5
+pedal change of 1 at 0
+  0: Eb4+F4+A4:1
+  1: F1:4 Eb3+F3+A3:4 Eb3+F3+A3:4 Eb3+F3+A3:4
+bar 6
+pedal change of 1 at 0
+  0: C4+E4+Bb4:1
+  1: C2:4 C3+E3+Bb3:4 C3+E3+Bb3:4 C3+E3+Bb3:4
+bar 7
+pedal change of 1 at 0
+  0: C4+E4+Bb4:1
+  1: C2:4 C3+E3+Bb3:4 C3+E3+Bb3:4 C3+E3+Bb3:4
+bar 8
+pedal change of 1 at 0
+  0: F4+G4+B4:1
+  1: G1:4 F3+G3+B3:4 F3+G3+B3:4 F3+G3+B3:4
+bar 9
+pedal change of 1 at 0
+  0: F4+A4+Eb5:1
+  1: F1:4 F3+A3+Eb4:4 F3+A3+Eb4:4 F3+A3+Eb4:4
+bar 10
+pedal change of 1 at 0
+  0: E4+Bb4+C5:1
+  1: C2:4 E3+Bb3+C4:4 E3+Bb3+C4:4 E3+Bb3+C4:4
+bar 11
+pedal change of 1 at 0
+  0: F4+G4+B4:1
+  1: G1:4 F3+G3+B3:4 F3+G3+B3:4 F3+G3+B3:4
+bar 12
+pedal change of 1 at 0, pedal stop of 1 at 960
+  0: E4+G4+C5:2 r:2
+  1: C3:2 r:2
+0.00 None: 0-7680 4430 [540, 2340]  | 7680-15360 4320 [540, 2340]  | 15360-23040 4320 [540, 2340]  | 23040-24960 3600 [540, 2340] , notes 162 lines 53a40dc90dd790dd
+0.00 Where the hand turns: 0-7680 4430 [540, 2340]  | 7680-15360 4320 [540, 2340]  | 15360-23040 4320 [540, 2340]  | 23040-24960 3600 [540, 2340] , notes 162 lines 53a40dc90dd790dd
+0.00 Every note: 0-7680 4430 [540, 2340]  | 7680-15360 4320 [540, 2340]  | 15360-23040 4320 [540, 2340]  | 23040-24960 3600 [540, 2340] , notes 162 lines 53a40dc90dd790dd
+0.00 Bass notes held by the pedal, blues, G♭, 2 octaves, touch Legato, 2, 3 and 4 to a beat in turn, Free
+"12-bar blues, bass notes held by the pedal" by "", 80 a minute
+bar 0
+metre 4/4, key -6, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0
+  0: Fb4+Gb4+Bb4:1/accent/begins 1
+  1: Gb1:4/accent Fb3+Gb3+Bb3:4 Fb3+Gb3+Bb3:4 Fb3+Gb3+Bb3:4/accent
+bar 1
+pedal change of 1 at 0
+  0: Eb4+Bbb4+Cb5:1
+  1: Cb2:4 Eb3+Bbb3+Cb4:4 Eb3+Bbb3+Cb4:4/accent Eb3+Bbb3+Cb4:4
+bar 2
+pedal change of 1 at 0
+  0: Fb4+Gb4+Bb4:1
+  1: Gb1:4 Fb3+Gb3+Bb3:4/accent Fb3+Gb3+Bb3:4 Fb3+Gb3+Bb3:4
+bar 3
+pedal change of 1 at 0
+  0: Fb4+Gb4+Bb4:1/accent
+  1: Gb1:4/accent Fb3+Gb3+Bb3:4 Fb3+Gb3+Bb3:4 Fb3+Gb3+Bb3:4/accent
+bar 4
+pedal change of 1 at 0
+  0: Eb4+Bbb4+Cb5:1
+  1: Cb2:4 Eb3+Bbb3+Cb4:4 Eb3+Bbb3+Cb4:4/accent Eb3+Bbb3+Cb4:4
+bar 5
+pedal change of 1 at 0
+  0: Eb4+Bbb4+Cb5:1
+  1: Cb2:4 Eb3+Bbb3+Cb4:4/accent Eb3+Bbb3+Cb4:4 Eb3+Bbb3+Cb4:4
+bar 6
+pedal change of 1 at 0
+  0: Fb4+Gb4+Bb4:1/accent
+  1: Gb1:4/accent Fb3+Gb3+Bb3:4 Fb3+Gb3+Bb3:4 Fb3+Gb3+Bb3:4/accent
+bar 7
+pedal change of 1 at 0
+  0: Fb4+Gb4+Bb4:1
+  1: Gb1:4 Fb3+Gb3+Bb3:4 Fb3+Gb3+Bb3:4/accent Fb3+Gb3+Bb3:4
+bar 8
+pedal change of 1 at 0
+  0: Db4+F4+Cb5:1
+  1: Db2:4 Db3+F3+Cb4:4/accent Db3+F3+Cb4:4 Db3+F3+Cb4:4
+bar 9
+pedal change of 1 at 0
+  0: Eb4+Bbb4+Cb5:1/accent
+  1: Cb2:4/accent Eb3+Bbb3+Cb4:4 Eb3+Bbb3+Cb4:4 Eb3+Bbb3+Cb4:4/accent
+bar 10
+pedal change of 1 at 0
+  0: Fb4+Gb4+Bb4:1
+  1: Gb1:4 Fb3+Gb3+Bb3:4 Fb3+Gb3+Bb3:4/accent Fb3+Gb3+Bb3:4
+bar 11
+pedal change of 1 at 0
+  0: Db4+F4+Cb5:1
+  1: Db2:4 Db3+F3+Cb4:4/accent Db3+F3+Cb4:4 Db3+F3+Cb4:4
+bar 12
+pedal change of 1 at 0, pedal stop of 1 at 960
+  0: Db4+Gb4+Bb4:2/accent/ends 1 r:2
+  1: Gb2:2/accent r:2
+0.00 Every note: 0-7680 4640 [540, 2512]  | 7680-15360 4470 [540, 2340]  | 15360-23040 4360 [540, 2479]  | 23040-24960 3840 [540, 2340] , notes 162 lines 3fca718c92f0aed2
+0.00 Bass notes held by the pedal, blues, B, 3 octaves, touch Staccato, Even, Fading
+"12-bar blues, bass notes held by the pedal" by "", 80 a minute
+bar 0
+metre 4/4, key 5, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0, f of 0 at 0, diminuendo of 0 at 0
+  0: D#4+A4+B4:1/accent/staccato
+  1: r:0
+bar 1
+pedal change of 1 at 0
+  0: E4+G#4+D5:1/staccato
+  1: r:0
+bar 2
+pedal change of 1 at 0
+  0: D#4+A4+B4:1/staccato
+  1: r:0
+bar 3
+pedal change of 1 at 0
+  0: D#4+A4+B4:1/staccato
+  1: r:0
+bar 4
+pedal change of 1 at 0
+  0: E4+G#4+D5:1/accent/staccato
+  1: r:0
+bar 5
+pedal change of 1 at 0
+  0: E4+G#4+D5:1/staccato
+  1: r:0
+bar 6
+pedal change of 1 at 0
+  0: D#4+A4+B4:1/staccato
+  1: r:0
+bar 7
+pedal change of 1 at 0
+  0: D#4+A4+B4:1/staccato
+  1: r:0
+bar 8
+pedal change of 1 at 0
+  0: E4+F#4+A#4:1/accent/staccato
+  1: r:0
+bar 9
+pedal change of 1 at 0
+  0: E4+G#4+D5:1/staccato
+  1: r:0
+bar 10
+pedal change of 1 at 0
+  0: D#4+A4+B4:1/staccato
+  1: r:0
+bar 11
+pedal change of 1 at 0
+  0: E4+F#4+A#4:1/staccato
+  1: r:0
+bar 12
+pedal change of 1 at 0, pedal stop of 1 at 960, stop of 0 at 960, p of 0 at 960
+  0: D#4+F#4+B4:2/accent/staccato r:2
+  1: r:0
+0.00 Every note: 0-7680 3600 [540, 2340]  | 7680-15360 3600 [540, 2340]  | 15360-23040 3600 [540, 2340]  | 23040-24960 3600 [540, 2340] , notes 53 lines 316e03ea562fe03b

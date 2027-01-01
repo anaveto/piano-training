@@ -1,0 +1,29 @@
+0.00 size 3, words ["Letters(codes: [108, 111, 117, 100], marks: 9165597648617472, isSign: false) 5", "Letters(codes: [115, 111, 102, 116], marks: 6896411807318016, isSign: false) 9", "Letters(codes: [115, 111, 102, 116, 101, 110], marks: 6966917990449152, isSign: false) 7"]
+0.00 "loud": rank 5, 1 0 0
+0.00 "louder": rank none, 0.995 0 0.1
+0.00 "soft": rank 9, 0 1 0
+0.00 "softer": rank none, 0 0.981 0.196
+0.00 "soften": rank 7, 0 0.994 0.11
+0.00 "softener": rank none, 0 0.986 0.164
+0.00 "lo": rank 30, 0.707 0.707 0
+0.00 "loo": rank none, nothing
+0.00 "a": rank 1, nothing
+0.00 "b2": rank 8, 0.577 0.577 0.577
+0.00 "zoo": rank none, nothing
+0.00 "": rank none, nothing
+0.00 "er": rank none, nothing
+0.00 "z": rank none, nothing
+0.00 "ud": rank none, nothing
+0.00 "lou": rank none, nothing
+0.00 ["loud", "soft"]: 0.894 0.447 0
+0.00 ["zoo", "loud"]: 1 0 0
+0.00 []: nothing
+0.00 ["a"]: nothing
+0.00 empty: none
+0.00 a head alone: none
+0.00 one byte more: none
+0.00 one byte less: none
+0.00 without the ends of its words: none
+0.00 []
+0.00 ["one: [\"tempo [\\\"faster\\\", \\\"slower\\\"]\", \"volume [\\\"louder\\\"]\"]", "three: [\"y [\\\"z\\\"]\"]"]
+0.00 []

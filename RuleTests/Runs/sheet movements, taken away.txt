@@ -1,0 +1,63 @@
+0.00 all bars: 0 notes, ["“First dance”", "Final bar line, bar 4", "“SECOND DANCE”", "“Presto”", "Repeat ends, bar 7", "“3. Romance”", "“Adagio.”", "“D.C.”"]
+0.00   without “First dance”: bar 1: - movement “First dance” at 0
+0.00   without Final bar line, bar 4: bar 4: - bar line light-heavy
+0.00   without “SECOND DANCE”: bar 5: - movement “SECOND DANCE” at 0
+0.00   without “Presto”: bar 5: - tempo “Presto” at 0
+0.00   without Repeat ends, bar 7: bar 7: - repeat ends
+0.00   without “3. Romance”: bar 8: - words “3. Romance” at 0
+0.00   without “Adagio.”: bar 10: - tempo “Adagio.” at 0
+0.00   without “D.C.”: bar 12: - jump “D.C.” at 1920
+0.00 the right hand: 0 notes, ["“First dance”", "Final bar line, bar 4", "“SECOND DANCE”", "“Presto”", "Repeat ends, bar 7", "“3. Romance”", "“Adagio.”", "“D.C.”"]
+0.00   without “First dance”: bar 1: - movement “First dance” at 0
+0.00   without Final bar line, bar 4: bar 4: - bar line light-heavy
+0.00 the left hand of a bar: 0 notes, []
+0.00 nothing: 0 notes, []
+0.00 bars that are not there: 0 notes, []
+0.00 the first note: 1 notes, ["“First dance”"]
+0.00   without “First dance”: bar 1: - movement “First dance” at 0
+0.00 to the left hand: 2 notes, ["“First dance”"]
+0.00   without “First dance”: bar 1: - movement “First dance” at 0
+0.00 to the left hand, from there: 2 notes, ["“First dance”"]
+0.00   without “First dance”: bar 1: - movement “First dance” at 0
+0.00 over the bar line: 3 notes, ["“First dance”"]
+0.00   without “First dance”: bar 1: - movement “First dance” at 0
+0.00 over the bar line, from there: 3 notes, ["“First dance”"]
+0.00   without “First dance”: bar 1: - movement “First dance” at 0
+0.00 to the last bar: 23 notes, ["“First dance”", "“SECOND DANCE”", "“Presto”", "“3. Romance”", "“Adagio.”"]
+0.00   without “First dance”: bar 1: - movement “First dance” at 0
+0.00   without “SECOND DANCE”: bar 5: - movement “SECOND DANCE” at 0
+0.00 to the last bar, from there: 23 notes, ["“First dance”", "“SECOND DANCE”", "“Presto”", "“3. Romance”", "“Adagio.”"]
+0.00   without “First dance”: bar 1: - movement “First dance” at 0
+0.00   without “SECOND DANCE”: bar 5: - movement “SECOND DANCE” at 0
+0.00 to nothing: 1 notes, []
+0.00 to nothing, from there: 1 notes, ["“First dance”"]
+0.00   without “First dance”: bar 1: - movement “First dance” at 0
+0.00 0.0: 1 notes, ["“First dance”"]
+0.00   without “First dance”: bar 1: - movement “First dance” at 0
+0.00 0.1: 1 notes, []
+0.00 1.0: 1 notes, []
+0.00 1.1: 1 notes, []
+0.00 2.0: 1 notes, []
+0.00 2.1: 1 notes, []
+0.00 3.0: 1 notes, []
+0.00 3.1: 1 notes, []
+0.00 4.0: 1 notes, ["“SECOND DANCE”", "“Presto”"]
+0.00   without “SECOND DANCE”: bar 5: - movement “SECOND DANCE” at 0
+0.00   without “Presto”: bar 5: - tempo “Presto” at 0
+0.00 4.1: 1 notes, []
+0.00 5.0: 1 notes, []
+0.00 5.1: 1 notes, []
+0.00 6.0: 1 notes, []
+0.00 6.1: 1 notes, []
+0.00 7.0: 1 notes, ["“3. Romance”"]
+0.00   without “3. Romance”: bar 8: - words “3. Romance” at 0
+0.00 7.1: 1 notes, []
+0.00 8.0: 1 notes, []
+0.00 8.1: 1 notes, []
+0.00 9.0: 1 notes, ["“Adagio.”"]
+0.00   without “Adagio.”: bar 10: - tempo “Adagio.” at 0
+0.00 9.1: 1 notes, []
+0.00 10.0: 1 notes, []
+0.00 10.1: 1 notes, []
+0.00 11.0: 1 notes, []
+0.00 11.1: 1 notes, []

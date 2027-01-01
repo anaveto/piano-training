@@ -1,0 +1,456 @@
+0.00 Thirds, major, C, 1 octaves, touch Legato, Even, Loud and soft in turn
+"Major scale in thirds" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, f of 0 at 0
+  0: C4+E4:8/begins 1 D4+F4:8 E4+G4:8 F4+A4:8 G4+B4:8 A4+C5:8 B4+D5:8 C5+E5:8
+  1: C3+E3:8/begins 1 D3+F3:8 E3+G3:8 F3+A3:8 G3+B3:8 A3+C4:8 B3+D4:8 C4+E4:8
+bar 1
+p of 0 at 0
+  0: B4+D5:8 A4+C5:8 G4+B4:8 F4+A4:8 E4+G4:8 D4+F4:8 C4+E4:4/ends 1
+  1: B3+D4:8 A3+C4:8 G3+B3:8 F3+A3:8 E3+G3:8 D3+F3:8 C3+E3:4/ends 1
+0.00 None: 0-3840 3720 [540, 2402] , notes 60 lines c88e383740747bcf
+0.00 Where the hand turns: 0-3840 3720 [540, 2402] , notes 60 lines c88e383740747bcf
+0.00 Every note: 0-3840 3720 [540, 2402] , notes 60 lines c88e383740747bcf
+0.00 Thirds, major, G♭, 2 octaves, touch Staccato, Long, short, Highest note of each chord louder
+"Major scale in thirds" by "", 80 a minute
+bar 0
+metre 4/4, key -6, clef G2 of 0 at 0, clef F4 of 1 at 0, clef G2 of 1 at 960
+  0: Gb3+Bb3:16./accent/staccato Ab3+Cb4:32/staccato Bb3+Db4:16./staccato Cb4+Eb4:32/accent/staccato Db4+F4:16./staccato Eb4+Gb4:32/staccato F4+Ab4:16./accent/staccato Gb4+Bb4:32/staccato Ab4+Cb5:16./staccato Bb4+Db5:32/accent/staccato Cb5+Eb5:16./staccato Db5+F5:32/staccato Eb5+Gb5:16./accent/staccato F5+Ab5:32/staccato Gb5+Bb5:16./staccato F5+Ab5:32/accent/staccato
+  1: Gb2+Bb2:16./accent/begins 1 Ab2+Cb3:32/ends 1 Bb2+Db3:16./begins 1 Cb3+Eb3:32/accent/ends 1 Db3+F3:16./begins 1 Eb3+Gb3:32/ends 1 F3+Ab3:16./accent/begins 1 Gb3+Bb3:32/ends 1 Ab3+Cb4:16./begins 1 Bb3+Db4:32/accent/ends 1 Cb4+Eb4:16./begins 1 Db4+F4:32/ends 1 Eb4+Gb4:16./accent/begins 1 F4+Ab4:32/ends 1 Gb4+Bb4:16./begins 1 F4+Ab4:32/accent/ends 1
+bar 1
+clef F4 of 1 at 480
+  0: Eb5+Gb5:16./staccato Db5+F5:32/staccato Cb5+Eb5:16./accent/staccato Bb4+Db5:32/staccato Ab4+Cb5:16./staccato Gb4+Bb4:32/accent/staccato F4+Ab4:16./staccato Eb4+Gb4:32/staccato Db4+F4:16./accent/staccato Cb4+Eb4:32/staccato Bb3+Db4:16./staccato Ab3+Cb4:32/accent/staccato Gb3+Bb3:4
+  1: Eb4+Gb4:16./begins 1 Db4+F4:32/ends 1 Cb4+Eb4:16./accent/begins 1 Bb3+Db4:32/ends 1 Ab3+Cb4:16./begins 1 Gb3+Bb3:32/accent/ends 1 F3+Ab3:16./begins 1 Eb3+Gb3:32/ends 1 Db3+F3:16./accent/begins 1 Cb3+Eb3:32/ends 1 Bb2+Db3:16./begins 1 Ab2+Cb3:32/accent/ends 1 Gb2+Bb2:4
+0.00 Every note: 0-3840 4280 [609, 2793] , notes 116 lines 20dbbc1d03809b35
+0.00 Thirds, major, B, 3 octaves, touch Two-note slurs, Even, One level
+"Major scale in thirds" by "", 80 a minute
+bar 0
+metre 4/4, key 5, clef F4 of 0 at 0, clef F4 of 1 at 0
+  0: B2+D#3:8*3/2/accent/begins 1 C#3+E3:8*3/2/ends 1 D#3+F#3:8*3/2/begins 1 E3+G#3:8*3/2/ends 1 F#3+A#3:8*3/2/accent r:8*3/2 r:4 r:4
+  1: r:0
+bar 1
+clef F4 of 0 at 0, clef F4 of 1 at 0
+  0: B2+D#3:8*3/2/accent/begins 1 C#3+E3:8*3/2/ends 1 D#3+F#3:8*3/2/begins 1 E3+G#3:8*3/2/ends 1 F#3+A#3:8*3/2/accent r:8*3/2 r:4 r:4
+  1: r:0
+bar 2
+clef F4 of 0 at 0, clef F4 of 1 at 0
+  0: B2+D#3:8*3/2/accent/begins 1 C#3+E3:8*3/2/ends 1 D#3+F#3:8*3/2/begins 1 E3+G#3:8*3/2/ends 1 F#3+A#3:8*3/2/accent r:8*3/2 r:4 r:4
+  1: r:0
+0.00 Every note: 0-5760 3600 [540, 2340] , notes 42 lines 61e9892dcd175e16
+0.00 Thirds, harmonic, Am, 1 octaves, touch Staccato, Even, Right hand louder
+"Harmonic minor scale in thirds" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, f of 0 at 0, p of 1 at 0
+  0: A3+C4:8/staccato B3+D4:8/staccato C4+E4:8/staccato D4+F4:8/staccato E4+G#4:8/staccato F4+A4:8/staccato G#4+B4:8/staccato A4+C5:8/staccato
+  1: A2+C3:8/staccato B2+D3:8/staccato C3+E3:8/staccato D3+F3:8/staccato E3+G#3:8/staccato F3+A3:8/staccato G#3+B3:8/staccato A3+C4:8/staccato
+bar 1
+  0: G#4+B4:8/staccato F4+A4:8/staccato E4+G#4:8/staccato D4+F4:8/staccato C4+E4:8/staccato B3+D4:8/staccato A3+C4:4
+  1: G#3+B3:8/staccato F3+A3:8/staccato E3+G#3:8/staccato D3+F3:8/staccato C3+E3:8/staccato B2+D3:8/staccato A2+C3:4
+0.00 None: 0-3840 3940 [540, 2686] , notes 60 lines 460262bdbc33d3b3
+0.00 Where the hand turns: 0-3840 3940 [540, 2686] , notes 60 lines 460262bdbc33d3b3
+0.00 Every note: 0-3840 3940 [540, 2686] , notes 60 lines 460262bdbc33d3b3
+0.00 Thirds, harmonic, E♭m, 2 octaves, touch Two-note slurs, Two short, one long, Lowest note of each chord louder
+"Harmonic minor scale in thirds" by "", 80 a minute, minor
+bar 0
+metre 4/4, key -6, clef G2 of 0 at 0, clef F4 of 1 at 0, clef G2 of 1 at 960
+  0: Eb4+Gb4:16/accent/begins 1 F4+Ab4:16/ends 1 Gb4+Bb4:8/begins 1 Ab4+Cb5:16/accent/ends 1 Bb4+D5:16/begins 1 Cb5+Eb5:8/ends 1 D5+F5:16/accent/begins 1 Eb5+Gb5:16/ends 1 F5+Ab5:8/begins 1 Gb5+Bb5:16/accent/ends 1 Ab5+Cb6:16/begins 1 Bb5+D6:8/ends 1
+  1: Eb3+Gb3:16/accent/begins 1 F3+Ab3:16/ends 1 Gb3+Bb3:8/begins 1 Ab3+Cb4:16/accent/ends 1 Bb3+D4:16/begins 1 Cb4+Eb4:8/ends 1 D4+F4:16/accent/begins 1 Eb4+Gb4:16/ends 1 F4+Ab4:8/begins 1 Gb4+Bb4:16/accent/ends 1 Ab4+Cb5:16/begins 1 Bb4+D5:8/ends 1
+bar 1
+  0: Cb6+Eb6:16/accent/begins 1 D6+F6:16/ends 1 Eb6+Gb6:8/begins 1 D6+F6:16/accent/ends 1 Cb6+Eb6:16/begins 1 Bb5+D6:8/ends 1 Ab5+Cb6:16/accent/begins 1 Gb5+Bb5:16/ends 1 F5+Ab5:8/begins 1 Eb5+Gb5:16/accent/ends 1 D5+F5:16/begins 1 Cb5+Eb5:8/ends 1
+  1: Cb5+Eb5:16/accent/begins 1 D5+F5:16/ends 1 Eb5+Gb5:8/begins 1 D5+F5:16/accent/ends 1 Cb5+Eb5:16/begins 1 Bb4+D5:8/ends 1 Ab4+Cb5:16/accent/begins 1 Gb4+Bb4:16/ends 1 F4+Ab4:8/begins 1 Eb4+Gb4:16/accent/ends 1 D4+F4:16/begins 1 Cb4+Eb4:8/ends 1
+bar 2
+clef F4 of 1 at 0
+  0: Bb4+D5:16/accent/begins 1 Ab4+Cb5:16/ends 1 Gb4+Bb4:8/begins 1 F4+Ab4:16/accent/ends 1 Eb4+Gb4:16 r:16 r:16 r:4 r:4
+  1: Bb3+D4:16/accent/begins 1 Ab3+Cb4:16/ends 1 Gb3+Bb3:8/begins 1 F3+Ab3:16/accent/ends 1 Eb3+Gb3:16 r:16 r:16 r:4 r:4
+0.00 Every note: 0-5760 4121 [1031, 2841] , notes 124 lines a788554a8e662276
+0.00 Thirds, harmonic, G♯m, 3 octaves, touch Rolled chords, Even, Growing
+"Harmonic minor scale in thirds" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 5, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: r:0
+  1: G#3+B3:8*3/2/accent/arpeggiate A#3+C#4:8*3/2/arpeggiate B3+D#4:8*3/2/arpeggiate C#4+E4:8*3/2/arpeggiate D#4+F##4:8*3/2/accent/arpeggiate r:8*3/2 r:4 r:4
+bar 1
+clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: r:0
+  1: G#3+B3:8*3/2/accent/arpeggiate A#3+C#4:8*3/2/arpeggiate B3+D#4:8*3/2/arpeggiate C#4+E4:8*3/2/arpeggiate D#4+F##4:8*3/2/accent/arpeggiate r:8*3/2 r:4 r:4
+bar 2
+clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: r:0
+  1: G#3+B3:8*3/2/accent/arpeggiate A#3+C#4:8*3/2/arpeggiate B3+D#4:8*3/2/arpeggiate C#4+E4:8*3/2/arpeggiate D#4+F##4:8*3/2/accent/arpeggiate r:8*3/2 r:4 r:4
+0.00 Every note: 0-5760 3600 [540, 2340] , notes 42 lines 6d7b2fbd4355a1f5
+0.00 Fourths, major, C, 1 octaves, touch Staccato, Even, Right hand louder
+"Major scale in fourths" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, f of 0 at 0, p of 1 at 0
+  0: C4+F4:8/staccato D4+G4:8/staccato E4+A4:8/staccato F4+B4:8/staccato G4+C5:8/staccato A4+D5:8/staccato B4+E5:8/staccato C5+F5:8/staccato
+  1: C3+F3:8/staccato D3+G3:8/staccato E3+A3:8/staccato F3+B3:8/staccato G3+C4:8/staccato A3+D4:8/staccato B3+E4:8/staccato C4+F4:8/staccato
+bar 1
+  0: B4+E5:8/staccato A4+D5:8/staccato G4+C5:8/staccato F4+B4:8/staccato E4+A4:8/staccato D4+G4:8/staccato C4+F4:4
+  1: B3+E4:8/staccato A3+D4:8/staccato G3+C4:8/staccato F3+B3:8/staccato E3+A3:8/staccato D3+G3:8/staccato C3+F3:4
+0.00 None: 0-3840 3670 [540, 2340] , notes 60 lines 51f058c17d673a27
+0.00 Where the hand turns: 0-3840 3670 [540, 2340] , notes 60 lines 51f058c17d673a27
+0.00 Every note: 0-3840 3670 [540, 2340] , notes 60 lines 51f058c17d673a27
+0.00 Fourths, major, G♭, 2 octaves, touch Two-note slurs, 2, 3 and 4 to a beat in turn, Lowest note of each chord louder
+"Major scale in fourths" by "", 80 a minute
+bar 0
+metre 4/4, key -6, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: Gb3+Cb4:8/accent/begins 1 Ab3+Db4:8/ends 1 Bb3+Eb4:8/begins 1 Cb4+F4:8/accent/ends 1 Db4+Gb4:8/begins 1 Eb4+Ab4:8/ends 1 F4+Bb4:8/accent/begins 1 Gb4+Cb5:8/ends 1
+  1: Gb2+Cb3:8/accent Ab2+Db3:8 Bb2+Eb3:8 Cb3+F3:8/accent Db3+Gb3:8 Eb3+Ab3:8 F3+Bb3:8/accent Gb3+Cb4:8
+bar 1
+clef G2 of 1 at 0
+  0: Ab4+Db5:8*3/2/begins 1 Bb4+Eb5:8*3/2/accent/ends 1 Cb5+F5:8*3/2/begins 1 Db5+Gb5:8*3/2/ends 1 Eb5+Ab5:8*3/2/accent/begins 1 F5+Bb5:8*3/2/ends 1 Gb5+Cb6:8*3/2/begins 1 F5+Bb5:8*3/2/accent/ends 1 Eb5+Ab5:8*3/2/begins 1 Db5+Gb5:8*3/2/ends 1 Cb5+F5:8*3/2/accent/begins 1 Bb4+Eb5:8*3/2/ends 1
+  1: Ab3+Db4:8*3/2 Bb3+Eb4:8*3/2/accent Cb4+F4:8*3/2 Db4+Gb4:8*3/2 Eb4+Ab4:8*3/2/accent F4+Bb4:8*3/2 Gb4+Cb5:8*3/2 F4+Bb4:8*3/2/accent Eb4+Ab4:8*3/2 Db4+Gb4:8*3/2 Cb4+F4:8*3/2/accent Bb3+Eb4:8*3/2
+bar 2
+clef F4 of 1 at 0
+  0: Ab4+Db5:16/begins 1 Gb4+Cb5:16/accent/ends 1 F4+Bb4:16/begins 1 Eb4+Ab4:16/ends 1 Db4+Gb4:16/accent/begins 1 Cb4+F4:16/ends 1 Bb3+Eb4:16/begins 1 Ab3+Db4:16/accent/ends 1 Gb3+Cb4:2
+  1: Ab3+Db4:16 Gb3+Cb4:16/accent F3+Bb3:16 Eb3+Ab3:16 Db3+Gb3:16/accent Cb3+F3:16 Bb2+Eb3:16 Ab2+Db3:16/accent Gb2+Cb3:2
+0.00 Every note: 0-5760 3950 [602, 2632] , notes 116 lines ccc29b6b315ac9e5
+0.00 Fourths, major, B, 3 octaves, touch Rolled chords, Even, Growing
+"Major scale in fourths" by "", 80 a minute
+bar 0
+metre 4/4, key 5, clef F4 of 0 at 0, clef F4 of 1 at 0
+  0: B2+E3:8*3/2/accent/arpeggiate C#3+F#3:8*3/2/arpeggiate D#3+G#3:8*3/2/arpeggiate E3+A#3:8*3/2/arpeggiate F#3+B3:8*3/2/accent/arpeggiate r:8*3/2 r:4 r:4
+  1: r:0
+bar 1
+clef F4 of 0 at 0, clef F4 of 1 at 0
+  0: B2+E3:8*3/2/accent/arpeggiate C#3+F#3:8*3/2/arpeggiate D#3+G#3:8*3/2/arpeggiate E3+A#3:8*3/2/arpeggiate F#3+B3:8*3/2/accent/arpeggiate r:8*3/2 r:4 r:4
+  1: r:0
+bar 2
+clef F4 of 0 at 0, clef F4 of 1 at 0
+  0: B2+E3:8*3/2/accent/arpeggiate C#3+F#3:8*3/2/arpeggiate D#3+G#3:8*3/2/arpeggiate E3+A#3:8*3/2/arpeggiate F#3+B3:8*3/2/accent/arpeggiate r:8*3/2 r:4 r:4
+  1: r:0
+0.00 Every note: 0-5760 3600 [540, 2340] , notes 42 lines 351389c6e557397c
+0.00 Fourths, harmonic, Am, 1 octaves, touch Two-note slurs, Even, Left hand louder
+"Harmonic minor scale in fourths" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, p of 0 at 0, f of 1 at 0
+  0: A3+D4:8/begins 1 B3+E4:8/ends 1 C4+F4:8/begins 1 D4+G#4:8/ends 1 E4+A4:8/begins 1 F4+B4:8/ends 1 G#4+C5:8/begins 1 A4+D5:8/ends 1
+  1: A2+D3:8/begins 1 B2+E3:8/ends 1 C3+F3:8/begins 1 D3+G#3:8/ends 1 E3+A3:8/begins 1 F3+B3:8/ends 1 G#3+C4:8/begins 1 A3+D4:8/ends 1
+bar 1
+  0: G#4+C5:8/begins 1 F4+B4:8/ends 1 E4+A4:8/begins 1 D4+G#4:8/ends 1 C4+F4:8/begins 1 B3+E4:8/ends 1 A3+D4:4
+  1: G#3+C4:8/begins 1 F3+B3:8/ends 1 E3+A3:8/begins 1 D3+G#3:8/ends 1 C3+F3:8/begins 1 B2+E3:8/ends 1 A2+D3:4
+0.00 None: 0-3840 4180 [540, 2340] , notes 60 lines 8bf981e19cc46f51
+0.00 Where the hand turns: 0-3840 4180 [540, 2340] , notes 60 lines 8bf981e19cc46f51
+0.00 Every note: 0-3840 4180 [540, 2340] , notes 60 lines 8bf981e19cc46f51
+0.00 Fourths, harmonic, E♭m, 2 octaves, touch Rolled chords, 2, 3 and 4 to a beat in turn, Free
+"Harmonic minor scale in fourths" by "", 80 a minute, minor
+bar 0
+metre 4/4, key -6, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: Eb3+Ab3:8/accent/arpeggiate F3+Bb3:8/arpeggiate Gb3+Cb4:8/arpeggiate Ab3+D4:8/accent/arpeggiate Bb3+Eb4:8/arpeggiate Cb4+F4:8/arpeggiate D4+Gb4:8/accent/arpeggiate Eb4+Ab4:8/arpeggiate
+  1: Eb2+Ab2:8/accent/arpeggiate F2+Bb2:8/arpeggiate Gb2+Cb3:8/arpeggiate Ab2+D3:8/accent/arpeggiate Bb2+Eb3:8/arpeggiate Cb3+F3:8/arpeggiate D3+Gb3:8/accent/arpeggiate Eb3+Ab3:8/arpeggiate
+bar 1
+  0: F4+Bb4:8*3/2/arpeggiate Gb4+Cb5:8*3/2/accent/arpeggiate Ab4+D5:8*3/2/arpeggiate Bb4+Eb5:8*3/2/arpeggiate Cb5+F5:8*3/2/accent/arpeggiate D5+Gb5:8*3/2/arpeggiate Eb5+Ab5:8*3/2/arpeggiate D5+Gb5:8*3/2/accent/arpeggiate Cb5+F5:8*3/2/arpeggiate Bb4+Eb5:8*3/2/arpeggiate Ab4+D5:8*3/2/accent/arpeggiate Gb4+Cb5:8*3/2/arpeggiate
+  1: F3+Bb3:8*3/2/arpeggiate Gb3+Cb4:8*3/2/accent/arpeggiate Ab3+D4:8*3/2/arpeggiate Bb3+Eb4:8*3/2/arpeggiate Cb4+F4:8*3/2/accent/arpeggiate D4+Gb4:8*3/2/arpeggiate Eb4+Ab4:8*3/2/arpeggiate D4+Gb4:8*3/2/accent/arpeggiate Cb4+F4:8*3/2/arpeggiate Bb3+Eb4:8*3/2/arpeggiate Ab3+D4:8*3/2/accent/arpeggiate Gb3+Cb4:8*3/2/arpeggiate
+bar 2
+  0: F4+Bb4:16/arpeggiate Eb4+Ab4:16/accent/arpeggiate D4+Gb4:16/arpeggiate Cb4+F4:16/arpeggiate Bb3+Eb4:16/accent/arpeggiate Ab3+D4:16/arpeggiate Gb3+Cb4:16/arpeggiate F3+Bb3:16/accent/arpeggiate Eb3+Ab3:2/arpeggiate
+  1: F3+Bb3:16/arpeggiate Eb3+Ab3:16/accent/arpeggiate D3+Gb3:16/arpeggiate Cb3+F3:16/arpeggiate Bb2+Eb3:16/accent/arpeggiate Ab2+D3:16/arpeggiate Gb2+Cb3:16/arpeggiate F2+Bb2:16/accent/arpeggiate Eb2+Ab2:2/arpeggiate
+0.00 Every note: 0-5760 3930 [682, 2679] , notes 116 lines 56606c220d6a465a
+0.00 Fourths, harmonic, G♯m, 3 octaves, touch As written, Even, Fading
+"Harmonic minor scale in fourths" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 5, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: r:0
+  1: G#3+C#4:8*3/2/accent A#3+D#4:8*3/2 B3+E4:8*3/2 C#4+F##4:8*3/2 D#4+G#4:8*3/2/accent r:8*3/2 r:4 r:4
+bar 1
+clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: r:0
+  1: G#3+C#4:8*3/2/accent A#3+D#4:8*3/2 B3+E4:8*3/2 C#4+F##4:8*3/2 D#4+G#4:8*3/2/accent r:8*3/2 r:4 r:4
+bar 2
+clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: r:0
+  1: G#3+C#4:8*3/2/accent A#3+D#4:8*3/2 B3+E4:8*3/2 C#4+F##4:8*3/2 D#4+G#4:8*3/2/accent r:8*3/2 r:4 r:4
+0.00 Every note: 0-5760 3600 [540, 2340] , notes 42 lines 22076ce38385b343
+0.00 Sixths, major, C, 1 octaves, touch Legato, Even, Loud and soft in turn
+"Major scale in sixths" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, f of 0 at 0
+  0: C4+A4:8/begins 1 D4+B4:8 E4+C5:8 F4+D5:8 G4+E5:8 A4+F5:8 B4+G5:8 C5+A5:8
+  1: C3+A3:8/begins 1 D3+B3:8 E3+C4:8 F3+D4:8 G3+E4:8 A3+F4:8 B3+G4:8 C4+A4:8
+bar 1
+p of 0 at 0
+  0: B4+G5:8 A4+F5:8 G4+E5:8 F4+D5:8 E4+C5:8 D4+B4:8 C4+A4:4/ends 1
+  1: B3+G4:8 A3+F4:8 G3+E4:8 F3+D4:8 E3+C4:8 D3+B3:8 C3+A3:4/ends 1
+0.00 None: 0-3840 3990 [540, 2672] , notes 60 lines 2f086ec956d3b194
+0.00 Where the hand turns: 0-3840 3990 [540, 2672] , notes 60 lines 2f086ec956d3b194
+0.00 Every note: 0-3840 3990 [540, 2672] , notes 60 lines 2f086ec956d3b194
+0.00 Sixths, major, G♭, 2 octaves, touch Staccato, Long, short, Highest note of each chord louder
+"Major scale in sixths" by "", 80 a minute
+bar 0
+metre 4/4, key -6, clef G2 of 0 at 0, clef F4 of 1 at 0, clef G2 of 1 at 960
+  0: Gb3+Eb4:16./accent/staccato Ab3+F4:32/staccato Bb3+Gb4:16./staccato Cb4+Ab4:32/accent/staccato Db4+Bb4:16./staccato Eb4+Cb5:32/staccato F4+Db5:16./accent/staccato Gb4+Eb5:32/staccato Ab4+F5:16./staccato Bb4+Gb5:32/accent/staccato Cb5+Ab5:16./staccato Db5+Bb5:32/staccato Eb5+Cb6:16./accent/staccato F5+Db6:32/staccato Gb5+Eb6:16./staccato F5+Db6:32/accent/staccato
+  1: Gb2+Eb3:16./accent/arpeggiate Ab2+F3:32/arpeggiate Bb2+Gb3:16./arpeggiate Cb3+Ab3:32/accent/arpeggiate Db3+Bb3:16./arpeggiate Eb3+Cb4:32/arpeggiate F3+Db4:16./accent/arpeggiate Gb3+Eb4:32/arpeggiate Ab3+F4:16./arpeggiate Bb3+Gb4:32/accent/arpeggiate Cb4+Ab4:16./arpeggiate Db4+Bb4:32/arpeggiate Eb4+Cb5:16./accent/arpeggiate F4+Db5:32/arpeggiate Gb4+Eb5:16./arpeggiate F4+Db5:32/accent/arpeggiate
+bar 1
+clef F4 of 1 at 480
+  0: Eb5+Cb6:16./staccato Db5+Bb5:32/staccato Cb5+Ab5:16./accent/staccato Bb4+Gb5:32/staccato Ab4+F5:16./staccato Gb4+Eb5:32/accent/staccato F4+Db5:16./staccato Eb4+Cb5:32/staccato Db4+Bb4:16./accent/staccato Cb4+Ab4:32/staccato Bb3+Gb4:16./staccato Ab3+F4:32/accent/staccato Gb3+Eb4:4
+  1: Eb4+Cb5:16./arpeggiate Db4+Bb4:32/arpeggiate Cb4+Ab4:16./accent/arpeggiate Bb3+Gb4:32/arpeggiate Ab3+F4:16./arpeggiate Gb3+Eb4:32/accent/arpeggiate F3+Db4:16./arpeggiate Eb3+Cb4:32/arpeggiate Db3+Bb3:16./accent/arpeggiate Cb3+Ab3:32/arpeggiate Bb2+Gb3:16./arpeggiate Ab2+F3:32/accent/arpeggiate Gb2+Eb3:4/arpeggiate
+0.00 Every note: 0-3840 4580 [879, 3146] , notes 116 lines 1c5da4bb7c1f72bb
+0.00 Sixths, major, B, 3 octaves, touch Two-note slurs, Even, One level
+"Major scale in sixths" by "", 80 a minute
+bar 0
+metre 4/4, key 5, clef F4 of 0 at 0, clef F4 of 1 at 0
+  0: B2+G#3:8*3/2/accent/begins 1 C#3+A#3:8*3/2/ends 1 D#3+B3:8*3/2/begins 1 E3+C#4:8*3/2/ends 1 F#3+D#4:8*3/2/accent r:8*3/2 r:4 r:4
+  1: r:0
+bar 1
+clef F4 of 0 at 0, clef F4 of 1 at 0
+  0: B2+G#3:8*3/2/accent/begins 1 C#3+A#3:8*3/2/ends 1 D#3+B3:8*3/2/begins 1 E3+C#4:8*3/2/ends 1 F#3+D#4:8*3/2/accent r:8*3/2 r:4 r:4
+  1: r:0
+bar 2
+clef F4 of 0 at 0, clef F4 of 1 at 0
+  0: B2+G#3:8*3/2/accent/begins 1 C#3+A#3:8*3/2/ends 1 D#3+B3:8*3/2/begins 1 E3+C#4:8*3/2/ends 1 F#3+D#4:8*3/2/accent r:8*3/2 r:4 r:4
+  1: r:0
+0.00 Every note: 0-5760 3660 [602, 2402] , notes 42 lines 9d71e4eace7875c4
+0.00 Sixths, harmonic, Am, 1 octaves, touch Staccato, Even, Right hand louder
+"Harmonic minor scale in sixths" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, f of 0 at 0, p of 1 at 0
+  0: A3+F4:8/staccato B3+G#4:8/staccato C4+A4:8/staccato D4+B4:8/staccato E4+C5:8/staccato F4+D5:8/staccato G#4+E5:8/staccato A4+F5:8/staccato
+  1: A2+F3:8/staccato B2+G#3:8/staccato C3+A3:8/staccato D3+B3:8/staccato E3+C4:8/staccato F3+D4:8/staccato G#3+E4:8/staccato A3+F4:8/staccato
+bar 1
+  0: G#4+E5:8/staccato F4+D5:8/staccato E4+C5:8/staccato D4+B4:8/staccato C4+A4:8/staccato B3+G#4:8/staccato A3+F4:4
+  1: G#3+E4:8/staccato F3+D4:8/staccato E3+C4:8/staccato D3+B3:8/staccato C3+A3:8/staccato B2+G#3:8/staccato A2+F3:4
+0.00 None: 0-3840 3910 [540, 2446] , notes 60 lines 1a861e4460b48621
+0.00 Where the hand turns: 0-3840 3910 [540, 2446] , notes 60 lines 1a861e4460b48621
+0.00 Every note: 0-3840 3910 [540, 2446] , notes 60 lines 1a861e4460b48621
+0.00 Sixths, harmonic, E♭m, 2 octaves, touch Two-note slurs, Even, Lowest note of each chord louder
+"Harmonic minor scale in sixths" by "", 80 a minute, minor
+bar 0
+metre 4/4, key -6, clef G2 of 0 at 0, clef F4 of 1 at 0, clef G2 of 1 at 960
+  0: Eb3+Cb4:16/accent/begins 1 F3+D4:16/ends 1 Gb3+Eb4:16/begins 1 Ab3+F4:16/accent/ends 1 Bb3+Gb4:16/begins 1 Cb4+Ab4:16/ends 1 D4+Bb4:16/accent/begins 1 Eb4+Cb5:16/ends 1 F4+D5:16/begins 1 Gb4+Eb5:16/accent/ends 1 Ab4+F5:16/begins 1 Bb4+Gb5:16/ends 1 Cb5+Ab5:16/accent/begins 1 D5+Bb5:16/ends 1 Eb5+Cb6:16/begins 1 D5+Bb5:16/accent/ends 1
+  1: Eb2+Cb3:16/accent F2+D3:16 Gb2+Eb3:16 Ab2+F3:16/accent Bb2+Gb3:16 Cb3+Ab3:16 D3+Bb3:16/accent Eb3+Cb4:16 F3+D4:16 Gb3+Eb4:16/accent Ab3+F4:16 Bb3+Gb4:16 Cb4+Ab4:16/accent D4+Bb4:16 Eb4+Cb5:16 D4+Bb4:16/accent
+bar 1
+clef F4 of 1 at 0
+  0: Cb5+Ab5:16/begins 1 Bb4+Gb5:16/ends 1 Ab4+F5:16/accent/begins 1 Gb4+Eb5:16/ends 1 F4+D5:16/begins 1 Eb4+Cb5:16/accent/ends 1 D4+Bb4:16/begins 1 Cb4+Ab4:16/ends 1 Bb3+Gb4:16/accent/begins 1 Ab3+F4:16/ends 1 Gb3+Eb4:16/begins 1 F3+D4:16/accent/ends 1 Eb3+Cb4:4
+  1: Cb4+Ab4:16 Bb3+Gb4:16 Ab3+F4:16/accent Gb3+Eb4:16 F3+D4:16 Eb3+Cb4:16/accent D3+Bb3:16 Cb3+Ab3:16 Bb2+Gb3:16/accent Ab2+F3:16 Gb2+Eb3:16 F2+D3:16/accent Eb2+Cb3:4
+0.00 Every note: 0-3840 4410 [602, 2916] , notes 116 lines 7729479827ac57a9
+0.00 Sixths, harmonic, G♯m, 3 octaves, touch Rolled chords, Even, Growing
+"Harmonic minor scale in sixths" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 5, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: r:0
+  1: G#2+E3:8*3/2/accent/arpeggiate A#2+F##3:8*3/2/arpeggiate B2+G#3:8*3/2/arpeggiate C#3+A#3:8*3/2/arpeggiate D#3+B3:8*3/2/accent/arpeggiate r:8*3/2 r:4 r:4
+bar 1
+clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: r:0
+  1: G#2+E3:8*3/2/accent/arpeggiate A#2+F##3:8*3/2/arpeggiate B2+G#3:8*3/2/arpeggiate C#3+A#3:8*3/2/arpeggiate D#3+B3:8*3/2/accent/arpeggiate r:8*3/2 r:4 r:4
+bar 2
+clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: r:0
+  1: G#2+E3:8*3/2/accent/arpeggiate A#2+F##3:8*3/2/arpeggiate B2+G#3:8*3/2/arpeggiate C#3+A#3:8*3/2/arpeggiate D#3+B3:8*3/2/accent/arpeggiate r:8*3/2 r:4 r:4
+0.00 Every note: 0-5760 3600 [540, 2340] , notes 42 lines e4ff2e1dc1efd2c9
+0.00 Trills in thirds, major, C, 1 octaves, touch Legato, Even, Fading, then growing
+"Major, trills in thirds" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, f of 0 at 0, diminuendo of 0 at 0
+  0: C4+E4:8/begins 1 D4+F4:8 C4+E4:8 D4+F4:8 C4+E4:8 D4+F4:8 C4+E4:8 D4+F4:8
+  1: C3+E3:8/begins 1 D3+F3:8 C3+E3:8 D3+F3:8 C3+E3:8 D3+F3:8 C3+E3:8 D3+F3:8
+bar 1
+  0: D4+F4:8 E4+G4:8 D4+F4:8 E4+G4:8 D4+F4:8 E4+G4:8 D4+F4:8 E4+G4:8
+  1: D3+F3:8 E3+G3:8 D3+F3:8 E3+G3:8 D3+F3:8 E3+G3:8 D3+F3:8 E3+G3:8
+bar 2
+  0: E4+G4:8 F4+A4:8 E4+G4:8 F4+A4:8 E4+G4:8 F4+A4:8 E4+G4:8 F4+A4:8
+  1: E3+G3:8 F3+A3:8 E3+G3:8 F3+A3:8 E3+G3:8 F3+A3:8 E3+G3:8 F3+A3:8
+bar 3
+  0: F4+A4:8 G4+B4:8 F4+A4:8 G4+B4:8 F4+A4:8 G4+B4:8 F4+A4:8 G4+B4:8
+  1: F3+A3:8 G3+B3:8 F3+A3:8 G3+B3:8 F3+A3:8 G3+B3:8 F3+A3:8 G3+B3:8
+bar 4
+  0: G4+B4:8 A4+C5:8 G4+B4:8 A4+C5:8 G4+B4:8 A4+C5:8 G4+B4:8 A4+C5:8
+  1: G3+B3:8 A3+C4:8 G3+B3:8 A3+C4:8 G3+B3:8 A3+C4:8 G3+B3:8 A3+C4:8
+bar 5
+  0: A4+C5:8 B4+D5:8 A4+C5:8 B4+D5:8 A4+C5:8 B4+D5:8 A4+C5:8 B4+D5:8
+  1: A3+C4:8 B3+D4:8 A3+C4:8 B3+D4:8 A3+C4:8 B3+D4:8 A3+C4:8 B3+D4:8
+bar 6
+clef G2 of 1 at 0
+  0: B4+D5:8 C5+E5:8 B4+D5:8 C5+E5:8 B4+D5:8 C5+E5:8 B4+D5:8 C5+E5:8
+  1: B3+D4:8 C4+E4:8 B3+D4:8 C4+E4:8 B3+D4:8 C4+E4:8 B3+D4:8 C4+E4:8
+bar 7
+  0: C5+E5:8 D5+F5:8 C5+E5:8 D5+F5:8 C5+E5:8 D5+F5:8 C5+E5:8 D5+F5:8
+  1: C4+E4:8 D4+F4:8 C4+E4:8 D4+F4:8 C4+E4:8 D4+F4:8 C4+E4:8 D4+F4:8
+bar 8
+stop of 0 at 0, p of 0 at 0, crescendo of 0 at 0
+  0: B4+D5:8 C5+E5:8 B4+D5:8 C5+E5:8 B4+D5:8 C5+E5:8 B4+D5:8 C5+E5:8
+  1: B3+D4:8 C4+E4:8 B3+D4:8 C4+E4:8 B3+D4:8 C4+E4:8 B3+D4:8 C4+E4:8
+bar 9
+clef F4 of 1 at 0
+  0: A4+C5:8 B4+D5:8 A4+C5:8 B4+D5:8 A4+C5:8 B4+D5:8 A4+C5:8 B4+D5:8
+  1: A3+C4:8 B3+D4:8 A3+C4:8 B3+D4:8 A3+C4:8 B3+D4:8 A3+C4:8 B3+D4:8
+bar 10
+  0: G4+B4:8 A4+C5:8 G4+B4:8 A4+C5:8 G4+B4:8 A4+C5:8 G4+B4:8 A4+C5:8
+  1: G3+B3:8 A3+C4:8 G3+B3:8 A3+C4:8 G3+B3:8 A3+C4:8 G3+B3:8 A3+C4:8
+bar 11
+  0: F4+A4:8 G4+B4:8 F4+A4:8 G4+B4:8 F4+A4:8 G4+B4:8 F4+A4:8 G4+B4:8
+  1: F3+A3:8 G3+B3:8 F3+A3:8 G3+B3:8 F3+A3:8 G3+B3:8 F3+A3:8 G3+B3:8
+bar 12
+  0: E4+G4:8 F4+A4:8 E4+G4:8 F4+A4:8 E4+G4:8 F4+A4:8 E4+G4:8 F4+A4:8
+  1: E3+G3:8 F3+A3:8 E3+G3:8 F3+A3:8 E3+G3:8 F3+A3:8 E3+G3:8 F3+A3:8
+bar 13
+  0: D4+F4:8 E4+G4:8 D4+F4:8 E4+G4:8 D4+F4:8 E4+G4:8 D4+F4:8 E4+G4:8
+  1: D3+F3:8 E3+G3:8 D3+F3:8 E3+G3:8 D3+F3:8 E3+G3:8 D3+F3:8 E3+G3:8
+bar 14
+  0: C4+E4:8 D4+F4:8 C4+E4:8 D4+F4:8 C4+E4:8 D4+F4:8 C4+E4:8 D4+F4:8
+  1: C3+E3:8 D3+F3:8 C3+E3:8 D3+F3:8 C3+E3:8 D3+F3:8 C3+E3:8 D3+F3:8
+bar 15
+stop of 0 at 0, f of 0 at 0
+  0: C4+E4:1/ends 1
+  1: C3+E3:1/ends 1
+0.00 None: 0-7680 3920 [540, 2490]  | 7680-15360 3850 [728, 2599]  | 15360-23040 3780 [551, 2529]  | 23040-30720 3760 [540, 2438] , notes 484 lines d5fd071aebaa4efe
+0.00 Where the hand turns: 0-7680 5360 [1260, 3210] 1 at 75 33, 3 at 75 15, 2 at 108 33, 4 at 108 15, 1 at 141 33, 3 at 141 15, 2 at 174 33, 4 at 174 15, 1 at 207 33, 3 at 207 15, 2 at 240 33, 4 at 240 15, 1 at 273 33, 3 at 273 15, 2 at 306 33, 4 at 306 15, 5 at 75 265, 3 at 75 247, 4 at 108 265, 2 at 108 247, 5 at 141 265, 3 at 141 247, 4 at 174 265, 2 at 174 247, 5 at 207 265, 3 at 207 247, 4 at 240 265, 2 at 240 247, 5 at 273 265, 3 at 273 247, 4 at 306 265, 2 at 306 247 | 7680-15360 3850 [728, 2599]  | 15360-23040 3780 [551, 2529]  | 23040-30720 3760 [540, 2438] , notes 484 lines d5fd071aebaa4efe
+0.00 Every note: 0-7680 5360 [1260, 3210] 1 at 75 33, 3 at 75 15, 2 at 108 33, 4 at 108 15, 1 at 141 33, 3 at 141 15, 2 at 174 33, 4 at 174 15, 1 at 207 33, 3 at 207 15, 2 at 240 33, 4 at 240 15, 1 at 273 33, 3 at 273 15, 2 at 306 33, 4 at 306 15, 1 at 353 33, 3 at 353 15, 2 at 386 33, 4 at 386 15, 1 at 419 33, 3 at 419 15, 2 at 452 33, 4 at 452 15, 1 at 485 33, 3 at 485 15, 2 at 517 33, 4 at 517 15, 1 at 550 33, 3 at 550 15, 2 at 583 33, 4 at 583 15, 1 at 630 33, 3 at 630 15, 2 at 663 33, 4 at 663 15, 1 at 696 33, 3 at 696 15, 2 at 729 33, 4 at 729 15, 1 at 762 33, 3 at 762 15, 2 at 795 33, 4 at 795 15, 1 at 828 33, 3 at 828 15, 2 at 861 33, 4 at 861 15, 1 at 908 33, 3 at 908 15, 2 at 941 33, 4 at 941 15, 1 at 974 33, 3 at 974 15, 2 at 1007 33, 4 at 1007 15, 1 at 1040 33, 3 at 1040 15, 2 at 1073 33, 4 at 1073 15, 1 at 1106 33, 3 at 1106 15, 2 at 1139 33, 4 at 1139 15, 5 at 75 265, 3 at 75 247, 4 at 108 265, 2 at 108 247, 5 at 141 265, 3 at 141 247, 4 at 174 265, 2 at 174 247, 5 at 207 265, 3 at 207 247, 4 at 240 265, 2 at 240 247, 5 at 273 265, 3 at 273 247, 4 at 306 265, 2 at 306 247, 5 at 353 265, 3 at 353 247, 4 at 386 265, 2 at 386 247, 5 at 419 265, 3 at 419 247, 4 at 452 265, 2 at 452 247, 5 at 485 265, 3 at 485 247, 4 at 517 265, 2 at 517 247, 5 at 550 265, 3 at 550 247, 4 at 583 265, 2 at 583 247, 5 at 630 265, 3 at 630 247, 4 at 663 265, 2 at 663 247, 5 at 696 265, 3 at 696 247, 4 at 729 265, 2 at 729 247, 5 at 762 265, 3 at 762 247, 4 at 795 265, 2 at 795 247, 5 at 828 265, 3 at 828 247, 4 at 861 265, 2 at 861 247, 5 at 908 265, 3 at 908 247, 4 at 941 265, 2 at 941 247, 5 at 974 265, 3 at 974 247, 4 at 1007 265, 2 at 1007 247, 5 at 1040 265, 3 at 1040 247, 4 at 1073 265, 2 at 1073 247, 5 at 1106 265, 3 at 1106 247, 4 at 1139 265, 2 at 1139 247 | 7680-15360 5290 [1448, 3319] 1 at 51 33, 3 at 51 15, 2 at 84 33, 4 at 84 15, 1 at 117 33, 3 at 117 15, 2 at 150 33, 4 at 150 15, 1 at 183 33, 3 at 183 15, 2 at 216 33, 4 at 216 15, 1 at 249 33, 3 at 249 15, 2 at 282 33, 4 at 282 15, 1 at 329 33, 3 at 329 15, 2 at 362 33, 4 at 362 15, 1 at 396 33, 3 at 396 15, 2 at 429 33, 4 at 429 15, 1 at 462 33, 3 at 462 15, 2 at 495 33, 4 at 495 15, 1 at 528 33, 3 at 528 15, 2 at 561 33, 4 at 561 15, 1 at 628 33, 3 at 628 15, 2 at 661 33, 4 at 661 15, 1 at 694 33, 3 at 694 15, 2 at 727 33, 4 at 727 15, 1 at 761 33, 3 at 761 15, 2 at 794 33, 4 at 794 15, 1 at 827 33, 3 at 827 15, 2 at 860 33, 4 at 860 15, 1 at 907 33, 3 at 907 15, 2 at 940 33, 4 at 940 15, 1 at 973 33, 3 at 973 15, 2 at 1006 33, 4 at 1006 15, 1 at 1039 33, 3 at 1039 15, 2 at 1072 33, 4 at 1072 15, 1 at 1106 33, 3 at 1106 15, 2 at 1139 33, 4 at 1139 15, 5 at 51 262, 3 at 51 244, 4 at 84 262, 2 at 84 244, 5 at 117 262, 3 at 117 244, 4 at 150 262, 2 at 150 244, 5 at 183 262, 3 at 183 244, 4 at 216 262, 2 at 216 244, 5 at 249 262, 3 at 249 244, 4 at 282 262, 2 at 282 244, 5 at 329 262, 3 at 329 244, 4 at 362 262, 2 at 362 244, 5 at 396 262, 3 at 396 244, 4 at 429 262, 2 at 429 244, 5 at 462 262, 3 at 462 244, 4 at 495 262, 2 at 495 244, 5 at 528 262, 3 at 528 244, 4 at 561 262, 2 at 561 244, 5 at 628 262, 3 at 628 244, 4 at 661 262, 2 at 661 244, 5 at 694 262, 3 at 694 244, 4 at 727 262, 2 at 727 244, 5 at 761 262, 3 at 761 244, 4 at 794 262, 2 at 794 244, 5 at 827 262, 3 at 827 244, 4 at 860 262, 2 at 860 244, 5 at 907 262, 3 at 907 244, 4 at 940 262, 2 at 940 244, 5 at 973 262, 3 at 973 244, 4 at 1006 262, 2 at 1006 244, 5 at 1039 262, 3 at 1039 244, 4 at 1072 262, 2 at 1072 244, 5 at 1106 262, 3 at 1106 244, 4 at 1139 262, 2 at 1139 244 | 15360-23040 5220 [1271, 3249] 1 at 50 33, 3 at 50 15, 2 at 83 33, 4 at 83 15, 1 at 116 33, 3 at 116 15, 2 at 149 33, 4 at 149 15, 1 at 182 33, 3 at 182 15, 2 at 215 33, 4 at 215 15, 1 at 248 33, 3 at 248 15, 2 at 281 33, 4 at 281 15, 1 at 350 33, 3 at 350 15, 2 at 383 33, 4 at 383 15, 1 at 417 33, 3 at 417 15, 2 at 450 33, 4 at 450 15, 1 at 483 33, 3 at 483 15, 2 at 516 33, 4 at 516 15, 1 at 549 33, 3 at 549 15, 2 at 582 33, 4 at 582 15, 1 at 629 33, 3 at 629 15, 2 at 662 33, 4 at 662 15, 1 at 695 33, 3 at 695 15, 2 at 728 33, 4 at 728 15, 1 at 761 33, 3 at 761 15, 2 at 794 33, 4 at 794 15, 1 at 827 33, 3 at 827 15, 2 at 860 33, 4 at 860 15, 1 at 907 33, 3 at 907 15, 2 at 940 33, 4 at 940 15, 1 at 973 33, 3 at 973 15, 2 at 1006 33, 4 at 1006 15, 1 at 1039 33, 3 at 1039 15, 2 at 1073 33, 4 at 1073 15, 1 at 1106 33, 3 at 1106 15, 2 at 1139 33, 4 at 1139 15, 5 at 50 258, 3 at 50 240, 4 at 83 258, 2 at 83 240, 5 at 116 258, 3 at 116 240, 4 at 149 258, 2 at 149 240, 5 at 182 258, 3 at 182 240, 4 at 215 258, 2 at 215 240, 5 at 248 258, 3 at 248 240, 4 at 281 258, 2 at 281 240, 5 at 350 258, 3 at 350 240, 4 at 383 258, 2 at 383 240, 5 at 417 258, 3 at 417 240, 4 at 450 258, 2 at 450 240, 5 at 483 258, 3 at 483 240, 4 at 516 258, 2 at 516 240, 5 at 549 258, 3 at 549 240, 4 at 582 258, 2 at 582 240, 5 at 629 258, 3 at 629 240, 4 at 662 258, 2 at 662 240, 5 at 695 258, 3 at 695 240, 4 at 728 258, 2 at 728 240, 5 at 761 258, 3 at 761 240, 4 at 794 258, 2 at 794 240, 5 at 827 258, 3 at 827 240, 4 at 860 258, 2 at 860 240, 5 at 907 258, 3 at 907 240, 4 at 940 258, 2 at 940 240, 5 at 973 258, 3 at 973 240, 4 at 1006 258, 2 at 1006 240, 5 at 1039 258, 3 at 1039 240, 4 at 1073 258, 2 at 1073 240, 5 at 1106 258, 3 at 1106 240, 4 at 1139 258, 2 at 1139 240 | 23040-30720 5200 [1260, 3158] 1 at 53 33, 3 at 53 15, 2 at 92 33, 4 at 92 15, 1 at 131 33, 3 at 131 15, 2 at 170 33, 4 at 170 15, 1 at 208 33, 3 at 208 15, 2 at 247 33, 4 at 247 15, 1 at 286 33, 3 at 286 15, 2 at 325 33, 4 at 325 15, 1 at 380 33, 3 at 380 15, 2 at 419 33, 4 at 419 15, 1 at 458 33, 3 at 458 15, 2 at 497 33, 4 at 497 15, 1 at 536 33, 3 at 536 15, 2 at 574 33, 4 at 574 15, 1 at 613 33, 3 at 613 15, 2 at 652 33, 4 at 652 15, 1 at 707 33, 3 at 707 15, 2 at 746 33, 4 at 746 15, 1 at 785 33, 3 at 785 15, 2 at 824 33, 4 at 824 15, 1 at 863 33, 3 at 863 15, 2 at 902 33, 4 at 902 15, 1 at 940 33, 3 at 940 15, 2 at 979 33, 4 at 979 15, 1 at 1034 33, 3 at 1034 15, 5 at 53 257, 3 at 53 239, 4 at 92 257, 2 at 92 239, 5 at 131 257, 3 at 131 239, 4 at 170 257, 2 at 170 239, 5 at 208 257, 3 at 208 239, 4 at 247 257, 2 at 247 239, 5 at 286 257, 3 at 286 239, 4 at 325 257, 2 at 325 239, 5 at 380 257, 3 at 380 239, 4 at 419 257, 2 at 419 239, 5 at 458 257, 3 at 458 239, 4 at 497 257, 2 at 497 239, 5 at 536 257, 3 at 536 239, 4 at 574 257, 2 at 574 239, 5 at 613 257, 3 at 613 239, 4 at 652 257, 2 at 652 239, 5 at 707 257, 3 at 707 239, 4 at 746 257, 2 at 746 239, 5 at 785 257, 3 at 785 239, 4 at 824 257, 2 at 824 239, 5 at 863 257, 3 at 863 239, 4 at 902 257, 2 at 902 239, 5 at 940 257, 3 at 940 239, 4 at 979 257, 2 at 979 239, 5 at 1034 257, 3 at 1034 239, notes 484 lines d5fd071aebaa4efe
+0.00 Trills in thirds, major, G♭, 2 octaves, touch Staccato, Even, Left hand louder
+"Major, trills in thirds" by "", 80 a minute
+bar 0
+metre 4/4, key -6, clef F4 of 0 at 0, clef F4 of 1 at 0, p of 0 at 0, f of 1 at 0
+  0: Gb3+Bb3:16/accent/staccato Ab3+Cb4:16/staccato Gb3+Bb3:16/staccato Ab3+Cb4:16/accent/staccato Gb3+Bb3:16/staccato Ab3+Cb4:16/staccato Gb3+Bb3:16/accent/staccato Ab3+Cb4:16/staccato Ab3+Cb4:16/staccato Bb3+Db4:16/accent/staccato Ab3+Cb4:16/staccato Bb3+Db4:16/staccato Ab3+Cb4:16/accent/staccato Bb3+Db4:16/staccato Ab3+Cb4:16/staccato Bb3+Db4:16/accent/staccato
+  1: Gb2+Bb2:16/accent/staccato Ab2+Cb3:16/staccato Gb2+Bb2:16/staccato Ab2+Cb3:16/accent/staccato Gb2+Bb2:16/staccato Ab2+Cb3:16/staccato Gb2+Bb2:16/accent/staccato Ab2+Cb3:16/staccato Ab2+Cb3:16/staccato Bb2+Db3:16/accent/staccato Ab2+Cb3:16/staccato Bb2+Db3:16/staccato Ab2+Cb3:16/accent/staccato Bb2+Db3:16/staccato Ab2+Cb3:16/staccato Bb2+Db3:16/accent/staccato
+bar 1
+clef G2 of 0 at 0
+  0: Bb3+Db4:16/staccato Cb4+Eb4:16/staccato Bb3+Db4:16/accent/staccato Cb4+Eb4:16/staccato Bb3+Db4:16/staccato Cb4+Eb4:16/accent/staccato Bb3+Db4:16/staccato Cb4+Eb4:16/staccato Cb4+Eb4:16/accent/staccato Db4+F4:16/staccato Cb4+Eb4:16/staccato Db4+F4:16/accent/staccato Cb4+Eb4:16/staccato Db4+F4:16/staccato Cb4+Eb4:16/accent/staccato Db4+F4:16/staccato
+  1: Bb2+Db3:16/staccato Cb3+Eb3:16/staccato Bb2+Db3:16/accent/staccato Cb3+Eb3:16/staccato Bb2+Db3:16/staccato Cb3+Eb3:16/accent/staccato Bb2+Db3:16/staccato Cb3+Eb3:16/staccato Cb3+Eb3:16/accent/staccato Db3+F3:16/staccato Cb3+Eb3:16/staccato Db3+F3:16/accent/staccato Cb3+Eb3:16/staccato Db3+F3:16/staccato Cb3+Eb3:16/accent/staccato Db3+F3:16/staccato
+bar 2
+  0: Db4+F4:16/staccato Eb4+Gb4:16/accent/staccato Db4+F4:16/staccato Eb4+Gb4:16/staccato Db4+F4:16/accent/staccato Eb4+Gb4:16/staccato Db4+F4:16/staccato Eb4+Gb4:16/accent/staccato Eb4+Gb4:16/staccato F4+Ab4:16/staccato Eb4+Gb4:16/accent/staccato F4+Ab4:16/staccato Eb4+Gb4:16/staccato F4+Ab4:16/accent/staccato Eb4+Gb4:16/staccato F4+Ab4:16/staccato
+  1: Db3+F3:16/staccato Eb3+Gb3:16/accent/staccato Db3+F3:16/staccato Eb3+Gb3:16/staccato Db3+F3:16/accent/staccato Eb3+Gb3:16/staccato Db3+F3:16/staccato Eb3+Gb3:16/accent/staccato Eb3+Gb3:16/staccato F3+Ab3:16/staccato Eb3+Gb3:16/accent/staccato F3+Ab3:16/staccato Eb3+Gb3:16/staccato F3+Ab3:16/accent/staccato Eb3+Gb3:16/staccato F3+Ab3:16/staccato
+bar 3
+  0: F4+Ab4:16/accent/staccato Gb4+Bb4:16/staccato F4+Ab4:16/staccato Gb4+Bb4:16/accent/staccato F4+Ab4:16/staccato Gb4+Bb4:16/staccato F4+Ab4:16/accent/staccato Gb4+Bb4:16/staccato Gb4+Bb4:16/staccato Ab4+Cb5:16/accent/staccato Gb4+Bb4:16/staccato Ab4+Cb5:16/staccato Gb4+Bb4:16/accent/staccato Ab4+Cb5:16/staccato Gb4+Bb4:16/staccato Ab4+Cb5:16/accent/staccato
+  1: F3+Ab3:16/accent/staccato Gb3+Bb3:16/staccato F3+Ab3:16/staccato Gb3+Bb3:16/accent/staccato F3+Ab3:16/staccato Gb3+Bb3:16/staccato F3+Ab3:16/accent/staccato Gb3+Bb3:16/staccato Gb3+Bb3:16/staccato Ab3+Cb4:16/accent/staccato Gb3+Bb3:16/staccato Ab3+Cb4:16/staccato Gb3+Bb3:16/accent/staccato Ab3+Cb4:16/staccato Gb3+Bb3:16/staccato Ab3+Cb4:16/accent/staccato
+bar 4
+  0: F4+Ab4:16/staccato Gb4+Bb4:16/staccato F4+Ab4:16/accent/staccato Gb4+Bb4:16/staccato F4+Ab4:16/staccato Gb4+Bb4:16/accent/staccato F4+Ab4:16/staccato Gb4+Bb4:16/staccato Eb4+Gb4:16/accent/staccato F4+Ab4:16/staccato Eb4+Gb4:16/staccato F4+Ab4:16/accent/staccato Eb4+Gb4:16/staccato F4+Ab4:16/staccato Eb4+Gb4:16/accent/staccato F4+Ab4:16/staccato
+  1: F3+Ab3:16/staccato Gb3+Bb3:16/staccato F3+Ab3:16/accent/staccato Gb3+Bb3:16/staccato F3+Ab3:16/staccato Gb3+Bb3:16/accent/staccato F3+Ab3:16/staccato Gb3+Bb3:16/staccato Eb3+Gb3:16/accent/staccato F3+Ab3:16/staccato Eb3+Gb3:16/staccato F3+Ab3:16/accent/staccato Eb3+Gb3:16/staccato F3+Ab3:16/staccato Eb3+Gb3:16/accent/staccato F3+Ab3:16/staccato
+bar 5
+  0: Db4+F4:16/staccato Eb4+Gb4:16/accent/staccato Db4+F4:16/staccato Eb4+Gb4:16/staccato Db4+F4:16/accent/staccato Eb4+Gb4:16/staccato Db4+F4:16/staccato Eb4+Gb4:16/accent/staccato Cb4+Eb4:16/staccato Db4+F4:16/staccato Cb4+Eb4:16/accent/staccato Db4+F4:16/staccato Cb4+Eb4:16/staccato Db4+F4:16/accent/staccato Cb4+Eb4:16/staccato Db4+F4:16/staccato
+  1: Db3+F3:16/staccato Eb3+Gb3:16/accent/staccato Db3+F3:16/staccato Eb3+Gb3:16/staccato Db3+F3:16/accent/staccato Eb3+Gb3:16/staccato Db3+F3:16/staccato Eb3+Gb3:16/accent/staccato Cb3+Eb3:16/staccato Db3+F3:16/staccato Cb3+Eb3:16/accent/staccato Db3+F3:16/staccato Cb3+Eb3:16/staccato Db3+F3:16/accent/staccato Cb3+Eb3:16/staccato Db3+F3:16/staccato
+bar 6
+clef F4 of 0 at 960
+  0: Bb3+Db4:16/accent/staccato Cb4+Eb4:16/staccato Bb3+Db4:16/staccato Cb4+Eb4:16/accent/staccato Bb3+Db4:16/staccato Cb4+Eb4:16/staccato Bb3+Db4:16/accent/staccato Cb4+Eb4:16/staccato Ab3+Cb4:16/staccato Bb3+Db4:16/accent/staccato Ab3+Cb4:16/staccato Bb3+Db4:16/staccato Ab3+Cb4:16/accent/staccato Bb3+Db4:16/staccato Ab3+Cb4:16/staccato Bb3+Db4:16/accent/staccato
+  1: Bb2+Db3:16/accent/staccato Cb3+Eb3:16/staccato Bb2+Db3:16/staccato Cb3+Eb3:16/accent/staccato Bb2+Db3:16/staccato Cb3+Eb3:16/staccato Bb2+Db3:16/accent/staccato Cb3+Eb3:16/staccato Ab2+Cb3:16/staccato Bb2+Db3:16/accent/staccato Ab2+Cb3:16/staccato Bb2+Db3:16/staccato Ab2+Cb3:16/accent/staccato Bb2+Db3:16/staccato Ab2+Cb3:16/staccato Bb2+Db3:16/accent/staccato
+bar 7
+  0: Gb3+Bb3:16/staccato Ab3+Cb4:16/staccato Gb3+Bb3:16/accent/staccato Ab3+Cb4:16/staccato Gb3+Bb3:16/staccato Ab3+Cb4:16/accent/staccato Gb3+Bb3:16/staccato Ab3+Cb4:16/staccato Gb3+Bb3:2/accent
+  1: Gb2+Bb2:16/staccato Ab2+Cb3:16/staccato Gb2+Bb2:16/accent/staccato Ab2+Cb3:16/staccato Gb2+Bb2:16/staccato Ab2+Cb3:16/accent/staccato Gb2+Bb2:16/staccato Ab2+Cb3:16/staccato Gb2+Bb2:2/accent
+0.00 Every note: 0-7680 5560 [1419, 3219] 1 at 138 33, 3 at 138 15, 2 at 153 33, 4 at 153 15, 1 at 168 33, 3 at 168 15, 2 at 184 33, 4 at 184 15, 1 at 199 33, 3 at 199 15, 2 at 214 33, 4 at 214 15, 1 at 230 33, 3 at 230 15, 2 at 245 33, 4 at 245 15, 1 at 260 33, 3 at 260 15, 2 at 276 33, 4 at 276 15, 1 at 291 33, 3 at 291 15, 2 at 306 33, 4 at 306 15, 1 at 321 33, 3 at 321 15, 2 at 337 33, 4 at 337 15, 1 at 352 33, 3 at 352 15, 2 at 367 33, 4 at 367 15, 1 at 415 33, 3 at 415 15, 2 at 430 33, 4 at 430 15, 1 at 445 33, 3 at 445 15, 2 at 460 33, 4 at 460 15, 1 at 476 33, 3 at 476 15, 2 at 491 33, 4 at 491 15, 1 at 506 33, 3 at 506 15, 2 at 522 33, 4 at 522 15, 1 at 537 33, 3 at 537 15, 2 at 552 33, 4 at 552 15, 1 at 568 33, 3 at 568 15, 2 at 583 33, 4 at 583 15, 1 at 598 33, 3 at 598 15, 2 at 614 33, 4 at 614 15, 1 at 629 33, 3 at 629 15, 2 at 644 33, 4 at 644 15, 1 at 670 33, 3 at 670 15, 2 at 685 33, 4 at 685 15, 1 at 701 33, 3 at 701 15, 2 at 716 33, 4 at 716 15, 1 at 731 33, 3 at 731 15, 2 at 746 33, 4 at 746 15, 1 at 762 33, 3 at 762 15, 2 at 777 33, 4 at 777 15, 1 at 792 33, 3 at 792 15, 2 at 808 33, 4 at 808 15, 1 at 823 33, 3 at 823 15, 2 at 838 33, 4 at 838 15, 1 at 854 33, 3 at 854 15, 2 at 869 33, 4 at 869 15, 1 at 884 33, 3 at 884 15, 2 at 899 33, 4 at 899 15, 1 at 925 33, 3 at 925 15, 2 at 941 33, 4 at 941 15, 1 at 956 33, 3 at 956 15, 2 at 971 33, 4 at 971 15, 1 at 986 33, 3 at 986 15, 2 at 1002 33, 4 at 1002 15, 1 at 1017 33, 3 at 1017 15, 2 at 1032 33, 4 at 1032 15, 1 at 1048 33, 3 at 1048 15, 2 at 1063 33, 4 at 1063 15, 1 at 1078 33, 3 at 1078 15, 2 at 1094 33, 4 at 1094 15, 1 at 1109 33, 3 at 1109 15, 2 at 1124 33, 4 at 1124 15, 1 at 1140 33, 3 at 1140 15, 2 at 1155 33, 4 at 1155 15, 5 at 138 275, 3 at 138 257, 4 at 153 275, 2 at 153 257, 5 at 168 275, 3 at 168 257, 4 at 184 275, 2 at 184 257, 5 at 199 275, 3 at 199 257, 4 at 214 275, 2 at 214 257, 5 at 230 275, 3 at 230 257, 4 at 245 275, 2 at 245 257, 5 at 260 275, 3 at 260 257, 4 at 276 275, 2 at 276 257, 5 at 291 275, 3 at 291 257, 4 at 306 275, 2 at 306 257, 5 at 321 275, 3 at 321 257, 4 at 337 275, 2 at 337 257, 5 at 352 275, 3 at 352 257, 4 at 367 275, 2 at 367 257, 5 at 415 275, 3 at 415 257, 4 at 430 275, 2 at 430 257, 5 at 445 275, 3 at 445 257, 4 at 460 275, 2 at 460 257, 5 at 476 275, 3 at 476 257, 4 at 491 275, 2 at 491 257, 5 at 506 275, 3 at 506 257, 4 at 522 275, 2 at 522 257, 5 at 537 275, 3 at 537 257, 4 at 552 275, 2 at 552 257, 5 at 568 275, 3 at 568 257, 4 at 583 275, 2 at 583 257, 5 at 598 275, 3 at 598 257, 4 at 614 275, 2 at 614 257, 5 at 629 275, 3 at 629 257, 4 at 644 275, 2 at 644 257, 5 at 670 275, 3 at 670 257, 4 at 685 275, 2 at 685 257, 5 at 701 275, 3 at 701 257, 4 at 716 275, 2 at 716 257, 5 at 731 275, 3 at 731 257, 4 at 746 275, 2 at 746 257, 5 at 762 275, 3 at 762 257, 4 at 777 275, 2 at 777 257, 5 at 792 275, 3 at 792 257, 4 at 808 275, 2 at 808 257, 5 at 823 275, 3 at 823 257, 4 at 838 275, 2 at 838 257, 5 at 854 275, 3 at 854 257, 4 at 869 275, 2 at 869 257, 5 at 884 275, 3 at 884 257, 4 at 899 275, 2 at 899 257, 5 at 925 275, 3 at 925 257, 4 at 941 275, 2 at 941 257, 5 at 956 275, 3 at 956 257, 4 at 971 275, 2 at 971 257, 5 at 986 275, 3 at 986 257, 4 at 1002 275, 2 at 1002 257, 5 at 1017 275, 3 at 1017 257, 4 at 1032 275, 2 at 1032 257, 5 at 1048 275, 3 at 1048 257, 4 at 1063 275, 2 at 1063 257, 5 at 1078 275, 3 at 1078 257, 4 at 1094 275, 2 at 1094 257, 5 at 1109 275, 3 at 1109 257, 4 at 1124 275, 2 at 1124 257, 5 at 1140 275, 3 at 1140 257, 4 at 1155 275, 2 at 1155 257 | 7680-15360 5190 [1419, 3219] 1 at 114 33, 3 at 114 15, 2 at 131 33, 4 at 131 15, 1 at 148 33, 3 at 148 15, 2 at 165 33, 4 at 165 15, 1 at 181 33, 3 at 181 15, 2 at 198 33, 4 at 198 15, 1 at 215 33, 3 at 215 15, 2 at 232 33, 4 at 232 15, 1 at 248 33, 3 at 248 15, 2 at 265 33, 4 at 265 15, 1 at 282 33, 3 at 282 15, 2 at 299 33, 4 at 299 15, 1 at 315 33, 3 at 315 15, 2 at 332 33, 4 at 332 15, 1 at 349 33, 3 at 349 15, 2 at 366 33, 4 at 366 15, 1 at 394 33, 3 at 394 15, 2 at 411 33, 4 at 411 15, 1 at 427 33, 3 at 427 15, 2 at 444 33, 4 at 444 15, 1 at 461 33, 3 at 461 15, 2 at 478 33, 4 at 478 15, 1 at 495 33, 3 at 495 15, 2 at 511 33, 4 at 511 15, 1 at 529 33, 3 at 529 15, 2 at 546 33, 4 at 546 15, 1 at 562 33, 3 at 562 15, 2 at 579 33, 4 at 579 15, 1 at 596 33, 3 at 596 15, 2 at 613 33, 4 at 613 15, 1 at 630 33, 3 at 630 15, 2 at 646 33, 4 at 646 15, 1 at 675 33, 3 at 675 15, 2 at 691 33, 4 at 691 15, 1 at 708 33, 3 at 708 15, 2 at 725 33, 4 at 725 15, 1 at 742 33, 3 at 742 15, 2 at 758 33, 4 at 758 15, 1 at 775 33, 3 at 775 15, 2 at 792 33, 4 at 792 15, 1 at 833 33, 3 at 833 15, 2 at 850 33, 4 at 850 15, 1 at 866 33, 3 at 866 15, 2 at 883 33, 4 at 883 15, 1 at 900 33, 3 at 900 15, 2 at 917 33, 4 at 917 15, 1 at 933 33, 3 at 933 15, 2 at 950 33, 4 at 950 15, 1 at 979 33, 3 at 979 15, 2 at 996 33, 4 at 996 15, 1 at 1013 33, 3 at 1013 15, 2 at 1030 33, 4 at 1030 15, 1 at 1046 33, 3 at 1046 15, 2 at 1063 33, 4 at 1063 15, 1 at 1080 33, 3 at 1080 15, 2 at 1097 33, 4 at 1097 15, 1 at 1113 33, 3 at 1113 15, 5 at 114 257, 3 at 114 239, 4 at 131 257, 2 at 131 239, 5 at 148 257, 3 at 148 239, 4 at 165 257, 2 at 165 239, 5 at 181 257, 3 at 181 239, 4 at 198 257, 2 at 198 239, 5 at 215 257, 3 at 215 239, 4 at 232 257, 2 at 232 239, 5 at 248 257, 3 at 248 239, 4 at 265 257, 2 at 265 239, 5 at 282 257, 3 at 282 239, 4 at 299 257, 2 at 299 239, 5 at 315 257, 3 at 315 239, 4 at 332 257, 2 at 332 239, 5 at 349 257, 3 at 349 239, 4 at 366 257, 2 at 366 239, 5 at 394 257, 3 at 394 239, 4 at 411 257, 2 at 411 239, 5 at 427 257, 3 at 427 239, 4 at 444 257, 2 at 444 239, 5 at 461 257, 3 at 461 239, 4 at 478 257, 2 at 478 239, 5 at 495 257, 3 at 495 239, 4 at 511 257, 2 at 511 239, 5 at 529 257, 3 at 529 239, 4 at 546 257, 2 at 546 239, 5 at 562 257, 3 at 562 239, 4 at 579 257, 2 at 579 239, 5 at 596 257, 3 at 596 239, 4 at 613 257, 2 at 613 239, 5 at 630 257, 3 at 630 239, 4 at 646 257, 2 at 646 239, 5 at 675 257, 3 at 675 239, 4 at 691 257, 2 at 691 239, 5 at 708 257, 3 at 708 239, 4 at 725 257, 2 at 725 239, 5 at 742 257, 3 at 742 239, 4 at 758 257, 2 at 758 239, 5 at 775 257, 3 at 775 239, 4 at 792 257, 2 at 792 239, 5 at 833 257, 3 at 833 239, 4 at 850 257, 2 at 850 239, 5 at 866 257, 3 at 866 239, 4 at 883 257, 2 at 883 239, 5 at 900 257, 3 at 900 239, 4 at 917 257, 2 at 917 239, 5 at 933 257, 3 at 933 239, 4 at 950 257, 2 at 950 239, 5 at 979 257, 3 at 979 239, 4 at 996 257, 2 at 996 239, 5 at 1013 257, 3 at 1013 239, 4 at 1030 257, 2 at 1030 239, 5 at 1046 257, 3 at 1046 239, 4 at 1063 257, 2 at 1063 239, 5 at 1080 257, 3 at 1080 239, 4 at 1097 257, 2 at 1097 239, 5 at 1113 257, 3 at 1113 239, notes 484 lines 6d410845dcb20a61
+0.00 Trills in thirds, major, B, 3 octaves, touch Two-note slurs, Even, Free
+"Major, trills in thirds" by "", 80 a minute
+bar 0
+metre 4/4, key 5, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: B3+D#4:8*3/2/accent/begins 1 C#4+E4:8*3/2/ends 1 B3+D#4:8*3/2/begins 1 C#4+E4:8*3/2/ends 1 B3+D#4:8*3/2/accent r:8*3/2 r:4 r:4
+  1: r:0
+bar 1
+clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: B3+D#4:8*3/2/accent/begins 1 C#4+E4:8*3/2/ends 1 B3+D#4:8*3/2/begins 1 C#4+E4:8*3/2/ends 1 B3+D#4:8*3/2/accent r:8*3/2 r:4 r:4
+  1: r:0
+bar 2
+clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: B3+D#4:8*3/2/accent/begins 1 C#4+E4:8*3/2/ends 1 B3+D#4:8*3/2/begins 1 C#4+E4:8*3/2/ends 1 B3+D#4:8*3/2/accent r:8*3/2 r:4 r:4
+  1: r:0
+0.00 Every note: 0-5760 4320 [1260, 3060] 1 at 140 33, 3 at 140 15, 2 at 174 33, 4 at 174 15, 1 at 207 33, 3 at 207 15, 2 at 241 33, 4 at 241 15, 1 at 275 33, 3 at 275 15, 1 at 490 33, 3 at 490 15, 2 at 523 33, 4 at 523 15, 1 at 557 33, 3 at 557 15, 2 at 591 33, 4 at 591 15, 1 at 625 33, 3 at 625 15, 1 at 839 33, 3 at 839 15, 2 at 873 33, 4 at 873 15, 1 at 907 33, 3 at 907 15, 2 at 941 33, 4 at 941 15, 1 at 975 33, 3 at 975 15, notes 42 lines 6f31af269c9f4719
+0.00 Trills in thirds, harmonic, Am, 1 octaves, touch Staccato, Even, Loud and soft in turn
+"Harmonic minor, trills in thirds" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, f of 0 at 0
+  0: A3+C4:8/staccato B3+D4:8/staccato A3+C4:8/staccato B3+D4:8/staccato A3+C4:8/staccato B3+D4:8/staccato A3+C4:8/staccato B3+D4:8/staccato
+  1: A2+C3:8/staccato B2+D3:8/staccato A2+C3:8/staccato B2+D3:8/staccato A2+C3:8/staccato B2+D3:8/staccato A2+C3:8/staccato B2+D3:8/staccato
+bar 1
+p of 0 at 0
+  0: B3+D4:8/staccato C4+E4:8/staccato B3+D4:8/staccato C4+E4:8/staccato B3+D4:8/staccato C4+E4:8/staccato B3+D4:8/staccato C4+E4:8/staccato
+  1: B2+D3:8/staccato C3+E3:8/staccato B2+D3:8/staccato C3+E3:8/staccato B2+D3:8/staccato C3+E3:8/staccato B2+D3:8/staccato C3+E3:8/staccato
+bar 2
+f of 0 at 0
+  0: C4+E4:8/staccato D4+F4:8/staccato C4+E4:8/staccato D4+F4:8/staccato C4+E4:8/staccato D4+F4:8/staccato C4+E4:8/staccato D4+F4:8/staccato
+  1: C3+E3:8/staccato D3+F3:8/staccato C3+E3:8/staccato D3+F3:8/staccato C3+E3:8/staccato D3+F3:8/staccato C3+E3:8/staccato D3+F3:8/staccato
+bar 3
+p of 0 at 0
+  0: D4+F4:8/staccato E4+G#4:8/staccato D4+F4:8/staccato E4+G#4:8/staccato D4+F4:8/staccato E4+G#4:8/staccato D4+F4:8/staccato E4+G#4:8/staccato
+  1: D3+F3:8/staccato E3+G#3:8/staccato D3+F3:8/staccato E3+G#3:8/staccato D3+F3:8/staccato E3+G#3:8/staccato D3+F3:8/staccato E3+G#3:8/staccato
+bar 4
+f of 0 at 0
+  0: E4+G#4:8/staccato F4+A4:8/staccato E4+G#4:8/staccato F4+A4:8/staccato E4+G#4:8/staccato F4+A4:8/staccato E4+G#4:8/staccato F4+A4:8/staccato
+  1: E3+G#3:8/staccato F3+A3:8/staccato E3+G#3:8/staccato F3+A3:8/staccato E3+G#3:8/staccato F3+A3:8/staccato E3+G#3:8/staccato F3+A3:8/staccato
+bar 5
+p of 0 at 0
+  0: F4+A4:8/staccato G#4+B4:8/staccato F4+A4:8/staccato G#4+B4:8/staccato F4+A4:8/staccato G#4+B4:8/staccato F4+A4:8/staccato G#4+B4:8/staccato
+  1: F3+A3:8/staccato G#3+B3:8/staccato F3+A3:8/staccato G#3+B3:8/staccato F3+A3:8/staccato G#3+B3:8/staccato F3+A3:8/staccato G#3+B3:8/staccato
+bar 6
+f of 0 at 0
+  0: G#4+B4:8/staccato A4+C5:8/staccato G#4+B4:8/staccato A4+C5:8/staccato G#4+B4:8/staccato A4+C5:8/staccato G#4+B4:8/staccato A4+C5:8/staccato
+  1: G#3+B3:8/staccato A3+C4:8/staccato G#3+B3:8/staccato A3+C4:8/staccato G#3+B3:8/staccato A3+C4:8/staccato G#3+B3:8/staccato A3+C4:8/staccato
+bar 7
+p of 0 at 0
+  0: A4+C5:8/staccato B4+D5:8/staccato A4+C5:8/staccato B4+D5:8/staccato A4+C5:8/staccato B4+D5:8/staccato A4+C5:8/staccato B4+D5:8/staccato
+  1: A3+C4:8/staccato B3+D4:8/staccato A3+C4:8/staccato B3+D4:8/staccato A3+C4:8/staccato B3+D4:8/staccato A3+C4:8/staccato B3+D4:8/staccato
+bar 8
+f of 0 at 0
+  0: G#4+B4:8/staccato A4+C5:8/staccato G#4+B4:8/staccato A4+C5:8/staccato G#4+B4:8/staccato A4+C5:8/staccato G#4+B4:8/staccato A4+C5:8/staccato
+  1: G#3+B3:8/staccato A3+C4:8/staccato G#3+B3:8/staccato A3+C4:8/staccato G#3+B3:8/staccato A3+C4:8/staccato G#3+B3:8/staccato A3+C4:8/staccato
+bar 9
+p of 0 at 0
+  0: F4+A4:8/staccato G#4+B4:8/staccato F4+A4:8/staccato G#4+B4:8/staccato F4+A4:8/staccato G#4+B4:8/staccato F4+A4:8/staccato G#4+B4:8/staccato
+  1: F3+A3:8/staccato G#3+B3:8/staccato F3+A3:8/staccato G#3+B3:8/staccato F3+A3:8/staccato G#3+B3:8/staccato F3+A3:8/staccato G#3+B3:8/staccato
+bar 10
+f of 0 at 0
+  0: E4+G#4:8/staccato F4+A4:8/staccato E4+G#4:8/staccato F4+A4:8/staccato E4+G#4:8/staccato F4+A4:8/staccato E4+G#4:8/staccato F4+A4:8/staccato
+  1: E3+G#3:8/staccato F3+A3:8/staccato E3+G#3:8/staccato F3+A3:8/staccato E3+G#3:8/staccato F3+A3:8/staccato E3+G#3:8/staccato F3+A3:8/staccato
+bar 11
+p of 0 at 0
+  0: D4+F4:8/staccato E4+G#4:8/staccato D4+F4:8/staccato E4+G#4:8/staccato D4+F4:8/staccato E4+G#4:8/staccato D4+F4:8/staccato E4+G#4:8/staccato
+  1: D3+F3:8/staccato E3+G#3:8/staccato D3+F3:8/staccato E3+G#3:8/staccato D3+F3:8/staccato E3+G#3:8/staccato D3+F3:8/staccato E3+G#3:8/staccato
+bar 12
+f of 0 at 0
+  0: C4+E4:8/staccato D4+F4:8/staccato C4+E4:8/staccato D4+F4:8/staccato C4+E4:8/staccato D4+F4:8/staccato C4+E4:8/staccato D4+F4:8/staccato
+  1: C3+E3:8/staccato D3+F3:8/staccato C3+E3:8/staccato D3+F3:8/staccato C3+E3:8/staccato D3+F3:8/staccato C3+E3:8/staccato D3+F3:8/staccato
+bar 13
+p of 0 at 0
+  0: B3+D4:8/staccato C4+E4:8/staccato B3+D4:8/staccato C4+E4:8/staccato B3+D4:8/staccato C4+E4:8/staccato B3+D4:8/staccato C4+E4:8/staccato
+  1: B2+D3:8/staccato C3+E3:8/staccato B2+D3:8/staccato C3+E3:8/staccato B2+D3:8/staccato C3+E3:8/staccato B2+D3:8/staccato C3+E3:8/staccato
+bar 14
+f of 0 at 0
+  0: A3+C4:8/staccato B3+D4:8/staccato A3+C4:8/staccato B3+D4:8/staccato A3+C4:8/staccato B3+D4:8/staccato A3+C4:8/staccato B3+D4:8/staccato
+  1: A2+C3:8/staccato B2+D3:8/staccato A2+C3:8/staccato B2+D3:8/staccato A2+C3:8/staccato B2+D3:8/staccato A2+C3:8/staccato B2+D3:8/staccato
+bar 15
+p of 0 at 0
+  0: A3+C4:1
+  1: A2+C3:1
+0.00 None: 0-7680 3840 [540, 2589]  | 7680-15360 3600 [540, 2340]  | 15360-23040 3600 [540, 2340]  | 23040-30720 3840 [540, 2589] , notes 484 lines f73d1aea31f2a49c
+0.00 Where the hand turns: 0-7680 5280 [1260, 3309] 1 at 75 33, 3 at 75 15, 2 at 108 33, 4 at 108 15, 1 at 141 33, 3 at 141 15, 2 at 173 33, 4 at 173 15, 1 at 206 33, 3 at 206 15, 2 at 239 33, 4 at 239 15, 1 at 272 33, 3 at 272 15, 2 at 305 33, 4 at 305 15, 5 at 75 261, 3 at 75 243, 4 at 108 261, 2 at 108 243, 5 at 141 261, 3 at 141 243, 4 at 173 261, 2 at 173 243, 5 at 206 261, 3 at 206 243, 4 at 239 261, 2 at 239 243, 5 at 272 261, 3 at 272 243, 4 at 305 261, 2 at 305 243 | 7680-15360 3600 [540, 2340]  | 15360-23040 3600 [540, 2340]  | 23040-30720 3840 [540, 2589] , notes 484 lines f73d1aea31f2a49c
+0.00 Every note: 0-7680 5280 [1260, 3309] 1 at 75 33, 3 at 75 15, 2 at 108 33, 4 at 108 15, 1 at 141 33, 3 at 141 15, 2 at 173 33, 4 at 173 15, 1 at 206 33, 3 at 206 15, 2 at 239 33, 4 at 239 15, 1 at 272 33, 3 at 272 15, 2 at 305 33, 4 at 305 15, 1 at 351 33, 3 at 351 15, 2 at 384 33, 4 at 384 15, 1 at 417 33, 3 at 417 15, 2 at 450 33, 4 at 450 15, 1 at 482 33, 3 at 482 15, 2 at 515 33, 4 at 515 15, 1 at 548 33, 3 at 548 15, 2 at 581 33, 4 at 581 15, 1 at 627 33, 3 at 627 15, 2 at 660 33, 4 at 660 15, 1 at 693 33, 3 at 693 15, 2 at 726 33, 4 at 726 15, 1 at 759 33, 3 at 759 15, 2 at 791 33, 4 at 791 15, 1 at 824 33, 3 at 824 15, 2 at 857 33, 4 at 857 15, 1 at 904 33, 3 at 904 15, 2 at 942 33, 4 at 942 15, 1 at 975 33, 3 at 975 15, 2 at 1008 33, 4 at 1008 15, 1 at 1040 33, 3 at 1040 15, 2 at 1073 33, 4 at 1073 15, 1 at 1106 33, 3 at 1106 15, 2 at 1139 33, 4 at 1139 15, 5 at 75 261, 3 at 75 243, 4 at 108 261, 2 at 108 243, 5 at 141 261, 3 at 141 243, 4 at 173 261, 2 at 173 243, 5 at 206 261, 3 at 206 243, 4 at 239 261, 2 at 239 243, 5 at 272 261, 3 at 272 243, 4 at 305 261, 2 at 305 243, 5 at 351 261, 3 at 351 243, 4 at 384 261, 2 at 384 243, 5 at 417 261, 3 at 417 243, 4 at 450 261, 2 at 450 243, 5 at 482 261, 3 at 482 243, 4 at 515 261, 2 at 515 243, 5 at 548 261, 3 at 548 243, 4 at 581 261, 2 at 581 243, 5 at 627 261, 3 at 627 243, 4 at 660 261, 2 at 660 243, 5 at 693 261, 3 at 693 243, 4 at 726 261, 2 at 726 243, 5 at 759 261, 3 at 759 243, 4 at 791 261, 2 at 791 243, 5 at 824 261, 3 at 824 243, 4 at 857 261, 2 at 857 243, 5 at 904 261, 3 at 904 243, 4 at 942 261, 2 at 942 243, 5 at 975 261, 3 at 975 243, 4 at 1008 261, 2 at 1008 243, 5 at 1040 261, 3 at 1040 243, 4 at 1073 261, 2 at 1073 243, 5 at 1106 261, 3 at 1106 243, 4 at 1139 261, 2 at 1139 243 | 7680-15360 5040 [1260, 3060] 1 at 67 33, 3 at 67 15, 2 at 99 33, 4 at 99 15, 1 at 132 33, 3 at 132 15, 2 at 164 33, 4 at 164 15, 1 at 197 33, 3 at 197 15, 2 at 229 33, 4 at 229 15, 1 at 262 33, 3 at 262 15, 2 at 295 33, 4 at 295 15, 1 at 341 33, 3 at 341 15, 2 at 379 33, 4 at 379 15, 1 at 412 33, 3 at 412 15, 2 at 444 33, 4 at 444 15, 1 at 477 33, 3 at 477 15, 2 at 509 33, 4 at 509 15, 1 at 542 33, 3 at 542 15, 2 at 574 33, 4 at 574 15, 1 at 637 33, 3 at 637 15, 2 at 669 33, 4 at 669 15, 1 at 702 33, 3 at 702 15, 2 at 735 33, 4 at 735 15, 1 at 767 33, 3 at 767 15, 2 at 800 33, 4 at 800 15, 1 at 832 33, 3 at 832 15, 2 at 865 33, 4 at 865 15, 1 at 911 33, 3 at 911 15, 2 at 944 33, 4 at 944 15, 1 at 976 33, 3 at 976 15, 2 at 1009 33, 4 at 1009 15, 1 at 1041 33, 3 at 1041 15, 2 at 1074 33, 4 at 1074 15, 1 at 1106 33, 3 at 1106 15, 2 at 1139 33, 4 at 1139 15, 5 at 67 249, 3 at 67 231, 4 at 99 249, 2 at 99 231, 5 at 132 249, 3 at 132 231, 4 at 164 249, 2 at 164 231, 5 at 197 249, 3 at 197 231, 4 at 229 249, 2 at 229 231, 5 at 262 249, 3 at 262 231, 4 at 295 249, 2 at 295 231, 5 at 341 249, 3 at 341 231, 4 at 379 249, 2 at 379 231, 5 at 412 249, 3 at 412 231, 4 at 444 249, 2 at 444 231, 5 at 477 249, 3 at 477 231, 4 at 509 249, 2 at 509 231, 5 at 542 249, 3 at 542 231, 4 at 574 249, 2 at 574 231, 5 at 637 249, 3 at 637 231, 4 at 669 249, 2 at 669 231, 5 at 702 249, 3 at 702 231, 4 at 735 249, 2 at 735 231, 5 at 767 249, 3 at 767 231, 4 at 800 249, 2 at 800 231, 5 at 832 249, 3 at 832 231, 4 at 865 249, 2 at 865 231, 5 at 911 249, 3 at 911 231, 4 at 944 249, 2 at 944 231, 5 at 976 249, 3 at 976 231, 4 at 1009 249, 2 at 1009 231, 5 at 1041 249, 3 at 1041 231, 4 at 1074 249, 2 at 1074 231, 5 at 1106 249, 3 at 1106 231, 4 at 1139 249, 2 at 1139 231 | 15360-23040 5040 [1260, 3060] 1 at 66 33, 3 at 66 15, 2 at 99 33, 4 at 99 15, 1 at 131 33, 3 at 131 15, 2 at 164 33, 4 at 164 15, 1 at 196 33, 3 at 196 15, 2 at 229 33, 4 at 229 15, 1 at 261 33, 3 at 261 15, 2 at 293 33, 4 at 293 15, 1 at 339 33, 3 at 339 15, 2 at 377 33, 4 at 377 15, 1 at 410 33, 3 at 410 15, 2 at 442 33, 4 at 442 15, 1 at 475 33, 3 at 475 15, 2 at 507 33, 4 at 507 15, 1 at 539 33, 3 at 539 15, 2 at 572 33, 4 at 572 15, 1 at 634 33, 3 at 634 15, 2 at 666 33, 4 at 666 15, 1 at 699 33, 3 at 699 15, 2 at 731 33, 4 at 731 15, 1 at 764 33, 3 at 764 15, 2 at 796 33, 4 at 796 15, 1 at 828 33, 3 at 828 15, 2 at 861 33, 4 at 861 15, 1 at 907 33, 3 at 907 15, 2 at 945 33, 4 at 945 15, 1 at 977 33, 3 at 977 15, 2 at 1010 33, 4 at 1010 15, 1 at 1042 33, 3 at 1042 15, 2 at 1074 33, 4 at 1074 15, 1 at 1107 33, 3 at 1107 15, 2 at 1139 33, 4 at 1139 15, 5 at 66 249, 3 at 66 231, 4 at 99 249, 2 at 99 231, 5 at 131 249, 3 at 131 231, 4 at 164 249, 2 at 164 231, 5 at 196 249, 3 at 196 231, 4 at 229 249, 2 at 229 231, 5 at 261 249, 3 at 261 231, 4 at 293 249, 2 at 293 231, 5 at 339 249, 3 at 339 231, 4 at 377 249, 2 at 377 231, 5 at 410 249, 3 at 410 231, 4 at 442 249, 2 at 442 231, 5 at 475 249, 3 at 475 231, 4 at 507 249, 2 at 507 231, 5 at 539 249, 3 at 539 231, 4 at 572 249, 2 at 572 231, 5 at 634 249, 3 at 634 231, 4 at 666 249, 2 at 666 231, 5 at 699 249, 3 at 699 231, 4 at 731 249, 2 at 731 231, 5 at 764 249, 3 at 764 231, 4 at 796 249, 2 at 796 231, 5 at 828 249, 3 at 828 231, 4 at 861 249, 2 at 861 231, 5 at 907 249, 3 at 907 231, 4 at 945 249, 2 at 945 231, 5 at 977 249, 3 at 977 231, 4 at 1010 249, 2 at 1010 231, 5 at 1042 249, 3 at 1042 231, 4 at 1074 249, 2 at 1074 231, 5 at 1107 249, 3 at 1107 231, 4 at 1139 249, 2 at 1139 231 | 23040-30720 5280 [1260, 3309] 1 at 53 33, 3 at 53 15, 2 at 92 33, 4 at 92 15, 1 at 131 33, 3 at 131 15, 2 at 170 33, 4 at 170 15, 1 at 208 33, 3 at 208 15, 2 at 247 33, 4 at 247 15, 1 at 286 33, 3 at 286 15, 2 at 325 33, 4 at 325 15, 1 at 380 33, 3 at 380 15, 2 at 419 33, 4 at 419 15, 1 at 458 33, 3 at 458 15, 2 at 497 33, 4 at 497 15, 1 at 536 33, 3 at 536 15, 2 at 574 33, 4 at 574 15, 1 at 613 33, 3 at 613 15, 2 at 652 33, 4 at 652 15, 1 at 707 33, 3 at 707 15, 2 at 746 33, 4 at 746 15, 1 at 785 33, 3 at 785 15, 2 at 824 33, 4 at 824 15, 1 at 863 33, 3 at 863 15, 2 at 902 33, 4 at 902 15, 1 at 940 33, 3 at 940 15, 2 at 979 33, 4 at 979 15, 1 at 1034 33, 3 at 1034 15, 5 at 53 261, 3 at 53 243, 4 at 92 261, 2 at 92 243, 5 at 131 261, 3 at 131 243, 4 at 170 261, 2 at 170 243, 5 at 208 261, 3 at 208 243, 4 at 247 261, 2 at 247 243, 5 at 286 261, 3 at 286 243, 4 at 325 261, 2 at 325 243, 5 at 380 261, 3 at 380 243, 4 at 419 261, 2 at 419 243, 5 at 458 261, 3 at 458 243, 4 at 497 261, 2 at 497 243, 5 at 536 261, 3 at 536 243, 4 at 574 261, 2 at 574 243, 5 at 613 261, 3 at 613 243, 4 at 652 261, 2 at 652 243, 5 at 707 261, 3 at 707 243, 4 at 746 261, 2 at 746 243, 5 at 785 261, 3 at 785 243, 4 at 824 261, 2 at 824 243, 5 at 863 261, 3 at 863 243, 4 at 902 261, 2 at 902 243, 5 at 940 261, 3 at 940 243, 4 at 979 261, 2 at 979 243, 5 at 1034 261, 3 at 1034 243, notes 484 lines f73d1aea31f2a49c
+0.00 Trills in thirds, harmonic, E♭m, 2 octaves, touch Two-note slurs, Short, long, Highest note of each chord louder
+"Harmonic minor, trills in thirds" by "", 80 a minute, minor
+bar 0
+metre 4/4, key -6, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: Eb4+Gb4:32/accent/begins 1 F4+Ab4:16./ends 1 Eb4+Gb4:32/begins 1 F4+Ab4:16./accent/ends 1 Eb4+Gb4:32/begins 1 F4+Ab4:16./ends 1 Eb4+Gb4:32/accent/begins 1 F4+Ab4:16./ends 1 F4+Ab4:32/begins 1 Gb4+Bb4:16./accent/ends 1 F4+Ab4:32/begins 1 Gb4+Bb4:16./ends 1 F4+Ab4:32/accent/begins 1 Gb4+Bb4:16./ends 1 F4+Ab4:32/begins 1 Gb4+Bb4:16./accent/ends 1
+  1: Eb3+Gb3:32/accent/arpeggiate F3+Ab3:16./arpeggiate Eb3+Gb3:32/arpeggiate F3+Ab3:16./accent/arpeggiate Eb3+Gb3:32/arpeggiate F3+Ab3:16./arpeggiate Eb3+Gb3:32/accent/arpeggiate F3+Ab3:16./arpeggiate F3+Ab3:32/arpeggiate Gb3+Bb3:16./accent/arpeggiate F3+Ab3:32/arpeggiate Gb3+Bb3:16./arpeggiate F3+Ab3:32/accent/arpeggiate Gb3+Bb3:16./arpeggiate F3+Ab3:32/arpeggiate Gb3+Bb3:16./accent/arpeggiate
+bar 1
+  0: Gb4+Bb4:32/begins 1 Ab4+Cb5:16./ends 1 Gb4+Bb4:32/accent/begins 1 Ab4+Cb5:16./ends 1 Gb4+Bb4:32/begins 1 Ab4+Cb5:16./accent/ends 1 Gb4+Bb4:32/begins 1 Ab4+Cb5:16./ends 1 Ab4+Cb5:32/accent/begins 1 Bb4+D5:16./ends 1 Ab4+Cb5:32/begins 1 Bb4+D5:16./accent/ends 1 Ab4+Cb5:32/begins 1 Bb4+D5:16./ends 1 Ab4+Cb5:32/accent/begins 1 Bb4+D5:16./ends 1
+  1: Gb3+Bb3:32/arpeggiate Ab3+Cb4:16./arpeggiate Gb3+Bb3:32/accent/arpeggiate Ab3+Cb4:16./arpeggiate Gb3+Bb3:32/arpeggiate Ab3+Cb4:16./accent/arpeggiate Gb3+Bb3:32/arpeggiate Ab3+Cb4:16./arpeggiate Ab3+Cb4:32/accent/arpeggiate Bb3+D4:16./arpeggiate Ab3+Cb4:32/arpeggiate Bb3+D4:16./accent/arpeggiate Ab3+Cb4:32/arpeggiate Bb3+D4:16./arpeggiate Ab3+Cb4:32/accent/arpeggiate Bb3+D4:16./arpeggiate
+bar 2
+clef G2 of 1 at 0
+  0: Bb4+D5:32/begins 1 Cb5+Eb5:16./accent/ends 1 Bb4+D5:32/begins 1 Cb5+Eb5:16./ends 1 Bb4+D5:32/accent/begins 1 Cb5+Eb5:16./ends 1 Bb4+D5:32/begins 1 Cb5+Eb5:16./accent/ends 1 Cb5+Eb5:32/begins 1 D5+F5:16./ends 1 Cb5+Eb5:32/accent/begins 1 D5+F5:16./ends 1 Cb5+Eb5:32/begins 1 D5+F5:16./accent/ends 1 Cb5+Eb5:32/begins 1 D5+F5:16./ends 1
+  1: Bb3+D4:32/arpeggiate Cb4+Eb4:16./accent/arpeggiate Bb3+D4:32/arpeggiate Cb4+Eb4:16./arpeggiate Bb3+D4:32/accent/arpeggiate Cb4+Eb4:16./arpeggiate Bb3+D4:32/arpeggiate Cb4+Eb4:16./accent/arpeggiate Cb4+Eb4:32/arpeggiate D4+F4:16./arpeggiate Cb4+Eb4:32/accent/arpeggiate D4+F4:16./arpeggiate Cb4+Eb4:32/arpeggiate D4+F4:16./accent/arpeggiate Cb4+Eb4:32/arpeggiate D4+F4:16./arpeggiate
+bar 3
+  0: D5+F5:32/accent/begins 1 Eb5+Gb5:16./ends 1 D5+F5:32/begins 1 Eb5+Gb5:16./accent/ends 1 D5+F5:32/begins 1 Eb5+Gb5:16./ends 1 D5+F5:32/accent/begins 1 Eb5+Gb5:16./ends 1 Eb5+Gb5:32/begins 1 F5+Ab5:16./accent/ends 1 Eb5+Gb5:32/begins 1 F5+Ab5:16./ends 1 Eb5+Gb5:32/accent/begins 1 F5+Ab5:16./ends 1 Eb5+Gb5:32/begins 1 F5+Ab5:16./accent/ends 1
+  1: D4+F4:32/accent/arpeggiate Eb4+Gb4:16./arpeggiate D4+F4:32/arpeggiate Eb4+Gb4:16./accent/arpeggiate D4+F4:32/arpeggiate Eb4+Gb4:16./arpeggiate D4+F4:32/accent/arpeggiate Eb4+Gb4:16./arpeggiate Eb4+Gb4:32/arpeggiate F4+Ab4:16./accent/arpeggiate Eb4+Gb4:32/arpeggiate F4+Ab4:16./arpeggiate Eb4+Gb4:32/accent/arpeggiate F4+Ab4:16./arpeggiate Eb4+Gb4:32/arpeggiate F4+Ab4:16./accent/arpeggiate
+bar 4
+  0: D5+F5:32/begins 1 Eb5+Gb5:16./ends 1 D5+F5:32/accent/begins 1 Eb5+Gb5:16./ends 1 D5+F5:32/begins 1 Eb5+Gb5:16./accent/ends 1 D5+F5:32/begins 1 Eb5+Gb5:16./ends 1 Cb5+Eb5:32/accent/begins 1 D5+F5:16./ends 1 Cb5+Eb5:32/begins 1 D5+F5:16./accent/ends 1 Cb5+Eb5:32/begins 1 D5+F5:16./ends 1 Cb5+Eb5:32/accent/begins 1 D5+F5:16./ends 1
+  1: D4+F4:32/arpeggiate Eb4+Gb4:16./arpeggiate D4+F4:32/accent/arpeggiate Eb4+Gb4:16./arpeggiate D4+F4:32/arpeggiate Eb4+Gb4:16./accent/arpeggiate D4+F4:32/arpeggiate Eb4+Gb4:16./arpeggiate Cb4+Eb4:32/accent/arpeggiate D4+F4:16./arpeggiate Cb4+Eb4:32/arpeggiate D4+F4:16./accent/arpeggiate Cb4+Eb4:32/arpeggiate D4+F4:16./arpeggiate Cb4+Eb4:32/accent/arpeggiate D4+F4:16./arpeggiate
+bar 5
+clef F4 of 1 at 960
+  0: Bb4+D5:32/begins 1 Cb5+Eb5:16./accent/ends 1 Bb4+D5:32/begins 1 Cb5+Eb5:16./ends 1 Bb4+D5:32/accent/begins 1 Cb5+Eb5:16./ends 1 Bb4+D5:32/begins 1 Cb5+Eb5:16./accent/ends 1 Ab4+Cb5:32/begins 1 Bb4+D5:16./ends 1 Ab4+Cb5:32/accent/begins 1 Bb4+D5:16./ends 1 Ab4+Cb5:32/begins 1 Bb4+D5:16./accent/ends 1 Ab4+Cb5:32/begins 1 Bb4+D5:16./ends 1
+  1: Bb3+D4:32/arpeggiate Cb4+Eb4:16./accent/arpeggiate Bb3+D4:32/arpeggiate Cb4+Eb4:16./arpeggiate Bb3+D4:32/accent/arpeggiate Cb4+Eb4:16./arpeggiate Bb3+D4:32/arpeggiate Cb4+Eb4:16./accent/arpeggiate Ab3+Cb4:32/arpeggiate Bb3+D4:16./arpeggiate Ab3+Cb4:32/accent/arpeggiate Bb3+D4:16./arpeggiate Ab3+Cb4:32/arpeggiate Bb3+D4:16./accent/arpeggiate Ab3+Cb4:32/arpeggiate Bb3+D4:16./arpeggiate
+bar 6
+  0: Gb4+Bb4:32/accent/begins 1 Ab4+Cb5:16./ends 1 Gb4+Bb4:32/begins 1 Ab4+Cb5:16./accent/ends 1 Gb4+Bb4:32/begins 1 Ab4+Cb5:16./ends 1 Gb4+Bb4:32/accent/begins 1 Ab4+Cb5:16./ends 1 F4+Ab4:32/begins 1 Gb4+Bb4:16./accent/ends 1 F4+Ab4:32/begins 1 Gb4+Bb4:16./ends 1 F4+Ab4:32/accent/begins 1 Gb4+Bb4:16./ends 1 F4+Ab4:32/begins 1 Gb4+Bb4:16./accent/ends 1
+  1: Gb3+Bb3:32/accent/arpeggiate Ab3+Cb4:16./arpeggiate Gb3+Bb3:32/arpeggiate Ab3+Cb4:16./accent/arpeggiate Gb3+Bb3:32/arpeggiate Ab3+Cb4:16./arpeggiate Gb3+Bb3:32/accent/arpeggiate Ab3+Cb4:16./arpeggiate F3+Ab3:32/arpeggiate Gb3+Bb3:16./accent/arpeggiate F3+Ab3:32/arpeggiate Gb3+Bb3:16./arpeggiate F3+Ab3:32/accent/arpeggiate Gb3+Bb3:16./arpeggiate F3+Ab3:32/arpeggiate Gb3+Bb3:16./accent/arpeggiate
+bar 7
+  0: Eb4+Gb4:32/begins 1 F4+Ab4:16./ends 1 Eb4+Gb4:32/accent/begins 1 F4+Ab4:16./ends 1 Eb4+Gb4:32/begins 1 F4+Ab4:16./accent/ends 1 Eb4+Gb4:32/begins 1 F4+Ab4:16./ends 1 Eb4+Gb4:2/accent
+  1: Eb3+Gb3:32/arpeggiate F3+Ab3:16./arpeggiate Eb3+Gb3:32/accent/arpeggiate F3+Ab3:16./arpeggiate Eb3+Gb3:32/arpeggiate F3+Ab3:16./accent/arpeggiate Eb3+Gb3:32/arpeggiate F3+Ab3:16./arpeggiate Eb3+Gb3:2/accent/arpeggiate
+0.00 Every note: 0-3840 5270 [1260, 3297] 1 at 141 33, 3 at 141 15, 2 at 170 33, 4 at 170 15, 1 at 205 33, 3 at 205 15, 2 at 234 33, 4 at 234 15, 1 at 269 33, 3 at 269 15, 2 at 298 33, 4 at 298 15, 1 at 334 33, 3 at 334 15, 2 at 363 33, 4 at 363 15, 1 at 398 33, 3 at 398 15, 2 at 427 33, 4 at 427 15, 1 at 462 33, 3 at 462 15, 2 at 490 33, 4 at 490 15, 1 at 526 33, 3 at 526 15, 2 at 555 33, 4 at 555 15, 1 at 590 33, 3 at 590 15, 2 at 619 33, 4 at 619 15, 1 at 660 33, 3 at 660 15, 2 at 688 33, 4 at 688 15, 1 at 724 33, 3 at 724 15, 2 at 753 33, 4 at 753 15, 1 at 788 33, 3 at 788 15, 2 at 817 33, 4 at 817 15, 1 at 852 33, 3 at 852 15, 2 at 880 33, 4 at 880 15, 1 at 916 33, 3 at 916 15, 2 at 956 33, 4 at 956 15, 1 at 991 33, 3 at 991 15, 2 at 1020 33, 4 at 1020 15, 1 at 1055 33, 3 at 1055 15, 2 at 1083 33, 4 at 1083 15, 1 at 1119 33, 3 at 1119 15, 2 at 1148 33, 4 at 1148 15, 5 at 141 261, 3 at 141 243, 4 at 170 261, 2 at 170 243, 5 at 205 261, 3 at 205 243, 4 at 234 261, 2 at 234 243, 5 at 269 261, 3 at 269 243, 4 at 298 261, 2 at 298 243, 5 at 334 261, 3 at 334 243, 4 at 363 261, 2 at 363 243, 5 at 398 261, 3 at 398 243, 4 at 427 261, 2 at 427 243, 5 at 462 261, 3 at 462 243, 4 at 490 261, 2 at 490 243, 5 at 526 261, 3 at 526 243, 4 at 555 261, 2 at 555 243, 5 at 590 261, 3 at 590 243, 4 at 619 261, 2 at 619 243, 5 at 660 261, 3 at 660 243, 4 at 688 261, 2 at 688 243, 5 at 724 261, 3 at 724 243, 4 at 753 261, 2 at 753 243, 5 at 788 261, 3 at 788 243, 4 at 817 261, 2 at 817 243, 5 at 852 261, 3 at 852 243, 4 at 880 261, 2 at 880 243, 5 at 916 261, 3 at 916 243, 4 at 956 261, 2 at 956 243, 5 at 991 261, 3 at 991 243, 4 at 1020 261, 2 at 1020 243, 5 at 1055 261, 3 at 1055 243, 4 at 1083 261, 2 at 1083 243, 5 at 1119 261, 3 at 1119 243, 4 at 1148 261, 2 at 1148 243 | 3840-7680 5100 [1260, 3060] 1 at 126 33, 3 at 126 15, 2 at 156 33, 4 at 156 15, 1 at 191 33, 3 at 191 15, 2 at 220 33, 4 at 220 15, 1 at 256 33, 3 at 256 15, 2 at 286 33, 4 at 286 15, 1 at 321 33, 3 at 321 15, 2 at 351 33, 4 at 351 15, 1 at 386 33, 3 at 386 15, 2 at 415 33, 4 at 415 15, 1 at 452 33, 3 at 452 15, 2 at 481 33, 4 at 481 15, 1 at 517 33, 3 at 517 15, 2 at 546 33, 4 at 546 15, 1 at 582 33, 3 at 582 15, 2 at 610 33, 4 at 610 15, 1 at 662 33, 3 at 662 15, 2 at 692 33, 4 at 692 15, 1 at 727 33, 3 at 727 15, 2 at 757 33, 4 at 757 15, 1 at 792 33, 3 at 792 15, 2 at 821 33, 4 at 821 15, 1 at 858 33, 3 at 858 15, 2 at 887 33, 4 at 887 15, 1 at 923 33, 3 at 923 15, 2 at 952 33, 4 at 952 15, 1 at 988 33, 3 at 988 15, 2 at 1016 33, 4 at 1016 15, 1 at 1053 33, 3 at 1053 15, 2 at 1082 33, 4 at 1082 15, 1 at 1118 33, 3 at 1118 15, 2 at 1147 33, 4 at 1147 15, 5 at 126 252, 3 at 126 234, 4 at 156 252, 2 at 156 234, 5 at 191 252, 3 at 191 234, 4 at 220 252, 2 at 220 234, 5 at 256 252, 3 at 256 234, 4 at 286 252, 2 at 286 234, 5 at 321 252, 3 at 321 234, 4 at 351 252, 2 at 351 234, 5 at 386 252, 3 at 386 234, 4 at 415 252, 2 at 415 234, 5 at 452 252, 3 at 452 234, 4 at 481 252, 2 at 481 234, 5 at 517 252, 3 at 517 234, 4 at 546 252, 2 at 546 234, 5 at 582 252, 3 at 582 234, 4 at 610 252, 2 at 610 234, 5 at 662 252, 3 at 662 234, 4 at 692 252, 2 at 692 234, 5 at 727 252, 3 at 727 234, 4 at 757 252, 2 at 757 234, 5 at 792 252, 3 at 792 234, 4 at 821 252, 2 at 821 234, 5 at 858 252, 3 at 858 234, 4 at 887 252, 2 at 887 234, 5 at 923 252, 3 at 923 234, 4 at 952 252, 2 at 952 234, 5 at 988 252, 3 at 988 234, 4 at 1016 252, 2 at 1016 234, 5 at 1053 252, 3 at 1053 234, 4 at 1082 252, 2 at 1082 234, 5 at 1118 252, 3 at 1118 234, 4 at 1147 252, 2 at 1147 234 | 7680-11520 5330 [1260, 3297] 1 at 124 33, 3 at 124 15, 2 at 152 33, 4 at 152 15, 1 at 188 33, 3 at 188 15, 2 at 217 33, 4 at 217 15, 1 at 252 33, 3 at 252 15, 2 at 281 33, 4 at 281 15, 1 at 315 33, 3 at 315 15, 2 at 343 33, 4 at 343 15, 1 at 379 33, 3 at 379 15, 2 at 408 33, 4 at 408 15, 1 at 443 33, 3 at 443 15, 2 at 472 33, 4 at 472 15, 1 at 507 33, 3 at 507 15, 2 at 535 33, 4 at 535 15, 1 at 570 33, 3 at 570 15, 2 at 599 33, 4 at 599 15, 1 at 651 33, 3 at 651 15, 2 at 679 33, 4 at 679 15, 1 at 714 33, 3 at 714 15, 2 at 742 33, 4 at 742 15, 1 at 778 33, 3 at 778 15, 2 at 807 33, 4 at 807 15, 1 at 842 33, 3 at 842 15, 2 at 871 33, 4 at 871 15, 1 at 917 33, 3 at 917 15, 2 at 957 33, 4 at 957 15, 1 at 992 33, 3 at 992 15, 2 at 1021 33, 4 at 1021 15, 1 at 1056 33, 3 at 1056 15, 2 at 1085 33, 4 at 1085 15, 1 at 1120 33, 3 at 1120 15, 2 at 1148 33, 4 at 1148 15, 5 at 124 264, 3 at 124 246, 4 at 152 264, 2 at 152 246, 5 at 188 264, 3 at 188 246, 4 at 217 264, 2 at 217 246, 5 at 252 264, 3 at 252 246, 4 at 281 264, 2 at 281 246, 5 at 315 264, 3 at 315 246, 4 at 343 264, 2 at 343 246, 5 at 379 264, 3 at 379 246, 4 at 408 264, 2 at 408 246, 5 at 443 264, 3 at 443 246, 4 at 472 264, 2 at 472 246, 5 at 507 264, 3 at 507 246, 4 at 535 264, 2 at 535 246, 5 at 570 264, 3 at 570 246, 4 at 599 264, 2 at 599 246, 5 at 651 264, 3 at 651 246, 4 at 679 264, 2 at 679 246, 5 at 714 264, 3 at 714 246, 4 at 742 264, 2 at 742 246, 5 at 778 264, 3 at 778 246, 4 at 807 264, 2 at 807 246, 5 at 842 264, 3 at 842 246, 4 at 871 264, 2 at 871 246, 5 at 917 264, 3 at 917 246, 4 at 957 264, 2 at 957 246, 5 at 992 264, 3 at 992 246, 4 at 1021 264, 2 at 1021 246, 5 at 1056 264, 3 at 1056 246, 4 at 1085 264, 2 at 1085 246, 5 at 1120 264, 3 at 1120 246, 4 at 1148 264, 2 at 1148 246 | 11520-15360 5040 [1260, 3060] 1 at 120 33, 3 at 120 15, 2 at 156 33, 4 at 156 15, 1 at 201 33, 3 at 201 15, 2 at 237 33, 4 at 237 15, 1 at 282 33, 3 at 282 15, 2 at 317 33, 4 at 317 15, 1 at 363 33, 3 at 363 15, 2 at 399 33, 4 at 399 15, 1 at 444 33, 3 at 444 15, 2 at 480 33, 4 at 480 15, 1 at 525 33, 3 at 525 15, 2 at 560 33, 4 at 560 15, 1 at 606 33, 3 at 606 15, 2 at 643 33, 4 at 643 15, 1 at 687 33, 3 at 687 15, 2 at 724 33, 4 at 724 15, 1 at 776 33, 3 at 776 15, 2 at 811 33, 4 at 811 15, 1 at 857 33, 3 at 857 15, 2 at 894 33, 4 at 894 15, 1 at 938 33, 3 at 938 15, 2 at 975 33, 4 at 975 15, 1 at 1019 33, 3 at 1019 15, 2 at 1055 33, 4 at 1055 15, 1 at 1100 33, 3 at 1100 15, 5 at 120 249, 3 at 120 231, 4 at 156 249, 2 at 156 231, 5 at 201 249, 3 at 201 231, 4 at 237 249, 2 at 237 231, 5 at 282 249, 3 at 282 231, 4 at 317 249, 2 at 317 231, 5 at 363 249, 3 at 363 231, 4 at 399 249, 2 at 399 231, 5 at 444 249, 3 at 444 231, 4 at 480 249, 2 at 480 231, 5 at 525 249, 3 at 525 231, 4 at 560 249, 2 at 560 231, 5 at 606 249, 3 at 606 231, 4 at 643 249, 2 at 643 231, 5 at 687 249, 3 at 687 231, 4 at 724 249, 2 at 724 231, 5 at 776 249, 3 at 776 231, 4 at 811 249, 2 at 811 231, 5 at 857 249, 3 at 857 231, 4 at 894 249, 2 at 894 231, 5 at 938 249, 3 at 938 231, 4 at 975 249, 2 at 975 231, 5 at 1019 249, 3 at 1019 231, 4 at 1055 249, 2 at 1055 231, 5 at 1100 249, 3 at 1100 231, notes 484 lines d801856df56591b3
+0.00 Trills in thirds, harmonic, G♯m, 3 octaves, touch Rolled chords, Even, One level
+"Harmonic minor, trills in thirds" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 5, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: r:0
+  1: A#2+C#3:8*3/2/accent/arpeggiate A#2+C#3:8*3/2/arpeggiate B2+D#3:8*3/2/arpeggiate A#2+C#3:8*3/2/arpeggiate B2+D#3:8*3/2/accent/arpeggiate r:8*3/2 r:4 r:4
+bar 1
+clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: r:0
+  1: A#2+C#3:8*3/2/accent/arpeggiate A#2+C#3:8*3/2/arpeggiate B2+D#3:8*3/2/arpeggiate A#2+C#3:8*3/2/arpeggiate B2+D#3:8*3/2/accent/arpeggiate r:8*3/2 r:4 r:4
+bar 2
+clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: r:0
+  1: A#2+C#3:8*3/2/accent/arpeggiate A#2+C#3:8*3/2/arpeggiate B2+D#3:8*3/2/arpeggiate A#2+C#3:8*3/2/arpeggiate B2+D#3:8*3/2/accent/arpeggiate r:8*3/2 r:4 r:4
+0.00 Every note: 0-5760 4320 [540, 2340] 4 at 138 213, 2 at 138 195, 5 at 196 213, 3 at 196 195, 4 at 229 213, 2 at 229 195, 5 at 263 213, 3 at 263 195, 4 at 331 213, 2 at 331 195, 4 at 490 213, 2 at 490 195, 5 at 548 213, 3 at 548 195, 4 at 581 213, 2 at 581 195, 5 at 615 213, 3 at 615 195, 4 at 683 213, 2 at 683 195, 4 at 842 213, 2 at 842 195, 5 at 899 213, 3 at 899 195, 4 at 933 213, 2 at 933 195, 5 at 967 213, 3 at 967 195, 4 at 1035 213, 2 at 1035 195, notes 42 lines ab53307148b3cb0f

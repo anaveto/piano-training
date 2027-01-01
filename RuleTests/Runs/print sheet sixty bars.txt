@@ -1,0 +1,1275 @@
+0.00 "Nocturne" "", right ["Op. 99 No. 3"], foot "", missing [], starts left false, sides [[0], [1]], free ["1", "2"]
+page 0: line 0 at 32.2, line 1 at 33.6, line 2 at 35, line 3 at 36.4, line 4 at 37.7, line 5 at 39.1, line 6 at 40.5
+page 1: line 7 at -232.3, line 8 at -224.4, line 9 at -216.6, line 10 at -208.7, line 11 at -200.9, line 12 at -193.1
+line 0: 4 bars ["71", "110.8", "143.4", "182"], scale 1, staves ["4.9", "27.5"], from 1.8 to 27.7, right 182.1, 21 notes, touching []
+  words label "  "
+  system 12.6 4.7 0.2 22.9 drawn 24
+  grpSym 10.2 16.1 1.8 11.3 filled 16 round
+  grpSym 10.2 4.9 1.8 11.3 filled 16 round
+  label 6.7 17 2.2 0 "2"
+  clef 13.6 2.6 4.4 11.4 sign 74 0.65
+  keyAccid 19.7 2.6 1.6 4.5 sign 537 0.65
+  keyAccid 21.6 5 1.6 4.5 sign 537 0.65
+  keyAccid 23.6 1.8 1.6 4.5 sign 537 0.65
+  keyAccid 25.5 4.2 1.6 4.5 sign 537 0.65
+  meterSig 28.8 4.8 2.8 3.3 sign 126 0.65
+  meterSig 28.8 8.1 2.8 3.3 sign 126 0.65
+  notehead 36.3 6.5 1.9 1.6 sign 158 0.65
+  stem 36.3 7.5 0.2 5.6 drawn 16
+  accid 34.8 5.1 1.1 4.4 sign 536 0.65
+  notehead 44.9 5.7 1.9 1.6 sign 158 0.65
+  stem 44.9 6.7 0.2 5.6 drawn 16
+  accid 43.4 4.3 1.1 4.4 sign 536 0.65
+  notehead 53.6 4.9 1.9 1.6 sign 158 0.65
+  stem 53.6 5.9 0.2 5.6 drawn 16
+  notehead 62.2 4 1.9 1.6 sign 158 0.65
+  stem 62.2 5.1 0.2 5.6 drawn 16
+  accid 60.7 2.6 1.1 4.4 sign 536 0.65
+  clef 13.6 21 4.5 5.8 sign 92 0.65
+  keyAccid 19.7 20.4 1.6 4.5 sign 537 0.65
+  keyAccid 21.6 22.8 1.6 4.5 sign 537 0.65
+  keyAccid 23.6 19.6 1.6 4.5 sign 537 0.65
+  keyAccid 25.5 22 1.6 4.5 sign 537 0.65
+  meterSig 28.8 21 2.8 3.3 sign 126 0.65
+  meterSig 28.8 24.3 2.8 3.3 sign 126 0.65
+  notehead 36.3 24.3 1.9 1.6 sign 157 0.65
+  stem 38 19.4 0.2 5.6 drawn 16
+  accid 34.8 22.9 1.1 4.4 sign 536 0.65
+  notehead 53.6 21.1 1.9 1.6 sign 157 0.65
+  stem 53.6 22.1 0.2 5.6 drawn 16
+  accid 52.1 19.7 1.1 4.4 sign 536 0.65
+  barLine 70.8 4.7 0.2 6.7 drawn 24
+  barLine 70.8 20.9 0.2 6.7 drawn 24
+  barLine 70.8 11.2 0.2 10 drawn 24
+  beam 74.9 9.3 17.1 2.4 filled 0
+  notehead 74.9 3.2 1.9 1.6 sign 158 0.65
+  stem 74.9 4.2 0.2 5.8 drawn 16
+  accid 73.4 1.8 1.1 4.4 sign 536 0.65
+  notehead 80.5 4 1.9 1.6 sign 158 0.65
+  stem 80.5 5.1 0.2 5.5 drawn 16
+  accid 79.1 2.6 1.1 4.4 sign 536 0.65
+  notehead 86.2 4.9 1.9 1.6 sign 158 0.65
+  stem 86.2 5.9 0.2 5.3 drawn 16
+  notehead 91.8 5.7 1.9 1.6 sign 158 0.65
+  stem 91.8 6.7 0.2 5 drawn 16
+  accid 90.3 4.3 1.1 4.4 sign 536 0.65
+  notehead 97.5 6.5 1.9 1.6 sign 157 0.65
+  stem 97.5 7.5 0.2 5.6 drawn 16
+  accid 96 5.1 1.1 4.4 sign 536 0.65
+  notehead 74.9 24.3 2.7 1.6 sign 156 0.65
+  accid 73.4 22.9 1.1 4.4 sign 536 0.65
+  barLine 110.5 4.7 0.2 6.7 drawn 24
+  barLine 110.5 20.9 0.2 6.7 drawn 24
+  barLine 110.5 11.2 0.2 10 drawn 24
+  notehead 112.8 4.9 1.9 1.6 sign 157 0.65
+  stem 112.8 5.9 0.2 5.6 drawn 16
+  rest 130.1 7.2 1.8 0.9 sign 995 0.65
+  rest 112.8 21.9 1.7 4.9 sign 996 0.65
+  notehead 121.5 24.3 1.9 1.6 sign 158 0.65
+  stem 123.2 19.4 0.2 5.6 drawn 16
+  accid 120 22.9 1.1 4.4 sign 536 0.65
+  notehead 130.1 21.1 1.9 1.6 sign 157 0.65
+  stem 130.1 22.1 0.2 5.6 drawn 16
+  accid 128.6 19.7 1.1 4.4 sign 536 0.65
+  barLine 143.2 4.7 0.2 6.7 drawn 24
+  barLine 143.2 20.9 0.2 6.7 drawn 24
+  barLine 143.2 11.2 0.2 10 drawn 24
+  notehead 147.3 6.5 1.9 1.6 sign 158 0.65
+  stem 147.3 7.5 0.2 5.6 drawn 16
+  accid 145.8 5.1 1.1 4.4 sign 536 0.65
+  notehead 156 5.7 1.9 1.6 sign 158 0.65
+  stem 156 6.7 0.2 5.6 drawn 16
+  accid 154.5 4.3 1.1 4.4 sign 536 0.65
+  notehead 164.6 4.9 1.9 1.6 sign 158 0.65
+  stem 164.6 5.9 0.2 5.6 drawn 16
+  notehead 173.3 4 1.9 1.6 sign 158 0.65
+  stem 173.3 5.1 0.2 5.6 drawn 16
+  accid 171.8 2.6 1.1 4.4 sign 536 0.65
+  notehead 147.3 24.3 1.9 1.6 sign 157 0.65
+  stem 149.1 19.4 0.2 5.6 drawn 16
+  accid 145.8 22.9 1.1 4.4 sign 536 0.65
+  notehead 164.6 21.1 1.9 1.6 sign 157 0.65
+  stem 164.6 22.1 0.2 5.6 drawn 16
+  accid 163.1 19.7 1.1 4.4 sign 536 0.65
+  barLine 181.8 4.7 0.2 6.7 drawn 24
+  barLine 181.8 20.9 0.2 6.7 drawn 24
+  barLine 181.8 11.2 0.2 10 drawn 24
+line 1: 5 bars ["51.5", "81.2", "116.3", "152.4", "182"], scale 1, staves ["40.5", "63.2"], from 36.1 to 63.3, right 182.1, 24 notes, touching []
+  words mNum "5"
+  system 0 40.4 0.2 22.9 drawn 24
+  grpSym -2.4 51.8 1.8 11.3 filled 16 round
+  grpSym -2.4 40.6 1.8 11.3 filled 16 round
+  mNum -0.7 36.1 1.6 2.2 "1"
+  clef 1.1 38.2 4.4 11.4 sign 74 0.65
+  keyAccid 7.1 38.2 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 40.7 1.6 4.5 sign 537 0.65
+  keyAccid 11 37.4 1.6 4.5 sign 537 0.65
+  keyAccid 13 39.8 1.6 4.5 sign 537 0.65
+  beam 18.9 45 15.5 2.4 filled 0
+  notehead 18.9 38.9 1.9 1.6 sign 158 0.65
+  stem 18.9 39.9 0.2 5.8 drawn 16
+  accid 17.4 37.5 1.1 4.4 sign 536 0.65
+  notehead 24.1 39.7 1.9 1.6 sign 158 0.65
+  stem 24.1 40.7 0.2 5.5 drawn 16
+  accid 22.6 38.3 1.1 4.4 sign 536 0.65
+  notehead 29.2 40.5 1.9 1.6 sign 158 0.65
+  stem 29.2 41.5 0.2 5.3 drawn 16
+  notehead 34.3 41.3 1.9 1.6 sign 158 0.65
+  stem 34.3 42.3 0.2 5 drawn 16
+  accid 32.8 39.9 1.1 4.4 sign 536 0.65
+  notehead 39.4 42.1 1.9 1.6 sign 157 0.65
+  stem 39.4 43.1 0.2 5.6 drawn 16
+  accid 37.9 40.7 1.1 4.4 sign 536 0.65
+  clef 1 56.6 4.5 5.8 sign 92 0.65
+  keyAccid 7.1 56 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 58.5 1.6 4.5 sign 537 0.65
+  keyAccid 11 55.2 1.6 4.5 sign 537 0.65
+  keyAccid 13 57.7 1.6 4.5 sign 537 0.65
+  notehead 18.9 59.9 2.7 1.6 sign 156 0.65
+  accid 17.4 58.5 1.1 4.4 sign 536 0.65
+  barLine 51.3 40.4 0.2 6.7 drawn 24
+  barLine 51.3 56.6 0.2 6.7 drawn 24
+  barLine 51.3 46.9 0.2 10 drawn 24
+  notehead 53.4 40.5 1.9 1.6 sign 157 0.65
+  stem 53.4 41.5 0.2 5.6 drawn 16
+  rest 69.1 42.8 1.8 0.9 sign 995 0.65
+  rest 53.4 57.5 1.7 4.9 sign 996 0.65
+  notehead 61.2 59.9 1.9 1.6 sign 158 0.65
+  stem 63 55 0.2 5.6 drawn 16
+  accid 59.7 58.5 1.1 4.4 sign 536 0.65
+  notehead 69.1 56.7 1.9 1.6 sign 157 0.65
+  stem 69.1 57.7 0.2 5.6 drawn 16
+  accid 67.6 55.3 1.1 4.4 sign 536 0.65
+  barLine 80.9 40.4 0.2 6.7 drawn 24
+  barLine 80.9 56.6 0.2 6.7 drawn 24
+  barLine 80.9 46.9 0.2 10 drawn 24
+  notehead 84.7 42.1 1.9 1.6 sign 158 0.65
+  stem 84.7 43.1 0.2 5.6 drawn 16
+  accid 83.2 40.7 1.1 4.4 sign 536 0.65
+  notehead 92.6 41.3 1.9 1.6 sign 158 0.65
+  stem 92.6 42.3 0.2 5.6 drawn 16
+  accid 91.1 39.9 1.1 4.4 sign 536 0.65
+  notehead 100.4 40.5 1.9 1.6 sign 158 0.65
+  stem 100.4 41.5 0.2 5.6 drawn 16
+  notehead 108.3 39.7 1.9 1.6 sign 158 0.65
+  stem 108.3 40.7 0.2 5.6 drawn 16
+  accid 106.8 38.3 1.1 4.4 sign 536 0.65
+  notehead 84.7 59.9 1.9 1.6 sign 157 0.65
+  stem 86.5 55 0.2 5.6 drawn 16
+  accid 83.2 58.5 1.1 4.4 sign 536 0.65
+  notehead 100.4 56.7 1.9 1.6 sign 157 0.65
+  stem 100.4 57.7 0.2 5.6 drawn 16
+  accid 98.9 55.3 1.1 4.4 sign 536 0.65
+  barLine 116 40.4 0.2 6.7 drawn 24
+  barLine 116 56.6 0.2 6.7 drawn 24
+  barLine 116 46.9 0.2 10 drawn 24
+  beam 119.8 45 15.5 2.4 filled 0
+  notehead 119.8 38.9 1.9 1.6 sign 158 0.65
+  stem 119.8 39.9 0.2 5.8 drawn 16
+  accid 118.3 37.5 1.1 4.4 sign 536 0.65
+  notehead 124.9 39.7 1.9 1.6 sign 158 0.65
+  stem 124.9 40.7 0.2 5.5 drawn 16
+  accid 123.4 38.3 1.1 4.4 sign 536 0.65
+  notehead 130.1 40.5 1.9 1.6 sign 158 0.65
+  stem 130.1 41.5 0.2 5.3 drawn 16
+  notehead 135.2 41.3 1.9 1.6 sign 158 0.65
+  stem 135.2 42.3 0.2 5 drawn 16
+  accid 133.7 39.9 1.1 4.4 sign 536 0.65
+  notehead 140.3 42.1 1.9 1.6 sign 157 0.65
+  stem 140.3 43.1 0.2 5.6 drawn 16
+  accid 138.8 40.7 1.1 4.4 sign 536 0.65
+  notehead 119.8 59.9 2.7 1.6 sign 156 0.65
+  accid 118.3 58.5 1.1 4.4 sign 536 0.65
+  barLine 152.2 40.4 0.2 6.7 drawn 24
+  barLine 152.2 56.6 0.2 6.7 drawn 24
+  barLine 152.2 46.9 0.2 10 drawn 24
+  notehead 154.2 40.5 1.9 1.6 sign 157 0.65
+  stem 154.2 41.5 0.2 5.6 drawn 16
+  rest 170 42.8 1.8 0.9 sign 995 0.65
+  rest 154.2 57.5 1.7 4.9 sign 996 0.65
+  notehead 162.1 59.9 1.9 1.6 sign 158 0.65
+  stem 163.9 55 0.2 5.6 drawn 16
+  accid 160.6 58.5 1.1 4.4 sign 536 0.65
+  notehead 170 56.7 1.9 1.6 sign 157 0.65
+  stem 170 57.7 0.2 5.6 drawn 16
+  accid 168.5 55.3 1.1 4.4 sign 536 0.65
+  barLine 181.8 40.4 0.2 6.7 drawn 24
+  barLine 181.8 56.6 0.2 6.7 drawn 24
+  barLine 181.8 46.9 0.2 10 drawn 24
+line 2: 5 bars ["49.4", "84.4", "113.1", "147.1", "182"], scale 1, staves ["76.1", "98.8"], from 71.1 to 98.9, right 182.1, 27 notes, touching []
+  words mNum "10" moved 0 -0.8
+  system 0 76 0.2 22.9 drawn 24
+  grpSym -2.4 87.4 1.8 11.3 filled 16 round
+  grpSym -2.4 76.2 1.8 11.3 filled 16 round
+  mNum -1.4 71.1 2.8 2.1 "2"
+  clef 1.1 73.9 4.4 11.4 sign 74 0.65
+  keyAccid 7.1 73.9 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 76.3 1.6 4.5 sign 537 0.65
+  keyAccid 11 73.1 1.6 4.5 sign 537 0.65
+  keyAccid 13 75.5 1.6 4.5 sign 537 0.65
+  notehead 18.8 77.8 1.9 1.6 sign 158 0.65
+  stem 18.8 78.8 0.2 5.6 drawn 16
+  accid 17.3 76.4 1.1 4.4 sign 536 0.65
+  notehead 26.4 76.9 1.9 1.6 sign 158 0.65
+  stem 26.4 78 0.2 5.6 drawn 16
+  accid 24.9 75.5 1.1 4.4 sign 536 0.65
+  notehead 34 76.1 1.9 1.6 sign 158 0.65
+  stem 34 77.1 0.2 5.6 drawn 16
+  notehead 41.6 75.3 1.9 1.6 sign 158 0.65
+  stem 41.6 76.3 0.2 5.6 drawn 16
+  accid 40.2 73.9 1.1 4.4 sign 536 0.65
+  clef 1 92.3 4.5 5.8 sign 92 0.65
+  keyAccid 7.1 91.7 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 94.1 1.6 4.5 sign 537 0.65
+  keyAccid 11 90.9 1.6 4.5 sign 537 0.65
+  keyAccid 13 93.3 1.6 4.5 sign 537 0.65
+  notehead 18.8 95.6 1.9 1.6 sign 157 0.65
+  stem 20.6 90.6 0.2 5.6 drawn 16
+  accid 17.3 94.2 1.1 4.4 sign 536 0.65
+  notehead 34 92.3 1.9 1.6 sign 157 0.65
+  stem 34 93.3 0.2 5.6 drawn 16
+  accid 32.5 90.9 1.1 4.4 sign 536 0.65
+  barLine 49.1 76 0.2 6.7 drawn 24
+  barLine 49.1 92.2 0.2 6.7 drawn 24
+  barLine 49.1 82.5 0.2 10 drawn 24
+  beam 52.8 80.6 15.1 2.4 filled 0
+  notehead 52.8 74.5 1.9 1.6 sign 158 0.65
+  stem 52.8 75.5 0.2 5.8 drawn 16
+  accid 51.3 73.1 1.1 4.4 sign 536 0.65
+  notehead 57.8 75.3 1.9 1.6 sign 158 0.65
+  stem 57.8 76.3 0.2 5.6 drawn 16
+  accid 56.3 73.9 1.1 4.4 sign 536 0.65
+  notehead 62.7 76.1 1.9 1.6 sign 158 0.65
+  stem 62.7 77.1 0.2 5.3 drawn 16
+  notehead 67.7 76.9 1.9 1.6 sign 158 0.65
+  stem 67.7 78 0.2 5 drawn 16
+  accid 66.2 75.5 1.1 4.4 sign 536 0.65
+  notehead 72.7 77.8 1.9 1.6 sign 157 0.65
+  stem 72.7 78.8 0.2 5.6 drawn 16
+  accid 71.2 76.4 1.1 4.4 sign 536 0.65
+  notehead 52.8 95.6 2.7 1.6 sign 156 0.65
+  accid 51.3 94.2 1.1 4.4 sign 536 0.65
+  barLine 84.1 76 0.2 6.7 drawn 24
+  barLine 84.1 92.2 0.2 6.7 drawn 24
+  barLine 84.1 82.5 0.2 10 drawn 24
+  notehead 86.1 76.1 1.9 1.6 sign 157 0.65
+  stem 86.1 77.1 0.2 5.6 drawn 16
+  rest 101.4 78.5 1.8 0.9 sign 995 0.65
+  rest 86.1 93.2 1.7 4.9 sign 996 0.65
+  notehead 93.8 95.6 1.9 1.6 sign 158 0.65
+  stem 95.5 90.6 0.2 5.6 drawn 16
+  accid 92.3 94.2 1.1 4.4 sign 536 0.65
+  notehead 101.4 92.3 1.9 1.6 sign 157 0.65
+  stem 101.4 93.3 0.2 5.6 drawn 16
+  accid 99.9 90.9 1.1 4.4 sign 536 0.65
+  barLine 112.8 76 0.2 6.7 drawn 24
+  barLine 112.8 92.2 0.2 6.7 drawn 24
+  barLine 112.8 82.5 0.2 10 drawn 24
+  notehead 116.5 77.8 1.9 1.6 sign 158 0.65
+  stem 116.5 78.8 0.2 5.6 drawn 16
+  accid 115 76.4 1.1 4.4 sign 536 0.65
+  notehead 124.1 76.9 1.9 1.6 sign 158 0.65
+  stem 124.1 78 0.2 5.6 drawn 16
+  accid 122.6 75.5 1.1 4.4 sign 536 0.65
+  notehead 131.7 76.1 1.9 1.6 sign 158 0.65
+  stem 131.7 77.1 0.2 5.6 drawn 16
+  notehead 139.3 75.3 1.9 1.6 sign 158 0.65
+  stem 139.3 76.3 0.2 5.6 drawn 16
+  accid 137.8 73.9 1.1 4.4 sign 536 0.65
+  notehead 116.5 95.6 1.9 1.6 sign 157 0.65
+  stem 118.2 90.6 0.2 5.6 drawn 16
+  accid 115 94.2 1.1 4.4 sign 536 0.65
+  notehead 131.7 92.3 1.9 1.6 sign 157 0.65
+  stem 131.7 93.3 0.2 5.6 drawn 16
+  accid 130.2 90.9 1.1 4.4 sign 536 0.65
+  barLine 146.8 76 0.2 6.7 drawn 24
+  barLine 146.8 92.2 0.2 6.7 drawn 24
+  barLine 146.8 82.5 0.2 10 drawn 24
+  beam 150.5 80.6 15.1 2.4 filled 0
+  notehead 150.5 74.5 1.9 1.6 sign 158 0.65
+  stem 150.5 75.5 0.2 5.8 drawn 16
+  accid 149 73.1 1.1 4.4 sign 536 0.65
+  notehead 155.5 75.3 1.9 1.6 sign 158 0.65
+  stem 155.5 76.3 0.2 5.6 drawn 16
+  accid 154 73.9 1.1 4.4 sign 536 0.65
+  notehead 160.4 76.1 1.9 1.6 sign 158 0.65
+  stem 160.4 77.1 0.2 5.3 drawn 16
+  notehead 165.4 76.9 1.9 1.6 sign 158 0.65
+  stem 165.4 78 0.2 5 drawn 16
+  accid 163.9 75.5 1.1 4.4 sign 536 0.65
+  notehead 170.3 77.8 1.9 1.6 sign 157 0.65
+  stem 170.3 78.8 0.2 5.6 drawn 16
+  accid 168.8 76.4 1.1 4.4 sign 536 0.65
+  notehead 150.5 95.6 2.7 1.6 sign 156 0.65
+  accid 149 94.2 1.1 4.4 sign 536 0.65
+  barLine 181.8 76 0.2 6.7 drawn 24
+  barLine 181.8 92.2 0.2 6.7 drawn 24
+  barLine 181.8 82.5 0.2 10 drawn 24
+line 3: 5 bars ["45.2", "80.5", "116.9", "146.7", "182"], scale 1, staves ["111.8", "134.5"], from 106.6 to 134.6, right 182.1, 24 notes, touching []
+  words mNum "15" moved 0 -0.8
+  system 0 111.7 0.2 22.9 drawn 24
+  grpSym -2.4 123 1.8 11.3 filled 16 round
+  grpSym -2.4 111.9 1.8 11.3 filled 16 round
+  mNum -1.4 106.6 2.8 2.2 "2"
+  clef 1.1 109.5 4.4 11.4 sign 74 0.65
+  keyAccid 7.1 109.5 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 111.9 1.6 4.5 sign 537 0.65
+  keyAccid 11 108.7 1.6 4.5 sign 537 0.65
+  keyAccid 13 111.1 1.6 4.5 sign 537 0.65
+  notehead 17.2 111.8 1.9 1.6 sign 157 0.65
+  stem 17.2 112.8 0.2 5.6 drawn 16
+  rest 33.1 114.1 1.8 0.9 sign 995 0.65
+  clef 1 127.9 4.5 5.8 sign 92 0.65
+  keyAccid 7.1 127.3 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 129.8 1.6 4.5 sign 537 0.65
+  keyAccid 11 126.5 1.6 4.5 sign 537 0.65
+  keyAccid 13 128.9 1.6 4.5 sign 537 0.65
+  rest 17.2 128.8 1.7 4.9 sign 996 0.65
+  notehead 25.2 131.2 1.9 1.6 sign 158 0.65
+  stem 26.9 126.3 0.2 5.6 drawn 16
+  accid 23.7 129.8 1.1 4.4 sign 536 0.65
+  notehead 33.1 128 1.9 1.6 sign 157 0.65
+  stem 33.1 129 0.2 5.6 drawn 16
+  accid 31.6 126.6 1.1 4.4 sign 536 0.65
+  barLine 45 111.7 0.2 6.7 drawn 24
+  barLine 45 127.9 0.2 6.7 drawn 24
+  barLine 45 118.1 0.2 10 drawn 24
+  notehead 48.8 113.4 1.9 1.6 sign 158 0.65
+  stem 48.8 114.4 0.2 5.6 drawn 16
+  accid 47.3 112 1.1 4.4 sign 536 0.65
+  notehead 56.7 112.6 1.9 1.6 sign 158 0.65
+  stem 56.7 113.6 0.2 5.6 drawn 16
+  accid 55.2 111.2 1.1 4.4 sign 536 0.65
+  notehead 64.6 111.8 1.9 1.6 sign 158 0.65
+  stem 64.6 112.8 0.2 5.6 drawn 16
+  notehead 72.5 111 1.9 1.6 sign 158 0.65
+  stem 72.5 112 0.2 5.6 drawn 16
+  accid 71 109.6 1.1 4.4 sign 536 0.65
+  notehead 48.8 131.2 1.9 1.6 sign 157 0.65
+  stem 50.5 126.3 0.2 5.6 drawn 16
+  accid 47.3 129.8 1.1 4.4 sign 536 0.65
+  notehead 64.6 128 1.9 1.6 sign 157 0.65
+  stem 64.6 129 0.2 5.6 drawn 16
+  accid 63.1 126.6 1.1 4.4 sign 536 0.65
+  barLine 80.3 111.7 0.2 6.7 drawn 24
+  barLine 80.3 127.9 0.2 6.7 drawn 24
+  barLine 80.3 118.1 0.2 10 drawn 24
+  beam 84.1 116.2 15.6 2.4 filled 0
+  notehead 84.1 110.2 1.9 1.6 sign 158 0.65
+  stem 84.1 111.2 0.2 5.8 drawn 16
+  accid 82.6 108.8 1.1 4.4 sign 536 0.65
+  notehead 89.3 111 1.9 1.6 sign 158 0.65
+  stem 89.3 112 0.2 5.6 drawn 16
+  accid 87.8 109.6 1.1 4.4 sign 536 0.65
+  notehead 94.4 111.8 1.9 1.6 sign 158 0.65
+  stem 94.4 112.8 0.2 5.3 drawn 16
+  notehead 99.6 112.6 1.9 1.6 sign 158 0.65
+  stem 99.6 113.6 0.2 5 drawn 16
+  accid 98.1 111.2 1.1 4.4 sign 536 0.65
+  notehead 104.7 113.4 1.9 1.6 sign 157 0.65
+  stem 104.7 114.4 0.2 5.6 drawn 16
+  accid 103.2 112 1.1 4.4 sign 536 0.65
+  notehead 84.1 131.2 2.7 1.6 sign 156 0.65
+  accid 82.6 129.8 1.1 4.4 sign 536 0.65
+  barLine 116.6 111.7 0.2 6.7 drawn 24
+  barLine 116.6 127.9 0.2 6.7 drawn 24
+  barLine 116.6 118.1 0.2 10 drawn 24
+  notehead 118.7 111.8 1.9 1.6 sign 157 0.65
+  stem 118.7 112.8 0.2 5.6 drawn 16
+  rest 134.6 114.1 1.8 0.9 sign 995 0.65
+  rest 118.7 128.8 1.7 4.9 sign 996 0.65
+  notehead 126.7 131.2 1.9 1.6 sign 158 0.65
+  stem 128.4 126.3 0.2 5.6 drawn 16
+  accid 125.2 129.8 1.1 4.4 sign 536 0.65
+  notehead 134.6 128 1.9 1.6 sign 157 0.65
+  stem 134.6 129 0.2 5.6 drawn 16
+  accid 133.1 126.6 1.1 4.4 sign 536 0.65
+  barLine 146.5 111.7 0.2 6.7 drawn 24
+  barLine 146.5 127.9 0.2 6.7 drawn 24
+  barLine 146.5 118.1 0.2 10 drawn 24
+  notehead 150.3 113.4 1.9 1.6 sign 158 0.65
+  stem 150.3 114.4 0.2 5.6 drawn 16
+  accid 148.8 112 1.1 4.4 sign 536 0.65
+  notehead 158.2 112.6 1.9 1.6 sign 158 0.65
+  stem 158.2 113.6 0.2 5.6 drawn 16
+  accid 156.7 111.2 1.1 4.4 sign 536 0.65
+  notehead 166.1 111.8 1.9 1.6 sign 158 0.65
+  stem 166.1 112.8 0.2 5.6 drawn 16
+  notehead 174 111 1.9 1.6 sign 158 0.65
+  stem 174 112 0.2 5.6 drawn 16
+  accid 172.5 109.6 1.1 4.4 sign 536 0.65
+  notehead 150.3 131.2 1.9 1.6 sign 157 0.65
+  stem 152 126.3 0.2 5.6 drawn 16
+  accid 148.8 129.8 1.1 4.4 sign 536 0.65
+  notehead 166.1 128 1.9 1.6 sign 157 0.65
+  stem 166.1 129 0.2 5.6 drawn 16
+  accid 164.6 126.6 1.1 4.4 sign 536 0.65
+  barLine 181.8 111.7 0.2 6.7 drawn 24
+  barLine 181.8 127.9 0.2 6.7 drawn 24
+  barLine 181.8 118.1 0.2 10 drawn 24
+line 4: 4 bars ["59.3", "95.4", "138.1", "182"], scale 1, staves ["147.4", "170.1"], from 142.4 to 170.2, right 182.1, 21 notes, touching []
+  words mNum "20" moved 0 -0.8
+  system 0 147.3 0.2 22.9 drawn 24
+  grpSym -2.4 158.7 1.8 11.3 filled 16 round
+  grpSym -2.4 147.5 1.8 11.3 filled 16 round
+  mNum -1.7 142.4 3.3 2.1 "2"
+  clef 1.1 145.1 4.4 11.4 sign 74 0.65
+  keyAccid 7.1 145.1 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 147.6 1.6 4.5 sign 537 0.65
+  keyAccid 11 144.3 1.6 4.5 sign 537 0.65
+  keyAccid 13 146.8 1.6 4.5 sign 537 0.65
+  beam 19.7 151.9 18.9 2.4 filled 0
+  notehead 19.7 145.8 1.9 1.6 sign 158 0.65
+  stem 19.7 146.8 0.2 5.8 drawn 16
+  accid 18.2 144.4 1.1 4.4 sign 536 0.65
+  notehead 25.9 146.6 1.9 1.6 sign 158 0.65
+  stem 25.9 147.6 0.2 5.5 drawn 16
+  accid 24.4 145.2 1.1 4.4 sign 536 0.65
+  notehead 32.2 147.4 1.9 1.6 sign 158 0.65
+  stem 32.2 148.4 0.2 5.3 drawn 16
+  notehead 38.4 148.2 1.9 1.6 sign 158 0.65
+  stem 38.4 149.2 0.2 5 drawn 16
+  accid 36.9 146.8 1.1 4.4 sign 536 0.65
+  notehead 44.7 149 1.9 1.6 sign 157 0.65
+  stem 44.7 150 0.2 5.6 drawn 16
+  accid 43.2 147.6 1.1 4.4 sign 536 0.65
+  clef 1 163.5 4.5 5.8 sign 92 0.65
+  keyAccid 7.1 163 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 165.4 1.6 4.5 sign 537 0.65
+  keyAccid 11 162.2 1.6 4.5 sign 537 0.65
+  keyAccid 13 164.6 1.6 4.5 sign 537 0.65
+  notehead 19.7 166.9 2.7 1.6 sign 156 0.65
+  accid 18.2 165.5 1.1 4.4 sign 536 0.65
+  barLine 59.1 147.3 0.2 6.7 drawn 24
+  barLine 59.1 163.5 0.2 6.7 drawn 24
+  barLine 59.1 153.8 0.2 10 drawn 24
+  notehead 61.6 147.4 1.9 1.6 sign 157 0.65
+  stem 61.6 148.4 0.2 5.6 drawn 16
+  rest 80.7 149.7 1.8 0.9 sign 995 0.65
+  rest 61.6 164.4 1.7 4.9 sign 996 0.65
+  notehead 71.1 166.9 1.9 1.6 sign 158 0.65
+  stem 72.9 161.9 0.2 5.6 drawn 16
+  accid 69.7 165.5 1.1 4.4 sign 536 0.65
+  notehead 80.7 163.6 1.9 1.6 sign 157 0.65
+  stem 80.7 164.6 0.2 5.6 drawn 16
+  accid 79.2 162.2 1.1 4.4 sign 536 0.65
+  barLine 95.1 147.3 0.2 6.7 drawn 24
+  barLine 95.1 163.5 0.2 6.7 drawn 24
+  barLine 95.1 153.8 0.2 10 drawn 24
+  notehead 99.7 149 1.9 1.6 sign 158 0.65
+  stem 99.7 150 0.2 5.6 drawn 16
+  accid 98.2 147.6 1.1 4.4 sign 536 0.65
+  notehead 109.3 148.2 1.9 1.6 sign 158 0.65
+  stem 109.3 149.2 0.2 5.6 drawn 16
+  accid 107.8 146.8 1.1 4.4 sign 536 0.65
+  notehead 118.8 147.4 1.9 1.6 sign 158 0.65
+  stem 118.8 148.4 0.2 5.6 drawn 16
+  notehead 128.4 146.6 1.9 1.6 sign 158 0.65
+  stem 128.4 147.6 0.2 5.6 drawn 16
+  accid 126.9 145.2 1.1 4.4 sign 536 0.65
+  notehead 99.7 166.9 1.9 1.6 sign 157 0.65
+  stem 101.5 161.9 0.2 5.6 drawn 16
+  accid 98.2 165.5 1.1 4.4 sign 536 0.65
+  notehead 118.8 163.6 1.9 1.6 sign 157 0.65
+  stem 118.8 164.6 0.2 5.6 drawn 16
+  accid 117.3 162.2 1.1 4.4 sign 536 0.65
+  barLine 137.8 147.3 0.2 6.7 drawn 24
+  barLine 137.8 163.5 0.2 6.7 drawn 24
+  barLine 137.8 153.8 0.2 10 drawn 24
+  beam 142.4 151.9 18.9 2.4 filled 0
+  notehead 142.4 145.8 1.9 1.6 sign 158 0.65
+  stem 142.4 146.8 0.2 5.8 drawn 16
+  accid 140.9 144.4 1.1 4.4 sign 536 0.65
+  notehead 148.6 146.6 1.9 1.6 sign 158 0.65
+  stem 148.6 147.6 0.2 5.5 drawn 16
+  accid 147.1 145.2 1.1 4.4 sign 536 0.65
+  notehead 154.9 147.4 1.9 1.6 sign 158 0.65
+  stem 154.9 148.4 0.2 5.3 drawn 16
+  notehead 161.1 148.2 1.9 1.6 sign 158 0.65
+  stem 161.1 149.2 0.2 5 drawn 16
+  accid 159.6 146.8 1.1 4.4 sign 536 0.65
+  notehead 167.4 149 1.9 1.6 sign 157 0.65
+  stem 167.4 150 0.2 5.6 drawn 16
+  accid 165.9 147.6 1.1 4.4 sign 536 0.65
+  notehead 142.4 166.9 2.7 1.6 sign 156 0.65
+  accid 140.9 165.5 1.1 4.4 sign 536 0.65
+  barLine 181.8 147.3 0.2 6.7 drawn 24
+  barLine 181.8 163.5 0.2 6.7 drawn 24
+  barLine 181.8 153.8 0.2 10 drawn 24
+line 5: 5 bars ["45.2", "80.5", "116.9", "146.7", "182"], scale 1, staves ["183.1", "205.7"], from 178 to 205.9, right 182.1, 24 notes, touching []
+  words mNum "24" moved 0 -0.8
+  system 0 182.9 0.2 22.9 drawn 24
+  grpSym -2.4 194.3 1.8 11.3 filled 16 round
+  grpSym -2.4 183.1 1.8 11.3 filled 16 round
+  mNum -1.6 178 3.2 2.1 "2"
+  clef 1.1 180.8 4.4 11.4 sign 74 0.65
+  keyAccid 7.1 180.8 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 183.2 1.6 4.5 sign 537 0.65
+  keyAccid 11 180 1.6 4.5 sign 537 0.65
+  keyAccid 13 182.4 1.6 4.5 sign 537 0.65
+  notehead 17.2 183.1 1.9 1.6 sign 157 0.65
+  stem 17.2 184.1 0.2 5.6 drawn 16
+  rest 33.1 185.4 1.8 0.9 sign 995 0.65
+  clef 1 199.2 4.5 5.8 sign 92 0.65
+  keyAccid 7.1 198.6 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 201 1.6 4.5 sign 537 0.65
+  keyAccid 11 197.8 1.6 4.5 sign 537 0.65
+  keyAccid 13 200.2 1.6 4.5 sign 537 0.65
+  rest 17.2 200.1 1.7 4.9 sign 996 0.65
+  notehead 25.2 202.5 1.9 1.6 sign 158 0.65
+  stem 26.9 197.6 0.2 5.6 drawn 16
+  accid 23.7 201.1 1.1 4.4 sign 536 0.65
+  notehead 33.1 199.3 1.9 1.6 sign 157 0.65
+  stem 33.1 200.3 0.2 5.6 drawn 16
+  accid 31.6 197.9 1.1 4.4 sign 536 0.65
+  barLine 45 182.9 0.2 6.7 drawn 24
+  barLine 45 199.1 0.2 6.7 drawn 24
+  barLine 45 189.4 0.2 10 drawn 24
+  notehead 48.8 184.7 1.9 1.6 sign 158 0.65
+  stem 48.8 185.7 0.2 5.6 drawn 16
+  accid 47.3 183.3 1.1 4.4 sign 536 0.65
+  notehead 56.7 183.9 1.9 1.6 sign 158 0.65
+  stem 56.7 184.9 0.2 5.6 drawn 16
+  accid 55.2 182.5 1.1 4.4 sign 536 0.65
+  notehead 64.6 183.1 1.9 1.6 sign 158 0.65
+  stem 64.6 184.1 0.2 5.6 drawn 16
+  notehead 72.5 182.2 1.9 1.6 sign 158 0.65
+  stem 72.5 183.3 0.2 5.6 drawn 16
+  accid 71 180.8 1.1 4.4 sign 536 0.65
+  notehead 48.8 202.5 1.9 1.6 sign 157 0.65
+  stem 50.5 197.6 0.2 5.6 drawn 16
+  accid 47.3 201.1 1.1 4.4 sign 536 0.65
+  notehead 64.6 199.3 1.9 1.6 sign 157 0.65
+  stem 64.6 200.3 0.2 5.6 drawn 16
+  accid 63.1 197.9 1.1 4.4 sign 536 0.65
+  barLine 80.3 182.9 0.2 6.7 drawn 24
+  barLine 80.3 199.1 0.2 6.7 drawn 24
+  barLine 80.3 189.4 0.2 10 drawn 24
+  beam 84.1 187.5 15.6 2.4 filled 0
+  notehead 84.1 181.4 1.9 1.6 sign 158 0.65
+  stem 84.1 182.4 0.2 5.8 drawn 16
+  accid 82.6 180 1.1 4.4 sign 536 0.65
+  notehead 89.3 182.2 1.9 1.6 sign 158 0.65
+  stem 89.3 183.3 0.2 5.6 drawn 16
+  accid 87.8 180.8 1.1 4.4 sign 536 0.65
+  notehead 94.4 183.1 1.9 1.6 sign 158 0.65
+  stem 94.4 184.1 0.2 5.3 drawn 16
+  notehead 99.6 183.9 1.9 1.6 sign 158 0.65
+  stem 99.6 184.9 0.2 5 drawn 16
+  accid 98.1 182.5 1.1 4.4 sign 536 0.65
+  notehead 104.7 184.7 1.9 1.6 sign 157 0.65
+  stem 104.7 185.7 0.2 5.6 drawn 16
+  accid 103.2 183.3 1.1 4.4 sign 536 0.65
+  notehead 84.1 202.5 2.7 1.6 sign 156 0.65
+  accid 82.6 201.1 1.1 4.4 sign 536 0.65
+  barLine 116.6 182.9 0.2 6.7 drawn 24
+  barLine 116.6 199.1 0.2 6.7 drawn 24
+  barLine 116.6 189.4 0.2 10 drawn 24
+  notehead 118.7 183.1 1.9 1.6 sign 157 0.65
+  stem 118.7 184.1 0.2 5.6 drawn 16
+  rest 134.6 185.4 1.8 0.9 sign 995 0.65
+  rest 118.7 200.1 1.7 4.9 sign 996 0.65
+  notehead 126.7 202.5 1.9 1.6 sign 158 0.65
+  stem 128.4 197.6 0.2 5.6 drawn 16
+  accid 125.2 201.1 1.1 4.4 sign 536 0.65
+  notehead 134.6 199.3 1.9 1.6 sign 157 0.65
+  stem 134.6 200.3 0.2 5.6 drawn 16
+  accid 133.1 197.9 1.1 4.4 sign 536 0.65
+  barLine 146.5 182.9 0.2 6.7 drawn 24
+  barLine 146.5 199.1 0.2 6.7 drawn 24
+  barLine 146.5 189.4 0.2 10 drawn 24
+  notehead 150.3 184.7 1.9 1.6 sign 158 0.65
+  stem 150.3 185.7 0.2 5.6 drawn 16
+  accid 148.8 183.3 1.1 4.4 sign 536 0.65
+  notehead 158.2 183.9 1.9 1.6 sign 158 0.65
+  stem 158.2 184.9 0.2 5.6 drawn 16
+  accid 156.7 182.5 1.1 4.4 sign 536 0.65
+  notehead 166.1 183.1 1.9 1.6 sign 158 0.65
+  stem 166.1 184.1 0.2 5.6 drawn 16
+  notehead 174 182.2 1.9 1.6 sign 158 0.65
+  stem 174 183.3 0.2 5.6 drawn 16
+  accid 172.5 180.8 1.1 4.4 sign 536 0.65
+  notehead 150.3 202.5 1.9 1.6 sign 157 0.65
+  stem 152 197.6 0.2 5.6 drawn 16
+  accid 148.8 201.1 1.1 4.4 sign 536 0.65
+  notehead 166.1 199.3 1.9 1.6 sign 157 0.65
+  stem 166.1 200.3 0.2 5.6 drawn 16
+  accid 164.6 197.9 1.1 4.4 sign 536 0.65
+  barLine 181.8 182.9 0.2 6.7 drawn 24
+  barLine 181.8 199.1 0.2 6.7 drawn 24
+  barLine 181.8 189.4 0.2 10 drawn 24
+line 6: 4 bars ["59.3", "95.4", "138.1", "182"], scale 1, staves ["218.7", "241.4"], from 213.6 to 241.5, right 182.1, 21 notes, touching []
+  words mNum "29" moved 0 -0.8
+  system 0 218.6 0.2 22.9 drawn 24
+  grpSym -2.4 230 1.8 11.3 filled 16 round
+  grpSym -2.4 218.8 1.8 11.3 filled 16 round
+  mNum -1.7 213.6 3.4 2.2 "2"
+  clef 1.1 216.4 4.4 11.4 sign 74 0.65
+  keyAccid 7.1 216.4 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 218.9 1.6 4.5 sign 537 0.65
+  keyAccid 11 215.6 1.6 4.5 sign 537 0.65
+  keyAccid 13 218 1.6 4.5 sign 537 0.65
+  beam 19.7 223.2 18.9 2.4 filled 0
+  notehead 19.7 217.1 1.9 1.6 sign 158 0.65
+  stem 19.7 218.1 0.2 5.8 drawn 16
+  accid 18.2 215.7 1.1 4.4 sign 536 0.65
+  notehead 25.9 217.9 1.9 1.6 sign 158 0.65
+  stem 25.9 218.9 0.2 5.5 drawn 16
+  accid 24.4 216.5 1.1 4.4 sign 536 0.65
+  notehead 32.2 218.7 1.9 1.6 sign 158 0.65
+  stem 32.2 219.7 0.2 5.3 drawn 16
+  notehead 38.4 219.5 1.9 1.6 sign 158 0.65
+  stem 38.4 220.5 0.2 5 drawn 16
+  accid 36.9 218.1 1.1 4.4 sign 536 0.65
+  notehead 44.7 220.3 1.9 1.6 sign 157 0.65
+  stem 44.7 221.3 0.2 5.6 drawn 16
+  accid 43.2 218.9 1.1 4.4 sign 536 0.65
+  clef 1 234.8 4.5 5.8 sign 92 0.65
+  keyAccid 7.1 234.2 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 236.7 1.6 4.5 sign 537 0.65
+  keyAccid 11 233.4 1.6 4.5 sign 537 0.65
+  keyAccid 13 235.9 1.6 4.5 sign 537 0.65
+  notehead 19.7 238.1 2.7 1.6 sign 156 0.65
+  accid 18.2 236.7 1.1 4.4 sign 536 0.65
+  barLine 59.1 218.6 0.2 6.7 drawn 24
+  barLine 59.1 234.8 0.2 6.7 drawn 24
+  barLine 59.1 225.1 0.2 10 drawn 24
+  notehead 61.6 218.7 1.9 1.6 sign 157 0.65
+  stem 61.6 219.7 0.2 5.6 drawn 16
+  rest 80.7 221 1.8 0.9 sign 995 0.65
+  rest 61.6 235.7 1.7 4.9 sign 996 0.65
+  notehead 71.1 238.1 1.9 1.6 sign 158 0.65
+  stem 72.9 233.2 0.2 5.6 drawn 16
+  accid 69.7 236.7 1.1 4.4 sign 536 0.65
+  notehead 80.7 234.9 1.9 1.6 sign 157 0.65
+  stem 80.7 235.9 0.2 5.6 drawn 16
+  accid 79.2 233.5 1.1 4.4 sign 536 0.65
+  barLine 95.1 218.6 0.2 6.7 drawn 24
+  barLine 95.1 234.8 0.2 6.7 drawn 24
+  barLine 95.1 225.1 0.2 10 drawn 24
+  notehead 99.7 220.3 1.9 1.6 sign 158 0.65
+  stem 99.7 221.3 0.2 5.6 drawn 16
+  accid 98.2 218.9 1.1 4.4 sign 536 0.65
+  notehead 109.3 219.5 1.9 1.6 sign 158 0.65
+  stem 109.3 220.5 0.2 5.6 drawn 16
+  accid 107.8 218.1 1.1 4.4 sign 536 0.65
+  notehead 118.8 218.7 1.9 1.6 sign 158 0.65
+  stem 118.8 219.7 0.2 5.6 drawn 16
+  notehead 128.4 217.9 1.9 1.6 sign 158 0.65
+  stem 128.4 218.9 0.2 5.6 drawn 16
+  accid 126.9 216.5 1.1 4.4 sign 536 0.65
+  notehead 99.7 238.1 1.9 1.6 sign 157 0.65
+  stem 101.5 233.2 0.2 5.6 drawn 16
+  accid 98.2 236.7 1.1 4.4 sign 536 0.65
+  notehead 118.8 234.9 1.9 1.6 sign 157 0.65
+  stem 118.8 235.9 0.2 5.6 drawn 16
+  accid 117.3 233.5 1.1 4.4 sign 536 0.65
+  barLine 137.8 218.6 0.2 6.7 drawn 24
+  barLine 137.8 234.8 0.2 6.7 drawn 24
+  barLine 137.8 225.1 0.2 10 drawn 24
+  beam 142.4 223.2 18.9 2.4 filled 0
+  notehead 142.4 217.1 1.9 1.6 sign 158 0.65
+  stem 142.4 218.1 0.2 5.8 drawn 16
+  accid 140.9 215.7 1.1 4.4 sign 536 0.65
+  notehead 148.6 217.9 1.9 1.6 sign 158 0.65
+  stem 148.6 218.9 0.2 5.5 drawn 16
+  accid 147.1 216.5 1.1 4.4 sign 536 0.65
+  notehead 154.9 218.7 1.9 1.6 sign 158 0.65
+  stem 154.9 219.7 0.2 5.3 drawn 16
+  notehead 161.1 219.5 1.9 1.6 sign 158 0.65
+  stem 161.1 220.5 0.2 5 drawn 16
+  accid 159.6 218.1 1.1 4.4 sign 536 0.65
+  notehead 167.4 220.3 1.9 1.6 sign 157 0.65
+  stem 167.4 221.3 0.2 5.6 drawn 16
+  accid 165.9 218.9 1.1 4.4 sign 536 0.65
+  notehead 142.4 238.1 2.7 1.6 sign 156 0.65
+  accid 140.9 236.7 1.1 4.4 sign 536 0.65
+  barLine 181.8 218.6 0.2 6.7 drawn 24
+  barLine 181.8 234.8 0.2 6.7 drawn 24
+  barLine 181.8 225.1 0.2 10 drawn 24
+line 7: 5 bars ["45.2", "80.5", "116.9", "146.7", "182"], scale 1, staves ["254.3", "277"], from 249.3 to 277.1, right 182.1, 24 notes, touching []
+  words mNum "33" moved 0 -0.8
+  system 0 254.2 0.2 22.9 drawn 24
+  grpSym -2.4 265.6 1.8 11.3 filled 16 round
+  grpSym -2.4 254.4 1.8 11.3 filled 16 round
+  mNum -1.5 249.3 3.1 2.1 "2"
+  clef 1.1 252.1 4.4 11.4 sign 74 0.65
+  keyAccid 7.1 252.1 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 254.5 1.6 4.5 sign 537 0.65
+  keyAccid 11 251.3 1.6 4.5 sign 537 0.65
+  keyAccid 13 253.7 1.6 4.5 sign 537 0.65
+  notehead 17.2 254.3 1.9 1.6 sign 157 0.65
+  stem 17.2 255.3 0.2 5.6 drawn 16
+  rest 33.1 256.7 1.8 0.9 sign 995 0.65
+  clef 1 270.5 4.5 5.8 sign 92 0.65
+  keyAccid 7.1 269.9 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 272.3 1.6 4.5 sign 537 0.65
+  keyAccid 11 269.1 1.6 4.5 sign 537 0.65
+  keyAccid 13 271.5 1.6 4.5 sign 537 0.65
+  rest 17.2 271.4 1.7 4.9 sign 996 0.65
+  notehead 25.2 273.8 1.9 1.6 sign 158 0.65
+  stem 26.9 268.8 0.2 5.6 drawn 16
+  accid 23.7 272.4 1.1 4.4 sign 536 0.65
+  notehead 33.1 270.5 1.9 1.6 sign 157 0.65
+  stem 33.1 271.5 0.2 5.6 drawn 16
+  accid 31.6 269.1 1.1 4.4 sign 536 0.65
+  barLine 45 254.2 0.2 6.7 drawn 24
+  barLine 45 270.4 0.2 6.7 drawn 24
+  barLine 45 260.7 0.2 10 drawn 24
+  notehead 48.8 256 1.9 1.6 sign 158 0.65
+  stem 48.8 257 0.2 5.6 drawn 16
+  accid 47.3 254.6 1.1 4.4 sign 536 0.65
+  notehead 56.7 255.1 1.9 1.6 sign 158 0.65
+  stem 56.7 256.2 0.2 5.6 drawn 16
+  accid 55.2 253.7 1.1 4.4 sign 536 0.65
+  notehead 64.6 254.3 1.9 1.6 sign 158 0.65
+  stem 64.6 255.3 0.2 5.6 drawn 16
+  notehead 72.5 253.5 1.9 1.6 sign 158 0.65
+  stem 72.5 254.5 0.2 5.6 drawn 16
+  accid 71 252.1 1.1 4.4 sign 536 0.65
+  notehead 48.8 273.8 1.9 1.6 sign 157 0.65
+  stem 50.5 268.8 0.2 5.6 drawn 16
+  accid 47.3 272.4 1.1 4.4 sign 536 0.65
+  notehead 64.6 270.5 1.9 1.6 sign 157 0.65
+  stem 64.6 271.5 0.2 5.6 drawn 16
+  accid 63.1 269.1 1.1 4.4 sign 536 0.65
+  barLine 80.3 254.2 0.2 6.7 drawn 24
+  barLine 80.3 270.4 0.2 6.7 drawn 24
+  barLine 80.3 260.7 0.2 10 drawn 24
+  beam 84.1 258.8 15.6 2.4 filled 0
+  notehead 84.1 252.7 1.9 1.6 sign 158 0.65
+  stem 84.1 253.7 0.2 5.8 drawn 16
+  accid 82.6 251.3 1.1 4.4 sign 536 0.65
+  notehead 89.3 253.5 1.9 1.6 sign 158 0.65
+  stem 89.3 254.5 0.2 5.6 drawn 16
+  accid 87.8 252.1 1.1 4.4 sign 536 0.65
+  notehead 94.4 254.3 1.9 1.6 sign 158 0.65
+  stem 94.4 255.3 0.2 5.3 drawn 16
+  notehead 99.6 255.1 1.9 1.6 sign 158 0.65
+  stem 99.6 256.2 0.2 5 drawn 16
+  accid 98.1 253.7 1.1 4.4 sign 536 0.65
+  notehead 104.7 256 1.9 1.6 sign 157 0.65
+  stem 104.7 257 0.2 5.6 drawn 16
+  accid 103.2 254.6 1.1 4.4 sign 536 0.65
+  notehead 84.1 273.8 2.7 1.6 sign 156 0.65
+  accid 82.6 272.4 1.1 4.4 sign 536 0.65
+  barLine 116.6 254.2 0.2 6.7 drawn 24
+  barLine 116.6 270.4 0.2 6.7 drawn 24
+  barLine 116.6 260.7 0.2 10 drawn 24
+  notehead 118.7 254.3 1.9 1.6 sign 157 0.65
+  stem 118.7 255.3 0.2 5.6 drawn 16
+  rest 134.6 256.7 1.8 0.9 sign 995 0.65
+  rest 118.7 271.4 1.7 4.9 sign 996 0.65
+  notehead 126.7 273.8 1.9 1.6 sign 158 0.65
+  stem 128.4 268.8 0.2 5.6 drawn 16
+  accid 125.2 272.4 1.1 4.4 sign 536 0.65
+  notehead 134.6 270.5 1.9 1.6 sign 157 0.65
+  stem 134.6 271.5 0.2 5.6 drawn 16
+  accid 133.1 269.1 1.1 4.4 sign 536 0.65
+  barLine 146.5 254.2 0.2 6.7 drawn 24
+  barLine 146.5 270.4 0.2 6.7 drawn 24
+  barLine 146.5 260.7 0.2 10 drawn 24
+  notehead 150.3 256 1.9 1.6 sign 158 0.65
+  stem 150.3 257 0.2 5.6 drawn 16
+  accid 148.8 254.6 1.1 4.4 sign 536 0.65
+  notehead 158.2 255.1 1.9 1.6 sign 158 0.65
+  stem 158.2 256.2 0.2 5.6 drawn 16
+  accid 156.7 253.7 1.1 4.4 sign 536 0.65
+  notehead 166.1 254.3 1.9 1.6 sign 158 0.65
+  stem 166.1 255.3 0.2 5.6 drawn 16
+  notehead 174 253.5 1.9 1.6 sign 158 0.65
+  stem 174 254.5 0.2 5.6 drawn 16
+  accid 172.5 252.1 1.1 4.4 sign 536 0.65
+  notehead 150.3 273.8 1.9 1.6 sign 157 0.65
+  stem 152 268.8 0.2 5.6 drawn 16
+  accid 148.8 272.4 1.1 4.4 sign 536 0.65
+  notehead 166.1 270.5 1.9 1.6 sign 157 0.65
+  stem 166.1 271.5 0.2 5.6 drawn 16
+  accid 164.6 269.1 1.1 4.4 sign 536 0.65
+  barLine 181.8 254.2 0.2 6.7 drawn 24
+  barLine 181.8 270.4 0.2 6.7 drawn 24
+  barLine 181.8 260.7 0.2 10 drawn 24
+line 8: 4 bars ["59.3", "95.4", "138.1", "182"], scale 1, staves ["290", "312.7"], from 284.9 to 312.8, right 182.1, 21 notes, touching []
+  words mNum "38" moved 0 -0.8
+  system 0 289.9 0.2 22.9 drawn 24
+  grpSym -2.4 301.2 1.8 11.3 filled 16 round
+  grpSym -2.4 290.1 1.8 11.3 filled 16 round
+  mNum -1.6 284.9 3.3 2.1 "2"
+  clef 1.1 287.7 4.4 11.4 sign 74 0.65
+  keyAccid 7.1 287.7 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 290.1 1.6 4.5 sign 537 0.65
+  keyAccid 11 286.9 1.6 4.5 sign 537 0.65
+  keyAccid 13 289.3 1.6 4.5 sign 537 0.65
+  beam 19.7 294.4 18.9 2.4 filled 0
+  notehead 19.7 288.4 1.9 1.6 sign 158 0.65
+  stem 19.7 289.4 0.2 5.8 drawn 16
+  accid 18.2 287 1.1 4.4 sign 536 0.65
+  notehead 25.9 289.2 1.9 1.6 sign 158 0.65
+  stem 25.9 290.2 0.2 5.5 drawn 16
+  accid 24.4 287.8 1.1 4.4 sign 536 0.65
+  notehead 32.2 290 1.9 1.6 sign 158 0.65
+  stem 32.2 291 0.2 5.3 drawn 16
+  notehead 38.4 290.8 1.9 1.6 sign 158 0.65
+  stem 38.4 291.8 0.2 5 drawn 16
+  accid 36.9 289.4 1.1 4.4 sign 536 0.65
+  notehead 44.7 291.6 1.9 1.6 sign 157 0.65
+  stem 44.7 292.6 0.2 5.6 drawn 16
+  accid 43.2 290.2 1.1 4.4 sign 536 0.65
+  clef 1 306.1 4.5 5.8 sign 92 0.65
+  keyAccid 7.1 305.5 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 308 1.6 4.5 sign 537 0.65
+  keyAccid 11 304.7 1.6 4.5 sign 537 0.65
+  keyAccid 13 307.1 1.6 4.5 sign 537 0.65
+  notehead 19.7 309.4 2.7 1.6 sign 156 0.65
+  accid 18.2 308 1.1 4.4 sign 536 0.65
+  barLine 59.1 289.9 0.2 6.7 drawn 24
+  barLine 59.1 306.1 0.2 6.7 drawn 24
+  barLine 59.1 296.3 0.2 10 drawn 24
+  notehead 61.6 290 1.9 1.6 sign 157 0.65
+  stem 61.6 291 0.2 5.6 drawn 16
+  rest 80.7 292.3 1.8 0.9 sign 995 0.65
+  rest 61.6 307 1.7 4.9 sign 996 0.65
+  notehead 71.1 309.4 1.9 1.6 sign 158 0.65
+  stem 72.9 304.5 0.2 5.6 drawn 16
+  accid 69.7 308 1.1 4.4 sign 536 0.65
+  notehead 80.7 306.2 1.9 1.6 sign 157 0.65
+  stem 80.7 307.2 0.2 5.6 drawn 16
+  accid 79.2 304.8 1.1 4.4 sign 536 0.65
+  barLine 95.1 289.9 0.2 6.7 drawn 24
+  barLine 95.1 306.1 0.2 6.7 drawn 24
+  barLine 95.1 296.3 0.2 10 drawn 24
+  notehead 99.7 291.6 1.9 1.6 sign 158 0.65
+  stem 99.7 292.6 0.2 5.6 drawn 16
+  accid 98.2 290.2 1.1 4.4 sign 536 0.65
+  notehead 109.3 290.8 1.9 1.6 sign 158 0.65
+  stem 109.3 291.8 0.2 5.6 drawn 16
+  accid 107.8 289.4 1.1 4.4 sign 536 0.65
+  notehead 118.8 290 1.9 1.6 sign 158 0.65
+  stem 118.8 291 0.2 5.6 drawn 16
+  notehead 128.4 289.2 1.9 1.6 sign 158 0.65
+  stem 128.4 290.2 0.2 5.6 drawn 16
+  accid 126.9 287.8 1.1 4.4 sign 536 0.65
+  notehead 99.7 309.4 1.9 1.6 sign 157 0.65
+  stem 101.5 304.5 0.2 5.6 drawn 16
+  accid 98.2 308 1.1 4.4 sign 536 0.65
+  notehead 118.8 306.2 1.9 1.6 sign 157 0.65
+  stem 118.8 307.2 0.2 5.6 drawn 16
+  accid 117.3 304.8 1.1 4.4 sign 536 0.65
+  barLine 137.8 289.9 0.2 6.7 drawn 24
+  barLine 137.8 306.1 0.2 6.7 drawn 24
+  barLine 137.8 296.3 0.2 10 drawn 24
+  beam 142.4 294.4 18.9 2.4 filled 0
+  notehead 142.4 288.4 1.9 1.6 sign 158 0.65
+  stem 142.4 289.4 0.2 5.8 drawn 16
+  accid 140.9 287 1.1 4.4 sign 536 0.65
+  notehead 148.6 289.2 1.9 1.6 sign 158 0.65
+  stem 148.6 290.2 0.2 5.5 drawn 16
+  accid 147.1 287.8 1.1 4.4 sign 536 0.65
+  notehead 154.9 290 1.9 1.6 sign 158 0.65
+  stem 154.9 291 0.2 5.3 drawn 16
+  notehead 161.1 290.8 1.9 1.6 sign 158 0.65
+  stem 161.1 291.8 0.2 5 drawn 16
+  accid 159.6 289.4 1.1 4.4 sign 536 0.65
+  notehead 167.4 291.6 1.9 1.6 sign 157 0.65
+  stem 167.4 292.6 0.2 5.6 drawn 16
+  accid 165.9 290.2 1.1 4.4 sign 536 0.65
+  notehead 142.4 309.4 2.7 1.6 sign 156 0.65
+  accid 140.9 308 1.1 4.4 sign 536 0.65
+  barLine 181.8 289.9 0.2 6.7 drawn 24
+  barLine 181.8 306.1 0.2 6.7 drawn 24
+  barLine 181.8 296.3 0.2 10 drawn 24
+line 9: 5 bars ["45.2", "80.5", "116.9", "146.7", "182"], scale 1, staves ["325.6", "348.3"], from 320.6 to 348.4, right 182.1, 24 notes, touching []
+  words mNum "42" moved 0 -0.8
+  system 0 325.5 0.2 22.9 drawn 24
+  grpSym -2.4 336.9 1.8 11.3 filled 16 round
+  grpSym -2.4 325.7 1.8 11.3 filled 16 round
+  mNum -1.6 320.6 3.2 2.1 "2"
+  clef 1.1 323.3 4.4 11.4 sign 74 0.65
+  keyAccid 7.1 323.3 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 325.8 1.6 4.5 sign 537 0.65
+  keyAccid 11 322.5 1.6 4.5 sign 537 0.65
+  keyAccid 13 325 1.6 4.5 sign 537 0.65
+  notehead 17.2 325.6 1.9 1.6 sign 157 0.65
+  stem 17.2 326.6 0.2 5.6 drawn 16
+  rest 33.1 327.9 1.8 0.9 sign 995 0.65
+  clef 1 341.7 4.5 5.8 sign 92 0.65
+  keyAccid 7.1 341.2 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 343.6 1.6 4.5 sign 537 0.65
+  keyAccid 11 340.4 1.6 4.5 sign 537 0.65
+  keyAccid 13 342.8 1.6 4.5 sign 537 0.65
+  rest 17.2 342.6 1.7 4.9 sign 996 0.65
+  notehead 25.2 345.1 1.9 1.6 sign 158 0.65
+  stem 26.9 340.1 0.2 5.6 drawn 16
+  accid 23.7 343.7 1.1 4.4 sign 536 0.65
+  notehead 33.1 341.8 1.9 1.6 sign 157 0.65
+  stem 33.1 342.8 0.2 5.6 drawn 16
+  accid 31.6 340.4 1.1 4.4 sign 536 0.65
+  barLine 45 325.5 0.2 6.7 drawn 24
+  barLine 45 341.7 0.2 6.7 drawn 24
+  barLine 45 332 0.2 10 drawn 24
+  notehead 48.8 327.2 1.9 1.6 sign 158 0.65
+  stem 48.8 328.2 0.2 5.6 drawn 16
+  accid 47.3 325.8 1.1 4.4 sign 536 0.65
+  notehead 56.7 326.4 1.9 1.6 sign 158 0.65
+  stem 56.7 327.4 0.2 5.6 drawn 16
+  accid 55.2 325 1.1 4.4 sign 536 0.65
+  notehead 64.6 325.6 1.9 1.6 sign 158 0.65
+  stem 64.6 326.6 0.2 5.6 drawn 16
+  notehead 72.5 324.8 1.9 1.6 sign 158 0.65
+  stem 72.5 325.8 0.2 5.6 drawn 16
+  accid 71 323.4 1.1 4.4 sign 536 0.65
+  notehead 48.8 345.1 1.9 1.6 sign 157 0.65
+  stem 50.5 340.1 0.2 5.6 drawn 16
+  accid 47.3 343.7 1.1 4.4 sign 536 0.65
+  notehead 64.6 341.8 1.9 1.6 sign 157 0.65
+  stem 64.6 342.8 0.2 5.6 drawn 16
+  accid 63.1 340.4 1.1 4.4 sign 536 0.65
+  barLine 80.3 325.5 0.2 6.7 drawn 24
+  barLine 80.3 341.7 0.2 6.7 drawn 24
+  barLine 80.3 332 0.2 10 drawn 24
+  beam 84.1 330.1 15.6 2.4 filled 0
+  notehead 84.1 324 1.9 1.6 sign 158 0.65
+  stem 84.1 325 0.2 5.8 drawn 16
+  accid 82.6 322.6 1.1 4.4 sign 536 0.65
+  notehead 89.3 324.8 1.9 1.6 sign 158 0.65
+  stem 89.3 325.8 0.2 5.6 drawn 16
+  accid 87.8 323.4 1.1 4.4 sign 536 0.65
+  notehead 94.4 325.6 1.9 1.6 sign 158 0.65
+  stem 94.4 326.6 0.2 5.3 drawn 16
+  notehead 99.6 326.4 1.9 1.6 sign 158 0.65
+  stem 99.6 327.4 0.2 5 drawn 16
+  accid 98.1 325 1.1 4.4 sign 536 0.65
+  notehead 104.7 327.2 1.9 1.6 sign 157 0.65
+  stem 104.7 328.2 0.2 5.6 drawn 16
+  accid 103.2 325.8 1.1 4.4 sign 536 0.65
+  notehead 84.1 345.1 2.7 1.6 sign 156 0.65
+  accid 82.6 343.7 1.1 4.4 sign 536 0.65
+  barLine 116.6 325.5 0.2 6.7 drawn 24
+  barLine 116.6 341.7 0.2 6.7 drawn 24
+  barLine 116.6 332 0.2 10 drawn 24
+  notehead 118.7 325.6 1.9 1.6 sign 157 0.65
+  stem 118.7 326.6 0.2 5.6 drawn 16
+  rest 134.6 327.9 1.8 0.9 sign 995 0.65
+  rest 118.7 342.6 1.7 4.9 sign 996 0.65
+  notehead 126.7 345.1 1.9 1.6 sign 158 0.65
+  stem 128.4 340.1 0.2 5.6 drawn 16
+  accid 125.2 343.7 1.1 4.4 sign 536 0.65
+  notehead 134.6 341.8 1.9 1.6 sign 157 0.65
+  stem 134.6 342.8 0.2 5.6 drawn 16
+  accid 133.1 340.4 1.1 4.4 sign 536 0.65
+  barLine 146.5 325.5 0.2 6.7 drawn 24
+  barLine 146.5 341.7 0.2 6.7 drawn 24
+  barLine 146.5 332 0.2 10 drawn 24
+  notehead 150.3 327.2 1.9 1.6 sign 158 0.65
+  stem 150.3 328.2 0.2 5.6 drawn 16
+  accid 148.8 325.8 1.1 4.4 sign 536 0.65
+  notehead 158.2 326.4 1.9 1.6 sign 158 0.65
+  stem 158.2 327.4 0.2 5.6 drawn 16
+  accid 156.7 325 1.1 4.4 sign 536 0.65
+  notehead 166.1 325.6 1.9 1.6 sign 158 0.65
+  stem 166.1 326.6 0.2 5.6 drawn 16
+  notehead 174 324.8 1.9 1.6 sign 158 0.65
+  stem 174 325.8 0.2 5.6 drawn 16
+  accid 172.5 323.4 1.1 4.4 sign 536 0.65
+  notehead 150.3 345.1 1.9 1.6 sign 157 0.65
+  stem 152 340.1 0.2 5.6 drawn 16
+  accid 148.8 343.7 1.1 4.4 sign 536 0.65
+  notehead 166.1 341.8 1.9 1.6 sign 157 0.65
+  stem 166.1 342.8 0.2 5.6 drawn 16
+  accid 164.6 340.4 1.1 4.4 sign 536 0.65
+  barLine 181.8 325.5 0.2 6.7 drawn 24
+  barLine 181.8 341.7 0.2 6.7 drawn 24
+  barLine 181.8 332 0.2 10 drawn 24
+line 10: 4 bars ["59.3", "95.4", "138.1", "182"], scale 1, staves ["361.3", "383.9"], from 356.2 to 384.1, right 182.1, 21 notes, touching []
+  words mNum "47" moved 0 -0.8
+  system 0 361.1 0.2 22.9 drawn 24
+  grpSym -2.4 372.5 1.8 11.3 filled 16 round
+  grpSym -2.4 361.3 1.8 11.3 filled 16 round
+  mNum -1.5 356.2 3.3 2.1 "2"
+  clef 1.1 359 4.4 11.4 sign 74 0.65
+  keyAccid 7.1 359 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 361.4 1.6 4.5 sign 537 0.65
+  keyAccid 11 358.2 1.6 4.5 sign 537 0.65
+  keyAccid 13 360.6 1.6 4.5 sign 537 0.65
+  beam 19.7 365.7 18.9 2.4 filled 0
+  notehead 19.7 359.6 1.9 1.6 sign 158 0.65
+  stem 19.7 360.6 0.2 5.8 drawn 16
+  accid 18.2 358.2 1.1 4.4 sign 536 0.65
+  notehead 25.9 360.4 1.9 1.6 sign 158 0.65
+  stem 25.9 361.5 0.2 5.5 drawn 16
+  accid 24.4 359 1.1 4.4 sign 536 0.65
+  notehead 32.2 361.3 1.9 1.6 sign 158 0.65
+  stem 32.2 362.3 0.2 5.3 drawn 16
+  notehead 38.4 362.1 1.9 1.6 sign 158 0.65
+  stem 38.4 363.1 0.2 5 drawn 16
+  accid 36.9 360.7 1.1 4.4 sign 536 0.65
+  notehead 44.7 362.9 1.9 1.6 sign 157 0.65
+  stem 44.7 363.9 0.2 5.6 drawn 16
+  accid 43.2 361.5 1.1 4.4 sign 536 0.65
+  clef 1 377.4 4.5 5.8 sign 92 0.65
+  keyAccid 7.1 376.8 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 379.2 1.6 4.5 sign 537 0.65
+  keyAccid 11 376 1.6 4.5 sign 537 0.65
+  keyAccid 13 378.4 1.6 4.5 sign 537 0.65
+  notehead 19.7 380.7 2.7 1.6 sign 156 0.65
+  accid 18.2 379.3 1.1 4.4 sign 536 0.65
+  barLine 59.1 361.1 0.2 6.7 drawn 24
+  barLine 59.1 377.3 0.2 6.7 drawn 24
+  barLine 59.1 367.6 0.2 10 drawn 24
+  notehead 61.6 361.3 1.9 1.6 sign 157 0.65
+  stem 61.6 362.3 0.2 5.6 drawn 16
+  rest 80.7 363.6 1.8 0.9 sign 995 0.65
+  rest 61.6 378.3 1.7 4.9 sign 996 0.65
+  notehead 71.1 380.7 1.9 1.6 sign 158 0.65
+  stem 72.9 375.8 0.2 5.6 drawn 16
+  accid 69.7 379.3 1.1 4.4 sign 536 0.65
+  notehead 80.7 377.5 1.9 1.6 sign 157 0.65
+  stem 80.7 378.5 0.2 5.6 drawn 16
+  accid 79.2 376.1 1.1 4.4 sign 536 0.65
+  barLine 95.1 361.1 0.2 6.7 drawn 24
+  barLine 95.1 377.3 0.2 6.7 drawn 24
+  barLine 95.1 367.6 0.2 10 drawn 24
+  notehead 99.7 362.9 1.9 1.6 sign 158 0.65
+  stem 99.7 363.9 0.2 5.6 drawn 16
+  accid 98.2 361.5 1.1 4.4 sign 536 0.65
+  notehead 109.3 362.1 1.9 1.6 sign 158 0.65
+  stem 109.3 363.1 0.2 5.6 drawn 16
+  accid 107.8 360.7 1.1 4.4 sign 536 0.65
+  notehead 118.8 361.3 1.9 1.6 sign 158 0.65
+  stem 118.8 362.3 0.2 5.6 drawn 16
+  notehead 128.4 360.4 1.9 1.6 sign 158 0.65
+  stem 128.4 361.5 0.2 5.6 drawn 16
+  accid 126.9 359 1.1 4.4 sign 536 0.65
+  notehead 99.7 380.7 1.9 1.6 sign 157 0.65
+  stem 101.5 375.8 0.2 5.6 drawn 16
+  accid 98.2 379.3 1.1 4.4 sign 536 0.65
+  notehead 118.8 377.5 1.9 1.6 sign 157 0.65
+  stem 118.8 378.5 0.2 5.6 drawn 16
+  accid 117.3 376.1 1.1 4.4 sign 536 0.65
+  barLine 137.8 361.1 0.2 6.7 drawn 24
+  barLine 137.8 377.3 0.2 6.7 drawn 24
+  barLine 137.8 367.6 0.2 10 drawn 24
+  beam 142.4 365.7 18.9 2.4 filled 0
+  notehead 142.4 359.6 1.9 1.6 sign 158 0.65
+  stem 142.4 360.6 0.2 5.8 drawn 16
+  accid 140.9 358.2 1.1 4.4 sign 536 0.65
+  notehead 148.6 360.4 1.9 1.6 sign 158 0.65
+  stem 148.6 361.5 0.2 5.5 drawn 16
+  accid 147.1 359 1.1 4.4 sign 536 0.65
+  notehead 154.9 361.3 1.9 1.6 sign 158 0.65
+  stem 154.9 362.3 0.2 5.3 drawn 16
+  notehead 161.1 362.1 1.9 1.6 sign 158 0.65
+  stem 161.1 363.1 0.2 5 drawn 16
+  accid 159.6 360.7 1.1 4.4 sign 536 0.65
+  notehead 167.4 362.9 1.9 1.6 sign 157 0.65
+  stem 167.4 363.9 0.2 5.6 drawn 16
+  accid 165.9 361.5 1.1 4.4 sign 536 0.65
+  notehead 142.4 380.7 2.7 1.6 sign 156 0.65
+  accid 140.9 379.3 1.1 4.4 sign 536 0.65
+  barLine 181.8 361.1 0.2 6.7 drawn 24
+  barLine 181.8 377.3 0.2 6.7 drawn 24
+  barLine 181.8 367.6 0.2 10 drawn 24
+line 11: 5 bars ["45.2", "80.5", "116.9", "146.7", "182"], scale 1, staves ["396.9", "419.6"], from 391.7 to 419.7, right 182.1, 24 notes, touching []
+  words mNum "51" moved 0 -0.8
+  system 0 396.8 0.2 22.9 drawn 24
+  grpSym -2.4 408.2 1.8 11.3 filled 16 round
+  grpSym -2.4 397 1.8 11.3 filled 16 round
+  mNum -1.2 391.7 2.5 2.2 "2"
+  clef 1.1 394.6 4.4 11.4 sign 74 0.65
+  keyAccid 7.1 394.6 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 397.1 1.6 4.5 sign 537 0.65
+  keyAccid 11 393.8 1.6 4.5 sign 537 0.65
+  keyAccid 13 396.2 1.6 4.5 sign 537 0.65
+  notehead 17.2 396.9 1.9 1.6 sign 157 0.65
+  stem 17.2 397.9 0.2 5.6 drawn 16
+  rest 33.1 399.2 1.8 0.9 sign 995 0.65
+  clef 1 413 4.5 5.8 sign 92 0.65
+  keyAccid 7.1 412.4 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 414.9 1.6 4.5 sign 537 0.65
+  keyAccid 11 411.6 1.6 4.5 sign 537 0.65
+  keyAccid 13 414.1 1.6 4.5 sign 537 0.65
+  rest 17.2 413.9 1.7 4.9 sign 996 0.65
+  notehead 25.2 416.3 1.9 1.6 sign 158 0.65
+  stem 26.9 411.4 0.2 5.6 drawn 16
+  accid 23.7 414.9 1.1 4.4 sign 536 0.65
+  notehead 33.1 413.1 1.9 1.6 sign 157 0.65
+  stem 33.1 414.1 0.2 5.6 drawn 16
+  accid 31.6 411.7 1.1 4.4 sign 536 0.65
+  barLine 45 396.8 0.2 6.7 drawn 24
+  barLine 45 413 0.2 6.7 drawn 24
+  barLine 45 403.3 0.2 10 drawn 24
+  notehead 48.8 398.5 1.9 1.6 sign 158 0.65
+  stem 48.8 399.5 0.2 5.6 drawn 16
+  accid 47.3 397.1 1.1 4.4 sign 536 0.65
+  notehead 56.7 397.7 1.9 1.6 sign 158 0.65
+  stem 56.7 398.7 0.2 5.6 drawn 16
+  accid 55.2 396.3 1.1 4.4 sign 536 0.65
+  notehead 64.6 396.9 1.9 1.6 sign 158 0.65
+  stem 64.6 397.9 0.2 5.6 drawn 16
+  notehead 72.5 396.1 1.9 1.6 sign 158 0.65
+  stem 72.5 397.1 0.2 5.6 drawn 16
+  accid 71 394.7 1.1 4.4 sign 536 0.65
+  notehead 48.8 416.3 1.9 1.6 sign 157 0.65
+  stem 50.5 411.4 0.2 5.6 drawn 16
+  accid 47.3 414.9 1.1 4.4 sign 536 0.65
+  notehead 64.6 413.1 1.9 1.6 sign 157 0.65
+  stem 64.6 414.1 0.2 5.6 drawn 16
+  accid 63.1 411.7 1.1 4.4 sign 536 0.65
+  barLine 80.3 396.8 0.2 6.7 drawn 24
+  barLine 80.3 413 0.2 6.7 drawn 24
+  barLine 80.3 403.3 0.2 10 drawn 24
+  beam 84.1 401.4 15.6 2.4 filled 0
+  notehead 84.1 395.3 1.9 1.6 sign 158 0.65
+  stem 84.1 396.3 0.2 5.8 drawn 16
+  accid 82.6 393.9 1.1 4.4 sign 536 0.65
+  notehead 89.3 396.1 1.9 1.6 sign 158 0.65
+  stem 89.3 397.1 0.2 5.6 drawn 16
+  accid 87.8 394.7 1.1 4.4 sign 536 0.65
+  notehead 94.4 396.9 1.9 1.6 sign 158 0.65
+  stem 94.4 397.9 0.2 5.3 drawn 16
+  notehead 99.6 397.7 1.9 1.6 sign 158 0.65
+  stem 99.6 398.7 0.2 5 drawn 16
+  accid 98.1 396.3 1.1 4.4 sign 536 0.65
+  notehead 104.7 398.5 1.9 1.6 sign 157 0.65
+  stem 104.7 399.5 0.2 5.6 drawn 16
+  accid 103.2 397.1 1.1 4.4 sign 536 0.65
+  notehead 84.1 416.3 2.7 1.6 sign 156 0.65
+  accid 82.6 414.9 1.1 4.4 sign 536 0.65
+  barLine 116.6 396.8 0.2 6.7 drawn 24
+  barLine 116.6 413 0.2 6.7 drawn 24
+  barLine 116.6 403.3 0.2 10 drawn 24
+  notehead 118.7 396.9 1.9 1.6 sign 157 0.65
+  stem 118.7 397.9 0.2 5.6 drawn 16
+  rest 134.6 399.2 1.8 0.9 sign 995 0.65
+  rest 118.7 413.9 1.7 4.9 sign 996 0.65
+  notehead 126.7 416.3 1.9 1.6 sign 158 0.65
+  stem 128.4 411.4 0.2 5.6 drawn 16
+  accid 125.2 414.9 1.1 4.4 sign 536 0.65
+  notehead 134.6 413.1 1.9 1.6 sign 157 0.65
+  stem 134.6 414.1 0.2 5.6 drawn 16
+  accid 133.1 411.7 1.1 4.4 sign 536 0.65
+  barLine 146.5 396.8 0.2 6.7 drawn 24
+  barLine 146.5 413 0.2 6.7 drawn 24
+  barLine 146.5 403.3 0.2 10 drawn 24
+  notehead 150.3 398.5 1.9 1.6 sign 158 0.65
+  stem 150.3 399.5 0.2 5.6 drawn 16
+  accid 148.8 397.1 1.1 4.4 sign 536 0.65
+  notehead 158.2 397.7 1.9 1.6 sign 158 0.65
+  stem 158.2 398.7 0.2 5.6 drawn 16
+  accid 156.7 396.3 1.1 4.4 sign 536 0.65
+  notehead 166.1 396.9 1.9 1.6 sign 158 0.65
+  stem 166.1 397.9 0.2 5.6 drawn 16
+  notehead 174 396.1 1.9 1.6 sign 158 0.65
+  stem 174 397.1 0.2 5.6 drawn 16
+  accid 172.5 394.7 1.1 4.4 sign 536 0.65
+  notehead 150.3 416.3 1.9 1.6 sign 157 0.65
+  stem 152 411.4 0.2 5.6 drawn 16
+  accid 148.8 414.9 1.1 4.4 sign 536 0.65
+  notehead 166.1 413.1 1.9 1.6 sign 157 0.65
+  stem 166.1 414.1 0.2 5.6 drawn 16
+  accid 164.6 411.7 1.1 4.4 sign 536 0.65
+  barLine 181.8 396.8 0.2 6.7 drawn 24
+  barLine 181.8 413 0.2 6.7 drawn 24
+  barLine 181.8 403.3 0.2 10 drawn 24
+line 12: 5 bars ["51.5", "81.2", "116.3", "152.4", "182"], scale 1, staves ["432.5", "455.2"], from 427.3 to 455.3, right 182.1, 24 notes, touching []
+  words mNum "56" moved 0 -0.8
+  system 0 432.4 0.2 22.9 drawn 24
+  grpSym -2.4 443.8 1.8 11.3 filled 16 round
+  grpSym -2.4 432.6 1.8 11.3 filled 16 round
+  mNum -1.6 427.3 3.3 2.2 "2"
+  clef 1.1 430.3 4.4 11.4 sign 74 0.65
+  keyAccid 7.1 430.3 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 432.7 1.6 4.5 sign 537 0.65
+  keyAccid 11 429.5 1.6 4.5 sign 537 0.65
+  keyAccid 13 431.9 1.6 4.5 sign 537 0.65
+  beam 18.9 437 15.5 2.4 filled 0
+  notehead 18.9 430.9 1.9 1.6 sign 158 0.65
+  stem 18.9 431.9 0.2 5.8 drawn 16
+  accid 17.4 429.5 1.1 4.4 sign 536 0.65
+  notehead 24.1 431.7 1.9 1.6 sign 158 0.65
+  stem 24.1 432.7 0.2 5.5 drawn 16
+  accid 22.6 430.3 1.1 4.4 sign 536 0.65
+  notehead 29.2 432.5 1.9 1.6 sign 158 0.65
+  stem 29.2 433.5 0.2 5.3 drawn 16
+  notehead 34.3 433.3 1.9 1.6 sign 158 0.65
+  stem 34.3 434.4 0.2 5 drawn 16
+  accid 32.8 431.9 1.1 4.4 sign 536 0.65
+  notehead 39.4 434.2 1.9 1.6 sign 157 0.65
+  stem 39.4 435.2 0.2 5.6 drawn 16
+  accid 37.9 432.8 1.1 4.4 sign 536 0.65
+  clef 1 448.7 4.5 5.8 sign 92 0.65
+  keyAccid 7.1 448.1 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 450.5 1.6 4.5 sign 537 0.65
+  keyAccid 11 447.3 1.6 4.5 sign 537 0.65
+  keyAccid 13 449.7 1.6 4.5 sign 537 0.65
+  notehead 18.9 452 2.7 1.6 sign 156 0.65
+  accid 17.4 450.6 1.1 4.4 sign 536 0.65
+  barLine 51.3 432.4 0.2 6.7 drawn 24
+  barLine 51.3 448.6 0.2 6.7 drawn 24
+  barLine 51.3 438.9 0.2 10 drawn 24
+  notehead 53.4 432.5 1.9 1.6 sign 157 0.65
+  stem 53.4 433.5 0.2 5.6 drawn 16
+  rest 69.1 434.9 1.8 0.9 sign 995 0.65
+  rest 53.4 449.6 1.7 4.9 sign 996 0.65
+  notehead 61.2 452 1.9 1.6 sign 158 0.65
+  stem 63 447 0.2 5.6 drawn 16
+  accid 59.7 450.6 1.1 4.4 sign 536 0.65
+  notehead 69.1 448.7 1.9 1.6 sign 157 0.65
+  stem 69.1 449.7 0.2 5.6 drawn 16
+  accid 67.6 447.3 1.1 4.4 sign 536 0.65
+  barLine 80.9 432.4 0.2 6.7 drawn 24
+  barLine 80.9 448.6 0.2 6.7 drawn 24
+  barLine 80.9 438.9 0.2 10 drawn 24
+  notehead 84.7 434.2 1.9 1.6 sign 158 0.65
+  stem 84.7 435.2 0.2 5.6 drawn 16
+  accid 83.2 432.8 1.1 4.4 sign 536 0.65
+  notehead 92.6 433.3 1.9 1.6 sign 158 0.65
+  stem 92.6 434.4 0.2 5.6 drawn 16
+  accid 91.1 431.9 1.1 4.4 sign 536 0.65
+  notehead 100.4 432.5 1.9 1.6 sign 158 0.65
+  stem 100.4 433.5 0.2 5.6 drawn 16
+  notehead 108.3 431.7 1.9 1.6 sign 158 0.65
+  stem 108.3 432.7 0.2 5.6 drawn 16
+  accid 106.8 430.3 1.1 4.4 sign 536 0.65
+  notehead 84.7 452 1.9 1.6 sign 157 0.65
+  stem 86.5 447 0.2 5.6 drawn 16
+  accid 83.2 450.6 1.1 4.4 sign 536 0.65
+  notehead 100.4 448.7 1.9 1.6 sign 157 0.65
+  stem 100.4 449.7 0.2 5.6 drawn 16
+  accid 98.9 447.3 1.1 4.4 sign 536 0.65
+  barLine 116 432.4 0.2 6.7 drawn 24
+  barLine 116 448.6 0.2 6.7 drawn 24
+  barLine 116 438.9 0.2 10 drawn 24
+  beam 119.8 437 15.5 2.4 filled 0
+  notehead 119.8 430.9 1.9 1.6 sign 158 0.65
+  stem 119.8 431.9 0.2 5.8 drawn 16
+  accid 118.3 429.5 1.1 4.4 sign 536 0.65
+  notehead 124.9 431.7 1.9 1.6 sign 158 0.65
+  stem 124.9 432.7 0.2 5.5 drawn 16
+  accid 123.4 430.3 1.1 4.4 sign 536 0.65
+  notehead 130.1 432.5 1.9 1.6 sign 158 0.65
+  stem 130.1 433.5 0.2 5.3 drawn 16
+  notehead 135.2 433.3 1.9 1.6 sign 158 0.65
+  stem 135.2 434.4 0.2 5 drawn 16
+  accid 133.7 431.9 1.1 4.4 sign 536 0.65
+  notehead 140.3 434.2 1.9 1.6 sign 157 0.65
+  stem 140.3 435.2 0.2 5.6 drawn 16
+  accid 138.8 432.8 1.1 4.4 sign 536 0.65
+  notehead 119.8 452 2.7 1.6 sign 156 0.65
+  accid 118.3 450.6 1.1 4.4 sign 536 0.65
+  barLine 152.2 432.4 0.2 6.7 drawn 24
+  barLine 152.2 448.6 0.2 6.7 drawn 24
+  barLine 152.2 438.9 0.2 10 drawn 24
+  notehead 154.2 432.5 1.9 1.6 sign 157 0.65
+  stem 154.2 433.5 0.2 5.6 drawn 16
+  rest 170 434.9 1.8 0.9 sign 995 0.65
+  rest 154.2 449.6 1.7 4.9 sign 996 0.65
+  notehead 162.1 452 1.9 1.6 sign 158 0.65
+  stem 163.9 447 0.2 5.6 drawn 16
+  accid 160.6 450.6 1.1 4.4 sign 536 0.65
+  notehead 170 448.7 1.9 1.6 sign 157 0.65
+  stem 170 449.7 0.2 5.6 drawn 16
+  accid 168.5 447.3 1.1 4.4 sign 536 0.65
+  barLine 181.8 432.4 0.2 6.7 drawn 24
+  barLine 181.8 448.6 0.2 6.7 drawn 24
+  barLine 181.8 438.9 0.2 10 drawn 24

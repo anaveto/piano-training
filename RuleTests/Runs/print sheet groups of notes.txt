@@ -1,0 +1,377 @@
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["2"]
+page 0: line 0 at 32.4, line 1 at 31.8, line 2 at 31.3
+line 0: 3 bars ["73", "132.6", "182"], scale 1, staves ["4.9", "27.5"], from 1.6 to 32.7, right 182.1, 33 notes, touching []
+  words label "  "
+  system 12.6 4.7 0.2 22.9 drawn 24
+  grpSym 10.2 16.1 1.8 11.3 filled 16 round
+  grpSym 10.2 4.9 1.8 11.3 filled 16 round
+  label 6.7 17 2.2 0 "2"
+  clef 13.6 2.6 4.4 11.4 sign 74 0.65
+  meterSig 19.7 4.8 2.8 3.3 sign 126 0.65
+  meterSig 19.7 8.1 2.8 3.3 sign 126 0.65
+  beam 25.5 10.5 9.8 2.4 filled 0
+  tupletNum 29.9 12.5 1.9 2.5 sign 1718 0.65
+  notehead 25.5 6.5 1.9 1.6 sign 158 0.65
+  stem 25.5 7.5 0.2 5.4 drawn 16
+  notehead 30.3 5.7 1.9 1.6 sign 158 0.65
+  stem 30.3 6.7 0.2 5.4 drawn 16
+  notehead 35.1 4.9 1.9 1.6 sign 158 0.65
+  stem 35.1 5.9 0.2 5.4 drawn 16
+  tupletNum 44.8 11.9 1.9 2.5 sign 1718 0.65
+  tupletBracket 39.9 11.7 4.5 1.4 drawn 16
+  tupletBracket 47 11.7 4.4 1.4 drawn 16
+  notehead 39.9 4 1.9 1.6 sign 158 0.65
+  stem 39.9 5.1 0.2 5.6 drawn 16
+  notehead 49.6 4.9 1.9 1.6 sign 158 0.65
+  stem 49.6 5.9 0.2 5.6 drawn 16
+  flag 49.6 6.1 2 5.3 sign 518 0.65
+  notehead 54.4 5.7 1.9 1.6 sign 158 0.65
+  stem 54.4 6.7 0.2 5.6 drawn 16
+  rest 63.6 5.7 1.7 4.9 sign 996 0.65
+  clef 13.6 21 4.5 5.8 sign 92 0.65
+  meterSig 19.7 21 2.8 3.3 sign 126 0.65
+  meterSig 19.7 24.3 2.8 3.3 sign 126 0.65
+  notehead 25.5 24.3 1.9 1.6 sign 158 0.65
+  stem 27.2 19.4 0.2 5.6 drawn 16
+  beam 39.9 27.5 9.8 2.4 filled 0
+  tupletNum 44.3 29.5 1.9 2.5 sign 1718 0.65
+  notehead 39.9 24.3 1.9 1.6 sign 158 0.65
+  stem 39.9 25.3 0.2 4.6 drawn 16
+  notehead 44.7 22.7 1.9 1.6 sign 158 0.65
+  stem 44.7 23.7 0.2 5.4 drawn 16
+  notehead 49.6 21.1 1.9 1.6 sign 158 0.65
+  stem 49.6 22.1 0.2 6.2 drawn 16
+  notehead 54.4 24.3 1.9 1.6 sign 157 0.65
+  stem 56.1 19.4 0.2 5.6 drawn 16
+  barLine 72.7 4.7 0.2 6.7 drawn 24
+  barLine 72.7 20.9 0.2 6.7 drawn 24
+  barLine 72.7 11.2 0.2 10 drawn 24
+  ledgerLines 92.8 3.1 3 0.2 drawn 20
+  ledgerLines 97.1 3.1 3 0.2 drawn 20
+  ledgerLines 101.4 3.1 3 0.2 drawn 20
+  beam 75.1 10.5 14.7 2.4 filled 0
+  beam 75.1 10.5 3.7 1.2 filled 0
+  beam 78.8 10.1 3.6 1.2 filled 0
+  beam 82.5 9.7 3.6 1.2 filled 0
+  beam 86.1 9.3 3.7 1.2 filled 0
+  tupletNum 81.9 12.5 2.1 2.5 sign 1720 0.65
+  notehead 75.1 6.5 1.9 1.6 sign 158 0.65
+  stem 75.1 7.5 0.2 5.4 drawn 16
+  notehead 78.8 5.7 1.9 1.6 sign 158 0.65
+  stem 78.8 6.7 0.2 5.8 drawn 16
+  notehead 82.4 4.9 1.9 1.6 sign 158 0.65
+  stem 82.4 5.9 0.2 6.2 drawn 16
+  notehead 86 4 1.9 1.6 sign 158 0.65
+  stem 86 5.1 0.2 6.6 drawn 16
+  notehead 89.7 3.2 1.9 1.6 sign 158 0.65
+  stem 89.7 4.2 0.2 7 drawn 16
+  beam 93.3 9.3 25.8 2.4 filled 0
+  tupletNum 105.8 11.4 2 2.4 sign 1722 0.65
+  notehead 93.3 2.4 1.9 1.6 sign 158 0.65
+  stem 93.3 3.4 0.2 6.6 drawn 16
+  notehead 97.6 1.6 1.9 1.6 sign 158 0.65
+  stem 97.6 2.6 0.2 7.7 drawn 16
+  notehead 101.9 2.4 1.9 1.6 sign 158 0.65
+  stem 101.9 3.4 0.2 7.2 drawn 16
+  notehead 106.2 3.2 1.9 1.6 sign 158 0.65
+  stem 106.2 4.2 0.2 6.6 drawn 16
+  notehead 110.4 4 1.9 1.6 sign 158 0.65
+  stem 110.4 5.1 0.2 6.1 drawn 16
+  notehead 114.7 4.9 1.9 1.6 sign 158 0.65
+  stem 114.7 5.9 0.2 5.5 drawn 16
+  notehead 119 5.7 1.9 1.6 sign 158 0.65
+  stem 119 6.7 0.2 5 drawn 16
+  notehead 123.3 6.5 1.9 1.6 sign 158 0.65
+  stem 123.3 7.5 0.2 5.6 drawn 16
+  notehead 75.1 24.3 2.7 1.6 sign 156 0.65
+  barLine 132.4 4.7 0.2 6.7 drawn 24
+  barLine 132.4 20.9 0.2 6.7 drawn 24
+  barLine 132.4 11.2 0.2 10 drawn 24
+  tupletNum 139.7 13.7 1.9 2.5 sign 1718 0.65
+  tupletBracket 134.8 14.1 4.5 1.4 drawn 16
+  tupletBracket 141.9 13.1 4.4 1.8 drawn 16
+  rest 134.8 7 1.6 2.8 sign 997 0.65
+  beam 139.6 12.2 5 1.2 filled 0
+  notehead 139.6 6.5 1.9 1.6 sign 158 0.65
+  stem 139.6 7.5 0.2 5.8 drawn 16
+  notehead 144.4 5.7 1.9 1.6 sign 158 0.65
+  stem 144.4 6.7 0.2 6.2 drawn 16
+  tupletNum 154 12 1.9 2.5 sign 1718 0.65
+  tupletBracket 149.3 12 4.4 1.4 drawn 16
+  tupletBracket 156.2 11.7 4.3 1.6 drawn 16
+  beam 149.3 10.5 5 1.2 filled 0
+  notehead 149.3 4.9 1.9 1.6 sign 158 0.65
+  stem 149.3 5.9 0.2 5.8 drawn 16
+  notehead 154.1 4 1.9 1.6 sign 158 0.65
+  stem 154.1 5.1 0.2 6.2 drawn 16
+  rest 158.9 7 1.6 2.8 sign 997 0.65
+  notehead 163.7 3.2 1.9 1.6 sign 157 0.65
+  stem 163.7 4.2 0.2 5.6 drawn 16
+  tupletNum 152.9 30.2 1.9 2.5 sign 1718 0.65
+  tupletBracket 134.8 30.1 17.8 1.4 drawn 16
+  tupletBracket 155.2 30.1 17.7 1.4 drawn 16
+  notehead 134.8 24.3 1.9 1.6 sign 157 0.65
+  stem 136.6 19.4 0.2 5.6 drawn 16
+  notehead 154.1 23.5 1.9 1.6 sign 157 0.65
+  stem 154.1 24.5 0.2 5.3 drawn 16
+  notehead 170.9 22.7 1.9 1.6 sign 157 0.65
+  stem 170.9 23.7 0.2 5.6 drawn 16
+  barLine 181.8 4.7 0.2 6.7 drawn 24
+  barLine 181.8 20.9 0.2 6.7 drawn 24
+  barLine 181.8 11.2 0.2 10 drawn 24
+line 1: 4 bars ["49.2", "93.7", "144.4", "182"], scale 1, staves ["40.8", "63.5"], from 36.5 to 68.6, right 182.1, 36 notes, touching []
+  words mNum "4"
+  system 0 40.7 0.2 22.9 drawn 24
+  grpSym -2.4 52.1 1.8 11.3 filled 16 round
+  grpSym -2.4 40.9 1.8 11.3 filled 16 round
+  mNum -0.8 36.5 1.6 2.1 "1"
+  clef 1.1 38.5 4.4 11.4 sign 74 0.65
+  beam 8.2 48.1 4.4 1.2 filled 0
+  tupletNum 9.9 49.5 1.9 2.5 sign 1718 0.65
+  notehead 8.2 42.4 1.9 1.6 sign 158 0.65
+  stem 8.2 43.4 0.2 5.8 drawn 16
+  notehead 12.5 41.6 1.9 1.6 sign 158 0.65
+  stem 12.5 42.6 0.2 6.2 drawn 16
+  rest 16.7 42.9 1.6 2.8 sign 997 0.65
+  notehead 22 40.8 1.9 1.6 sign 158 0.65
+  stem 22 41.8 0.2 5.6 drawn 16
+  rest 33.7 41.6 1.7 4.9 sign 996 0.65
+  notehead 41.8 42.4 1.9 1.6 sign 158 0.65
+  stem 41.8 43.4 0.2 5.6 drawn 16
+  flag 41.8 43.6 2 5.3 sign 518 0.65
+  clef 1 56.9 4.5 5.8 sign 92 0.65
+  tupletNum 16.5 66.1 1.9 2.5 sign 1718 0.65
+  tupletBracket 8.2 66 7.9 1.4 drawn 16
+  tupletBracket 18.7 66 7.8 1.4 drawn 16
+  notehead 8.2 60.2 1.9 1.6 sign 158 0.65
+  stem 10 55.3 0.2 5.6 drawn 16
+  notehead 16.7 59.4 1.9 1.6 sign 158 0.65
+  stem 16.7 60.4 0.2 5.3 drawn 16
+  notehead 24.7 58.6 1.9 1.6 sign 158 0.65
+  stem 24.7 59.6 0.2 5.6 drawn 16
+  notehead 31 60.2 1.9 1.6 sign 157 0.65
+  stem 32.8 55.3 0.2 5.6 drawn 16
+  barLine 49 40.7 0.2 6.7 drawn 24
+  barLine 49 56.9 0.2 6.7 drawn 24
+  barLine 49 47.2 0.2 10 drawn 24
+  tupletNum 57.5 48.6 1.9 2.5 sign 1718 0.65
+  tupletBracket 51.1 49.3 6.1 1.4 drawn 16
+  tupletBracket 59.7 47.7 6 2.1 drawn 16
+  notehead 51.1 42.4 1.9 1.6 sign 158 0.65
+  stem 51.1 43.4 0.2 5.6 drawn 16
+  notehead 57.4 40.8 1.9 1.6 sign 158 0.65
+  stem 57.4 41.8 0.2 5.6 drawn 16
+  notehead 63.8 39.2 1.9 1.6 sign 158 0.65
+  stem 63.8 40.2 0.2 5.6 drawn 16
+  beam 70.1 46.5 18.9 2.4 filled 0
+  tupletNum 79 48.5 2.1 2.5 sign 1720 0.65
+  notehead 70.1 42.4 1.9 1.6 sign 158 0.65
+  stem 70.1 43.4 0.2 5.4 drawn 16
+  notehead 74.8 41.6 1.9 1.6 sign 158 0.65
+  stem 74.8 42.6 0.2 5.8 drawn 16
+  notehead 79.5 40.8 1.9 1.6 sign 158 0.65
+  stem 79.5 41.8 0.2 6.2 drawn 16
+  notehead 84.2 40 1.9 1.6 sign 158 0.65
+  stem 84.2 41 0.2 6.6 drawn 16
+  notehead 88.9 39.2 1.9 1.6 sign 158 0.65
+  stem 88.9 40.2 0.2 7 drawn 16
+  notehead 51.1 60.2 1.9 1.6 sign 157 0.65
+  stem 52.9 55.3 0.2 5.6 drawn 16
+  notehead 70.1 60.2 1.9 1.6 sign 157 0.65
+  stem 71.9 55.3 0.2 5.6 drawn 16
+  barLine 93.5 40.7 0.2 6.7 drawn 24
+  barLine 93.5 56.9 0.2 6.7 drawn 24
+  barLine 93.5 47.2 0.2 10 drawn 24
+  beam 95.6 46.5 17.5 2.4 filled 0
+  tupletNum 104.3 48.5 1.9 2.5 sign 1718 0.65
+  tupletBracket 95.6 49.2 8.4 1.4 drawn 16
+  tupletBracket 106.6 47.6 8.3 2.1 drawn 16
+  notehead 95.6 42.4 1.9 1.6 sign 158 0.65
+  stem 95.6 43.4 0.2 5.4 drawn 16
+  notehead 105.5 41.8 1.4 1.2 sign 158 0.487
+  stem 106.8 38.7 0.2 3.6 drawn 16
+  flag 106.8 38.7 1.3 4 sign 517 0.487
+  notehead 108.7 40.8 1.9 1.6 sign 158 0.65
+  stem 108.7 41.8 0.2 5.8 drawn 16
+  notehead 112.9 40 1.9 1.6 sign 158 0.65
+  stem 112.9 41 0.2 6.2 drawn 16
+  beam 117.1 48.1 9.7 1.2 filled 0
+  beam 117.1 47.1 3.3 0.9 filled 0
+  beam 120.4 47 3.2 0.9 filled 0
+  tupletNum 119.9 49.6 1.9 2.5 sign 1718 0.65
+  notehead 117.1 42.4 1.9 1.6 sign 158 0.65
+  stem 117.1 43.4 0.2 5.8 drawn 16
+  notehead 120.3 41.6 1.9 1.6 sign 158 0.65
+  stem 120.3 42.6 0.2 6.5 drawn 16
+  notehead 123.5 40.8 1.9 1.6 sign 158 0.65
+  stem 123.5 41.8 0.2 7.2 drawn 16
+  notehead 126.7 41.6 1.9 1.6 sign 158 0.65
+  stem 126.7 42.6 0.2 6.2 drawn 16
+  notehead 132 42.4 1.9 1.6 sign 157 0.65
+  stem 132 43.4 0.2 5.6 drawn 16
+  notehead 95.6 60.2 2.7 1.6 sign 156 0.65
+  barLine 144.2 40.7 0.2 6.7 drawn 24
+  barLine 144.2 56.9 0.2 6.7 drawn 24
+  barLine 144.2 47.2 0.2 10 drawn 24
+  tupletNum 154.8 49.4 1.9 2.5 sign 1718 0.65
+  tupletBracket 150.6 49.3 4 1.4 drawn 16
+  tupletBracket 157.1 49.3 3.8 1.4 drawn 16
+  beam 150.6 47.3 4.4 1.2 filled 0
+  notehead 150.6 41.6 1.9 1.6 sign 158 0.65
+  stem 150.6 42.6 0.2 5.8 drawn 16
+  notehead 154.8 40.8 1.9 1.6 sign 158 0.65
+  stem 154.8 41.8 0.2 6.2 drawn 16
+  notehead 159 42.4 1.9 1.6 sign 158 0.65
+  stem 159 43.4 0.2 5.6 drawn 16
+  flag 159 43.6 2 5.3 sign 518 0.65
+  notehead 169.6 39.2 1.9 1.6 sign 157 0.65
+  stem 169.6 40.2 0.2 5.6 drawn 16
+  beam 146.4 61 8.6 2.4 filled 0
+  tupletNum 150.1 63 1.9 2.5 sign 1718 0.65
+  notehead 146.4 57 1.9 1.6 sign 158 0.65
+  stem 146.4 58 0.2 5.4 drawn 16
+  notehead 150.6 56.2 1.9 1.6 sign 158 0.65
+  stem 150.6 57.2 0.2 5.4 drawn 16
+  notehead 154.8 55.4 1.9 1.6 sign 158 0.65
+  stem 154.8 56.4 0.2 5.4 drawn 16
+  notehead 159 60.2 1.9 1.6 sign 157 0.65
+  dots 161.4 60.7 0.6 0.6 filled 0
+  stem 160.8 55.3 0.2 5.6 drawn 16
+  barLine 181.8 40.7 0.2 6.7 drawn 24
+  barLine 181.8 56.9 0.2 6.7 drawn 24
+  barLine 181.8 47.2 0.2 10 drawn 24
+line 2: 4 bars ["44.1", "85.9", "138.6", "182"], scale 1, staves ["76.7", "99.4"], from 72.5 to 99.5, right 182.1, 32 notes, touching []
+  words mNum "8"
+  system 0 76.6 0.2 22.9 drawn 24
+  grpSym -2.4 88 1.8 11.3 filled 16 round
+  grpSym -2.4 76.8 1.8 11.3 filled 16 round
+  mNum -0.8 72.5 1.6 2.1 "1"
+  clef 1.1 74.4 4.4 11.4 sign 74 0.65
+  beam 8.5 82.4 12.2 2.4 filled 0
+  beam 13.4 81.7 3.6 1.3 filled 0
+  tupletNum 10.5 84.9 1.9 2.5 sign 1718 0.65
+  notehead 8.5 78.3 1.9 1.6 sign 158 0.65
+  stem 8.5 79.3 0.2 5.4 drawn 16
+  notehead 13.3 77.5 1.9 1.6 sign 158 0.65
+  stem 13.3 78.5 0.2 5.6 drawn 16
+  tupletNum 18.3 83.8 1.9 2.5 sign 1718 0.65
+  notehead 16.9 76.7 1.9 1.6 sign 158 0.65
+  stem 16.9 77.7 0.2 5.9 drawn 16
+  notehead 20.5 75.9 1.9 1.6 sign 158 0.65
+  stem 20.5 76.9 0.2 6.2 drawn 16
+  notehead 26.2 78.3 1.9 1.6 sign 157 0.65
+  dots 28.6 78.8 0.6 0.6 filled 0
+  stem 26.2 79.3 0.2 5.6 drawn 16
+  clef 1 92.8 4.5 5.8 sign 92 0.65
+  tupletNum 14.6 89.2 1.9 2.5 sign 1718 0.65
+  tupletBracket 8.5 90.5 5.7 2.1 drawn 16
+  tupletBracket 16.8 89.5 5.6 1.4 drawn 16
+  rest 8.5 93.7 1.7 4.9 sign 996 0.65
+  notehead 20.5 96.2 1.9 1.6 sign 158 0.65
+  stem 22.3 91.2 0.2 5.6 drawn 16
+  flag 22.3 91.2 1.7 5.3 sign 517 0.65
+  notehead 26.2 96.2 1.9 1.6 sign 157 0.65
+  dots 28.6 96.7 0.6 0.6 filled 0
+  stem 27.9 91.2 0.2 5.6 drawn 16
+  barLine 43.9 76.6 0.2 6.7 drawn 24
+  barLine 43.9 92.8 0.2 6.7 drawn 24
+  barLine 43.9 83.1 0.2 10 drawn 24
+  beam 46.3 84 18.2 0.8 filled 0
+  beam 46.3 82.8 3.7 0.8 filled 0
+  beam 50 82.8 3.6 0.8 filled 0
+  beam 53.6 82.8 3.6 0.8 filled 0
+  beam 57.2 82.8 3.6 0.8 filled 0
+  beam 60.8 82.8 3.7 0.8 filled 0
+  tupletNum 54.9 85.2 2 2.5 sign 1721 0.65
+  notehead 46.3 78.3 1.9 1.6 sign 158 0.65
+  stem 46.3 79.3 0.2 5.4 drawn 16
+  notehead 49.9 77.5 1.9 1.6 sign 158 0.65
+  stem 49.9 78.5 0.2 6.2 drawn 16
+  notehead 53.5 76.7 1.9 1.6 sign 158 0.65
+  stem 53.5 77.7 0.2 7 drawn 16
+  notehead 57.1 77.5 1.9 1.6 sign 158 0.65
+  stem 57.1 78.5 0.2 6.2 drawn 16
+  notehead 60.8 76.7 1.9 1.6 sign 158 0.65
+  stem 60.8 77.7 0.2 7 drawn 16
+  notehead 64.4 75.9 1.9 1.6 sign 158 0.65
+  stem 64.4 76.9 0.2 7.8 drawn 16
+  notehead 68 75.1 1.9 1.6 sign 157 0.65
+  dots 70.4 75.6 0.6 0.6 filled 0
+  stem 68 76.1 0.2 5.6 drawn 16
+  notehead 46.3 96.2 2.7 1.6 sign 156 0.65
+  barLine 85.7 76.6 0.2 6.7 drawn 24
+  barLine 85.7 92.8 0.2 6.7 drawn 24
+  barLine 85.7 83.1 0.2 10 drawn 24
+  beam 88.1 85.6 29.1 0.8 filled 0
+  beam 88.1 84.4 3.7 0.8 filled 0
+  beam 91.8 84.4 3.6 0.8 filled 0
+  beam 95.4 84.4 3.6 0.8 filled 0
+  beam 99 84.4 3.6 0.8 filled 0
+  beam 102.6 84.4 3.6 0.8 filled 0
+  beam 106.2 84.4 3.6 0.8 filled 0
+  beam 109.9 84.4 3.6 0.8 filled 0
+  beam 113.5 84.4 3.7 0.8 filled 0
+  beam 88.1 83.2 3.7 0.8 filled 0
+  beam 91.8 83.2 3.6 0.8 filled 0
+  beam 95.4 83.2 3.6 0.8 filled 0
+  beam 99 83.2 3.6 0.8 filled 0
+  beam 102.6 83.2 3.6 0.8 filled 0
+  beam 106.2 83.2 3.6 0.8 filled 0
+  beam 109.9 83.2 3.6 0.8 filled 0
+  beam 113.5 83.2 3.7 0.8 filled 0
+  tupletNum 102.1 86.9 2 2.5 sign 1724 0.65
+  notehead 88.1 78.3 1.9 1.6 sign 158 0.65
+  stem 88.1 79.3 0.2 7 drawn 16
+  notehead 91.7 77.5 1.9 1.6 sign 158 0.65
+  stem 91.7 78.5 0.2 7.8 drawn 16
+  notehead 95.3 78.3 1.9 1.6 sign 158 0.65
+  stem 95.3 79.3 0.2 7 drawn 16
+  notehead 98.9 77.5 1.9 1.6 sign 158 0.65
+  stem 98.9 78.5 0.2 7.8 drawn 16
+  notehead 102.6 78.3 1.9 1.6 sign 158 0.65
+  stem 102.6 79.3 0.2 7 drawn 16
+  notehead 106.2 77.5 1.9 1.6 sign 158 0.65
+  stem 106.2 78.5 0.2 7.8 drawn 16
+  notehead 109.8 78.3 1.9 1.6 sign 158 0.65
+  stem 109.8 79.3 0.2 7 drawn 16
+  notehead 113.4 77.5 1.9 1.6 sign 158 0.65
+  stem 113.4 78.5 0.2 7.8 drawn 16
+  notehead 117 78.3 1.9 1.6 sign 158 0.65
+  stem 117 79.3 0.2 7 drawn 16
+  notehead 120.6 75.1 1.9 1.6 sign 157 0.65
+  dots 123 75.6 0.6 0.6 filled 0
+  stem 120.6 76.1 0.2 5.6 drawn 16
+  notehead 88.1 96.2 2.7 1.6 sign 156 0.65
+  barLine 138.3 76.6 0.2 6.7 drawn 24
+  barLine 138.3 92.8 0.2 6.7 drawn 24
+  barLine 138.3 83.1 0.2 10 drawn 24
+  beam 140.7 82.4 9.7 2.4 filled 0
+  tupletNum 145.1 84.3 1.9 2.5 sign 1718 0.65
+  notehead 140.7 78.3 1.9 1.6 sign 158 0.65
+  stem 140.7 79.3 0.2 5.4 drawn 16
+  notehead 145.5 77.5 1.9 1.6 sign 158 0.65
+  stem 145.5 78.5 0.2 5.4 drawn 16
+  notehead 150.3 76.7 1.9 1.6 sign 158 0.65
+  stem 150.3 77.7 0.2 5.4 drawn 16
+  tupletNum 159.6 84.8 1.9 2.5 sign 1718 0.65
+  tupletBracket 156 83.9 3.3 2 drawn 16
+  tupletBracket 161.9 85.5 3.2 1.4 drawn 16
+  rest 156 77.5 1.7 4.9 sign 996 0.65
+  notehead 163.2 78.3 1.9 1.6 sign 158 0.65
+  stem 163.2 79.3 0.2 5.6 drawn 16
+  flag 163.2 79.6 2 5.3 sign 518 0.65
+  rest 167.9 79 1.8 0.9 sign 995 0.65
+  tupletNum 145.6 89.2 1.9 2.5 sign 1718 0.65
+  tupletBracket 140.7 90.5 4.5 2 drawn 16
+  tupletBracket 147.8 89.5 4.4 1.4 drawn 16
+  rest 140.7 95 1.6 2.8 sign 997 0.65
+  rest 145.5 95 1.6 2.8 sign 997 0.65
+  notehead 150.3 96.2 1.9 1.6 sign 158 0.65
+  stem 152 91.2 0.2 5.6 drawn 16
+  flag 152 91.2 1.7 5.3 sign 517 0.65
+  notehead 156 96.2 1.9 1.6 sign 157 0.65
+  dots 158.4 96.7 0.6 0.6 filled 0
+  stem 157.7 91.2 0.2 5.6 drawn 16
+  barLine 181.8 76.6 0.2 6.7 drawn 24
+  barLine 181.8 92.8 0.2 6.7 drawn 24
+  barLine 181.8 83.1 0.2 10 drawn 24

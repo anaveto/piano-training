@@ -1,0 +1,183 @@
+    log 1000.000 known piece: bars 1 to 20, 80 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.97 weidenbruck-op9-2 (checked, item 3) | -0.02 Somebody: A Song (uploader, item 2) | -0.02 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: bars 21 to 30, 40 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.95 weidenbruck-op9-2 (checked, item 3) | 0.00 amselhof-mill (checked, item 1) | -0.04 Somebody: A Song (uploader, item 2)
+0.00 one piece: bars 1 to 30 Bells, score 0, weight 120.00
+    log 1000.000 known piece: bars 1 to 13, 50 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.96 weidenbruck-op9-2 (checked, item 3) | 0.00 Somebody: A Song (uploader, item 2) | -0.01 amselhof-mill (checked, item 1)
+0.00 a part of it: bars 1 to 13 Bells, score 0, weight 50.00
+    log 1000.000 known piece: bars 1 to 20, 80 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.97 weidenbruck-op9-2 (checked, item 3) | -0.02 Somebody: A Song (uploader, item 2) | -0.02 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: bars 21 to 40, 80 notes, needs 0.5: 0.50 weidenbruck-op9-2 (checked, item 0) | 0.50 amselhof-mill (checked, item 1) | 0.47 weidenbruck-op9-2 (checked, item 3) | 0.01 Somebody: A Song (uploader, item 2)
+    log 1000.000 known piece: bars 41 to 60, 80 notes, needs 0.5: 1.00 amselhof-mill (checked, item 1) | 0.04 Somebody: A Song (uploader, item 2) | 0.03 weidenbruck-op9-2 (checked, item 0) | 0.03 weidenbruck-op9-2 (checked, item 3)
+0.00 two pieces: bars 1 to 40 Bells, score 0, weight 120.00, bars 41 to 60 Mill, score 1, weight 80.00
+    log 1000.000 known piece: bars 1 to 20, 80 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.97 weidenbruck-op9-2 (checked, item 3) | -0.02 Somebody: A Song (uploader, item 2) | -0.02 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: bars 21 to 40, 80 notes, needs 0.5: 0.50 weidenbruck-op9-2 (checked, item 0) | 0.50 amselhof-mill (checked, item 1) | 0.47 weidenbruck-op9-2 (checked, item 3) | 0.01 Somebody: A Song (uploader, item 2)
+    log 1000.000 known piece: bars 41 to 60, 80 notes, needs 0.5: 1.00 amselhof-mill (checked, item 1) | 0.04 Somebody: A Song (uploader, item 2) | 0.03 weidenbruck-op9-2 (checked, item 0) | 0.03 weidenbruck-op9-2 (checked, item 3)
+    log 1000.000 known piece: bars 61 to 80, 80 notes, needs 0.5: 1.00 Somebody: A Song (uploader, item 2) | -0.02 amselhof-mill (checked, item 1) | -0.02 weidenbruck-op9-2 (checked, item 0) | -0.02 weidenbruck-op9-2 (checked, item 3)
+    log 1000.000 known piece: bars 81 to 90, 40 notes, needs 0.5: 1.00 Somebody: A Song (uploader, item 2) | 0.05 amselhof-mill (checked, item 1) | -0.02 weidenbruck-op9-2 (checked, item 0) | -0.02 weidenbruck-op9-2 (checked, item 3)
+0.00 three: bars 1 to 40 Bells, score 0, weight 120.00, bars 41 to 60 Mill, score 1, weight 80.00, bars 61 to 90 A Song, score 2, weight 120.00
+    log 1000.000 known piece: bars 1 to 20, 80 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.97 weidenbruck-op9-2 (checked, item 3) | -0.02 Somebody: A Song (uploader, item 2) | -0.02 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: bars 21 to 32, 48 notes, needs 0.5: 0.83 weidenbruck-op9-2 (checked, item 0) | 0.79 weidenbruck-op9-2 (checked, item 3) | 0.17 amselhof-mill (checked, item 1) | -0.05 Somebody: A Song (uploader, item 2)
+0.00 a piece and a few notes: bars 1 to 32 Bells, score 0, weight 120.00
+    log 1000.000 known piece: bars 1 to 3, 12 notes, needs 0.7: 1.00 weidenbruck-op9-2 (checked, item 0) | 1.00 weidenbruck-op9-2 (checked, item 3) | 0.12 amselhof-mill (checked, item 1) | 0.01 Somebody: A Song (uploader, item 2)
+0.00 a few notes alone: bars 1 to 3 Bells, score 0, weight 12.00
+    log 1000.000 known piece: bars 1 to 20, 80 notes, needs 0.5: 0.05 Somebody: A Song (uploader, item 2) | -0.02 weidenbruck-op9-2 (checked, item 0) | -0.02 weidenbruck-op9-2 (checked, item 3) | -0.04 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: bars 21 to 30, 40 notes, needs 0.5: 0.00 weidenbruck-op9-2 (checked, item 0) | 0.00 weidenbruck-op9-2 (checked, item 3) | -0.02 Somebody: A Song (uploader, item 2) | -0.08 amselhof-mill (checked, item 1)
+0.00 none of them: 
+    log 1000.000 known piece: bars 1 to 20, 80 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.97 weidenbruck-op9-2 (checked, item 3) | -0.02 Somebody: A Song (uploader, item 2) | -0.02 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: bars 21 to 40, 80 notes, needs 0.5: 0.50 weidenbruck-op9-2 (checked, item 0) | 0.47 weidenbruck-op9-2 (checked, item 3) | -0.02 Somebody: A Song (uploader, item 2) | -0.05 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: bars 41 to 55, 60 notes, needs 0.5: 0.05 amselhof-mill (checked, item 1) | -0.01 weidenbruck-op9-2 (checked, item 0) | -0.01 weidenbruck-op9-2 (checked, item 3) | -0.01 Somebody: A Song (uploader, item 2)
+0.00 one of them, then another tune: bars 1 to 40 Bells, score 0, weight 120.00
+    log 1000.000 known piece: bars 1 to 23, 90 notes, needs 2.0: -0.06 Somebody: A Song (uploader, item 2) | -0.06 weidenbruck-op9-2 (checked, item 0) | -0.06 amselhof-mill (checked, item 1)
+0.00 one key again and again: 
+    log 1000.000 known piece: bars 1 to 1, 0 notes, needs 2.0: 
+0.00 nothing: 
+    log 1000.000 known piece: bars 1 to 20, 80 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.97 weidenbruck-op9-2 (checked, item 3) | -0.02 Somebody: A Song (uploader, item 2) | -0.02 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: bars 21 to 40, 80 notes, needs 0.5: 0.50 weidenbruck-op9-2 (checked, item 0) | 0.50 weidenbruck-op9-2 (checked, item 3) | -0.02 Somebody: A Song (uploader, item 2) | -0.05 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: bars 41 to 60, 80 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.95 weidenbruck-op9-2 (checked, item 3) | -0.03 Somebody: A Song (uploader, item 2) | -0.05 amselhof-mill (checked, item 1)
+0.00 the same piece twice: bars 1 to 60 Bells, score 0, weight 160.00
+    log 1000.000 known piece: bars 1 to 20, 80 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.97 weidenbruck-op9-2 (checked, item 3) | -0.02 Somebody: A Song (uploader, item 2) | -0.02 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: bars 21 to 30, 40 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.95 weidenbruck-op9-2 (checked, item 3) | 0.00 amselhof-mill (checked, item 1) | -0.04 Somebody: A Song (uploader, item 2)
+0.00 in a collection of recordings: Bells, score none
+    log 1000.000 known piece: bars 1 to 30, 118 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.96 weidenbruck-op9-2 (checked, item 3) | -0.03 Somebody: A Song (uploader, item 2) | -0.03 amselhof-mill (checked, item 1)
+0.00 keys that are none: Bells
+    log 1000.000 known piece: bars 1 to 19, 80 notes, needs 0.5: 0.91 weidenbruck-op9-2 (checked, item 0) | 0.89 weidenbruck-op9-2 (checked, item 3) | -0.02 amselhof-mill (checked, item 1) | -0.03 Somebody: A Song (uploader, item 2)
+    log 1000.000 known piece: bars 20 to 30, 44 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.95 weidenbruck-op9-2 (checked, item 3) | -0.03 amselhof-mill (checked, item 1) | -0.03 Somebody: A Song (uploader, item 2)
+0.00 small notes among them: Bells 117.00
+    log 1000.000 known piece: words []; found []; names []; filled in 
+0.00 no collection: “” by “”, names ; the notes as read; 
+    log 1000.000 known piece: words ["Evening Song", "Eva Tann"]; found []; names ["Eva Tann: Evening Song"]; filled in Evening Song
+0.00 no collection, a heading: “Evening Song” by “Eva Tann”, names Evening Song by Eva Tann; the notes as read; 
+    log 1000.000 known piece: bars 1 to 20, 80 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.97 weidenbruck-op9-2 (checked, item 3) | -0.02 Somebody: A Song (uploader, item 2) | -0.02 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: bars 21 to 30, 40 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.95 weidenbruck-op9-2 (checked, item 3) | 0.00 amselhof-mill (checked, item 1) | -0.04 Somebody: A Song (uploader, item 2)
+    log 1000.000 known piece: words []; found ["weidenbruck-op9-2 in bars 1 to 30, checked"]; names ["Ottokar Emil Weidenbruck: Evening Bells, Op. 9 No. 2"]; filled in Mine
+    log 1000.000 known piece: beside it item 0, a score, 1.00 of the notes the same
+0.00 a title that was there: “Mine” by “Me”, names Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck; the notes as read; 
+    log 1000.000 known piece: bars 1 to 20, 80 notes, needs 0.5: 0.97 weidenbruck-op9-2 (checked, item 0) | 0.95 weidenbruck-op9-2 (checked, item 3) | -0.02 Somebody: A Song (uploader, item 2) | -0.02 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: bars 21 to 30, 40 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.95 weidenbruck-op9-2 (checked, item 3) | 0.00 amselhof-mill (checked, item 1) | -0.04 Somebody: A Song (uploader, item 2)
+    log 1000.000 known piece: words []; found ["weidenbruck-op9-2 in bars 1 to 30, checked"]; names ["Ottokar Emil Weidenbruck: Evening Bells, Op. 9 No. 2"]; filled in Evening Bells, Op. 9 No. 2
+    log 1000.000 known piece: beside it item 0, a score, 0.99 of the notes the same
+    log 1000.000 known piece: bar 3 stays as printed, with a mark; bar 3 of the score has G for B at 480, head seen where read -, where known -
+0.00 read with faults, scores: “Evening Bells, Op. 9 No. 2” by “Ottokar Emil Weidenbruck”, names Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck; the notes as read; 32 not made, a doubt: The score of the piece has G for B in bar 3.
+    log 1000.000 known piece: bars 1 to 20, 80 notes, needs 0.5: 0.97 weidenbruck-op9-2 (checked, item 0) | 0.95 weidenbruck-op9-2 (checked, item 3) | -0.02 Somebody: A Song (uploader, item 2) | -0.02 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: bars 21 to 30, 40 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.95 weidenbruck-op9-2 (checked, item 3) | 0.00 amselhof-mill (checked, item 1) | -0.04 Somebody: A Song (uploader, item 2)
+    log 1000.000 known piece: words []; found ["weidenbruck-op9-2 in bars 1 to 30, checked"]; names ["Ottokar Emil Weidenbruck: Evening Bells, Op. 9 No. 2"]; filled in Evening Bells, Op. 9 No. 2
+    log 1000.000 known piece: beside it item 0, a score, 0.99 of the notes the same
+    log 1000.000 known piece: bar 3 stays as printed, with a mark; bar 3 of the score has G for B at 480, head seen where read -, where known -
+    log 1000.000 known piece: bar 6 as bar 6 of the score, with its lengths, it did not add up; ; was R 67/480 70/480 62/240 52/480 L r/0; is R 67/480 70/480 62/480 52/480 L r/0
+0.00 read with faults, scores, and a typed score: “Evening Bells, Op. 9 No. 2” by “Ottokar Emil Weidenbruck”, names Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck; the notes [4/4, 0 sharps] R G3/4 F4/4 F#3/4 G3/4 ; L r/bar | R D5/4 F#4/4 F4/4 E4/4 ; L r/bar | R F#5/4 B4/4 D3/4 G3/4 ; L r/bar | R C5/4 G3/4 F3/4 D#3/4 ; L r/bar | R A#4/4 G4/4 D#3/4 A3/4 ; L r/bar | R G4/4 A#4/4 D4/4 E3/4 ; L r/bar | R B3/4 D#4/4 D3/4 D5/4 ; L r/bar | R F4/4 G#3/4 E5/4 G4/4 ; L r/bar | R D#5/4 D4/4 G3/4 D4/4 ; L r/bar | R C#4/4 C5/4 F3/4 A4/4 ; L r/bar | R D3/4 F4/4 B3/4 F5/4 ; L r/bar | R C#5/4 E5/4 B4/4 F5/4 ; L r/bar | R A#3/4 D#5/4 B3/4 D#4/4 ; L r/bar | R E5/4 F4/4 D5/4 A4/4 ; L r/bar | R F4/4 F#5/4 F5/4 A4/4 ; L r/bar | R F4/4 A#4/4 C5/4 A#4/4 ; L r/bar | R G3/4 G3/4 F#5/4 C4/4 ; L r/bar | R B4/4 D5/4 E3/4 A#3/4 ; L r/bar | R D#4/4 A3/4 F3/4 A#3/4 ; L r/bar | R A4/4 F#4/4 A3/4 C#4/4 ; L r/bar | R F#3/4 F#5/4 G#3/4 G#3/4 ; L r/bar | R E3/4 E3/4 A#4/4 C#5/4 ; L r/bar | R G3/4 B4/4 E3/4 D3/4 ; L r/bar | R F#3/4 G#3/4 D#5/4 C#4/4 ; L r/bar | R F5/4 F4/4 E4/4 B4/4 ; L r/bar | R C4/4 D5/4 A4/4 A#3/4 ; L r/bar | R F4/4 B4/4 A#4/4 A#4/4 ; L r/bar | R G#4/4 A#3/4 F#5/4 C#5/4 ; L r/bar | R G#3/4 D5/4 D4/4 G#3/4 ; L r/bar | R E3/4 E5/4 A#4/4 F3/4 ; L r/bar; 0 made: The lengths in bar 6, as the piece is known.; 32 not made, a doubt: The score of the piece has G for B in bar 3.
+    log 1000.000 known piece: bars 1 to 20, 80 notes, needs 0.5: 0.97 weidenbruck-op9-2 (checked, item 0) | 0.95 weidenbruck-op9-2 (checked, item 3) | -0.02 Somebody: A Song (uploader, item 2) | -0.02 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: bars 21 to 30, 40 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.95 weidenbruck-op9-2 (checked, item 3) | 0.00 amselhof-mill (checked, item 1) | -0.04 Somebody: A Song (uploader, item 2)
+    log 1000.000 known piece: words []; found ["weidenbruck-op9-2 in bars 1 to 30, checked"]; names ["Ottokar Emil Weidenbruck: Evening Bells, Op. 9 No. 2"]; filled in Evening Bells, Op. 9 No. 2
+    log 1000.000 known piece: beside it item 0, a score, 0.99 of the notes the same
+    log 1000.000 known piece: bar 3 stays as printed, with a mark; bar 3 of the score has G for B at 480, head seen where read -, where known -
+0.00 read with faults, a score and recordings: “Evening Bells, Op. 9 No. 2” by “Ottokar Emil Weidenbruck”, names Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck; the notes as read; 32 not made, a doubt: The score of the piece has G for B in bar 3.
+    log 1000.000 known piece: bars 1 to 20, 80 notes, needs 0.5: 0.97 weidenbruck-op9-2 (checked, item 0) | 0.95 weidenbruck-op9-2 (checked, item 3) | -0.02 Somebody: A Song (uploader, item 2) | -0.02 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: bars 21 to 30, 40 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.95 weidenbruck-op9-2 (checked, item 3) | 0.00 amselhof-mill (checked, item 1) | -0.04 Somebody: A Song (uploader, item 2)
+    log 1000.000 known piece: words []; found ["weidenbruck-op9-2 in bars 1 to 30, checked"]; names ["Ottokar Emil Weidenbruck: Evening Bells, Op. 9 No. 2"]; filled in Evening Bells, Op. 9 No. 2
+    log 1000.000 known piece: beside it item 0, a score, 0.99 of the notes the same
+    log 1000.000 known piece: bar 3 stays as printed, with a mark; bar 3 of the score has G for B at 480, head seen where read -, where known -
+    log 1000.000 known piece: bar 6 as bar 6 of the score, with its lengths, it did not add up; ; was R 67/480 70/480 62/240 52/480 L r/0; is R 67/480 70/480 62/480 52/480 L r/0
+0.00 read with faults, a score and recordings, and a typed score: “Evening Bells, Op. 9 No. 2” by “Ottokar Emil Weidenbruck”, names Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck; the notes [4/4, 0 sharps] R G3/4 F4/4 F#3/4 G3/4 ; L r/bar | R D5/4 F#4/4 F4/4 E4/4 ; L r/bar | R F#5/4 B4/4 D3/4 G3/4 ; L r/bar | R C5/4 G3/4 F3/4 D#3/4 ; L r/bar | R A#4/4 G4/4 D#3/4 A3/4 ; L r/bar | R G4/4 A#4/4 D4/4 E3/4 ; L r/bar | R B3/4 D#4/4 D3/4 D5/4 ; L r/bar | R F4/4 G#3/4 E5/4 G4/4 ; L r/bar | R D#5/4 D4/4 G3/4 D4/4 ; L r/bar | R C#4/4 C5/4 F3/4 A4/4 ; L r/bar | R D3/4 F4/4 B3/4 F5/4 ; L r/bar | R C#5/4 E5/4 B4/4 F5/4 ; L r/bar | R A#3/4 D#5/4 B3/4 D#4/4 ; L r/bar | R E5/4 F4/4 D5/4 A4/4 ; L r/bar | R F4/4 F#5/4 F5/4 A4/4 ; L r/bar | R F4/4 A#4/4 C5/4 A#4/4 ; L r/bar | R G3/4 G3/4 F#5/4 C4/4 ; L r/bar | R B4/4 D5/4 E3/4 A#3/4 ; L r/bar | R D#4/4 A3/4 F3/4 A#3/4 ; L r/bar | R A4/4 F#4/4 A3/4 C#4/4 ; L r/bar | R F#3/4 F#5/4 G#3/4 G#3/4 ; L r/bar | R E3/4 E3/4 A#4/4 C#5/4 ; L r/bar | R G3/4 B4/4 E3/4 D3/4 ; L r/bar | R F#3/4 G#3/4 D#5/4 C#4/4 ; L r/bar | R F5/4 F4/4 E4/4 B4/4 ; L r/bar | R C4/4 D5/4 A4/4 A#3/4 ; L r/bar | R F4/4 B4/4 A#4/4 A#4/4 ; L r/bar | R G#4/4 A#3/4 F#5/4 C#5/4 ; L r/bar | R G#3/4 D5/4 D4/4 G#3/4 ; L r/bar | R E3/4 E5/4 A#4/4 F3/4 ; L r/bar; 0 made: The lengths in bar 6, as the piece is known.; 32 not made, a doubt: The score of the piece has G for B in bar 3.
+    log 1000.000 known piece: bars 1 to 20, 80 notes, needs 0.5: 0.97 weidenbruck-op9-2 (checked, item 0) | 0.95 weidenbruck-op9-2 (checked, item 3) | -0.02 Somebody: A Song (uploader, item 2) | -0.02 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: bars 21 to 30, 40 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.95 weidenbruck-op9-2 (checked, item 3) | 0.00 amselhof-mill (checked, item 1) | -0.04 Somebody: A Song (uploader, item 2)
+    log 1000.000 known piece: words []; found ["weidenbruck-op9-2 in bars 1 to 30, checked"]; names ["Ottokar Emil Weidenbruck: Evening Bells, Op. 9 No. 2"]; filled in Evening Bells, Op. 9 No. 2
+0.00 read with faults, recordings: “Evening Bells, Op. 9 No. 2” by “Ottokar Emil Weidenbruck”, names Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck; the notes as read; 
+    log 1000.000 known piece: bars 1 to 20, 80 notes, needs 0.5: 0.97 weidenbruck-op9-2 (checked, item 0) | 0.95 weidenbruck-op9-2 (checked, item 3) | -0.02 Somebody: A Song (uploader, item 2) | -0.02 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: bars 21 to 30, 40 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.95 weidenbruck-op9-2 (checked, item 3) | 0.00 amselhof-mill (checked, item 1) | -0.04 Somebody: A Song (uploader, item 2)
+    log 1000.000 known piece: words []; found ["weidenbruck-op9-2 in bars 1 to 30, checked"]; names ["Ottokar Emil Weidenbruck: Evening Bells, Op. 9 No. 2"]; filled in Evening Bells, Op. 9 No. 2
+    log 1000.000 known piece: beside it item 0, a recording, 0.99 of the notes the same
+    log 1000.000 known piece: bar 3 stays as printed, with a mark; bar 3 of the score has G for B at 480, head seen where read -, where known -
+    log 1000.000 known piece: bar 6 as bar 6 of the score, with its lengths, it did not add up; ; was R 67/480 70/480 62/240 52/480 L r/0; is R 67/480 70/480 62/480 52/480 L r/0
+0.00 read with faults, recordings, and a typed score: “Evening Bells, Op. 9 No. 2” by “Ottokar Emil Weidenbruck”, names Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck; the notes [4/4, 0 sharps] R G3/4 F4/4 F#3/4 G3/4 ; L r/bar | R D5/4 F#4/4 F4/4 E4/4 ; L r/bar | R F#5/4 B4/4 D3/4 G3/4 ; L r/bar | R C5/4 G3/4 F3/4 D#3/4 ; L r/bar | R A#4/4 G4/4 D#3/4 A3/4 ; L r/bar | R G4/4 A#4/4 D4/4 E3/4 ; L r/bar | R B3/4 D#4/4 D3/4 D5/4 ; L r/bar | R F4/4 G#3/4 E5/4 G4/4 ; L r/bar | R D#5/4 D4/4 G3/4 D4/4 ; L r/bar | R C#4/4 C5/4 F3/4 A4/4 ; L r/bar | R D3/4 F4/4 B3/4 F5/4 ; L r/bar | R C#5/4 E5/4 B4/4 F5/4 ; L r/bar | R A#3/4 D#5/4 B3/4 D#4/4 ; L r/bar | R E5/4 F4/4 D5/4 A4/4 ; L r/bar | R F4/4 F#5/4 F5/4 A4/4 ; L r/bar | R F4/4 A#4/4 C5/4 A#4/4 ; L r/bar | R G3/4 G3/4 F#5/4 C4/4 ; L r/bar | R B4/4 D5/4 E3/4 A#3/4 ; L r/bar | R D#4/4 A3/4 F3/4 A#3/4 ; L r/bar | R A4/4 F#4/4 A3/4 C#4/4 ; L r/bar | R F#3/4 F#5/4 G#3/4 G#3/4 ; L r/bar | R E3/4 E3/4 A#4/4 C#5/4 ; L r/bar | R G3/4 B4/4 E3/4 D3/4 ; L r/bar | R F#3/4 G#3/4 D#5/4 C#4/4 ; L r/bar | R F5/4 F4/4 E4/4 B4/4 ; L r/bar | R C4/4 D5/4 A4/4 A#3/4 ; L r/bar | R F4/4 B4/4 A#4/4 A#4/4 ; L r/bar | R G#4/4 A#3/4 F#5/4 C#5/4 ; L r/bar | R G#3/4 D5/4 D4/4 G#3/4 ; L r/bar | R E3/4 E5/4 A#4/4 F3/4 ; L r/bar; 0 made: The lengths in bar 6, as the piece is known.; 32 not made, a doubt: The score of the piece has G for B in bar 3.
+    log 1000.000 known piece: bars 1 to 20, 80 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.97 weidenbruck-op9-2 (checked, item 3) | -0.02 Somebody: A Song (uploader, item 2) | -0.02 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: bars 21 to 40, 80 notes, needs 0.5: 0.50 weidenbruck-op9-2 (checked, item 0) | 0.50 amselhof-mill (checked, item 1) | 0.47 weidenbruck-op9-2 (checked, item 3) | 0.01 Somebody: A Song (uploader, item 2)
+    log 1000.000 known piece: bars 41 to 60, 80 notes, needs 0.5: 1.00 amselhof-mill (checked, item 1) | 0.04 Somebody: A Song (uploader, item 2) | 0.03 weidenbruck-op9-2 (checked, item 0) | 0.03 weidenbruck-op9-2 (checked, item 3)
+    log 1000.000 known piece: words []; found ["weidenbruck-op9-2 in bars 1 to 40, checked", "amselhof-mill in bars 41 to 60, checked"]; names ["Ottokar Emil Weidenbruck: Evening Bells, Op. 9 No. 2", "Amselhof: Old Mill"]; filled in Evening Bells, Op. 9 No. 2
+    log 1000.000 known piece: beside it item 0, a score, 1.00 of the notes the same
+    log 1000.000 known piece: beside it item 1, a score, 1.00 of the notes the same
+0.00 two pieces, one typed score: “Evening Bells, Op. 9 No. 2” by “Ottokar Emil Weidenbruck”, names Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Old Mill by Amselhof; the notes as read; 
+    log 1000.000 known piece: bars 1 to 20, 80 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.97 weidenbruck-op9-2 (checked, item 3) | -0.02 Somebody: A Song (uploader, item 2) | -0.02 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: bars 21 to 40, 80 notes, needs 0.5: 0.50 weidenbruck-op9-2 (checked, item 0) | 0.50 weidenbruck-op9-2 (checked, item 3) | -0.02 Somebody: A Song (uploader, item 2) | -0.05 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: bars 41 to 60, 80 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.95 weidenbruck-op9-2 (checked, item 3) | -0.03 Somebody: A Song (uploader, item 2) | -0.05 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: words []; found ["weidenbruck-op9-2 in bars 1 to 60, checked"]; names ["Ottokar Emil Weidenbruck: Evening Bells, Op. 9 No. 2"]; filled in Evening Bells, Op. 9 No. 2
+    log 1000.000 known piece: beside it item 0, a score, 1.00 of the notes the same
+0.00 the same piece twice, with its score: “Evening Bells, Op. 9 No. 2” by “Ottokar Emil Weidenbruck”, names Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck; the notes as read; 
+    log 1000.000 known piece: bars 1 to 20, 80 notes, needs 0.5: 0.05 Somebody: A Song (uploader, item 2) | -0.02 weidenbruck-op9-2 (checked, item 0) | -0.02 weidenbruck-op9-2 (checked, item 3) | -0.04 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: bars 21 to 30, 40 notes, needs 0.5: 0.00 weidenbruck-op9-2 (checked, item 0) | 0.00 weidenbruck-op9-2 (checked, item 3) | -0.02 Somebody: A Song (uploader, item 2) | -0.08 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: words ["Evening Song"]; found []; names [": Evening Song"]; filled in Evening Song
+0.00 none of them: “Evening Song” by “”, names Evening Song by nobody; the notes as read; 
+    log 1000.000 known piece: bars 1 to 20, 80 notes, needs 0.5: 0.97 weidenbruck-op9-2 (checked, item 0) | 0.95 weidenbruck-op9-2 (checked, item 3) | -0.02 Somebody: A Song (uploader, item 2) | -0.02 amselhof-mill (checked, item 1)
+    log 1000.000 known piece: bars 21 to 30, 40 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0) | 0.95 weidenbruck-op9-2 (checked, item 3) | 0.00 amselhof-mill (checked, item 1) | -0.04 Somebody: A Song (uploader, item 2)
+    log 1000.000 known piece: words []; found ["weidenbruck-op9-2 in bars 1 to 30, checked"]; names ["Ottokar Emil Weidenbruck: Evening Bells, Op. 9 No. 2"]; filled in Evening Bells, Op. 9 No. 2
+    log 1000.000 known piece: beside it item 0, a score, 0.99 of the notes the same
+    log 1000.000 known piece: bar 3 stays as printed, with a mark; bar 3 of the score has G for B at 480, head seen where read -, where known -
+    log 1000.000 known piece: bar 6 as bar 6 of the score, with its lengths, it did not add up; ; was R 67/480 70/480 62/240 52/480 L r/0; is R 67/480 70/480 62/480 52/480 L r/0
+0.00 with what was there before: “Evening Bells, Op. 9 No. 2” by “Ottokar Emil Weidenbruck”, names Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck; the notes [4/4, 0 sharps] R G3/4 F4/4 F#3/4 G3/4 ; L r/bar | R D5/4 F#4/4 F4/4 E4/4 ; L r/bar | R F#5/4 B4/4 D3/4 G3/4 ; L r/bar | R C5/4 G3/4 F3/4 D#3/4 ; L r/bar | R A#4/4 G4/4 D#3/4 A3/4 ; L r/bar | R G4/4 A#4/4 D4/4 E3/4 ; L r/bar | R B3/4 D#4/4 D3/4 D5/4 ; L r/bar | R F4/4 G#3/4 E5/4 G4/4 ; L r/bar | R D#5/4 D4/4 G3/4 D4/4 ; L r/bar | R C#4/4 C5/4 F3/4 A4/4 ; L r/bar | R D3/4 F4/4 B3/4 F5/4 ; L r/bar | R C#5/4 E5/4 B4/4 F5/4 ; L r/bar | R A#3/4 D#5/4 B3/4 D#4/4 ; L r/bar | R E5/4 F4/4 D5/4 A4/4 ; L r/bar | R F4/4 F#5/4 F5/4 A4/4 ; L r/bar | R F4/4 A#4/4 C5/4 A#4/4 ; L r/bar | R G3/4 G3/4 F#5/4 C4/4 ; L r/bar | R B4/4 D5/4 E3/4 A#3/4 ; L r/bar | R D#4/4 A3/4 F3/4 A#3/4 ; L r/bar | R A4/4 F#4/4 A3/4 C#4/4 ; L r/bar | R F#3/4 F#5/4 G#3/4 G#3/4 ; L r/bar | R E3/4 E3/4 A#4/4 C#5/4 ; L r/bar | R G3/4 B4/4 E3/4 D3/4 ; L r/bar | R F#3/4 G#3/4 D#5/4 C#4/4 ; L r/bar | R F5/4 F4/4 E4/4 B4/4 ; L r/bar | R C4/4 D5/4 A4/4 A#3/4 ; L r/bar | R F4/4 B4/4 A#4/4 A#4/4 ; L r/bar | R G#4/4 A#3/4 F#5/4 C#5/4 ; L r/bar | R G#3/4 D5/4 D4/4 G#3/4 ; L r/bar | R E3/4 E5/4 A#4/4 F3/4 ; L r/bar; 4 not made, a doubt: Look at @.; 5 made: The lengths in bar 6, as the piece is known.; 37 not made, a doubt: The score of the piece has G for B in bar 3.
+    log 1000.000 known piece: bars 1 to 20, 80 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 10)
+    log 1000.000 known piece: bars 21 to 30, 40 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0)
+    log 1000.000 known piece: words []; found ["weidenbruck-op9-2 in bars 1 to 30, checked"]; names ["Ottokar Emil Weidenbruck: Evening Bells, Op. 9 No. 2"]; filled in Evening Bells, Op. 9 No. 2
+    log 1000.000 known piece: beside it item 0, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 1, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 2, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 3, a score, 0.68 of the notes the same
+    log 1000.000 known piece: beside it item 4, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 5, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 6, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 7, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 8, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 9, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 10, a score, 1.00 of the notes the same
+    log 1000.000 known piece: beside it item 11, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 12, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 13, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 14, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 15, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 16, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 17, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 18, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 19, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 20, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 21, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 22, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 23, a score, 0.99 of the notes the same
+0.00 thirty scores, number 11 as the page: “Evening Bells, Op. 9 No. 2” by “Ottokar Emil Weidenbruck”, names Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck; the notes as read; 
+    log 1000.000 known piece: bars 1 to 20, 80 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 27)
+    log 1000.000 known piece: bars 21 to 30, 40 notes, needs 0.5: 1.00 weidenbruck-op9-2 (checked, item 0)
+    log 1000.000 known piece: words []; found ["weidenbruck-op9-2 in bars 1 to 30, checked"]; names ["Ottokar Emil Weidenbruck: Evening Bells, Op. 9 No. 2"]; filled in Evening Bells, Op. 9 No. 2
+    log 1000.000 known piece: beside it item 0, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 1, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 2, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 3, a score, 0.68 of the notes the same
+    log 1000.000 known piece: beside it item 4, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 5, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 6, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 7, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 8, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 9, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 10, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 11, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 12, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 13, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 14, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 15, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 16, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 17, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 18, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 19, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 20, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 21, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 22, a score, 0.99 of the notes the same
+    log 1000.000 known piece: beside it item 23, a score, 0.99 of the notes the same
+0.00 thirty scores, number 28 as the page: “Evening Bells, Op. 9 No. 2” by “Ottokar Emil Weidenbruck”, names Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck; the notes as read; 
+    log 1000.000 known piece: words ["Evening Song", "Ottokar Weidenbruck"]; found []; names ["Ottokar Emil Weidenbruck: Evening Song"]; filled in Evening Song
+    log 1000.000 known piece: strokes of small notes: bar 1 with by what is usual
+0.00 a small note under ["Evening Song", "Ottokar Weidenbruck"]: “Evening Song” by “Ottokar Emil Weidenbruck”, names Evening Song by Ottokar Emil Weidenbruck; the notes [4/4, 0 sharps] R small C6/8<slash> G3/4 F4/4 F#3/4 G3/4 ; L r/bar | R D5/4 F#4/4 F4/4 E4/4 ; L r/bar | R F#5/4 G4/4 D3/4 G3/4 ; L r/bar | R C5/4 G3/4 F3/4 D#3/4 ; L r/bar | R A#4/4 G4/4 D#3/4 A3/4 ; L r/bar | R G4/4 A#4/4 D4/4 E3/4 ; L r/bar | R B3/4 D#4/4 D3/4 D5/4 ; L r/bar | R F4/4 G#3/4 E5/4 G4/4 ; L r/bar | R D#5/4 D4/4 G3/4 D4/4 ; L r/bar | R C#4/4 C5/4 F3/4 A4/4 ; L r/bar | R D3/4 F4/4 B3/4 F5/4 ; L r/bar | R C#5/4 E5/4 B4/4 F5/4 ; L r/bar | R A#3/4 D#5/4 B3/4 D#4/4 ; L r/bar | R E5/4 F4/4 D5/4 A4/4 ; L r/bar | R F4/4 F#5/4 F5/4 A4/4 ; L r/bar | R F4/4 A#4/4 C5/4 A#4/4 ; L r/bar | R G3/4 G3/4 F#5/4 C4/4 ; L r/bar | R B4/4 D5/4 E3/4 A#3/4 ; L r/bar | R D#4/4 A3/4 F3/4 A#3/4 ; L r/bar | R A4/4 F#4/4 A3/4 C#4/4 ; L r/bar | R F#3/4 F#5/4 G#3/4 G#3/4 ; L r/bar | R E3/4 E3/4 A#4/4 C#5/4 ; L r/bar | R G3/4 B4/4 E3/4 D3/4 ; L r/bar | R F#3/4 G#3/4 D#5/4 C#4/4 ; L r/bar | R F5/4 F4/4 E4/4 B4/4 ; L r/bar | R C4/4 D5/4 A4/4 A#3/4 ; L r/bar | R F4/4 B4/4 A#4/4 A#4/4 ; L r/bar | R G#4/4 A#3/4 F#5/4 C#5/4 ; L r/bar | R G#3/4 D5/4 D4/4 G#3/4 ; L r/bar | R E3/4 E5/4 A#4/4 F3/4 ; L r/bar; 
+    log 1000.000 known piece: words ["Evening Song", "Klara Lindenqvist"]; found []; names ["Klara Lindenqvist: Evening Song"]; filled in Evening Song
+    log 1000.000 known piece: strokes of small notes: bar 1 without by what is usual
+0.00 a small note under ["Evening Song", "Klara Lindenqvist"]: “Evening Song” by “Klara Lindenqvist”, names Evening Song by Klara Lindenqvist; the notes as read; 
+    log 1000.000 known piece: words ["Evening Song", "Amselhof"]; found []; names ["Amselhof: Evening Song"]; filled in Evening Song
+    log 1000.000 known piece: strokes of small notes: bar 1 with by what is usual
+0.00 a small note under ["Evening Song", "Amselhof"]: “Evening Song” by “Amselhof”, names Evening Song by Amselhof; the notes [4/4, 0 sharps] R small C6/8<slash> G3/4 F4/4 F#3/4 G3/4 ; L r/bar | R D5/4 F#4/4 F4/4 E4/4 ; L r/bar | R F#5/4 G4/4 D3/4 G3/4 ; L r/bar | R C5/4 G3/4 F3/4 D#3/4 ; L r/bar | R A#4/4 G4/4 D#3/4 A3/4 ; L r/bar | R G4/4 A#4/4 D4/4 E3/4 ; L r/bar | R B3/4 D#4/4 D3/4 D5/4 ; L r/bar | R F4/4 G#3/4 E5/4 G4/4 ; L r/bar | R D#5/4 D4/4 G3/4 D4/4 ; L r/bar | R C#4/4 C5/4 F3/4 A4/4 ; L r/bar | R D3/4 F4/4 B3/4 F5/4 ; L r/bar | R C#5/4 E5/4 B4/4 F5/4 ; L r/bar | R A#3/4 D#5/4 B3/4 D#4/4 ; L r/bar | R E5/4 F4/4 D5/4 A4/4 ; L r/bar | R F4/4 F#5/4 F5/4 A4/4 ; L r/bar | R F4/4 A#4/4 C5/4 A#4/4 ; L r/bar | R G3/4 G3/4 F#5/4 C4/4 ; L r/bar | R B4/4 D5/4 E3/4 A#3/4 ; L r/bar | R D#4/4 A3/4 F3/4 A#3/4 ; L r/bar | R A4/4 F#4/4 A3/4 C#4/4 ; L r/bar | R F#3/4 F#5/4 G#3/4 G#3/4 ; L r/bar | R E3/4 E3/4 A#4/4 C#5/4 ; L r/bar | R G3/4 B4/4 E3/4 D3/4 ; L r/bar | R F#3/4 G#3/4 D#5/4 C#4/4 ; L r/bar | R F5/4 F4/4 E4/4 B4/4 ; L r/bar | R C4/4 D5/4 A4/4 A#3/4 ; L r/bar | R F4/4 B4/4 A#4/4 A#4/4 ; L r/bar | R G#4/4 A#3/4 F#5/4 C#5/4 ; L r/bar | R G#3/4 D5/4 D4/4 G#3/4 ; L r/bar | R E3/4 E5/4 A#4/4 F3/4 ; L r/bar; 
+    log 1000.000 known piece: words ["Evening Song"]; found []; names [": Evening Song"]; filled in Evening Song
+    log 1000.000 known piece: strokes of small notes: bar 1 with by what is usual
+0.00 a small note under ["Evening Song"]: “Evening Song” by “”, names Evening Song by nobody; the notes [4/4, 0 sharps] R small C6/8<slash> G3/4 F4/4 F#3/4 G3/4 ; L r/bar | R D5/4 F#4/4 F4/4 E4/4 ; L r/bar | R F#5/4 G4/4 D3/4 G3/4 ; L r/bar | R C5/4 G3/4 F3/4 D#3/4 ; L r/bar | R A#4/4 G4/4 D#3/4 A3/4 ; L r/bar | R G4/4 A#4/4 D4/4 E3/4 ; L r/bar | R B3/4 D#4/4 D3/4 D5/4 ; L r/bar | R F4/4 G#3/4 E5/4 G4/4 ; L r/bar | R D#5/4 D4/4 G3/4 D4/4 ; L r/bar | R C#4/4 C5/4 F3/4 A4/4 ; L r/bar | R D3/4 F4/4 B3/4 F5/4 ; L r/bar | R C#5/4 E5/4 B4/4 F5/4 ; L r/bar | R A#3/4 D#5/4 B3/4 D#4/4 ; L r/bar | R E5/4 F4/4 D5/4 A4/4 ; L r/bar | R F4/4 F#5/4 F5/4 A4/4 ; L r/bar | R F4/4 A#4/4 C5/4 A#4/4 ; L r/bar | R G3/4 G3/4 F#5/4 C4/4 ; L r/bar | R B4/4 D5/4 E3/4 A#3/4 ; L r/bar | R D#4/4 A3/4 F3/4 A#3/4 ; L r/bar | R A4/4 F#4/4 A3/4 C#4/4 ; L r/bar | R F#3/4 F#5/4 G#3/4 G#3/4 ; L r/bar | R E3/4 E3/4 A#4/4 C#5/4 ; L r/bar | R G3/4 B4/4 E3/4 D3/4 ; L r/bar | R F#3/4 G#3/4 D#5/4 C#4/4 ; L r/bar | R F5/4 F4/4 E4/4 B4/4 ; L r/bar | R C4/4 D5/4 A4/4 A#3/4 ; L r/bar | R F4/4 B4/4 A#4/4 A#4/4 ; L r/bar | R G#4/4 A#3/4 F#5/4 C#5/4 ; L r/bar | R G#3/4 D5/4 D4/4 G#3/4 ; L r/bar | R E3/4 E5/4 A#4/4 F3/4 ; L r/bar; 
+0.00 a page with its picture, words over the music: “Evening Bells, Op. 9 No. 2”, names Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Evening Song by nobody; made: E for G in bar 2, as the piece is known.
+0.00 a page with its picture, words in the music: “Evening Bells, Op. 9 No. 2”, names Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck; made: E for G in bar 2, as the piece is known.

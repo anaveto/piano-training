@@ -1,0 +1,171 @@
+0.00 the sheet
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, pedal start of 1 at 0, pedal change of 1 at 960
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 1
+pedal change of 1 at 0, pedal stop of 1 at 1440
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 2
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 3
+pedal start of 1 at 480
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 4
+pedal change of 1 at 0, mf of 0 at 0
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 5
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 6
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 7
+pedal start of 1 at 0
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 8
+pedal stop of 1 at 0, pedal start of 1 at 480, pedal stop of 1 at 1920
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+0.00 the file
+score-partwise[version:4.0]
+work(work-title=Made up)
+identification(creator[type:composer] encoding(software=Piano Training))
+part-list(score-part[id:P1](part-name))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=480 key(fifths=0 mode=major) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  sound[tempo:80]
+  direction[placement:below](direction-type(pedal[line:no sign:yes type:start]) staff=2)
+  forward(duration=960)
+  direction[placement:below](direction-type(pedal[line:no sign:yes type:change]) staff=2)
+  backup(duration=960)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(pitch(step=G alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:2]
+  direction[placement:below](direction-type(pedal[line:no sign:yes type:change]) staff=2)
+  forward(duration=1440)
+  direction[placement:below](direction-type(pedal[line:no sign:yes type:stop]) staff=2)
+  backup(duration=1440)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(pitch(step=G alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:3]
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(pitch(step=G alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:4]
+  forward(duration=480)
+  direction[placement:below](direction-type(pedal[line:no sign:yes type:start]) staff=2)
+  backup(duration=480)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(pitch(step=G alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:5]
+  direction[placement:below](direction-type(pedal[line:no sign:yes type:change]) staff=2)
+  direction[placement:below](direction-type(dynamics(mf)) staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(pitch(step=G alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:6]
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(pitch(step=G alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:7]
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(pitch(step=G alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:8]
+  direction[placement:below](direction-type(pedal[line:no sign:yes type:start]) staff=2)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(pitch(step=G alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:9]
+  direction[placement:below](direction-type(pedal[line:no sign:yes type:stop]) staff=2)
+  forward(duration=480)
+  direction[placement:below](direction-type(pedal[line:no sign:yes type:start]) staff=2)
+  forward(duration=1440)
+  direction[placement:below](direction-type(pedal[line:no sign:yes type:stop]) staff=2)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(pitch(step=G alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+0.00 read back: bar 1: + clef G2 right at 0, + clef F4 left at 0
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 0, pedal change of 1 at 960
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 1
+pedal change of 1 at 0, pedal stop of 1 at 1440
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 2
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 3
+pedal start of 1 at 480
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 4
+pedal change of 1 at 0, mf of 0 at 0
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 5
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 6
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 7
+pedal start of 1 at 0
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 8
+pedal stop of 1 at 0, pedal start of 1 at 480, pedal stop of 1 at 1920
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+0.00 with a bar more: 1 bars put in, bars 1 to 10

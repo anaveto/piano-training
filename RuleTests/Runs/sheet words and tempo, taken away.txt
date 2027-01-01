@@ -1,0 +1,107 @@
+0.00 all bars: 0 notes, ["“Allegro”", "♩ = 120", "“legato”", "“C”", "“D♭m7♭5/F♯”", "“no chord”", "“sotto voce”", "“rit.”", "♩ = 90", "“A”", "“a tempo”", "“very long words very long words very long words very long words very long words very long words very long words very long words very long words ”", "♩ = 40", "Segno", "“near its end of the line of it”", "“behind the end”", "Coda", "“To Coda”", "♩ = 30", "♩ = 400", "“G7sus”", "“Em7/”", "“Fine”"]
+0.00   without “Allegro”: bar 1: - tempo “Allegro” at 0
+0.00   without ♩ = 120: bar 1: - metronome “quarter” at 0
+0.00   without “legato”: bar 1: - words “legato” at 480
+0.00   without “C”: bar 1: - harmony “C” at 0
+0.00   without “D♭m7♭5/F♯”: bar 1: - harmony “D♭m7♭5/F♯” at 960
+0.00   without “no chord”: bar 1: - harmony “no chord” at 1440
+0.00   without “sotto voce”: bar 2: - words “sotto voce” at 0
+0.00   without “rit.”: bar 2: - tempo “rit.” at 960
+0.00   without ♩ = 90: bar 2: - metronome “eighth..” at 1440
+0.00   without “A”: bar 3: - rehearsal “A” at 0
+0.00   without “a tempo”: bar 3: - tempo “a tempo” at 0
+0.00   without “very long words very long words very long words very long words very long words very long words very long words very long words very long words ”: bar 3: - words “very long words very long words very long words very long words very long words very long words very long words very long words very long words ” at 0
+0.00   without ♩ = 40: bar 4: - metronome “half.” at 0
+0.00   without Segno: bar 4: - segno at 0
+0.00   without “near its end of the line of it”: bar 4: - words “near its end of the line of it” at 1919
+0.00   without “behind the end”: bar 5: - words “behind the end” at 2500
+0.00   without Coda: bar 5: - coda at 960
+0.00   without “To Coda”: bar 5: - jump “To Coda” at 1920
+0.00   without ♩ = 30: bar 6: - metronome “whole” at 480
+0.00   without ♩ = 400: bar 6: - metronome “16th” at 960
+0.00   without “G7sus”: bar 6: - harmony “G7sus” at 0
+0.00   without “Em7/”: bar 6: - harmony “Em7/” at 480
+0.00   without “Fine”: bar 8: - jump “Fine” at 1920
+0.00 the right hand: 0 notes, ["“Allegro”", "♩ = 120", "“legato”", "“C”", "“D♭m7♭5/F♯”", "“no chord”", "“sotto voce”", "“rit.”", "♩ = 90", "“A”", "“a tempo”", "“very long words very long words very long words very long words very long words very long words very long words very long words very long words ”", "♩ = 40", "Segno", "“near its end of the line of it”", "“behind the end”", "Coda", "“To Coda”", "♩ = 30", "♩ = 400", "“G7sus”", "“Em7/”", "“Fine”"]
+0.00   without “Allegro”: bar 1: - tempo “Allegro” at 0
+0.00   without ♩ = 120: bar 1: - metronome “quarter” at 0
+0.00 the left hand of a bar: 0 notes, ["♩ = 40", "Segno", "“near its end of the line of it”"]
+0.00   without ♩ = 40: bar 4: - metronome “half.” at 0
+0.00   without Segno: bar 4: - segno at 0
+0.00 nothing: 0 notes, []
+0.00 bars that are not there: 0 notes, []
+0.00 the first note: 1 notes, ["“Allegro”", "♩ = 120", "“C”"]
+0.00   without “Allegro”: bar 1: - tempo “Allegro” at 0
+0.00   without ♩ = 120: bar 1: - metronome “quarter” at 0
+0.00 to the left hand: 2 notes, ["“Allegro”", "♩ = 120", "“legato”", "“C”"]
+0.00   without “Allegro”: bar 1: - tempo “Allegro” at 0
+0.00   without ♩ = 120: bar 1: - metronome “quarter” at 0
+0.00 to the left hand, from there: 2 notes, ["“Allegro”", "♩ = 120", "“legato”", "“C”"]
+0.00   without “Allegro”: bar 1: - tempo “Allegro” at 0
+0.00   without ♩ = 120: bar 1: - metronome “quarter” at 0
+0.00 over the bar line: 5 notes, ["“Allegro”", "♩ = 120", "“legato”", "“C”", "“D♭m7♭5/F♯”", "“no chord”", "“sotto voce”"]
+0.00   without “Allegro”: bar 1: - tempo “Allegro” at 0
+0.00   without ♩ = 120: bar 1: - metronome “quarter” at 0
+0.00 over the bar line, from there: 5 notes, ["“Allegro”", "♩ = 120", "“legato”", "“C”", "“D♭m7♭5/F♯”", "“no chord”", "“sotto voce”"]
+0.00   without “Allegro”: bar 1: - tempo “Allegro” at 0
+0.00   without ♩ = 120: bar 1: - metronome “quarter” at 0
+0.00 to the last bar: 29 notes, ["“Allegro”", "♩ = 120", "“legato”", "“C”", "“D♭m7♭5/F♯”", "“no chord”", "“sotto voce”", "“rit.”", "♩ = 90", "“A”", "“a tempo”", "“very long words very long words very long words very long words very long words very long words very long words very long words very long words ”", "♩ = 40", "Segno", "“near its end of the line of it”", "“behind the end”", "Coda", "“To Coda”", "♩ = 30", "♩ = 400", "“G7sus”", "“Em7/”"]
+0.00   without “Allegro”: bar 1: - tempo “Allegro” at 0
+0.00   without ♩ = 120: bar 1: - metronome “quarter” at 0
+0.00 to the last bar, from there: 29 notes, ["“Allegro”", "♩ = 120", "“legato”", "“C”", "“D♭m7♭5/F♯”", "“no chord”", "“sotto voce”", "“rit.”", "♩ = 90", "“A”", "“a tempo”", "“very long words very long words very long words very long words very long words very long words very long words very long words very long words ”", "♩ = 40", "Segno", "“near its end of the line of it”", "“behind the end”", "Coda", "“To Coda”", "♩ = 30", "♩ = 400", "“G7sus”", "“Em7/”"]
+0.00   without “Allegro”: bar 1: - tempo “Allegro” at 0
+0.00   without ♩ = 120: bar 1: - metronome “quarter” at 0
+0.00 to nothing: 1 notes, []
+0.00 to nothing, from there: 1 notes, ["“Allegro”", "♩ = 120", "“C”"]
+0.00   without “Allegro”: bar 1: - tempo “Allegro” at 0
+0.00   without ♩ = 120: bar 1: - metronome “quarter” at 0
+0.00 0.0: 1 notes, ["“Allegro”", "♩ = 120", "“C”"]
+0.00   without “Allegro”: bar 1: - tempo “Allegro” at 0
+0.00   without ♩ = 120: bar 1: - metronome “quarter” at 0
+0.00 0.1: 1 notes, ["“legato”"]
+0.00   without “legato”: bar 1: - words “legato” at 480
+0.00 0.2: 1 notes, ["“D♭m7♭5/F♯”"]
+0.00   without “D♭m7♭5/F♯”: bar 1: - harmony “D♭m7♭5/F♯” at 960
+0.00 0.3: 1 notes, ["“no chord”"]
+0.00   without “no chord”: bar 1: - harmony “no chord” at 1440
+0.00 1.0: 1 notes, ["“sotto voce”"]
+0.00   without “sotto voce”: bar 2: - words “sotto voce” at 0
+0.00 1.1: 1 notes, []
+0.00 1.2: 1 notes, ["“rit.”"]
+0.00   without “rit.”: bar 2: - tempo “rit.” at 960
+0.00 1.3: 1 notes, ["♩ = 90"]
+0.00   without ♩ = 90: bar 2: - metronome “eighth..” at 1440
+0.00 2.0: 1 notes, ["“A”", "“a tempo”", "“very long words very long words very long words very long words very long words very long words very long words very long words very long words ”"]
+0.00   without “A”: bar 3: - rehearsal “A” at 0
+0.00   without “a tempo”: bar 3: - tempo “a tempo” at 0
+0.00 2.1: 1 notes, []
+0.00 2.2: 1 notes, []
+0.00 2.3: 1 notes, []
+0.00 3.0: 1 notes, ["♩ = 40", "Segno"]
+0.00   without ♩ = 40: bar 4: - metronome “half.” at 0
+0.00   without Segno: bar 4: - segno at 0
+0.00 3.1: 1 notes, []
+0.00 3.2: 1 notes, []
+0.00 3.3: 1 notes, ["“near its end of the line of it”"]
+0.00   without “near its end of the line of it”: bar 4: - words “near its end of the line of it” at 1919
+0.00 4.0: 1 notes, []
+0.00 4.1: 1 notes, []
+0.00 4.2: 1 notes, ["Coda"]
+0.00   without Coda: bar 5: - coda at 960
+0.00 4.3: 1 notes, []
+0.00 5.0: 1 notes, ["“G7sus”"]
+0.00   without “G7sus”: bar 6: - harmony “G7sus” at 0
+0.00 5.1: 1 notes, ["♩ = 30", "“Em7/”"]
+0.00   without ♩ = 30: bar 6: - metronome “whole” at 480
+0.00   without “Em7/”: bar 6: - harmony “Em7/” at 480
+0.00 5.2: 1 notes, ["♩ = 400"]
+0.00   without ♩ = 400: bar 6: - metronome “16th” at 960
+0.00 5.3: 1 notes, []
+0.00 6.0: 1 notes, []
+0.00 6.1: 1 notes, []
+0.00 6.2: 1 notes, []
+0.00 6.3: 1 notes, []
+0.00 7.0: 1 notes, []
+0.00 7.1: 1 notes, []
+0.00 7.2: 1 notes, []
+0.00 7.3: 1 notes, []
