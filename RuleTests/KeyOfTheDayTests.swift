@@ -92,7 +92,7 @@ import Testing
 
     /// "The end goal is always real pieces": once an exercise was clean at the tempo of its level some bars with its pattern come right after it, in this key where there are such. Each pattern has them once a day, and none
     /// comes while the exercise is slower.
-    @Test(.enabled(if: !figuresInPieces.isEmpty, "this copy of the app has no pieces for the exercises"), arguments: [30, 120]) func realPieces(_ able: Int) {
+    @Test(.enabled(if: hasFigures, "this copy of the app has no pieces for the exercises"), arguments: [30, 120]) func realPieces(_ able: Int) {
         let learner = Learner()
         for key in ["C", "G"] {
             let before = learner.pieces.count, day = learner.practise(upTo: able), came = learner.pieces.dropFirst(before), patterns = came.compactMap { Figures.name($0) }
