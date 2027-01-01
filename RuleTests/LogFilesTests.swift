@@ -275,6 +275,9 @@ struct TouchedWordsTests {
         #expect(label(x, page) == words)
     }
 
+    /// Whatever lies above the other.
+    @Test func aLargerThingThatComesLaterDoesNotHideIt() { #expect(label(15, Thing(0, 100, "Page", [Thing(10, 20, "Play"), Thing(0, 60, "Help")])) == "Play") }
+
     @Test func whereNothingHasWordsNothingIsSaid() { #expect(label(5, Thing(0, 100, nil, [Thing(0, 10, "")])) == nil) }
 
     @Test func aLongTextIsCut() { #expect(label(5, Thing(0, 100, String(repeating: "a", count: 90))) == String(repeating: "a", count: 80)) }

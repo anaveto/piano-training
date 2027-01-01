@@ -29,11 +29,11 @@ struct Searched {
         return (0..<count).map { _ in own = (own * 1_103_515_245 + 12345) & 0x7fff_ffff; return 50 + (own >> 16) % 29 }
     }
 
-    /// Two pieces of a sonata and a waltz that are in the list, one that is not and whose name is not checked, and two versions of one tune.
+    /// Two pieces of a sonata and a waltz that are in the list, one whose number the list does not have and whose name is not checked, and two versions of one tune.
     static let usual = [
         Searched(id: "beethoven-op27-2", composer: "Beethoven", title: "Moonlight", keys: tune(1)),
         Searched(id: "chopin-waltz", composer: "Chopin", title: "Waltz", keys: tune(2)),
-        Searched(composer: "Somebody", title: "A Song", source: 0, keys: tune(3)),
+        Searched(id: "somebody-song", composer: "Somebody", title: "A Song", source: 0, keys: tune(3)),
         Searched(composer: "Nobody", title: "First version", keys: tune(4)), Searched(composer: "Nobody", title: "Second version", keys: tune(4)),
         Searched(id: "bach-bwv772", composer: "Bach", title: "Invention", keys: tune(5))
     ]

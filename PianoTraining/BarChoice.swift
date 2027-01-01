@@ -54,7 +54,7 @@ private struct ChoosesBars: ViewModifier {
             .onChange(of: isPulled) {
                 guard !isPulled else { return }
                 edge.end()
-                finger = BarPull()
+                finger.end()
             }
             .coordinateSpace(.named(BarPlaces.space))
     }

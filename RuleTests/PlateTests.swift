@@ -47,10 +47,13 @@ import Testing
         #expect(Set(inside.map { plate.engraving.spots[$0.note].bar }) == [bar])
     }
 
-    /// A line whose bar lines are not one for each bar: its bars go by the times at which they begin.
-    @Test func withoutItsBarLinesABarGoesByItsNotes() throws {
+    /// A line whose bar lines are not one for each bar, none of them or one more within a bar: its bars go by the times at which they begin.
+    @Test(arguments: [false, true]) func whereBarLinesAreNotThoseOfTheBarsABarGoesByItsNotes(_ isMore: Bool) throws {
         let music = try sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 F4:4 E4:4 D4:4 | C4:1")]).engraved(theEngraver, tolerant: true, flows: true).piece, own = music.lines[0]
-        let bare = Piece.Line(start: own.start, end: own.end, height: own.height, staves: own.staves, columns: own.columns, glyphs: own.glyphs, strokes: own.strokes.filter { $0.note >= 0 || $0.x1 != $0.x2 }, shapes: own.shapes)
+        let bars = own.strokes.filter { $0.note < 0 && $0.x1 == $0.x2 }, within = Int(own.x(480)) + 300
+        let strokes = isMore ? own.strokes + bars.filter { Double($0.x1) == own.edges[0] }.map { .init(note: -1, x1: within, y1: $0.y1, x2: within, y2: $0.y2, width: $0.width) } : own.strokes.filter { $0.note >= 0 || $0.x1 != $0.x2 }
+        let bare = Piece.Line(start: own.start, end: own.end, height: own.height, staves: own.staves, columns: own.columns, glyphs: own.glyphs, strokes: strokes, shapes: own.shapes)
+        try #require(bare.edges.count == (isMore ? 4 : 0))
         let plain = PlateLine(plate: Plate(Self.piece(music, [bare])), number: 0)
         #expect(plain.bars == 0..<3)
         for bar in 0..<3 {

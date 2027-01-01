@@ -103,7 +103,7 @@ final class RepertoireDesk {
         (online, isAsking) = (nil, false)
         // Not at each letter while typing fast.
         try? await Clock.wait(0.12)
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled else { return }   // no fault: what is found for words that are gone is thrown away below
         let list = list, text = text
         let found = await Task.detached { list.search(text) }.value
         guard !Task.isCancelled else { return }

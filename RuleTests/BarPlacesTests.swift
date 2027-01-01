@@ -1,5 +1,7 @@
 import CoreGraphics
 import Foundation
+import Observation
+import os
 import Testing
 
 /// Choosing bars with the finger: which bar is under it, what a tap, a finger that rests and one on a handle make of the bars, and how the page goes on at its edges.
@@ -27,6 +29,16 @@ import Testing
         places.set(first, [0: frame(2, 200)])
         #expect(places.frame(0) == frame(2, 200))
         #expect(places.bars == [0, 3, 4])
+    }
+
+    /// Each line says its places again whenever the page is laid out.
+    @Test func thePageIsDrawnAnewOnlyWhereAPlaceChanged() {
+        let changes = OSAllocatedUnfairLock(initialState: 0)
+        withObservationTracking { _ = places.lines } onChange: { changes.withLock { $0 += 1 } }
+        places.set(second, [3: frame(0, 100), 4: frame(1, 100)])
+        #expect(changes.withLock { $0 } == 0)
+        places.set(second, [3: frame(0, 120), 4: frame(1, 120)])
+        #expect(changes.withLock { $0 } == 1)
     }
 
     @Test func aBarOverTwoLinesBeginsOnTheFirstAndEndsOnTheLast() {
@@ -160,6 +172,26 @@ import Testing
         #expect(pull.pull(CGPoint(x: 50, y: 25), .ended, places, &chosen) { 1 } == nil)
         #expect(pull.fixed == nil)
         #expect(chosen == 0..<2)
+    }
+
+    /// The system took the finger away: the next one begins anew.
+    @Test func aHandleThatWasLetGoChoosesNothingMore() {
+        var pull = BarPull(), chosen: Range<Int>? = 1..<4
+        _ = pull.pull(CGPoint(x: 50, y: 125), .began, places, &chosen) { 1 }
+        pull.end()
+        #expect(pull.fixed == nil)
+        #expect(pull.pull(CGPoint(x: 50, y: 25), .moved, places, &chosen) { 1 } == nil)
+        #expect(chosen == 1..<4)
+    }
+
+    /// Two fingers: one holds a note when the other one leaves a handle.
+    @Test func whoeverHasSomethingElseKeepsItWhenAHandleIsLetGo() {
+        var pull = BarPull(), chosen: Range<Int>? = 1..<4, told: [PullPhase] = []
+        for phase in [PullPhase.began, .moved, .ended] {
+            _ = pull.rest(CGPoint(x: 150, y: 25), phase, places, &chosen) { _, phase in told.append(phase); return true }
+            pull.end()
+        }
+        #expect(told == [.began, .moved, .ended])
     }
 
     /// The page with the bars was left while a finger held one.

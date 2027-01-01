@@ -77,10 +77,13 @@ enum PullPhase { case began, moved, ended }
             chosen = new
             return .changed
         case .ended:
-            fixed = nil
+            end()
             return nil
         }
     }
+
+    /// Also where the system took the finger from a handle. One that rests on something else meanwhile keeps that.
+    mutating func end() { fixed = nil }
 }
 
 /// How a page goes on while a finger is near its upper or lower edge.

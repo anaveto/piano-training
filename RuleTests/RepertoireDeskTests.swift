@@ -1,4 +1,5 @@
 import Foundation
+import os
 import SwiftUI
 import Testing
 
@@ -304,6 +305,19 @@ import Testing
         #expect(desk.found.works.isEmpty)
     }
 
+    /// The next letter comes while the list is being looked through.
+    @Test func whatIsFoundForWordsThatAreGoneIsNotShown() async {
+        desk.text = "chopin waltz"
+        let task = Task { await desk.search() }
+        await Waiting.shared.others()
+        Clock.now += 0.12
+        Waiting.shared.wake()
+        await Task.yield()
+        task.cancel()
+        await task.value
+        #expect(desk.found.works.isEmpty)
+    }
+
     /// Only where the list has no piece with all the words, and after a moment.
     @Test func theLibrariesAreAskedAfterAMoment() async {
         let desk = RepertoireDesk(hasList: true, Self.library([("The lantern on the pond", "Weaver, Ada", "")]))
@@ -333,6 +347,28 @@ import Testing
         #expect(desk.online != nil)
         await search("chopin waltz", desk)
         #expect(desk.online == nil && !desk.isAsking)
+    }
+
+    /// The next letter comes before the libraries are asked, or while they look: no question goes out, and no answer to the old words is shown.
+    @Test(arguments: [(0.5, 0), (0.7, 1)]) func thereIsNoAnswerToWordsThatAreGone(_ seconds: Double, _ count: Int) async {
+        let asked = OSAllocatedUnfairLock(initialState: 0), answer = AsyncStream.makeStream(of: Void.self)
+        let lookup = PieceLookup(load: { _ in
+            asked.withLock { $0 += 1 }
+            // It ends when the question is broken off.
+            for await _ in answer.stream {}
+            return Data()
+        }, libraries: Self.library([("The lantern on the pond", "Weaver, Ada", "")]).libraries)
+        let desk = RepertoireDesk(hasList: true, lookup)
+        desk.text = "lantern pond"
+        let task = Task { await desk.search() }
+        await go(0.12)
+        #expect(await comes { desk.isAsking })
+        await go(seconds)
+        #expect(await comes { asked.withLock { $0 } == count })
+        task.cancel()
+        await task.value
+        #expect(asked.withLock { $0 } == count)
+        #expect(desk.online == nil)
     }
 
     /// Too few words to ask for, or all of them in the list.

@@ -36,7 +36,7 @@ final class IdentifyDesk {
     /// Before anything was looked for.
     var hint: String? { search.phase == .empty ? "Play some of the piece, from anywhere, as long as you like. 40 notes or more work best. For a picture, the first lines of the music are enough." : nil }
     /// More can be added to what was played.
-    var goesOn: Bool { !search.heard.notes.isEmpty && search.origin == .keys }
+    var goesOn: Bool { !search.heard.notes.isEmpty && search.origin == .keys }   // no fault: a picture takes away what was played
     var begin: String { search.heard.notes.isEmpty ? "Record" : "Start over" }
 
     func record(more: Bool, _ player: Player) {
