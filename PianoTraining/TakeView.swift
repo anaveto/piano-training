@@ -35,6 +35,11 @@ struct TakePage: OpenPage {
             if let performer {
                 head(performer)
                 if performer.phase == .over { result(performer) } else { TakeStage(performer: performer, settings: settings, plate: plates[performer.music.id]) }
+                // Their room stays there: nothing moves with the first key.
+                if step != nil {
+                    LeaveButtons(nil) { performer.say($0 ?? .easy) { (step, own) = ($0, nil); make() } }
+                        .padding(.vertical, 10).opacity(performer.phase == .playing ? 0 : 1).disabled(performer.phase == .playing)
+                }
             } else { Color.clear }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

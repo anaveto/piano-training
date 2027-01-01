@@ -6,7 +6,7 @@ import Testing
 @MainActor struct LevelsTests {
     init() { begin() }
 
-    nonisolated static let paths: [Subject] = [.notes, .byEar, .shift, .chords, .theory, .rhythm, .harmony, .leads, .transposing, .solo, .spare]
+    nonisolated static let paths: [Subject] = [.notes, .byEar, .shift, .chords, .theory, .rhythm, .harmony, .leads, .transposing, .solo, .spare, .mistakes, .fingers, .others]
     enum Place: CaseIterable { case first, middle, last }
     enum Before: CaseIterable { case new, begun, almost, known }
 
@@ -195,7 +195,10 @@ import Testing
         // On the path a seldom triad stands after the seventh chords; "|" is a triad over another bass note.
         (.chords, "7", .hard, "m"), (.chords, "m7", .easy, "maj7"), (.chords, "sus4", .hard, "|"), (.chords, "sus4", .easy, "sus2"), (.chords, "13", .hard, "9"),
         (.notes, "progression:ii7-V7-Imaj7*2", .hard, "progression:vi-IV-V-I"), (.notes, "bass:I*2-V*2", .easy, "bass:I-IV-V-I"),
-        (.byEar, "melody:3", .easy, "melody:4"), (.byEar, "melody:3", .hard, "melody:2"), (.transposing, "five:2", .hard, "five:1"), (.leads, "roots", .easy, "left"), (.leads, "roots", .hard, "position")]
+        (.byEar, "melody:3", .easy, "melody:4"), (.byEar, "melody:3", .hard, "melody:2"), (.transposing, "five:2", .hard, "five:1"), (.leads, "roots", .easy, "left"), (.leads, "roots", .hard, "position"),
+        // Passages and stages get harder one by one; of finding mistakes a whole step is one thing.
+        (.fingers, "turn:1", .easy, "turn:2"), (.fingers, "turn:2", .hard, "turn:1"), (.others, "strict:1", .easy, "strict:2"), (.others, "goesOn:1", .hard, "strict:3"),
+        (.mistakes, "which", .easy, "place"), (.mistakes, "what", .hard, "place")]
     @Test(arguments: steps) func theNextStep(_ subject: Subject, _ thing: String, _ level: Level, _ next: String) throws {
         let own = course(subject), item = try #require(own.things[thing]?[0])
         let came = own.say(level, of: item).next.map(own.thing)

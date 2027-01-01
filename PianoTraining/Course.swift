@@ -355,7 +355,8 @@ final class Course {
             if subject == .solo { parts = parts.filter { SoloWay(rawValue: $0)?.isOnSongs != true } + SoloWay.onSongs.map(\.rawValue).filter { members[$0] != nil } }
         }
         if !climbs {
-            things = Dictionary(grouping: path, by: thing)
+            // One's own playing has the mistakes that were made in it: it is no harder or easier step.
+            things = Dictionary(grouping: path.filter { $0 != Finding.own }, by: thing)
             ladder = things.keys.sorted { place[things[$0]![0]]! < place[things[$1]![0]]! }
         }
         // Only extracts can come once more, bar by bar.

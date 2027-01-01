@@ -107,6 +107,18 @@ final class Performer {
         player.stop()
     }
 
+    /// The step is too easy or too hard: before the first key, or after the take, which has counted. `then`: the step that comes now.
+    func say(_ level: Level, then: @escaping (Performing.Step) -> Void) {
+        guard let step, phase != .playing else { return }
+        let undo = course.wayBack(), said = course.say(level, of: step.rawValue)
+        statistics.note(said, course)
+        then(said.next.flatMap(Performing.Step.init) ?? step)
+        course.tell(said) {
+            undo()
+            then(step)
+        }
+    }
+
     /// Which of the places is at hand.
     private(set) var turn = 0
     var place: Start? { step == .start && phase != .waiting && starts.indices.contains(turn) ? starts[turn] : nil }

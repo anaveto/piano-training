@@ -70,7 +70,7 @@ extension Course {
     private func isHarder(_ one: String, than other: String) -> Bool {
         switch subject {
         case .keys: Self.key(one).flatMap { own in Self.key(other).map { own.key == $0.key && own.grade > $0.grade } } ?? false
-        case .leads, .spare: rank(one) > rank(other)
+        case .leads, .spare, .performing: rank(one) > rank(other)
         case .rhythm where part(of: one) != part(of: other):
             isAkin(one, after: other) && areaLevel(one) ?? 0 > areaLevel(other) ?? 0 && Rhythm.step(one) >= Rhythm.step(other)
         // So many notes in a row stand between the single notes of other octaves.
@@ -144,15 +144,16 @@ extension Course {
         }
         return nil
     }
+    /// A step of Performing for which nothing is there: no piece, or the cold start once a key was struck that day.
+    private func lacksMusic(_ item: String) -> Bool { subject == .performing && Performing.Step(rawValue: item).map { isThere?($0, settings.performing) == false } == true }
     private func first(_ level: Level, from item: String, _ all: [String]) -> String? {
         let end = item.split(separator: ":").last, root = Chord(id: item)?.root
         func isLike(_ other: String) -> Bool { subject == .chords ? Chord(id: other)?.root == root : other.split(separator: ":").last == end }
         for thing in all {
-            // One's own playing has the mistakes that were made in it: no step that is harder or easier.
-            let open = things[thing]!.filter { !later.contains($0) && $0 != Finding.own }
+            let open = things[thing]!.filter { !later.contains($0) }
             if level == .hard {
                 // What was too hard itself is no way back.
-                guard let first = open.first, !walls.contains(thing) else { continue }
+                guard let first = open.first, !walls.contains(thing), !lacksMusic(first) else { continue }
                 return open.first { isLike($0) && (self[$0].stage != .waiting || hasKey($0)) } ?? first
             }
             // Where one chord of a kind was learned the others follow by themselves.
