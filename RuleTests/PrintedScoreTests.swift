@@ -45,10 +45,10 @@ import Testing
 
     // MARK: The words of a song
 
-    /// Four bars with one note and one word each.
-    private func song() -> Data {
+    /// Four bars with one note and one word each; the second one may begin with another key and metre.
+    private func song(isChanged: Bool = false) -> Data {
         let bars = zip(["C", "D", "E", "F"], ["one", "two", "three", "four"]).enumerated().map { index, own in
-            "<measure number=\"\(index + 1)\">\(index == 0 ? "<attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>" : "")"
+            "<measure number=\"\(index + 1)\">\(index == 0 ? "<attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>" : index == 1 && isChanged ? "<attributes><key><fifths>2</fifths></key><time><beats>2</beats><beat-type>2</beat-type></time></attributes>" : "")"
                 + "<note><pitch><step>\(own.0)</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type><lyric number=\"1\"><syllabic>single</syllabic><text>\(own.1)</text></lyric></note></measure>"
         }
         return Data("<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name>Voice</part-name></score-part></part-list><part id=\"P1\">\(bars.joined())</part></score-partwise>".utf8)
@@ -57,6 +57,7 @@ import Testing
     /// What is changed in a song before it is printed.
     nonisolated private static let changes: [(name: String, words: [String], make: @Sendable (inout Sheet) -> Void)] = [
         ("nothing", ["one", "two", "three", "four"], { _ in }), ("a finger", ["one", "two", "three", "four"], { $0.bars[1].voices[0].events[0].pitches[0].finger = "3" }),
+        ("the first bar is gone", ["two", "three", "four"], { $0.deleteBar(0) }), ("the first two bars are gone", ["three", "four"], { $0.deleteBar(0); $0.deleteBar(0) }),
         ("the second bar is gone", ["one", "three", "four"], { $0.deleteBar(1) }), ("the last bar is gone", ["one", "two", "three"], { $0.deleteBar(3) }),
         ("a bar more after the first", ["one", "", "two", "three", "four"], { $0.insertBar(after: 0) }), ("a bar more at the end", ["one", "two", "three", "four", ""], { $0.insertBar(after: 3) }),
     ]
@@ -68,5 +69,15 @@ import Testing
         change.make(&own)
         let printed = try #require(Node.read(own.written(over: file)))
         #expect(printed.all("part/measure").map { $0.every("text").map(\.text).joined(separator: " ") } == change.words)
+    }
+
+    /// The next bar takes over the key and the metre of the one that is gone, and keeps its own word.
+    @Test func theWordsStayWhereAChangeOfMetreIsGone() throws {
+        let file = song(isChanged: true)
+        var own = try Sheet(file: file)
+        own.deleteBar(1)
+        #expect(own.bars[1].time?.unit == 2 && own.bars[1].sharps == 2)
+        let printed = try #require(Node.read(own.written(over: file)))
+        #expect(printed.all("part/measure").map { $0.every("text").map(\.text).joined(separator: " ") } == ["one", "three", "four"])
     }
 }

@@ -45,8 +45,8 @@ import Testing
     }
 
     /// A bar over several lines, and one after it, with these signs over the first.
-    private func signed(_ signs: [Sheet.Sign]) throws -> Engraving {
-        var music = sheet([(0, Self.run(128, "128") + " | C5:1"), (1, "C3:1 | C3:1")])
+    private func signed(_ signs: [Sheet.Sign], isLast: Bool = false) throws -> Engraving {
+        var music = sheet([(0, Self.run(128, "128") + (isLast ? "" : " | C5:1")), (1, isLast ? "C3:1" : "C3:1 | C3:1")])
         music.bars[0].signs = signs
         return try music.engraved(theEngraver, tolerant: true, flows: true)
     }
@@ -70,6 +70,16 @@ import Testing
         let louder = page.piece.signs.filter { $0.kind == .louder }.sorted { $0.start < $1.start }
         #expect(louder.first?.start == 240 && louder.last?.end == 1200)
         #expect(zip(louder, louder.dropFirst()).allSatisfy { $0.end == $1.start })
+    }
+
+    /// A pedal goes up at its time also where a line of the bar ends just there, in the middle of a piece and in its last bar.
+    @Test(arguments: [false, true]) func thePedalGoesUpWhereALineEnds(_ isLast: Bool) throws {
+        let edge = try #require(try signed([], isLast: isLast).piece.lines.first?.end)
+        #expect(edge > 0 && edge < 1920)
+        let page = try signed([.init(name: "pedal start", staff: 1, tick: 0), .init(name: "pedal stop", staff: 1, tick: edge)], isLast: isLast)
+        #expect(page.piece.lines.first?.end == edge)
+        #expect(page.piece.signs.filter { $0.kind == .up }.map(\.start) == [edge])
+        #expect(page.piece.signs.filter { $0.kind == .down }.map(\.start) == [0])
     }
 
     // MARK: The width of the lines
