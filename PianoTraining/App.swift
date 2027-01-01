@@ -25,6 +25,7 @@ struct PianoTrainingApp: App {
         Task.detached {
             _ = Glyph.paths
             _ = Library.shared
+            if Library.hasWholes { _ = Library.wholes }
             // Which music fits five fingers, or fewer keys, where it was measured before.
             await MainActor.run { Library.shared.measure(again: false) }
             _ = PieceList.shared
@@ -731,6 +732,8 @@ struct TrainingView<Question: View, Controls: View>: View {
     var share = 0.38
     /// The question needs the whole width: the rows of errors stand beside the settings.
     var isBroad = false
+    /// It comes to an end by itself, and the button begins it again.
+    var repeats = false
     @ViewBuilder let question: Question
     @ViewBuilder let controls: Controls
     @Environment(Statistics.self) private var statistics
@@ -748,7 +751,7 @@ struct TrainingView<Question: View, Controls: View>: View {
             let wide = AskedPage.isAcross(area.size)
             QuestionLayout(isAcross: wide, isBroad: isBroad, needs: subject == .chords ? 450 * type...450 * type : 420 * type...500 * type, most: share * area.size.height) {
                 question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
-                    .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress, isEmpty: isEmpty, isTitled: true) { if !$0 { trainer.start(settings) } }
+                    .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress, isEmpty: isEmpty, repeats: repeats, isTitled: true) { if !$0 { trainer.start(settings) } }
                 // As many rows as there is height for.
                 ViewThatFits(in: .vertical) {
                     ForEach((1...max(1, settings.errors)).reversed(), id: \.self) { count in

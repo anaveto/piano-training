@@ -161,3 +161,6 @@ import Testing
     static let twoBars = "C4:4 D4:4 E4:4 F4:4 | G4:4 F4:4 E4:4 D4:4"
     static let fourBars = twoBars + " | E4:4 F4:4 G4:4 A4:4 | C5:4 B4:4 A4:4 G4:4"
 }
+
+/// This copy of the app has the real pieces that come after an exercise: their counts are in the code, the pieces themselves are not (docs/music-files.md).
+let hasFigures = !figuresInPieces.isEmpty && Bundle.main.urls(forResourcesWithExtension: "figures", subdirectory: nil)?.isEmpty == false

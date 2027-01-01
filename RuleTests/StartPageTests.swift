@@ -125,7 +125,8 @@ import Testing
         let exercises = try settings(#"{"autoTechnique":false,"technique":{"materials":["major"],"forms":\#(forms)}}"#), pieces = try settings(#"{"autoTechnique":false,"technique":{"materials":["major"],"forms":\#(forms),"inPieces":true}}"#)
         rest(exercises.technique.exercises.map { ($0.id, $0.keys.map(\.rawValue)) })
         let state = pieces.techniqueStart(course(.technique, pieces))
-        #expect(state.note == nil && (forms != "[]" || state.isEmpty))
+        // A copy of the app without the pieces finds none for the scale either.
+        #expect(state.note == nil && state.isEmpty == (forms == "[]" || !hasFigures))
     }
 
     /// An echo is new each time, and in free tempo nothing gets faster: there nothing rests.

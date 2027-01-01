@@ -3,7 +3,7 @@ import Foundation
 /// The trainings' automatic modes.
 @MainActor
 struct Courses {
-    let notes: Course, byEar: Course, chords: Course, harmony: Course, leads: Course, transposing: Course, theory: Course, keys: Course, rhythm: Course, technique: Course, passages: Course, solo: Course, shift: Course, spare: Course, mistakes: Course, performing: Course, fingers: Course, others: Course
+    let notes: Course, byEar: Course, chords: Course, harmony: Course, leads: Course, transposing: Course, theory: Course, keys: Course, rhythm: Course, technique: Course, passages: Course, solo: Course, shift: Course, spare: Course, mistakes: Course, performing: Course, fingers: Course, others: Course, rapid: Course
 
     /// `folder`: where the progress is kept.
     init(_ settings: Settings, _ folder: URL = .applicationSupportDirectory.appending(path: "course")) {
@@ -11,12 +11,12 @@ struct Courses {
         (notes, chords, keys, technique, harmony, byEar) = (course(.notes), course(.chords), course(.keys), course(.technique), course(.harmony), course(.byEar))
         (theory, leads, transposing, solo, rhythm, passages) = (course(.theory), course(.leads), course(.transposing), course(.solo), course(.rhythm), course(.passages))
         (shift, spare, mistakes, performing) = (course(.shift), course(.spare), course(.mistakes), course(.performing))
-        (fingers, others) = (course(.fingers), course(.others))
+        (fingers, others, rapid) = (course(.fingers), course(.others), course(.rapid))
         // How hard its pages are hangs on what is read in Sight reading.
         (spare.reading, others.reading) = (keys, keys)
     }
 
-    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .shift: shift; case .chords: chords; case .harmony: harmony; case .leads: leads; case .transposing: transposing; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages; case .solo: solo; case .spare: spare; case .mistakes: mistakes; case .performing: performing; case .fingers: fingers; case .others: others } }
+    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .shift: shift; case .chords: chords; case .harmony: harmony; case .leads: leads; case .transposing: transposing; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages; case .solo: solo; case .spare: spare; case .mistakes: mistakes; case .performing: performing; case .rapid: rapid; case .fingers: fingers; case .others: others } }
 
     /// Every training goes on by these settings.
     func adopt(_ settings: Settings) { for subject in Subject.allCases { self[subject].adopt(settings) } }
@@ -31,7 +31,7 @@ struct Courses {
 
     /// Those that automatic practice leads through. Sight reading needs its exercises, and Pieces a passage. `hasTunes`, `hasMusic`: whether this app has tunes and music to play from, where a test says it.
     func all(_ settings: Settings, hasTunes: Bool? = nil, hasMusic: Bool? = nil) -> [Subject: Course] {
-        var all: [Subject: Course] = [.notes: notes, .byEar: byEar, .shift: shift, .chords: chords, .harmony: harmony, .theory: theory, .rhythm: rhythm, .technique: technique, .solo: solo, .transposing: transposing]
+        var all: [Subject: Course] = [.notes: notes, .byEar: byEar, .shift: shift, .chords: chords, .harmony: harmony, .theory: theory, .rhythm: rhythm, .technique: technique, .solo: solo, .transposing: transposing, .rapid: rapid]
         if hasTunes ?? LeadBook.isThere { all[.leads] = leads }
         if hasMusic ?? Fingering.isThere { all[.fingers] = fingers }
         if hasMusic ?? Others.isThere { all[.others] = others }

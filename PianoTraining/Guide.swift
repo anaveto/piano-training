@@ -318,6 +318,12 @@ struct Guide: Equatable {
                 "Even or swung": facts.isEither ? either : nil,
                 "How it goes on": climb(settings) + (settings.pieces.apart ? " On two staves first each hand alone, then both, then" : " Then") + " one key after the other until it goes in all of them" + (settings.playing.heart ? ", finally by heart." : ".")])
         case .performing: return nil
+        case .rapid:
+            let own = settings.rapid, time = "\(own.answer.formatted()) seconds"
+            return Guide(subject.title, "A note sounds for a moment. Play it at once.", [
+                "What to do": "Play what you hear, without thinking about it. As soon as you lift the right keys, the next question sounds. At the beginning a C sounds and stands on the staff, so that you have something to go by. After a mistake you hear the question once more and have another \(time). If that goes wrong, too, the answer stands on the staff and sounds, and you play it, with no time limit.",
+                "What counts": "The very notes that sounded, all of a chord down together, within \(time) after the sound. Only the first answer counts for your score.",
+                "How it goes on": "First C4 to G4. What you know makes room for new notes: the other white keys, the black ones, more octaves, then two notes at once, three, and more. It is so hard that you get \(settings.practiceLow) to \(settings.practiceHigh)% right: easier after mistakes, harder when it goes well. After \(counted(own.minutes, "minute")) the round is over."])
         case .keys:
             let own = settings.options
             return Guide("Sight reading", facts.waits ? "No beat: play it as often as you like, then press Done. Look ahead." : (facts.key.map { "Play it in \($0), not in the written key, in time." } ?? "Play what is written, in time.") + " Keep going if you make mistakes.", [
@@ -825,6 +831,7 @@ extension Guide {
                 "What it is good for": "Reading as you play: seeing groups of notes, looking ahead, and keeping going after a mistake.",
                 "How hard": share,
                 "What comes": "Short extracts from real pieces of many styles, in every key, and exercises with Bach’s harmony. “What to read” sets styles, composers and what the music has to contain.",
+                "Whole pieces": Library.hasWholes ? "Pieces of up to \(Settings.said(seconds: settings.wholeMost)) at full tempo, from the first bar to the last; of a sonata or a suite one whole movement. Automatic practice gives them as much time as extracts. By hand, “Extracts or whole pieces” chooses, and “Longest whole piece” sets how long they may be." : nil,
                 "Free tempo": "There is no beat. Play it as you like, stop, begin again: nothing is wrong. Press Done, or the pedal, when you are ready to go on. It is for music that is too hard to read in time.",
                 "By hand": own])
         case .rhythm:
@@ -927,7 +934,7 @@ extension Guide {
                 "What it is good for": "Hearing how far apart two notes are, and which place in the key a note has. That helps you to play tunes that you know, to improvise, and to hear your own wrong notes.",
                 "How hard": share,
                 "By hand": own])
-        case .notes, .chords, .shift, .theory, .mistakes:
+        case .notes, .chords, .shift, .theory, .mistakes, .rapid:
             return Guide(subject!.title, "", [:])
         }
     }

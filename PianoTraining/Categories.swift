@@ -123,7 +123,8 @@ struct CategoryPage: OpenPage {
 
     var body: some View {
         ZStack {
-            if let open = pages.open { page(open) } else {
+            // Each place is a page of its own: two sites are one kind of page, and without this the one that is left stayed on the screen and heard the piano (the user, 1 January 2027).
+            if let open = pages.open { page(open).id(open) } else {
                 Color.paper.onAppear {
                     // A file from another app opens the pieces again.
                     Inbox.shared.isOpen = false
@@ -180,6 +181,7 @@ struct CategoryPage: OpenPage {
         case .training(.shift): QuizView(player, statistics, courses.shift)
         case .training(.theory): QuizView(player, statistics, courses.theory)
         case .training(.mistakes): FindView(player, statistics, courses.mistakes)
+        case .training(.rapid): RapidView(player, statistics, courses.rapid)
         case .training(.chords): ChordTrainingView(player, statistics, courses.chords)
         case .training(.harmony): HarmonyView(player, statistics, courses.harmony, leads: courses.leads)
         case .training(.leads): LeadView(player, statistics, courses.leads)

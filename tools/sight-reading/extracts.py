@@ -108,6 +108,8 @@ class Score:
             names = {p.get('id'): p.findtext('part-name') or '' for p in root.iter('score-part')}
             try: parts = clefs.hands(parts, [names.get(p.get('id'), '') for p in parts], about)
             except clefs.TwoPlayers as e: raise Unfit(str(e))
+        # The score as it was read and mended, and of its parts those of the piano, the right hand first.
+        self.root, self.parts = root, parts
         self.bars, self.items, self.marks, self.clefs, self.keys, self.words, self.slurs = [], [], [], [], [], [], []
         for number, part in enumerate(parts): self.read(part, number if len(parts) == 2 else None)
         self.items.sort(key=lambda i: i.start)
@@ -214,6 +216,8 @@ class Score:
 
     def mend(self):
         """The bars as they are counted: two parts of one bar become one, and a bar longer than its metre several, or one in the metre that it has."""
+        # Where each bar of the file begins, before any is joined or divided.
+        self.measures = [bar['start'] for bar in self.bars]
         joined = []
         for bar in self.bars:
             before = joined[-1] if joined else None
@@ -461,7 +465,7 @@ class Score:
             # A change of clef goes into the voice that has a note at that time.
             changes = {}
             for t, s, c in clefs:
-                if not begin <= t < end or t == a: continue
+                if not voices or not begin <= t < end or t == a: continue
                 rows = {v: [i for i in items if i.voice == v and begin <= i.start < end] for v in voices}
                 mine = [v for v in voices if rows[v] and own.get(rows[v][0].staff) == s] or voices
                 # Best where the note before ends there: behind a gap it would stand too early.
@@ -674,13 +678,8 @@ def along(step, alter, steps):
     return FIFTHS[place % 7], place // 7
 
 
-def in_key(root, sharps):
-    """The extract in the key with this signature, at most 7 semitones up or down: of two ways the one that stays closer to the staves. Where both leave the
-    keyboard, the other way round, however far. A signature inside moves along."""
-    old = int(root.findtext('.//key/fifths')); steps = sharps - old
-    if steps == 0: return root
-    root = copy.deepcopy(root)
-    # Letters above or below the staff, of each note under the clef that holds there.
+def places(root):
+    """Of each note how many lines and spaces it stands above the lowest line of its staff, under the clef that holds there, and its key."""
     lines, clefs = [], {}
     for bar in root.iter('measure'):
         for e in bar:
@@ -688,14 +687,28 @@ def in_key(root, sharps):
                 sign, line, octave = clef.findtext('sign'), int(clef.findtext('line') or 0), int(clef.findtext('clef-octave-change') or 0)
                 clefs[clef.get('number', '1')] = {'G': 32, 'F': 24, 'C': 28}.get(sign, 32) + 7 * octave - 2 * (line - 1)
             if e.tag == 'note' and e.find('pitch') is not None:
-                step, _, octave = pitch(e); lines.append((LETTERS.index(step) + 7 * octave - clefs[e.findtext('staff') or '1'], e.find('grace') is None))
-    keys = [int(n.get('key')) for n in root.iter('note') if n.get('key')]
+                step, _, octave = pitch(e); lines.append(LETTERS.index(step) + 7 * octave - clefs[e.findtext('staff') or '1'])
+    return lines, [int(n.get('key')) for n in root.iter('note') if n.get('key')]
+
+
+def way(lines, keys, steps):
+    """How many half steps up or down the music goes that gets so many sharps more, by `places`: at most 7, and of two ways the one that stays closer to the staves. Where both leave the
+    keyboard, the other way round, however far."""
     up = 7 * steps % 12
     def outside(shift):
         far = round(shift * 7 / 12)
-        return sum(max(0, place + far - 9, -1 - place - far) for place, _ in lines) + (10 ** 6 if max(keys) + shift > 108 or min(keys) + shift < 21 else 0)
+        return sum(max(0, place + far - 9, -1 - place - far) for place in lines) + (10 ** 6 if max(keys) + shift > 108 or min(keys) + shift < 21 else 0)
     shift = min((up, up - 12), key=lambda s: (outside(s) >= 10 ** 6, abs(s) > 7, outside(s), abs(s)))
     if outside(shift) >= 10 ** 6: raise Unfit('off the keyboard')
+    return shift
+
+
+def in_key(root, sharps, shift=None):
+    """The extract in the key with this signature. `shift`: so many half steps up, where it is a part of a longer piece that goes there as a whole (`way`). A signature inside moves along."""
+    old = int(root.findtext('.//key/fifths')); steps = sharps - old
+    if steps == 0: return root
+    root = copy.deepcopy(root)
+    if shift is None: shift = way(*places(root), steps)
     here = steps
     for note in root.iter():
         if note.tag == 'fifths':
