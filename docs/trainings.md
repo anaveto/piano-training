@@ -143,7 +143,7 @@ Exercises for the hands, in every key. [How it judges](how-it-judges.md#scales-a
 - **Touch:** each hand with a touch and a loudness of its own.
 - **From your own music:** some bars of a page in a photo, of one of your pieces, or written by hand become an exercise in every key. Only the chosen bars are read and corrected, and no piece is added. (Photos need the photo reader; see [Build](../README.md#build).)
 
-In the automatic mode one key a day has its scale, chords and arpeggios, by the levels of a piano syllabus; see [Key of the day](automatic-practice.md#what-comes-next). Of the other groups a new exercise begins in one key, and the next key comes once that one goes; see [Automatic practice](automatic-practice.md#what-has-to-be-perfect). The tempo follows how well it goes, and the groups (octaves, double notes, fingers, leaps, left hand) take turns from day to day.
+In the automatic mode one key a day has its scale, chords and arpeggios, by the levels of a piano syllabus; see [Key of the day](automatic-practice.md#what-comes-next). Of the other groups a new exercise begins in one key, and the next key comes once that one goes; see [Automatic practice](automatic-practice.md#what-has-to-be-perfect). Perfect at 120 in quarter notes, an exercise rests and comes back in eighth and later in sixteenth notes; see [Shorter notes](automatic-practice.md#shorter-notes). The tempo follows how well it goes, and the groups (octaves, double notes, fingers, leaps, left hand) take turns from day to day.
 
 ### Rhythm
 

@@ -45,6 +45,8 @@ enum Syllabus {
         var isApart: Bool { drill.exam!.isApart }
         var octaves: Int { drill.octaves }
         var value: String { ["quarter", "eighth", "triplet eighth", "sixteenth"][drill.figure - 1] + (drill.exam!.rests ? " and quarter rest" : "") }
+        /// Notes to a beat: 1, 2 or 4; triplets stand with the eighth notes.
+        var length: Int { drill.figure == 3 ? 2 : drill.figure }
         /// The key for which its tempo is kept: a chromatic scale is the same in C major and in C minor.
         func key(_ key: MusicKey) -> MusicKey { drill.written(in: key) }
     }

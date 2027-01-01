@@ -116,6 +116,9 @@ final class Course {
     private(set) var members: [String: [String]] = [:]
     private(set) var patterns: [String: [String]] = [:]
     private(set) var keysOf: [String: [Int]] = [:]
+    /// Of Technique what each pattern is measured by, next to the others (NoteValues.swift).
+    @ObservationIgnored private(set) var peers: [String: Peer] = [:]
+    @ObservationIgnored var gathered: Others?
     /// The items of a progression and a way in all keys, or of a way of playing lead sheets.
     private var inKeys: [String: [String]] = [:]
     /// What one press on "Too easy" or "Too hard" speaks of, from the easiest to the hardest, and the items of each (Levels.swift).
@@ -294,13 +297,16 @@ final class Course {
     }
 
     private func divide(wanted: Set<String>) {
-        (parts, members, patterns, keysOf) = ([], [:], [:], [:])
+        (parts, members, patterns, keysOf, peers, gathered) = ([], [:], [:], [:], [:], nil)
         inKeys = [.harmony, .solo, .leads].contains(subject) ? Dictionary(grouping: path, by: group) : [:]
         if subject == .technique {
             // All keys of a pattern stand in one part; those of a passage that is practised come first.
             for item in path { if let (group, key) = Drill.split(item) { keysOf[group, default: []].append(key.rawValue) } }
             let ranks = Dictionary(uniqueKeysWithValues: keysOf.keys.map { ($0, Self.rank($0) - (wanted.contains($0) ? 100 : 0)) })
-            for group in keysOf.keys.sorted(by: { (ranks[$0]!, $0) < (ranks[$1]!, $1) }) { patterns[Drill(group)!.family.rawValue, default: []].append(group) }
+            for group in keysOf.keys.sorted(by: { (ranks[$0]!, $0) < (ranks[$1]!, $1) }) {
+                peers[group] = peer(group)
+                patterns[peers[group]!.family.rawValue, default: []].append(group)
+            }
             // The technical tests have their place where nothing is chosen by hand.
             parts = (settings.technique.chosen ? [] : [Area.keys]) + Drill.Family.allCases.map(\.rawValue).filter { patterns[$0] != nil } + [Area.dynamics]
         } else {
@@ -1284,14 +1290,17 @@ extension Course {
 
     /// Notes or chords a minute at which an exercise of Technique was clean in all keys, "major:run"; of one that was not played yet, somewhat less than those
     /// that were let expect.
-    func speed(_ group: String) -> Double {
+    func speed(_ group: String) -> Double { speed(group, by: saved.levels ?? [:]) }
+    /// The check-up said it of these groups, which were not played since.
+    func placed(without clean: [String: Int]) -> [String: Double] { (saved.levels ?? [:]).filter { clean[$0.key] == nil } }
+    func speed(_ group: String, by levels: [String: Double]) -> Double {
         // How fast the fingers run says little about leaps that have to be read, and the other way round.
         func isLeap(_ group: String) -> Bool { Drill(group)?.form == .reach }
-        let own = settings.technique, levels = (saved.levels ?? [:]), near = levels.filter { isLeap($0.key) == isLeap(group) }, isFar = near.isEmpty && !levels.isEmpty
+        let own = settings.technique, near = levels.filter { isLeap($0.key) == isLeap(group) }, isFar = near.isEmpty && !levels.isEmpty
         // Chords go as other chords do, and only without any as all else does.
         let family = Drill(group)?.family, same = near.filter { Drill($0.key)?.family == family }
         let others = (isFar ? levels : same.isEmpty ? near : same).map { $1 / Self.ease($0) }.sorted()
-        let speed = saved.levels?[group] ?? Self.ease(group) * (others.isEmpty ? Double(own.first) : (isFar ? 0.5 : 0.9) * others[others.count / 2])
+        let speed = levels[group] ?? Self.ease(group) * (others.isEmpty ? Double(own.first) : (isFar ? 0.5 : 0.9) * others[others.count / 2])
         return min(Double(max(own.first, own.most)), max(slowest(group), speed))
     }
 
