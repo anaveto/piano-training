@@ -150,6 +150,26 @@ class Break(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             kept = pathlib.Path(folder, 'read.b64'); kept.write_bytes(line('a') + line('b')[:20]); found = wholes.read_all([dict(id='b'), dict(id='a')], folder); self.assertEqual(found, {1: dict(missing='x')}); self.assertEqual(kept.read_bytes(), line('a'))
 
+    def test_a_file_of_what_is_read_so_far_leaves_the_line_that_is_being_written(self):
+        with tempfile.TemporaryDirectory() as folder: kept = pathlib.Path(folder, 'read.b64'); kept.write_bytes(b'half a li'); wholes.read_all([dict(id='b', path='x')], folder, most=0); self.assertEqual(kept.read_bytes(), b'half a li')
+
+
+class Order(unittest.TestCase):
+    def read(self, **how):
+        class Pool:
+            def __init__(self, *_, **__): pass
+            def __enter__(self): return self
+            def __exit__(self, *_): pass
+            def imap_unordered(self, what, jobs, chunksize): seen.extend(piece['id'] for _, piece in jobs); return []
+        seen, was = [], wholes.Pool; wholes.Pool = Pool
+        try:
+            with tempfile.TemporaryDirectory() as folder: wholes.read_all([dict(id=i, path='x') for i in 'abcd'] + [dict(id='e', path='x', text='a'), dict(id='f')], folder, **how)
+        finally: wholes.Pool = was
+        return ''.join(seen)
+
+    def test_those_of_the_order_are_read_first_and_the_others_as_they_stand(self): self.assertEqual(self.read(order=['c', 'x', 'b']), 'cbad'); self.assertEqual(self.read(), 'abcd')
+    def test_no_more_are_read_than_was_said(self): self.assertEqual(self.read(order=['c', 'b'], most=2), 'cb'); self.assertEqual(self.read(most=0), '')
+
 
 class File(unittest.TestCase):
     MOVEMENT = dict(first=8, bars=32, flags=0b101, swing=1, changes=True, metres=False, beats=3, unit=4, minor=True, reach=12, sharps=-2, right=[60, 84], left=[36, 59], levels=[[2.0]] * 5 + [[2.0] * 9 + [4.0]] + [[3.0]] * 8 + [None])

@@ -3,7 +3,8 @@
 Needs scikit-learn (pip). SOURCES.json: a list of pieces as for make-extracts.py, {path, id, title, composer, style, collection, kind, source, licence, written} with the same words beside them (`sings`, `piano`,
 `shared`, `free`, `original`, `keyboard`, `tune`); in place of `path` also `shelf` and `entry`, a score that a .pieces file of the app has already: its text stays there. `text`: an id whose text it shares.
 LEVELS.pkl: the model for the level (levels.py). MOVEMENTS: movements.swift, built: the app's own reading of each score, its movements, their order and their length. APP: the folder with the .pieces files.
-WORK: a folder for what is made, piece by piece: after a break the work goes on there. JOBS: how many processes (4). ONLY=read: no file yet.
+WORK: a folder for what is made, piece by piece: after a break the work goes on there. JOBS: how many processes (4). ONLY=read: no file yet; ONLY=pack: a file of what is read so far, the others are left out. ORDER: a file with
+ids, JSON, in the order in which they are read, as far as it goes: with MOST=N the first N of them that are not read yet. The file is the same whatever the order.
 
 Every piece whose score is there goes into the file, to be looked up by its id. A record for Sight reading gets each movement that is whole (`is_part`, `breaks_off`), for the piano by the rule of hands.py, and that no
 better edition has beside it (`EDITIONS`, `doubles`). Its level in a key is the mean over its windows of four bars, each read as make-extracts.py reads an extract, all moved the same way.
@@ -307,16 +308,19 @@ def one(job):
         if os.path.exists(path): os.remove(path)
 
 
-def read_all(pieces, work):
-    """{index: what `one` says}, kept in WORK/read.b64 under the piece's id."""
+def read_all(pieces, work, order=(), most=None):
+    """{index: what `one` says}, kept in WORK/read.b64 under the piece's id. `order`: ids that are read first; `most`: how many are read now."""
     os.makedirs(work, exist_ok=True); kept, found, place = f'{work}/read.b64', {}, {p['id']: i for i, p in enumerate(pieces)}
     if os.path.exists(kept):
-        data = open(kept, 'rb').read(); os.truncate(kept, data.rfind(b'\n') + 1)      # a line that a break cut goes
+        data = open(kept, 'rb').read()
+        if most != 0: os.truncate(kept, data.rfind(b'\n') + 1)      # A line that a break cut goes; where nothing is read now, another run may be writing it.
         for line in data.split(b'\n')[:-1]:
             ident, own = pickle.loads(base64.b64decode(line))
             if ident in place: found[place[ident]] = own
         print(len(found), 'pieces are done', file=sys.stderr, flush=True)
     jobs = [(i, p) for i, p in enumerate(pieces) if i not in found and ('path' in p or 'shelf' in p) and 'text' not in p]; began = time.time()
+    rank = {ident: n for n, ident in enumerate(order)}; jobs = sorted(jobs, key=lambda j: rank.get(j[1]['id'], len(rank)))[:most]
+    if not jobs: return found
     with Pool(int(os.environ.get('JOBS', 4)), maxtasksperchild=400) as pool, open(kept, 'ab') as keep:
         for number, (index, own) in enumerate(pool.imap_unordered(one, jobs, chunksize=1), 1):
             found[index] = own; keep.write(base64.b64encode(pickle.dumps((pieces[index]['id'], own))) + b'\n'); keep.flush()
@@ -461,7 +465,8 @@ def pack(pieces, records, texts, target):
 
 
 if __name__ == '__main__':
-    pieces = json.load(open(sys.argv[1])); work = sys.argv[5]; found = read_all(pieces, work); place = {p['id']: i for i, p in enumerate(pieces)}
+    pieces = json.load(open(sys.argv[1])); work = sys.argv[5]; order = json.load(open(os.environ['ORDER'])) if os.environ.get('ORDER') else ()
+    found = read_all(pieces, work, order, 0 if os.environ.get('ONLY') == 'pack' else int(os.environ['MOST']) if os.environ.get('MOST') else None); place = {p['id']: i for i, p in enumerate(pieces)}
     good = {i: x for i, x in found.items() if 'missing' not in x}
     print(len(pieces), 'pieces,', len(good), 'read;', dict(collections.Counter(x['missing'] for x in found.values() if 'missing' in x).most_common(12)))
     if os.environ.get('ONLY') == 'read': sys.exit()
