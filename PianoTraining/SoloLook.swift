@@ -37,7 +37,14 @@ import Foundation
 
     // MARK: What it says
 
+    /// Which round went with a change of the settings, said in the one that came for it.
+    var gone: String? { trainer.phase == .playing ? trainer.gone : nil }
+    /// That has a line of its own above what to do.
     var text: String {
+        let line = line
+        return gone.map { line == " " ? $0 : "\($0)\n\(line)" } ?? line
+    }
+    private var line: String {
         switch trainer.phase {
         case .stopped, .ready: return " "
         // What it says of the exercise before is not meant for this one.

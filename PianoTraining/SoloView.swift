@@ -79,7 +79,7 @@ struct SoloStage: View {
                         .accessibilityElement().accessibilityLabel("Line")
                 }
                 chart(look)
-                Text(text).font(.title2.bold()).multilineTextAlignment(.center).lineLimit(text.contains("\n") ? 2 : 1).minimumScaleFactor(0.5)
+                Text(text).font(.title2.bold()).multilineTextAlignment(.center).lineLimit(look.gone != nil ? 3 : text.contains("\n") ? 2 : 1).minimumScaleFactor(0.5)
                     // It says nothing while the work waits. At the lower end the sign would take its height from the keys.
                     .frame(maxWidth: .infinity).overlay { if !panel { sign?.fixedSize(horizontal: false, vertical: true) } }.overlay(alignment: .leading) { CountBadge(left: look.left) }.padding(.top, 8)
                 if let own = trainer.repeated { Button("Once more in \(own.key.name)", systemImage: "arrow.counterclockwise") { look.onceMore { goOn() } } }

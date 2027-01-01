@@ -137,7 +137,8 @@ struct CategoryPage: OpenPage {
                 switch kind {
                 case .bar: if let subject = place.subject { WorkMinutes(subject: subject, practice: nil, before: before) }
                 case .row: choice.padding(.bottom, 4)
-                case .none, .menu: EmptyView()
+                case .menu: menu.padding(.horizontal, 16).padding(.bottom, 4)
+                case .none: EmptyView()
                 }
             }
             .frame(maxWidth: .infinity).background(Color.paper)
@@ -149,7 +150,7 @@ struct CategoryPage: OpenPage {
             ToolbarItem(placement: .principal) {
                 if kind == .bar { choice } else {
                     VStack(spacing: 0) {
-                        if kind == .menu { menu } else { Text(place.title).font(.headline) }
+                        if kind != .menu { Text(place.title).font(.headline) }
                         if let subject = place.subject { WorkMinutes(subject: subject, practice: nil, before: before) }
                     }
                     .lineLimit(1).minimumScaleFactor(0.7)
@@ -193,19 +194,50 @@ struct CategoryPage: OpenPage {
 }
 
 /// The system's switch, each name as wide as it needs to be: five fit beside each other upright. SwiftUI's own makes all as wide as the longest.
-private struct Names: UIViewRepresentable {
+struct Names: UIViewRepresentable {
     let names: [String]
     @Binding var chosen: Int
+
+    /// The view is made once; what a tap changes may be another value by then.
+    final class Keeper { var take: (Int) -> Void = { _ in } }
+    func makeCoordinator() -> Keeper { Keeper() }
 
     func makeUIView(context: Context) -> UISegmentedControl {
         let view = UISegmentedControl(items: names)
         view.apportionsSegmentWidthsByContent = true
-        view.addAction(UIAction { [weak view] _ in if let view { chosen = view.selectedSegmentIndex } }, for: .valueChanged)
+        view.addAction(UIAction { [weak view, keeper = context.coordinator] _ in if let view { keeper.take(view.selectedSegmentIndex) } }, for: .valueChanged)
         return view
     }
 
-    func updateUIView(_ view: UISegmentedControl, context: Context) { view.selectedSegmentIndex = chosen }
+    func updateUIView(_ view: UISegmentedControl, context: Context) {
+        context.coordinator.take = { chosen = $0 }
+        if view.numberOfSegments != names.count {
+            view.removeAllSegments()
+            for (index, name) in names.enumerated() { view.insertSegment(withTitle: name, at: index, animated: false) }
+        }
+        for (index, name) in names.enumerated() where index < view.numberOfSegments && view.titleForSegment(at: index) != name { view.setTitle(name, forSegmentAt: index) }
+        view.selectedSegmentIndex = chosen
+    }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UISegmentedControl, context: Context) -> CGSize? { uiView.intrinsicContentSize }
+}
+
+/// One of a few values beside each other: all of one width, or each as wide as its name where the window has no room for that; a menu where there is none for the names either. None is cut.
+struct Segments<Value: Hashable>: View {
+    let name: String, values: [Value]
+    @Binding var chosen: Value
+    let title: (Value) -> String
+
+    init(_ name: String, _ values: [Value], _ chosen: Binding<Value>, _ title: @escaping (Value) -> String) { (self.name, self.values, _chosen, self.title) = (name, values, chosen, title) }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            picker.pickerStyle(.segmented)
+            Names(names: values.map(title), chosen: Binding { values.firstIndex(of: chosen) ?? 0 } set: { chosen = values[$0] }).accessibilityLabel(name)
+            picker.pickerStyle(.menu)
+        }
+    }
+
+    private var picker: some View { Picker(name, nil, selection: $chosen) { ForEach(values, id: \.self) { Text(title($0)) } }.labelsHidden() }
 }
 #endif

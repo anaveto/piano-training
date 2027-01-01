@@ -829,7 +829,7 @@ struct FirstTime: Rowed {
             Setting(words, also: PracticeRound.allCases.map(\.rawValue)) { VStack(alignment: .leading, spacing: 6) {
                 Text(words.name)
                 Explanation(about: words.about)
-                Picker(words, selection: $settings[practice: subject]) { ForEach(PracticeRound.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).labelsHidden()
+                Segments(words.name, PracticeRound.allCases, $settings[practice: subject]) { $0.rawValue }
             } }
             .padding(.vertical, 4)
         }

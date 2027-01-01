@@ -123,6 +123,8 @@ final class PieceList: Sendable {
 
     let composers: [Composer], works: [ListedPiece], bare: [Bare]
     private let places: [String: Int]
+    /// The words of each composer's name.
+    private let surnames: [Set<String>]
     /// Each word that stands anywhere, and where: the works first, then the bare titles.
     private let words: [String: [Int32]]
     private let sorted: [String]
@@ -140,7 +142,9 @@ final class PieceList: Sendable {
         for (old, new) in own.joined ?? [:] where places[old] == nil { places[old] = places[new] }
         self.places = places
         log.notice("list of pieces: \(own.works.count) works, \((own.titles ?? []).count) bare titles, \(own.works.filter(\.isTyped).count) with a score")
-        let names = composers.map { one in Self.split(([one.name, one.given ?? ""] + (one.also ?? [])).joined(separator: " ")) + Self.split(one.name).filter { $0.count > 4 }.map(Self.sound) }
+        let surnames = composers.map { Self.split($0.name) }
+        self.surnames = surnames.map(Set.init)
+        let names = zip(composers, surnames).map { one, own in Self.split(([one.name, one.given ?? ""] + (one.also ?? [])).joined(separator: " ")) + own.filter { $0.count > 4 }.map(Self.sound) }
         var words: [String: [Int32]] = [:]
         for (place, work) in works.enumerated() {
             for word in Set(names[work.c] + Self.split(([work.t, work.n ?? "", work.of ?? ""] + (work.also ?? [])).joined(separator: " "))) { words[word, default: []].append(Int32(place)) }
@@ -159,7 +163,7 @@ final class PieceList: Sendable {
     /// About how hard a piece is that the user adds by its name.
     func guess(_ title: String, by composer: String) -> Double? {
         // Typed into the search in one go the composer stands in the title.
-        let names = Set(Self.split(composer.isEmpty ? title : composer)), place = names.isEmpty ? nil : composers.indices.filter { let own = Set(Self.split(composers[$0].name)); return !own.isEmpty && own.isSubset(of: names) && (!composer.isEmpty || composers[$0].lv != nil) }.max { a, b in
+        let names = Set(Self.split(composer.isEmpty ? title : composer)), place = names.isEmpty ? nil : composers.indices.filter { let own = surnames[$0]; return !own.isEmpty && own.isSubset(of: names) && (!composer.isEmpty || composers[$0].lv != nil) }.max { a, b in
             func fits(_ one: Int) -> Int { Set(Self.split(composers[one].given ?? "")).intersection(names).count }
             return (fits(a), composers[a].lv == nil ? 0 : 1) < (fits(b), composers[b].lv == nil ? 0 : 1)
         }

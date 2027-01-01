@@ -22,6 +22,8 @@ final class Soloist {
     private(set) var pressed: [Int: Mark] = [:]
     private(set) var sounding: Set<Int> = []
     private(set) var report: String?
+    /// Said until a key is struck: what the new settings no longer ask for.
+    private(set) var gone: String?
     private(set) var strays = 0
     private(set) var points = 0.0
     private(set) var count = 0
@@ -75,7 +77,7 @@ final class Soloist {
 
     /// Counts anew.
     func enter() {
-        (points, count, tallies, report) = (0, 0, [:], nil)
+        (points, count, tallies, report, gone) = (0, 0, [:], nil, nil)
         statistics.begin(.solo)
         course.begin(SkillMap.shared.gaps(.solo))
     }
@@ -112,7 +114,7 @@ final class Soloist {
         let runs = phase == .playing || phase == .said, name = "\(own.exercise.progression.name ?? own.exercise.progression.title) in \(own.exercise.key.name)"
         halt()
         if stays(own) { take(again(own)) } else {
-            report = "“\(name)” is gone: the new settings ask for another key or another tempo"
+            (gone, report) = ("“\(name)” is gone: the new settings ask for another key or another tempo", nil)
             choose()
         }
         anew()
@@ -230,6 +232,7 @@ final class Soloist {
         // Struck again, it ends what it still held.
         if let index = struck.lastIndex(where: { $0.key == note }), struck[index].end == nil { release(index, at: time) }
         guard down else { return pressed[note] = nil }
+        if gone != nil { gone = nil }
         if asksDone {
             struck.append((time, note, velocity, 0, nil))
             awaitsKey = false

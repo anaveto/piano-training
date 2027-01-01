@@ -122,7 +122,7 @@ struct ScorePages: OpenPage {
                 let engraved = desk.engraved
                 HStack(spacing: 16) {
                     if engraved.count == 1 { Button("Play and practise", systemImage: "music.note") { desk.use(engraved[0], done: done) }.buttonStyle(.tall) } else {
-                        Menu { ForEach(engraved) { one in Button("\(one.name): \(one.about)") { desk.use(one, done: done) } } } label: { Label("Play and practise", systemImage: "music.note") }.menuOrder(.fixed).buttonStyle(.tall)
+                        Menu { ForEach(engraved) { one in Button(one.parts > 1 ? "All \(one.parts) as one piece, each begun with the pedal" : "\(one.name): \(one.about)") { desk.use(one, done: done) } } } label: { Label("Play and practise", systemImage: "music.note") }.menuOrder(.fixed).buttonStyle(.tall)
                     }
                     Text(desk.engravedNote).font(.body).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
                 }

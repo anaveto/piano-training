@@ -2329,8 +2329,14 @@ final class SightReader {
         // The first steps of reading, by their stages: one hand on three and on five notes, both hands in turns with skips, both together.
         func made() -> Passage? { firstSteps(step.isMade ? .random(in: 0..<0.4) : hand != nil ? .random(in: 0.6..<0.8) : .random(in: 0.8..<1), key, item: item) }
         guard !step.isMade, Library.isThere else { return made() }
+        // Which music keeps the fingers in place is known once all of it was measured: the first time after new music came. Until then the app makes it.
+        if step.kind == .five, !Library.shared.isMeasured {
+            Library.shared.measure()
+            return made()
+        }
         if shelves[item] == nil { shelves[item] = Shelf(step, .shared, seen: course.seen) }
         guard !shelves[item]!.isEmpty else { return nil }
+        shelves[item]!.inPlace = step.kind == .five ? hand.map { [$0] } ?? [0, 1] : nil
         let level = isAutomatic ? min(max(course.tuneLevel, step.levels.lowerBound), step.levels.upperBound) : .random(in: step.levels)
         return find(&shelves[item]!, [key], slack: 0.5, { _ in level - 0.5...level + 0.5 }, hand: hand, item: item, book: { _ in nil }) ?? (step.kind == .five ? made() : nil)
     }
@@ -3204,9 +3210,13 @@ final class SightReader {
         // For the test keyboard; a log line holds about 1,000 characters.
         let lift = passage.lift
         for first in stride(from: 0, to: notes.count, by: 50) {
-            let part = notes[first..<min(first + 50, notes.count)].map { note -> String in
+            let part = notes[first..<min(first + 50, notes.count)].flatMap { note -> [String] in
                 let on = passage.sounds(note.start), off = passage.sounds(note.end)
-                return "\(note.key == 0 ? 0 : note.key + passage.shift + lift):\(Int(on.rounded())):\(Int((note.touch == .staccato ? (on + off) / 2 : off).rounded())):\(note.staff)" + (asked?(note.staff, note.start).map { ":\(Int($0.rounded()))" } ?? "")
+                let level = asked?(note.staff, note.start).map { ":\(Int($0.rounded()))" } ?? "", end = note.touch == .staccato ? (on + off) / 2 : off
+                @MainActor func time(_ ticks: Double) -> Double { passage.start + ticks * passage.tick }
+                @MainActor func ticks(_ time: Double) -> Int { Int(((time - passage.start) / passage.tick).rounded()) }
+                guard note.key > 0 else { return ["0:\(ticks(time(on))):\(ticks(time(end))):\(note.staff)" + level] }
+                return passage.adorned([(note.key + passage.shift + lift, time(on), time(end))]).map { "\($0.key):\(ticks($0.on)):\(ticks($0.off)):\(note.staff)" + level }
             }.joined(separator: " ")
             log.debug("notes start=\(passage.start) tick=\(passage.tick) \(part, privacy: .public)")
         }

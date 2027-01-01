@@ -219,7 +219,7 @@ func sounds(_ sheet: Sheet) -> [Set<String>] {
 func same() {
     guard let file = try? Sheet(file: given(args[2])) else { stop("\(args[2]) is no score") }
     let source = sounds(file), pages = read(Array(1...doc.numberOfPages))
-    let read = sounds(EngravedPage.sheet(pages.flatMap(\.systems))), offered = EngravedPiece.all(doc, Array(0..<doc.numberOfPages))
+    let read = sounds(EngravedPage.sheet(pages.flatMap(\.systems))), offered = EngravedPiece.all(doc, Array(0..<doc.numberOfPages)).filter { $0.parts == 1 }
     let name = URL(fileURLWithPath: args[1]).lastPathComponent, all = source.map(\.count).reduce(0, +), hits = zip(source, read).map { $0.intersection($1).count }.reduce(0, +)
     let marked = offered.reduce(into: (first: 0, bars: Set<Int>())) { sum, one in sum.bars.formUnion(one.doubts.map { $0 + sum.first }); sum.first += one.sheet.bars.count }.bars
     let silent = offered.isEmpty ? 0 : zip(source, read).enumerated().count { $0.element.0 != $0.element.1 && !marked.contains($0.offset) }
@@ -232,7 +232,7 @@ switch CommandLine.arguments[1] {
 case "same": same()
 case "doubts": doubts(range(), showsAll: args.count > 3)
 case "pieces":
-    let own = range(), began = Date(), all = EngravedPiece.all(doc, Array(own[0] - 1...own[1] - 1))
+    let own = range(), began = Date(), all = EngravedPiece.all(doc, Array(own[0] - 1...own[1] - 1)).filter { $0.parts == 1 }
     for one in all { print(one.name, one.about + ", \(one.sheet.bars.flatMap(\.voices).flatMap(\.events).reduce(0) { $0 + $1.pitches.count }) notes, doubtful \(one.doubts)") }
     print(all.count, "pieces,", String(format: "%.1f s", Date().timeIntervalSince(began)))
 case "json": json(range())

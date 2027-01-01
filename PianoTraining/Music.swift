@@ -766,11 +766,10 @@ func nextQuestion(from notes: [Int], count: Int, after previous: [Int]) -> [Int]
         }
         return question
     }
-    for last in [previous.last, nil] {
-        for _ in 0..<20 {
-            let question = draw(after: last)
-            if question != previous { return question }
-        }
+    for _ in 0..<20 {
+        let question = draw(after: previous.last)
+        if question != previous { return question }
     }
-    return draw(after: nil)
+    // Of two notes in turn there is only the other way round.
+    return draw(after: previous.first)
 }

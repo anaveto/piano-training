@@ -123,17 +123,18 @@ final class PagesDesk {
     // MARK: The notes
 
     /// What is said of the notes that the file holds.
-    var engravedNote: String { "The notes are in the file: they come as they are printed" + (engraved.count == 1 ? "." : ". These pages hold \(counted(engraved.count, "piece")).") + (engraved.contains { !$0.doubts.isEmpty } ? " Some bars are not certain: they are compared with the page first." : "") }
+    var engravedNote: String { "The notes are in the file: they come as they are printed" + (engraved.count == 1 ? "." : ". These pages hold \(counted(engraved[0].parts, "piece")).") + (engraved.contains { !$0.doubts.isEmpty } ? " Some bars are not certain: they are compared with the page first." : "") }
 
     /// The notes that the file holds, as a piece; the same one again if it was opened before.
     @discardableResult func use(_ one: EngravedPiece, done: (Work) -> Void) -> Task<Void, Never>? {
         var pages = taken
         // The pages that are its own.
-        let next = engraved.first { ($0.page, $0.line) > (one.page, one.line) && $0.page > one.page }?.page ?? chosen.max().map { $0 + 1 } ?? one.page + 1
-        (pages.name, pages.chosen) = ("\(one.name.prefix(1).lowercased() + one.name.dropFirst()) of \(taken.name)", chosen.filter { $0 >= one.page && $0 < next })
+        let next = one.parts > 1 ? nil : engraved.first { ($0.page, $0.line) > (one.page, one.line) && $0.page > one.page }?.page
+        let end = next ?? chosen.max().map { $0 + 1 } ?? one.page + 1
+        (pages.name, pages.chosen) = ("\(one.name.prefix(1).lowercased() + one.name.dropFirst()) of \(taken.name)", chosen.filter { $0 >= one.page && $0 < end })
         if let there = Originals.shared.reading(of: pages, pages.name) { done(there); return nil }
         var sheet = one.sheet
-        (sheet.title, sheet.composer) = (engraved.count == 1 ? taken.title : "\(taken.title), \(one.name.prefix(1).lowercased() + one.name.dropFirst())", taken.composer)
+        (sheet.title, sheet.composer) = (engraved.count == 1 || one.parts > 1 ? taken.title : "\(taken.title), \(one.name.prefix(1).lowercased() + one.name.dropFirst())", taken.composer)
         let work = Work(id: Pieces.newID(), sheet: sheet, source: .file)
         guard let first = one.doubts.first else {
             Pieces.shared.save(work)
