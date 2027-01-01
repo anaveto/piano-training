@@ -528,45 +528,45 @@ enum Sources {
     metre 8/8 (3+3+2) | 91c05b71 | Wikipedia time signature; OMT asymmetry
     metre 9/8 (2+2+2+3) | 1927d866 | Wikipedia time signature; OMT asymmetry
     metre 9/8 | 3be21f70 | OMT compound metre
-    pattern h1 | ce07fbc9 | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h10 | eee8a911 | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h11 | b4486002 | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h12 | 8d7e13d9 | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h13 | e42e0a8d | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h14 | 9205d2a1 | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h15 | eb2d1751 | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h16 | d5ff8027 | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h17 | ce87f01c | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h18 | 0f685e3d | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h19 | 527eca09 | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h2 | aa354858 | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h20 | 27a244bf | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h21 | e9cd6ee5 | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h22 | 63804cc5 | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h23 | 2751e9dd | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h24 | c8d488c5 | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h25 | af2b3a81 | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h26 | 4e7217b5 | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h27 | 2510117f | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h28 | 34393f45 | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h29 | 31e4553f | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h3 | d65d7d7e | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h30 | 5418d44d | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h4 | addab718 | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h5 | a4f011a2 | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h6 | 799441a7 | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h7 | 46424aff | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h8 | 94c22a1b | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern h9 | 2467ad1d | Hanon, Digital Greenhouse; Hanon, Mutopia
-    pattern p12131415 | 37e2b5b5 | OMT intervals
-    pattern p123 | 10b289a9 | OMT intervals
-    pattern p1234 | e245e635 | OMT intervals
-    pattern p1235 | fe3edf91 | OMT intervals
-    pattern p13 | 4826d72e | OMT intervals
-    pattern p1324 | 86daa557 | OMT intervals
-    pattern p1353 | 6e58e815 | OMT intervals
-    pattern p14 | b49038be | OMT intervals
-    pattern p16 | cc54a41e | OMT intervals
+    pattern h1 | 82a10577 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h10 | c2dba245 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h11 | d31bab61 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h12 | 0355e70d | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h13 | 60e222fc | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h14 | 1577287b | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h15 | 6a5b7cf8 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h16 | 2a31bd57 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h17 | 9d769ddb | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h18 | af44c8ad | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h19 | aa39e58c | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h2 | 0c4ec4cb | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h20 | 618aac4c | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h21 | ca55ccaf | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h22 | 49a99aa8 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h23 | b3bba52b | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h24 | c7cd725e | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h25 | 98bf1f17 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h26 | 404de5b0 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h27 | c28a003d | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h28 | 8c0e4e98 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h29 | df726ddd | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h3 | 3f5231e2 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h30 | a1aaed2d | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h4 | 56a00a99 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h5 | 6a48a682 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h6 | 8031be9c | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h7 | 5888bf8f | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h8 | 767aaaea | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h9 | ea31242f | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern p12131415 | 6948b91c | OMT intervals
+    pattern p123 | ab2e5fb0 | OMT intervals
+    pattern p1234 | a77cc684 | OMT intervals
+    pattern p1235 | 3cd6cbe3 | OMT intervals
+    pattern p13 | 379c7291 | OMT intervals
+    pattern p1324 | 02c7cef0 | OMT intervals
+    pattern p1353 | 90dbc3dc | OMT intervals
+    pattern p14 | 8d63c9f6 | OMT intervals
+    pattern p16 | 206443e6 | OMT intervals
     progression i-i(maj7)-i7-i6 | ac22798f | Wikipedia line cliché
     progression I-I/3-IV-V | 624f96a2 | OMT classical schemas; OMT figured bass
     progression I-I7/3-IV-♯iv°7-I/5-VI7-ii7-V7 | 3ad9d343 | Wikipedia diminished seventh
@@ -710,58 +710,58 @@ enum Sources {
     question modern | 3711c806 | Wikipedia tone cluster; Wikipedia quartal harmony; Wikipedia whole-tone scale
     question subject | 899ee371 | Wikipedia fugue; invention, Playable Book
     question long | 7a8be974 | Wikipedia sonata form; variations, Piano Street
-    rhythm alone | 0ef182ea | OMT notation; Gerou and Lusk
-    rhythm atempo | f64ffaba | OMT notation; Gerou and Lusk
-    rhythm bigtriplets | a2c3f701 | Wikipedia tuplet
-    rhythm bossa | 0aa94456 | Wikipedia clave; Wikipedia bossa nova
-    rhythm changing | 42421afc | OMT asymmetry
-    rhythm charleston | beb13075 | comping, Artissimo; Wikipedia tresillo
-    rhythm cinquillo | 1a767f36 | Wikipedia cinquillo
-    rhythm compound | 2bc68f45 | OMT compound metre
-    rhythm compound16 | a34eaff2 | OMT compound metre
-    rhythm compoundrests | 8f1f58fb | OMT compound metre
-    rhythm dotted | f420e246 | OMT notating rhythm
-    rhythm dotted8 | afea63c3 | OMT notating rhythm
-    rhythm duplets | 5441eb66 | Wikipedia tuplet
-    rhythm eighths | cd88292e | OMT notating rhythm; OMT simple metre
-    rhythm faster | 320e44a4 | OMT notation; Gerou and Lusk
-    rhythm five4 | f9c61fff | OMT asymmetry
-    rhythm fives | 16416f54 | Wikipedia tuplet
-    rhythm habanera | 2e8269f9 | Wikipedia tresillo
-    rhythm hemiola | 2df3e431 | Wikipedia hemiola; OMT dissonance
-    rhythm hemiola8 | 6720dac1 | Wikipedia hemiola; OMT dissonance
-    rhythm mixed | 7835a3e1 | OMT notating rhythm; OMT simple metre
-    rhythm offbeats | e04f0111 | OMT other rhythm; Gerou and Lusk
-    rhythm quarters | bfee90cc | OMT notating rhythm; OMT simple metre
-    rhythm rests | 4f42ff25 | Gerou and Lusk; OMT notating rhythm
-    rhythm rests16 | 996747e7 | Gerou and Lusk; OMT notating rhythm
-    rhythm rumba32 | 05bb882f | Wikipedia clave
-    rhythm sevens | 8c881169 | Wikipedia tuplet
-    rhythm siciliano | 59bd483b | Wikipedia siciliana
-    rhythm sixes | 9285a0a5 | Wikipedia tuplet
-    rhythm sixteenths | d0f46465 | OMT notating rhythm; OMT simple metre
-    rhythm slower | 9ce75b0a | OMT notation; Gerou and Lusk
-    rhythm son23 | 27b664ff | Wikipedia clave
-    rhythm son32 | 2febfd4d | Wikipedia clave
-    rhythm swing | 3377ecb7 | OMT swing
-    rhythm swingoff | e0fa51d5 | OMT swing
-    rhythm syncopes | 52ec6bca | OMT other rhythm; Gerou and Lusk
-    rhythm syncopes16 | 5f4250b3 | OMT other rhythm; Gerou and Lusk
-    rhythm thirtyseconds | 4828a6d0 | OMT notating rhythm; OMT simple metre
-    rhythm ties | 9be5a276 | OMT notating rhythm
-    rhythm tresillo | e72962b1 | Wikipedia tresillo
-    rhythm tripletmixed | 2933e9c7 | OMT other rhythm
-    rhythm triplets | fc35175b | OMT other rhythm
-    rhythm uneven | d0eb7b91 | OMT asymmetry
-    rhythm waves | 90a1dd3c | OMT notation; Gerou and Lusk
-    rhythm accents | abcfe8f7 | Wikipedia accent
-    rhythm accents16 | a8f6285e | Wikipedia accent
-    rhythm accents32 | 8f8733b9 | Wikipedia accent
-    rhythm compoundaccents | ed349723 | Wikipedia accent
-    rhythm accents3 | 69d40cac | Wikipedia accent
-    rhythm accents6 | 23d41968 | Wikipedia accent
-    rhythm accents5 | 396730f1 | Wikipedia accent
-    rhythm accents7 | b8ee3fe9 | Wikipedia accent
+    rhythm alone | 1f7c62c7 | OMT notation; Gerou and Lusk
+    rhythm atempo | 80d26eaf | OMT notation; Gerou and Lusk
+    rhythm bigtriplets | 78b89330 | Wikipedia tuplet
+    rhythm bossa | d66fb831 | Wikipedia clave; Wikipedia bossa nova
+    rhythm changing | d77716f7 | OMT asymmetry
+    rhythm charleston | 505295f0 | comping, Artissimo; Wikipedia tresillo
+    rhythm cinquillo | 5aef887c | Wikipedia cinquillo
+    rhythm compound | 3a81c546 | OMT compound metre
+    rhythm compound16 | 72770d12 | OMT compound metre
+    rhythm compoundrests | 1f9edfe5 | OMT compound metre
+    rhythm dotted | 29887de7 | OMT notating rhythm
+    rhythm dotted8 | 93724187 | OMT notating rhythm
+    rhythm duplets | 99030578 | Wikipedia tuplet
+    rhythm eighths | 23c772d1 | OMT notating rhythm; OMT simple metre
+    rhythm faster | 9ca3b2bd | OMT notation; Gerou and Lusk
+    rhythm five4 | 20343959 | OMT asymmetry
+    rhythm fives | ddfd58f1 | Wikipedia tuplet
+    rhythm habanera | e99ee192 | Wikipedia tresillo
+    rhythm hemiola | 766b66f0 | Wikipedia hemiola; OMT dissonance
+    rhythm hemiola8 | dcb0b5c2 | Wikipedia hemiola; OMT dissonance
+    rhythm mixed | 8e47aee9 | OMT notating rhythm; OMT simple metre
+    rhythm offbeats | 4d2afd85 | OMT other rhythm; Gerou and Lusk
+    rhythm quarters | 7aa2ea7c | OMT notating rhythm; OMT simple metre
+    rhythm rests | 2e1a3710 | Gerou and Lusk; OMT notating rhythm
+    rhythm rests16 | 5f5a397c | Gerou and Lusk; OMT notating rhythm
+    rhythm rumba32 | 88d95c80 | Wikipedia clave
+    rhythm sevens | 01bb84e4 | Wikipedia tuplet
+    rhythm siciliano | b3b53a0b | Wikipedia siciliana
+    rhythm sixes | 8790a3d8 | Wikipedia tuplet
+    rhythm sixteenths | 04eebd6c | OMT notating rhythm; OMT simple metre
+    rhythm slower | a8c57881 | OMT notation; Gerou and Lusk
+    rhythm son23 | acbc62d7 | Wikipedia clave
+    rhythm son32 | 2983005b | Wikipedia clave
+    rhythm swing | a14a4e1a | OMT swing
+    rhythm swingoff | 0c94bc67 | OMT swing
+    rhythm syncopes | ab1cfaff | OMT other rhythm; Gerou and Lusk
+    rhythm syncopes16 | 7410bd8d | OMT other rhythm; Gerou and Lusk
+    rhythm thirtyseconds | 9e775698 | OMT notating rhythm; OMT simple metre
+    rhythm ties | c7defe77 | OMT notating rhythm
+    rhythm tresillo | e006e588 | Wikipedia tresillo
+    rhythm tripletmixed | 239cc52e | OMT other rhythm
+    rhythm triplets | c123b3e3 | OMT other rhythm
+    rhythm uneven | 3540c5e6 | OMT asymmetry
+    rhythm waves | bb9b5e8d | OMT notation; Gerou and Lusk
+    rhythm accents | 88eb8ecd | Wikipedia accent
+    rhythm accents16 | 99ea62aa | Wikipedia accent
+    rhythm accents32 | 897a57dc | Wikipedia accent
+    rhythm compoundaccents | 2112d6ee | Wikipedia accent
+    rhythm accents3 | 9e7b60c1 | Wikipedia accent
+    rhythm accents6 | a52fed5b | Wikipedia accent
+    rhythm accents5 | 5771836b | Wikipedia accent
+    rhythm accents7 | 2eca920d | Wikipedia accent
     sign 15ma | 3261c2f4 | Wikipedia octave
     sign 15mb | 206d20b5 | Wikipedia octave
     sign 8va | 81f1f773 | Wikipedia octave

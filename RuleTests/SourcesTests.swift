@@ -11,13 +11,24 @@ import Testing
         var mark: String { String(format: "%08x", says.utf8.reduce(UInt32(2_166_136_261)) { ($0 ^ UInt32($1)) &* 16_777_619 }) }
     }
 
+    /// A figure as Skill.all has it: "8. 16", "8t> 8t 8t". Swift's own words for it name the fields of the type, and with a new field every rhythm had another mark.
+    static func written(_ figure: Figure) -> String {
+        figure.signs.map { sign in
+            "\(sign.length.type)" + String(repeating: ".", count: sign.length.dots) + ([3: "t", 5: "q", 6: "x", 7: "s", 2: "d", 4: "u"][sign.length.actual] ?? "") + (sign.isRest ? "r" : "") + (sign.isTied ? "~" : "") + (sign.isAccented ? ">" : "")
+        }.joined(separator: " ")
+    }
+    static func written(_ pattern: Pattern) -> String {
+        func row(_ numbers: [Int]) -> String { numbers.map(String.init).joined() }
+        return "\(pattern.name): up \(row(pattern.up)), down \(row(pattern.down))" + (pattern.printed.isEmpty ? "" : ", fingers \(pattern.printed.map(row).joined(separator: " "))")
+    }
+
     /// All that is taught, by its place: tables as their values, texts as their words.
     static var all: [Entry] {
         func steps(_ all: [(step: Int, alter: Int)]) -> String { all.map { String(repeating: $0.alter < 0 ? "♭" : "♯", count: abs($0.alter)) + "\($0.step + 1)" }.joined(separator: " ") }
         var out = Material.all.map { Entry(place: "material \($0.id)", says: "\($0.name): \(steps($0.steps))" + ($0.down.map { ", down \(steps($0))" } ?? "") + ", \($0.fifths)") }
         out += ChordType.allCases.map { type in Entry(place: "chord \(type.rawValue)", says: type.intervals.map { "\($0.letters + 1)=\($0.semitones)" }.joined(separator: " ")) }
         out += Progression.all.map { Entry(place: "progression \($0.id)", says: $0.label) }
-        out += Skill.all.map { skill in Entry(place: "rhythm \(skill.id)", says: "\(skill.name): \(skill.figures.map { "\($0)" }) \(skill.bars.map { "\($0)" }) \(skill.metres.map(\.name)) \(skill.about)") }
+        out += Skill.all.map { skill in Entry(place: "rhythm \(skill.id)", says: "\(skill.name): \(skill.figures.map(written)) \(skill.bars.map(written)) \(skill.metres.map(\.name)) \(skill.about)") }
         out += Metre.common.map { Entry(place: "metre \($0.name)", says: "\($0.lengths) \($0.strong.sorted())") }
         out += Voicing.allCases.map { Entry(place: "voicing \($0.rawValue)", says: "\($0.details) \($0.task)") }
         out += LeadWay.allCases.map { Entry(place: "lead \($0.rawValue)", says: "\($0.details) \($0.task)") }
@@ -28,7 +39,7 @@ import Testing
             out.append(Entry(place: "answers \(kind.rawValue)", says: items.sorted().map { "\($0) \(Quiz.explained($0) ?? "")" }.joined(separator: "\n")))
         }
         out += Drill.Form.allCases.map { Entry(place: "form \($0.rawValue)", says: $0.about) }
-        out += Pattern.ready.map { Entry(place: "pattern \($0.id)", says: "\($0)") }
+        out += Pattern.ready.map { Entry(place: "pattern \($0.id)", says: written($0)) }
         out += NoteSign.all.map { Entry(place: "sign \($0.id)", says: "\($0.name): \($0.meaning)") }
         out += Guide.glossary.map { Entry(place: "word \($0.word)", says: $0.meaning) }
         out += Changes.named.sorted { $0.key < $1.key }.map { name, own in Entry(place: "changes \(name)", says: own.chords.map { "\(steps([$0.root])) (\(steps($0.tones)))" }.joined(separator: " ")) }
@@ -70,6 +81,12 @@ import Testing
         #expect(missing.isEmpty, "Look these up, then write their lines into RuleTests/Sources.swift:\n\(missing.map { "\($0.place) | \($0.mark) | SOURCE      says: \($0.says)" }.joined(separator: "\n"))")
         let places = Set(all.map(\.place)), old = Sources.lines.map(\.place).filter { !places.contains($0) }
         #expect(places.count == all.count && Sources.lines.count == lines.count && old.isEmpty, "twice or no longer there: \(old)")
+    }
+    /// The mark is made from all that a rhythm is: read again, what is written of it is the same rhythm.
+    @Test func aRhythmIsMarkedByItsWriting() {
+        for text in ["8. 16", "4r 8t 8t 8t~", "16q> 16q 16q 16q> 16q", "16x 16s", "8d 8u>"] { #expect(Self.written(Figure(text)) == text) }
+        let other = Skill.all.flatMap { $0.figures + $0.bars }.filter { Figure(Self.written($0)) != $0 }
+        #expect(other.isEmpty, "\(other)")
     }
     /// A source is an address or a book, by its name; or it says that none was found, and why.
     @Test func eachSourceIsKnown() {
