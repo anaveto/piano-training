@@ -377,8 +377,11 @@ final class Course {
         return day.done.contains(item) || day.tries[item] ?? 0 >= settings.tries
     }
 
-    /// Nothing that could still come today.
-    var isSpent: Bool { isDaily && !isPlacing && !path.contains { isInTurn($0) && (self[$0].stage != .known || self[$0].due <= today()) } }
+    /// Nothing that could still come today; of what is asked again and again nothing that the player did not go past in this session.
+    var isSpent: Bool {
+        guard !climbs, !isPlacing else { return false }
+        return isDaily ? !path.contains { isInTurn($0) && (self[$0].stage != .known || self[$0].due <= today()) } : !skipped.isEmpty && !path.contains(where: isInTurn)
+    }
 
     /// Counts what was played or answered of an item. A part that was trained by itself for a while has had its turn, too.
     func count(of item: String, isClean: Bool? = nil) {

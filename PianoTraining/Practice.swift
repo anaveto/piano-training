@@ -389,7 +389,11 @@ final class Practice {
         if course.isPushing, course.turnsDone == turns { return false }
         if over(isLate, Self.late) { return true }
         if course.isPushing { return false }
-        if over(course.isSpent, "nothing is left of it today") { return true }
+        if over(course.isSpent, "nothing is left of it today") {
+            // What never runs out, as melodies by ear, would come again.
+            if course.isPassed { without.insert(block.home) }
+            return true
+        }
         let steps = steps(course), short = min(longest(block), Double(settings.practiceShort) * 60 + more)
         // It came while there was time for what comes back: that is over now, and other areas have more to do.
         if block.kind == .area, block.seconds >= short, !Returning.shared.isOpen, course.hasOnlyBack(block.part ?? ""), over(true, "what comes back has had its share of the day") { return true }
