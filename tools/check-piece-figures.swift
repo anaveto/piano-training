@@ -114,8 +114,8 @@ func expect(_ name: String, _ isRight: Bool, _ more: String = "") { print(isRigh
     (Speeds.shared, day) = (Speeds(isKept: false), day + 1); Speeds.shared.today = { day }
     var small = Settings.byGroups
     (small.keyCount, small.mostKeys) = (25, 88)
-    var isKnown = Lying.technique.knows(slow.items, on: small.room)   // found beside everything else when the page opens
-    Lying.technique.measure(slow.items, on: small.room) { isKnown = true }
+    var isKnown = Lying.technique.knows(slow.path, on: small.room)   // found beside everything else when the page opens
+    Lying.technique.measure(slow.path, on: small.room) { isKnown = true }
     wait(120) { isKnown }
     expect("what lies on 25 keys is known", isKnown)
     let tiny = course(small), some = turns(tiny, 12, clean: 0.6).filter(\.isPiece).map(\.name)
