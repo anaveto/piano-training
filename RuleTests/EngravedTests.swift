@@ -268,6 +268,18 @@ import Testing
         #expect(EngravedPage(EngravedInk(try #require(document.page(at: 1)))).lines.map(\.text) == words)
     }
 
+    /// Some programs give a form no fonts and forms of its own: then it uses those of what it stands in, the page or another form. Its own go before them.
+    @Test(arguments: [("/Out Do", ["Helvetica"]), ("/Own Do", ["Courier"]), ("/Both Do", ["Helvetica"]), ("/Deep Do", ["Times-Roman", "Times-Roman"])]) func aFormWithoutItsFonts(_ page: String, _ fonts: [String]) throws {
+        let about = "/Type/XObject/Subtype/Form/BBox[0 0 600 800]", word = "BT /F1 20 Tf 100 700 Td (Menuet) Tj ET"
+        func font(_ name: String) -> String { "<</Type/Font/Subtype/Type1/BaseFont/\(name)>>" }
+        let data = PdfFile.data([page], fonts: ["F1": font("Helvetica")], more: [
+            20: PdfFile.stream(word, about), 21: PdfFile.stream(word, about + "/Resources<</Font<</F1 \(font("Courier"))>>>>"), 22: PdfFile.stream("/Out Do", about),
+            23: PdfFile.stream(word + " 1 0 0 1 0 -50 cm /Out Do", about + "/Resources<</Font<</F1 \(font("Times-Roman"))>>/XObject<</Out 20 0 R>>>>")
+        ], resources: "/XObject<</Out 20 0 R/Own 21 0 R/Both 22 0 R/Deep 23 0 R>>")
+        let lines = EngravedPage(EngravedInk(try #require(PdfFile.document(data)?.page(at: 1)))).lines
+        #expect(lines.map(\.text) == fonts.map { _ in "Menuet" } && lines.map(\.font) == fonts)
+    }
+
     // MARK: Pages as a printer sets them
 
     private func sheet(_ leaf: PrintedLines) -> Sheet { EngravedPage.sheet(EngravedPage(leaf.ink).systems) }

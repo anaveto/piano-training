@@ -87,21 +87,26 @@ struct EngravedInk {
         /// The path so far: its points on the page, whether a part of it is a curve.
         var paths: [(points: [CGPoint], isCurved: Bool, isClosed: Bool)] = []
         var glyphs: [Glyph] = [], strokes: [Stroke] = [], shapes: [Shape] = [], pictures: [CGRect] = []
-        private var fonts: [CGPDFDictionaryRef: Font] = [:], depth = 0
+        private var fonts: [CGPDFDictionaryRef: Font] = [:]
+        /// What is being read: the page, and the forms one inside the other.
+        private var streams: [CGPDFContentStreamRef] = []
         private var seen: Set<String> = []
 
         init(_ matrix: CGAffineTransform) { state = State(matrix: matrix) }
 
         func read(_ stream: CGPDFContentStreamRef) {
-            guard depth < 8, let table = CGPDFOperatorTableCreate() else { return }
-            depth += 1
-            defer { depth -= 1 }
+            guard streams.count < 8, let table = CGPDFOperatorTableCreate() else { return }
+            streams.append(stream)
+            defer { streams.removeLast() }
             for (name, call) in Self.calls { CGPDFOperatorTableSetCallback(table, name, call) }
             let scanner = CGPDFScannerCreate(stream, table, Unmanaged.passUnretained(self).toOpaque())
             CGPDFScannerScan(scanner)
             CGPDFScannerRelease(scanner)   // no fault: gives memory back
             CGPDFOperatorTableRelease(table)   // no fault: gives memory back
         }
+
+        /// Of a form, or where it has none of that name, of what it stands in.
+        func resource(_ kind: String, _ name: UnsafePointer<CChar>) -> CGPDFObjectRef? { streams.reversed().lazy.compactMap { CGPDFContentStreamGetResource($0, kind, name) }.first }
 
         static func own(_ info: UnsafeMutableRawPointer?) -> Reader { Unmanaged<Reader>.fromOpaque(info!).takeUnretainedValue() }
         static func numbers(_ scanner: CGPDFScannerRef, _ count: Int) -> [Double] {
@@ -139,7 +144,7 @@ struct EngravedInk {
                 let own = own(info)
                 own.state.size = numbers(scanner, 1)[0]
                 var name: UnsafePointer<CChar>?
-                guard CGPDFScannerPopName(scanner, &name), let name, let object = CGPDFContentStreamGetResource(CGPDFScannerGetContentStream(scanner), "Font", name) else { return }
+                guard CGPDFScannerPopName(scanner, &name), let name, let object = own.resource("Font", name) else { return }
                 var font: CGPDFDictionaryRef?
                 guard CGPDFObjectGetValue(object, .dictionary, &font), let font else { return }
                 own.state.font = own.font(font)
@@ -172,10 +177,9 @@ struct EngravedInk {
             }),
             ("Do", { scanner, info in
                 var name: UnsafePointer<CChar>?, stream: CGPDFStreamRef?, kind: UnsafePointer<CChar>?
-                let content = CGPDFScannerGetContentStream(scanner)
-                guard CGPDFScannerPopName(scanner, &name), let name, let object = CGPDFContentStreamGetResource(content, "XObject", name), CGPDFObjectGetValue(object, .stream, &stream), let stream,
-                      let about = CGPDFStreamGetDictionary(stream), CGPDFDictionaryGetName(about, "Subtype", &kind), let kind else { return }
                 let own = own(info)
+                guard CGPDFScannerPopName(scanner, &name), let name, let object = own.resource("XObject", name), CGPDFObjectGetValue(object, .stream, &stream), let stream,
+                      let about = CGPDFStreamGetDictionary(stream), CGPDFDictionaryGetName(about, "Subtype", &kind), let kind else { return }
                 guard String(cString: kind) == "Form" else { let box = CGRect(x: 0, y: 0, width: 1, height: 1).applying(own.state.matrix); return isPlace(box.minX, box.minY, box.maxX, box.maxY) ? own.pictures.append(box) : () }
                 let before = (own.state, own.kept, own.text, own.line)
                 var array: CGPDFArrayRef?, inside: CGPDFDictionaryRef?
@@ -183,8 +187,7 @@ struct EngravedInk {
                     own.state.matrix = matrix((0..<6).map { var value: CGPDFReal = 0; return CGPDFArrayGetNumber(array, $0, &value) ? Double(value) : 0 }).concatenating(own.state.matrix)
                 }
                 if !CGPDFDictionaryGetDictionary(about, "Resources", &inside) { inside = nil }
-                // Without resources of its own a form uses those of the page.
-                let form = CGPDFContentStreamCreateWithStream(stream, inside ?? about, content)
+                let form = CGPDFContentStreamCreateWithStream(stream, inside ?? about, CGPDFScannerGetContentStream(scanner))
                 own.read(form)
                 CGPDFContentStreamRelease(form)   // no fault: gives memory back
                 (own.state, own.kept, own.text, own.line) = before
