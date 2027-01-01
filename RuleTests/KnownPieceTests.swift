@@ -15,11 +15,11 @@ import Testing
     @Test func aBarThatDoesNotAddUpGetsItsLengths() throws {
         var read = music(Self.begins, "G5:4' F5:8 E5:4 D5:4")
         read.bars[1].voices[0].events[2].pitches[0].finger = "3"
-        let found = compared(read, music()), change = try #require(found.changes.first), now = try #require(change.swap?.now)
+        let found = compared(read, music()), change = try #require(found.changes.first), now = try #require(change.swap?.now.first)
         #expect(found.changes.count == 1 && found.doubts.isEmpty && change.bars == 1...1 && change.staff == 0 && change.text == "The lengths in bar 2, as the piece is known.")
         #expect(now.voices[0].events.map(\.length.ticks) == [480, 480, 480, 480] && now.voices[0].events.map(\.pitches[0].key) == [79, 77, 76, 74])
         #expect(now.voices[0].events[0].marks == ["staccato"] && now.voices[0].events[2].pitches[0].finger == "3")
-        #expect(now.voices[1] == read.bars[1].voices[1] && change.swap?.was == read.bars[1])
+        #expect(now.voices[1] == read.bars[1].voices[1] && change.swap?.was == [read.bars[1]])
     }
 
     /// Without lengths of its own the piece has none to give. A bar that adds up stays as printed, and so does one that only lacks a rest at its end.
@@ -49,7 +49,7 @@ import Testing
     @Test func anotherNoteIsOnlyMarked() {
         let read = music("C5:4 D5:4 G5:4 F5:4"), found = compared(read, music())
         #expect(found.changes.isEmpty && found.doubts.map(\.text) == ["The score of the piece has E for G in bar 1."])
-        #expect(found.doubts.first?.swap?.was == read.bars[0] && found.doubts.first?.swap?.now.voices[0].events.map(\.pitches[0].key) == [72, 74, 76, 77])
+        #expect(found.doubts.first?.swap?.was == [read.bars[0]] && found.doubts.first?.swap?.now.first?.voices[0].events.map(\.pitches[0].key) == [72, 74, 76, 77])
         #expect(compared(read, music(), others: [.init(sheet: read, places: [[0, 960]], isTyped: false)]).doubts.isEmpty)
         #expect(compared(read, music(), others: [.init(sheet: read, places: [[0, 480]], isTyped: false)]).doubts.count == 1, "it says nothing of that chord")
     }
