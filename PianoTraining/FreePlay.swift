@@ -52,11 +52,11 @@ struct FreePlay: Equatable {
     var chord: Chord? { Chord.named(shown) }
     /// The same keys by their other names: which one is meant shows only in the music around them.
     var also: String { let all = Chord.alsoNamed(shown).map(\.symbol); return all.isEmpty ? "" : "also " + all.joined(separator: ", ") }
-    /// The keys as they are written: in a chord as it has them, else with the fewest signs.
+    /// The keys as they are written: in a chord as it has them, else in the key in which the fewest need a sign.
     var notes: [Written] {
         if let chord { return chord.written(Set(shown)) }
-        let sharps = OwnChords.sharps(shown)
-        return shown.map { let pitch = Sheet.Pitch(key: $0, sharps: sharps); return Written(step: pitch.step, alter: pitch.alter) }
+        let key = OwnChords.key(of: shown)
+        return shown.map { key.written($0).note }
     }
     /// Each name once, from the lowest up.
     var names: String { notes.map(Chord.name).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: "  ") }
