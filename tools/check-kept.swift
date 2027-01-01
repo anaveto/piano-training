@@ -11,8 +11,11 @@ func json(_ value: Any) -> Data { try! JSONSerialization.data(withJSONObject: va
 func object(_ data: Data?) -> Any? { data.flatMap { try? JSONSerialization.jsonObject(with: $0, options: .fragmentsAllowed) } }
 
 /// The app's settings of this program are its own: they are emptied before each case and at the end.
-let own = UserDefaults.standard, domain = ProcessInfo.processInfo.processName
-func empty() { own.removePersistentDomain(forName: domain) }
+let own = UserDefaults.standard
+func empty() {
+    own.removePersistentDomain(forName: settingsFile)
+    expect("nothing is left of the case before", (lists + ["nextPieces", "settings"]).allSatisfy { own.data(forKey: $0) == nil })
+}
 let lists = ["speeds", "lastSpeeds", "climbs", "records", "spots", "numbers", "bars", "hands", "shades"]
 
 struct State { var settings: [String: Any] = [:], files: [String: Data] = [:] }
