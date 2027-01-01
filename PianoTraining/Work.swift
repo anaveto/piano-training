@@ -137,7 +137,7 @@ extension Act {
 /// The beat of the exercise at hand, as the page shows it: beats a minute, and whether it is played in free tempo in place of it.
 struct Timing: Equatable {
     /// What can be set by hand.
-    static let range = 20...300, step = 5
+    static let range = 20...300
     let tempo: Int, isFree: Bool
 }
 

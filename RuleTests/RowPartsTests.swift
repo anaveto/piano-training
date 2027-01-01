@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 import Testing
 
-/// What the rows of the settings are made of: a number that is typed, steps, the tempo's wheel, the pickers of keys and chords, the order of a training.
+/// What the rows of the settings are made of: a number that is typed, steps, usual tempos, the pickers of keys and chords, the order of a training.
 @MainActor struct RowPartsTests {
     init() { begin() }
 
@@ -67,24 +67,6 @@ import Testing
         #expect(row.says == "from 2.0 to 12.0")
     }
 
-    /// The more chords, the larger the step; all stays all when a later version knows more.
-    @Test(arguments: [(1, 1, 2), (5, 4, 6), (19, 18, 20), (20, 19, 25), (25, 20, 30), (100, 95, 120), (120, 100, 140), (400, 380, 500), (500, 400, 600)]) func stepsOfTheChords(_ from: Int, _ less: Int, _ more: Int) {
-        let box = Box(from), row = ChordCount(.frequent, settings: Settings(), count: box.binding)
-        row.more()
-        #expect(box.value == more)
-        box.value = from
-        row.less()
-        #expect(box.value == less)
-    }
-    @Test func allChords() {
-        let all = Settings().frequent.count, box = Box(all - 1), row = ChordCount(.frequent, settings: Settings(), count: box.binding)
-        row.more()
-        #expect(box.value == Settings.allChords)
-        row.more()
-        #expect(box.value == Settings.allChords)
-        row.less()
-        #expect(box.value == all - 100)
-    }
     @Test func howMuchTheChordsAre() {
         let all = Settings().frequent.count, box = Box(Settings.allChords), row = ChordCount(.frequent, settings: Settings(), count: box.binding)
         #expect(row.typed.text == "\(all), all: 100% of all written ones")
@@ -125,12 +107,6 @@ import Testing
 
     @Test(arguments: [(20...300, [30, 60, 90, 120, 160, 200]), (20...100, [30, 60, 90]), (60...90, [60, 90]), (10...20, [])] as [(ClosedRange<Int>, [Int])]) func temposToTap(_ range: ClosedRange<Int>, _ offered: [Int]) {
         #expect(Tempo("Tempo", nil, usual: nil, .constant(60), range) { "\($0)" }.offered() == offered)
-    }
-    /// A tempo outside of what is allowed now stands at the end.
-    @Test(arguments: [(60, 60), (10, 20), (20, 20), (300, 300), (400, 300)]) func theWheelStands(_ value: Int, _ at: Int) { #expect(Tempo.place(value, on: 20...300) == at) }
-    /// One step by VoiceOver: not past the ends, and not where it is grey.
-    @Test(arguments: [(60, 1, true, 61), (60, -1, true, 59), (300, 1, true, nil), (20, -1, true, nil), (60, 1, false, nil)] as [(Int, Int, Bool, Int?)]) func oneStep(_ stands: Int, _ step: Int, _ isOn: Bool, _ next: Int?) {
-        #expect(Tempo.next(stands, by: step, on: 20...300, isOn: isOn) == next)
     }
 
     // MARK: Notes and chords by hand

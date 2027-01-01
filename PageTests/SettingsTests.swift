@@ -140,9 +140,9 @@ import Testing
         try await app.tap("Beat volume", begins: true)
         #expect(["Count-off and metronome", "Sound and keyboard"].contains(app.bar))
         try await app.wait(5, "the page does not go to it") { app.one("100%, Beat volume")?.isHittable == true }
-        try await app.step("100%, Beat volume", up: false)
-        try await app.see("95%, Beat volume")
-        #expect(Drawn.player.beatLevel == 95 && Drawn.player.subdivisionLevel == 100 && Store.shared.settings.changes(since: before).isEmpty)
+        try await app.jump("100%, Beat volume", up: false)
+        try await app.see("90%, Beat volume")
+        #expect(Drawn.player.beatLevel == 90 && Drawn.player.subdivisionLevel == 100 && Store.shared.settings.changes(since: before).isEmpty)
         // From a page below, over all settings.
         try await search("staccato", finds: "Staccato: held for at most", in: app)
         try await app.tap("Staccato: held for at most", begins: true)

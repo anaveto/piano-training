@@ -578,8 +578,8 @@ struct TrainingRows: Rowed {
         let own = settings.transposing
         Section {
             Aside { Aim() }
-            Number(.firstTempo, usual: first.transposing.first, $settings.transposing.first, 20...own.most, step: 5) { "\($0) quarter notes a minute" }
-            Number(.fastest, usual: first.transposing.most, $settings.transposing.most, own.first...240, step: 5) { "\($0) quarter notes a minute" }
+            Tempo(.firstTempo, usual: first.transposing.first, $settings.transposing.first, 20...own.most) { "\($0) quarter notes a minute" }
+            Tempo(.fastest, usual: first.transposing.most, $settings.transposing.most, own.first...240) { "\($0) quarter notes a minute" }
             Slowest(subject: .transposing)
             Number(.change, usual: first.transposing.step, $settings.transposing.step, 1...20) { "\($0)%" }
         } header: {
@@ -618,7 +618,7 @@ struct TrainingRows: Rowed {
     @Tree private var technique: some Part {
         let own = settings.technique
         Section {
-            Number("The check-up begins at", "The check-up begins at this tempo and gets faster while it goes well.", usual: first.technique.first, $settings.technique.first, 20...own.most, step: 10) { "\($0) notes a minute" }
+            Number("The check-up begins at", "The check-up begins at this tempo and gets faster while it goes well.", usual: first.technique.first, $settings.technique.first, 20...own.most, step: 20, spins: true) { "\($0) notes a minute" }
             Goal(subject: .technique)
             Slowest(subject: .technique)
             Number("Wider leaps come when these are clean at", "When the present leaps are perfect at this share of their goal tempo, wider ones come in. Lower: sooner.", usual: first.technique.opens, $settings.technique.opens, 20...100, step: 5) { "\($0)% of the goal tempo" }
@@ -689,7 +689,7 @@ struct LoudnessRows: Rowed {
         Section {
             Each(Array(settings.levels.indices), id: \.self) { level in
                 Number(["ppp", "pp", "p", "mp", "mf", "f", "ff", "fff"][level], nil, usual: nil, $settings.levels[level],
-                       (level == 0 ? 1 : settings.levels[level - 1] + 1)...(level == settings.levels.count - 1 ? 127 : settings.levels[level + 1] - 1)) { "\($0)" }
+                       (level == 0 ? 1 : settings.levels[level - 1] + 1)...(level == settings.levels.count - 1 ? 127 : settings.levels[level + 1] - 1), spins: true) { "\($0)" }
             }
         } header: { Text("Loudness") } footer: { Text("How hard a key is struck for each sign, from 1 to 127, as the keyboard sends it. Higher: the sign asks for a firmer touch.") }
     }
@@ -768,8 +768,8 @@ struct Aim: Rowed {
     private let first = Settings.first
 
     var rows: some Part {
-        Number("Easier below", "With fewer right notes or answers than this, the app gives you easier questions, easier music or a slower tempo, and new music comes again. From here on it is enough the first time. One setting for Automatic practice and for every training that shows it.", usual: first.practiceLow, $settings.practiceLow, 10...settings.practiceHigh - 2) { "\($0)%" }
-        Number("Harder above", "With more right notes or answers than this, the app gives you harder questions, harder music or a faster tempo. One setting for Automatic practice and for every training that shows it.", usual: first.practiceHigh, $settings.practiceHigh, settings.practiceLow + 2...100) { "\($0)%" }
+        Number("Easier below", "With fewer right notes or answers than this, the app gives you easier questions, easier music or a slower tempo, and new music comes again. From here on it is enough the first time. One setting for Automatic practice and for every training that shows it.", usual: first.practiceLow, $settings.practiceLow, 10...settings.practiceHigh - 2, spins: true) { "\($0)%" }
+        Number("Harder above", "With more right notes or answers than this, the app gives you harder questions, harder music or a faster tempo. One setting for Automatic practice and for every training that shows it.", usual: first.practiceHigh, $settings.practiceHigh, settings.practiceLow + 2...100, spins: true) { "\($0)%" }
     }
 }
 
@@ -781,7 +781,7 @@ struct Goal: Rowed {
 
     var rows: some Part {
         if subject == .rhythm { Tempo(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, settings.push.firstTempo...300) { "\($0) quarter notes a minute" } } else {
-            Number(.goalScales, usual: first.technique.most, $settings.technique.most, settings.technique.first...1200, step: 20) { "\($0) notes a minute, sixteenths at \($0 / 4)" }
+            Number(.goalScales, usual: first.technique.most, $settings.technique.most, settings.technique.first...1200, step: 20, spins: true) { "\($0) notes a minute, sixteenths at \($0 / 4)" }
         }
     }
 }
@@ -996,30 +996,29 @@ struct TimingBar: View {
 
     var body: some View {
         if let now = engine.timing {
-            HStack(spacing: 12) {
-                step("Slower", "minus", now, -Timing.step)
-                Text("\(now.tempo) a minute").font(.title3).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7).frame(width: 128)
-                    .accessibilityLabel("Tempo").accessibilityValue("\(now.tempo) beats a minute")
-                step("Faster", "plus", now, Timing.step)
-                Spacer(minLength: 12)
-                SwiftUI.Picker("Beat", selection: Binding { now.isFree } set: { engine.set(free: $0) }) {
-                    Text("Metronome").tag(false)
-                    Text("Free tempo").tag(true)
-                }
-                .pickerStyle(.segmented).frame(maxWidth: 300)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) { tempo(now); Spacer(minLength: 0); beat(now) }
+                // In a narrow window.
+                VStack(spacing: 6) { tempo(now); beat(now) }
             }
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .padding(.horizontal, 20).frame(height: 56)
+            .padding(.horizontal, 20).padding(.vertical, 6).frame(minHeight: 56)
             // In a break the lines that were played go up behind it.
             .background(Color.paper)
             .onAppear { engine.onSetting = { $0(&Store.shared.settings) } }
         }
     }
 
-    /// In free tempo there is none to change; the buttons keep their place.
-    private func step(_ name: String, _ sign: String, _ now: Timing, _ by: Int) -> some View {
-        Button { engine.set(tempo: now.tempo + by) } label: { Image(systemName: sign).font(.title2.weight(.semibold)).frame(width: 52, height: 44).background(Color.button, in: .rect(cornerRadius: 10)).contentShape(.rect) }
-            .buttonStyle(.plain).disabled(now.isFree || !Timing.range.contains(now.tempo + by)).opacity(now.isFree ? 0.35 : 1)
-            .accessibilityLabel(name)
+    /// In free tempo there is none to change; it keeps its place.
+    private func tempo(_ now: Timing) -> some View {
+        Spinner("Tempo", Binding { now.tempo } set: { engine.set(tempo: $0) }, Timing.range) { "\($0) beats a minute" }
+            .frame(minWidth: 220, idealWidth: 270, maxWidth: 330).disabled(now.isFree).opacity(now.isFree ? 0.35 : 1)
+    }
+    private func beat(_ now: Timing) -> some View {
+        SwiftUI.Picker("Beat", selection: Binding { now.isFree } set: { engine.set(free: $0) }) {
+            Text("Metronome").tag(false)
+            Text("Free tempo").tag(true)
+        }
+        .pickerStyle(.segmented).frame(maxWidth: 300)
     }
 }

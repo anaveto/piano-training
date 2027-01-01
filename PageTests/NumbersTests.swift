@@ -27,9 +27,9 @@ import Testing
         #expect(has(app, "Today Notes and chords by ear: 0 of 10 min") && has(app, "Today Sight reading: 0 of 10 min") && has(app, "7 days Chord notation: 0 min"))
         try await app.tap("Settings")
         try await app.tap("Home screen and daily targets")
-        try await app.step("10 minutes a day, Sight reading", up: false, 2)
+        try await app.jump("10 minutes a day, Sight reading", up: false)
         try await app.see("no target, Sight reading")
-        try await app.step("10 minutes a day, Chord notation", up: false)
+        try await app.step("10 minutes a day, Chord notation", up: false, 5)
         try await app.tap("Done")
         try await app.wait(5, "the target is not taken") { has(app, "Today Chord notation: 0 of 5 min") }
         #expect(!app.everything.contains { $0.label!.hasPrefix("Today Sight reading") })

@@ -303,7 +303,7 @@ import Vision
         try await app.wait(20, "no bar moves with the music") { app.drawn.picture.count(in: wide, isBar) > 100 }
         try await shared(app, "Sheet music and colors") {
             try await app.turn("Cursor that moves with the music")
-            try await app.step("100% of the width, Size of the music", up: false, 6)
+            try await app.jump("100% of the width, Size of the music", up: false, 3)
             try await app.see("70% of the width, Size of the music")
         }
         // It counts, and then the music goes on.
@@ -335,7 +335,7 @@ import Vision
         func rows(_ app: Visit) -> Int { app.all.filter { $0.label!.hasSuffix(" wrong") }.count }
         let whole = try staff()
         try await shared(app, "Questions") {
-            try await app.step("100%, Size of the staff", up: false, 5)
+            try await app.jump("100%, Size of the staff", up: false, 5)
             try await app.see("50%, Size of the staff")
         }
         let half = try staff()

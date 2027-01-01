@@ -139,7 +139,7 @@ struct Labeled<Content: View>: Row {
     var body: some View { LabeledContent { content } label: { Named(words) } }
 }
 
-/// The number beside a stepper. A tap on it opens a field, to type it.
+/// The number beside a stepper or above a spinner. A tap on it opens a field, to type it.
 struct TypedNumber: View {
     let name: String, text: String
     /// What it is, and from where to where it goes, as the page shows it.
@@ -179,6 +179,9 @@ struct TypedNumber: View {
         }
     }
 
+    /// Above a spinner, where no stepper says whose number it is.
+    var spoken: some View { accessibilityElement(children: .combine).accessibilityLabel("\(text), \(name)").accessibilityAddTraits(isThere ? .isButton : []) }
+
     private var field: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(name).font(.headline)
@@ -203,21 +206,28 @@ struct Number: Row {
     @Binding var value: Int
     let range: ClosedRange<Int>
     let step: Int
+    /// Out of a large range it has a spinner, otherwise a plus and minus.
+    let spins: Bool
     let text: (Int) -> String
 
-    init(_ words: Words, usual: Int?, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, text: @escaping (Int) -> String) {
-        (self.words, _value, self.range, self.step, self.text) = (words.usual(usual.map(text)), value, range, step, text)
+    /// `spins`: where the ends move with other settings, so that the row does not change with them.
+    init(_ words: Words, usual: Int?, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, spins: Bool? = nil, text: @escaping (Int) -> String) {
+        (self.words, _value, self.range, self.step, self.spins, self.text) = (words.usual(usual.map(text)), value, range, step, spins ?? Stops.areMany(range, step), text)
     }
-    init(_ name: String, _ about: String?, usual: Int?, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, text: @escaping (Int) -> String) {
-        self.init(Words(name, about), usual: usual, value, range, step: step, text: text)
+    init(_ name: String, _ about: String?, usual: Int?, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, spins: Bool? = nil, text: @escaping (Int) -> String) {
+        self.init(Words(name, about), usual: usual, value, range, step: step, spins: spins, text: text)
     }
 
     var typed: TypedNumber { TypedNumber(words.name, $value, range, text) }
 
+    #if !RULES
     var body: some View {
         // With two lines beside it the stepper would lose its name.
-        Labeled(words) { Stepper(value: $value, in: range, step: step) { typed }.fixedSize().accessibilityLabel(words.name) }
+        if spins { Spun(words: words, typed: typed, spinner: Spinner(words.name, $value, range, step: step, text: text)) } else {
+            Labeled(words) { Stepper(value: $value, in: range, step: step) { typed }.fixedSize().accessibilityLabel(words.name) }
+        }
     }
+    #endif
 }
 
 /// How loud the beat clicks of the metronome are: one number for every training and the listen button.
@@ -494,15 +504,24 @@ struct BareNumber<Value: Strideable>: Row {
     let range: ClosedRange<Value>
     let step: Value.Stride
     let number: TypedNumber
+    /// Out of a large range.
+    let spinner: Spinner?
 
     init(_ name: String, _ about: String?, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, text: @escaping (Int) -> String) where Value == Int {
         (words, _value, self.range, self.step, number) = (Words(name, about), value, range, step, TypedNumber(name, value, range, text))
+        spinner = Stops.areMany(range, step) ? Spinner(name, value, range, step: step, text: text) : nil
     }
     init(_ name: String, _ about: String?, _ value: Binding<Double>, _ range: ClosedRange<Double>, step: Double = 1, text: @escaping (Double) -> String) where Value == Double {
-        (words, _value, self.range, self.step, number) = (Words(name, about), value, range, step, TypedNumber(name, text(value.wrappedValue), value, range))
+        (words, _value, self.range, self.step, number, spinner) = (Words(name, about), value, range, step, TypedNumber(name, text(value.wrappedValue), value, range), nil)
     }
 
-    var body: some View { Stepper(value: $value, in: range, step: step) { number }.fixedSize().accessibilityLabel(words.name).accessibilityHint(words.about ?? "") }
+    #if !RULES
+    var body: some View {
+        if let spinner { HStack(spacing: 12) { number.spoken; spinner.frame(width: 250) } } else {
+            Stepper(value: $value, in: range, step: step) { number }.fixedSize().accessibilityLabel(words.name).accessibilityHint(words.about ?? "")
+        }
+    }
+    #endif
 }
 
 /// From one level to another, on the app's scale in steps of a half; kept in tenths of the own measure.
@@ -590,12 +609,20 @@ struct Seconds: Row {
     var stepped: Binding<Double> { Binding(get: { value }, set: { value = ($0 * 10).rounded() / 10 }) }
     var typed: TypedNumber { TypedNumber(words.name, Self.said(value), $value, least...most) }
 
+    /// The spinner goes by tenths of a second, its buttons by whole ones.
+    var tenths: ClosedRange<Int> { Int((10 * least).rounded())...Int((10 * most).rounded()) }
+    var inTenths: Binding<Int> { Binding { Int((10 * value).rounded()) } set: { value = Double($0) / 10 } }
+    var spins: Bool { Stops.areMany(tenths, 1) }
+
+    #if !RULES
     var body: some View {
-        Labeled(words) {
-            Stepper(value: stepped, in: least...most, step: 0.1) { typed }
-                .fixedSize().accessibilityLabel(words.name)
+        if spins {
+            Spun(words: words, typed: typed, spinner: Spinner(words.name, inTenths, Stops(tenths), by: "1", label: { (Double($0) / 10).formatted(.number.precision(.fractionLength(1))) }) { Self.said(Double($0) / 10) })
+        } else {
+            Labeled(words) { Stepper(value: stepped, in: least...most, step: 0.1) { typed }.fixedSize().accessibilityLabel(words.name) }
         }
     }
+    #endif
 }
 
 /// Something that is judged or not, and how far off is still green.
@@ -617,19 +644,28 @@ struct Limit: Row {
     #if !RULES
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            // In large letters the number goes below the name.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 16) {
-                    name
-                    if on { stepper.fixedSize() }
-                    toggle
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 16) { name; toggle }
-                    if on { stepper }
+            if spins { HStack(spacing: 16) { name; toggle } } else {
+                // In large letters the number goes below the name.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) {
+                        name
+                        if on { stepper.fixedSize() }
+                        toggle
+                    }
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 16) { name; toggle }
+                        if on { stepper }
+                    }
                 }
             }
             Explanation(about: words.about)
+            if on, spins {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) { Spacer(minLength: 0); typed.spoken; spinner.frame(width: 310) }
+                    VStack(alignment: .leading, spacing: 4) { typed.spoken; spinner }
+                }
+                .padding(.top, 4)
+            }
         }
         .padding(.vertical, 6)
     }
@@ -637,11 +673,13 @@ struct Limit: Row {
 
     @ViewBuilder private var name: some View { Text(words.name); Spacer(minLength: 0) }
     var typed: TypedNumber { TypedNumber(words.name, $value, range, text) }
+    var spins: Bool { Stops.areMany(range, step) }
+    private var spinner: Spinner { Spinner(words.name, $value, range, step: step, text: text) }
     private var stepper: some View { Stepper(value: $value, in: range, step: step) { typed } }
     private var toggle: some View { Toggle(words.name, nil, isOn: $on).labelsHidden() }
 }
 
-/// How many of the most frequent chords, and how much of all written chords they are. The steps grow with the number.
+/// How many of the most frequent chords, and how much of all written chords they are.
 struct ChordCount: Row {
     let words: Words
     let settings: Settings
@@ -649,20 +687,22 @@ struct ChordCount: Row {
 
     init(_ words: Words, settings: Settings, count: Binding<Int>) { (self.words, self.settings, _count) = (words, settings, count) }
 
-    var body: some View {
-        Labeled(words) { Stepper { typed } onIncrement: { more() } onDecrement: { less() }.fixedSize() }
-    }
+    #if !RULES
+    var body: some View { Spun(words: words, typed: typed, spinner: spinner) }
+    #endif
 
     private var all: Int { settings.frequent.count }
     private var now: Int { min(count, all) }
+    private func shown(_ all: Int) -> Binding<Int> { Binding { now } set: { set($0, all) } }
+    private func text(_ number: Int, _ all: Int) -> String { "\(number)\(number == all ? ", all" : ""): \(settings.coverage(number).formatted(.percent.precision(.fractionLength(number == all ? 0 : 1)))) of all written ones" }
     var typed: TypedNumber {
         let all = all
-        return TypedNumber(words.name, Binding { now } set: { set($0, all) }, 1...max(1, all)) { "\($0)\($0 == all ? ", all" : ""): \(settings.coverage($0).formatted(.percent.precision(.fractionLength($0 == all ? 0 : 1)))) of all written ones" }
+        return TypedNumber(words.name, shown(all), 1...max(1, all)) { text($0, all) }
     }
-    func more() { set(now + step(now), all) }
-    func less() { set(now - step(now - 1), all) }
-
-    private func step(_ number: Int) -> Int { number < 20 ? 1 : number < 100 ? 5 : number < 400 ? 20 : 100 }
+    var spinner: Spinner {
+        let all = all
+        return Spinner(words.name, shown(all), Stops(upTo: all), by: "10", label: { "\($0)" }) { text($0, all) }
+    }
 
     /// All stays all, also when more chords are allowed later.
     private func set(_ number: Int, _ all: Int) { count = number >= all ? Settings.allChords : max(1, number) }

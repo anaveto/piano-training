@@ -11,15 +11,13 @@ import Testing
 
     // MARK: Before the start
 
-    /// A tap on the number beside a stepper opens a field for it. What is out of its range is refused, and with nothing typed the number stays.
+    /// A tap on the number above a spinner opens a field for it. What is out of its range is refused, and with nothing typed the number stays.
     @Test func aTypedNumber() async throws {
         let app = try await Visit(#"{"autoTransposing":false}"#)
         func open(_ tempo: Int) async throws {
             let row = "\(tempo) quarter notes a minute, Tempo"
             try await app.scroll(to: row)
-            let frame = try #require(app.one(row)).frame, steppers = app.drawn.views(UIStepper.self).map { $0.convert($0.bounds, to: app.drawn.window) }
-            let own = try #require(steppers.first { $0.midY > frame.minY && $0.midY < frame.maxY })
-            try await app.touch(CGPoint(x: own.minX - 60, y: own.midY))
+            try await app.tap(row)
             try await app.see("From 20 to 240")
         }
         func close() async throws {
@@ -40,8 +38,8 @@ import Testing
         try await open(61)
         try await close()
         #expect(Store.shared.settings.transposing.tempo == 61)
-        try await app.step("61 quarter notes a minute, Tempo", up: true)
-        #expect(Store.shared.settings.transposing.tempo == 63)
+        try await app.jump("61 quarter notes a minute, Tempo", up: true)
+        #expect(Store.shared.settings.transposing.tempo == 71)
         try await app.close()
     }
 

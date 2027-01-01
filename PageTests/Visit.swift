@@ -149,7 +149,24 @@ private struct Acts: ViewModifier {
         try await drawn.settle()
     }
 
-    /// One step of a number, with the plus or the minus of its row.
+    /// The button beside a spinner, -10 or +10.
+    func jump(_ name: String, up: Bool, _ times: Int = 1, _ place: SourceLocation = #_sourceLocation) async throws {
+        try await scroll(to: name, [], begins: false, place)
+        let end = up ? " more" : " less"
+        func own() -> ElementSnapshot? {
+            all.filter { one in one.traits.contains(.button) && one.label!.hasSuffix(end) && one.label!.range(of: ", ", options: .backwards).map { row in one.label![..<row.lowerBound] }.map { name == $0 || name.hasSuffix(", " + $0) } == true }.first { isReached($0) }
+        }
+        for _ in 0..<times {
+            guard let it = own() else { return _ = Issue.record("\(name) has no button for ten\(end); there: \(all.compactMap(\.label).prefix(60))", sourceLocation: place) }
+            try await hand.fingerTap(at: CGPoint(x: it.frame.midX, y: it.frame.midY))
+            try await drawn.settle()
+        }
+    }
+
+    /// The wheel of a row with a spinner.
+    func wheel(_ name: String) -> UIView? { drawn.views(UIPickerView.self).compactMap(\.superview).first { wheel in wheel.accessibilityLabel.map { name == $0 || name.hasSuffix(", " + $0) } == true } }
+
+    /// One step of a number, with the plus or the minus of its row; on a spinner one stop, as VoiceOver turns it. What a finger does there stands in SoundTests and with `jump`.
     func step(_ name: String, up: Bool, _ times: Int = 1, _ place: SourceLocation = #_sourceLocation) async throws {
         // A number in a row of its own tells its plus and minus itself.
         func own() -> CGRect? { all.first { $0.label!.hasSuffix(", \(name), \(up ? "Increment" : "Decrement")") }?.frame }
@@ -160,6 +177,10 @@ private struct Acts: ViewModifier {
         }
         try await scroll(to: name, [], begins: false, place)
         guard let it = one(name) else { return }
+        if let wheel = wheel(name) {
+            for _ in 0..<times { if up { wheel.accessibilityIncrement() } else { wheel.accessibilityDecrement() } }
+            return try await drawn.settle()
+        }
         let steppers = drawn.views(UIStepper.self).map { $0.convert($0.bounds, to: drawn.window) }
         guard let own = steppers.first(where: { $0.midY > it.frame.minY && $0.midY < it.frame.maxY }) else { return _ = Issue.record("\(name) has no plus and minus; \(it.frame), \(steppers)", sourceLocation: place) }
         for _ in 0..<times { try await hand.fingerTap(at: CGPoint(x: own.minX + (up ? 0.75 : 0.25) * own.width, y: own.midY)) }

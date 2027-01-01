@@ -97,7 +97,7 @@ struct TransposingBeat: Rowed {
 
     var rows: some Part {
         Section("Beat") {
-            When(!settings.autoTransposing, "Automatic", "off") { Number(.tempo, usual: nil, $settings.transposing.tempo, 20...240, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
+            When(!settings.autoTransposing, "Automatic", "off") { Tempo(.tempo, usual: nil, $settings.transposing.tempo, 20...240) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
             OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
             OnStart { MetronomeBeatVolume().padding(.vertical, 6) }
             OnStart { MetronomeSubdivisionVolume().padding(.vertical, 6) }

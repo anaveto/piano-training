@@ -116,7 +116,7 @@ struct RhythmBeat: Rowed {
                     OnStart { MetronomeListenTempoRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenTimeSignatureRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenRow().padding(.vertical, 6) }
-                    Number(.swing, usual: nil, $settings.rhythm.swing, 52...75) { "\($0) : \(100 - $0)" + ($0 == 67 ? ", as in triplets" : "") }.padding(.vertical, 6)
+                    Number(.swing, usual: nil, $settings.rhythm.swing, 52...75, spins: true) { "\($0) : \(100 - $0)" + ($0 == 67 ? ", as in triplets" : "") }.padding(.vertical, 6)
                     Number("Bars of an exercise", "How long one exercise is.", usual: nil, $settings.rhythm.bars, 1...16) { "\($0)" }.padding(.vertical, 6)
                     When(settings.autoRhythm || own.kind != .echo, "Exercise", "other than Echo") { Toggle(.listen, isOn: $settings.listens).padding(.vertical, 6) }
                     OnStart { When(settings.autoRhythm || own.kind == .echo || own.on == .pieces, "Played on", "at real pieces, or at Echo") { OnceEach(settings: $settings) } }
