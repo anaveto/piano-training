@@ -25,7 +25,7 @@ extension Sheet {
         return Pick(Set(all.map(\.spot) + [first, last].filter { event($0)!.pitches.isEmpty }))
     }
 
-    private func letter(_ spot: Spot) -> String { event(spot).flatMap { $0.pitches.last }.map { Music.letters[$0.step % 7] + ($0.alter > 0 ? "♯" : $0.alter < 0 ? "♭" : "") } ?? "a rest" }
+    private func letter(_ spot: Spot) -> String { event(spot).flatMap { $0.pitches.last }.map { Chord.name(Written(step: $0.step, alter: max(-2, min(2, $0.alter)))) } ?? "a rest" }
 
     /// What stands there of a pedal; the end of a line goes with it.
     private static let pedals = ["pedal start": "Ped.", "pedal change": "Star and Ped.", "pedal stop": "Star of the pedal", "pedal start line": "Pedal line", "pedal resume line": "Pedal line", "pedal change line": "Notch in the pedal line"]

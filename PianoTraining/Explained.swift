@@ -39,7 +39,7 @@ extension Quiz {
             return "The \(clef) clef marks middle C, on the \(line) line from below. Each line and each space from there is one letter further: this one is \(far == 0 ? "middle C itself" : "\(abs(far)) \(abs(far) == 1 ? "letter" : "letters") \(far > 0 ? "above" : "below") it")."
         case .made:
             guard parts.count == 2 else { return nil }
-            return "Each note once, close together, the lowest one at the bottom." + (numeral("numeral:" + rest, parts[1], isMinor: parts[0] == "minor", besides: key).map { " " + $0 } ?? "")
+            return "Each note once, close together, the lowest at the bottom." + (numeral("numeral:" + rest, parts[1], isMinor: parts[0] == "minor", besides: key).map { " " + $0 } ?? "")
         case .leads:
             guard parts.count == 2 else { return nil }
             let own = Quiz.parts(parts[1]), goal = own.goal ?? (parts[0] == "minor" ? "i" : "I")
@@ -97,8 +97,8 @@ extension Quiz {
         let letters = [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6, 7, 8, 8, 9, 9]
         guard letters.indices.contains(size), size > 0 else { return nil }
         let what = switch size {
-        case 1: "From one key to the next, black or white."
-        case 2: "Two half steps: one key in between, black or white."
+        case 1: "From one key to the next, black or white. It is also called a minor second."
+        case 2: "Two half steps: one key in between, black or white. It is also called a major second."
         case 6: "Six half steps, half an octave."
         case 12: "The next key with the same name, 12 half steps away."
         case 13...: "An octave and a \(sizes[size - 12]): \(size) half steps."
@@ -168,12 +168,12 @@ extension Quiz {
             return more + " It leads to V: the lowest and the highest note each move out a half step, to 5." + end
         }
         let (name, figure, goal) = parts(text)
-        if let bass = chord(text).bass { return "\(name)\(goal.map { " of the key of \($0)" } ?? "") with its \([3: "third", 5: "fifth", 7: "seventh"][bass]!) as the lowest note: that is what \(figure) says." + end }
+        if let bass = chord(text).bass { return "\(name)\(goal.map { " of the key of \($0)" } ?? "") with its \([3: "third", 5: "fifth", 7: "seventh"][bass]!) as the lowest note: that is what \(figure) says." + (["I6/4", "i6/4"].contains(text) ? " Before V many books count it as a part of V and write cad. 6/4." : "") + end }
         if let goal {
             return "The \(name) of another key, as if \(goal) were home. In \(home.full) \(goal) is \(chord(goal).symbol(in: home)); its \(name) is \(own.says), \(notes)."
         }
         let numeral = chord(text), usual = (isMinor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11])[numeral.letter], far = numeral.semitones - usual
-        return "On the \(ordinal(numeral.letter + 1)) note of the \(isMinor ? "minor" : "major") key\(far == 0 ? "" : ", a half step \(far > 0 ? "higher" : "lower")"): \(shape(numeral.type))." + end
+        return "On the \(ordinal(numeral.letter + 1)) note of the \(isMinor ? "minor" : "major") key\(far != 0 ? ", a half step \(far > 0 ? "higher" : "lower")" : name.hasPrefix("♭") ? ", ♭ because it is lower than in major" : ""): \(shape(numeral.type))." + end
     }
 
     // MARK: Scales
@@ -184,7 +184,7 @@ extension Quiz {
         "melodic": "Upwards 6 and 7 are high, as in major; downwards it is natural minor.",
         "jazz": "Melodic minor as it goes up, the same way down.",
         "chromatic": "Every key, black and white: twelve half steps.",
-        "minorBlues": "The minor pentatonic scale and ♯4, the blue note.",
+        "minorBlues": "The minor pentatonic scale and ♯4, also written ♭5: a blue note. Many books call ♭3 and ♭7 blue notes, too.",
         "majorBlues": "The major pentatonic scale and the low third before the high one.",
         "bebop": "Both sevenths, so that in eighths the chord notes fall on the beat.",
         "sixthDiminished": "Major with one more note, between 5 and 6.",
@@ -193,6 +193,7 @@ extension Quiz {
         "wholeHalf": "A whole step and a half step in turn: eight notes.",
         "halfWhole": "A half step and a whole step in turn: eight notes.",
         "augmentedScale": "Three half steps and one half step in turn: six notes.",
+        "hirajoshi": "Five notes of a Japanese tuning: 1 2 ♭3 5 ♭6. Some books begin the same notes elsewhere under this name.",
     ]
 
     private static func scale(_ id: String, besides key: MusicKey?) -> String? {
@@ -219,7 +220,7 @@ extension Quiz {
 
     private static let cadenceTexts = [
         "perfect": "V, then home: the strongest ending.", "plagal": "IV, then home: the Amen at the end of a hymn.", "half": "It stops on V, like a question.", "deceptive": "After V comes not home but a chord close to it: a surprise.",
-        "full": "Away from home, to V, and back.", "two": "The usual ending in jazz: each root is a fifth below the one before.", "neapolitan": "Before V, a major chord on the 2nd note, lowered a half step.",
+        "full": "Away from home, to V, and back.", "two": "The usual ending in jazz: each root is a fifth below the one before.", "neapolitan": "Before V, a major chord on the 2nd note, lowered a half step; in pieces mostly with its third as the lowest note, ♭II6.",
         "backdoor": "Home from below: ♭VII7, a whole step below I, instead of V7.",
     ]
 
@@ -229,7 +230,7 @@ extension Quiz {
         "Turnaround": "The last bars of a tune, leading back to its beginning.", "Rhythm changes, middle": "The middle of I Got Rhythm: each root is a fifth below the one before.", "Rhythm changes, beginning": "The first bars of I Got Rhythm.",
         "Backdoor": "Home from below: ♭VII7 instead of V7.", "Tritone substitution": "♭II7 instead of V7: the two share their third and seventh.", "Coltrane changes": "Three keys, each four half steps from the next, as in Giant Steps.",
         "Falling inner line": "One chord stays while a note in it falls by half steps.", "Dorian": "IV is major although the key is minor: that is the high 6 of the Dorian scale.", "Falling bass": "The lowest notes go down the scale.",
-        "Rising bass of gospel": "The lowest notes climb from I to V.", "Falling bass in minor": "The lowest notes go down from i to V.",
+        "Rising bass": "The lowest notes climb from I to V.", "Falling bass in minor": "The lowest notes go down from i to V.",
         "To the fifth": "It ends in another key: that of V.", "To the fourth": "It ends in another key: that of IV.", "To the relative minor": "It ends in the minor key with the same signs.", "To the relative major": "It ends in the major key with the same signs.",
         "A half step up": "It ends in the key a half step higher.", "A whole step up": "It ends in the key a whole step higher.", "A whole step down": "It ends in the key a whole step lower.", "A minor third up": "It ends in the key three half steps higher.",
         "A major third up": "It ends in the key four half steps higher.",
@@ -262,7 +263,7 @@ extension Quiz {
         let root = Chord.name(Question.tonic(home, from: 57)), notes = names(own.answer[0])
         if rest == "tritone" { return "Another chord of the same kind whose root is six half steps away: both have the same third and seventh, swapped. For \(root)7: \(own.says)." }
         if rest.hasPrefix("relative") { return "The \(isMinor ? "major" : "minor") key with the same signs; it is three half steps \(isMinor ? "higher" : "lower"). Of \(home.full): \(own.says), \(notes)." }
-        return "The two notes that tell you what kind of chord it is; root and fifth do not. Of \(root)\(rest): \(notes)."
+        return (["m7♭5", "dim7"].contains(rest) ? "The third and the seventh. Here the low fifth belongs to the kind of chord, too. Of" : "The two notes that tell you what kind of chord it is; root and fifth do not. Of") + " \(root)\(rest): \(notes)."
     }
 
     private static func figures(_ id: String, besides key: MusicKey?) -> String? {
@@ -278,6 +279,6 @@ extension Quiz {
         if isSign, let last = chords.indices.last, let third = own.chords[last].firstIndex(of: 2) { chords[last][third + 1].alter += 1 }
         let counts = own.chords.map { $0.map { "\($0 + 1)" }.joined(separator: " and ") }
         let what = own.chords.count > 1 ? "Two chords over one bass note: first \(counts[0]), then \(counts[1])" : "The chord has \(own.chords[0].dropLast().map { "\($0 + 1)" }.joined(separator: ", ")) and \(own.chords[0].last! + 1)"
-        return what + ", counted from the bass note up." + (isSign ? " A sign alone (♯, ♮ or ×) raises the 3 by a half step." : "") + " Over \(Chord.name(chords[0][0])): \(chords.map(names).joined(separator: ", then "))."
+        return what + ", counted from the bass note up." + (isSign ? " A sign alone (♯, ♮ or ×) is for the 3; here it raises it by a half step." : "") + " Over \(Chord.name(chords[0][0])): \(chords.map(names).joined(separator: ", then "))."
     }
 }

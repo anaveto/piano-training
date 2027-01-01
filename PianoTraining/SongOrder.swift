@@ -109,33 +109,31 @@ let songsWithProgression = """
     ♭VI7-V7♭9-i7*2:5 0.1 12.6; iii7-VI7-ii7-V7:8 0.0 12.6; Imaj7-♯i°7-ii7-V7:3 0.0 12.6; I-IV-V-I:4 12.6 0.0; I*2-IV*2:11 12.3 0.0
     i*2:0 12.3 0.0; Imaj7-♭iii°7-ii7-V7:5 0.0 11.8; I-V-vi-IV:2 11.8 0.0; IV-I-V-vi:2 11.7 0.0; I-V-IV-I:4 11.2 0.0; I*2:3 11.1 0.0
     vi-IV-I-V:2 11.1 0.0; III7*2-VI7*2-II7*2-V7*2:0 0.1 11.0; Imaj7-♭iii°7-ii7-V7:10 0.0 11.0; viiø7-III7-vi7*2:8 0.0 11.0; I*2-V*2:11 10.7 0.0
-    i-♭VI-♭VII-i:9 10.7 0.0; I*2:6 10.6 0.0; I7*4-IV7*2-I7*2-V7-IV7-I7-V7:7 9.5 0.8; Imaj7-♯i°7-ii7-V7:5 0.1 10.1; iiø7*½-V7♭9*½-i7:3 0.0 10.1
-    iiø7-V7♭9-i7*2:3 0.0 10.1; i7-IV7:9 1.5 8.4; i-♭VI-♭III-♭VII:9 9.9 0.0; iv7-♭VII7-♭IIImaj7*2:2 0.7 9.3; i7-IV7:5 0.2 9.3
-    i-♭VI-♭III-♭VII:4 9.4 0.0; iv7-♭VII7-Imaj7*2:0 0.1 9.3; v7-I7-IVmaj7*2:8 0.1 9.3; Imaj7-♭iii°7-ii7-V7:0 0.1 9.3
-    iv7-♭VII7-Imaj7*2:10 0.0 9.3; Imaj7-♭iii°7-ii7-V7:3 0.0 9.3; iiø7*½-V7♭9*½-i7:11 0.0 9.3; iiø7-V7♭9-i7*2:11 0.0 9.3; I*2:1 9.2 0.0
-    I*2-V*2:10 9.1 0.0; i-♭VI-♭VII-i:4 9.1 0.0; I-IV-vi-V:7 9.1 0.0; I*2-IV*2:10 8.8 0.0; i-i(maj7)-i7-i6:9 0.3 8.4; i-i(maj7)-i7-i6:2 0.2 8.4
-    i*2-iv*2:2 8.6 0.0; Imaj7-♯i°7-ii7-V7:10 0.1 8.4; III7*2-VI7*2-II7*2-V7*2:5 0.0 8.4; I*2:8 8.4 0.0
-    ♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2:3 0.0 8.4; I-vi-IV-V:2 8.3 0.0; I-IV-vi-V:0 8.3 0.0; Imaj7-VI7-ii7-V7:7 0.6 7.6; i7-IV7:0 0.2 7.6
-    iv7-♭VII7-♭IIImaj7*2:7 0.2 7.6; iv7-♭VII7-♭IIImaj7*2:5 0.1 7.6; Imaj7-VI7-ii7-V7:8 0.1 7.6; i*2-iv*2:11 7.4 0.0; ♭VI7-V7♭9-i7*2:9 0.5 6.7
-    I7*4-IV7*2-I7*2-V7-IV7-I7-V7:0 7.2 0.0; i-i(maj7)-i7-i6:0 0.1 6.7; ii7-♭II7-Imaj7*2:10 0.0 6.7
-    I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½:10 0.0 6.7; vi-IV-V-I:9 6.6 0.0; i-♭VII-♭VI-♭VII:9 6.6 0.0; I*2-V*2:3 6.5 0.0
-    IV-iv-I*2:0 6.5 0.0; ♭VI7-V7♭9-i7*2:4 0.5 5.9; iv7-♭VII7-♭IIImaj7*2:9 1.4 5.1; I*2-IV*2:3 6.4 0.0; i*2:8 6.4 0.0; I-vi-ii-V:7 6.4 0.0
-    IV-I-V-vi:9 6.3 0.0; i7-IV7:7 0.4 5.9; I-V-vi-IV:9 6.3 0.0; I-♭VII-IV-I:2 6.2 0.0; I-vi-ii-V:0 6.2 0.0
-    I7*4-IV7*2-I7*2-V7-IV7-I7-V7:2 6.2 0.0; I-V-ii-IV:7 6.2 0.0; iv7-♭VII7-♭IIImaj7*2:0 0.2 5.9; IV-I-V-vi:4 6.1 0.0; vi-IV-I-V:9 6.1 0.0
-    I-V-vi-IV:4 6.0 0.0; Imaj7-♯i°7-ii7-V7:7 0.1 5.9; Imaj7-♯i°7-ii7-V7:0 0.1 5.9; i-i(maj7)-i7-i6:7 0.1 5.9; ii7-♭II7-Imaj7*2:0 0.0 5.9
-    vi-IV-V-I:4 5.9 0.0; Imaj7*2-i7-IV7-♭VIImaj7*2:0 0.0 5.9; vi7-II7-ii7-V7:8 0.0 5.9; ♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2:5 0.0 5.9
-    i*2:5 5.9 0.0; I*2-IV*2:6 5.7 0.0; I-IV-V-I:5 5.7 0.0; vi-IV-I-V:4 5.7 0.0; i7-IV7:2 0.6 5.1; I-♭VII-IV-I:7 5.7 0.0
-    i-♭VII-♭VI-♭VII:4 5.3 0.0; I*2-IV*2:1 5.3 0.0; I-IV-vi-V:2 5.3 0.0; I-IV-I-V:5 5.3 0.0; Imaj7-♭iii°7-ii7-V7:7 0.0 5.1
-    ii7-♭II7-Imaj7*2:3 0.0 5.1; iii7-VI7-ii7-V7:1 0.0 5.1; iiø7*½-V7♭9*½-i7:8 0.0 5.1; iiø7-V7♭9-i7*2:8 0.0 5.1
-    ♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2:0 0.0 5.1; I*2-V*2:1 5.0 0.0; I*2-V*2:6 4.9 0.0; I*2-IV*2:8 4.8 0.0; i*2:10 4.7 0.0; I-V-IV-I:5 4.7 0.0
-    IV-iv-I*2:7 4.6 0.0; I-♭VII-IV-I:9 4.6 0.0; I7*4-IV7*2-I7*2-V7-IV7-I7-V7:9 4.6 0.0; i-iv-♭VII-♭III:9 4.6 0.0; i*2-iv*2:7 4.5 0.0
-    I-vi-IV-V:9 4.5 0.0; I-iii-IV-V:0 4.5 0.0; I*2-V*2:8 4.5 0.0; i-iv-V-i:9 4.4 0.0; I7*4-IV7*2-I7*2-V7-IV7-I7-V7:4 4.4 0.0
+    i-♭VI-♭VII-i:9 10.7 0.0; I*2:6 10.6 0.0; Imaj7-♯i°7-ii7-V7:5 0.1 10.1; iiø7*½-V7♭9*½-i7:3 0.0 10.1; iiø7-V7♭9-i7*2:3 0.0 10.1
+    i7-IV7:9 1.5 8.4; i-♭VI-♭III-♭VII:9 9.9 0.0; iv7-♭VII7-♭IIImaj7*2:2 0.7 9.3; i7-IV7:5 0.2 9.3; i-♭VI-♭III-♭VII:4 9.4 0.0
+    iv7-♭VII7-Imaj7*2:0 0.1 9.3; v7-I7-IVmaj7*2:8 0.1 9.3; Imaj7-♭iii°7-ii7-V7:0 0.1 9.3; iv7-♭VII7-Imaj7*2:10 0.0 9.3
+    Imaj7-♭iii°7-ii7-V7:3 0.0 9.3; iiø7*½-V7♭9*½-i7:11 0.0 9.3; iiø7-V7♭9-i7*2:11 0.0 9.3; I*2:1 9.2 0.0; I*2-V*2:10 9.1 0.0
+    i-♭VI-♭VII-i:4 9.1 0.0; I-IV-vi-V:7 9.1 0.0; I*2-IV*2:10 8.8 0.0; i-i(maj7)-i7-i6:9 0.3 8.4; i-i(maj7)-i7-i6:2 0.2 8.4; i*2-iv*2:2 8.6 0.0
+    Imaj7-♯i°7-ii7-V7:10 0.1 8.4; III7*2-VI7*2-II7*2-V7*2:5 0.0 8.4; I*2:8 8.4 0.0; ♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2:3 0.0 8.4
+    I-vi-IV-V:2 8.3 0.0; I-IV-vi-V:0 8.3 0.0; Imaj7-VI7-ii7-V7:7 0.6 7.6; i7-IV7:0 0.2 7.6; iv7-♭VII7-♭IIImaj7*2:7 0.2 7.6
+    iv7-♭VII7-♭IIImaj7*2:5 0.1 7.6; Imaj7-VI7-ii7-V7:8 0.1 7.6; i*2-iv*2:11 7.4 0.0; ♭VI7-V7♭9-i7*2:9 0.5 6.7; i-i(maj7)-i7-i6:0 0.1 6.7
+    ii7-♭II7-Imaj7*2:10 0.0 6.7; I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½:10 0.0 6.7; vi-IV-V-I:9 6.6 0.0; i-♭VII-♭VI-♭VII:9 6.6 0.0
+    I*2-V*2:3 6.5 0.0; IV-iv-I*2:0 6.5 0.0; ♭VI7-V7♭9-i7*2:4 0.5 5.9; iv7-♭VII7-♭IIImaj7*2:9 1.4 5.1; I*2-IV*2:3 6.4 0.0; i*2:8 6.4 0.0
+    I-vi-ii-V:7 6.4 0.0; IV-I-V-vi:9 6.3 0.0; i7-IV7:7 0.4 5.9; I-V-vi-IV:9 6.3 0.0; I-♭VII-IV-I:2 6.2 0.0; I-vi-ii-V:0 6.2 0.0
+    I-V-ii-IV:7 6.2 0.0; iv7-♭VII7-♭IIImaj7*2:0 0.2 5.9; IV-I-V-vi:4 6.1 0.0; vi-IV-I-V:9 6.1 0.0; I-V-vi-IV:4 6.0 0.0
+    Imaj7-♯i°7-ii7-V7:7 0.1 5.9; Imaj7-♯i°7-ii7-V7:0 0.1 5.9; i-i(maj7)-i7-i6:7 0.1 5.9; ii7-♭II7-Imaj7*2:0 0.0 5.9; vi-IV-V-I:4 5.9 0.0
+    Imaj7*2-i7-IV7-♭VIImaj7*2:0 0.0 5.9; vi7-II7-ii7-V7:8 0.0 5.9; ♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2:5 0.0 5.9; i*2:5 5.9 0.0
+    I*2-IV*2:6 5.7 0.0; I-IV-V-I:5 5.7 0.0; vi-IV-I-V:4 5.7 0.0; i7-IV7:2 0.6 5.1; I-♭VII-IV-I:7 5.7 0.0; i-♭VII-♭VI-♭VII:4 5.3 0.0
+    I*2-IV*2:1 5.3 0.0; I-IV-vi-V:2 5.3 0.0; I-IV-I-V:5 5.3 0.0; Imaj7-♭iii°7-ii7-V7:7 0.0 5.1; ii7-♭II7-Imaj7*2:3 0.0 5.1
+    iii7-VI7-ii7-V7:1 0.0 5.1; iiø7*½-V7♭9*½-i7:8 0.0 5.1; iiø7-V7♭9-i7*2:8 0.0 5.1; ♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2:0 0.0 5.1
+    I*2-V*2:1 5.0 0.0; I*2-V*2:6 4.9 0.0; I*2-IV*2:8 4.8 0.0; i*2:10 4.7 0.0; I-V-IV-I:5 4.7 0.0; IV-iv-I*2:7 4.6 0.0; I-♭VII-IV-I:9 4.6 0.0
+    i-iv-♭VII-♭III:9 4.6 0.0; i*2-iv*2:7 4.5 0.0; I-vi-IV-V:9 4.5 0.0; I-iii-IV-V:0 4.5 0.0; I*2-V*2:8 4.5 0.0; i-iv-V-i:9 4.4 0.0
     ♭VI7-V7♭9-i7*2:3 0.1 4.2; i*2:3 4.3 0.0; ii7-♭II7-Imaj7*2:5 0.1 4.2; ♭VI7-V7♭9-i7*2:10 0.1 4.2; II7*2-ii7-V7-Imaj7*2:1 0.0 4.2
     v7-I7-IVmaj7*2:2 0.8 3.4; i-♭III-♭VII-♭VI:9 4.1 0.0; i-♭VI-♭III-♭VII:11 4.1 0.0; IV-iv-I*2:2 4.0 0.0; i*2-iv*2:6 3.9 0.0
     I-vi-IV-V:4 3.9 0.0; i*2-iv*2:0 3.8 0.0; i-♭VI-♭VII-i:11 3.8 0.0; I-vi-ii-V:2 3.7 0.0; i-♭VII-♭VI-V:9 3.7 0.0; I-V-ii-IV:2 3.7 0.0
-    I7-IV7-I7*2-IV7*2-I7*2-V7-IV7-I7-V7:7 2.8 0.8; II7*2-ii7-V7-Imaj7*2:2 0.2 3.4; i-iv-♭VII-♭III:4 3.5 0.0; iv7-♭VII7-Imaj7*2:7 0.1 3.4
-    vi-IV-V-I:5 3.5 0.0; i-i(maj7)-i7-i6:5 0.1 3.4; v7-I7-IVmaj7*2:1 0.1 3.4; Imaj7-vi7-ii7-V7:1 0.0 3.4; ii7-♭II7-Imaj7*2:8 0.0 3.4
-    I-♭VII-IV-I:4 3.4 0.0; ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2:5 0.0 3.4; iiø7*½-V7♭9*½-i7:6 0.0 3.4; iiø7-V7♭9-i7*2:6 0.0 3.4
+    II7*2-ii7-V7-Imaj7*2:2 0.2 3.4; i-iv-♭VII-♭III:4 3.5 0.0; iv7-♭VII7-Imaj7*2:7 0.1 3.4; vi-IV-V-I:5 3.5 0.0; i-i(maj7)-i7-i6:5 0.1 3.4
+    v7-I7-IVmaj7*2:1 0.1 3.4; Imaj7-vi7-ii7-V7:1 0.0 3.4; ii7-♭II7-Imaj7*2:8 0.0 3.4; I-♭VII-IV-I:4 3.4 0.0
+    ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2:5 0.0 3.4; iiø7*½-V7♭9*½-i7:6 0.0 3.4; iiø7-V7♭9-i7*2:6 0.0 3.4
     iv7-♭VII7-♭IIImaj7-♭VImaj7-iiø7-V7♭9-i7*2:9 0.0 3.4; ♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2:10 0.0 3.4; I-V-vi-IV:5 3.4 0.0; IV-iv-I*2:9 3.3 0.0
     i-♭III-♭VII-♭VI:4 3.3 0.0; IV-I-V-vi:5 3.2 0.0; I-iii-IV-V:7 3.1 0.0; vi-IV-I-V:5 3.1 0.0; i-iv-V-i:4 3.1 0.0
     iv7-♭VII7-♭IIImaj7*2:4 1.4 1.7; IV-iv-I*2:4 3.0 0.0; IV-V-iii-vi:0 3.0 0.0; I-IV-vi-V:4 2.9 0.0; I-vi-ii-V:9 2.9 0.0; i*2-iv*2:1 2.9 0.0
@@ -145,22 +143,20 @@ let songsWithProgression = """
     I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½:0 0.0 2.5; I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½:5 0.0 2.5
     Imaj7*2-i7-IV7-♭VIImaj7*2:5 0.0 2.5; Imaj7*2-♯ivø7-VII7-IIImaj7*2:0 0.0 2.5; Imaj7*2-♯ivø7-VII7-IIImaj7*2:5 0.0 2.5
     i7-viø7-iiø7-V7♭9:0 0.0 2.5; viiø7-III7-vi7*2:1 0.0 2.5; I-IV-vi-V:9 2.5 0.0; I-V-ii-IV:0 2.5 0.0; I-vi-IV-V:5 2.5 0.0; I-iii-IV-V:2 2.4 0.0
-    I-V-vi-IV:11 2.4 0.0; I-IV-I-V:11 2.3 0.0; I-♭VII-IV-I:0 2.3 0.0; I7*4-IV7*2-I7*2-V7-IV7-I7-V7:5 1.4 0.8; i-♭VI-♭III-♭VII:2 2.3 0.0
-    Imaj7-VI7-ii7-V7:2 0.6 1.7; I-IV-V-I:10 2.2 0.0; i7-IV7:4 1.4 0.8; IV-I-V-vi:11 2.2 0.0; i-♭VI-♭III-♭VII:6 2.2 0.0
-    I7*4-IV7*2-I7*2-V7-IV7-I7-V7:3 0.5 1.7; I-IV-I-V:10 2.1 0.0; IV-V-iii-vi:7 2.1 0.0; v7-I7-IVmaj7*2:9 0.4 1.7
-    iv7-♭VII7-♭IIImaj7*2:11 0.4 1.7; vi-IV-I-V:11 2.1 0.0; I-V-IV-I:10 2.0 0.0; i-i(maj7)-i7-i6:4 0.3 1.7
-    I7-IV7-I7*2-IV7*2-I7*2-V7-IV7-I7-V7:0 2.0 0.0; IV-V-iii-vi:2 2.0 0.0; i-♭VI-♭VII-i:6 1.9 0.0; i-♭VII-♭VI-V:4 1.9 0.0
-    i-♭VII-♭VI-♭VII:2 1.9 0.0; i-♭VI-♭III-♭VII:1 1.9 0.0; Imaj7-vi7-ii7-V7:2 1.0 0.8; i-iv-V-i:2 1.9 0.0; i7-IV7:10 0.1 1.7; i*2-iv*2:5 1.8 0.0
-    III7*2-VI7*2-II7*2-V7*2:7 0.1 1.7; vi7-II7-ii7-V7:2 0.1 1.7; Imaj7-vi7-ii7-V7:8 0.1 1.7; iv7-♭VII7-Imaj7*2:2 0.1 1.7; i-♭VI-♭VII-i:1 1.7 0.0
-    ii7-♭II7-Imaj7*2:1 0.0 1.7; ii7-♭II7-Imaj7*2:9 0.0 1.7; i-i(maj7)-i7-i6:10 0.0 1.7; Imaj7-VI7-ii7-V7:1 0.0 1.7; ii7-♭II7-Imaj7*2:2 0.0 1.7
-    I-vi-ii-V:4 1.7 0.0; Imaj7*2-♯ivø7-VII7-IIImaj7*2:3 0.0 1.7; iv7-♭VII7-♭IIImaj7-♭VImaj7-iiø7-V7♭9-i7*2:0 0.0 1.7
+    I-V-vi-IV:11 2.4 0.0; I-IV-I-V:11 2.3 0.0; I-♭VII-IV-I:0 2.3 0.0; i-♭VI-♭III-♭VII:2 2.3 0.0; Imaj7-VI7-ii7-V7:2 0.6 1.7; I-IV-V-I:10 2.2 0.0
+    i7-IV7:4 1.4 0.8; IV-I-V-vi:11 2.2 0.0; i-♭VI-♭III-♭VII:6 2.2 0.0; I-IV-I-V:10 2.1 0.0; IV-V-iii-vi:7 2.1 0.0; v7-I7-IVmaj7*2:9 0.4 1.7
+    iv7-♭VII7-♭IIImaj7*2:11 0.4 1.7; vi-IV-I-V:11 2.1 0.0; I-V-IV-I:10 2.0 0.0; i-i(maj7)-i7-i6:4 0.3 1.7; IV-V-iii-vi:2 2.0 0.0
+    i-♭VI-♭VII-i:6 1.9 0.0; I7*4-IV7*2-I7*2-V7-IV7-I7-V7:7 1.1 0.8; i-♭VII-♭VI-V:4 1.9 0.0; i-♭VII-♭VI-♭VII:2 1.9 0.0; i-♭VI-♭III-♭VII:1 1.9 0.0
+    Imaj7-vi7-ii7-V7:2 1.0 0.8; i-iv-V-i:2 1.9 0.0; i7-IV7:10 0.1 1.7; i*2-iv*2:5 1.8 0.0; III7*2-VI7*2-II7*2-V7*2:7 0.1 1.7
+    vi7-II7-ii7-V7:2 0.1 1.7; Imaj7-vi7-ii7-V7:8 0.1 1.7; iv7-♭VII7-Imaj7*2:2 0.1 1.7; i-♭VI-♭VII-i:1 1.7 0.0; ii7-♭II7-Imaj7*2:1 0.0 1.7
+    ii7-♭II7-Imaj7*2:9 0.0 1.7; i-i(maj7)-i7-i6:10 0.0 1.7; Imaj7-VI7-ii7-V7:1 0.0 1.7; ii7-♭II7-Imaj7*2:2 0.0 1.7; I-vi-ii-V:4 1.7 0.0
+    Imaj7*2-♯ivø7-VII7-IIImaj7*2:3 0.0 1.7; iv7-♭VII7-♭IIImaj7-♭VImaj7-iiø7-V7♭9-i7*2:0 0.0 1.7
     iv7-♭VII7-♭IIImaj7-♭VImaj7-iiø7-V7♭9-i7*2:2 0.0 1.7; iv7-♭VII7-♭IIImaj7-♭VImaj7-iiø7-V7♭9-i7*2:4 0.0 1.7
     ♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2:1 0.0 1.7; i-iv-♭VII-♭III:2 1.6 0.0; vi-IV-V-I:11 1.6 0.0; I-IV-V-I:3 1.6 0.0; I-V-ii-IV:9 1.6 0.0
-    IV-iv-I*2:5 1.6 0.0; i*2-iv*2:8 1.6 0.0; I-iii-IV-V:9 1.6 0.0; I7-IV7-I7*2-IV7*2-I7*2-V7-IV7-I7-V7:2 1.6 0.0; I-V-vi-IV:10 1.5 0.0
-    vi-IV-V-I:10 1.5 0.0; I-V-ii-IV:4 1.5 0.0; I-vi-ii-V:5 1.4 0.0; i-♭VI-♭VII-i:0 1.4 0.0; I-IV-I-V:3 1.4 0.0; I-V-IV-I:3 1.4 0.0
-    I-iii-IV-V:4 1.4 0.0; vi-IV-I-V:10 1.4 0.0; i*2-iv*2:10 1.4 0.0; i-♭VI-iv-V:9 1.3 0.0; I-IV-V-I:1 1.3 0.0; IV-I-V-vi:10 1.3 0.0
-    I-V-IV-I:6 1.3 0.0; i-♭VII-♭VI-♭VII:1 1.3 0.0; I-V-I-I7-IV*2:0 1.3 0.0; i-iv-♭VII-♭III:11 1.3 0.0; I-♭VII-IV-I:11 1.3 0.0
-    I-IV-vi-V:5 1.2 0.0; I7-IV7-I7*2-IV7*2-I7*2-V7-IV7-I7-V7:4 1.2 0.0; i-♭VI-iv-V:4 1.2 0.0; I7-IV7-I7*2-IV7*2-I7*2-V7-IV7-I7-V7:9 1.2 0.0
+    IV-iv-I*2:5 1.6 0.0; i*2-iv*2:8 1.6 0.0; I-iii-IV-V:9 1.6 0.0; I-V-vi-IV:10 1.5 0.0; vi-IV-V-I:10 1.5 0.0; I-V-ii-IV:4 1.5 0.0
+    I-vi-ii-V:5 1.4 0.0; i-♭VI-♭VII-i:0 1.4 0.0; I-IV-I-V:3 1.4 0.0; I-V-IV-I:3 1.4 0.0; I-iii-IV-V:4 1.4 0.0; vi-IV-I-V:10 1.4 0.0
+    i*2-iv*2:10 1.4 0.0; i-♭VI-iv-V:9 1.3 0.0; I-IV-V-I:1 1.3 0.0; IV-I-V-vi:10 1.3 0.0; I-V-IV-I:6 1.3 0.0; i-♭VII-♭VI-♭VII:1 1.3 0.0
+    I-V-I-I7-IV*2:0 1.3 0.0; i-iv-♭VII-♭III:11 1.3 0.0; I-♭VII-IV-I:11 1.3 0.0; I-IV-vi-V:5 1.2 0.0; i-♭VI-iv-V:4 1.2 0.0
     i-♭III-♭VII-♭VI:11 1.2 0.0; i-♭VI-♭VII-i:7 1.2 0.0; i-♭VII-♭VI-♭VII:6 1.2 0.0; i*2-iv*2:3 1.1 0.0; I-IV-I-V:1 1.1 0.0; I-IV-V-I:6 1.1 0.0
     I-V-IV-I:1 1.1 0.0; I-vi-IV-V:11 1.1 0.0; i-♭VII-♭VI-V:11 1.1 0.0; I-V-vi-IV:3 1.1 0.0; IV-I-V-vi:3 1.1 0.0; IV-V-iii-vi:9 1.1 0.0
     I-IV-I-V:8 1.1 0.0; i-iv-V-i:11 1.1 0.0; i-♭VII-♭VI-V:2 1.1 0.0; vi-IV-V-I:3 1.1 0.0; I-vi-IV-V:10 1.1 0.0; I-IV-V-I:8 1.1 0.0

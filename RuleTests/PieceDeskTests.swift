@@ -250,16 +250,16 @@ import Testing
         try #expect(desk.message == nil && !desk.isPractised(now(desk)))
     }
 
-    @Test func theThemeInBothHandsIsAPassageOfItsOwn() throws {
+    @Test func theUpperLineInBothHandsIsAPassageOfItsOwn() throws {
         let desk = try open("E4:4 F4:4 G4:4 E4:4 | D4:1")
         try #expect(desk.canPractise(now(desk), 1) && desk.canPractise(now(desk), 2))
         desk.practise(try now(desk), 2)
-        #expect(desk.message == "Bars 1 to 2, its theme in both hands: in every key from now on, under “Learn a piece” and in Automatic practice.")
+        #expect(desk.message == "Bars 1 to 2, its upper line in both hands: in every key from now on, under “Learn a piece” and in Automatic practice.")
         try #expect(desk.canPractise(now(desk), 1) && !desk.canPractise(now(desk), 2) && !desk.isPractised(now(desk)))
     }
 
     /// One octave below it there is still a key, two octaves below there is none.
-    @Test func aThemeThatLeavesTheKeyboardIsNotOffered() throws {
+    @Test func anUpperLineThatLeavesTheKeyboardIsNotOffered() throws {
         let desk = try open("C2:1")
         try #expect(desk.canPractise(now(desk), 1) && !desk.canPractise(now(desk), 2))
     }

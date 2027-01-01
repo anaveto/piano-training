@@ -50,6 +50,8 @@ struct FreePlay: Equatable {
 
     /// The chord that these keys are, if they are one.
     var chord: Chord? { Chord.named(shown) }
+    /// The same keys by their other names: which one is meant shows only in the music around them.
+    var also: String { let all = Chord.alsoNamed(shown).map(\.symbol); return all.isEmpty ? "" : "also " + all.joined(separator: ", ") }
     /// The keys as they are written: in a chord as it has them, else with the fewest signs.
     var notes: [Written] {
         if let chord { return chord.written(Set(shown)) }
