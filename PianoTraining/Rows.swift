@@ -913,6 +913,8 @@ extension Words {
     static let drumming = Words("Loudness of the drums", nil)
     static let otherHand = Words("App plays the other hand", "If you play with one hand, the app plays the part of the other one.")
     static let free = Words("Free tempo", "No beat: you play each exercise as you like, as often as you like, and say when you are done. Otherwise it goes on in time, whatever you play.")
+    static let whole = Words("Extracts or whole pieces", "Extracts have up to four bars. A whole piece goes from its first bar to its last; of a sonata or a suite one whole movement comes. Automatic practice gives both the same time.")
+    static let wholeMost = Words("Longest whole piece", "So long a piece or a movement may take at its full tempo, with the repeats that are played. Longer ones do not come. At the tempo at which you read it, it may take longer.")
     static let seeks = Words("Free tempo", "The app plays, and you find the keys, as slowly as you like. There is no count-off and no metronome, and once you have found them all, the next one comes. Off: after a count-off you play it back in time.")
     static let chordsFree = Words("Free tempo", "No beat and no count-off: each chord waits until you have found its keys, and after the last one the next progression comes. Off: they come with the metronome and get faster. In a style and with the left hand of a piece they always do.")
     static let pushes = Words("Get faster when perfect", "After each perfect time it gets faster, beyond the tempo that you set, until the first mistake. Off: an exercise is done when it is perfect at the tempo that you set.")

@@ -67,20 +67,22 @@ final class Turns {
     private(set) var last: [String: Int]
     /// The seconds of each field on the last days.
     private(set) var seconds: [Int: [Field: Double]]
+    /// Those of reading with extracts and with whole pieces, by area, on the same days.
+    private(set) var reading: [Int: [String: Double]]
     private let isKept: Bool
     /// What was begun last, with its number before that.
     private var given: [String: Int?] = [:]
     /// The time is shared out over so many days.
     static let days = 7
 
-    private struct Saved: Codable { var day: Day, last: [String: Int], seconds: [Int: [Field: Double]] }
+    private struct Saved: Codable { var day: Day, last: [String: Int], seconds: [Int: [Field: Double]], reading: [Int: [String: Double]]? }
 
     init(isKept: Bool = true) {
         self.isKept = isKept
         let saved = isKept ? Kept.defaults(Saved.self, "practiceTurns", "the turns of Automatic practice") : nil
-        (day, last, seconds) = (saved?.day ?? Day(day: 0), saved?.last ?? [:], saved?.seconds ?? [:])
+        (day, last, seconds, reading) = (saved?.day ?? Day(day: 0), saved?.last ?? [:], saved?.seconds ?? [:], saved?.reading ?? [:])
     }
-    func keep() { if isKept { Kept.set(Saved(day: day, last: last, seconds: seconds), "practiceTurns") } }
+    func keep() { if isKept { Kept.set(Saved(day: day, last: last, seconds: seconds, reading: reading), "practiceTurns") } }
 
     static func number(_ day: Int, _ place: Int = 0) -> Int { 1000 * day + min(999, place) }
 
@@ -105,12 +107,18 @@ final class Turns {
         keep()
     }
 
-    func spend(_ time: Double, _ field: Field, _ today: Int) {
+    /// `part`: the area of Sight reading at hand.
+    func spend(_ time: Double, _ field: Field, _ today: Int, part: String? = nil) {
         guard time > 0 else { return }
+        if let part { reading[today, default: [:]][part, default: 0] += time }
+        reading = reading.filter { $0.key > today - Self.days }
         seconds[today, default: [:]][field, default: 0] += time
         seconds = seconds.filter { $0.key > today - Self.days }
         if day.day == today, day.sessions.last?.field == field { day.sessions[day.sessions.count - 1].seconds += time }
     }
+
+    /// The seconds that an area of Sight reading had in the last days.
+    func time(_ part: String) -> Double { reading.values.reduce(0) { $0 + ($1[part] ?? 0) } }
 
     /// Of a hundred minutes of the last days so many.
     func part(_ field: Field) -> Double {
@@ -134,7 +142,8 @@ struct Rota {
     var steps: [PieceTurns.Step] = []
 
     /// How long one thing takes with all its tries, in seconds: as the logs of December 2026 have it, until this player's own time is known.
-    static let usual: [String: Double] = ["round notes": 64, "round chords": 49, "round theory": 192, "byEar": 57, "round byEar": 100, "keys": 147, "keys free": 52, "transposing": 147, "rhythm": 222, "technique": 240, "technique Dynamics": 240, "technique \(Area.keys)": 240, "passages": 220, "harmony": 300, "round harmony": 300]
+    /// A whole piece as an extract, by its bars: half of those of up to three minutes have more than 18 to 20 in place of four.
+    static let usual: [String: Double] = ["round notes": 64, "round chords": 49, "round theory": 192, "byEar": 57, "round byEar": 100, "keys": 147, "keys free": 52, "keys \(Area.pieces)": 600, "keys \(Area.freePieces)": 240, "transposing": 147, "rhythm": 222, "technique": 240, "technique Dynamics": 240, "technique \(Area.keys)": 240, "passages": 220, "harmony": 300, "round harmony": 300]
 
     private var today: Int { courses.values.first?.today() ?? 0 }
     /// Other music or other questions each time: it may come again on the same day.
@@ -216,7 +225,7 @@ struct Rota {
     }
 
     /// The two ways of reading take turns as two trainings do, exercises that the user made with those of the app, and whole pieces with bars of them.
-    static func line(_ need: Practice.Need) -> String { need.subject.rawValue + (need.piece != nil ? " whole" : need.subject == .keys && need.part == Area.free ? " free" : need.subject == .passages && need.area.home == .technique ? " made" : "") }
+    static func line(_ need: Practice.Need) -> String { need.subject.rawValue + (need.piece != nil ? " whole" : need.area.readsFree ? " free" : need.subject == .passages && need.area.home == .technique ? " made" : "") }
 
     /// Of each training of a field what waited longest. `rests`: what was worked yesterday does not come, nor what was skipped, nor what was learned and comes back once that had its share of the day.
     private func lines(_ field: Field, rests: Bool, but done: Practice.Need? = nil) -> [(line: String, need: Practice.Need)] {
@@ -226,7 +235,11 @@ struct Rota {
             if skipped[own.id] ?? 0 > (rests ? 0 : 1) { continue }
             if rests, own.kind == .area, !Returning.shared.isOpen, courses[own.subject]?.hasOnlyBack(own.part ?? "") == true { continue }
             let line = Self.line(own)
-            if let at = out.firstIndex(where: { $0.line == line }) { if (own.isMidway ? -3 : own.last) < (out[at].need.isMidway ? -3 : out[at].need.last) { out[at].need = own } } else { out.append((line, own)) }
+            if let at = out.firstIndex(where: { $0.line == line }) {
+                // Extracts and whole pieces have one turn together, and as much time: what had less of it in the last days comes.
+                if own.subject == .keys { if turns.time(own.part ?? "") < turns.time(out[at].need.part ?? "") { out[at].need = own }; continue }
+                if (own.isMidway ? -3 : own.last) < (out[at].need.isMidway ? -3 : out[at].need.last) { out[at].need = own }
+            } else { out.append((line, own)) }
         }
         return out
     }
