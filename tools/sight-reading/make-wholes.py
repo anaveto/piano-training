@@ -114,21 +114,35 @@ def word(text):
 UNITS = {'breve': 8, 'whole': 4, 'half': 2, 'quarter': 1, 'eighth': .5, '16th': .25}
 
 
+def signs(bar, late):
+    """The signs of a bar that stand before its first sounding note or beside it, or with `late` those behind it: a tempo is often printed behind the rests of an upbeat."""
+    at, out, first = 0, [], None
+    for e in bar:
+        if e.tag in ('direction', 'sound'): out.append((at, e))
+        elif e.tag == 'note' and e.find('rest') is None and e.find('chord') is None: first = at if first is None else min(first, at)
+        if e.tag in ('note', 'forward') and e.find('chord') is None and e.find('grace') is None: at += int(e.findtext('duration') or 0)
+        elif e.tag == 'backup': at -= int(e.findtext('duration'))
+    return [e for at, e in out if (first is not None and at > first) == late]
+
+
 def marks(part, index):
-    """What a movement's first bar says of its tempo, before the first note or beside it: `printed`, a number of quarters that the page shows; `behind`, one that stands behind a word; `hidden`, one that no page shows; `words`."""
-    out = dict(printed=None, behind=None, hidden=None, words=''); now = 0
-    for e in part.findall('measure')[index]:
-        if e.tag in ('note', 'forward') and e.find('chord') is None and e.find('grace') is None: now += int(e.findtext('duration') or 0)
-        elif e.tag == 'backup': now -= int(e.findtext('duration'))
-        if e.tag not in ('direction', 'sound') or now > 0: continue
-        sound = e if e.tag == 'sound' else e.find('sound'); tempo = float(sound.get('tempo')) if sound is not None and re.fullmatch(r'[\d.]+', sound.get('tempo') or '') else None
-        seen = [x for x in e.findall('direction-type/*') if x.get('print-object') != 'no' and e.get('print-object') != 'no']; words = ' '.join((x.text or '').strip() for x in seen if x.tag == 'words').strip()
-        metronome = next((x for x in seen if x.tag == 'metronome' and len(x.findall('beat-unit')) == 1), None); number = re.search(r'\d+(?:\.\d+)?', metronome.findtext('per-minute') or '') if metronome is not None else None
-        if number and float(number[0]) > 1: out['printed'] = out['printed'] or float(number[0]) * UNITS.get(metronome.findtext('beat-unit'), 1) * (2 - .5 ** len(metronome.findall('beat-unit-dot')))
-        elif tempo and words: out['behind'] = out['behind'] or tempo
-        elif tempo: out['hidden'] = out['hidden'] or tempo
-        if words: out['words'] = (out['words'] + ' ' + words).strip()
-    return out
+    """What a movement says of its tempo at its beginning: `printed`, a number of quarters that the page shows; `behind`, one that stands behind a word; `hidden`, one that no page shows; `words`.
+    Where nothing stands before the first note, the first bar behind it counts and then the beginning of the second, as after an upbeat; a word there counts if it is a tempo, which "rit." is not."""
+    bars, start = part.findall('measure')[index:index + 2], None
+    for bar, late in ((0, False), (0, True), (1, False)):
+        out = dict(printed=None, behind=None, hidden=None, words='')
+        for e in signs(bars[bar], late) if bar < len(bars) else ():
+            sound = e if e.tag == 'sound' else e.find('sound'); tempo = float(sound.get('tempo')) if sound is not None and re.fullmatch(r'[\d.]+', sound.get('tempo') or '') else None
+            seen = [x for x in e.findall('direction-type/*') if x.get('print-object') != 'no' and e.get('print-object') != 'no']; words = ' '.join((x.text or '').strip() for x in seen if x.tag == 'words').strip()
+            if start and words and not word(words): continue
+            metronome = next((x for x in seen if x.tag == 'metronome' and len(x.findall('beat-unit')) == 1), None); number = re.search(r'\d+(?:\.\d+)?', metronome.findtext('per-minute') or '') if metronome is not None else None
+            if number and float(number[0]) > 1: out['printed'] = out['printed'] or float(number[0]) * UNITS.get(metronome.findtext('beat-unit'), 1) * (2 - .5 ** len(metronome.findall('beat-unit-dot')))
+            elif tempo and words: out['behind'] = out['behind'] or tempo
+            elif tempo: out['hidden'] = out['hidden'] or tempo
+            if words: out['words'] = (out['words'] + ' ' + words).strip()
+        if marked(out) or word(out['words']): return out
+        start = start or out
+    return start
 
 
 BY_PROGRAM = {120, 80}

@@ -56,6 +56,23 @@ class Tempo(unittest.TestCase):
 
     def test_what_a_program_sets_behind_a_word_is_no_mark(self): self.assertIsNone(self.read(sign('Allegro', tempo=144)))
 
+    def bars(self, *bars): return wholes.marked(wholes.marks(ET.fromstring(score(('Piano', ''.join(f'<measure number="{i + 1}">{TWO if i == 0 else ""}{bar}</measure>' for i, bar in enumerate(bars))))).find('part'), 0))
+
+    def test_a_tempo_behind_the_rests_of_an_upbeat_is_the_tempo_of_the_piece(self):
+        rest = '<note><rest/><duration>2</duration><voice>1</voice><staff>1</staff></note>'; low = '<backup><duration>4</duration></backup>' + rest.replace('<staff>1', '<staff>2') + note('C', 3, 2, 2)
+        self.assertEqual(self.bars(rest + sign(number=94) + note('D', 5, 2) + low, note('C', 5)), 94); self.assertEqual(self.bars(sign(tempo=120) + rest + sign(number=94) + note('D', 5, 2) + low, note('C', 5)), 94)
+        self.assertEqual(self.bars(rest + sign('Gently', tempo=94) + note('D', 5, 2) + low, note('C', 5)), 94)
+
+    def test_a_first_tempo_behind_the_first_notes_is_the_tempo_of_the_piece(self):
+        self.assertEqual(self.bars(note('D', 5, 1), sign('Allegro', number=160) + note('C', 5)), 160); self.assertEqual(self.bars(note('D', 5, 1) + sign(tempo=94) + note('D', 5, 1), note('C', 5)), 94)
+
+    def test_where_no_bar_says_a_tempo_what_stands_at_the_beginning_is_kept(self):
+        part = ET.fromstring(score(('Piano', piano('C', 'D', start=sign('dolce') + sign(tempo=120))))).find('part'); self.assertEqual(wholes.marks(part, 0), dict(printed=None, behind=None, hidden=120, words='dolce'))
+
+    def test_a_change_behind_the_first_notes_is_not_the_tempo_of_the_piece(self):
+        self.assertIsNone(self.bars(note('D', 5, 2) + sign('rit.', tempo=50) + note('D', 5, 2), note('C', 5))); self.assertIsNone(self.bars(sign('Allegro') + note('D', 5, 2) + sign(tempo=50) + note('D', 5, 2), sign(tempo=70) + note('C', 5)))
+        self.assertEqual(self.bars(sign(number=94) + note('D', 5, 2) + sign(tempo=50) + note('D', 5, 2), note('C', 5)), 94); self.assertIsNone(self.bars(note('C', 5), note('C', 5), sign(number=94) + note('C', 5)))
+
     def tempo(self, words='', name='', metre=(4, 4), title='', style='Folk'): return wholes.full(dict(marks=dict(printed=None, behind=None, hidden=None, words=words), name=name, beats=metre[0], unit=metre[1]), title, style, {('Folk', (4, 4)): 100, 'Folk': 90, None: 70})
 
     def test_without_a_mark_the_word_counts_then_the_title_then_the_pieces_of_its_kind(self):
