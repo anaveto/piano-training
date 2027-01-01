@@ -179,6 +179,8 @@ import Testing
         for came in [24.839, 25.132, 25.176, 25.478, 25.530, 25.929, 26.282, 28.082, 35.032, 41.200] { #expect(abs(arrivals.time(24.825, now: came) - came) < 0.05) }
         // Sixteen seconds on it stands at another moment.
         for came in [49.434, 51.032, 61.606] { #expect(arrivals.time(41.208, now: came) == came) }
+        // A stamp of it that comes a tenth later tells no time either.
+        #expect(arrivals.time(61.7, now: 61.8) == 61.8)
     }
 
     /// The CA701's stamps tell when a key moved, also where it comes late: up to 72 ms, and up to 23 ms after another one with the same stamp.

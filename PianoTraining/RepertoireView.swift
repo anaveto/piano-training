@@ -75,7 +75,7 @@ struct RepertoireView: View {
         .alert(desk.message ?? "", isPresented: Binding { desk.message != nil } set: { if !$0 { desk.message = nil } }) {}
         .sheet(isPresented: Binding { !desk.unclear.isEmpty } set: { if !$0 { desk.leaveOutAll() } }) { UnclearView(desk: desk) }
         .task(id: desk.text) { await desk.search() }
-        .onAppear { mine.weigh { Pieces.shared[$0]?.sheet }; desk.choose(courses) }
+        .onAppear { Repertoire.shared.weigh { Pieces.shared[$0]?.sheet }; desk.choose(courses) }
         .onChange(of: desk.basis) { desk.choose(courses) }
         .sheet(isPresented: $showsSettings) { SettingsMenu(page: PieceList.isThere ? "Repertoire" : nil) }
     }
