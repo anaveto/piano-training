@@ -33,43 +33,38 @@ struct SkillsPage: OpenPage {
     @State private var open: Set<Subject> = []
     @State private var placing = 0
 
-    private let subjects = Subject.there.filter { $0 != .passages }
-
     var body: some View {
-        let report = SkillMap.shared.report, notices = SkillMap.shared.notices(statistics, Set(courses.all(Store.shared.settings).keys))
+        let report = SkillMap.shared.report, rows = SkillRows(report: report, open: open), notices = SkillMap.shared.notices(statistics, Set(courses.all(Store.shared.settings).keys))
         PaperList {
             if !notices.isEmpty {
                 Section("Needs attention") {
                     ForEach(notices) { notice in
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
                             Circle().fill(notice.subject.color).frame(width: 12, height: 12)
-                            Text(notice.id == notice.subject.rawValue ? "\(notice.subject.title): \(notice.text.prefix(1).lowercased())\(notice.text.dropFirst())" : notice.text)
+                            Text(notice.line)
                         }
                         .accessibilityElement(children: .combine)
                     }
                 }
             }
-            if report.lines.isEmpty {
-                Text(SkillMap.shared.isRead ? "Nothing was played yet. What you play in any training fills this page." : "Reading…").foregroundStyle(.secondary)
-            }
+            if let empty = rows.empty(isRead: SkillMap.shared.isRead) { Text(empty).foregroundStyle(.secondary) }
             if !report.gaps.isEmpty {
                 Section {
                     ForEach(report.gaps) { gap in
-                        LabeledContent { Text("\(SkillReport.percent(gap.share)), otherwise \(SkillReport.percent(gap.rest))").monospacedDigit() } label: { name(gap.ability, "\(gap.count) \(gap.ability.unit)") }
+                        LabeledContent { Text(gap.shares).monospacedDigit() } label: { name(gap.ability, gap.counted) }
                     }
                 } header: { Text("Gaps") } footer: { Text("Clearly worse than the rest of the same training in the past 4 weeks. The automatic modes work on these more often.") }
             }
             if !report.moved.isEmpty || !report.stuck.isEmpty {
                 Section {
-                    ForEach(report.moved) { change($0, $0.now > $0.before ? ("arrow.up.right", .good) : ("arrow.down.right", .fair)) }
+                    ForEach(report.moved) { change($0, $0.isBetter ? ("arrow.up.right", .good) : ("arrow.down.right", .fair)) }
                     ForEach(report.stuck) { change($0, ("arrow.right", .reading)) }
                 } header: { Text("This week") } footer: { Text("Arrows up and down: the past 7 days against the three weeks before. Arrows to the side: below 75% and no better for two weeks.") }
             }
-            ForEach(subjects) { subject in
-                let lines = report.lines.filter { $0.ability.subject == subject }, shown = open.contains(subject) ? lines : Array(lines.prefix(5))
+            ForEach(SkillRows.subjects) { subject in
                 Section {
-                    ForEach(shown) { line($0) }
-                    if lines.count > 5 { Button(open.contains(subject) ? "Fewer" : "All \(lines.count)") { open.formSymmetricDifference([subject]) } }
+                    ForEach(rows.lines(subject)) { line($0) }
+                    if let button = rows.button(subject) { Button(button) { open.formSymmetricDifference([subject]) } }
                     checkUp(courses[subject])
                 } header: {
                     HStack(spacing: 8) {
@@ -97,10 +92,10 @@ struct SkillsPage: OpenPage {
     private func change(_ change: SkillReport.Change, _ sign: (image: String, color: Color)) -> some View {
         LabeledContent {
             HStack(spacing: 8) {
-                Text("\(SkillReport.percent(change.before)) → \(SkillReport.percent(change.now))").monospacedDigit()
+                Text(change.shares).monospacedDigit()
                 Image(systemName: sign.image).foregroundStyle(sign.color)
             }
-        } label: { name(change.ability, "\(change.count) \(change.ability.unit)") }
+        } label: { name(change.ability, change.counted) }
     }
 
     private func line(_ line: SkillReport.Line) -> some View {
@@ -116,20 +111,20 @@ struct SkillsPage: OpenPage {
 
     /// `wide`: of each number, where they stand under those of the line before.
     @ViewBuilder private func numbers(_ line: SkillReport.Line, _ wide: CGFloat?) -> some View {
-        if line.count > 0 {
+        if let numbers = line.numbers {
             Capsule().fill(Color.track.opacity(0.6)).frame(width: 160, height: 10)
                 .overlay(alignment: .leading) { Capsule().fill(line.ability.subject.color.opacity(line.isSure ? 1 : 0.35)).frame(width: max(10, 160 * line.share)) }
-            Text(line.isSure ? "\(SkillReport.percent(line.share)) ± \(Int((100 * line.margin).rounded(.up)))" : "\(line.count) \(line.count == 1 ? String(line.ability.unit.dropLast()) : line.ability.unit)").minimumScaleFactor(0.77).frame(width: wide, alignment: .trailing).monospacedDigit()
+            Text(numbers).minimumScaleFactor(0.77).frame(width: wide, alignment: .trailing).monospacedDigit()
         }
-        Text(line.away == 0 ? "today" : line.away == 1 ? "yesterday" : "\(line.away) days ago").foregroundStyle(.secondary).minimumScaleFactor(0.77).frame(width: wide, alignment: .trailing)
+        Text(line.when).foregroundStyle(.secondary).minimumScaleFactor(0.77).frame(width: wide, alignment: .trailing)
     }
 
-    /// Finds the level again. It runs when the training begins the next time, and Automatic practice takes it first.
     private func checkUp(_ course: Course) -> some View {
-        HStack {
-            Text(course.waitsForKeys ? "The check-up waits for a keyboard with more keys" : course.isPlacing ? "The check-up comes first the next time" : course.awaitsPlacement ? "Begins with a check-up" : "Check-up: finds the level in a few minutes").foregroundStyle(.secondary)
+        let own = course.checkUp
+        return HStack {
+            Text(own.says).foregroundStyle(.secondary)
             Spacer()
-            if course.waitsForKeys {} else if course.isPlacing { Button("Leave it out") { course.leaveCheckUp(); placing += 1 } } else if !course.awaitsPlacement { Button("Check up") { course.startCheckUp(); placing += 1 } }
+            if let button = own.button { Button(button) { course.turnCheckUp(); placing += 1 } }
         }
         .id(placing)
         .buttonStyle(.tall)

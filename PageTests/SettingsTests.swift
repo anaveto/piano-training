@@ -1,14 +1,15 @@
 import Testing
+import UIKit
 @testable import PianoTraining
 
 /// The one menu of the settings: how each page leads to it, and what it does with what is changed there.
 @MainActor @Suite(.serialized) struct SettingsTests {
-    /// From each training, the pieces and the repertoire it opens at the page of that one, and leads up to the whole menu.
+    /// From each training, the pieces and the repertoire it opens at the page of that one, from Free play at the sound, and leads up to the whole menu.
     @Test(arguments: Category.allCases.flatMap(\.places)) func opensAtItsTraining(_ place: Place) async throws {
         let app = try await Visit()
         try await app.tap(place.title)
         try await app.tap("Settings")
-        #expect(app.bar == place.title)
+        #expect(app.bar == (place == .freePlay ? "Sound and keyboard" : place.title))
         try await app.back()
         #expect(app.bar == "Settings")
         try await app.tap("Done")
@@ -191,12 +192,14 @@ import Testing
         try await app.close()
     }
 
-    /// On a full Mac a change of page takes long while nothing on it seems to move: the way back from the next one is touched when the first is through, and not on the page that is being left.
+    /// A change of page that takes long, as on a full Mac, while nothing on it seems to move: the way back from the next one is touched when the first is through, and not on the page that is being left.
     @Test func backTwiceThroughSlowPages() async throws {
         let app = try await Visit()
         try await app.tap("Notes and chords by ear")
         try await app.tap("Progress")
-        app.drawn.window.layer.speed = 0.15
+        UIView.setAnimationsEnabled(true)
+        defer { UIView.setAnimationsEnabled(false) }
+        app.drawn.window.layer.speed = 0.3
         try await app.back()
         try await app.back()
         app.drawn.window.layer.speed = 1

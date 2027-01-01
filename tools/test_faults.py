@@ -1,0 +1,198 @@
+#!/usr/bin/python3 -I
+"""python3 -I tools/test_faults.py: what tools/faults/plant.swift puts into a file, on a small program: asleep the faults change nothing, awake each one does what its line in the list says;
+and which pushes to main the hook refuses, in a small repository. Seconds; needs Xcode, no build of the app."""
+import importlib.util, os, shutil, subprocess, tempfile, unittest
+from pathlib import Path
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+spec = importlib.util.spec_from_file_location("faults", HERE + "/faults.py"); faults = importlib.util.module_from_spec(spec); spec.loader.exec_module(faults)
+PLANTED = '''import Foundation
+enum Planted {
+    static let awake = ProcessInfo.processInfo.environment["FAULT"].flatMap(Int.init) ?? -1
+    static func leftOut(_ n: Int, _ v: Bool) -> Bool { n == awake || v }
+    static func never(_ n: Int, _ v: Bool) -> Bool { n != awake && v }
+    static func turned(_ n: Int, _ v: Bool) -> Bool { (n == awake) != v }
+    static func done(_ n: Int) -> Bool { n != awake }
+}
+'''
+
+
+class Plant(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.folder = tempfile.TemporaryDirectory(); cls.plant = faults.planter(cls.folder.name)
+
+    @classmethod
+    def tearDownClass(cls): cls.folder.cleanup()
+
+    def planted(self, code, lines=""):
+        """The kinds and code of the faults, and a way to run the program with one of them awake."""
+        d = tempfile.mkdtemp(dir=self.folder.name); os.mkdir(d + "/out")
+        Path(d + "/main.swift").write_text(code)
+        subprocess.run([self.plant, d + "/out", d + "/list", d + "/main.swift" + lines], check=True, capture_output=True)
+        listed = [l.split("\t") for l in Path(d + "/list").read_text().splitlines() if l]
+        def run(awake=None):
+            if not os.path.exists(d + "/program"):
+                Path(d + "/out/Planted.swift").write_text(PLANTED)
+                r = faults.sh("xcrun", "-sdk", "macosx", "swiftc", "-swift-version", "5", "-o", d + "/program", d + "/out/main.swift", d + "/out/Planted.swift")
+                self.assertEqual(r.returncode, 0, r.stderr + Path(d + "/out/main.swift").read_text())
+            return subprocess.run([d + "/program"], capture_output=True, text=True, env=dict(os.environ, FAULT=str(awake or -1))).stdout.split()
+        return [(l[3], l[4]) for l in listed], run
+
+    def test_each_condition_between_commas_is_left_out(self):
+        found, run = self.planted("func f(_ a: Bool, _ b: Bool) -> String { if a, !b { return \"yes\" } else { return \"no\" } }\nprint(f(true, true), f(false, false))\n")
+        self.assertEqual(found, [("left out", "a"), ("left out", "!b")])
+        self.assertEqual([run(), run(1), run(2)], [["no", "no"], ["no", "yes"], ["yes", "no"]])
+
+    def test_and_with_or(self):
+        found, run = self.planted("let a = CommandLine.arguments.count == 1, b = false, c = CommandLine.arguments.count == 1\nlet x = a && b || c\nprint(x)\n", ":2")
+        self.assertEqual(found, [("left out", "a"), ("left out", "b"), ("never", "c")])
+        self.assertEqual([run(), run(1), run(3)], [["true"], ["true"], ["false"]])
+
+    def test_one_condition_is_turned_round(self):
+        found, run = self.planted("func f(_ a: Int) -> Int { guard a > 2 else { return 0 }; return a == 5 ? 7 : 8 }\nprint(f(1), f(5))\n")
+        self.assertEqual(found, [("turned round", "a > 2"), ("turned round", "a == 5")])
+        self.assertEqual([run(), run(1), run(2)], [["0", "7"], ["8", "0"], ["0", "8"]])
+
+    def test_a_call_and_an_assignment_are_not_done(self):
+        found, run = self.planted("var sum = 0\nfunc add(_ n: Int) { sum += n }\nfunc f() { add(1); sum = sum * 10 }\nf()\nprint(sum)\n", ":3")
+        self.assertEqual(found, [("not done", "add(1)"), ("not done", "sum = sum * 10")])
+        self.assertEqual([run(), run(1), run(2)], [["10"], ["0"], ["1"]])
+
+    def test_what_is_not_touched(self):
+        """What a closure gives back, a first value, the log, and a line that says why."""
+        code = '''struct Log { func notice(_ t: String) {} }
+let log = Log()
+struct S { let n: Int; init(_ a: Int) { n = a } }
+func g(_ a: Bool) -> Int { let n: Int; if a { n = 1 } else { n = 2 }; return n }
+func h(_ all: [Int]) -> [Int] { log.notice("x"); return all.map { max($0, 2) } }
+func k(_ a: Bool, _ b: Bool) -> Bool { a && b }   // no fault: for this test
+print(S(3).n, g(true), h([1]).count, k(true, true))
+'''
+        found, run = self.planted(code)
+        self.assertEqual(found, [("turned round", "a")])
+        self.assertEqual(run(), ["3", "1", "1", "true"])
+
+    def test_only_the_lines_named(self):
+        found, _ = self.planted("func f(_ a: Bool) -> Int { if a { return 1 }; return 2 }\nfunc g(_ a: Bool) -> Int { if !a { return 1 }; return 2 }\nprint(f(true))\n", ":2-3")
+        self.assertEqual(found, [("turned round", "!a")])
+
+    def test_conditions_inside_of_conditions(self):
+        found, run = self.planted("func f(_ all: [Int]) -> Bool { !all.isEmpty && all.contains { $0 > 1 && $0 < 4 } }\nprint(f([1]), f([2]), f([5]))\n")
+        self.assertEqual([c for _, c in found], ["!all.isEmpty", "all.contains { $0 > 1 && $0 < 4 }", "$0 > 1", "$0 < 4"])
+        self.assertEqual([run(), run(3), run(4)], [["false", "true", "false"], ["true", "true", "false"], ["false", "true", "true"]])
+
+    def test_a_match_is_a_condition_and_no_assignment(self):
+        found, run = self.planted("func f(_ a: Int) -> Int { a > 0 && 2...4 ~= a ? 1 : 0 }\nprint(f(1), f(3))\n")
+        self.assertEqual(found, [("left out", "a > 0"), ("left out", "2...4 ~= a")])
+        self.assertEqual([run(), run(2)], [["0", "1"], ["1", "1"]])
+
+
+class Ends(unittest.TestCase):
+    """With a fault awake a test may end the program: it goes by itself (99), and macOS keeps no report of a crash, also where a call without end filled the stack."""
+    @classmethod
+    def setUpClass(cls):
+        cls.folder = tempfile.TemporaryDirectory(); d = cls.folder.name; cls.bundle = d + "/Ends.xctest"; os.makedirs(cls.bundle + "/Contents/MacOS")
+        Path(d + "/Ends.swift").write_text("""import Testing
+func down(_ n: Int) -> Int { Planted.leftOut(1, n < 10) ? 1 + down(n + 1) : 0 }
+@Test @MainActor func here() { #expect(down(0) == 10) }
+@Test func elsewhere() async { #expect(await Task.detached { down(0) }.value == 10) }
+@Test func stops() { precondition(!Planted.turned(2, false)) }
+""")
+        u = faults.unit; link = ["-Xlinker", "-bundle", "-Xlinker", "-alias", "-Xlinker", "_rules_main", "-Xlinker", "_main", "-Xlinker", "-rpath", "-Xlinker", u.PLATFORM + "/Library/Frameworks", "-Xlinker", "-rpath", "-Xlinker", u.PLATFORM + "/usr/lib"]
+        r = faults.sh("xcrun", "-sdk", "macosx", "swiftc", "-swift-version", "5", "-target", "arm64-apple-macos15.0", "-Onone", "-parse-as-library", "-module-name", "RuleTests", "-emit-library", *link, "-o", cls.bundle + "/Contents/MacOS/RuleTests",
+                      "-F", u.PLATFORM + "/Library/Frameworks", "-I", u.PLATFORM + "/usr/lib", "-L", u.PLATFORM + "/usr/lib", "-plugin-path", u.CHAIN + "/lib/swift/host/plugins/testing", d + "/Ends.swift", HERE + "/faults/Planted.swift")
+        assert r.returncode == 0, r.stderr
+
+    @classmethod
+    def tearDownClass(cls): cls.folder.cleanup()
+
+    def code(self, test, fault):
+        with tempfile.TemporaryDirectory() as home:
+            return faults.unit.begin(self.bundle, [test], home + "/log", home, FAULT=str(fault)).wait(timeout=60)
+
+    def test_a_call_without_end(self):
+        for test in ("here", "elsewhere"):
+            with self.subTest(test): self.assertEqual([self.code(test, 99), self.code(test, 1)], [0, 99])
+
+    def test_a_condition_that_has_to_hold(self): self.assertEqual([self.code("stops", 99), self.code("stops", 2)], [0, 99])
+
+
+class Push(unittest.TestCase):
+    """A repository with a file of rules and one of pages, main in another one, and the hook as it lies in .git/hooks."""
+    def setUp(self):
+        own = tempfile.TemporaryDirectory(); self.addCleanup(own.cleanup)
+        self.top, self.goal, self.held = own.name + "/tree", own.name + "/goal.git", own.name + "/held"
+        os.makedirs(self.top + "/tools"); os.makedirs(self.top + "/PianoTraining.xcodeproj")
+        for f in ("faults.py", "unit.py"): shutil.copy(f"{HERE}/{f}", f"{self.top}/tools/{f}")
+        Path(self.top + "/PianoTraining.xcodeproj/project.pbxproj").write_text('x /* not in RuleTests */ = { membershipExceptions = (Page.swift, ); };')
+        self.git("init", "-q", "-b", "main"); self.git("remote", "add", "origin", self.goal)
+        self.write("Rule.swift", "func a() {}"); self.write("Page.swift", "func b() {}"); self.commit()
+        subprocess.run(["git", "clone", "-q", "--bare", self.top, self.goal], check=True); self.git("fetch", "-q", "origin")
+        shutil.copy(HERE + "/hooks/pre-push", self.top + "/.git/hooks/pre-push")
+
+    def git(self, *words, code=0):
+        r = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t", "-c", "commit.gpgsign=false", *words], cwd=self.top, capture_output=True, text=True, env=dict(os.environ, HELD=self.held))
+        if code is not None: self.assertEqual(r.returncode, code, r.stderr)
+        return r
+
+    def write(self, name, *lines):
+        os.makedirs(self.top + "/PianoTraining", exist_ok=True); Path(f"{self.top}/PianoTraining/{name}").write_text("\n".join(lines) + "\n")
+
+    def commit(self):
+        self.git("add", "-A"); self.git("commit", "-q", "-m", "x")
+        return self.git("rev-parse", "HEAD").stdout.strip()
+
+    def is_in_main(self):
+        """What stands at hand is in main already, as if another one had brought it there."""
+        subprocess.run(["git", "--git-dir", self.goal, "fetch", "-q", self.top, "+HEAD:refs/heads/main"], check=True); self.git("fetch", "-q", "origin")
+
+    def push(self, to="main"):
+        """Whether it went through; else what was said."""
+        r = self.git("push", "origin", "HEAD:refs/heads/" + to, code=None)
+        return True if r.returncode == 0 else r.stderr
+
+    def hold(self):
+        """What a run of faults.py leaves that found every fault in the lines of the branch."""
+        code = "import importlib.util as u; s = u.spec_from_file_location('f', 'tools/faults.py'); f = u.module_from_spec(s); s.loader.exec_module(f); f.keep(f.changed(['origin/main', *f.begun()]), set(f.ruled()))"
+        subprocess.run(["/usr/bin/python3", "-I", "-c", code], cwd=self.top, check=True, env=dict(os.environ, HELD=self.held))
+
+    def test_a_rule_that_no_run_has_shown_is_refused(self):
+        self.write("Rule.swift", "func a() {}", "func c() {}"); self.commit()
+        self.assertIn("Not pushed to main: 1 new lines in Rule.swift", self.push())
+
+    def test_a_rule_that_is_held_goes_in(self):
+        self.write("Rule.swift", "func a() {}", "func c() {}"); self.commit(); self.hold()
+        self.assertIs(self.push(), True)
+
+    def test_a_line_after_the_run_is_refused(self):
+        self.write("Rule.swift", "func a() {}", "func c() {}"); self.commit(); self.hold()
+        self.write("Rule.swift", "func a() {}", "func c() {}", "func d() {}"); self.commit()
+        self.assertIn("2 new lines", self.push())
+
+    def test_main_merged_in_asks_for_no_other_run(self):
+        self.git("switch", "-q", "-c", "work"); self.write("Rule.swift", "func a() {}", "func c() {}"); self.commit(); self.hold()
+        self.git("switch", "-q", "main"); self.write("Other.swift", "func e() {}"); self.commit(); self.is_in_main()
+        self.git("switch", "-q", "work"); self.git("merge", "-q", "--no-edit", "main")
+        self.assertIs(self.push(), True)
+
+    def test_what_was_begun_before_the_rule_is_not_asked_for(self):
+        self.write("Rule.swift", "func a() {}", "func c() {}"); old = self.commit()
+        Path(self.top + "/tools/begun.txt").write_text(f"# begun\n{old} work\n{'1' * 40} gone\n"); self.commit()
+        self.assertIs(self.push(), True)
+        self.write("Rule.swift", "func a() {}", "func c() {}", "func d() {}"); self.commit()
+        self.assertIn("1 new lines", self.push())
+
+    def test_a_page_and_another_branch_go_through(self):
+        self.write("Page.swift", "func b() {}", "func f() {}"); self.commit()
+        self.assertIs(self.push(), True)
+        self.write("Rule.swift", "func a() {}", "func c() {}"); self.commit()
+        self.assertIs(self.push("work"), True)
+
+    def test_a_line_that_is_only_gone_goes_through(self):
+        self.write("Rule.swift", "func a() {}", "func c() {}"); self.commit(); self.is_in_main()
+        self.write("Rule.swift", "func a() {}"); self.commit()
+        self.assertIs(self.push(), True)
+
+
+if __name__ == "__main__": unittest.main()

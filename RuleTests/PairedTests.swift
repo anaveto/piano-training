@@ -196,6 +196,13 @@ import Testing
         #expect(!arrivals.clockStands)
     }
 
+    /// Stamps that all come late do not tell that a clock goes: one that jumps now and then and stands in between is found.
+    @Test func aClockThatJumpsStands() {
+        var arrivals = Arrivals()
+        for (stamp, came) in [(10.0, 10.2), (11.0, 11.2), (12.0, 12.2)] { #expect(arrivals.time(stamp, now: came) == stamp) }
+        #expect(arrivals.time(12, now: 12.3) == 12.3 && arrivals.clockStands)
+    }
+
     /// What a busy iPad hands over at once: a release without a time of its own, two notes that were struck together 149 ms ago, and one struck after them. Each counts when it was played.
     @Test func keysThatComeTogetherKeepTheirOwnTimes() {
         var arrivals = Arrivals()
