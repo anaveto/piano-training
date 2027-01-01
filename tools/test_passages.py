@@ -57,4 +57,10 @@ class Dominants(unittest.TestCase):
                                           ((0, 1, 'dim7'), [Dm], 0, 'vii°7/ii'), ((0, 1, 'dim7'), [G], 0, None), (G, [F], 0, 'V'), ((0, 0, '7'), [F], 0, 'V7/IV'), ((0, 0, '7'), [G], 0, 'I7')):
             with self.subTest(chord=chord_, then=rest, minor=minor): self.assertEqual(songs.named(chord_, rest, minor), name)
 
+class Goals(unittest.TestCase):
+    """viva.pressbooks.pub/openmusictheory/chapter/roman-numerals: large numerals are major chords, small ones minor. iii in C major is E minor, V of G minor is D major."""
+    def test_only_the_chord_that_is_named_is_a_goal(self):
+        for name, type_, right in (('iii', 'm', True), ('iii', '', False), ('vi', 'm7', True), ('IV', 'maj7', True), ('IV', 'm', False), ('V', 'm', False), ('♭VII', '', True), ('♭VII', 'm7', False), ('i', 'm6', True), ('I', '6', True)):
+            with self.subTest(name + ' ' + type_): self.assertEqual(songs.reaches(name, type_), right)
+
 if __name__ == '__main__': unittest.main()
