@@ -1,0 +1,71 @@
+import CoreGraphics
+import Foundation
+import Testing
+
+/// The reader of pictures misses lines of an octave, and sees some where none are: the picture decides, and each change can be taken back alone.
+@MainActor struct ScanRepairTests {
+    init() { begin() }
+
+    /// The notes under the two lines: the first two of bar 1 and the last two of bar 2, all of the right hand.
+    private let lines = [(bar: 0, events: 0...1), (bar: 1, events: 2...3)]
+
+    /// Draws both of them, each with its 8, its dashes and the corner at its end.
+    private func draw(on page: PrintedPage) {
+        for line in lines {
+            let x = PrintedPage.x(line.bar, 480 * line.events.lowerBound), y = PrintedPage.over(line.bar, 3)
+            page.text("8", x - 8, y + 9.5, size: 28)
+            for dash in 0...10 { page.stroke([(x + 4 + 10 * Double(dash), y), (x + 10 + 10 * Double(dash), y)], 2) }
+            page.stroke([(x + 114, y - 1), (x + 114, y + 9)], 2)
+        }
+    }
+
+    /// The sheet as the reader gives it where it sees both lines: their notes sound an octave higher.
+    private func raise(_ sheet: inout Sheet) {
+        for line in lines { for event in line.events { sheet.bars[line.bar].voices[0].events[event].pitches[0].step += 7 } }
+    }
+
+    /// What the reader writes: each note with its place in the picture, and the lines that it sees.
+    private func file(_ sheet: Sheet, seen: [(bar: Int, events: ClosedRange<Int>)]) -> Data {
+        func shift(_ type: String) -> String { "<direction><direction-type><octave-shift type=\"\(type)\" size=\"8\"/></direction-type><staff>1</staff></direction>" }
+        func note(_ event: Sheet.Event, _ staff: Int) -> String {
+            let pitch = event.pitches[0], spot = event.spot!
+            return "<note comment=\"imgpos:\(Int(spot.x)),\(Int(spot.y))\"><pitch><step>\(Music.letters[pitch.step % 7])</step><octave>\(pitch.step / 7)</octave></pitch><duration>480</duration><voice>\(staff + 1)</voice><type>quarter</type><staff>\(staff + 1)</staff></note>"
+        }
+        let bars = sheet.bars.enumerated().map { bar, own in
+            let right = own.voices[0].events.enumerated().map { place, event in
+                seen.filter { $0.bar == bar && $0.events.lowerBound == place }.map { _ in shift("down") }.joined() + note(event, 0) + seen.filter { $0.bar == bar && $0.events.upperBound == place }.map { _ in shift("stop") }.joined()
+            }
+            let clefs = bar > 0 ? "" : "<attributes><divisions>480</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number=\"1\"><sign>G</sign><line>2</line></clef><clef number=\"2\"><sign>F</sign><line>4</line></clef></attributes>"
+            return "<measure number=\"\(bar + 1)\">\(clefs)\(right.joined())<backup><duration>1920</duration></backup>\(own.voices[1].events.map { note($0, 1) }.joined())</measure>"
+        }
+        return Data("<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name>Piano</part-name></score-part></part-list><part id=\"P1\">\(bars.joined())</part></score-partwise>".utf8)
+    }
+
+    struct Page: Sendable, CustomTestStringConvertible { let testDescription: String, isDrawn: Bool, isSeen: Bool, words: [String], keys: [[Int]] }
+    nonisolated private static let high = [[84, 86, 76, 74], [76, 74, 84, 86]], plain = [[72, 74, 76, 74], [76, 74, 72, 74]]
+    nonisolated static let pages = [
+        Page(testDescription: "printed, not seen by the reader", isDrawn: true, isSeen: false, words: ["8va in bar 1, right hand.", "8va in bar 2, right hand."], keys: high),
+        Page(testDescription: "seen by the reader, not printed", isDrawn: false, isSeen: true, words: ["No 8va in bar 1, right hand.", "No 8va in bar 2, right hand."], keys: plain),
+        Page(testDescription: "printed and seen", isDrawn: true, isSeen: true, words: [], keys: high),
+        Page(testDescription: "neither", isDrawn: false, isSeen: false, words: [], keys: plain),
+    ]
+
+    /// Two lines of an octave are two changes, each with its bar; the notes under them sound as the picture says.
+    @Test(arguments: pages) func octaveLinesAreThoseOfThePicture(_ own: Page) throws {
+        let page = PrintedPage()
+        if own.isDrawn { draw(on: page) }
+        if own.isSeen { page.change(raise) }
+        let (sheet, changes, doubts) = ScanRepair.plain(page.sheet, file: file(page.sheet, seen: own.isSeen ? lines : []), picture: page.picture())
+        #expect(changes.filter { $0.kind == .octaveLine }.map(\.words) == own.words)
+        #expect(sheet.bars.map { $0.voices[0].events.flatMap { $0.pitches.map(\.key) } } == own.keys)
+        #expect(!doubts.contains { $0.kind == .octaveLine })
+    }
+
+    /// One of them taken back: its notes are as they were read, the others stay.
+    @Test func oneOctaveLineTakenBack() throws {
+        let page = PrintedPage()
+        draw(on: page)
+        let (sheet, changes, _) = ScanRepair.plain(page.sheet, file: file(page.sheet, seen: []), picture: page.picture()), first = try #require(changes.first { $0.kind == .octaveLine })
+        #expect(first.undone(in: sheet).bars.map { $0.voices[0].events.flatMap { $0.pitches.map(\.key) } } == [Self.plain[0], Self.high[1]])
+    }
+}

@@ -44,6 +44,34 @@ import Testing
         #expect(notes.filter { $0.staff == 1 }.map { [$0.key, $0.start, $0.end] } == [[48, 0, 1920]])
     }
 
+    /// A bar over several lines, and one after it, with these signs over the first.
+    private func signed(_ signs: [Sheet.Sign]) throws -> Engraving {
+        var music = sheet([(0, Self.run(128, "128") + " | C5:1"), (1, "C3:1 | C3:1")])
+        music.bars[0].signs = signs
+        return try music.engraved(theEngraver, tolerant: true, flows: true)
+    }
+
+    /// Words stand once, on the line with the notes that they are over.
+    @Test(arguments: [("dolce", 240), ("calando", 1200)]) func wordsStandOnTheirLineOnly(_ word: String, _ tick: Int) throws {
+        let page = try signed([.init(name: "words", staff: 0, tick: 240, text: "dolce"), .init(name: "words", staff: 0, tick: 1200, text: "calando")])
+        #expect(page.lines.count > 2)
+        let found = page.piece.lines.filter { line in line.words.contains { $0.parts.map(\.text).joined().trimmingCharacters(in: .whitespaces) == word } }
+        #expect(found.map { $0.start <= tick && tick < $0.end } == [true])
+    }
+
+    /// Loudness and the pedal are asked for once, at their time, and a hairpin over the end of a line goes on in the next one up to where it ends.
+    @Test func signsAreAskedForOnce() throws {
+        let page = try signed([.init(name: "p", staff: 0, tick: 240), .init(name: "crescendo", staff: 0, tick: 240), .init(name: "pedal start", staff: 1, tick: 240),
+                               .init(name: "stop", staff: 0, tick: 1200), .init(name: "f", staff: 0, tick: 1200), .init(name: "pedal stop", staff: 1, tick: 1200)])
+        func places(_ kind: Piece.Sign.Kind) -> [Int] { page.piece.signs.filter { $0.kind == kind }.map(\.start) }
+        #expect(page.lines.count > 2)
+        #expect(places(.level(2)) == [240] && places(.level(5)) == [1200])
+        #expect(places(.down) == [240] && places(.up) == [1200])
+        let louder = page.piece.signs.filter { $0.kind == .louder }.sorted { $0.start < $1.start }
+        #expect(louder.first?.start == 240 && louder.last?.end == 1200)
+        #expect(zip(louder, louder.dropFirst()).allSatisfy { $0.end == $1.start })
+    }
+
     // MARK: The width of the lines
 
     /// How far each line of the staff goes, as a part of the page's width.
