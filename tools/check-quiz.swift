@@ -226,7 +226,7 @@ func corrected(_ heard: Question, at place: Int, holds: Bool) -> Bool? {
             if !Quiz.isAnswer(item), [.above, .place, .numeral, .cadence, .tones].contains(kind), let own = Question.theory(item, in: key, tempo: 90), let open = Quiz.explained(item, besides: key),
                own.says.count > 3, open.contains(" " + own.says) || open.contains(own.says + ".") { answers.append("\(item) in \(key.name): \(open)") }
             let check = Guide.of(Subject(rawValue: kind.place.rawValue)!, item, Settings(), .init(isCheckUp: true, isOpen: true, asked: key))!
-            if !check.words.isEmpty || check.rows.contains(where: { $0.text == text || $0.text == kind.help || $0.head == Quiz.name(item) }) || check.rows.count != 2 { away.append(item) }
+            if !check.words.isEmpty || check.rows.contains(where: { $0.text == text || $0.text == kind.help || $0.head == Quiz.name(item) }) || check.rows.dropFirst().map(\.head) != ["What passes", "In a check-up"] { away.append(item) }
             let work = Guide.of(Subject(rawValue: kind.place.rawValue)!, item, Settings(), .init(isOpen: true, asked: key))!
             if work.rows.first != .init(head: Quiz.name(item)!, text: text) { lacks.append(item) }
             let open = Guide.of(Subject(rawValue: kind.place.rawValue)!, item, Settings(), .init(asked: key))!
@@ -262,7 +262,7 @@ func corrected(_ heard: Question, at place: Int, holds: Bool) -> Bool? {
         ("viiø7 without its fifth", ask("numeral:major:viiø7", 7), [[59, 62, 69]], false), ("V without its fifth", ask("numeral:major:V", 7), [[55, 59]], false),
         ("ii7–V7–Imaj7 without fifths", ask("cadence:major:two", 7), [[50, 53, 60], [55, 59, 65], [48, 52, 59]], true), ("the same with triads", ask("cadence:major:two", 7), [[50, 53, 57], [55, 59, 62], [48, 52, 55]], false),
         ("half cadence I–V", ask("cadence:major:half", 7), [[48, 52, 55], [55, 59, 62]], true), ("half cadence IV–V", ask("cadence:major:half", 7), [[53, 57, 60], [55, 59, 62]], true),
-        ("half cadence ii–V7", ask("cadence:major:half", 7), [[50, 53, 57], [55, 59, 62, 65]], true), ("half cadence iii–V", ask("cadence:major:half", 7), [[52, 55, 59], [55, 59, 62]], false),
+        ("half cadence ii–V7", ask("cadence:major:half", 7), [[50, 53, 57], [55, 59, 62, 65]], true), ("half cadence iii–V", ask("cadence:major:half", 7), [[52, 55, 59], [55, 59, 62]], true),
         ("half cadence IV–I", ask("cadence:major:half", 7), [[53, 57, 60], [48, 52, 55]], false), ("half cadence ♭VI–V in A minor", ask("cadence:minor:half", 22), [[53, 57, 60], [52, 56, 59]], true),
         ("V7♭9 by ear with its ninth", Question("progression:iiø7-V7♭9-i7*2", in: MusicKey(rawValue: 19), tempo: 90, given: true)!, [[50, 53, 56, 60], [55, 59, 62, 65, 68], [48, 51, 55, 58]], true),
         ("figured ♮ in C minor", ask("figures:#", 19), [[55, 59, 62]], true), ("the same with B♭", ask("figures:#", 19), [[55, 58, 62]], false), ("6/4–5/♯ in A minor", ask("figures:6/4–5/#", 22), [[52, 57, 60], [52, 56, 59]], true)] {

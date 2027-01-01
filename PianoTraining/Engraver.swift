@@ -837,7 +837,8 @@ private struct Reader {
         let width = Int(Double(e.attributes["stroke-width"] ?? "") ?? 0)
         switch e.name {
         case "use":
-            let code = Int(e.attributes["xlink:href"]!.dropFirst().prefix(4), radix: 16)!, transform = e.attributes["transform"]!
+            // For "spiccato", "used for a stroke articulation, as opposed to a dot or a wedge" (MusicXML), Verovio takes the wedge of staccatissimo (artic.cpp, E4A6 above and E4A7 below).
+            let drawn = Int(e.attributes["xlink:href"]!.dropFirst().prefix(4), radix: 16)!, code = [0xE4A6: 0xE4AA, 0xE4A7: 0xE4AB][drawn] ?? drawn, transform = e.attributes["transform"]!
             let parts = transform.components(separatedBy: "scale("), at = Self.numbers(parts[0])
             let scale = parts[1].dropLast().components(separatedBy: ", ")
             guard scale[0] == scale[1], let size = ["0.72": 0, "0.54": 0x2000, "0.36": 0x4000][scale[0]] else { throw Music.Unfit("sign of size \(scale) in \(kind)") }

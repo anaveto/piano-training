@@ -300,7 +300,7 @@ import Testing
     /// MuseScore, Verovio and LilyPond: in the soprano clef B♭ stands in the third space, E♭ on the second line, and so on, none above the staff.
     @Test func flatsInTheSopranoClef() { #expect(Clef.soprano.signs(-7) == [6, 2, 5, 1, 4, 0, 3]) }
     /// Open Music Theory writes III, VI and VII in minor; here they have a flat, and it is said why.
-    @Test func theFlatOfANumeralIsExplained() throws { #expect(try #require(Quiz.explained("numeral:minor:♭VI")).contains("♭ because it is a half step lower than in major")) }
+    @Test func theFlatOfANumeralIsExplained() throws { #expect(try #require(Quiz.explained("numeral:minor:♭VI")).contains("♭ because it is lower than in major")) }
 
     /// Wikipedia, "Thirteenth": C13 has C E G B♭ A, and its symbol does not say which ninth; "Eleventh chord"; Open Music Theory, "Chord Symbols".
     @Test(arguments: [([48, 52, 55, 58, 69], "C13"), ([48, 52, 55, 59, 69], "Cmaj13"), ([48, 51, 55, 58, 65], "Cm11"), ([48, 53, 55, 58, 62], "C9sus4"), ([48, 57, 64, 67, 71], "Cmaj13"), ([57, 60, 64, 67, 71], "Am9")])

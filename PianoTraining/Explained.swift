@@ -39,7 +39,7 @@ extension Quiz {
             return "The \(clef) clef marks middle C, on the \(line) line from below. Each line and each space from there is one letter further: this one is \(far == 0 ? "middle C itself" : "\(abs(far)) \(abs(far) == 1 ? "letter" : "letters") \(far > 0 ? "above" : "below") it")."
         case .made:
             guard parts.count == 2 else { return nil }
-            return "Each note once, close together, the lowest one at the bottom." + (numeral("numeral:" + rest, parts[1], isMinor: parts[0] == "minor", besides: key).map { " " + $0 } ?? "")
+            return "Each note once, close together, the lowest at the bottom." + (numeral("numeral:" + rest, parts[1], isMinor: parts[0] == "minor", besides: key).map { " " + $0 } ?? "")
         case .leads:
             guard parts.count == 2 else { return nil }
             let own = Quiz.parts(parts[1]), goal = own.goal ?? (parts[0] == "minor" ? "i" : "I")
@@ -147,7 +147,7 @@ extension Quiz {
             return "The \(name) of another key, as if \(goal) were home. In \(home.full) \(goal) is \(chord(goal).symbol(in: home)); its \(name) is \(own.says), \(notes)."
         }
         let numeral = chord(text), usual = (isMinor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11])[numeral.letter], far = numeral.semitones - usual
-        return "On the \(ordinal(numeral.letter + 1)) note of the \(isMinor ? "minor" : "major") key\(far != 0 ? ", a half step \(far > 0 ? "higher" : "lower")" : name.hasPrefix("♭") ? ", ♭ because it is a half step lower than in major" : ""): \(shape(numeral.type))." + end
+        return "On the \(ordinal(numeral.letter + 1)) note of the \(isMinor ? "minor" : "major") key\(far != 0 ? ", a half step \(far > 0 ? "higher" : "lower")" : name.hasPrefix("♭") ? ", ♭ because it is lower than in major" : ""): \(shape(numeral.type))." + end
     }
 
     // MARK: Scales
