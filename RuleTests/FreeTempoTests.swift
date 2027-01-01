@@ -6,7 +6,8 @@ import Testing
     init() { begin() }
 
     /// Begun by the pedal, with one moment in three left out in time, so that free tempo comes again and again: the second, the fifth and so on, wherever they lie in the bar. Without a key at all it would be left alone, not failed.
-    private func failing(_ subject: Subject, _ saved: String = "{}") throws -> Sitting {
+    /// Progressions have rounds in time only with the metronome.
+    private func failing(_ subject: Subject, _ saved: String = #"{"harmony":{"isFree":false}}"#) throws -> Sitting {
         if subject == .passages {
             var work = Work(id: Pieces.newID(), sheet: sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 A4:4 B4:4 G4:4 | C5:1")]), source: .hand)
             work.excerpts = [Excerpt(id: work.id + "/1", bars: 0..<3)]
@@ -71,7 +72,7 @@ import Testing
 
     /// Before its first key the pedal pauses it, as it did while a count-off stood there; after the first key it says that the round is over. The button can say so at any time.
     @Test(arguments: [Subject.rhythm, .technique, .harmony]) func thePedalBeforeTheFirstKey(_ subject: Subject) throws {
-        let own = try Sitting(subject, "{}"), reader = own.reader
+        let own = try Sitting(subject, #"{"harmony":{"isFree":false}}"#), reader = own.reader
         own.hand.due = .infinity
         own.hand.go(Clock.now + 5)
         try #require(reader.passages[0].isFree)
