@@ -56,8 +56,8 @@ struct StaffLayout {
     /// two steps; `chords`: with room for more signs and for neighbouring notes, `signs` beside each other. What needs more room than that gets it.
     struct Room {
         let steps: ClosedRange<Int>, count: Int; var chords = false, signs = 2.5
-        /// Both staves, for all keys of a piano and the signs of all black ones, five beside each other: they stand still, but where one staff holds its middle and an end of the piano at once.
-        static let piano = Room(steps: 5...56, count: 1, chords: true, signs: 6)
+        /// Both staves, for every key that a keyboard can send and the signs of all black ones, five beside each other: they stand still, but where one staff holds its middle and an end of the piano at once.
+        static let all = Room(steps: -7...67, count: 1, chords: true, signs: 6)
     }
 
     /// Points to a staff space, at most.
@@ -93,7 +93,8 @@ struct StaffLayout {
             for (index, moment) in moments.enumerated() {
                 for staff in staves.indices {
                     let isLow = staves.count == 2 ? staff == 1 : staves[0] == .bass, own = moment.indices.filter { staves.count == 1 || (moment[$0].step < 28) == isLow }
-                    let octaves = OctaveLine.up(own.map { moment[$0].step - (isLow ? 18 : 30) }, isUpper: !isLow, beyond: 3)
+                    // There is no sign for four.
+                    let octaves = min(3, max(-3, OctaveLine.up(own.map { moment[$0].step - (isLow ? 18 : 30) }, isUpper: !isLow, beyond: 3)))
                     if octaves == 0 { continue }
                     lines[index][staff] = octaves
                     for note in own { placed[index][note].step -= 7 * octaves }
@@ -104,7 +105,7 @@ struct StaffLayout {
         }
         let hasLines = (above: clef == nil && steps.max()! > Self.high, below: clef == nil && steps.min()! < Self.low)
         // 15ma is wider than a note with the space after it.
-        let gap = max(2, hasLines.above ? Self.octaveSign((steps.max()! - Self.high + 6) / 7).boundingRect.maxX + 0.8 - Self.head : 0)
+        let gap = max(2, hasLines.above ? Self.octaveSign(min(3, (steps.max()! - Self.high + 6) / 7)).boundingRect.maxX + 0.8 - Self.head : 0)
         let count = max(room?.count ?? 0, moments.count)
         for start in stride(from: 0, to: count, by: min(perRow, count)) {
             if start > 0 { height += 2 }
@@ -202,9 +203,9 @@ struct StaffLayout {
         height = end
     }
 
-    private static func octaveSign(_ octaves: Int) -> Path { Glyph.path(octaves > 1 ? 0xE515 : octaves > 0 ? 0xE511 : 0xE51C) }
+    private static func octaveSign(_ octaves: Int) -> Path { Glyph.path([1: 0xE511, 2: 0xE515, 3: 0xE518, -2: 0xE51D, -3: 0xE51E][octaves] ?? 0xE51C) }
 
-    /// 8va and 15ma above the notes, 8vb below them, with a broken line as far as they reach.
+    /// 8va, 15ma and 22ma above the notes, 8vb, 15mb and 22mb below them, with a broken line as far as they reach.
     private mutating func addOctaves(_ octaves: Int, from: Double, to: Double, y: Double) {
         let sign = Self.octaveSign(octaves), middle = y - 0.8
         glyphs.addPath(sign, transform: CGAffineTransform(translationX: from - 0.4, y: y))

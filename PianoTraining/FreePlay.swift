@@ -11,19 +11,16 @@ struct FreePlay: Equatable {
     static let lift = 0.3
     /// Keys that were struck within so many seconds are one chord: in the same logs the next key of a chord came within 0.03 s, mostly, and the next note after 0.12 s.
     private static let together = 0.1
-    /// Those of a piano. What the buttons of a small keyboard move beyond them has no sound on the iPad.
-    private static let piano = 21...108
 
     /// Some keys may be down already when the page opens.
     init(held: Set<Int> = [], hasPedal: Bool = false) {
-        (self.held, self.hasPedal) = (Dictionary(uniqueKeysWithValues: held.filter(Self.piano.contains).map { ($0, 0) }), hasPedal)
+        (self.held, self.hasPedal) = (Dictionary(uniqueKeysWithValues: held.map { ($0, 0) }), hasPedal)
         rest()
     }
 
     private var sounding: [Int: Double] { held.merging(pedalled) { max($0, $1) } }
 
     mutating func key(_ key: Int, _ isStruck: Bool, at time: Double) {
-        guard Self.piano.contains(key) else { return }
         if isStruck {
             held[key] = time
             return shown = sounding.keys.sorted()

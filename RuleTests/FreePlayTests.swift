@@ -1,4 +1,4 @@
-import Foundation
+import AVFoundation
 import SwiftUI
 import Testing
 
@@ -13,6 +13,7 @@ import Testing
         ([55, 59, 62, 65], "G7"), ([59, 62, 65, 67], "G7/B"), ([62, 65, 67, 71], "G7/D"), ([53, 55, 59, 62], "G/F"), ([63, 67, 70, 74], "E♭maj7"), ([62, 65, 69, 72], "Dm7"), ([57, 60, 64, 67], "Am7"), ([60, 64, 67, 69], "C6"),
         ([60, 65, 67], "Csus4"), ([60, 62, 67], "Csus2"), ([60, 64, 67, 74], "Cadd9"), ([50, 60, 64, 67], "C/D"), ([60, 64, 68], "Caug"), ([59, 62, 65], "Bdim"), ([59, 62, 65, 68], "Bdim7"), ([59, 62, 65, 69], "Bm7♭5"),
         ([54, 58, 61], "G♭"), ([56, 60, 63], "A♭"), ([48, 55, 64, 70, 74], "C9"), ([55, 65, 71, 76], "G13"), ([48, 55], "C5"), ([48, 54, 58, 61], "G♭/C"), ([57, 63, 67, 70], "E♭/A"),
+        ([0, 4, 7], "C"), ([60, 65, 68, 71], "Fdim/C"), ([48, 61, 65, 68, 72], "D♭maj7/C"),
     ]
     /// As musicians write them, over the lowest key; the same notes in both hands or an octave higher are the same chord.
     @Test(arguments: chords) func aChordHasItsName(_ keys: [Int], _ name: String) { #expect(Chord.named(keys)?.symbol == name) }
@@ -133,12 +134,18 @@ import Testing
         }
     }
 
-    /// The lowest and the highest key of a piano are there. What the buttons of a small keyboard move beyond them has no sound on the iPad, and is not shown.
-    @Test func theEndsOfThePiano() {
-        var play = played([21, 108])
-        #expect(play.shown == [21, 108] && play.names == "A  C" && play.notes.map(\.key) == [21, 108])
-        for key in [0, 20, 109, 127] { play.key(key, true, at: 11); play.key(key, false, at: 11.1) }
-        #expect(play.shown == [21, 108])
+    /// The lowest and the highest key of a piano are there, and so is what the octave buttons of a small keyboard move beyond them, as far as MIDI goes.
+    @Test(arguments: [([21, 108], "A  C"), ([0, 127], "C  G"), ([3, 20, 109], "E♭  A♭  D♭"), ([0, 4, 7], "C  E  G")]) func theEnds(_ keys: [Int], _ names: String) {
+        let play = played(keys)
+        #expect(play.shown == keys && play.names == names && play.notes.map(\.key) == keys)
+    }
+
+    /// Every one of them by itself: written as the key that it is, and whole on the staves.
+    @Test func everyKey() {
+        for key in 0...127 {
+            let play = played([key]), one = staff([key], in: CGSize(width: 352, height: 700))
+            #expect(play.notes.map(\.key) == [key] && hasAll(one, 1, right: staff([], in: CGSize(width: 352, height: 700)).glyphs.boundingRect.maxX), "\(key)")
+        }
     }
 
     /// A forearm on the keys: all are there, each name once.
@@ -170,12 +177,36 @@ import Testing
         #expect(play.shown == [64])
     }
 
+    /// The piano of the iPad has a sound for each of them, computed here without any output.
+    @Test func everyKeySounds() throws {
+        let engine = AVAudioEngine(), piano = AVAudioUnitSampler(), format = try #require(AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 2))
+        engine.attach(piano)
+        engine.connect(piano, to: engine.mainMixerNode, format: nil)
+        try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 4096)
+        try piano.loadSoundBankInstrument(at: URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../PianoTraining/Piano.sf2").standardized, program: 0, bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB), bankLSB: 0)
+        try engine.start()
+        let buffer = try #require(AVAudioPCMBuffer(pcmFormat: engine.manualRenderingFormat, frameCapacity: 4096)), sound = try #require(buffer.floatChannelData)[0]
+        func loudest(_ blocks: Int) throws -> Float {
+            try (0..<blocks).map { _ in
+                _ = try engine.renderOffline(4096, to: buffer)
+                return (0..<Int(buffer.frameLength)).map { abs(sound[$0]) }.max() ?? 0
+            }.max() ?? 0
+        }
+        for key in UInt8(0)...127 {
+            piano.startNote(key, withVelocity: 80, onChannel: 0)
+            #expect(try loudest(3) > 0.02, "key \(key)")
+            piano.stopNote(key, onChannel: 0)
+            piano.sendController(120, withValue: 0, onChannel: 0)
+            _ = try loudest(2)
+        }
+    }
+
     // MARK: The staves
 
-    private func staff(_ keys: [Int], in area: CGSize) -> StaffLayout { StaffLayout.fitting(keys.isEmpty ? [] : [played(keys).notes], StaffLayout.Room.piano, 0, nil, in: area) }
+    private func staff(_ keys: [Int], in area: CGSize) -> StaffLayout { StaffLayout.fitting(keys.isEmpty ? [] : [played(keys).notes], StaffLayout.Room.all, 0, nil, in: area) }
 
-    nonisolated private static let many: [[Int]] = [[60], [60, 64, 67], [28, 86], [61, 63, 66, 68, 70], [49, 51, 54, 56, 58, 61, 63, 66, 68, 70], Array(48...72), [21, 33, 96, 108]]
-    /// The staves do not move, whatever is played, and all of it has its place on them, right of the clefs: also the signs of ten black keys and both ends of the piano. In a narrow window, too, there is one pair of them.
+    nonisolated private static let many: [[Int]] = [[60], [60, 64, 67], [28, 86], [61, 63, 66, 68, 70], [49, 51, 54, 56, 58, 61, 63, 66, 68, 70], Array(48...72), [21, 33, 96, 108], [0, 126]]
+    /// The staves do not move, whatever is played, and all of it has its place on them, right of the clefs: also the signs of ten black keys, both ends of the piano, and what lies beyond them. In a narrow window, too, there is one pair of them.
     @Test(arguments: many, [CGSize(width: 1100, height: 500), CGSize(width: 352, height: 700)]) func theStavesStandStill(_ keys: [Int], _ area: CGSize) {
         let empty = staff([], in: area), full = staff(keys, in: area), clefs = empty.glyphs.boundingRect
         #expect(empty.height < 32 && full.scale(in: area) > 14)
@@ -192,6 +223,13 @@ import Testing
         let empty = staff([], in: area), full = staff(keys, in: area)
         #expect(full.scale(in: area) >= StaffLayout.least)
         #expect(hasAll(full, keys.count, right: empty.glyphs.boundingRect.maxX))
+    }
+
+    /// One, two and three octaves beyond the staff a C stands in the same place, and the sign tells which it is: 8va, 15ma, 22ma, and 8vb, 15mb, 22mb.
+    @Test(arguments: [[96, 108, 120], [24, 12, 0]]) func theOctaveSigns(_ keys: [Int]) {
+        let all = keys.map { staff([$0], in: CGSize(width: 1100, height: 500)) }
+        #expect(Set(all.map { "\($0.heads[0][0])" }).count == 1)
+        #expect(Set(all.map { "\($0.glyphs)" }).count == 3)
     }
 
     /// A note and its neighbour with the same letter, as C and C♯, stand beside each other.

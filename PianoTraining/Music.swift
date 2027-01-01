@@ -59,7 +59,9 @@ struct Written: Hashable {
         self.init(step: (key / 12 - 1) * 7 + letter, alter: key % 12 - Self.naturals[letter])
     }
 
-    var key: Int { (step / 7 + 1) * 12 + Self.naturals[step % 7] + alter }
+    /// From C up, also below the lowest C of a piano.
+    var letter: Int { (step % 7 + 7) % 7 }
+    var key: Int { ((step - letter) / 7 + 1) * 12 + Self.naturals[letter] + alter }
 }
 
 /// How the automatic mode of one training goes on (Course.swift).
