@@ -120,6 +120,7 @@ import Testing
     @Test func inTimeItIsCounted() throws {
         let own = try Sitting(.technique, "{}"), reader = own.reader
         own.hand.go(Clock.now + 300) { reader.playing >= 4 && reader.passages[4].isScheduled && Clock.now > reader.passages[4].start }
+        try #require(reader.passages.count > 4, "\(reader.passages.count) exercises came")
         for number in 1...4 {
             let last = reader.passages[number - 1], next = reader.passages[number], beats = next.beats.counted(own.settings.gapSame, at: next.pace), second = next.pace * Double(next.beat), ticks = try before(number, own, [:]).ticks
             #expect(ticks == beats, "round \(number): \(ticks) of \(beats) beats")
@@ -133,7 +134,8 @@ import Testing
         let own = isClean ? try Sitting(.technique, "{}") : try failing(.technique), reader = own.reader
         own.hand.go(Clock.now + 100) { reader.playing == 1 && reader.passages[1].isScheduled && Clock.now > reader.passages[1].start - 0.1 }
         let last = try #require(reader.rows.last)
-        #expect(reader.passages.count == 2 && reader.ending(of: last) == .counted(nil))
+        try #require(reader.passages.count == 2, "\(reader.passages.count) exercises came")
+        #expect(reader.ending(of: last) == .counted(nil))
         own.hand.go((reader.passages[1].start + reader.passages[1].end) / 2)
         #expect(reader.passages.count == 2 && reader.ending(of: last) == (isClean ? .counted(nil) : nil))
         reader.stop()
