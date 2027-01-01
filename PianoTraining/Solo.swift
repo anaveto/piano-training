@@ -14,7 +14,7 @@ enum SoloWay: String, Codable, CaseIterable, Identifiable {
     var name: String { ["few": "Two notes", "altered": "Altered scales", "tones": "Chord tones", "scale": "Scale of each chord", "guide": "Guide tones", "fours": "Trading fours", "motif": "A motif",
                                "half": "A tune, its second half changed", "varied": "A tune, all of it changed", "chorus": "A chorus over a song"][rawValue]! }
     var details: String {
-        ["few": "ideas of two notes, the same over all chords", "altered": "over each dominant chord that leads home, its altered scale, with ♭9, ♯9, ♯11 and ♭13; over the others, their own scale",
+        ["few": "ideas of two notes, the same over nearly all chords", "altered": "over each dominant chord that leads home, its altered scale, with ♭9, ♯9, ♯11 and ♭13; over the others, their own scale",
          "tones": "only notes of the current chord", "scale": "all notes of the scale that goes with each chord; a half step on the way counts, too", "guide": "each new chord begins with its third or seventh on top; then any notes of its scale",
          "fours": "the app plays four bars, then you do", "motif": "a short motif in every bar, moved so that it fits the chord",
          "half": "the app plays a tune over its chords; you play its first half as it is, and make the second half your own", "varied": "the app plays a tune over its chords; you play it as it is, then changed from beginning to end",
@@ -26,7 +26,7 @@ enum SoloWay: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .few: [.first, .major, .minor].contains(progression.group)
         case .half, .varied, .chorus: false
-        case .altered: progression.chords.indices.contains { SoloExercise.leadsHome(progression.chords, $0) }
+        case .altered: progression.chords.indices.contains { SoloExercise.leadsHome(progression, $0) }
         default: true
         }
     }
@@ -164,6 +164,8 @@ struct SoloExercise {
         /// Pitch classes: the root, the chord, its third and seventh (of a triad the third alone), and its scale.
         var root = 0
         let tones: Set<Int>, guide: Set<Int>, scale: Set<Int>
+        /// What fits besides, and is not marked.
+        var more: Set<Int> = []
         /// Of a dominant with its altered scale: the notes that make it one.
         var altered: Set<Int> = []
     }
@@ -226,10 +228,34 @@ struct SoloExercise {
         Motif(beats: [0, 0.5, 1.5, 2, 3], steps: [0, 2, 1, 3, 2], end: 3.8), Motif(beats: [0, 1.5, 2, 2.5], steps: [4, 2, 1, 0], end: 3.8),
     ]
 
-    /// The notes that go with a chord: those of the key where the chord belongs to it, or leads to another one of it; else by its kind.
+    /// The notes that go with a chord, by the key and by the chords before and after it; `more`: what books allow there besides.
+    /// Mulholland and Hojnacki, Harmony 2 (Berklee), on secondary and extended dominants, and Open Music Theory, "Chord-Scale Theory" and "ii–V–I".
+    static func scales(_ chords: [Numeral], _ index: Int, in key: MusicKey, moves: Bool = false) -> (own: Set<Int>, more: Set<Int>) {
+        let chord = chords[index], next = chords[(index + 1) % chords.count], before = chords[(index + chords.count - 1) % chords.count]
+        let root = (home(key) + chord.semitones) % 12, own = scale(chord, in: key), kinds = chord.type.intervals.map(\.semitones)
+        func by(_ steps: [Int]) -> Set<Int> { Set(steps.map { (root + $0) % 12 }) }
+        // A progression that goes into another key has arrived there with its last chord.
+        if moves, index == chords.count - 1 { return (by(chord.isMinor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11]), []) }
+        if chord.isDominant, index + 1 < chords.count || !moves, chord.falls(to: next) {
+            // To a major chord or another dominant Mixolydian. To a minor one the notes of the key, with ♭9, ♯9 and ♭13.
+            guard next.isMinor else { return (by([0, 2, 4, 5, 7, 9, 10]), []) }
+            return (own.contains((root + 6) % 12) ? by([0, 1, 4, 5, 7, 8, 10]) : own, by([1, 3, 8]))
+        }
+        // A major chord after its own dominant is home for a moment.
+        if !chord.isMinor, !chord.isDominant, index > 0, before.isDominant, before.falls(to: chord) { return own == notes(key) ? (own, by([5])) : (by([0, 2, 4, 5, 7, 9, 11]), []) }
+        // i with a major IV and without the sixth of the minor scale, as in i7 IV7: Dorian (Open Music Theory, "Modal Schemas").
+        if key.isMinor, chord.semitones == 0, chord.isMinor, chords.contains(where: { $0.semitones == 5 && !$0.isMinor }), !chords.contains(where: { $0.semitones == 5 && $0.isMinor || $0.semitones == 8 }) { return (by([0, 2, 3, 5, 7, 9, 10]), []) }
+        // i6: both sevenths. Harmony 2 takes the melodic minor scale, others Dorian.
+        return (own, kinds.contains(3) && kinds.contains(9) && !kinds.contains(6) ? by([10, 11]) : [])
+    }
+
+    /// The tonic of a key, 0 to 11, and its notes.
+    private static func home(_ key: MusicKey) -> Int { ((key.sharps * 7) % 12 + 12 + (key.isMinor ? 9 : 0)) % 12 }
+    private static func notes(_ key: MusicKey) -> Set<Int> { Set((key.isMinor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11]).map { (home(key) + $0) % 12 }) }
+
+    /// Those of the key where the chord belongs to it, or leads to another one of it; else by its kind.
     static func scale(_ chord: Numeral, in key: MusicKey) -> Set<Int> {
-        let home = ((key.sharps * 7) % 12 + 12 + (key.isMinor ? 9 : 0)) % 12, root = (home + chord.semitones) % 12
-        let own = Set((key.isMinor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11]).map { (home + $0) % 12 }), kinds = chord.type.intervals.map(\.semitones), tones = Set(kinds.map { (root + $0) % 12 })
+        let root = (home(key) + chord.semitones) % 12, own = notes(key), kinds = chord.type.intervals.map(\.semitones), tones = Set(kinds.map { (root + $0) % 12 })
         let type = chord.type.rawValue, isDominant = kinds.contains(4) && kinds.contains(10), isMinor = kinds.contains(3) && !kinds.contains(6)
         func by(_ steps: [Int]) -> Set<Int> { tones.union(steps.map { (root + $0) % 12 }) }
         if tones.isSubset(of: own) { return own }
@@ -245,10 +271,10 @@ struct SoloExercise {
         return by([0, 2, 4, 6, 7, 9, 11])
     }
 
-    /// A dominant whose root goes down a fifth or a half step to the next chord.
-    static func leadsHome(_ chords: [Numeral], _ index: Int) -> Bool {
-        let own = chords[index], next = chords[(index + 1) % chords.count], kinds = own.type.intervals.map(\.semitones)
-        return kinds.contains(4) && kinds.contains(10) && [5, 11].contains((next.semitones - own.semitones + 12) % 12)
+    /// A dominant whose root goes down a fifth to the next chord. Not the first step of a blues, which is home there with its seventh, nor one that goes down a half step: that has the Lydian dominant scale.
+    static func leadsHome(_ progression: Progression, _ index: Int) -> Bool {
+        let own = progression.chords[index]
+        return own.isDominant && own.falls(to: progression.chords[(index + 1) % progression.chords.count]) && !(progression.group == .blues && own.semitones == 0)
     }
 
     /// How an exercise with a line to copy goes: heard first, copied so many times, one's own so many times; the app plays along.
@@ -273,9 +299,9 @@ struct SoloExercise {
         // Two that fit over nearly all chords of the key: its fifth, and the note above it, in minor the one below.
         let home = ((key.sharps * 7) % 12 + 12 + (key.isMinor ? 9 : 0)) % 12, few = Set([7, key.isMinor ? 5 : 9].map { (home + $0) % 12 })
         for (number, chord) in all.enumerated() {
-            let to = at + Double(chord.beats), symbol = chord.symbol(in: key)
-            moments.append(Self.moment(chord, in: key, from: at, to: to, symbol: symbol, isBlues: progression.group == .blues, few: way == .few ? few : nil,
-                                       isAltered: way == .altered && Self.leadsHome(progression.chords, number % progression.chords.count)))
+            let to = at + Double(chord.beats), symbol = chord.symbol(in: key), place = number % progression.chords.count
+            moments.append(Self.moment(place, of: progression.chords, in: key, moves: progression.group == .moving, from: at, to: to, symbol: symbol, isBlues: progression.group == .blues, few: way == .few ? few : nil,
+                                       isAltered: way == .altered && Self.leadsHome(progression, place)))
             at += Double(chord.beats)
         }
         self.moments = moments
@@ -286,7 +312,7 @@ struct SoloExercise {
         self.motif = motif
         var backing: [Note] = []
         if plays, let voicing = [Voicing.rootless, .left, .close].first(where: { $0.suits(progression) }), let hands = voicing.voiced(progression.chords, in: key, start: 0) {
-            backing += Self.chords(moments, hands.map { $0.flatMap { $0 }.map(\.key) }, isJazz: isJazz)
+            backing += Self.chords(moments, Self.fitting(moments, hands.map { $0.flatMap { $0 }.map(\.key) }, progression.chords, way), isJazz: isJazz)
         }
         if low { backing += Self.bass(moments, all.map { ($0, $0.low(in: key)) }, all.map { $0.bass != nil }, isJazz: isJazz) }
         guard let plan else {
@@ -310,27 +336,37 @@ struct SoloExercise {
         phrases = (plan.listens ? moved(line, -lead) : []) + (plan.along ? (0..<plan.matches).flatMap { moved(line, round * Double($0)) } : [])
     }
 
-    /// What fits over a chord. `few`: only these, where they do; `isBlues`, `isAltered`: as the player hears it.
-    static func moment(_ chord: Numeral, in key: MusicKey, from: Double, to: Double, symbol: String, isBlues: Bool, few: Set<Int>? = nil, isAltered: Bool = false) -> Moment {
-        let root = chord.root(in: key), low = Sheet.Pitch(step: 28 + root.letter, alter: root.alter).key, kinds = chord.type.intervals.map(\.semitones)
+    /// What fits over a chord, by those around it. `few`: only these, where they do; `isBlues`, `isAltered`: as the player hears it.
+    static func moment(_ index: Int, of chords: [Numeral], in key: MusicKey, moves: Bool = false, from: Double, to: Double, symbol: String, isBlues: Bool, few: Set<Int>? = nil, isAltered: Bool = false) -> Moment {
+        let chord = chords[index], root = chord.root(in: key), low = Sheet.Pitch(step: 28 + root.letter, alter: root.alter).key, kinds = chord.type.intervals.map(\.semitones)
         func classes(_ steps: [Int]) -> Set<Int> { Set(steps.map { ($0 + low) % 12 }) }
         let third = kinds.first { (3...5).contains($0) } ?? kinds[1], seventh = kinds.first { (9...11).contains($0) }
-        var scale = Self.scale(chord, in: key)
-        // In a blues the notes of its scale fit over the three main chords, but for one that rubs against the chord's seventh.
-        if isBlues, [0, 5, 7].contains(chord.semitones) {
-            let home = ((key.sharps * 7) % 12 + 12 + (key.isMinor ? 9 : 0)) % 12
-            if kinds == [0, 4, 7, 10], !key.isMinor { scale = classes([0, 2, 4, 5, 7, 9, 10]) }
-            scale.formUnion([0, 3, 5, 6, 7, 10].map { (home + $0) % 12 }.filter { $0 != (low + 11) % 12 })
+        var (scale, more) = Self.scales(chords, index, in: key, moves: moves)
+        // In a blues the notes of its scale fit from the first bar to the last, and are marked over the three main chords.
+        if isBlues {
+            let blues = [0, 3, 5, 6, 7, 10].map { (home(key) + $0) % 12 }
+            if [0, 5, 7].contains(chord.semitones) {
+                if kinds == [0, 4, 7, 10], !key.isMinor { scale = classes([0, 2, 4, 5, 7, 9, 10]) }
+                scale.formUnion(blues)
+            } else { more.formUnion(blues) }
         }
         var tones = classes(kinds), altered: Set<Int> = []
         if let few {
             // Where neither fits, as over a chord from another key, the root and the fifth of the chord.
             let own = few.intersection(scale)
-            (tones, scale) = own.isEmpty ? (classes([0, 7]), classes([0, 7])) : (own, own)
+            (tones, scale, more) = own.isEmpty ? (classes([0, 7]), classes([0, 7]), []) : (own, own, [])
         } else if isAltered {
-            (tones, scale, altered) = (classes([0, 4, 10]), classes([0, 1, 3, 4, 6, 8, 10]), classes([1, 3, 6, 8]))
+            (tones, scale, more, altered) = (classes([0, 4, 10]), classes([0, 1, 3, 4, 6, 8, 10]), [], classes([1, 3, 6, 8]))
         }
-        return Moment(from: from, to: to, symbol: symbol, numeral: chord.text, root: low % 12, tones: tones, guide: classes([third] + (seventh.map { [$0] } ?? [])), scale: scale, altered: altered)
+        return Moment(from: from, to: to, symbol: symbol, numeral: chord.text, root: low % 12, tones: tones, guide: classes([third] + (seventh.map { [$0] } ?? [])), scale: scale, more: more, altered: altered)
+    }
+
+    /// What sounds fits, too: in place of a 9 that the key has not the root, over a dominant the low 9 or 13. The keys of each moment.
+    static func fitting(_ moments: [Moment], _ hands: [[Int]], _ chords: [Numeral], _ way: SoloWay) -> [[Int]] {
+        moments.enumerated().map { index, moment in
+            let isDominant = chords[index % chords.count].isDominant, open = way == .few ? Set(0..<12) : moment.scale.union(moment.more).union(way == .altered ? moment.scale : moment.tones)
+            return Set(hands[index % hands.count].map { key in open.contains(key % 12) ? key : key - (isDominant ? 1 : 2) }).sorted()
+        }
     }
 
     /// Held in songs, anew in each bar; on one and on the second half of two in jazz. `hands`: the keys of each chord, once round.
@@ -354,7 +390,7 @@ struct SoloExercise {
         var out: [Note] = []
         for (index, moment) in moments.enumerated() {
             let isLow = isLow[index % isLow.count], kinds = isLow ? [0, 12] : lows[index].chord.type.intervals.map(\.semitones), root = roots[index], next = roots[(index + 1) % roots.count], length = moment.to - moment.from
-            let fifth = kinds.first { (6...8).contains($0) } ?? (isLow ? 0 : 7), third = kinds.first { (3...5).contains($0) } ?? (isLow ? 0 : 4)
+            let fifth = !moment.altered.isEmpty ? 6 : kinds.first { (6...8).contains($0) } ?? (isLow ? 0 : 7), third = kinds.first { (3...5).contains($0) } ?? (isLow ? 0 : 4)
             if isJazz {
                 // The chord's notes, and a half step to the next root.
                 let beats = max(1, Int(length))
@@ -504,7 +540,7 @@ struct SoloExercise {
         return [own] + (at + 1 < moments.count && own.to - beat <= 0.55 ? [moments[at + 1]] : []) + (at > 0 && beat - own.from <= 0.15 ? [moments[at - 1]] : [])
     }
 
-    func fits(_ key: Int, at beat: Double) -> Bool { tune != nil && isTune(key, at: beat) || near(beat).contains { (way == .tones ? $0.tones : $0.scale).contains(key % 12) } }
+    func fits(_ key: Int, at beat: Double) -> Bool { tune != nil && isTune(key, at: beat) || near(beat).contains { (way == .tones ? $0.tones : $0.scale.union($0.more)).contains(key % 12) } }
 
     /// The colour of a key as it goes down, after the ones before: what it counts for at the end.
     func mark(_ key: Int, at beat: Double, after hits: [Hit]) -> Mark {

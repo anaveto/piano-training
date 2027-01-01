@@ -727,7 +727,7 @@ extension Sheet {
             return (choice, nil)
         }
         if choice.bars == nil, Self.turning.contains(id) || id.hasPrefix("arpeggiate") || id.hasPrefix("tremolo") || id == "glissando" {
-            var new: Set<Spot> = [], gone = 0, left: [Spot] = []
+            var new: Set<Spot> = [], gone = 0, left: [Spot] = [], others: Set<String> = []
             // From the last run to the first one: the places before it stay.
             for run in runs(own.map(\.spot)).reversed() {
                 if let made = collapse(run, id) {
@@ -735,11 +735,12 @@ extension Sheet {
                     left = left.map { $0.bar == run[0].bar && $0.voice == run[0].voice ? Spot(bar: $0.bar, voice: $0.voice, event: $0.event - made.gone, pitch: nil) : $0 }
                     new.formUnion(made.spots)
                     gone += run.count
+                    if made.id != id { others.insert(made.id) }
                 } else { left += run }
             }
             if gone > 0 {
                 if !left.isEmpty { _ = try each(id, left) }
-                return (Pick(new.union(left)), "\(counted(gone, "note")) became \(new.count == 1 ? "one" : "\(new.count)") with this sign.")
+                return (Pick(new.union(left)), "\(counted(gone, "note")) became \(new.count == 1 ? "one" : "\(new.count)") with \(others.isEmpty ? "this sign" : "the sign “\(others.compactMap { NoteSign.named[$0]?.name }.sorted().joined(separator: "” or “"))”, which stands for them").")
             }
         }
         return (choice, try each(id, own.map(\.spot)))
@@ -810,7 +811,7 @@ extension Sheet {
         }
         guard turning.contains(id), events.allSatisfy({ $0.pitches.count == 1 }), events.filter({ !$0.isGrace && $0.length.type < 8 }).count <= 1 else { return nil }
         let steps = events.map { $0.pitches[0].step }, count = steps.count
-        func found(_ place: Int, _ near: [Int], _ tail: Int = 0) -> (pitches: [Pitch], from: Int, id: String, more: Set<String>, tail: [Event])? {
+        func found(_ id: String, _ place: Int, _ near: [Int], _ tail: Int = 0) -> (pitches: [Pitch], from: Int, id: String, more: Set<String>, tail: [Event])? {
             // The neighbour's own sign, where the key does not have it.
             let more = near.compactMap { place -> String? in
                 let own = events[place].pitches[0]
@@ -825,25 +826,26 @@ extension Sheet {
                 let body = Array(steps.dropLast(tail)), low = body.min()!, high = body.max()!
                 guard high == low + 1, zip(body, body.dropFirst()).allSatisfy({ $0 != $1 }), tail == 0 || Array(steps.suffix(2)) == [low - 1, low] else { continue }
                 let place = body.firstIndex(of: low)!, near = body.firstIndex(of: high)!
-                return found(place, [near], tail)
+                return found(id, place, [near], tail)
             }
             return nil
-        case "mordent", "inverted-mordent": return count == 3 && steps[0] == steps[2] && abs(steps[1] - steps[0]) == 1 ? found(events.lastIndex { !$0.isGrace && $0.pitches[0].step == steps[0] } ?? 0, [1]) : nil
+        // The notes say which of the two signs it is, whichever was chosen.
+        case "mordent", "inverted-mordent": return count == 3 && steps[0] == steps[2] && abs(steps[1] - steps[0]) == 1 ? found(steps[1] > steps[0] ? "inverted-mordent" : "mordent", events.lastIndex { !$0.isGrace && $0.pitches[0].step == steps[0] } ?? 0, [1]) : nil
         default:
             let main = steps.last!, around = Array(steps.dropLast(count == 5 && steps[0] == main ? 0 : 0))
             guard count == 4 && around[1] == main || count == 5 && around[0] == main && around[2] == main else { return nil }
             let first = around[count - 4], other = around[count - 2]
-            return Set([first - main, other - main]) == [1, -1] ? found(count - 1, [count - 4, count - 2]) : nil
+            return Set([first - main, other - main]) == [1, -1] ? found((id.hasPrefix("delayed") ? "delayed-" : "") + (first > main ? "turn" : "inverted-turn"), count - 1, [count - 4, count - 2]) : nil
         }
     }
 
-    private mutating func collapse(_ run: [Spot], _ id: String) -> (spots: Set<Spot>, gone: Int)? {
+    private mutating func collapse(_ run: [Spot], _ id: String) -> (spots: Set<Spot>, gone: Int, id: String)? {
         let bar = run[0].bar, voice = run[0].voice, first = run[0].event, all = bars[bar].voices[voice].events, events = Array(all[first..<first + run.count])
         // The time of all of them; what is too much in the bar is theirs.
         let over = max(0, Self.starts(all, bar: ticks(of: bar)).last! - ticks(of: bar))
         func time(_ events: [Event]) -> Int { Int(events.filter { !$0.isGrace }.reduce(0) { $0 + $1.length.ticks }.rounded()) }
         func written(_ ticks: Int) -> [Length] { Self.length(ticks, like: Length(type: 4, dots: 0, actual: 3, normal: 2)).map { [$0] } ?? Self.lengths(ticks) }
-        var new: [Event], spots: Set<Spot> = []
+        var new: [Event], spots: Set<Spot> = [], own = id
         if id.hasPrefix("tremolo-to") || id == "glissando" {
             let isGlissando = id == "glissando"
             guard events.count > (isGlissando ? 2 : 3), events.allSatisfy({ !$0.isGrace && !$0.pitches.isEmpty && $0.gap == nil }) else { return nil }
@@ -862,6 +864,7 @@ extension Sheet {
             spots = [Spot(bar: bar, voice: voice, event: first, pitch: nil)]
         } else {
             guard let meant = Self.meant(events, id, key(at: bar)) else { return nil }
+            own = meant.id
             var ticks = time(events)
             if ticks > over { ticks -= over }
             var main = events[meant.from]
@@ -887,7 +890,7 @@ extension Sheet {
         }
         bars[bar].voices[voice].events.replaceSubrange(first..<first + run.count, with: new)
         bars[bar].isRepaired = false
-        return (spots, run.count - new.count)
+        return (spots, run.count - new.count, own)
     }
 
     /// Small notes, or large ones again. Their time goes to the note after them, or before them, unless the bar was too long.

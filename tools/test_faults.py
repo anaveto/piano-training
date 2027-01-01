@@ -313,6 +313,17 @@ class Push(unittest.TestCase):
         self.write("Rule.swift", "func a() {}", "func c() {}", "func d() {}"); self.commit()
         self.assertIn("1 new lines", self.push())
 
+    def test_what_waits_for_the_one_run_after_the_install_goes_in_and_is_told(self):
+        """The user, 1 January 2027: "just get main onto the ipad with quick checks [...] and then do the comprehensive regression testing and fixes as a follow up"."""
+        was = self.git("rev-parse", "HEAD").stdout.strip(); later = Path(self.top + "/tools/later.txt"); later.write_text(f"# one run\n{was} main\n")
+        self.write("Rule.swift", "func a() {}", "func c() {}"); self.commit()
+        r = self.git("push", "origin", "HEAD:refs/heads/main")
+        self.assertIn("Goes into main: 1 new lines in 1 files", r.stderr); self.assertIn("--since " + was, r.stderr)
+        os.makedirs(self.top + "/RuleTests"); suite = Path(self.top + "/RuleTests/NewTests.swift"); suite.write_text("struct NewTests {\n}\n"); self.commit()
+        self.assertIn("WITHOUT begin() IN init(): NewTests.swift", self.push())
+        suite.unlink(); later.unlink(); self.write("Rule.swift", "func a() {}", "func c() {}", "func d() {}"); self.commit()
+        self.assertIn("Not pushed to main: 1 new lines in Rule.swift", self.push())
+
     def test_a_page_and_another_branch_go_through(self):
         self.write("Page.swift", "func b() {}", "func f() {}"); self.commit()
         self.assertIs(self.push(), True)

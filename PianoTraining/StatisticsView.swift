@@ -215,7 +215,7 @@ private struct ReadingLevels: View {
             } header: {
                 Text("Harder or easier for you than their level")
             } footer: {
-                Text("In levels, from the last \(course.extractsRead) extracts. The automatic mode goes by this.")
+                Text("In levels, from the last \(course.extractsRead) extracts. Automatic goes by this.")
             }
         }
     }

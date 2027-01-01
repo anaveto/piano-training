@@ -11,6 +11,23 @@ struct Numeral: Hashable {
     var bass: Int?
     /// Beats that it lasts.
     let beats: Int
+    /// A dominant before a minor chord whose root lies a fifth below: its 9 and 13 are ♭9 and ♭13 (Mulholland and Hojnacki, Harmony 2, Berklee, "Tensions on secondary dominants").
+    private(set) var goesToMinor = false
+
+    /// The same chords, each of them knowing the one after it; after the last one the first comes again.
+    static func linked(_ chords: [Numeral]) -> [Numeral] {
+        chords.indices.map { index in
+            var own = chords[index]
+            own.goesToMinor = own.isDominant && own.falls(to: chords[(index + 1) % chords.count]) && chords[(index + 1) % chords.count].isMinor
+            return own
+        }
+    }
+    private var kinds: [Int] { type.intervals.map(\.semitones) }
+    /// With a major third and a minor seventh.
+    var isDominant: Bool { kinds.contains(4) && kinds.contains(10) }
+    var isMinor: Bool { kinds.contains(3) && !kinds.contains(4) }
+    /// The root of the next chord lies a fifth below.
+    func falls(to next: Numeral) -> Bool { (next.semitones - semitones + 12) % 12 == 5 }
 
     private static let romans = ["i", "ii", "iii", "iv", "v", "vi", "vii"], scale = [0, 2, 4, 5, 7, 9, 11]
     private static let small = ["": "m", "7": "m7", "6": "m6", "9": "m9", "ø7": "m7♭5", "°": "dim", "°7": "dim7", "(maj7)": "m(maj7)"]
@@ -45,15 +62,15 @@ struct Numeral: Hashable {
 
     init(letter: Int, semitones: Int, type: ChordType) { (text, self.letter, self.semitones, self.type, beats) = ("", letter, semitones, type, 4) }
 
-    /// Its root in a key; no root has two signs.
-    func root(in key: MusicKey) -> (letter: Int, alter: Int) {
+    /// Its root in a key. In the symbols of a progression no root has two signs: it is written on the next letter, G and not F𝄪. Where the place in the key is what is asked, `most` is 2.
+    func root(in key: MusicKey, most: Int = 1) -> (letter: Int, alter: Int) {
         let tonic = ((key.sharps * 4) % 7 + 7 + (key.isMinor ? 5 : 0)) % 7, home = ((key.sharps * 7) % 12 + 12 + (key.isMinor ? 9 : 0)) % 12
-        return Self.spelled((tonic + letter) % 7, (home + semitones) % 12, most: 1)
+        return Self.spelled((tonic + letter) % 7, (home + semitones) % 12, most: most)
     }
 
     /// Its lowest note in a key.
-    func low(in key: MusicKey) -> (letter: Int, alter: Int) {
-        let own = root(in: key)
+    func low(in key: MusicKey, most: Int = 1) -> (letter: Int, alter: Int) {
+        let own = root(in: key, most: most)
         guard let bass, let interval = type.intervals.first(where: { $0.letters + 1 == bass }) ?? type.intervals.last else { return own }
         return Self.spelled((own.letter + interval.letters) % 7, (Sheet.Pitch(step: own.letter, alter: own.alter).key + interval.semitones) % 12, most: 2)
     }
@@ -73,11 +90,11 @@ struct Numeral: Hashable {
         return (next, alter(next))
     }
 
-    func symbol(in key: MusicKey) -> String {
-        let (letter, alter) = root(in: key)
-        let name = Music.letters[letter] + ["♭", "", "♯"][alter + 1] + type.rawValue
+    func symbol(in key: MusicKey, most: Int = 1) -> String {
+        let (letter, alter) = root(in: key, most: most)
+        let name = Music.letters[letter] + ["𝄫", "♭", "", "♯", "𝄪"][alter + 2] + type.rawValue
         guard bass != nil else { return name }
-        return name + "/" + Self.name(low(in: key))
+        return name + "/" + Self.name(low(in: key, most: most))
     }
     static func name(_ note: (letter: Int, alter: Int)) -> String { Music.letters[note.letter] + ["♭♭", "♭", "", "♯", "♯♯"][note.alter + 2] }
 }
@@ -202,7 +219,7 @@ struct Progression: Identifiable {
         | IV I/5 V I | 1 0
         | I IV V7/7 I/3 | 0 0
         Falling bass | I V/3 vi I/5 IV I/3 ii V | 0 0
-        Rising bass of gospel | I I7/3 IV ♯iv°7 I/5 VI7 ii7 V7 | 0 0
+        Rising bass | I I7/3 IV ♯iv°7 I/5 VI7 ii7 V7 | 0 0
         | i ♭VII/3 ♭III:2 | 3 0
         Falling bass in minor | i i7/7 ♭VI V | 0 0
         | i v/3 iv/3 V | 0 0
@@ -227,7 +244,7 @@ struct Progression: Identifiable {
             guard parts.count > 1 else { group = groups[String(parts[0].dropFirst(2))]!; continue }
             let numbers = parts.count > 2 ? parts[2].split(separator: " ").compactMap { Int($0) } : []
             out.append(Progression(id: parts[1].replacingOccurrences(of: " ", with: "-").replacingOccurrences(of: ":", with: "*"), name: parts[0].isEmpty ? nil : parts[0], group: group,
-                                   chords: parts[1].split(separator: " ").map { Numeral(String($0)) }, songs: numbers.first ?? 0, jazz: numbers.last ?? 0))
+                                   chords: Numeral.linked(parts[1].split(separator: " ").map { Numeral(String($0)) }), songs: numbers.first ?? 0, jazz: numbers.last ?? 0))
         }
         return out
     }()
@@ -411,21 +428,25 @@ struct HarmonyExercise {
     let style: Style?, drums: [Style.Beat]
     /// In which positions each chord can lie, where they come close to one another; none in a style, which has places of its own for the hands.
     let positions: [Positions]
+    /// Where the first chord does not begin on its root: "right hand from B up". It stands under its symbol, and that position is judged.
+    let begins: String?
 
     /// `start`: which form the first chord takes. A short one comes several times, and all ends on the tonic, or in the key it goes to. `isFree`: without a beat a chord is struck once,
     /// however many bars it has, and one chord alone does not come again.
     init?(_ progression: Progression, _ voicing: Voicing, in key: MusicKey, tempo: Int, rounds: Int = 2, pattern: Harmony.Pattern = .held, own accompaniment: Accompaniment? = nil, start: Int = 0, isFree: Bool = false, on room: Room = .whole) {
         let chords = Self.chords(progression, rounds, endsHome: false, isFree: isFree), bars = Self.bars(chords)
         guard let first = voicing.voiced(progression.chords + [chords.last!], in: key, start: start, bars: Self.bars(progression.chords + [chords.last!]), on: room) else { return nil }
+        begins = voicing.begins(first[0], progression.chords[0], in: key)
         // Each round has the same notes.
         let voiced = chords.indices.map { index in index == chords.count - 1 && chords.last!.text != progression.chords.last!.text ? first.last! : first[index % progression.chords.count] }
         (self.progression, self.voicing, self.key, style, drums) = (progression, voicing, key, nil, [])
         var sheet = Sheet(), symbols: [(Int, String, String, String)] = [], tensions: [(Int, Set<Int>)] = [], bass: [(Int, Int, Int)] = [], positions: [Positions] = [], tick = 0
         (sheet.tempo, sheet.isMinor) = (tempo, key.isMinor)
+        let ways = voicing.ways(chords, in: key)
         for (index, (chord, hands)) in zip(chords, voiced).enumerated() {
             symbols.append((tick, chord.symbol(in: key), chord.text, voicing.shown(hands, chord, in: key)))
             tensions.append((tick, Voicing.tensions(chord, in: key)))
-            if !voicing.near.isEmpty { positions.append(.init(tick: tick, staves: voicing.near, forms: voicing.positions(hands, chord, in: key))) }
+            if !voicing.near.isEmpty { positions.append(.init(tick: tick, staves: voicing.near, forms: voicing.positions(hands, chord, in: key), isNamed: index == 0 && begins != nil, way: ways[index])) }
             let root = chord.low(in: key), low = 36 + (Sheet.Pitch(step: root.letter, alter: root.alter).key + 8) % 12 - 8
             bass.append((low < 33 ? low + 12 : low, tick, tick + 480 * chord.beats))
             // The hand that has the chord; roots are held.
@@ -480,7 +501,7 @@ struct HarmonyExercise {
         sheet.bars = (0..<count).map { Sheet.Bar(voices: [Sheet.Voice(staff: 0, events: own.hands[0][$0]), Sheet.Voice(staff: 1, events: own.hands[1][$0])]) }
         (sheet.bars[0].sharps, sheet.bars[0].time) = (key.sharps, style.metre.time)
         if style.isSwung { sheet.bars[0].swing = 8 }
-        (self.progression, voicing, self.key, self.style) = (progression, style.voicing, key, style)
+        (self.progression, voicing, self.key, self.style, begins) = (progression, style.voicing, key, style, nil)
         // On the held chord at the end there is one stroke of the drums.
         (self.sheet, self.symbols, bass, positions) = (sheet, symbols, own.bass, [])
         drums = own.drums.filter { $0.tick <= tick - whole }
