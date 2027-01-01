@@ -269,6 +269,12 @@ struct Rhythm: Codable, Equatable {
         return skill == nil && ratio == nil ? nil : (skill, ratio, way)
     }
 
+    /// How far its way to play is on the way from the written rhythm alone to real pieces.
+    static func step(_ item: String) -> Int {
+        guard let (_, ratio, way) = split(item) else { return 0 }
+        return way == piece ? 9 : ratio == nil ? way : way == 0 ? 1 : notes
+    }
+
     static func name(_ item: String) -> String? {
         guard let (skill, ratio, way) = split(item) else { return nil }
         return (skill?.name ?? ratio!.name) + (way == piece ? ", in real pieces" : ratio != nil ? ["", ", on simple notes"][min(1, way)] : ["", "", ", beat in the other hand", ", both hands", "", ", on simple notes"][min(5, way)])
