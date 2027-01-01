@@ -93,10 +93,12 @@ import Testing
         try await app.wait(5, "the app's verdict") { told(app)?.hasPrefix("You: incorrect. The app: ") == true }
         #expect(lines(app).contains { $0.value?.hasPrefix("green ") == true })
         look(app)
+        // The music goes on only as the page is looked at: on a full Mac the whole count passed between two looks.
+        Clock.now = Clock.now; defer { Clock.release() }
         Drawn.step("pedal")
         try await app.wait(6, "it does not go on") { isGone(app) }
         // After what was wrong comes the same in free tempo, which has no count and waits for the first key, or something new with its count. What the app plays first has none.
-        if subject != .byEar { try await app.wait(6, "nothing comes after it") { app.one("Done", .button) != nil || app.one("Count ", begins: true) != nil } }
+        if subject != .byEar { try await app.wait(6, "nothing comes after it") { Clock.now += 0.1; return app.one("Done", .button) != nil || app.one("Count ", begins: true) != nil } }
         try await app.close()
     }
 
