@@ -349,26 +349,48 @@ import Testing
         try await end(app)
     }
 
+    /// How long the whole app stood still at most, on a full Mac: none of its threads ran.
+    private final class Gaps: @unchecked Sendable {
+        private let lock = NSLock(), timer = DispatchSource.makeTimerSource(queue: .global(qos: .userInteractive))
+        private var last = ProcessInfo.processInfo.systemUptime, most = 0.0
+        init() {
+            timer.schedule(deadline: .now(), repeating: 0.01)
+            timer.setEventHandler { [self] in lock.withLock { let now = ProcessInfo.processInfo.systemUptime; (most, last) = (max(most, now - last), now) } }
+            timer.resume()
+        }
+        func end() -> Double { timer.cancel(); return lock.withLock { max(most, ProcessInfo.processInfo.systemUptime - last) } }
+    }
+
     /// The small one sends one time stamp with all its keys, as the real one does by Bluetooth: played in time, it is in time.
+    /// Its keys count when they come, so those that come while the whole app stands still are late by right, and nobody can tell it: an exercise with such a moment shows nothing, and another one is played.
     @Test func itsClockStands() async throws {
         defer { Drawn.step("goes") }
-        let app = try await bare()
-        Drawn.step("add S")
-        try await app.see("New keyboard: SMK25Mini", within: long)
-        try await app.tap("Pair")
-        try await app.see("SMK25Mini, Connected", within: long)
-        for step in ["stands", "loud", "perfect", "exact"] { Drawn.step(step) }
-        try await app.scroll(to: Subject.technique.title, .button)
-        try await app.tap(Subject.technique.title)
-        try await app.see("Start", within: long)
-        try await app.tap("Start")
-        try await app.see("Begin", within: long)
-        Drawn.step("pedal")
-        try await app.see("Pause", within: long)
-        try await app.wait(40, "what was played in time is not in time") { app.all.contains { $0.label!.contains(#/Accuracy (9\d|100)%/#) } }
-        picture(app, "its clock stands")
-        Drawn.step("silent")
-        try await end(app)
+        var accuracy: Int?, stood: [Double] = []
+        while accuracy == nil, stood.count < 5 {
+            let app = try await bare()
+            Drawn.step("add S")
+            try await app.see("New keyboard: SMK25Mini", within: long)
+            try await app.tap("Pair")
+            try await app.see("SMK25Mini, Connected", within: long)
+            for step in ["stands", "loud", "perfect", "exact"] { Drawn.step(step) }
+            try await app.scroll(to: Subject.technique.title, .button)
+            try await app.tap(Subject.technique.title)
+            try await app.see("Start", within: long)
+            try await app.tap("Start")
+            try await app.see("Begin", within: long)
+            let gaps = Gaps()
+            Drawn.step("pedal")
+            try await app.see("Pause", within: long)
+            func shown() -> Int? { app.all.lazy.compactMap { $0.label!.firstMatch(of: #/Accuracy (\d+)%/#).flatMap { Int($0.1) } }.first }
+            try await app.wait(40, "no exercise was judged") { shown() != nil }
+            stood.append(gaps.end())
+            // Later than this a note is no longer green.
+            if stood.last! < 0.08 { accuracy = try #require(shown()) }
+            picture(app, "its clock stands")
+            Drawn.step("silent")
+            try await end(app)
+        }
+        #expect(try #require(accuracy, "the app stood still in each exercise: \(stood) s") >= 90, "what was played in time is not in time")
     }
 
     /// Paired by Bluetooth and then on its cable, where it has another name, it is the same keyboard and is not offered as a new one.
