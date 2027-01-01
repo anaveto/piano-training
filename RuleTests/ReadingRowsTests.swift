@@ -178,7 +178,7 @@ import Testing
         let library = try Self.library([("Four parts", "Nobody", "Parts", [level]), ("Hymns", "Nobody", "Hymns", [level])]), parts = try #require(library.styles["Four parts"]), hymns = try #require(library.styles["Hymns"])
         #expect(parts.map(library.id) == ["w0:1-1", "w0:1-1/3", "w0:1-1/4", "w0:1-1/c"] && hymns.map(library.id) == ["w1:1-1"])
         #expect(parts.map { library.level($0, sharps: 0) } == levels && hymns.map { library.level($0, sharps: 0) } == [levels[0]])
-        #expect(parts.map(library.title) == ["", ", on three staves", ", on four staves", ", on four staves with alto and tenor clefs"].map { "Nobody: A piece, bar 1" + $0 })
+        #expect(parts.map { library.title($0) } == ["", ", on three staves", ", on four staves", ", on four staves with alto and tenor clefs"].map { "Nobody: A piece, bar 1" + $0 })
     }
 
     /// Who wants to read more staves gets them alone.
