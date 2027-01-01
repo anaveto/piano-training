@@ -60,7 +60,7 @@ import Testing
     @Test func playedByItself() async throws {
         Made.begin()
         Made.piece(2, hasLeft: false)
-        Drawn.step("perfect")
+        for step in ["perfect", "exact"] { Drawn.step(step) }
         let app = try await Visit()
         try await open(app, 2)
         try await app.tap("Listen"); try await app.see("Stop"); try await app.tap("Stop"); try await app.see("Listen")
@@ -73,7 +73,7 @@ import Testing
         try await app.tap("Get faster when perfect")
         #expect(app.one("Metronome")?.traits.contains(.selected) == true, "only with a beat there is a speed")
         try await app.tap("Play")
-        try await app.wait(60, "faster after a clean one") { app.all.contains { $0.label!.contains("now 86") } }
+        try await app.wait(60, "faster after a clean one") { app.all.contains { $0.label!.contains("now 100") } }
         try await app.back()
         try await app.see("Fastest clean: 80", begins: true)
         try await app.close()
@@ -97,7 +97,7 @@ import Testing
         func top() -> (line: Int, at: CGFloat) {
             app.all.filter { $0.label!.hasPrefix("Line ") && $0.frame.minY > page.minY }.min { $0.frame.minY < $1.frame.minY }.map { (Int($0.label!.dropFirst(5).prefix { $0.isNumber }) ?? 0, $0.frame.minY) } ?? (0, 0)
         }
-        try await app.wait(60, "line \(line) at the top") { app.one("Pause") != nil && top().line >= line && top().at < 150 }
+        try await app.wait(60, "line \(line) at the top") { app.one("Pause") != nil && top().line >= line && top().at < 206 }
         // It has come to rest there.
         var played = top(), since = Date.now
         try await app.wait(3, "the lines rest") {
@@ -127,6 +127,7 @@ import Testing
             }
         }
         CFRunLoopAddObserver(CFRunLoopGetMain(), turns, .commonModes)
+        Places.listen(); defer { Places.seen = nil }
         try await app.tap("Pause")
         try await app.wait(5, "no break") { watch.drawn.count == 12 && !stood.isEmpty }
         ticks.invalidate()
@@ -135,6 +136,9 @@ import Testing
         for (number, picture) in watch.drawn.prefix(4).enumerated() { Attachment.record([UInt8](picture.pngData()!), named: "break \(line) of \(bars) \(number).png") }
         #expect(now.line == played.line && abs(now.at - played.at) < 1, "line \(played.line) stood at \(played.at), in the break line \(now.line) at \(now.at)")
         #expect(stood.allSatisfy { $0.line == played.line && abs($0.at - played.at) < 1 }, "other lines were seen first: \(stood)")
+        // A picture of the screen may fall between any two of them, which on a full Mac it did in two of 17 breaks.
+        let place = try #require(app.drawn.views(UIScrollView.self).first).contentOffset.y, places = Places.seen ?? []
+        #expect(places.isEmpty == (line == 1) && places.allSatisfy { $0 == place }, "seen at \(places) before \(place)")
         // What is drawn: the dark points of each strip of the page.
         func strips(_ picture: UIImage) -> [Int] { stride(from: page.minY, to: page.maxY, by: 50).map { picture.count(in: CGRect(x: 0, y: $0, width: page.width, height: 50)) { $0 + $1 + $2 < 300 } } }
         let last = strips(app.drawn.picture), all = watch.drawn.map(strips)
@@ -303,4 +307,26 @@ import Testing
         try await app.wait(5, "its row") { app.all.contains { $0.label!.contains(entry.title) } }
         try await app.close()
     }
+}
+
+/// Each place that the app gives a scroll view that can be seen, from the moment when it lets it be seen.
+@MainActor private enum Places {
+    static var seen: [CGFloat]?
+    static func listen() { _ = hook; seen = [] }
+
+    private static func scroll(in layer: CALayer) -> UIScrollView? { layer.delegate as? UIScrollView ?? layer.sublayers?.lazy.compactMap { scroll(in: $0) }.first }
+    private static let hook: Void = {
+        let opacity = #selector(setter: CALayer.opacity), fades = class_getInstanceMethod(CALayer.self, opacity)!
+        let fade = unsafeBitCast(method_getImplementation(fades), to: (@convention(c) (CALayer, Selector, Float) -> Void).self)
+        method_setImplementation(fades, imp_implementationWithBlock({ layer, value in
+            if Thread.isMainThread { MainActor.assumeIsolated { if seen != nil, layer.opacity < 0.01, value > 0.01, let own = scroll(in: layer) { seen?.append(own.contentOffset.y) } } }
+            fade(layer, opacity, value)
+        } as @convention(block) (CALayer, Float) -> Void))
+        let bounds = #selector(setter: UIView.bounds), moves = class_getInstanceMethod(UIScrollView.self, bounds)!
+        let move = unsafeBitCast(method_getImplementation(moves), to: (@convention(c) (UIScrollView, Selector, CGRect) -> Void).self)
+        method_setImplementation(moves, imp_implementationWithBlock({ view, rect in
+            MainActor.assumeIsolated { if seen?.isEmpty == false { seen?.append(rect.minY) } }
+            move(view, bounds, rect)
+        } as @convention(block) (UIScrollView, CGRect) -> Void))
+    }()
 }

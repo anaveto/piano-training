@@ -244,19 +244,42 @@ struct Question {
     var notes: [Int] { answer.joined().map(\.key) }
     /// The keyboard has too few keys to tell the octave, or a key is asked for and no note: any one is right, also of what has to be read.
     var isAfloat = false
-    /// What has to be struck lies on the keys that there are: a line and two voices as a whole, of all else each moment by itself.
+    /// What has to be struck lies on the keys that there are: what was heard as a whole, of Theory all but a line each moment by itself.
     func fits(_ room: Room) -> Bool {
-        if room.isWhole || side != nil || tune != nil || isTapped { return true }
-        return isLine || isRow || kind == .voices ? room.fits(notes) : answer.allSatisfy { room.fits($0.map(\.key)) }
+        if room.isWhole || tune != nil || isTapped { return true }
+        return kind.isTheory && !isLine ? answer.allSatisfy { room.fits($0.map(\.key)) } : room.fits(reach)
     }
-    /// All of it so many octaves higher: whether a note is higher or lower than another one can be told only where there are keys on both sides of it.
-    func lifted(by octaves: Int) -> Question {
-        func up(_ all: [[Written]]) -> [[Written]] { all.map { $0.map { Written(step: $0.step + 7 * octaves, alter: $0.alter) } } }
+    /// The keys that it takes. Whether a note is higher or lower than another one can be told only where there are keys on both sides of that one.
+    private var reach: [Int] { side == nil ? (answer + given).joined().map(\.key) : given.joined().flatMap { [$0.key - 3, $0.key + 3] } + notes }
+    /// On the keys as they are now, on the page and as it sounds: what the app plays is what has to be found. A note that is read from its clef stays on its line, and so does a passage of a real piece.
+    @MainActor func lying(on room: Room) -> Question {
+        guard !room.isWhole, tune == nil, example == nil, choices.isEmpty else { return self }
         var next = self
-        (next.answer, next.given) = (up(answer), up(given))
-        next.sounds = sounds.map { Sheet.Sounding(key: $0.key + 12 * octaves, on: $0.on, off: $0.off, velocity: $0.velocity) }
+        guard clef == nil, room.fits(reach) else {
+            for (_, moment) in Dictionary(grouping: sounds.indices, by: { sounds[$0].on }) {
+                let place = room.lying(moment.map { sounds[$0].key })
+                for index in moment { next.sounds[index] = sounds[index].at(place(sounds[index].key)) }
+            }
+            return next
+        }
+        let octaves = room.lift(reach.min() ?? 0, reach.max() ?? 0) / 12
+        if octaves == 0 { return self }
+        (next.answer, next.given) = (answer.map { $0.map { $0.up(octaves) } }, given.map { $0.map { $0.up(octaves) } })
+        // The chords that tell the key before a note stay where they are.
+        for index in sounds.indices where kind != .degree || index == sounds.count - 1 { next.sounds[index] = sounds[index].at(sounds[index].key + 12 * octaves) }
         if let side, let first = next.given.first?.first, let second = next.answer.first?.first { next.says = Self.says(side, first, second) }
+        // The other hand goes along only where it would not lie below any more.
+        let low = next.notes.min() ?? 0
+        next.parts = parts.enumerated().map { staff, own in
+            hand == nil || staff == hand || own.contains { $0.notes.contains { $0.key >= low } } ? own.map { Part(notes: $0.notes.map { $0.up(octaves) }, start: $0.start, end: $0.end) } : own
+        }
+        if isRow || isLine, let hand, parts.indices.contains(hand) { next.write(line: next.parts[hand]) }
         return next
+    }
+    /// A line by itself stands in the clef that it lies in.
+    private mutating func write(line: [Part]) {
+        let keys = line.flatMap { $0.notes.map(\.key) }, isLow = keys.reduce(0, +) < 60 * keys.count
+        (parts, hand) = (isLow ? [[], line] : [line], isLow ? 1 : 0)
     }
     private static func says(_ side: Int, _ first: Written, _ second: Written) -> String {
         "\(["Lower", "The same", "Higher"][side + 1]): \(Chord.name(first))\(first.step / 7) – \(Chord.name(second))\(second.step / 7)"
@@ -407,8 +430,8 @@ extension Question {
     init(row notes: [Int]) {
         self.init(item: "x\(notes.count)", kind: .melody, key: MusicKey(rawValue: 7))
         answer = notes.map { [Written(key: $0)] }
-        let line = answer.enumerated().map { Part(notes: $1, start: 480 * $0, end: 480 * $0 + 480) }, isLow = notes.reduce(0, +) < 60 * notes.count
-        (parts, hand, isRow) = (isLow ? [[], line] : [line], isLow ? 1 : 0, true)
+        isRow = true
+        write(line: answer.enumerated().map { Part(notes: $1, start: 480 * $0, end: 480 * $0 + 480) })
         says = answer.map { Chord.name($0[0]) }.joined(separator: " ")
     }
 

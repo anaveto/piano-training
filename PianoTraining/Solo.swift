@@ -51,6 +51,8 @@ struct Solo: Codable, Equatable {
     var first = 70
     var most = 120
     var step = 5
+    /// The app goes no slower by itself, in beats a minute; 0: no limit of its own.
+    var slowest = 0
 
     /// "I-V-vi-IV:tones", as they are listed.
     var groups: [String] { Progression.all.filter { progressions.contains($0.id) }.flatMap { own in SoloWay.allCases.filter { ways.contains($0) && $0.suits(own) }.map { "\(own.id):\($0.rawValue)" } } }
@@ -111,7 +113,7 @@ struct SoloExercise {
     let bars: Int
     let backing: [Note]
     /// Of the fours: what the app plays, and in which bars.
-    let phrases: [Note]
+    private(set) var phrases: [Note]
     let motif: Motif?
     let isSwung: Bool
     /// The line to copy, once round, its beats from 0 on; how many beats that is, how long it is copied, and how long the app plays or counts before the first bar.
@@ -123,6 +125,13 @@ struct SoloExercise {
     private var rest = 3.0
     /// The right hand's keys begin here, where both hands play: what lies below is not its line. On few keys there is one line, wherever it lies.
     var middle = 60
+
+    /// What the app plays to be copied or answered lies on the keys as they are now.
+    @MainActor mutating func lie(on room: Room) {
+        let place = room.lying((line + phrases).map(\.key))
+        for index in line.indices { line[index].key = place(line[index].key) }
+        for index in phrases.indices { phrases[index].key = place(phrases[index].key) }
+    }
 
     var beats: Double { Double(4 * bars) }
     /// Where something sounds first: the line that the app plays alone, or the first bar.
@@ -165,7 +174,7 @@ struct SoloExercise {
     struct Plan { var listens = true, matches = 1, frees = 1, along = true, rest = 3 }
 
     /// `turn`: which motif, or how the app's phrases go.
-    init(_ progression: Progression, _ way: SoloWay, in key: MusicKey, bars least: Int = 16, turn: Int = 0, chords plays: Bool = true, bass low: Bool = true, plan: Plan? = nil, count: Int = 4) {
+    init(_ progression: Progression, _ way: SoloWay, in key: MusicKey, bars least: Int = 16, turn: Int = 0, chords plays: Bool = true, bass low: Bool = true, plan: Plan? = nil, count: Int = 4, on room: Room = .whole) {
         let once = max(1, Int((4 / Double(progression.bars)).rounded(.up))), plan = way == .fours ? nil : plan
         let rounds = plan.map { max(1, $0.matches + $0.frees) * once } ?? max(1, Int((Double(way == .fours ? max(16, least) : least) / Double(progression.bars)).rounded(.up)))
         let all = Array(repeating: progression.chords, count: rounds).flatMap { $0 }
@@ -232,10 +241,10 @@ struct SoloExercise {
         }
         guard let plan else {
             self.backing = backing
-            phrases = way == .fours ? Self.phrases(moments, bars, turn) : []
+            phrases = way == .fours ? Self.phrases(moments, bars, turn, room.window(60...84)) : []
             return
         }
-        let round = Double(4 * once * progression.bars), line = Self.line(moments.filter { $0.from < round }, once * progression.bars, way, motif, turn)
+        let round = Double(4 * once * progression.bars), line = Self.line(moments.filter { $0.from < round }, once * progression.bars, way, motif, turn, room)
         (self.round, self.line, rest) = (round, line, Double(plan.rest))
         (copied, lead) = (round * Double(plan.matches), (plan.listens ? round : 0) + Double(count))
         func moved(_ notes: [Note], _ beats: Double) -> [Note] { notes.map { Note(key: $0.key, on: $0.on + beats, off: $0.off + beats, force: $0.force) } }
@@ -265,13 +274,15 @@ struct SoloExercise {
     }
 
     /// A line to copy, of the notes that this way of playing asks for: few notes, the same rhythm in each bar, and small steps from one to the next.
-    private static func line(_ moments: [Moment], _ bars: Int, _ way: SoloWay, _ motif: Motif?, _ turn: Int) -> [Note] {
-        var out: [Note] = [], last = 72
+    private static func line(_ moments: [Moment], _ bars: Int, _ way: SoloWay, _ motif: Motif?, _ turn: Int, _ room: Room) -> [Note] {
+        // A motif goes on from its first note, farther up than down.
+        let window = room.window(62...81, under: way == .motif ? 3 : 0, over: way == .motif ? 8 : 0), (low, high) = (window.lowerBound, window.upperBound), middle = (low + high + 1) / 2
+        var out: [Note] = [], last = middle
         func moment(_ beat: Double) -> Moment { moments[moments.lastIndex { $0.from <= beat } ?? 0] }
         func nearest(_ classes: Set<Int>, not old: Int? = nil) -> Int {
-            let open = (62...81).filter { classes.contains($0 % 12) && $0 != old }
+            let open = window.filter { classes.contains($0 % 12) && $0 != old }
             // Back to the middle from the edges.
-            return open.min { (abs($0 - last) + (abs($0 - 72) > 7 ? 3 : 0), $0) < (abs($1 - last) + (abs($1 - 72) > 7 ? 3 : 0), $1) } ?? last
+            return open.min { (abs($0 - last) + (abs($0 - middle) > 7 ? 3 : 0), $0) < (abs($1 - last) + (abs($1 - middle) > 7 ? 3 : 0), $1) } ?? last
         }
         let rhythms: [[Double]] = way == .few ? [[0, 1, 2], [0, 1.5, 2], [0, 0.5, 1, 2], [0, 1, 1.5, 2.5]] : way == .scale || way == .altered ? [[0, 1, 2, 3], [0, 1, 2], [0, 1, 1.5, 2], [0, 0.5, 1, 2]] : [[0, 2], [0, 1, 2], [0, 2, 3]], rhythm = rhythms[turn % rhythms.count]
         var isRising = true
@@ -285,13 +296,13 @@ struct SoloExercise {
                 continue
             }
             if let motif, way == .motif {
-                let own = moment(from + motif.beats[0]), scale = (50...96).filter { own.scale.contains($0 % 12) }, begin = nearest(own.tones)
+                let own = moment(from + motif.beats[0]), scale = (low - 12...high + 15).filter { own.scale.contains($0 % 12) }, begin = nearest(own.tones)
                 let place = scale.firstIndex(of: begin)!
                 for (index, beat) in motif.beats.enumerated() {
                     let to = index + 1 < motif.beats.count ? motif.beats[index + 1] : min(4, motif.end.rounded())
                     // Over a chord that came in the middle of the bar its nearest note.
                     let key = scale[place + motif.steps[index]], here = moment(from + beat), fits = here.scale.contains(key % 12) ? key : (-2...2).map { key + $0 }.filter { here.scale.contains($0 % 12) }.min { abs($0 - key) < abs($1 - key) }!
-                    out.append(Note(key: fits, on: from + beat, off: from + to, force: 1.25))
+                    out.append(Note(key: room.isPart ? room.near(fits) : fits, on: from + beat, off: from + to, force: 1.25))
                 }
                 last = begin
                 continue
@@ -306,7 +317,7 @@ struct SoloExercise {
                     last = nearest(own.altered, not: last)
                 } else if isStrong || way == .tones { last = nearest(own.tones, not: last) } else {
                     // A step up or down in the scale.
-                    if last > 77 { isRising = false } else if last < 66 { isRising = true }
+                    if last > high - 4 { isRising = false } else if last < low + 4 { isRising = true }
                     last = (1...3).map { isRising ? last + $0 : last - $0 }.first { own.scale.contains($0 % 12) } ?? nearest(own.scale, not: last)
                 }
                 out.append(Note(key: last, on: from + beat, off: from + (index + 1 < beats.count ? beats[index + 1] : 4), force: 1.25))
@@ -316,8 +327,8 @@ struct SoloExercise {
     }
 
     /// Eighths and quarters in the scale of each chord, with a note of the chord on each strong beat, by steps where they can be.
-    private static func phrases(_ moments: [Moment], _ bars: Int, _ seed: Int) -> [Note] {
-        var state = UInt64(seed &* 7919 &+ 17), out: [Note] = [], last = 72
+    private static func phrases(_ moments: [Moment], _ bars: Int, _ seed: Int, _ window: ClosedRange<Int>) -> [Note] {
+        var state = UInt64(seed &* 7919 &+ 17), out: [Note] = [], last = (window.lowerBound + window.upperBound + 1) / 2
         func random(_ count: Int) -> Int {
             state = state &* 6364136223846793005 &+ 1442695040888963407
             return Int((state >> 33) % UInt64(count))
@@ -328,10 +339,10 @@ struct SoloExercise {
                 let isEnd = bar == part + 3, rhythm = isEnd ? [0, 1, 2] : rhythms[random(rhythms.count)]
                 for (index, beat) in rhythm.enumerated() {
                     let on = Double(4 * bar) + beat, moment = moments[moments.lastIndex { $0.from <= on } ?? 0], isStrong = beat.truncatingRemainder(dividingBy: 2) == 0
-                    let open = (60...84).filter { (isStrong ? moment.tones : moment.scale).contains($0 % 12) && $0 != last }
+                    let open = window.filter { (isStrong ? moment.tones : moment.scale).contains($0 % 12) && $0 != last }
                     let near = open.sorted { (abs($0 - last), $0) < (abs($1 - last), $1) }
                     // Mostly the nearest ones, back to the middle from the edges.
-                    let key = last > 80 ? near.first { $0 < last }! : last < 63 ? near.first { $0 > last }! : near[random(index == 0 ? 4 : 2)]
+                    let back = last > window.upperBound - 4 ? near.first { $0 < last } : last < window.lowerBound + 3 ? near.first { $0 > last } : nil, key = back ?? near[random(min(near.count, index == 0 ? 4 : 2))]
                     let next = index + 1 < rhythm.count ? Double(4 * bar) + rhythm[index + 1] : Double(4 * bar) + (isEnd ? 3.5 : 4)
                     out.append(Note(key: key, on: on, off: next - 0.05, force: 1.25))
                     last = key

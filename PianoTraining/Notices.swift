@@ -11,6 +11,10 @@ final class Notices {
     struct Notice: Identifiable {
         let id: String, text: String
         var icon = "bell", button: String?, action: () -> Void = {}
+
+        /// What a pop-up offers, each with the pedal or the key that does the same.
+        struct Choice: Equatable { let name: String, act: Act }
+        var choices: [Choice] { button.map { [Choice(name: "Not now", act: .left), Choice(name: $0, act: .right)] } ?? [Choice(name: "Go on", act: .confirm)] }
     }
 
     private(set) var open: Notice?
@@ -62,11 +66,15 @@ final class Notices {
         log.notice("notice \(next.id, privacy: .public)\(self.holds ? ", waits" : "", privacy: .public): \(next.text, privacy: .public)")
         guard !holds else { return true }
         task = Task {
-            guard (try? await Task.sleep(for: .seconds(settings.noticeSeconds))) != nil, !Task.isCancelled else { return }
+            try? await Clock.wait(Double(settings.noticeSeconds))
+            guard !Task.isCancelled else { return }
             dismiss()
         }
         return false
     }
+
+    /// Drawn upwards, so far as the finger would go, it is thrown away.
+    func drawn(_ height: Double) { if height < -30 { dismiss() } }
 
     func dismiss() {
         guard let open else { return }

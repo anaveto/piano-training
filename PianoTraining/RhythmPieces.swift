@@ -64,7 +64,7 @@ extension Rhythm {
 
     /// An extract with it, in the key in which it was written, about as hard as `level`. `tempo`: beats a minute where a beat has three notes at most; slower where it has more, down to half,
     /// but for `isExact`. `hand`: this hand has the rhythm and plays alone, the app plays the other one.
-    static func exercise(_ item: String, level: Double, in keys: Set<MusicKey> = [], hand: Int? = nil, metres: Set<Metre> = [], not last: String? = nil, tempo: Double, isExact: Bool = false, on room: Room = .whole, _ library: Library = .shared, _ book: RhythmBook = .shared) -> RhythmExercise? {
+    static func exercise(_ item: String, level: Double, in keys: Set<MusicKey> = [], hand: Int? = nil, metres: Set<Metre> = [], not last: String? = nil, tempo: Double, isExact: Bool = false, least: Int = 0, on room: Room = .whole, _ library: Library = .shared, _ book: RhythmBook = .shared) -> RhythmExercise? {
         // Until all extracts are measured, once for each edition of the music, each one is unpacked to be measured: some of them are enough.
         var open = 40
         func fits(_ row: RhythmBook.Row) -> Bool {
@@ -79,7 +79,7 @@ extension Rhythm {
         let extract = library.extracts[row.extract], metre = extract.metre.split(separator: "/").compactMap { Int($0) }
         guard metre.count == 2 else { return nil }
         // As on simple notes: quarters, but dotted ones in 6/8, also where a page is counted in halves; quarters where beats of two and of three eighths follow each other.
-        let share = row.isUneven ? 1 : Piece.quarters(metre[0], metre[1]), tempo = isExact ? tempo : tempo * min(1, max(0.5, 3.2 / Double(row.density)))
+        let share = row.isUneven ? 1 : Piece.quarters(metre[0], metre[1]), tempo = isExact ? tempo : max(min(Double(least), tempo), tempo * min(1, max(0.5, 3.2 / Double(row.density))))
         var sheet = Sheet()
         sheet.tempo = max(10, Int((share * tempo).rounded()))
         var next = RhythmExercise(item: item, title: name(item)!, details: [library.title(row.extract)], sheet: sheet, hand: hand, isAccompanied: hand != nil, on: .pieces, level: row.level, metre: Metre(metre[0], metre[1]), share: share)
