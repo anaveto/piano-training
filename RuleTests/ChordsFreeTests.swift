@@ -91,7 +91,10 @@ import Testing
                 return (voicing.voiced(progression.chords, in: progression.keys[0], start: start)![0].flatMap { $0.map { $0.key % 12 } }, [own.begins ?? "", own.symbols[0].form])
             }
             guard let usual = begin(0) else { continue }
-            if usual.told[0] != "" { odd.append("\(progression.id): \(usual.told)") }
+            // A close chord is on its root at first. In the ways of jazz a long row may begin elsewhere, so that each of its chords has the nearest place; then that is told, as any other beginning.
+            if usual.told[0] != "", [.close, .left, .open].contains(voicing) { odd.append("\(progression.id): \(usual.told)") }
+            let first = voicing.voiced(Array(progression.chords.prefix(1)), in: progression.keys[0])![0].flatMap { $0.map { $0.key % 12 } }
+            if usual.order == first ? usual.told[0] != "" : usual.told.allSatisfy(\.isEmpty) { odd.append("\(progression.id), at first: \(usual), \(first)") }
             for start in 1...3 { if let other = begin(start), (other.order == usual.order) != (other.told == usual.told) { odd.append("\(progression.id) \(start): \(other), \(usual)") } }
         }
         #expect(odd.isEmpty, "\(odd.count): \(odd.prefix(3))")
