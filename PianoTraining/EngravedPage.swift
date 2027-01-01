@@ -1165,7 +1165,7 @@ struct EngravedPage {
             let numbers = words.filter { word in
                 (1...2.8).contains(word.size / gap) && !words.contains { $0.text.contains(where: \.isLetter) && abs($0.y - word.y) < 0.5 * word.size && $0.left < word.right + 1.5 * word.size && $0.right > word.left - 1.5 * word.size }
             }.map { (text: $0.text, left: $0.left, right: $0.right, y: $0.y - 0.35 * $0.size) }.filter { !counts.contains(CGPoint(x: $0.left, y: $0.y)) }
-            var stacks: [String: (staff: Int, isBelow: Bool, x: Double, all: [(y: Double, text: String)])] = [:]
+            var stacks: [(staff: Int, isBelow: Bool, x: Double, at: Double, all: [(y: Double, text: String)])] = []
             for word in numbers {
                 // "3", or "4-5" where the finger changes on the key.
                 let parts = word.text.split(omittingEmptySubsequences: false) { "-–‐".contains($0) }
@@ -1182,11 +1182,15 @@ struct EngravedPage {
                     side = low.map { abs(word.y - $0) } ?? .infinity <= high.map { abs($0 - word.y) } ?? .infinity ? (0, true) : (1, false)
                 }
                 guard let side else { continue }
-                let key = "\(side.staff) \(side.isBelow) \(Int((head.glyph.x / gap / 2).rounded()))"
-                stacks[key, default: (side.staff, side.isBelow, head.glyph.x, [])].all.append((word.y, text))
+                let own = stacks.firstIndex { ($0.staff, $0.isBelow) == side && ($0.x == head.glyph.x || abs($0.at - x) < 0.8 * gap) }
+                if let own { stacks[own].all.append((word.y, text)) } else { stacks.append((side.staff, side.isBelow, head.glyph.x, x, [(word.y, text)])) }
             }
-            for stack in stacks.values {
-                let near = heads.indices.filter { abs(heads[$0].glyph.x - stack.x) < 1.5 * gap }.sorted { (heads[$0].staff, heads[$0].place) < (heads[$1].staff, heads[$1].place) }
+            for stack in stacks {
+                // Each note has the numbers that are nearest to it: the next note may be as close as the other one of a second.
+                let near = heads.indices.filter { head in
+                    let away = abs(heads[head].glyph.x - stack.x)
+                    return away < 1.5 * gap && !stacks.contains { ($0.staff, $0.isBelow) == (stack.staff, stack.isBelow) && abs(heads[head].glyph.x - $0.x) < away }
+                }.sorted { (heads[$0].staff, heads[$0].place) < (heads[$1].staff, heads[$1].place) }
                 // Where one hand takes a note of the other staff, its numbers go on to that staff.
                 let others = near.filter { heads[$0].staff != stack.staff }, own = near.filter { heads[$0].staff == stack.staff }
                 let order = stack.isBelow ? own.reversed() + (stack.staff > 0 ? others.reversed() : []) : own + (stack.staff == 0 ? others : [])

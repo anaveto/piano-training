@@ -398,6 +398,22 @@ import Testing
         #expect(events(leaf).map(\.length.actual) == [3, 3, 3, 1] && events(leaf).map { $0.pitches[0].finger } == ["2", nil, nil, nil])
     }
 
+    /// Notes close beside each other have each the number over it, wherever on the page they stand.
+    @Test(arguments: [7.5, 8.5, 9.5], [120.0, 122, 124, 126, 128]) func theFingersOfNeighbours(apart: Double, from: Double) {
+        var leaf = PrintedLines(time: "3/4")
+        leaf.note(from, 1, 4, kind: 2, dots: 1)
+        for (number, place) in [8, 4, 1].enumerated() { leaf.note(from + apart * Double(number), 0, place, up: false); leaf.word(["1", "2", "4"][number], from + apart * Double(number) + 1, 90, size: 8) }
+        #expect(events(leaf).map { $0.pitches[0].finger } == ["1", "2", "4"])
+    }
+
+    /// The numbers over a second stand one above the other, and the upper one is that of the higher note.
+    @Test(arguments: [120.0, 122, 124, 126, 128]) func theFingersOfASecond(from: Double) {
+        var leaf = PrintedLines(time: "2/4")
+        leaf.note(from, 1, 4, kind: 2); leaf.note(from, 0, [5, 4], kind: 2)
+        leaf.word("2", from + 1, 82, size: 8); leaf.word("1", from + 1, 91, size: 8)
+        #expect(events(leaf).map { $0.pitches.sorted { $0.key < $1.key }.map(\.finger) } == [["1", "2"]])
+    }
+
     /// A pedal sign that stands on a bar line, or between two strokes of one, is that of the next note; one before the line is that of the bar which ends there.
     @Test(arguments: [(296.0, [[1920], []]), (300, [[], [0]]), (301.5, [[], [0]]), (303, [[], [0]]), (310, [[], [0]])] as [(x: Double, ticks: [[Int]])], [true, false]) func aPedalAtTheBarLine(_ place: (x: Double, ticks: [[Int]]), isDown: Bool) {
         var leaf = PrintedLines()
