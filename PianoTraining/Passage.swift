@@ -493,7 +493,14 @@ final class Passage {
         let next = struck.filter { $0 != on }.map { abs(sounds($0) - sounds(on)) }.min().map { $0 * tick } ?? .infinity
         // At speed what is green would reach to the hand's next note.
         guard let tapping else { return max(0.02, min(most, next / 2)) }
-        return max(0.02, min(most, own * Double(tapping.share) / 100, next * 0.6))
+        return max(0.02, min(most, own * Double(tapping.share) / 100, next * 0.6, tapping.share < 100 ? apart(on, struck) : .infinity))
+    }
+
+    /// Long and short in one beat, 3 : 1 as a dotted eighth and a sixteenth or 2 : 1 as in a triplet, are two rhythms: the second note is green where it is nearer to its own. They lie a twelfth of a beat apart.
+    private func apart(_ on: Int, _ struck: [Int]) -> Double {
+        let beat = beats[beats.number(at: Double(on))], own = struck.filter { $0 >= beat.tick && $0 < beat.tick + beat.length }
+        guard beat.length == Piece.quarter, Set(own) == [beat.tick, on], [120, 160, 320, 360].contains(on - beat.tick) else { return .infinity }
+        return Double(beat.length) * tick / 24
     }
 
     /// The written tone that a key stands for: of the hand it lies on; in a progression of a chord that is due, in whichever octave.

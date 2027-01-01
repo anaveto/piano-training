@@ -15,8 +15,8 @@ struct Guide: Equatable {
         self.rows = rows.compactMap { head, text in text.map { Row(head: head, text: $0) } }
     }
 
-    private static let symbols = "The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note."
-    private static let further = " m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, ø m7♭5. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number, or − or +: that note a half step lower or higher. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised."
+    private static let symbols = "The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim: a low third and a low fifth. ø or m7♭5: dim with the seventh of 7, C E♭ G♭ B♭. dim7: dim with a seventh yet a half step lower, C E♭ G♭ and the key A. A letter after a slash, as in C/E, is the bass note."
+    private static let further = " m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, dim7 °7, ø m7♭5. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number: that note a half step lower or higher. − and + say the same only behind another number: C7−9 has a ♭9, C7+9 a ♯9. Right after the letter − is m and + is aug: C−9 is Cm9, C+9 is C9 with a high fifth. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised."
     private static let colours = "Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound."
     private static let freely = "What you played right turns green, and nothing is wrong. Notes that you leave out stay black."
     private static let swing = "Of two eighths, or of two sixteenths where it says 16ths, play the first one longer: about 2 : 1 at slow tempos, closer to even at fast ones."
@@ -125,7 +125,7 @@ struct Guide: Equatable {
                 "On the page": (way.group == .accompany ? "The chord symbols\(facts.shown == .notes ? " and the notes" : " over empty bars")" + (tune ? ": the app plays the tune." : ".") : "The tune, with the chord symbols above it.") + (facts.shown == .notes ? " The chords are written out." : " Only the first chord is written out, to show where to begin." + later) + (way == .walking ? " The bass line is written." : way == .fills ? " The fills are written out." : ""),
                 "What to play": task,
                 "What the app plays": tune ? "The tune" + (bass ? ", and the bass note of each chord." : ".") : bass ? "The bass note of each chord." : "Only the metronome.",
-                "Chord symbols": symbols + further + ([.position, .left, .shell].contains(way) ? " Leave that bass note out here: a bass player would play it." : ""),
+                "Chord symbols": symbols + further + (way == .position ? " Leave that bass note out here: a bass player would play it." : [.rootless, .spread].contains(way) ? " Leave that bass note out here: the app plays it." : way == .left ? " Over a bass note that is not in the chord its root may be left out: Dm7/G is G F A C." : ""),
                 "“Swing” over the music": facts.isSwung ? swing + " To play a tune without it: Tunes, on the page of Lead sheets." : nil,
                 "Even or swung": facts.isEither ? either + " To be asked for swing: Tunes, on the page of Lead sheets." : nil,
                 "What counts": "The right keys, those of the chords\(place(settings.exact, way == .fills || voicing?.near.isEmpty == false).dropFirst()), on the beat, and held until the next chord.\([.bass, .roots].contains(way) ? "" : doubled(settings.exact)) " + colours,
@@ -150,12 +150,15 @@ struct Guide: Equatable {
                 ?? (!settings.autoRhythm && settings.rhythm.kind == .echo ? "Listen, then play the same rhythm, " : way == 1 ? "Play the written rhythm with one hand, " : [2, Rhythm.notes].contains(way) ? "One hand plays the rhythm, the other the beat, " : "Each hand plays its own rhythm, ") + keys
             return Guide("Rhythm: \(skill?.name ?? ratio?.name ?? "")", task, [
                 "On the page": "The upper staff is for the right hand, the lower one for the left. " + (isReal ? "Bars from a real piece that have this rhythm, different ones each time. " + (settings.autoRhythm ? "As they go well, the bars around the rhythm get harder." : "“How hard” sets how hard they are; at first as hard as Automatic has come.") + " If only one hand plays, the app plays the other one." : facts.hasKeys ? "The keys count, too." : "You can play any key: from \(split) up it counts as the right hand."),
-                "The tempo": skill?.group != .tempo ? nil : "It changes evenly from the word above the staves. rit., ritardando: gradually slower. accel., accelerando: gradually faster. The number is the tempo it leads to; a tempo: straight back to the first tempo. "
+                "What it is": (skill?.about ?? ratio?.about).map { $0.prefix(1).uppercased() + $0.dropFirst() + "." },
+                "Swing": skill?.swings == true && !isReal ? "The two eighths of a beat are written alike, but the first lasts \(settings.rhythm.swing)% of the beat and the second \(100 - settings.rhythm.swing)%. At 67% that is as the first and the last of three triplet notes. Played even, the second one is early." : nil,
+                "The letters under the title": ratio?.grid == nil || isReal ? nil : "B both hands, R right, L left, in equal parts of the time.",
+                "The tempo": skill?.group != .tempo ? nil : "It changes evenly from the word above the staves. rit., ritardando: gradually slower. accel., accelerando: gradually faster. The number is the tempo it leads to\(isReal ? "; the app sets it, the score has only the word" : ""). a tempo: straight back to the first tempo. "
                     + (skill!.id == "alone" ? "While it changes, the metronome ticks only on the first beat of each bar: you keep the rest." : "The metronome follows."),
-                "The metronome": settings.divides && !facts.waits ? "Below \(settings.divideBelow) beats a minute it also ticks between the beats, lighter and higher, dividing them as the rhythm does." : nil,
-                "What counts": "When you press each key, against the beat, and how long you hold it. " + (settings.rhythm.judgesEvenness ? "Each note is also compared with those around it. " : "") + colours,
+                "The metronome": settings.divides && !facts.waits ? "Below \(settings.divideBelow) beats a minute it also ticks softly between the beats, dividing them as the rhythm does." : nil,
+                "What counts": "When you press each key, against the beat, and how long you hold it. Up to \(settings.rhythm.timing) ms early or late is green, less between fast notes; what is more than twice as far off does not count. " + (settings.rhythm.judgesEvenness && !isReal ? "Each note is also compared with those around it. " : "") + colours,
                 "How it goes on": facts.pushes ? climb : isReal && !facts.isCheckUp ? stays(settings) : !settings.autoRhythm && settings.rhythm.kind == .echo ? stays(settings, isHeard: true) : steady,
-                "In which order": "What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first."])
+                "In which order": "What comes most often in the piano pieces that the app has comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first."])
         case .technique:
             guard let drill = Drill.split(item).flatMap({ Drill($0.group) }) else { return nil }
             let page: String? = settings.autoTechnique || settings.technique.page == .notes ? nil
@@ -228,8 +231,11 @@ struct Guide: Equatable {
                 "Trading fours": fours ? "The app plays four bars, and the sign at the top counts you in. Then you answer with four, and so on." : nil,
                 "How it goes on": settings.once || bars.most == 1 || !fours && own.matches == 0 ? nil : "If \(fours ? "it" : "the line you copied") was \(bars.first)% right or more the first time, the next one comes. Otherwise the same stays, in free tempo and in time in turn, until it is \(bars.enough) in time, for \(bars.most) rounds in time at most. Skip leaves it.",
                 "Chord symbols": symbols + further,
-                "Which notes": way.details.prefix(1).uppercased() + way.details.dropFirst() + "." + (facts.shown == .notes ? " They are marked in blue on the keyboard on the page; the dark ones belong to the current chord." : "") + " Orange is what the app plays, green a key you play that fits, red one that does not.",
-                "What counts": fours ? "How many notes fit." : "How much of the line was right; whether your own went on without a gap; and how many of its notes fit. There are no marks for taste.",
+                "Which notes": way.details.prefix(1).uppercased() + way.details.dropFirst() + "." + (facts.shown == .notes ? " They are marked in blue on the keyboard on the page; the dark ones belong to the current chord." : "") + ([.few, .tones].contains(way) ? "" : " Over a dominant chord before a minor one ♭9, ♯9 and ♭13 fit, too, unmarked. In a blues the blues scale of the key fits over I, IV and V: C E♭ F G♭ G B♭ in C.")
+                    + (way == .tones ? "" : " A half step on the way to a note that fits is red at first and counts when that one comes.") + " A note up to half a beat before a new chord may belong to it already. Orange is what the app plays, green a key you play that fits, yellow a note of the line that is early or late, red one that does not fit.",
+                "What counts": fours ? "How many notes fit." : "How much of the line was right; whether your own went on, without a silence of more than \(own.rest) beats; and " + (way == .guide ? "whether each new chord begins with its third or seventh, at the latest one and a half beats after it. Every note that does not fit takes something away."
+                    : way == .motif ? "in how many bars the motif comes: as many notes, in its rhythm, going up and down as it does. A bar that goes another way, or has a note that does not fit, counts half."
+                    : way == .altered ? "whether each chord that leads home gets at least one of ♭9, ♯9, ♯11 and ♭13. Every note that does not fit takes something away." : "how many of its notes fit.") + " There are no marks for taste.",
                 "From easy to hard": "One chord, two chords, whole progressions; first two notes and a rhythm, then the notes of the chord, its scale, thirds and sevenths that lead from chord to chord, trading fours, a motif, altered scales."])
         }
     }
@@ -237,12 +243,16 @@ struct Guide: Equatable {
 
 extension Guide {
     /// The words of music, each with what the texts call it and what it means, for someone who never learned them.
-    private static let glossary: [(word: String, found: [String], meaning: String)] = [
+    static let glossary: [(word: String, found: [String], meaning: String)] = [
         ("Beat", ["beat"], "the even pulse that you tap your foot to."),
         ("Bar", ["bar", "bars"], "the space between two upright lines on the page, often four beats long."),
-        ("Metre", ["metre", "metres"], "how many beats a bar has: the two numbers at the beginning, as 3 over 4."),
+        ("Metre", ["metre", "metres"], "how the beats of a bar are counted. The two numbers at the beginning, the time signature, say it. 3 over 4: three quarters, each of them a beat. 2 over 2: two halves, each of them a beat. 6 over 8: six eighths, in two beats of three."),
         ("Quarter, eighth, sixteenth", ["quarter", "quarters", "eighth", "eighths", "sixteenth", "sixteenths", "halves"], "how long a note is. In most music a quarter lasts one beat, an eighth half of it, a sixteenth a quarter of it, a half note two beats."),
         ("Dotted note", ["dotted"], "a note with a dot after it lasts half as long again."),
+        ("Rest", ["rests", "silences", "silence"], "a sign for silence. It lasts as long as the note of its name."),
+        ("Tie", ["ties", "tie", "tied"], "a curved line between two notes on the same key: the second is held, not struck."),
+        ("Triplet", ["triplet", "triplets"], "three equal notes in the time of two."),
+        ("Syncopation", ["syncopated", "syncopation"], "notes that begin between the beats and sound over the next one."),
         ("Half step", ["half step", "half steps", "whole step"], "from one piano key to the next, black or white. A whole step is two of them."),
         ("Sharp ♯ and flat ♭", ["sharp", "sharps", "flat", "flats", "♭", "signs", "sign"], "♯ makes a note a half step higher, ♭ a half step lower."),
         ("Octave", ["octave", "octaves"], "from a note to the next one with the same name, 12 half steps away."),
@@ -264,7 +274,7 @@ extension Guide {
         ("Motif", ["motif"], "a few notes with a rhythm, easy to remember, that come back in other places."),
         ("Trading fours", ["trading fours"], "taking turns, four bars each."),
         ("Mode", ["mode", "dorian", "mixolydian", "lydian", "phrygian", "locrian"], "the seven notes of a major scale, starting from another of them. Dorian: D E F G A B C D."),
-        ("Pentatonic and blues scale", ["pentatonic", "blues scale"], "five notes that fit almost everywhere, C D E G A; and the scale of the blues, C E♭ F G♭ G B♭."),
+        ("Pentatonic and blues scale", ["pentatonic", "blues scale"], "five notes of the major scale that fit over most chords of their key, C D E G A in C; and the scale of the blues, C E♭ F G♭ G B♭."),
         ("Tritone", ["tritone"], "six half steps, half an octave."),
         ("Ledger line", ["ledger line"], "a short line for a note above or below the staff."),
         ("Clef", ["clef", "clefs"], "the sign at the beginning of a line. It says which note is where."),
@@ -291,10 +301,10 @@ extension Voicing {
         case .open: "Left hand root and fifth, right hand third and root, close to the chord before."
         case .shell: "Left hand: root and seventh, or root and third, close to the chord before. The small line under the symbol says which."
         case .guide: "Left hand the root, right hand third and seventh, close to the ones before."
-        case .rootless: "Left hand: third, fifth, seventh and ninth, F A C E for Dm7, close to the chord before."
+        case .rootless: "Left hand: third, fifth, seventh and ninth, F A C E for Dm7, close to the chord before. On a dominant chord the 13 takes the place of the fifth, B E F A for G7; before a minor chord whose root lies a fifth below they are ♭9 and ♭13, B E♭ F A♭. With a ♭9 in the symbol the fifth stays, B D F A♭. ø and dim7 chords have their root in place of the ninth, C6 its sixth in place of the seventh."
         case .fourths: "Left hand: three notes about a fourth apart, close to the chord before. The small line under the symbol says which."
-        case .spread: "Left hand third and seventh, right hand ninth and fifth or thirteenth, close to the chord before."
-        case .upper: "Left hand third and seventh, right hand a triad of another root, as D over C7, close to the chord before. The small line under the symbol names it."
+        case .spread: "Left hand third and seventh, right hand ninth and fifth, close to the chord before. On a dominant chord the 13 takes the place of the fifth, unless the symbol has a ♭9; before a minor chord whose root lies a fifth below they are ♭9 and ♭13. ø and dim7 chords have their root in place of the ninth."
+        case .upper: "Left hand third and seventh, right hand a triad of another root, as D over C7, close to the chord before; on ø and dim7 it may be their own diminished triad. The small line under the symbol names it."
         case .drop2: "The chord in both hands, its second note from the top an octave lower, close to the chord before."
         }
     }
@@ -304,18 +314,18 @@ extension LeadWay {
     var task: String {
         switch self {
         case .bass: "Left hand: only the note that each symbol names."
-        case .position: "Left hand: each chord from its root up."
+        case .position: "Left hand: each chord from its root up. A 9, 11 or 13 in the symbol may be left out."
         case .roots: "Right hand the tune, left hand only the note that each symbol names."
-        case .left: "Right hand the tune, left hand each chord, close to the one before."
+        case .left: "Right hand the tune, left hand each chord, close to the one before. A 9, 11 or 13 in the symbol may be left out."
         case .shell: "Right hand the tune, left hand root and seventh, or root and third, as the small line under the symbol says, close to the chord before."
-        case .rootless: "Right hand the tune, left hand each chord without its root, close to the one before."
-        case .under: "Right hand the tune with two notes of the chord under it, left hand the bass note."
-        case .block: "Left hand the root, right hand the chord, close to the one before."
-        case .guide: "Left hand the root, right hand third and seventh, close to the ones before."
-        case .spread: "Left hand third and seventh, right hand ninth and fifth, close to the chord before."
+        case .rootless: "Right hand the tune, left hand each chord without its root, close to the one before: third, fifth, seventh and ninth. On a dominant chord such as G7 the 13 takes the place of the fifth, B E F A; before a minor chord whose root lies a fifth below they are ♭9 and ♭13, B E♭ F A♭. With sus, or a sign before its 5 or 9, a chord keeps its fifth; an 11 or 13 that the symbol names stands for it. Chords of three notes, ø and dim7 chords keep their root."
+        case .under: "Right hand the tune with two notes of the chord under it, third and seventh where it has a seventh; left hand the bass note."
+        case .block: "Left hand the root, right hand the chord, close to the one before. A 9, 11 or 13 in the symbol belongs to it."
+        case .guide: "Left hand the root, right hand third and seventh, close to the ones before. A chord of three notes has its fifth in place of the seventh, C6 its sixth."
+        case .spread: "Left hand third and seventh, right hand ninth and fifth, close to the chord before. On a dominant chord such as G7 the 13 takes the place of the fifth; before a minor chord whose root lies a fifth below they are ♭9 and ♭13. An 11 or 13 that the symbol names stands for the fifth. ø and dim7 chords have their root in place of the ninth; chords of three notes have root and fifth in the left hand, third and root in the right."
         case .stride: "Right hand the tune, left hand the bass note on the strong beats and the chord on the others."
         case .walking: "Right hand the tune, left hand the written bass line, in even steps."
-        case .fills: "Where the tune pauses, the right hand fills in with the written notes of the chord. Left hand each chord, close to the one before."
+        case .fills: "Where the tune pauses, the right hand fills in with the written notes of the chord. Left hand each chord, close to the one before. A 9, 11 or 13 in the symbol may be left out."
         }
     }
 }
@@ -325,10 +335,10 @@ extension SoloWay {
         switch self {
         case .tones: "Play a line from the notes of the current chord."
         case .scale: "Play a line from the scale that goes with each chord."
-        case .guide: "Begin each new chord with its third or seventh."
+        case .guide: "Begin each new chord with its third or seventh, a chord of three notes with its third."
         case .fours: "The app plays four bars; answer with four of your own."
         case .motif: "Take a short motif through the chords."
-        case .few: "Only two notes: make the line interesting by its rhythm."
+        case .few: "Only two notes, the fifth of the key and the one above it, G and A in C major; in minor the one below it, G and F in C minor: make the line interesting by its rhythm."
         case .altered: "Over each chord that leads home, play the altered scale: ♭9, ♯9, ♯11 and ♭13."
         }
     }
@@ -354,7 +364,7 @@ extension Quiz.Kind {
         case .signature: "Play the tonic of the signature, or the sharps or flats of a key in order, then its tonic."
         case .above: "Play the note this far above or below the written one."
         case .place: "Play the note at this place in the key."
-        case .numeral: "Play the chord at this place in the key, in any position."
+        case .numeral: "Play the chord at this place in the key. With figures behind the numeral, as in V6, its lowest note counts, too; without them any position is right."
         case .scale: "Play the scale from its tonic up to the octave."
         case .cadence: "Play the chords one after the other, in any position."
         case .tones: "Play the notes or the chord asked for."
@@ -386,9 +396,9 @@ extension Quiz.Kind {
         case .signature: "The last sharp is the note below the tonic of a major key; the last flat but one is the tonic itself, and a single flat is F major. No signs at all: C major. The minor key with the same signs is three half steps lower: A minor for C major. Sharps come as F C G D A E B, flats the other way round."
         case .above: "Count the letters first, including the written one: a sixth from D is B. Then add a sharp or flat if the half steps need it."
         case .place: "Count from the tonic in the major scale; ♭ and ♯ move the note by a half step. In minor the third, sixth and seventh notes are ♭3, ♭6 and ♭7; ♮ is the note of the major scale."
-        case .numeral: "The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii."
+        case .numeral: "The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. Figures name the lowest note: 6 the third, 6/4 the fifth; of a chord with a seventh 6/5 the third, 4/3 the fifth, 4/2 the seventh. V7/ii is the V7 of the key of ii. ♭ and ♯ count from the major scale, in minor too: ♭VI in C minor is A♭. Many books write VI there, without the ♭."
         case .scale: "You know a mode by its place in the major scale: Dorian from the second note, Mixolydian from the fifth, and so on."
-        case .cadence: "Perfect: V–I. Plagal: IV–I. Half: it stops on V. Deceptive: V goes to vi instead of I. Neapolitan: ♭II before V. Numerals, where there are any, name the chords. Any octave and any position will do."
+        case .cadence: "Perfect: V–I. Plagal: IV–I. Half: it stops on V. Deceptive: V goes to vi instead of I, in minor to ♭VI. Neapolitan: ♭II before V. British books call a half cadence imperfect and a deceptive one interrupted. Numerals, where there are any, name the chords. Any octave and any position will do."
         case .tones: "Guide tones are the third and the seventh. The relative key has the same signature. The substitute for V7 is a tritone away."
         case .figures: "The figures count from the bass note up: 6 is a chord in first inversion, 6 4 one in second, 7 one with a seventh. A sign without a number is for the third above the bass: in minor it makes the leading note."
         case .tune: "Look for a chord with the long notes and those on the beat. I, IV and V fit most tunes."
@@ -397,7 +407,7 @@ extension Quiz.Kind {
         case .made: "Find the lowest note first, then the others, each once. What does not fit into thirds over one root passes by and is left out."
         case .leads: "Look for the leading note, a half step under its goal: it goes up, and the seventh of the chord goes down. What they reach belongs to the next chord."
         case .home: "Look at the signature, at the signs in the bars, and at the last chord. A major key and a minor one share each signature."
-        case .ending: "Look at the last two chords and at the lowest notes: V to I closes, V alone leaves it open."
+        case .ending: "Look at the last two chords and at the lowest notes: V to I closes, V alone leaves it open. The note on top is the highest one at the moment when I comes. British books call every V–I perfect, a half cadence imperfect and a deceptive one interrupted."
         case .foreign: "Look at the note before and the note after: steps or a leap, the same direction or back?"
         case .moved: "The passage begins in the key that is named. Look for signs that are new, and for the last V that goes to its I."
         }
@@ -428,7 +438,7 @@ extension Guide {
             return Guide("Rhythm", "Written rhythms, first for one hand, then for both.", [
                 "What it is good for": "Keeping the beat, dividing it evenly, and playing two rhythms at once.",
                 "How hard": share + " You work on a weak rhythm until it is perfect.",
-                "In which order": "What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first. Where even the easiest are hard, the hand that has the rhythm begins alone and the app plays the other one; then both hands play.",
+                "In which order": "What comes most often in the piano pieces that the app has comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first. Where even the easiest are hard, the hand that has the rhythm begins alone and the app plays the other one; then both hands play.",
                 "How it starts": start(.rhythm, settings),
                 "By hand": own])
         case .technique:

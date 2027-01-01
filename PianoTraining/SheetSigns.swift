@@ -210,7 +210,7 @@ extension Sheet.Sign {
     var speed: Double? {
         if name == "tempo" { return number > 1 ? Double(number) : nil }
         guard name == "metronome", let text else { return nil }
-        let quarters = ["whole": 4.0, "half": 2, "quarter": 1, "eighth": 0.5, "16th": 0.25][text.filter { $0 != "." }] ?? 1
+        let quarters = ["whole": 4.0, "half": 2, "quarter": 1, "eighth": 0.5, "16th": 0.25, "32nd": 0.125][text.filter { $0 != "." }] ?? 1
         return Double(number) * quarters * (2 - pow(0.5, Double(text.filter { $0 == "." }.count)))
     }
 

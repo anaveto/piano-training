@@ -416,7 +416,7 @@ struct MetronomeListenTempoRow: Row {
 /// The time signature of the listen button.
 struct MetronomeListenTimeSignatureRow: Row {
     @Environment(Player.self) private var player
-    let words = Words("Listen time signature", "How many beats a bar the listen metronome has. In 6/8, 9/8 and 12/8 a beat is a dotted note. The beats subdivide in two, or in three for dotted beats, up to 600 clicks a minute; in the trainings only slow beats do.")
+    let words = Words("Listen time signature", "How many beats a bar the listen metronome has. In 3/8 the whole bar is one beat; in 6/8, 9/8 and 12/8 a beat is a dotted note. The beats subdivide in two, or in three for dotted beats, up to 600 clicks a minute; in the trainings only slow beats do.")
     var said: [String] { MetronomeMetre.all.map(\.name) }
 
     #if !RULES
@@ -732,7 +732,7 @@ extension Words {
     static let change = Words("Tempo change", "How much faster or slower the next exercise is after too many or too few right notes. Far from the target it is up to three times as much. Until it was too fast for the second time it grows in the larger steps of “Get faster when perfect”.")
     static let slowest = Words("Slowest tempo", "The app goes no slower than this by itself, however often something goes wrong. You can still set a slower tempo on the page of an exercise. Off: it goes down to 20.")
     static let goalScales = Words("Goal tempo for scales", "A scale gets faster up to here and is done when it is perfect at this tempo. Chords, octaves and leaps are done at less.")
-    static let goalRhythms = Words("Goal tempo for rhythms", "A rhythm gets faster up to here and is done when it is perfect at this tempo. Fast figures are done at less. In 6/8, 9/8 and 12/8: dotted quarter notes.")
+    static let goalRhythms = Words("Goal tempo for rhythms", "A rhythm gets faster up to here and is done when it is perfect at this tempo. Fast figures are done at less. A beat is a quarter; in 3/8, 6/8, 9/8 and 12/8 a dotted quarter.")
 
     static let tempo = Words("Tempo", "How fast it goes, in beats a minute.")
     static let metronome = Words("Metronome", "Ticks while you play, on the beats of the metre: quarters in 4/4, halves in 2/2, dotted quarters in 6/8. Off: only the count before the start ticks.")

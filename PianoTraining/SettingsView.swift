@@ -729,7 +729,7 @@ struct BeatRows: Rowed {
                 Number("Loudness of these ticks", "How loud they are beside the beats after the first of a bar. Lower is softer.", usual: first.betweenBeat, $settings.betweenBeat, 5...100, step: 5) { "\($0)% as loud as those" }
             }
         } header: { Text("Beat") } footer: {
-            Text("Ticks between beats sound a little higher and shorter than a beat. They follow the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")
+            Text("Ticks between beats are softer and, with the usual sounds, a little higher than a beat. They follow the music: two or four to a beat, three or six where it goes in threes, five or seven where the notes do. Where the hands divide a beat too differently, they go with one of them.")
         }
         Section("Between exercises") {
             OnceEach(settings: $settings)
@@ -780,7 +780,7 @@ struct Goal: Rowed {
     private let first = Settings.first
 
     var rows: some Part {
-        if subject == .rhythm { Tempo(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, settings.push.firstTempo...300) { "\($0) quarter notes a minute" } } else {
+        if subject == .rhythm { Tempo(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, settings.push.firstTempo...300) { "\($0) beats a minute" } } else {
             Number(.goalScales, usual: first.technique.most, $settings.technique.most, settings.technique.first...1200, step: 20) { "\($0) notes a minute, sixteenths at \($0 / 4)" }
         }
     }

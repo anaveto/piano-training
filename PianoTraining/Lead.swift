@@ -348,7 +348,7 @@ struct LeadExercise {
         let line = Self.line(sheet, whole), changes = Self.changes(own, whole)
         var symbols: [(Int, String, String)] = []
         guard !changes.isEmpty, changes[0].from == 0 else { return nil }
-        let numerals = changes.map { Numeral(letter: $0.chord.letter, semitones: $0.chord.semitones, type: $0.chord.type) }, key = key
+        let numerals = Numeral.linked(changes.map { Numeral(letter: $0.chord.letter, semitones: $0.chord.semitones, type: $0.chord.type) }), key = key
         func name(_ change: Tune.Change) -> String {
             let chord = Numeral(letter: change.letter, semitones: change.semitones, type: change.type)
             return chord.symbol(in: key) + (change.bass.map { "/" + Numeral.name(chord.low($0.letter, $0.semitones, in: key)) } ?? "")

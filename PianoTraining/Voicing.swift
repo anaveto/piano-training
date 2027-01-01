@@ -25,7 +25,7 @@ enum Voicing: String, Codable, CaseIterable {
     }
     var details: String {
         ["root": "only the note that the symbol names", "position": "each chord from its root up, 1 3 5 or 1 3 5 7", "close": "left hand the root, right hand the chord nearest by, with the symbol's 9, 11 or 13", "left": "the left hand moves as little as it can", "open": "left hand root and fifth, right hand third and root",
-         "shell": "root and seventh, or root and third", "guide": "left hand the root, right hand third and seventh", "rootless": "3 5 7 9, or 7 9 3 5; on dominant chords 13 for 5",
+         "shell": "root and seventh, or root and third", "guide": "left hand the root, right hand third and seventh", "rootless": "3 5 7 9, or 7 9 3 5; on dominant chords 13 for 5, ♭9 and ♭13 before a minor chord; on ø and dim7 the root for 9",
          "fourths": "stacked fourths", "spread": "third and seventh in the left hand, 9 and 5 or 13 in the right hand", "drop2": "a close chord whose second note from the top goes down an octave", "upper": "third and seventh in the left hand, a triad of another root in the right, as D over C7"][rawValue]!
     }
     /// How much harder than the first one, in steps of the path, and how fast against it.
@@ -61,10 +61,15 @@ enum Voicing: String, Codable, CaseIterable {
     }
 
     /// None where it does not suit the chord; `mixed`: then the nearest thing to it, for tunes with all kinds of chords.
-    func forms(_ type: ChordType, mixed: Bool = false) -> [String] {
+    func forms(_ type: ChordType, mixed: Bool = false, toMinor: Bool = false) -> [String] {
         // Without a sixth or seventh a chord has its own notes and no more: three, two as in C5, or four as in C(add9).
         let family = Self.family(type), isTriad = !type.intervals.contains { $0.letters == 5 || $0.letters == 6 }, isFlat = type.rawValue == "7♭9"
         let own = type.intervals.sorted { $0.semitones % 12 < $1.semitones % 12 }.map { "\($0.letters + 1)" }
+        // In the key that a minor chord stands in the 9 and the 13 of its dominant are low ones; where the symbol names them itself they are as it says.
+        let isLow = toMinor && type.rawValue == "7"
+        // An 11 or 13 that the symbol names stands for the fifth, a plain 11 over a major third for that.
+        let named = type.intervals.first { $0.letters == 12 } ?? type.intervals.first { $0.letters == 10 }, isPlain = named?.semitones == 17 && type.intervals.contains { $0.semitones == 4 }
+        let low = isPlain ? "11" : "3", fifth = named == nil || isPlain ? "5" : "\(named!.letters + 1)"
         let chord = isTriad ? own.indices.map { (own[$0...] + own[..<$0]).joined(separator: "-") } : ["1-3-5-7", "3-5-7-1", "5-7-1-3", "7-1-3-5"]
         switch self {
         case .root: return ["1"]
@@ -77,19 +82,21 @@ enum Voicing: String, Codable, CaseIterable {
         case .guide: return isTriad ? mixed ? ["1 | 3-5", "1 | 5-3"] : [] : ["1 | 3-7", "1 | 7-3"]
         case .rootless:
             if isTriad { return mixed ? chord : [] }
-            return family == .half || family == .diminished ? ["3-5-7-1", "7-1-3-5"] : isFlat ? ["3-5-7-♭9", "7-♭9-3-5"] : family == .dominant ? ["3-13-7-9", "7-9-3-13"] : ["3-5-7-9", "7-9-3-5"]
+            return family == .half || family == .diminished ? ["3-5-7-1", "7-1-3-5"] : isFlat ? ["3-5-7-♭9", "7-♭9-3-5"] : isLow ? ["3-♭13-7-♭9", "7-♭9-3-♭13"] : family == .dominant ? ["3-13-7-9", "7-9-3-13"] : ["\(low)-\(fifth)-7-9", "7-9-\(low)-\(fifth)"]
         case .fourths:
             if isTriad { return [] }
-            return switch family { case .major: ["3-13-9", "13-9-5"]; case .minor: ["1-11-7", "5-1-11"]; case .dominant where !isFlat: ["7-3-13"]; default: [] }
+            return switch family { case .major: ["3-13-9", "13-9-5"]; case .minor: ["1-11-7", "5-1-11"]; case .dominant where !isFlat: [isLow ? "7-3-♭13" : "7-3-13"]; default: [] }
         case .spread:
             if isTriad { return mixed ? ["1-5 | 3-1", "1-5 | 1-3"] : [] }
-            return family == .half || family == .diminished ? ["3-7 | 1-5", "7-3 | 5-1"] : isFlat ? ["3-7 | ♭9-5", "7-3 | 5-♭9"] : family == .dominant ? ["3-7 | 9-13", "7-3 | 13-9"] : ["3-7 | 9-5", "7-3 | 5-9"]
+            return family == .half || family == .diminished ? ["3-7 | 1-5", "7-3 | 5-1"] : isFlat ? ["3-7 | ♭9-5", "7-3 | 5-♭9"] : isLow ? ["3-7 | ♭9-♭13", "7-3 | ♭13-♭9"] : family == .dominant ? ["3-7 | 9-13", "7-3 | 13-9"] : ["\(low)-7 | 9-\(fifth)", "7-\(low) | \(fifth)-9"]
         case .upper:
             if isTriad { return mixed ? ["1-5 | 3-1", "1-5 | 1-3"] : [] }
             // Over a dominant the triads on its second and its flat sixth step, with a flat ninth those on the sixth and the flat fifth; over the others such as lie in the key.
             return switch family {
             case .major: ["3-7 | 5-7-9", "7-3 | 9-♯11-13"]
             case .minor: ["3-7 | 5-7-9", "7-3 | 7-9-11"]
+            // Before a minor chord that on the flat sixth step alone: the other one has the high 9 and 13.
+            case .dominant where isLow: ["3-7 | ♭13-1-♯9", "7-3 | ♭13-1-♯9"]
             case .dominant: isFlat ? ["3-7 | 13-♭9-3", "7-3 | ♯11-7-♭9"] : ["3-7 | 9-♯11-13", "7-3 | ♭13-1-♯9"]
             case .half: ["3-7 | 11-♭13-1", "7-3 | 1-3-5"]
             case .diminished: ["3-7 | 5-7-1", "7-3 | 1-3-5"]
@@ -166,7 +173,7 @@ enum Voicing: String, Codable, CaseIterable {
     private func voiced(_ chords: [Numeral], in key: MusicKey, start: Int, under: [Int]?, mixed: Bool, keys: ClosedRange<Int>?) -> [[[Sheet.Pitch]]]? {
         var out: [[[Sheet.Pitch]]] = []
         for (number, chord) in chords.enumerated() {
-            let forms = forms(chord.type, mixed: mixed).map { form in chord.bass.map { "\($0)" + form.dropFirst() } ?? form }
+            let forms = forms(chord.type, mixed: mixed, toMinor: chord.goesToMinor).map { form in chord.bass.map { "\($0)" + form.dropFirst() } ?? form }
             guard !forms.isEmpty else { return nil }
             var best: (cost: Double, hands: [[Sheet.Pitch]])?
             for (index, form) in forms.enumerated() where !out.isEmpty || under != nil || index == start % forms.count {
@@ -208,7 +215,7 @@ enum Voicing: String, Codable, CaseIterable {
             }
         }
         var out: [[Int]] = []
-        for form in forms(chord.type, mixed: mixed) {
+        for form in forms(chord.type, mixed: mixed, toMinor: chord.goesToMinor) {
             let parts = form.split(separator: "|").map(String.init), low = keys(parts[0], 4)
             guard near != [1] else { if names(low) == names(hands[1].map(\.key)) { out.append(low) }; continue }
             guard names(keys(parts[1], 4)) == names(hands[0].map(\.key)) else { continue }
@@ -223,7 +230,7 @@ enum Voicing: String, Codable, CaseIterable {
     func shown(_ hands: [[Sheet.Pitch]], _ chord: Numeral, in key: MusicKey) -> String {
         guard [.shell, .fourths, .upper].contains(self) else { return "" }
         func notes(_ keys: [Int]) -> Set<Int> { Set(keys.map { ($0 % 12 + 12) % 12 }) }
-        let own = forms(chord.type, mixed: true).map { $0.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) } }.first { parts in
+        let own = forms(chord.type, mixed: true, toMinor: chord.goesToMinor).map { $0.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) } }.first { parts in
             notes(tones(parts[0], chord, key).map(\.key)) == notes(hands[1].map(\.key)) && notes(parts.count < 2 ? [] : tones(parts[1], chord, key).map(\.key)) == notes(hands[0].map(\.key))
         }
         guard let own else { return "" }

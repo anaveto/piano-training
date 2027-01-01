@@ -248,7 +248,7 @@ final class Soloist {
     private func follow(_ note: Int, at time: Double, _ velocity: Int, _ exercise: SoloExercise) {
         guard follower != nil else {
             let own = exercise.moments.filter { $0.from >= exercise.opens && exercise.isUsers($0.from) }
-            if own.contains(where: { $0.scale.contains(note % 12) }) { pressed[note] = .right }
+            if own.contains(where: { $0.scale.union($0.more).contains(note % 12) }) { pressed[note] = .right }
             return
         }
         follower!.hear([note % 12], at: time, velocity: velocity)

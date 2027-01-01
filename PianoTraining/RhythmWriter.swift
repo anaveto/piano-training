@@ -78,10 +78,11 @@ extension Rhythm {
                 }
             }
             let all = tied(zip(bars, own).map { bar, metre in bar.map { events($0, halved: metre.unit == 16) } }, ties, &dice)
-            return skill.bars.isEmpty ? zip(all, own).map { parted($0, $1) } : all
+            return skill.bars.isEmpty ? zip(all, own).map { rested(parted($0, $1), $1) } : all
         }
         func beat() -> [[Sheet.Event]] {
-            own.map { metre in metre.plain.parts.flatMap { events(Figure($0 == 720 ? "4." : "4"), halved: metre.unit == 16) } }
+            // What the metronome beats: halves in 2/2.
+            own.map { metre in metre.plain.lengths.flatMap { events(Figure([480: "4", 720: "4.", 960: "2", 1440: "2."][$0]!), halved: metre.unit == 16) } }
         }
         let staves: [[[Sheet.Event]]?] = switch hands {
         case .right: [voice(), nil]
@@ -155,7 +156,8 @@ extension Rhythm {
                 func fits(_ figure: Figure) -> Bool {
                     let count = figure.ticks / part
                     guard Skill.isThree(figure) == (part == 720), figure.ticks % part == 0, at + count <= parts.count, parts[at..<at + count].allSatisfy({ $0 == part }) else { return false }
-                    // What lasts two beats begins on the first or third one.
+                    // What lasts two beats begins on the first or third one, and lies in one group of 5/4.
+                    if metre.unit == 4, metre.groups.count > 1 { return !metre.groups.indices.contains { let border = metre.groups[...$0].reduce(0, +); return at < border && border < at + count } }
                     return at % count == 0 || parts.count % 2 != 0
                 }
                 let own = main.filter(fits), rest = others.filter(fits)
@@ -186,6 +188,18 @@ extension Rhythm {
             for index in held.pitches.indices { held.pitches[index].isTied = true }
             return [held, rest]
         }
+    }
+
+    /// Two quarter rests that fill the first or the second half of 4/4 or 2/2 are one half rest; over the middle of the bar they stay two.
+    private static func rested(_ events: [Sheet.Event], _ metre: Metre) -> [Sheet.Event] {
+        guard metre.ticks == 1920, metre.unit < 8 else { return events }
+        var out: [Sheet.Event] = [], at = 0.0
+        for event in events {
+            let isSecond = Int(at.rounded()) % 960 == 480, quarter = Sheet.Length(type: 4)
+            at += event.length.ticks
+            if isSecond, event.pitches.isEmpty, event.length == quarter, let last = out.last, last.pitches.isEmpty, last.length == quarter { out[out.count - 1].length = Sheet.Length(type: 2) } else { out.append(event) }
+        }
+        return out
     }
 
     /// Ties the last note of a beat, or of a bar, to the next one, by this chance.

@@ -58,7 +58,7 @@ struct Skill: Identifiable, Hashable {
         Skill("swing", "Swing eighths", .dotted, 4.2, ["8 8", "8 8", "4"], twos + [Metre([3], 4)]),
         Skill("swingoff", "Swing eighths off the beat", .dotted, 5.5, ["8r 8", "8 4 8", "8 8", "8 8r", "4. 8"], twos),
         Skill("dotted8", "Dotted eighths", .dotted, 5, ["8. 16", "8. 16", "16 8."]),
-        Skill("syncopes16", "Syncopated sixteenths", .dotted, 6, ["16 8 16", "16 8 8 8 16", "16 8."], twos),
+        Skill("syncopes16", "Syncopated sixteenths", .dotted, 6, ["16 8 16", "16 8 16~ 16 8 16", "16 8."], twos),
         Skill("rests16", "Sixteenth rests", .dotted, 6, ["16r 16 16 16", "16 16r 16 16", "16 16 16r 16", "8r 16 16", "16r 16 8", "8r 16r 16"]),
         Skill("compound", "Three to a beat", .threes, 3, ["8 8 8", "4 8", "4."], threes),
         Skill("compoundrests", "Three to a beat, with rests", .threes, 4.5, ["8 8r 8", "8r 8 8", "8 4", "4r 8", "8 8 8r"], threes),
@@ -124,19 +124,19 @@ struct Skill: Identifiable, Hashable {
 
     /// What is played, in plain words.
     var about: String {
-        ["quarters": "notes of one beat and of two", "eighths": "two notes to a beat", "rests": "silences of a whole beat", "sixteenths": "four notes to a beat", "mixed": "one longer and two short notes in a beat", "thirtyseconds": "up to eight notes to a beat",
-         "dotted": "a note of a beat and a half, then a short one", "offbeats": "a rest on the beat, or a note on it and a rest after it", "ties": "a note held into the next beat, which is not struck again", "syncopes": "longer notes that begin between the beats",
+        ["quarters": "a quarter note lasts one beat, a half note two; in 2/2 half a beat and one", "eighths": "two equal notes in the time of a quarter", "rests": "silences as long as a quarter note or a half note", "sixteenths": "four equal notes in the time of a quarter", "mixed": "one longer and two short notes in the time of a quarter", "thirtyseconds": "up to eight notes in the time of a quarter",
+         "dotted": "a note as long as three eighths, then one eighth", "offbeats": "a rest on the beat, or a note on it and a rest after it", "ties": "a note held into the next beat, which is not struck again", "syncopes": "longer notes that begin between the beats",
          "swing": "long and short in turn instead of two equal notes, as in jazz", "swingoff": "long and short in turn, with notes that begin between the beats", "dotted8": "a long and a very short note in one beat, or the other way round",
-         "syncopes16": "longer notes that begin a quarter of a beat after the beat", "rests16": "silences of a quarter of a beat",
+         "syncopes16": "longer notes that begin a quarter of a beat after the beat", "rests16": "silences of a quarter, a half or three quarters of a beat",
          "compound": "as in 6/8: beats of three eighths", "compoundrests": "as in 6/8, with silences in the beat", "siciliano": "as in 6/8: long, short, middle, the rhythm of a siciliano", "compound16": "as in 6/8, with up to six notes to a beat",
          "duplets": "as in 6/8, with two or four equal notes in the time of three", "triplets": "three equal notes to a beat", "tripletmixed": "a beat in three parts, with a note of two parts or a silence", "bigtriplets": "three equal notes over two beats",
          "sixes": "sextuplets: six equal notes in one beat", "fives": "quintuplets: five equal notes in one beat", "sevens": "septuplets: seven equal notes in one beat",
-         "five4": "bars of five beats: three and two, or two and three", "uneven": "as in 5/8 or 7/8: short and long beats in one bar", "changing": "each bar can have another metre",
+         "five4": "bars of five beats: three and two, or two and three", "uneven": "as in 5/8 or 7/8: short and long beats in one bar", "changing": "each bar can have another metre; an eighth lasts as long in all of them",
          "slower": "the beat gets slower towards the end", "faster": "the beat gets faster towards the end", "atempo": "the beat gets slower, then goes on as at the beginning", "waves": "the beat gets faster, then slower again",
          "alone": "while the tempo changes, the metronome ticks only on the first beat of each bar",
          "tresillo": "long, long, short: three notes over four beats", "charleston": "a note on the first beat, and one half a beat before the third", "habanera": "long, short and two equal notes: the bass of a tango", "cinquillo": "long, short, long, short, long, in two beats",
          "hemiola": "two bars of three beats played as three times two", "hemiola8": "six eighths, first as two times three, then as three times two",
-         "son32": "a rhythm of Cuban music over two bars: three notes, then two", "son23": "a rhythm of Cuban music over two bars: two notes, then three", "rumba32": "as the son clave 3-2, with the third note half a beat later", "bossa": "as the son clave 3-2, with the last note half a beat later"][id]!
+         "son32": "a rhythm of Cuban music over two bars: three notes, then two", "son23": "a rhythm of Cuban music over two bars: two notes, then three", "rumba32": "as the son clave 3-2, with the third note half a beat later", "bossa": "as the son clave, 3-2 or 2-3, with the last note of the bar of two half a beat later"][id]!
     }
 
     /// The second eighth of each beat comes late.

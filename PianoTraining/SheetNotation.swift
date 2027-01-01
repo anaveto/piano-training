@@ -757,7 +757,7 @@ extension Sheet {
         for (index, event) in events.enumerated() where !event.isGrace {
             guard event.gap == nil, !event.pitches.isEmpty, flags(event) > 0 else { close(); continue }
             if group.isEmpty { from = index } else {
-                let wide = !isCompound && (time.unit < 4 || time.unit == 4 && time.beats % 2 == 0) && shift == 0 && (group + [index]).allSatisfy { flags(events[$0]) == 1 && !events[$0].length.isTuplet } ? 2 * beat : beat
+                let wide = !isCompound && (time.unit < 4 || time.unit == 4 && time.beats % 2 == 0 && (time.groups ?? metre.groups).allSatisfy { $0 % 2 == 0 }) && shift == 0 && (group + [index]).allSatisfy { flags(events[$0]) == 1 && !events[$0].length.isTuplet } ? 2 * beat : beat
                 if event.beam == false || crosses(index) || event.beam == nil && isApart(from, index, wide) { close(); from = index } else if event.beam == true, isApart(from, index, wide) { from = index }
             }
             group.append(index)

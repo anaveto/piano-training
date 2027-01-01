@@ -107,6 +107,30 @@ struct ExampleBook {
         return (row, numbers[row.id]!, sharps(row))
     }
 
+    /// The chords that the experts name before the end and at it bear out the words of the answer: V, then I on its root, in the key that is named. A chord of another
+    /// key, "V7/IV", ends in that one; vii° before I is no V.
+    static func bearsOut(_ ending: String, _ before: String, _ last: String) -> Bool {
+        func degree(_ name: String) -> String { String(name.drop { "♭♯".contains($0) }.prefix { "ivIV".contains($0) }) }
+        // What comes before a V on which the music stops may be its own dominant.
+        guard Quiz.parts(last).goal == nil, ending == "half" || Quiz.parts(before).goal == nil else { return false }
+        let isHome = last == "I" || last == "i"
+        return switch ending {
+        case "perfect", "imperfect": degree(before) == "V" && isHome
+        case "plagal": degree(before).uppercased() == "IV" && isHome
+        case "deceptive": degree(before) == "V" && !["", "I"].contains(degree(last).uppercased())
+        case "half": degree(last) == "V"
+        default: true
+        }
+    }
+
+    /// What the page shows bears out which note is on top: the highest one that sounds when the tonic comes in the bass, after the chord before, which begins at `from`.
+    /// `tonic`: 0 to 11.
+    static func shows(_ ending: String, tonic: Int, from: Int, _ notes: [(key: Int, start: Int, end: Int)]) -> Bool {
+        guard ending == "perfect" || ending == "imperfect" else { return true }
+        let last = Set(notes.map(\.start)).filter { $0 > from }.sorted().lazy.map { at in notes.filter { $0.start <= at && at < $0.end }.map(\.key) }.first { $0.min()! % 12 == tonic }
+        return last.map { ($0.max()! % 12 == tonic) == (ending == "perfect") } ?? false
+    }
+
     func count(_ item: String) -> Int { Quiz.kind(item).flatMap { rows[$0]?[Quiz.rest(item)]?.count } ?? 0 }
 }
 
@@ -162,7 +186,8 @@ extension Question {
         // The help goes step by step: its notes are gathered, then it is named, then it is to be found in a passage without any mark.
         func bar(_ row: ExampleBook.Row) -> Int { row.more.count > 11 ? row.more[11] as? Int ?? 0 : 0 }
         let sought = kind == .made && level >= 7 ? ExampleBook.shared.row(kind, rest, most: level, sharps: sharps) { bar($0) > 0 } : nil
-        guard let (row, extract, signs) = sought ?? ExampleBook.shared.row(kind, rest, most: level, sharps: sharps) else { return nil }
+        func fits(_ row: ExampleBook.Row) -> Bool { kind != .ending || row.more.count > 6 && ExampleBook.bearsOut(rest, row.more[5] as? String ?? "", row.more[6] as? String ?? "") }
+        guard let (row, extract, signs) = sought ?? ExampleBook.shared.row(kind, rest, most: level, sharps: sharps, where: fits) else { return nil }
         let isWhole = kind == .home || kind == .moved
         out.example = Example(id: row.id, extract: extract, key: MusicKey(rawValue: signs + (row.isMinor ? 22 : 7)), marked: isWhole ? nil : row.from..<row.to, isNote: kind == .foreign)
         /// A chord by its root, from the tonic of the major key with this signature.
@@ -242,9 +267,10 @@ extension Question {
 
     /// What is asked for is there: the note, or a chord with all its notes and the right one at the bottom.
     private var isAsked: Bool {
-        guard let example, let piece = example.piece, example.marked != nil else { return example != nil }
+        guard let example, let piece = example.piece, let marked = example.marked else { return example != nil }
         let keys = example.chosen.map { piece.notes[$0].key }
         guard let low = keys.min() else { return false }
+        if kind == .ending { return ExampleBook.shows(Quiz.rest(item), tonic: Question.tonic(self.key, from: 60).key % 12, from: marked.lowerBound, example.chosen.map { (piece.notes[$0].key, piece.notes[$0].start, piece.notes[$0].end) }) }
         // And what follows a dominant begins with a note of its goal.
         if let stop = example.stop { return piece.notes.contains { $0.start == stop && $0.key > 0 && example.tones.contains($0.key % 12) } }
         return kind != .made || low % 12 == example.tones[0] && Set(example.tones).subtracting(example.free).isSubset(of: Set(keys.map { $0 % 12 }))

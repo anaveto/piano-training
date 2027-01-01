@@ -11,6 +11,23 @@ struct Numeral: Hashable {
     var bass: Int?
     /// Beats that it lasts.
     let beats: Int
+    /// A dominant before a minor chord whose root lies a fifth below: its 9 and 13 are ♭9 and ♭13 (Mulholland and Hojnacki, Harmony 2, Berklee, "Tensions on secondary dominants").
+    private(set) var goesToMinor = false
+
+    /// The same chords, each of them knowing the one after it; after the last one the first comes again.
+    static func linked(_ chords: [Numeral]) -> [Numeral] {
+        chords.indices.map { index in
+            var own = chords[index]
+            own.goesToMinor = own.isDominant && own.falls(to: chords[(index + 1) % chords.count]) && chords[(index + 1) % chords.count].isMinor
+            return own
+        }
+    }
+    private var kinds: [Int] { type.intervals.map(\.semitones) }
+    /// With a major third and a minor seventh.
+    var isDominant: Bool { kinds.contains(4) && kinds.contains(10) }
+    var isMinor: Bool { kinds.contains(3) && !kinds.contains(4) }
+    /// The root of the next chord lies a fifth below.
+    func falls(to next: Numeral) -> Bool { (next.semitones - semitones + 12) % 12 == 5 }
 
     private static let romans = ["i", "ii", "iii", "iv", "v", "vi", "vii"], scale = [0, 2, 4, 5, 7, 9, 11]
     private static let small = ["": "m", "7": "m7", "6": "m6", "9": "m9", "ø7": "m7♭5", "°": "dim", "°7": "dim7", "(maj7)": "m(maj7)"]
@@ -211,7 +228,7 @@ struct Progression: Identifiable {
             guard parts.count > 1 else { group = groups[String(parts[0].dropFirst(2))]!; continue }
             let numbers = parts.count > 2 ? parts[2].split(separator: " ").compactMap { Int($0) } : []
             out.append(Progression(id: parts[1].replacingOccurrences(of: " ", with: "-").replacingOccurrences(of: ":", with: "*"), name: parts[0].isEmpty ? nil : parts[0], group: group,
-                                   chords: parts[1].split(separator: " ").map { Numeral(String($0)) }, songs: numbers.first ?? 0, jazz: numbers.last ?? 0))
+                                   chords: Numeral.linked(parts[1].split(separator: " ").map { Numeral(String($0)) }), songs: numbers.first ?? 0, jazz: numbers.last ?? 0))
         }
         return out
     }()
