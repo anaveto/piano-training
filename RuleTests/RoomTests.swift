@@ -375,7 +375,8 @@ import Testing
     }
 
     /// Three octaves go to a keyboard with 37 keys and not to one with 25; more waits for more.
-    @Test func whatWaits() throws {
+    @Test func whatWaits() async throws {
+        for keys in [25, 32, 37, 49, 61] { await known(.technique, Settings().technique.items, on: Room(keys: keys)) }
         func items(_ keys: Int) -> Set<String> { Set(Course(.technique, settings(keys), scratch.appending(path: UUID().uuidString)).path) }
         let sets = [25, 32, 37, 49, 61, 88].map(items)
         for (small, large) in zip(sets, sets.dropFirst()) { #expect(small.isSubset(of: large) && small.count < large.count) }
@@ -393,29 +394,29 @@ import Testing
     /// On 37 keys each progression lies with each way to play it; on 25 what does not is left out once it is known.
     @Test func progressions() async throws {
         let items = Settings().harmony.items()
-        for item in items where Harmony.style(item) == nil { #expect(Voiced.isLying(item, Room(keys: 37)), "\(item)") }
+        for item in items where Harmony.style(item) == nil { #expect(Harmony.isLying(item, Room(keys: 37)), "\(item)") }
         let small = Room(keys: 25)
         // Two trainings ask at the same time, and both are told; what is known is not looked at again.
         var told = 0, asked = 0
-        while !Voiced.knows(items, on: small) {
+        while !Lying.harmony.knows(items, on: small) {
             asked += 2
-            for _ in 0..<2 { Voiced.measure(items, on: small) { told += 1 } }
+            for _ in 0..<2 { Lying.harmony.measure(items, on: small) { told += 1 } }
             while told < asked { try await Task.sleep(for: .milliseconds(50)) }
         }
-        Voiced.measure(items, on: small) { told += 1 }
+        Lying.harmony.measure(items, on: small) { told += 1 }
         #expect(told == asked)
-        let left = items.filter { Voiced.lies($0, on: small) }
+        let left = items.filter { Lying.harmony.lies($0, on: small) }
         #expect(left.count > items.count / 2 && left.count < items.count)
-        #expect(left.shuffled().prefix(100).allSatisfy { Voiced.isLying($0, small) })
+        #expect(left.shuffled().prefix(100).allSatisfy { Harmony.isLying($0, small) })
     }
 
     /// In some styles the left hand goes up to a tenth: what does not lie on 37 or 49 keys is left out, on 61 all lies.
     @Test(arguments: [(Room(keys: 37), true), (Room(keys: 49), true), (Room(keys: 61), false), (Room(keys: 88, only: 36...96), false)]) func progressionsInAStyle(_ room: Room, _ waits: Bool) async {
         let items = Settings().harmony.items().filter { Harmony.style($0) != nil }
-        while !Voiced.knows(items, on: room) { await withCheckedContinuation { told in Voiced.measure(items, on: room) { told.resume() } } }
+        await known(.harmony, items, on: room)
         let there = items.filter { room.takes($0, of: .harmony) }
         #expect(!there.isEmpty && (there.count < items.count) == waits, "\(there.count) of \(items.count)")
-        for item in there { #expect(Voiced.isLying(item, room), "\(item)") }
+        for item in there { #expect(Harmony.isLying(item, room), "\(item)") }
     }
 
     /// On two octaves hardly a tune has a place for its chords and a bass below them; where the app has the bass, it does.
@@ -444,6 +445,42 @@ import Testing
         reader.stop()
     }
 
+    /// An exercise comes on the keys on which all its notes lie, over one octave or over more; a leap where one of its passages does. By the notes of each, in every key: a left hand that begins lower there,
+    /// or two hands that leap one after the other, lie otherwise than in C.
+    @Test(arguments: [25, 37, 49, 76]) func exercisesByTheirNotes(_ keys: Int) async throws {
+        let room = Room(keys: keys), all = Technique().items, some = stride(from: 0, to: all.count, by: 23).map { all[$0] }
+        await known(.technique, all, on: room)
+        for item in some {
+            let (group, key) = try #require(Drill.split(item)), drill = try #require(Drill(group))
+            let ways: [Drill] = drill.exam != nil ? [drill] : (drill.form == .reach ? Array(0..<drill.leap.passages) : Array(1...drill.range)).map { number in
+                var own = drill
+                if drill.form == .reach { own.seed = number } else { own.octaves = number }
+                return own
+            }
+            let isThere = ways.contains { room.fits($0.hands(in: key).joined().joined().map(\.key)) }
+            #expect(Lying.technique.lies(item, on: room) == isThere && room.takes(item, of: .technique) == isThere, "\(item) on \(keys) keys")
+        }
+    }
+
+    /// The passages of a leap come in turn. On few keys only those do that lie there, each of them; on a whole keyboard all.
+    @Test func passagesThatLie() throws {
+        let key = MusicKey(rawValue: 7), room = Room(keys: 49), leap = try #require(Drill("major:leap.1-1.24.a"))
+        func lies(_ own: Drill) -> Bool { room.fits(own.hands(in: key).joined().joined().map(\.key)) }
+        let all = (0..<leap.leap.passages).map { leap.numbered($0, in: key, .whole) }, there = all.filter(lies).map(\.seed)
+        #expect(all.map(\.seed) == [0, 1, 2, 3, 4, 5, 6] && !there.isEmpty && there.count < 7, "\(there)")
+        #expect((0..<2 * there.count).map { leap.numbered($0, in: key, room).seed } == there + there)
+    }
+
+    /// Another keyboard is chosen: what lies there is looked for beside everything else, and nothing waits for it. Until it is known the check-up waits; then the exercises that go farther are gone.
+    @Test(.timeLimit(.minutes(1))) func chosenAndKnownLater() async throws {
+        let piano = settings(88), own = settings(88) { ($0.keyRange, $0.mostKeys) = (43...70, 88) }, course = Course(.technique, piano, scratch.appending(path: UUID().uuidString)), all = course.path.count
+        try #require(!Lying.technique.knows(piano.technique.items, on: own.room))
+        course.adopt(own)
+        #expect(course.path.count == all && course.waitsForKeys)
+        while course.path.count == all { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(!course.path.isEmpty && course.path.allSatisfy { own.room.takes($0, of: .technique) } && course.waitsForKeys)
+    }
+
     /// A day on the small keyboard takes nothing from the piano: not its levels, not what is known, and its check-up waits.
     @Test func thePianoKeepsItsOwn() throws {
         UserDefaults.standard.register(defaults: ["checkUp": true])
@@ -463,7 +500,8 @@ import Testing
     }
 
     /// Two octaves in both hands, on a keyboard with 25 keys that is the only one: it is the keys that lack.
-    @Test func onlyKeysAreMissing() throws {
+    @Test func onlyKeysAreMissing() async throws {
+        await known(.technique, Settings().technique.items, on: Room(keys: 25))
         var own = settings(25) { $0.technique.materials = ["major"]; $0.technique.chosen = true }
         own.mostKeys = 25
         let folder = scratch.appending(path: UUID().uuidString), some = Course(.technique, own, folder)
@@ -479,8 +517,9 @@ import Testing
 
     /// Clean at its goal on enough days in all keys that lie on 25: there it rests. On the piano it is at work again, because its other keys were never played. What was done there in all keys rests on both.
     @Test(arguments: [Subject.technique, .harmony]) func learnedInTheKeysThatLie(_ subject: Subject) async throws {
-        let small = settings(25) { $0.harmony.isFree = false }, piano = settings(88) { $0.harmony.isFree = false }, course = Course(subject, small, scratch.appending(path: UUID().uuidString)), speeds = Speeds.shared
-        if subject == .harmony { while !Voiced.knows(piano.harmony.items(), on: small.room) { try await Task.sleep(for: .milliseconds(50)) }; await Task.yield(); course.adopt(small) }
+        let small = settings(25) { $0.harmony.isFree = false }, piano = settings(88) { $0.harmony.isFree = false }
+        await known(subject, subject == .harmony ? piano.harmony.items() : piano.technique.items, on: small.room)
+        let course = Course(subject, small, scratch.appending(path: UUID().uuidString)), speeds = Speeds.shared
         var today = 0
         speeds.today = { today }; course.today = { today }
         func group(_ item: String) -> String { subject == .technique ? Drill.split(item)!.group : Harmony.group(item) }

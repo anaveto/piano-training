@@ -325,16 +325,15 @@ final class Course {
         case .passages: (Pieces.shared.items(on: settings.room).filter(settings.playing.takes), settings.passageOrder)
         case .performing: (Performing.items(hasExtracts: !Library.shared.extracts.isEmpty, hasPieces: !Pieces.shared.listed.isEmpty), settings.performOrder)
         }
-        if subject == .harmony {
-            Voiced.measure(all, on: settings.room) { [weak self] in
-                guard let self else { return }
-                made = nil
-                adopt(self.settings)
-            }
+        let lying = Lying.of(subject)
+        lying?.measure(all, on: settings.room) { [weak self] in
+            guard let self else { return }
+            made = nil
+            adopt(self.settings)
         }
         // What needs more keys than there are waits for a keyboard that has them.
-        let there = settings.room.isWhole ? all : all.filter { settings.room.takes($0, of: subject) }
-        waitsForKeys = settings.room.keys < settings.mostKeys && (subject == .keys ? settings.room.keys < 61 : subject == .harmony ? settings.room.keys < 37
+        let there = settings.room.isWhole ? all : all.filter { lying?.lies($0, on: settings.room) ?? settings.room.takes($0, of: subject) }
+        waitsForKeys = settings.room.keys < settings.mostKeys && (subject == .keys || subject == .technique && lying?.knows(all, on: settings.room) == false ? settings.room.keys < 61 : subject == .harmony ? settings.room.keys < 37
             : subject == .notes ? !settings.room.range.contains(settings.autoLow) || !settings.room.range.contains(settings.autoHigh) : 10 * there.count < 9 * all.count)
         isCut = subject == .passages ? !settings.room.isWhole && there.isEmpty && Pieces.shared.items(on: .whole).contains(where: settings.playing.takes) : there.count < all.count
         // In automatic practice areas that are off do not come, not even in the check-up.

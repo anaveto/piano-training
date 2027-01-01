@@ -2065,9 +2065,7 @@ final class SightReader {
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
                 // The same notes each time until it is learned.
-                var drill = drill
-                drill.seed = pace.map { Speeds.shared.number($0.id, key.rawValue) } ?? 0
-                drill = drill.fitted(in: key, settings.room)
+                var drill = drill.numbered(pace.map { Speeds.shared.number($0.id, key.rawValue) } ?? 0, in: key, settings.room).fitted(in: key, settings.room)
                 guard settings.room.isWhole || settings.room.fits(drill.hands(in: key).joined().joined().map(\.key)) else { throw Lacks(room: settings.room) }
                 if variation == "part" { drill.cut = drill.around(Speeds.shared.spot(drill.group, key.rawValue)?.place ?? 0, in: key) }
                 if settings.autoTechnique ? variation == "loudness" : settings.technique.changes && pushed?.drill.shade == nil {

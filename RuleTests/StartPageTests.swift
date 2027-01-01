@@ -176,9 +176,10 @@ import Testing
     }
 
     /// Octaves with held notes and the widest leaps have no room on 25 keys.
-    @Test(arguments: [(88, nil, false), (25, "Waits for a keyboard with more keys: the one in use has 25", true)] as [(Int, String?, Bool)]) func onAFewKeysItSaysWhatItWaitsFor(_ keys: Int, _ words: String?, _ isOff: Bool) throws {
+    @Test(arguments: [(88, nil, false), (25, "Waits for a keyboard with more keys: the one in use has 25", true)] as [(Int, String?, Bool)]) func onAFewKeysItSaysWhatItWaitsFor(_ keys: Int, _ words: String?, _ isOff: Bool) async throws {
         var own = try settings(#"{"technique":{"chosen":true,"materials":["major"],"forms":["Leaps, without a look at the keys"],"reaches":[36],"keys":[7]}}"#)
         own.keyCount = keys
+        await known(.technique, own.technique.items, on: own.room)
         let page = StartPage(course: course(.technique, own), settings: own, statistics: Statistics(scratch.appending(path: UUID().uuidString)))
         #expect(page.lacks == words && page.isOff == isOff)
     }
