@@ -1209,6 +1209,8 @@ extension Course {
     func answer(whole item: String, right: Bool, isAlone: Bool) {
         count(of: item, isClean: right)
         note(right)
+        // Chosen by hand before its turn in Automatic practice it has begun, too: else it was heard again each time, and never came from memory.
+        if right, self[item].stage == .waiting, place[item] != nil { bring(item) }
         // Its first time through is worth all the steps but the last one.
         answer(item, right: right, quick: isAlone || !isBuilt(item), steps: isBuilt(item) ? 1 : max(1, needed - 1))
     }
