@@ -120,7 +120,7 @@ import Testing
         #expect(try row("Zydeco", rows(read: ["w0:1-1"])).left == "0 unread, 0 near your level")
     }
     /// The level that is set by hand; one that is upside down takes the lower end alone.
-    @Test(arguments: [(30, 40, 2), (60, 100, 1), (12, 12, 1), (70, 100, 0)]) func nearIsWhatTheSetLevelsTake(_ low: Int, _ high: Int, _ near: Int) throws {
+    @Test(arguments: [(30, 40, 2), (60, 100, 1), (12, 12, 1), (70, 100, 0), (40, 10, 1)]) func nearIsWhatTheSetLevelsTake(_ low: Int, _ high: Int, _ near: Int) throws {
         #expect(try row("Baroque", rows(hard(low, high))).near == near)
     }
     /// At the start the easiest ones; what was read well lifts it.

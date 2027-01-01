@@ -11,9 +11,7 @@ struct LearningView: OpenPage {
     nonisolated var page: String { id }
     @State private var pieces = Pieces.shared
     @Stored var settings
-    @State private var part: SightReader.Part?
-    /// What is played now, and each bar's results before it.
-    @State private var running: (stage: Work.Stage, before: [Int: [Work.Play]])?
+    @State private var turn = LearningTurn()
     @State private var changes = false
 
     private var piece: Work? { pieces[id] }
@@ -48,21 +46,19 @@ struct LearningView: OpenPage {
         .onPaper()
         .navigationTitle("Learn it step by step")
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(item: $part) { Same(SightReadingView(player, statistics, course, settings, waiting: false, part: $0)) }
-        .modifier(ReturnCount(work: id, isPlayed: part != nil))
+        .navigationDestination(item: $turn.part) { Same(SightReadingView(player, statistics, course, settings, waiting: false, part: $0)) }
+        .modifier(ReturnCount(work: id, isPlayed: turn.part != nil))
         .sheet(isPresented: $changes) { SectionsView(id: id) }
-        .onAppear {
-            finish()
-        }
+        .onAppear { turn.finish(id) }
     }
 
     private func row(_ own: LearningSteps.Row) -> some View {
-        let hold = own.hold, isNext = own.isNext
+        let isNext = own.isNext
         return Button { go(own.stage) } label: {
             HStack(spacing: 14) {
-                Image(systemName: hold == .done ? "checkmark.circle.fill" : hold == .firm ? "checkmark.circle" : isNext ? "play.circle.fill" : "circle")
+                Image(systemName: own.image)
                     .opacity(midi.connected == nil ? 0.35 : 1)
-                    .foregroundStyle(hold ?? .new >= .firm ? Color.good : isNext ? Color.accentColor : Color.track).font(.title2)
+                    .foregroundStyle(own.isReached ? Color.good : isNext ? Color.accentColor : Color.track).font(.title2)
                     // A check mark would tell that the row is selected, which is said of the next one only.
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
@@ -82,17 +78,9 @@ struct LearningView: OpenPage {
 
     private func go(_ stage: Work.Stage) {
         guard let piece else { return }
-        let own = LearningSteps(piece: piece).part(stage)
-        running = (stage, piece.plays)
+        turn.begin(stage, of: piece)
+        guard let own = turn.part else { return }
         log.notice("step by step \(id, privacy: .public): \(String(describing: stage), privacy: .public), tempo \(own.tempo) of \(piece.sheet.tempo)\(own.pushes || own.isFree ? "" : ", steady", privacy: .public)")
-        part = own
-    }
-
-    /// What the last step brought, once its page is closed.
-    private func finish() {
-        guard part == nil, let running else { return }
-        self.running = nil
-        pieces.finish(id, running.stage, running.before)
     }
 }
 
@@ -136,16 +124,14 @@ private struct SectionsView: View {
         NavigationStack {
             ScrollView {
                 if let piece = Pieces.shared[id] {
-                    let begins = Set(piece.sections.map(\.lowerBound))
+                    let steps = LearningSteps(piece: piece), bars = steps.bars
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 10)], spacing: 10) {
-                        ForEach(piece.sheet.bars.indices, id: \.self) { bar in
-                            Button(piece.sheet.number(bar) == 0 ? "Upbeat" : "\(piece.sheet.number(bar))") {
-                                change { $0.begins = LearningSteps(piece: piece).begins(turning: bar) }
-                            }
+                        ForEach(bars.indices, id: \.self) { bar in
+                            Button(bars[bar].name) { Pieces.shared.setSections(steps.begins(turning: bar), of: id) }
                             .frame(maxWidth: .infinity, minHeight: 48)
-                            .background(begins.contains(bar) ? Color.button : Color.card, in: .rect(cornerRadius: 10))
-                            .foregroundStyle(Color.primary).buttonStyle(.plain).disabled(bar == 0)
-                            .accessibilityLabel(piece.sheet.name(bar..<bar + 1).capitalizedFirst + (begins.contains(bar) ? ", a section begins" : ""))
+                            .background(bars[bar].begins ? Color.button : Color.card, in: .rect(cornerRadius: 10))
+                            .foregroundStyle(Color.primary).buttonStyle(.plain).disabled(bars[bar].isFirst)
+                            .accessibilityLabel(bars[bar].spoken.capitalizedFirst)
                         }
                     }
                     .padding(20)
@@ -156,18 +142,10 @@ private struct SectionsView: View {
             .navigationTitle("Sections begin at the blue bars")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .bottomBar) { Button("As suggested") { change { $0.begins = nil } }.disabled(Pieces.shared[id]?.way?.begins == nil) }
+                ToolbarItem(placement: .bottomBar) { Button("As suggested") { Pieces.shared.setSections(nil, of: id) }.disabled(Pieces.shared[id].map { LearningSteps(piece: $0).isAsSuggested } ?? true) }
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }
         .presentationSizing(.page)
-    }
-
-    private func change(_ how: (inout Way) -> Void) {
-        guard var piece = Pieces.shared[id] else { return }
-        var way = piece.way ?? Way()
-        how(&way)
-        piece.way = way
-        Pieces.shared.save(piece)
     }
 }
