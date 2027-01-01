@@ -37,7 +37,7 @@ struct OthersStart: Rowed {
                 Menued(Words("What you practise", own.step.details), OthersStep.allCases, $settings.others.step, \.name)
                 Number("Stage", "Each step has three: less help, and a smaller distance.", usual: nil, $settings.others.stage, 1...3) { "\($0): \(own.step.stage($0))" }.padding(.vertical, 6)
                 Only(own.step != .band) {
-                    Menued("How hard the music is", "As in Sight reading. The next piece is the one that comes nearest.", Array(stride(from: 1.0, through: 9.0, by: 0.5)), $settings.others.level) { "Level \($0.formatted())" }
+                    Menued("How hard the music is", "As in Sight reading. The next piece is one of those that come nearest.", Array(stride(from: 1.0, through: 9.0, by: 0.5)), $settings.others.level) { "Level \($0.formatted())" }
                 }
                 Number(.tempo, usual: nil, $settings.others.share, 40...120, step: 5) { "\($0)% of the tempo on the page" }.padding(.vertical, 6)
             }

@@ -366,6 +366,15 @@ struct OthersExercise {
 
     // MARK: With a band
 
+    /// What the bass plays the second time under a chord, in half steps above its first note: the fifth that the chord has, which is a half step lower in a diminished chord and a half step higher in an augmented one.
+    /// Over a bass note that is not the root the fifth above it counts only where it is a note of the chord; else the same note comes again.
+    static func second(_ chord: Tune.Change) -> Int {
+        let low = chord.bass.map { ($0.semitones - chord.semitones + 24) % 12 } ?? 0
+        if low > 0 { return chord.type.intervals.contains { ($0.semitones - low + 24) % 12 == 7 } ? 7 : 0 }
+        let fifths = chord.type.intervals.filter { $0.letters == 4 }.map(\.semitones)
+        return fifths.contains(7) ? 7 : fifths.first ?? 0
+    }
+
     /// A tune for the band, of those that the user's choices leave, and first one that was not played yet.
     static func band(_ stage: Int, _ own: Others, of book: LeadBook, tempo: Double, turn: Int, swings: [String: Bool] = [:], at set: Double? = nil, on room: Room = .whole, isSeen: (String) -> Bool) -> OthersExercise? {
         typealias Place = (tune: Int, extract: Int)
@@ -476,13 +485,15 @@ struct OthersExercise {
         func cutOff(_ start: Int, _ end: Int) -> Int { stops.contains(start / whole) ? min(end, start / whole * whole + pulse) : end }
         // In the user's four bars there are only bass and drums.
         notes = hasTune ? played.flatMap { chord in chord.hands.flatMap { $0 }.map { Note(key: $0.key, on: Double(chord.from), off: Double(chord.to), force: 0.7) } } : made.line.filter { note in !isStopped(note.start) && !solo.contains { $0.contains(note.start / whole) } }.map { Note(key: $0.key, on: Double($0.start), off: Double(cutOff($0.start, $0.end)), force: 0.85) }
-        // A root on each chord, and its fifth or the root once more in the middle of a bar that has one: on the third beat of four, on the second of 6/8.
+        // A root on each chord, and the fifth of the chord or the same note once more in the middle of a bar that has one: on the third beat of four, on the second of 6/8.
+        let changes = bars.bars.enumerated().flatMap { index, bar in bar.c.map { (tick: index * whole + $0.tick, chord: $0) } }
         let middle = whole == 2880 ? 1440 : pulse == 720 ? 720 : whole == 1920 ? 960 : whole
         for (at, note) in made.bass.enumerated() where !isStopped(note.start) {
             let end = at + 1 < made.bass.count ? made.bass[at + 1].start : note.end, half = note.start + middle
             let first = end - note.start > middle ? half : end, isEarly = pushes.contains(note.start - 240), on = note.start - (isEarly ? 240 : 0)
             notes.append(Note(key: note.key, on: Double(on), off: Double(cutOff(note.start, first)), force: 0.95, by: .bass))
-            if first == half, !isStopped(half) { notes.append(Note(key: note.key + 7 <= 55 ? note.key + 7 : note.key - 5, on: Double(half), off: Double(end), force: 0.85, by: .bass)) }
+            let more = changes.last { $0.tick <= note.start }.map { Self.second($0.chord) } ?? 0, again = note.key + (more == 0 || note.key + more <= 55 ? more : more - 12)
+            if first == half, !isStopped(half) { notes.append(Note(key: again, on: Double(half), off: Double(end), force: 0.85, by: .bass)) }
         }
         notes.sort { ($0.on, $0.key) < ($1.on, $1.key) }
         solos = solo.map { Double($0.lowerBound * whole)..<Double($0.upperBound * whole) }
