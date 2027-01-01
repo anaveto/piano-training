@@ -10,12 +10,12 @@ better edition has beside it (`EDITIONS`, `doubles`). Its level in a key is the 
 
 The full tempo: what is printed; else what a person set behind a word; else the word on the page or in the title by MuseScore's table (WORDS); else the median of the marked pieces of the same style and metre. 120 and
 80 that nobody printed are what programs write by themselves, and count as no mark. Such a tempo is written into the text, as a sound that no page shows, so that the app plays it; a score on a shelf stays as it is, and
-has it in the names, `tempos`: {first bar: quarters a minute}.
+has it in the names, `tempos`: {first bar: quarters a minute}. `numbers` in the names: where the bar that an extract has by its number stands in the score, where it is not simply one less.
 
 The file, little-endian: "SRW1", UInt32 number of movements, UInt32 offset of the names, UInt32 their length; 36 bytes for each movement (`record`); the texts, each LZMA (xz); the names as JSON, xz: a list of
 {id, title, composer, style, collection, kind, source, licence, tune?, offset, length}, with `shelf` and `entry` where the text stands in another file, and both numbers 0. What does not fit into LARGEST goes into OUT-2, OUT-3.
 """
-import base64, collections, copy, importlib.util, json, lzma, os, pickle, re, statistics, struct, subprocess, sys, tempfile, time
+import base64, bisect, collections, copy, importlib.util, json, lzma, os, pickle, re, statistics, struct, subprocess, sys, tempfile, time
 os.environ.setdefault('OMP_NUM_THREADS', '1')
 import xml.etree.ElementTree as ET
 from multiprocessing import Pool
@@ -222,6 +222,15 @@ def measure(score, a, b, sharps, source, shared):
     return out
 
 
+def numbers(score):
+    """Where the bars stand that an extract is named by: [[number, index], ...], from each number on one bar after another. A file counts them as its page does, with a 0 for an upbeat or without, and without a
+    number of its own for the second half of a bar; an extract has the number, the app counts all from 0."""
+    places = {}
+    # Those that the file numbers go before those that are counted (Score.number).
+    for i, bar in sorted(enumerate(score.bars), key=lambda b: not (b[1]['number'] or '').isdigit()): places.setdefault(score.number(i), bisect.bisect_right(score.measures, bar['start']) - 1)
+    return [[n, k] for n, k in sorted(places.items()) if n - 1 not in places or places[n - 1] != k - 1]
+
+
 def chain(root, first, last):
     """A number for each two bars in a row, the same in every key: by these doubles are found."""
     read = [notes for notes, *_ in same.bars(root)][first:last]
@@ -247,7 +256,7 @@ def one(job):
         else: root = whole(score); text = ET.tostring(root, encoding='utf-8'); open(path, 'wb').write(text)
         read = app(path)
         if 'unread' in read: return index, dict(missing='the app does not read it: ' + read['unread'][:60])
-        out = dict(written=score.written, staves=score.staves, bars=read['bars'], movements=[], whole=hands.misplaced(root), clef=hands.clef(root), low=hands.low(root) if len(root.findall('part')) == 1 else False)
+        out = dict(written=score.written, numbers=numbers(score), staves=score.staves, bars=read['bars'], movements=[], whole=hands.misplaced(root), clef=hands.clef(root), low=hands.low(root) if len(root.findall('part')) == 1 else False)
         if 'shelf' not in piece: out['text'] = lzma.compress(text, preset=6)
         if score.measures and len(score.measures) < read['bars']: return index, dict(missing='the app counts other bars')
         part = root.find('part')
@@ -387,6 +396,9 @@ def record(work, piece, m, seconds):
 NAMED = 'id', 'title', 'composer', 'style', 'collection', 'kind', 'source', 'licence', 'tune', 'written', 'shelf', 'entry'
 
 
+USUAL = [[1, 0]]
+
+
 def pack(pieces, records, texts, target):
     """Writes the files: `records`: {index: [bytes without the work's number]}, `texts`: {index: (text, tempos)}; the paths and their sizes."""
     parts, size = [[]], 0
@@ -399,11 +411,11 @@ def pack(pieces, records, texts, target):
     for number, own in enumerate(parts, 1):
         place = {pieces[i]['id']: k for k, i in enumerate(own)}; table = b''.join(struct.pack('<H', k) + r[2:] for k, i in enumerate(own) for r in records.get(i, ())); offset, names, blocks, at = 16 + len(table), [], [], {}
         for i in own:
-            text, tempos = texts[i]; piece = pieces[i]; name = {**{k: piece[k] for k in NAMED if k in piece}, 'offset': 0, 'length': 0, **({'tempos': tempos} if tempos else {})}
+            text, tempos = texts[i]; piece = pieces[i]; name = {**{k: piece[k] for k in NAMED if k in piece}, 'offset': 0, 'length': 0, **({'tempos': tempos} if tempos else {}), **({'numbers': piece['numbers']} if piece.get('numbers', USUAL) != USUAL else {})}
             if text: name.update(offset=offset, length=len(text)); blocks.append(text); offset += len(text)
             names.append(name); at[piece['id']] = name
         for i, name in zip(own, names):
-            if pieces[i].get('text') in at: name.update({k: at[pieces[i]['text']][k] for k in ('offset', 'length', 'shelf', 'entry', 'tempos') if k in at[pieces[i]['text']]})
+            if pieces[i].get('text') in at: name.update({k: at[pieces[i]['text']][k] for k in ('offset', 'length', 'shelf', 'entry', 'tempos', 'numbers') if k in at[pieces[i]['text']]})
         end = lzma.compress(json.dumps(names, ensure_ascii=False).encode(), preset=6); path = target if number == 1 else re.sub(r'(\.\w+)$', rf'-{number}\1', target)
         with open(path, 'wb') as f: f.write(b'SRW1' + struct.pack('<III', len(table) // 36, offset, len(end)) + table + b''.join(blocks) + end)
         out.append((path, len(names), len(table) // 36, offset + len(end)))
@@ -415,6 +427,7 @@ if __name__ == '__main__':
     good = {i: x for i, x in found.items() if 'missing' not in x}
     print(len(pieces), 'pieces,', len(good), 'read;', dict(collections.Counter(x['missing'] for x in found.values() if 'missing' in x).most_common(12)))
     if os.environ.get('ONLY') == 'read': sys.exit()
+    for i in good: pieces[i]['numbers'] = good[i]['numbers']
     rows = [(i, m) for i in sorted(good) for m in good[i]['movements']]
     middle = medians((pieces[i]['style'], (m['beats'], m['unit']), marked(m['marks'])) for i, m in rows if marked(m['marks'])); tempos, kinds = collections.defaultdict(dict), {}
     for i, m in rows:

@@ -102,6 +102,16 @@ class Whole(unittest.TestCase):
         self.assertEqual([[n.findtext('staff') for n in bar.iter('note')] for bar in root.iter('measure')], [['1', '1', '2'], ['1', '2', '2']]); self.assertEqual(root.findtext('.//staves'), '2'); self.assertEqual([c.get('number') for c in root.iter('clef')], ['1', '2'])
 
 
+class Numbers(unittest.TestCase):
+    def read(self, *own, first=4):
+        bars = ''.join(f'<measure number="{n}">{TWO if i == 0 else ""}{note("C", 5, first if i == 0 else 4)}<backup><duration>{first if i == 0 else 4}</duration></backup>{note("C", 3, first if i == 0 else 4, staff=2)}</measure>' for i, n in enumerate(own))
+        with tempfile.NamedTemporaryFile('w', suffix='.musicxml') as f: f.write(score(('Piano', bars))); f.flush(); return wholes.numbers(extracts.Score(f.name))
+
+    def test_the_bar_of_an_extract_is_found_by_the_number_on_its_page(self):
+        for own, first, places in (((1, 2, 3, 4), 4, [[1, 0]]), ((0, 1, 2, 3), 1, [[0, 0]]), ((1, 2, 3, 4), 1, [[1, 0]]), ((1, 2, 'X1', 3, 4), 4, [[1, 0], [3, 3]])):
+            with self.subTest(own, first=first): self.assertEqual(self.read(*own, first=first), places)
+
+
 class Doubles(unittest.TestCase):
     def chain(self, tune, sharps=0):
         root = ET.fromstring(score(('Piano', piano(*tune))))
