@@ -160,8 +160,23 @@ import Testing
         for screen in 1...60 {
             try look(screen)
             guard goOn(share) else { return }
-            try await settle()
+            try await stepped()
         }
+    }
+
+    /// After a step down a page that has come to rest: nothing moves there, so that only the words are waited for. To `settle` at each step looked five times at all that can be tapped,
+    /// and the 90 cases of `PagesTests.wholeWords` took 26 minutes on a full Mac (1 January 2027).
+    private func stepped() async throws {
+        window.layoutIfNeeded()
+        words.look += 1
+        var before = 0, same = 0
+        for _ in 0..<100 where same < 2 {
+            try await Task.sleep(for: .milliseconds(15))
+            let now = words.count
+            same = now > 0 && now == before ? same + 1 : 0
+            before = now
+        }
+        look()
     }
 
     /// The words that stand cut or broken on the page, from its top to its end. Those that were seen so are looked at once more in other steps: then other rows lie below the edge.
@@ -216,6 +231,8 @@ import Testing
     var found: Set<String> { kept.all(look).cut }
     /// Those that were drawn whole.
     var whole: Set<String> { kept.all(look).whole }
+    /// How many were drawn since the last look.
+    var count: Int { let all = kept.all(look); return all.cut.count + all.whole.count }
 
     /// Names that others gave, in a list whose lines are all of one height; the page behind has them whole.
     static let mayBeCut: Set<String> = []
