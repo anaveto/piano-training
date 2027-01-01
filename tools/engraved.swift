@@ -45,12 +45,12 @@ func doubts(_ pages: [Int], showsAll: Bool) {
             if let own = system.time { time = own }
             for (b, bar) in system.bars.enumerated() {
                 bars += 1
-                let own = Double(EngravedPage.ticks(bar)) / 480
+                if let new = bar.time { time = new }
+                let length = EngravedPage.ticks(bar, whole: time.ticks), own = Double(length) / 480
                 notes += bar.voices.flatMap(\.events).map(\.pitches.count).reduce(0, +)
                 var doubts = system.doubts.filter { $0.bar == b }.map(\.text)
-                if let new = bar.time { time = new }
                 // A line's first bar may be a pickup, its last one the rest of it.
-                if b > 0 && b + 1 < system.bars.count ? EngravedPage.ticks(bar) != time.ticks : EngravedPage.ticks(bar) > time.ticks { doubts.append("length \(own) in \(time.beats)/\(time.unit)") }
+                if b > 0 && b + 1 < system.bars.count ? length != time.ticks : length > time.ticks { doubts.append("length \(own) in \(time.beats)/\(time.unit)") }
                 if showsAll { print("page \(n) system \(i) bar \(b) key \(system.sharps) time \(time.beats)/\(time.unit) length \(own) \(bar.opens == true ? "|:" : "")\(bar.closes != nil ? ":|" : "") \(bar.edge ?? "")", doubts)
                     for voice in bar.voices { print("   staff \(voice.staff):", voice.events.map { e in e.gap.map { "gap\($0)" } ?? "\(e.pitches.map { "\(["C","D","E","F","G","A","B"][$0.step % 7])\(["bb","b","","#","x"][$0.alter + 2])\($0.step / 7)\($0.finger.map { "(\($0))" } ?? "")\($0.isTied ? "~" : "")" }.joined(separator: "+").isEmpty ? "r" : e.pitches.map { "\(["C","D","E","F","G","A","B"][$0.step % 7])\(["bb","b","","#","x"][$0.alter + 2])\($0.step / 7)\($0.finger.map { "(\($0))" } ?? "")\($0.isTied ? "~" : "")" }.joined(separator: "+")):\(e.length.type)\(String(repeating: ".", count: e.length.dots))\(e.marks.isEmpty ? "" : "\(e.marks)")" }.joined(separator: " ")) }
                 }
@@ -106,9 +106,9 @@ func joined(_ sheet: Sheet) -> Sheet {
     out.bars = []
     var time = Sheet.Time()
     for (number, bar) in sheet.bars.enumerated() {
-        let length = EngravedPage.ticks(bar)
         time = bar.time ?? time
-        guard number > 1, let last = out.bars.last, bar.time == nil, bar.opens != true, last.closes == nil, EngravedPage.ticks(last) < time.ticks, EngravedPage.ticks(last) + length == time.ticks else { out.bars.append(bar); continue }
+        let length = EngravedPage.ticks(bar, whole: time.ticks)
+        guard number > 1, let last = out.bars.last, bar.time == nil, bar.opens != true, last.closes == nil, EngravedPage.ticks(last, whole: time.ticks) < time.ticks, EngravedPage.ticks(last) + length == time.ticks else { out.bars.append(bar); continue }
         let begun = EngravedPage.ticks(last)
         var voices = last.voices
         for staff in 0...1 {

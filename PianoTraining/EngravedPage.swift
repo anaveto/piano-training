@@ -35,6 +35,8 @@ struct EngravedPage {
         var goesOn: [(staff: Int, step: Int, off: Double)] = [], comes: [(staff: Int, step: Int, off: Double)] = []
         /// Slurs that do the same.
         var slursOut: [(id: Int, isUp: Bool)] = [], slursIn: [(id: Int, isUp: Bool)] = []
+        /// What each of `goesOn` and `comes` is where no tie comes of it: a slur from the last note or to the first one.
+        var elseOut: [(id: Int, isUp: Bool)] = [], elseIn: [(id: Int, isUp: Bool)] = []
         var top: Double { staves[0].top }
         var bottom: Double { staves[staves.count - 1].bottom }
     }
@@ -75,10 +77,11 @@ struct EngravedPage {
         for (number, system) in systems.enumerated() {
             // The numbers of slurs hold for one line: one over its end gets that of its beginning.
             var names: [Int: Int] = [:]
-            var open = number > 0 ? systems[number - 1].slursOut : []
-            for slur in system.slursIn { names[slur.id] = open.firstIndex { $0.isUp == slur.isUp }.map { open.remove(at: $0).id + (number - 1) * 1_000_000 } ?? 0 }
-            let next = number + 1 < systems.count ? systems[number + 1].slursIn : []
-            for isUp in [true, false] { for slur in system.slursOut.filter({ $0.isUp == isUp }).dropFirst(next.count { $0.isUp == isUp }) { names[slur.id] = 0 } }
+            for slur in system.elseOut + system.elseIn { names[slur.id] = 0 }
+            var open = slurs(systems, over: number - 1).out
+            for slur in slurs(systems, over: number - 1).into { names[slur.id] = open.firstIndex { $0.isUp == slur.isUp }.map { open.remove(at: $0).id + (number - 1) * 1_000_000 } ?? 0 }
+            let (own, next) = slurs(systems, over: number)
+            for isUp in [true, false] { for (place, slur) in own.filter({ $0.isUp == isUp }).enumerated() { names[slur.id] = place < next.count { $0.isUp == isUp } ? nil : 0 } }
             for (index, var bar) in system.bars.enumerated() {
                 if !keepsPlaces { for voice in bar.voices.indices { for event in bar.voices[voice].events.indices { bar.voices[voice].events[event].spot = nil } } }
                 for voice in bar.voices.indices {
@@ -124,7 +127,7 @@ struct EngravedPage {
                     defer { clefs[place] = clef }
                     return (clefs[place].sign, clefs[place].line) != (clef.sign, clef.line)
                 }
-                let whole = (time ?? Sheet.Time()).ticks, own = Self.ticks(bar)
+                let whole = (time ?? Sheet.Time()).ticks, own = Self.ticks(bar, whole: whole)
                 if own != whole { bar.ticks = own }
                 out.bars.append(bar)
             }
@@ -135,8 +138,22 @@ struct EngravedPage {
         }
         return out
     }
-    static func ticks(_ bar: Sheet.Bar) -> Int {
-        bar.voices.map { Int($0.events.reduce(0.0) { $0 + ($1.isGrace ? 0 : $1.gap.map(Double.init) ?? $1.length.ticks) }.rounded()) }.max() ?? 0
+    /// The slurs over the end of a line, and those that come into the next one.
+    private static func slurs(_ systems: [System], over number: Int) -> (out: [(id: Int, isUp: Bool)], into: [(id: Int, isUp: Bool)]) {
+        let before = systems.indices.contains(number) ? systems[number] : nil, next = systems.indices.contains(number + 1) ? systems[number + 1] : nil
+        let goesOn = before?.goesOn ?? [], comes = next?.comes ?? []
+        func isTie(_ one: (staff: Int, step: Int, off: Double), _ other: (staff: Int, step: Int, off: Double)) -> Bool { one.step == other.step && one.off - other.off > tied }
+        let out = zip(goesOn, before?.elseOut ?? []).filter { one, _ in !comes.contains { isTie(one, $0) } }.map(\.1)
+        let into = zip(comes, next?.elseIn ?? []).filter { other, _ in
+            let isHeld = other.off < 0.5 && !goesOn.contains { $0.step == other.step } && before?.bars.last?.voices.contains { $0.staff == other.staff && $0.events.last?.pitches.contains { $0.step == other.step } == true } == true
+            return !isHeld && !goesOn.contains { isTie($0, other) }
+        }.map(\.1)
+        return ((before?.slursOut ?? []) + out, (next?.slursIn ?? []) + into)
+    }
+    /// `whole`: by its metre, for a bar with nothing but rests that last as long as it.
+    static func ticks(_ bar: Sheet.Bar, whole: Int = 0) -> Int {
+        if bar.voices.allSatisfy({ $0.events.allSatisfy { $0.length.type == 0 && $0.gap == nil } }) { return whole }
+        return bar.voices.map { Int($0.events.reduce(0.0) { $0 + ($1.isGrace ? 0 : $1.gap.map(Double.init) ?? $1.length.ticks) }.rounded()) }.max() ?? 0
     }
 
     // MARK: Lines of the staff
@@ -240,12 +257,20 @@ struct EngravedPage {
                 + ink.strokes.filter { !$0.isUpright && $0.width > 0.35 * gap && isNear($0.from.y) && $0.right - $0.left > 0.6 * gap }.map { line in
                     [CGPoint(x: line.from.x, y: line.from.y - line.width / 2), CGPoint(x: line.to.x, y: line.to.y - line.width / 2), CGPoint(x: line.to.x, y: line.to.y + line.width / 2), CGPoint(x: line.from.x, y: line.from.y + line.width / 2)]
                 }
-            let curves = ink.shapes.filter { $0.isCurved && isNear($0.box.midY) && $0.box.width > 0.5 * gap && $0.box.width > $0.box.height && $0.points.count >= 4 }
+            // Steeper than wide it is a slur only from one note to another: a brace and brackets around a note begin and end at one place from left to right.
+            let curves = ink.shapes.filter { [gap] in $0.isCurved && isNear($0.box.midY) && $0.box.width > 0.5 * gap && $0.points.count >= 4 && ($0.box.width > $0.box.height || Self.tips($0.points).to.x - Self.tips($0.points).from.x > gap) }
             for curve in curves where curve.isFilled || !curves.contains(where: { $0.isFilled && abs($0.points[0].x - curve.points[0].x) < 0.3 && abs($0.points[0].y - curve.points[0].y) < 0.3 }) {
                 let ends = curve.points.sorted { $0.x < $1.x }, box = curve.box
-                let from = ends[0], to = ends[ends.count - 1]
+                let (from, to) = box.width > box.height ? (ends[0], ends[ends.count - 1]) : Self.tips(curve.points)
                 arcs.append((from, to, box.minY < min(from.y, to.y) - 0.1))
             }
+        }
+
+        /// The two points of a curve that are farthest from each other, from left to right.
+        private static func tips(_ points: [CGPoint]) -> (from: CGPoint, to: CGPoint) {
+            func farthest(_ from: CGPoint) -> CGPoint { points.max { hypot($0.x - from.x, $0.y - from.y) < hypot($1.x - from.x, $1.y - from.y) }! }
+            let one = farthest(points[0]), other = farthest(one)
+            return one.x < other.x ? (one, other) : (other, one)
         }
 
         // MARK: Bars
@@ -318,12 +343,14 @@ struct EngravedPage {
             for glyph in glyphs {
                 guard case .head(let kind)? = glyph.sign else { continue }
                 let own = place(glyph), staff = staves[own.staff]
-                // One of the system above or below.
-                guard glyph.y > staff.top - 8 * gap, glyph.y < staff.bottom + 8 * gap, !others.contains(where: { cost(glyph, $0) < cost(glyph, staff) }) else { continue }
+                // One of the system above or below. Far from the staff it is a note only if all ledger lines lead to it.
+                guard glyph.y > staff.top - 8 * gap && glyph.y < staff.bottom + 8 * gap || cost(glyph, staff) < 10, !others.contains(where: { cost(glyph, $0) < cost(glyph, staff) }) else { continue }
                 heads.append(Head(glyph: glyph, staff: own.staff, place: own.place, kind: kind))
             }
             heads.sort { ($0.glyph.x, $0.glyph.y) < ($1.glyph.x, $1.glyph.y) }
-            usual = heads.map(\.glyph.size).sorted().dropFirst(heads.count / 2).first ?? 1
+            // Fonts for notes are as large as the staff is high: where small notes are more than the others, these still say what is usual.
+            let sizes = heads.map(\.glyph.size).sorted(), full = sizes.filter { $0 > 3.2 * gap }, most = full.isEmpty ? sizes : full
+            usual = most.dropFirst(most.count / 2).first ?? 1
         }
         /// Nearer to this system than to any other on the page.
         private func isOwn(_ y: Double) -> Bool { y >= reach.from && y <= reach.to }
@@ -333,12 +360,19 @@ struct EngravedPage {
 
         private mutating func findStems() {
             let bars = Set(edges().flatMap { [$0.from, $0.to] })
-            for line in uprights where !bars.contains(line.from.x) && line.bottom - line.top > 1.2 * gap && line.width < 0.4 * gap {
+            let lines = uprights.filter { !bars.contains($0.from.x) && $0.bottom - $0.top > 1.2 * gap && $0.width < 0.4 * gap }
+            func rises(_ line: EngravedInk.Stroke, _ head: Head) -> Bool { (0.95...1.75).contains(off(line.from.x, head)) && abs(line.bottom - head.glyph.y) < 0.45 * gap }
+            func hangs(_ line: EngravedInk.Stroke, _ head: Head) -> Bool { (-0.25...0.4).contains(off(line.from.x, head)) && abs(line.top - head.glyph.y) < 0.45 * gap }
+            for line in lines {
                 // A bracket that shows what one hand takes has hooks and no head.
-                let foot = heads.indices.first { let off = off(line.from.x, heads[$0]); return (0.95...1.75).contains(off) && abs(line.bottom - heads[$0].glyph.y) < 0.45 * gap }
-                let head = heads.indices.first { let off = off(line.from.x, heads[$0]); return (-0.25...0.4).contains(off) && abs(line.top - heads[$0].glyph.y) < 0.45 * gap }
+                let foot = heads.first { rises(line, $0) }, head = heads.first { hangs(line, $0) }
                 guard (foot == nil) != (head == nil) else {
-                    if foot != nil { stems.append(Stem(stroke: line, isUp: true)); stems.append(Stem(stroke: line, isUp: false)) }
+                    guard let foot, let head else { continue }
+                    // From one head to another: the stem of both, or of two voices that cross each has its own.
+                    let others = lines.filter { abs($0.from.x - line.from.x) > 0.1 * gap }, beside = abs(off(line.from.x, head) - 0.05)
+                    let isOther = others.contains { hangs($0, head) && abs(off($0.from.x, head) - 0.05) < beside }
+                    if isOther || !others.contains(where: { rises($0, foot) }) { stems.append(Stem(stroke: line, isUp: true)) }
+                    if !isOther { stems.append(Stem(stroke: line, isUp: false)) }
                     continue
                 }
                 stems.append(Stem(stroke: line, isUp: foot != nil))
@@ -517,6 +551,8 @@ struct EngravedPage {
             }
         }
 
+        /// Where the numbers of triplets and the like stand: they are none for fingers.
+        private var counts: Set<CGPoint> = []
         /// A slanted number, with a bracket or without, says how many notes share the time of fewer.
         private mutating func findTuplets(_ edges: [Edge]) {
             var numbers: [(actual: Int, normal: Int?, x: Double, left: Double, right: Double, y: Double)] = []
@@ -577,6 +613,7 @@ struct EngravedPage {
                     }
                 }
                 guard let run = best?.run else { say(number.x, "a triplet without its notes"); continue }
+                counts.insert(CGPoint(x: number.left, y: number.y))
                 share(run, number.actual, number.normal ?? Self.shares(number.actual).last!)
                 if number.normal == nil { numbered.append((run, number.actual)) }
             }
@@ -636,13 +673,23 @@ struct EngravedPage {
                 guard let match = line.text.trimmingCharacters(in: .whitespaces).wholeMatch(of: #/\(?(8|15)(va|vb|ma|mb)( bassa)?[\s\-–.]*\)?/#) else { continue }
                 signs.append((line.left, line.right, line.y, match.1 == "15" ? 14 : 7))
             }
+            // A line of a staff is no dash, nor is one that leads to a note beyond it.
+            func isOfStaff(_ line: EngravedInk.Stroke) -> Bool {
+                staves.indices.contains { staff in
+                    let place = staves[staff].place(line.from.y)
+                    if (-0.2...8.2).contains(place) { return abs(place - 2 * (place / 2).rounded()) < 0.2 }
+                    return line.right - line.left < 6 * gap && heads.contains { $0.staff == staff && line.left < $0.glyph.x + 0.6 * gap && line.right > $0.glyph.x + 0.6 * gap && (place < 0 ? Double($0.place) < place + 0.5 : Double($0.place) > place - 0.5) }
+                }
+            }
             for sign in signs {
                 // Above the staff it is meant for, or below it.
                 let near = staves.indices.min { min(abs(staves[$0].top - sign.y), abs(staves[$0].bottom - sign.y)) < min(abs(staves[$1].top - sign.y), abs(staves[$1].bottom - sign.y)) }!, isAbove = sign.y < staves[near].top + 2 * gap
                 var end = sign.right
-                for line in ink.strokes.filter({ $0.isLevel && $0.width < 0.3 * gap && $0.from.y < sign.y + 0.5 * gap && $0.from.y > sign.y - 2.5 * gap && $0.right > sign.right }).sorted(by: { $0.left < $1.left }) where line.left < end + 3 * gap { end = max(end, line.right) }
+                for line in ink.strokes.filter({ $0.isLevel && $0.width < 0.3 * gap && $0.from.y < sign.y + 0.5 * gap && $0.from.y > sign.y - 2.5 * gap && $0.right > sign.right && !isOfStaff($0) }).sorted(by: { $0.left < $1.left }) where line.left < end + 3 * gap { end = max(end, line.right) }
                 if end < sign.right + gap { said.append((sign.x, "an octave line without its end")) }
-                octaves.append((near, sign.x - gap, end + 0.3 * gap, isAbove ? sign.count : -sign.count))
+                // Where it ends with a hook, no note behind that is under it, however close.
+                let hasHook = ink.strokes.contains { !$0.isLevel && abs($0.from.x - $0.to.x) < 0.1 * gap && abs($0.from.x - end) < 0.3 * gap && $0.top < sign.y + 0.5 * gap && $0.bottom > sign.y - 2.5 * gap && $0.bottom - $0.top < 2 * gap }
+                octaves.append((near, sign.x - gap, end + (hasHook ? -0.6 : 0.3) * gap, isAbove ? sign.count : -sign.count))
             }
         }
 
@@ -765,7 +812,7 @@ struct EngravedPage {
             marks()
             for (number, var own) in bars.enumerated() {
                 own.bar.voices = voices(own.own, own.columns.last?.end ?? 0, number)
-                let signs = pedals(own.columns, own.from, own.to, isFirst: number == 0, isLast: number == bars.count - 1)
+                let signs = pedals(own.columns, number == 0 ? 0 : bars[number - 1].to, number == bars.count - 1 ? .infinity : own.to)
                 if !signs.isEmpty { own.bar.signs = signs }
                 out.bars.append(own.bar)
                 out.edges.append((own.from, own.to))
@@ -815,9 +862,10 @@ struct EngravedPage {
         struct Column { var x: Double, tick: Int, end: Int, items: [Int] }
 
         private mutating func timed(_ own: [Int], _ time: Sheet.Time, _ number: Int, isMetred: Bool) -> [Column] {
-            // A rest in the middle of an empty bar lasts as long as the bar.
+            // A rest in the middle of an empty bar lasts as long as the bar, and so do those of both hands above each other.
+            let isEmpty = own.allSatisfy { items[$0].rest != nil && items[$0].type == 1 && abs(items[$0].x - items[own[0]].x) < gap }
             for index in own where items[index].rest != nil && items[index].type == 1 {
-                items[index].isBar = time.ticks <= 1920 || !own.contains { $0 != index && abs(items[$0].x - items[index].x) < gap }
+                items[index].isBar = time.ticks <= 1920 || isEmpty || !own.contains { $0 != index && abs(items[$0].x - items[index].x) < gap }
             }
             let notes = own.filter { !items[$0].isGrace && !items[$0].isBar }
             share(notes, time)
@@ -863,7 +911,8 @@ struct EngravedPage {
         private struct Way { var across = 1.0, dots: [Int: Int] = [:], splits: Set<Int> = [], joins: Set<Int> = [], groups: Set<Int> = [] }
         private mutating func take(_ way: Way, _ time: Sheet.Time) {
             for (index, dots) in way.dots { items[index].dots = dots }
-            for group in way.groups {
+            // From left to right: a rest between two beams would be one of either, and the first that takes notes has them.
+            for group in way.groups.sorted() {
                 let run = groups[group]
                 guard let count = implied(run) else { continue }
                 // Without a number it is what fills dotted beats, where there are such.
@@ -981,7 +1030,7 @@ struct EngravedPage {
         private mutating func voices(_ own: [Int], _ end: Int, _ number: Int) -> [Sheet.Voice] {
             var out: [Sheet.Voice] = []
             for staff in 0..<max(2, staves.count) {
-                let here = own.filter { items[$0].staff == staff }.sorted { (items[$0].start, items[$0].isGrace ? 0 : 1, items[$0].place) < (items[$1].start, items[$1].isGrace ? 0 : 1, items[$1].place) }
+                let here = own.filter { items[$0].staff == staff }.sorted { (items[$0].start, items[$0].isGrace ? items[$0].x : .infinity, items[$0].place) < (items[$1].start, items[$1].isGrace ? items[$1].x : .infinity, items[$1].place) }
                 let whole = here.filter { items[$0].isBar }, notes = here.filter { !items[$0].isBar }
                 // Two voices where two notes sound at once that are not on one stem.
                 var isTwo = !whole.isEmpty && !notes.isEmpty
@@ -1022,7 +1071,7 @@ struct EngravedPage {
                         events.append(event)
                         if !item.isGrace { now += item.ticks }
                     }
-                    if events.isEmpty, part == 0 || !whole.isEmpty { events = [Sheet.Event(length: Sheet.Length(type: 0))] } else if now < end, !events.isEmpty { events.append(gap(end - now)) }
+                    if events.isEmpty, part == 0 || !whole.isEmpty { events = [Sheet.Event(length: Sheet.Length(type: 0), marks: whole.reduce(into: []) { $0.formUnion(items[$1].marks) })] } else if now < end, !events.isEmpty { events.append(gap(end - now)) }
                     if !events.isEmpty { out.append(Sheet.Voice(staff: staff, events: events)) }
                 }
             }
@@ -1066,6 +1115,7 @@ struct EngravedPage {
             let last = items.map(\.x).max() ?? 0, first = items.map(\.x).min() ?? 0, end = items.filter { !$0.isGrace }.map { $0.at + $0.ticks }.max() ?? 0
             // From left to right: a sharp or flat goes on over one tie after the other.
             for (number, arc) in arcs.sorted(by: { $0.from.x < $1.from.x }).enumerated() {
+                let id = Int(staves[0].top) * 100 + number + 1
                 /// How far a head stands from an end of the curve.
                 func away(_ item: Int, _ head: Int, _ end: CGPoint, isLeft: Bool, below: Double = 1.9) -> Double? {
                     let x = heads[head].glyph.x + 0.7 * gap, across = (end.x - x) / gap, down = abs(heads[head].glyph.y - end.y) / gap
@@ -1097,8 +1147,12 @@ struct EngravedPage {
                 } else if right.isEmpty && arc.to.x > last + 1.5 * gap || isLilyPond && arc.to.x > staves[0].right - 0.6 * gap, let one = left.filter({ items[$0.item].at + items[$0.item].ticks >= end && !(isLilyPond && ties.contains([$0.item, $0.head])) }).min(by: { $0.away < $1.away }) {
                     ties.insert([one.item, one.head])
                     out.goesOn.append((heads[one.head].staff, step(heads[one.head].staff, heads[one.head].place, at: heads[one.head].glyph.x), off(arc.from.x, heads[one.head])))
+                    out.elseOut.append((id, arc.isUp))
+                    items[one.item].slurs.append(Sheet.SlurEnd(id: id, begins: true))
                 } else if left.isEmpty, arc.from.x < first, let one = right.filter({ items[$0.item].at == 0 }).min(by: { $0.away < $1.away }) {
                     out.comes.append((heads[one.head].staff, step(heads[one.head].staff, heads[one.head].place, at: heads[one.head].glyph.x), off(arc.to.x, heads[one.head])))
+                    out.elseIn.append((id, arc.isUp))
+                    items[one.item].slurs.append(Sheet.SlurEnd(id: id, begins: false))
                 } else if isOwn((arc.from.y + arc.to.y) / 2) {
                     // A slur: from the chord at its one end to the chord at its other one.
                     func chord(_ end: CGPoint) -> Int? {
@@ -1109,7 +1163,6 @@ struct EngravedPage {
                         let ys = items[item].heads.map { Double(heads[$0].glyph.y) } + stems.filter { $0.heads.contains { items[item].heads.contains($0) } && $0.isUp == items[item].isUp }.flatMap { [$0.stroke.top, $0.stroke.bottom] }
                         return ys.map { abs($0 - end.y) }.min()! + abs(items[item].x + 0.7 * gap - end.x)
                     }
-                    let id = Int(staves[0].top) * 100 + number + 1
                     if arc.to.x > last + 1.5 * gap, chord(arc.to) == nil, let one = chord(arc.from) {
                         items[one].slurs.append(Sheet.SlurEnd(id: id, begins: true))
                         out.slursOut.append((id, arc.isUp))
@@ -1133,8 +1186,8 @@ struct EngravedPage {
             // Numbers in a line of words are none for fingers.
             let numbers = words.filter { word in
                 (1...2.8).contains(word.size / gap) && !words.contains { $0.text.contains(where: \.isLetter) && abs($0.y - word.y) < 0.5 * word.size && $0.left < word.right + 1.5 * word.size && $0.right > word.left - 1.5 * word.size }
-            }.map { (text: $0.text, left: $0.left, right: $0.right, y: $0.y - 0.35 * $0.size) }
-            var stacks: [String: (staff: Int, isBelow: Bool, x: Double, all: [(y: Double, text: String)])] = [:]
+            }.map { (text: $0.text, left: $0.left, right: $0.right, y: $0.y - 0.35 * $0.size) }.filter { !counts.contains(CGPoint(x: $0.left, y: $0.y)) }
+            var stacks: [(staff: Int, isBelow: Bool, x: Double, at: Double, all: [(y: Double, text: String)])] = []
             for word in numbers {
                 // "3", or "4-5" where the finger changes on the key.
                 let parts = word.text.split(omittingEmptySubsequences: false) { "-–‐".contains($0) }
@@ -1151,11 +1204,15 @@ struct EngravedPage {
                     side = low.map { abs(word.y - $0) } ?? .infinity <= high.map { abs($0 - word.y) } ?? .infinity ? (0, true) : (1, false)
                 }
                 guard let side else { continue }
-                let key = "\(side.staff) \(side.isBelow) \(Int((head.glyph.x / gap / 2).rounded()))"
-                stacks[key, default: (side.staff, side.isBelow, head.glyph.x, [])].all.append((word.y, text))
+                let own = stacks.firstIndex { ($0.staff, $0.isBelow) == side && ($0.x == head.glyph.x || abs($0.at - x) < 0.8 * gap) }
+                if let own { stacks[own].all.append((word.y, text)) } else { stacks.append((side.staff, side.isBelow, head.glyph.x, x, [(word.y, text)])) }
             }
-            for stack in stacks.values {
-                let near = heads.indices.filter { abs(heads[$0].glyph.x - stack.x) < 1.5 * gap }.sorted { (heads[$0].staff, heads[$0].place) < (heads[$1].staff, heads[$1].place) }
+            for stack in stacks {
+                // Each note has the numbers that are nearest to it: the next note may be as close as the other one of a second.
+                let near = heads.indices.filter { head in
+                    let away = abs(heads[head].glyph.x - stack.x)
+                    return away < 1.5 * gap && !stacks.contains { ($0.staff, $0.isBelow) == (stack.staff, stack.isBelow) && abs(heads[head].glyph.x - $0.x) < away }
+                }.sorted { (heads[$0].staff, heads[$0].place) < (heads[$1].staff, heads[$1].place) }
                 // Where one hand takes a note of the other staff, its numbers go on to that staff.
                 let others = near.filter { heads[$0].staff != stack.staff }, own = near.filter { heads[$0].staff == stack.staff }
                 let order = stack.isBelow ? own.reversed() + (stack.staff > 0 ? others.reversed() : []) : own + (stack.staff == 0 ? others : [])
@@ -1179,18 +1236,20 @@ struct EngravedPage {
                 guard let name else { continue }
                 let staff = staves.indices.min { abs(staves[$0].place(glyph.y) - 4) < abs(staves[$1].place(glyph.y) - 4) }!
                 let near = items.indices.filter { items[$0].staff == staff && !items[$0].isGrace }
+                let isOfNotes = !["fermata", "breath-mark", "caesura"].contains(name)
                 // Of two voices the one on the side where the sign stands.
-                func far(_ item: Int) -> Double { abs(items[item].x - glyph.x) + (items[item].isUp.map { $0 == (isAbove ?? (glyph.y < staves[staff].top + 2 * gap)) ? 0 : 0.5 * gap } ?? 0) + (items[item].rest == nil ? 0 : 0.3 * gap) }
+                func far(_ item: Int) -> Double { abs(items[item].x - glyph.x) + (items[item].isUp.map { $0 == (isAbove ?? (glyph.y < staves[staff].top + 2 * gap)) ? 0 : 0.5 * gap } ?? 0) + (items[item].rest == nil ? 0 : isOfNotes ? gap : 0.3 * gap) }
                 guard let own = near.min(by: { far($0) < far($1) }) else { continue }
                 // A fermata over the last bar line is that of the last notes.
-                if name != "fermata", abs(items[own].x - glyph.x) > 2.5 * gap { continue }
+                if name != "fermata", abs(items[own].x - glyph.x) > 2.5 * gap || isOfNotes && items[own].rest != nil { continue }
                 items[own].marks.formUnion(name.split(separator: " ").map(String.init))
             }
         }
 
-        private func pedals(_ columns: [Column], _ from: Double, _ to: Double, isFirst: Bool, isLast: Bool) -> [Sheet.Sign] {
+        /// `from`: where the bar before ends, so that a sign on the bar line is not lost.
+        private func pedals(_ columns: [Column], _ from: Double, _ to: Double) -> [Sheet.Sign] {
             var out: [Sheet.Sign] = []
-            for glyph in glyphs where isOwn(glyph.y) && glyph.x > (isFirst ? 0 : from) && glyph.x < (isLast ? .infinity : to) {
+            for glyph in glyphs where isOwn(glyph.y) && glyph.x >= from && glyph.x < to {
                 guard case .pedal(let isDown)? = glyph.sign else { continue }
                 let column = columns.min { abs($0.x - glyph.x) < abs($1.x - glyph.x) }
                 out.append(Sheet.Sign(name: isDown ? "pedal start" : "pedal stop", staff: 1, tick: glyph.x > (columns.last?.x ?? 0) + 2 * gap ? columns.last?.end ?? 0 : column?.tick ?? 0))
@@ -1288,7 +1347,7 @@ struct EngravedPiece: Identifiable {
                 defer { place += 1 }
                 // Exercises may have no metre at all: their bars are as long as they are.
                 guard let whole = time?.ticks else { continue }
-                let ticks = EngravedPage.ticks(bar), begun = open.map { EngravedPage.ticks(bars(systems, $0)) } ?? 0
+                let ticks = EngravedPage.ticks(bar, whole: whole), begun = open.map { EngravedPage.ticks(bars(systems, $0)) } ?? 0
                 // An upbeat, the last bar, and a bar in two parts are shorter.
                 let ends = ticks < whole && (place == 0 || place == count - 1 || open != nil && begun + ticks == whole)
                 if let open, !(ends && begun + ticks == whole) { out[open] = wrongLength }
