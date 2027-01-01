@@ -62,8 +62,8 @@ struct Quiz: Codable, Equatable {
              "staff": "one written note on the lines and between them, treble and bass clef", "interval": "two notes, up, down or together", "degree": "one note after a cadence that gives the key", "chord": "the kind and which note is the lowest",
              "melody": "a phrase of a tune, longer and harder step by step", "bass": "the lowest notes of a progression", "progression": "its chords, in any position",
              "whole": "phrase by phrase, then in a row, then all of it from memory", "roots": "a tune that is known, its bass notes under it", "backed": "a tune that is known, the left hand your own way", "hands": "one bar to four, both hands, in your own way",
-             "familiar": "the beginning of a tune, with the same five fingers", "phrase": "up to an octave wide, longer and harder step by step", "memory": "up to an octave wide, from memory, each time in another key", "bassed": "eight bars, the bass note under each chord",
-             "chorded": "eight bars, first with I and V, then with IV", "row": "from V–I to whole progressions", "both": "two bars of a real piece, then four", "song": "as a singer asks for it, as a whole step lower",
+             "familiar": "the beginning of a tune, with the same five fingers", "phrase": "up to an octave wide, longer and harder step by step", "memory": "up to an octave wide, from memory, each time in another key", "bassed": "four or eight bars, the bass note under each chord",
+             "chorded": "four or eight bars, first with I and V, then with IV", "row": "from V–I to whole progressions", "both": "two bars of a real piece, then four", "song": "as a singer asks for it, as a whole step lower",
              "signature": "the tonic of a signature, and the signs of a key in their order", "above": "as a minor sixth below D♭", "place": "as ♭6 in E♭ major", "numeral": "as V7/ii in A♭ major; with figures, as V6/5, over the right lowest note",
              "scale": "from the tonic up to the octave", "cadence": "two or three chords, in any position", "tones": "third and seventh, the relative key, the tritone substitute", "figures": "the chord over a bass note", "tune": "chords that fit the notes of a tune",
              "far": "one written note on ledger lines, in the octave in which it is written", "clef": "one written note in the alto, tenor or soprano clef",
@@ -308,7 +308,7 @@ struct Question {
             let (on, off) = (sounds[from].on, sounds[from].off)
             sounds.replaceSubrange(from..<from + own.notes.count, with: other.notes.map { Sheet.Sounding(key: $0.key, on: on, off: off) })
         }
-        (answer[place], says) = (other.notes, other.says)
+        (answer[place], says) = (other.notes, other.says.isEmpty ? says : other.says)
         if lacks.indices.contains(place) { lacks[place] = other.lacks }
         if may.indices.contains(place) { may[place] = [] }
         if names.indices.contains(place) { names[place] = other.name }
@@ -938,7 +938,7 @@ struct Attempt {
         let keys = Set(want.map(\.key)), classes = Set(keys.map { $0 % 12 })
         guard own.allSatisfy({ exact && may.isEmpty ? keys.contains($0) : classes.contains($0 % 12) || may.contains($0 % 12) }),
               // A chord has one seventh, not both.
-              question.kind != .leads || sounding.intersection(may).subtracting(classes).count < 2 else {
+              ![.leads, .aims].contains(question.kind) || sounding.intersection(may).subtracting(classes).count < 2 else {
             guard others.contains(where: { sounding.isSubset(of: Set($0.notes.map { $0.key % 12 })) }) else { return .wrong }
             fullest = max(fullest, own.count)
             return .open

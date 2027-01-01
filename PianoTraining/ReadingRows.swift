@@ -67,7 +67,7 @@ struct ReadingRows {
             let parts = [work.style, work.composer, work.collection]
             for depth in 0..<3 {
                 let path = Array(parts[0...depth])
-                found[Self.id(path), default: Row(path: path, title: parts[depth])].places.insert(work.place)
+                found[Self.id(path), default: Row(path: path, title: depth == 0 ? Reading.title(work.style) : parts[depth])].places.insert(work.place)
             }
         }
         for (style, extracts) in fitting {
@@ -90,6 +90,9 @@ struct ReadingRows {
 }
 
 extension Reading {
+    /// The name of a style on the page. “Early modern” is in books the time from about 1500 to 1800; here it is Satie, Debussy and Ravel to Bartók. What was chosen and the levels keep the name that they have.
+    static func title(_ style: String) -> String { style == "Early modern" ? "Early 20th century" : style }
+
     /// Below each list of what the music has to have.
     static func foot(_ about: String?, _ chosen: Set<String>) -> String { [about, chosen.isEmpty ? "None chosen: all of them." : nil].compactMap { $0 }.joined(separator: " ") }
 }

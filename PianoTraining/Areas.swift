@@ -55,7 +55,7 @@ struct Area: Hashable, Identifiable {
         case .others: OthersStep(rawValue: part)?.details
         case .fingers: Fingering.Stage(rawValue: part)?.task
         case .leads: LeadWay(rawValue: part)?.details
-        case .technique: part == Area.keys ? "scales, chords and arpeggios of the piano syllabus, one key a day, in each key faster and harder by its levels" : part == Area.dynamics ? "scales and exercises at an easy tempo, played loud, soft, louder or softer as the signs say" : Drill.Family(rawValue: part)?.about
+        case .technique: part == Area.keys ? "scales, chords and arpeggios of the Royal Conservatory’s piano syllabus of 2015, one key a day, all 24 of them, in each key faster and harder by its levels" : part == Area.dynamics ? "scales and exercises at an easy tempo, played loud, soft, louder or softer as the signs say" : Drill.Family(rawValue: part)?.about
         case .passages: Pieces.shared.isExercise(part) ? "an exercise that you made" : "a passage that you learn in “\(subject.title)”"
         }
     }

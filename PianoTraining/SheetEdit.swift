@@ -192,7 +192,7 @@ extension Sheet {
             let own = start < whole ? min(left, max(30, whole - start)) : left
             let parts = own == all ? [length] : Self.lengths(own)
             for (index, part) in parts.enumerated() {
-                spot = put(pitches.map { var new = $0; new.isTied = index + 1 < parts.count || own < left; return new }, part, at: spot)
+                spot = put(pitches.map { var new = $0; new.isTied = new.isTied || index + 1 < parts.count || own < left; return new }, part, at: spot)
             }
             left -= own
         }
