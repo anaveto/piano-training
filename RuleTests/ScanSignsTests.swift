@@ -323,6 +323,15 @@ import Testing
         #expect(read.marksInWords == ["right 1.3: trill-mark"])
     }
 
+    /// A head over the notes that the reader left out is no ornament: the turn that it saw at this note, or at the one beside it, does not become another sign.
+    @Test(arguments: [0, 1], [9, 10]) func aHeadIsNoOrnament(_ event: Int, _ height: Int) throws {
+        let page = PrintedPage()
+        _ = page.note(0, 0, 480, [height], length: Sheet.Length(type: 2))
+        page.change { $0.bars[0].voices[0].events[event].marks = ["turn"] }
+        let read = try page.read().sheet
+        #expect(read.marksInWords == ["right 1.\(event + 1): turn"])
+    }
+
     /// Between two notes it comes after the first one.
     @Test func aTurnAfterItsNote() throws {
         let page = PrintedPage()

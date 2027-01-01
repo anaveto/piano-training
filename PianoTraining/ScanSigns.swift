@@ -891,16 +891,21 @@ struct ScanSigns {
         let kinds = [("trill-mark", 0xE566), ("mordent", 0xE56D), ("inverted-mordent", 0xE56C), ("inverted-mordent", 0xE56E), ("turn", 0xE567), ("inverted-turn", 0xE568)].flatMap { name, code in
             [0.9, 1, 1.1].compactMap { size in ScanInk.sign(UInt16(code), space: u * size, edge: 1).map { (name: name, shape: $0.soft(max(0.6, 0.06 * u))) } }
         }
-        func look(_ i: Int) -> (name: String, like: Double, other: Double) {
+        func look(_ i: Int) -> (name: String, like: Double, other: Double, head: Double) {
             let c = columns[i], over = min(c.top + c.down, top(index(c), c.x))
-            var likes: [String: Double] = [:]
+            var likes: [String: (like: Double, x: Int, y: Int)] = [:]
             for (name, shape) in kinds {
-                for y in Int(over - 3.4 * u)...Int(over - 0.4 * u) { for x in Int(c.x - 1.2 * u)...Int(c.x + 1.2 * u) { likes[name] = max(likes[name] ?? 0, soft.likeness(of: shape, x - shape.width / 2, y - shape.height / 2)) } }
+                for y in Int(over - 3.4 * u)...Int(over - 0.4 * u) { for x in Int(c.x - 1.2 * u)...Int(c.x + 1.2 * u) {
+                    let like = soft.likeness(of: shape, x - shape.width / 2, y - shape.height / 2)
+                    if like >= likes[name]?.like ?? 0 { likes[name] = (like, x, y) }
+                } }
             }
-            let order = likes.sorted { $0.value > $1.value }
-            return (order[0].key, order[0].value, order[1].value)
+            let order = likes.sorted { $0.value.like > $1.value.like }, best = order[0].value
+            // A head that the reader left out is a little like one, and more like a head.
+            let heads = heads[0].flatMap { shape in (Int(Double(best.y) - 0.6 * u)...Int(Double(best.y) + 0.6 * u)).flatMap { y in (Int(Double(best.x) - u)...Int(Double(best.x) + u)).map { x in soft.likeness(of: shape, x - shape.width / 2, y - shape.height / 2) } } }
+            return (order[0].key, best.like, order[1].value.like, heads.max() ?? 0)
         }
-        func isClear(_ own: (name: String, like: Double, other: Double)) -> Bool { own.like > 0.62 && own.like - own.other > 0.03 }
+        func isClear(_ own: (name: String, like: Double, other: Double, head: Double)) -> Bool { own.like > 0.62 && own.like - own.other > 0.03 && own.like > own.head }
         var taken: Set<Int> = []
         for j in open {
             let own = look(j)
