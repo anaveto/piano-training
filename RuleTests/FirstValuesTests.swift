@@ -17,7 +17,7 @@ import Testing
         Own(.byEar, "byEarRule byEarOrder byEar.first byEar.exact byEar.help byEar.isFree byEar.showNew byEar.limited byEar.bassLevel byEar.chordLevel"),
         Own(.theory, "theoryRule theoryOrder theory.first theory.exact theory.help theory.isFree theory.showNew theory.limited theory.bassLevel theory.chordLevel"),
         Own(.technique, "techniqueRule techniqueOrder technique.first technique.most technique.varied technique.opens technique.practice"),
-        Own(.harmony, "harmonyRule harmonyOrder harmony.practice harmony.most harmony.step harmony.varied harmony.timing chordSource exact showsNew"),
+        Own(.harmony, "harmonyRule harmonyOrder harmony.isFree harmony.practice harmony.most harmony.step harmony.varied harmony.timing chordSource exact showsNew"),
         Own(.solo, "soloRule soloOrder solo.first solo.most solo.step chordSource"),
         Own(.leads, "leadsRule leadsOrder leads.first leads.most leads.step leads.timing exact showsNew"),
         Own(.transposing, "transposingRule transposingOrder transposing.first transposing.most transposing.step"),

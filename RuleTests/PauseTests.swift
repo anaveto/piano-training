@@ -25,7 +25,10 @@ import Testing
     /// Paused at the first exercise that is graded, gone on with a minute later, and played until all that stood there then is over.
     private func paused(_ subject: Subject, _ moment: Moment, isCheckUp: Bool) throws -> (open: [Passage], page: [Passage], reader: SightReader) {
         UserDefaults.standard.register(defaults: ["checkUp": isCheckUp])
-        let settings = Settings(), (reader, _, _, hand) = session(subject, settings)
+        var settings = Settings()
+        // In free tempo no time goes by in a pause.
+        settings.harmony.isFree = false
+        let (reader, _, _, hand) = session(subject, settings)
         reader.start(settings, waiting: false)
         try #require(reader.isCheckUp == isCheckUp)
         hand.go(Clock.now + 600) { reader.passages.contains { !$0.isPractice && $0.isScheduled } }

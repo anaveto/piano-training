@@ -61,7 +61,7 @@ import Testing
 
     /// Every training that is played in time, by itself: the numbers go down to 1 without a gap, each for a whole beat, and last four seconds, not a beat more than that needs.
     @Test(arguments: [Subject.technique, .rhythm, .harmony, .leads, .transposing, .keys]) func inEachTraining(_ subject: Subject) throws {
-        let own = try Sitting(subject, #"{"gap":4,"gapSame":4}"#), counts = try counts(own, upTo: 4)
+        let own = try Sitting(subject, #"{"gap":4,"gapSame":4,"harmony":{"isFree":false}}"#), counts = try counts(own, upTo: 4)
         #expect(!counts.isEmpty)
         for (number, count) in counts.sorted(by: { $0.key < $1.key }) {
             let next = own.reader.passages[number], beat = next.pace * Double(next.beat), beats = count.numbers.count

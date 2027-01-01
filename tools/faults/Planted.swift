@@ -37,6 +37,8 @@ enum Planted {
 /// The unit tests as a program that Swift's own test runner starts (`swiftpm-testing-helper`), in half a second and without Xcode; it goes by the runner's words: --filter, --no-parallel.
 /// The linker gives it the name `main`: under that name in the source it would stay hidden in a bundle.
 @_cdecl("rules_main") func main(_ count: Int32, _ words: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>?) -> Int32 {
+    // With a fault awake the program may well end in a test: it goes by itself then, and macOS keeps no report of a crash that was wanted.
+    if ProcessInfo.processInfo.environment["FAULT"] != nil { for end in [SIGTRAP, SIGILL, SIGABRT, SIGSEGV, SIGBUS, SIGFPE] { signal(end) { _ in _exit(99) } } }
     Task { @MainActor in
         let code: CInt = await Testing.__swiftPMEntryPoint()
         Planted.keep()

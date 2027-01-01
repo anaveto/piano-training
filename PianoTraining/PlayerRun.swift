@@ -469,7 +469,9 @@ class PlayerRun {
     }
 
     /// Headphones play late, Bluetooth ones by 0.1 to 0.2 s: the beat goes out that much earlier.
+    /// Where nobody began the clicks there are none, as the piano can answer after their end; and no sound is loaded before they begin.
     private func tick(at time: Double, _ kind: Int) {
+        guard clicks || isListening else { return }
         #if !targetEnvironment(simulator)
         let start = time - latency, late = Clock.now - start
         if late > 0 { log.notice("a beat comes \(Int(1000 * late)) ms late") }   // no fault: for the log

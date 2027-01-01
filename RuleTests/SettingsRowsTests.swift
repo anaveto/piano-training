@@ -132,25 +132,28 @@ import Testing
         Change.on("Progressions", lines: """
             Automatic | off | autoHarmony
             Only what is chosen | on | harmony.chosen
-            App plays the bass | off | playsBass
+            Free tempo | off | harmony.isFree
             Rounds of a short progression | 4 | harmony.rounds
             Listen first | on | listens
             Most frequent in | Songs | chordSource
-            Fastest | 180 | harmony.most
-            Tempo change | 10 | harmony.step
             Show the notes of new exercises | on | showsNew
             Harder forms of what goes well | 30 | harmony.varied
-            Timing | 150 | harmony.timing
             The octave has to be right | on | exact
             Numbers instead of numerals | on | harmony.numbers
             Known after | 6 | harmonyRule
+            """),
+        Change.on("Progressions", after: "Free tempo = off", lines: """
+            App plays the bass | off | playsBass
+            Fastest | 180 | harmony.most
+            Tempo change | 10 | harmony.step
+            Timing | 150 | harmony.timing
             """),
         Change.on("Progressions", after: "Automatic = off", lines: """
             What is on the page | Notes | harmony.shown
             Rhythm of the chords | Broken | harmony.pattern
             From key to key | Random | harmony.order
-            Tempo | 100 | harmony.tempo
             """),
+        Change.on("Progressions", after: "Automatic = off", "Free tempo = off", lines: "Tempo | 100 | harmony.tempo"),
         Change.on("Improvisation", lines: """
             Automatic | off | autoSolo
             Only what is chosen | on | solo.chosen

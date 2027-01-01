@@ -418,12 +418,29 @@ import Testing
         player.stop()
         await player.ends()
         #expect(player.keys.filter(\.down).map(\.key) == [60] && player.isOn == (playsKeys || clicks))
-        // Nobody clicks who has not begun to.
-        if clicks { player.click(at: 1006, strong: true) }
+        player.click(at: 1006, strong: true)
         #expect(player.ticks.count == (clicks ? 1 : 0))
         await cables.play([0x90, 72, 80])
         #expect(player.held.contains(72) == playsKeys)
     }
+
+    /// A click sounds while there are clicks and is silent otherwise: on 31 December 2026 one that nobody had begun ended the program.
+    @Test(arguments: [(Before.nothing, 0), (.stopped, 0), (.listened, 0), (.soundAnew, 0), (.begun, 1), (.listening, 1)], [(true, false), (false, false), (false, true)])
+    func aClickSoundsWhileThereAreClicks(_ before: (state: Before, sounds: Int), _ kind: (strong: Bool, between: Bool)) {
+        switch before.state {
+        case .nothing: break
+        case .stopped: player.startClicks(Settings()); player.stopClicks()
+        case .listened: player.startListening(); player.stopListening()
+        case .soundAnew: player.beginAnew()
+        case .begun: player.startClicks(Settings())
+        case .listening: player.startListening()
+        }
+        let count = player.ticks.count
+        player.click(at: 1006, strong: kind.strong, between: kind.between)
+        #expect(player.ticks.count == count + before.sounds)
+        player.stopListening()
+    }
+    enum Before { case nothing, stopped, listened, soundAnew, begun, listening }
 
     // MARK: Singers
 
