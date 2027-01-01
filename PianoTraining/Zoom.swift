@@ -71,16 +71,16 @@ import SwiftUI
         resting?.cancel()
         resting = Task { [weak self] in
             do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
-            self?.held = nil
-            self?.isTurning = false
-            self?.seen()
+            guard let self else { return }
+            if isTurning, let page { log.detail("zoom: rests at \(Int(page.bounds.minX)) and \(Int(page.bounds.minY)) of \(Int(page.contentSize.width)) x \(Int(page.contentSize.height))") }
+            (held, isTurning) = (nil, false)
+            seen()
         }
     }
 
     /// The page's place on the screen has another size. SwiftUI does not tell each one that comes while the iPad is turned, so it is read from the page itself.
     fileprivate func seen() {
         guard let page else { return }
-        if isLarger { print("DIAG zoom seen: \(page.bounds) of \(page.contentSize), form \(form.map { "\($0)" } ?? "none"), turning \(isTurning), middle \(middle), center \(center(of: page))") }
         if isTurning { settle() } else if form?.width == page.bounds.width || !isLarger { middle = center(of: page) }
     }
     private func center(of page: UIScrollView) -> CGPoint { form(of: page).middle }
@@ -95,7 +95,7 @@ import SwiftUI
         form = (width, heads)
         most = ScrolledPage.most(width, heads)
         let new = min(scale, most)
-        if isLarger, let page { print("DIAG zoom fit: \(old) to \(width) \(heads), \(page.bounds) of \(page.contentSize), turning \(isTurning), held \(held.map { "\($0.id)" } ?? "nothing")") }
+        if isLarger, let page, old != (width, heads) { log.detail("zoom: the page's place was \(Int(old.width)) wide, now \(Int(width)), at \(Int(page.bounds.minX)) and \(Int(page.bounds.minY)) of \(Int(page.contentSize.width)) x \(Int(page.contentSize.height))") }
         if isLarger, !isPinched, let page, old.width > 0, old != (width, heads) {
             // Both change one after the other, and then the height, too: what was in the middle before the first of them counts.
             if !isTurning || held == nil { hold(CGPoint(x: page.bounds.minX + middle.x, y: page.bounds.minY + middle.y)) }
@@ -161,7 +161,6 @@ import SwiftUI
     private func settle() {
         guard let page else { return }
         if isTurning { held?.place = center(of: page) }
-        if isTurning { print("DIAG zoom settle: \(held.map { "\($0)" } ?? "nothing"), \(held.flatMap { places.frames[$0.id] }.map { "\($0)" } ?? "no frame"), \(page.bounds) of \(page.contentSize)") }
         guard let held, let frame = places.frames[held.id] else { return }
         move(to: form(of: page).reached(held.offset(frame)), of: page)
     }

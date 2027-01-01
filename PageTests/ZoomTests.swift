@@ -198,14 +198,16 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
         let start = try aside()
         #expect(hypot(start.x, start.y) * old < 60, "\(start)")
         for size in [size, Drawn.upright] {
-            print("DIAG turn \(size) before: \(page.scroll.bounds) of \(page.scroll.contentSize), inset \(page.scroll.adjustedContentInset), \(page.line(spot.bar).map { "\($0)" } ?? "no line")")
+            func stands() -> String { "\(page.scroll.bounds) of \(page.scroll.contentSize), over it \(page.scroll.adjustedContentInset.top), the line \(page.line(spot.bar).map { "\($0)" } ?? "is not there")" }
+            // Each step of the way, for whoever looks for the cause when it ends elsewhere.
+            var steps = [stands()]
             app.drawn.turn(to: size)
-            var last = ""
-            for step in 0..<60 {
-                let now = "\(page.scroll.bounds) of \(page.scroll.contentSize), inset \(page.scroll.adjustedContentInset.top), \(page.line(spot.bar).map { "\($0)" } ?? "no line")"
-                if now != last { print("DIAG turn \(size) \(step): \(now)"); last = now }
+            for _ in 0..<60 {
+                let now = stands()
+                if now != steps.last { steps.append(now) }
                 try await Task.sleep(for: .milliseconds(16))
             }
+            Attachment.record(Array(steps.joined(separator: "\n").utf8), named: "turn-\(isScan)-\(Int(size.width)).txt")
             try await app.drawn.settle()
             page.keep("turn-\(isScan)-\(Int(size.width))")
             let now = try aside(), space = try page.space(spot.bar)
