@@ -111,6 +111,8 @@ struct Sheet: Codable, Equatable {
         enum Line: String, Codable { case whole = "line", signed = "line after Ped." }
         var name: String, number = 1, staff: Int, tick: Int
         var text: String?, isAbove: Bool?, line: Line?
+        /// "D.C.", "D.S.", "To Coda" or "Fine", where the file says so and the words do not.
+        var goes: String?
         var isHairpin: Bool { ["crescendo", "diminuendo", "stop"].contains(name) }
         var isPedal: Bool { name.hasPrefix("pedal ") }
         /// Whether the pedal is up after it.

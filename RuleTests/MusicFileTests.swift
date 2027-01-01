@@ -79,6 +79,15 @@ import Testing
                       ("Ped. simile", "words"), ("Ped. come prima", "words"), ("sord. sempre", "words"), ("sord. cresc.", "words"), ("And. con moto", "words"), ("Final coda", "words"), ("Moderato", "tempo")])
     func whichWordsAreAJump(_ text: String, _ name: String) throws { #expect(try read([words(text) + note("C", 16)]).bars[0].signs?.map(\.name) == [name]) }
 
+    /// Where the words name no jump and the file does, both are written again as they were.
+    @Test(arguments: ["dacapo=\"yes\"", "dalsegno=\"segno\"", "tocoda=\"coda\"", "fine=\"yes\""]) func aJumpThatTheWordsDoNotName(_ jump: String) throws {
+        let sheet = try read([words("Gently", sound: "<sound \(jump)/>") + note("C", 16)]), again = try Sheet(file: sheet.file())
+        for own in [sheet, again] {
+            let file = String(decoding: try own.file(), as: UTF8.self)
+            #expect(file.contains("<sound \(jump)/>") && file.contains(">Gently</words>"))
+        }
+    }
+
     /// Lines of an octave, by their bars.
     struct Lines: Sendable, CustomTestStringConvertible { let testDescription: String, bars: [[Sheet.Octaves]] }
     nonisolated static let lines = [

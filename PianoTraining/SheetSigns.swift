@@ -206,7 +206,10 @@ extension Sheet.Sign {
         // Swing is kept by the bar (Swing.swift).
         if Sheet.swing(e) != nil { words = "" }
         let jump = ["dacapo": "D.C.", "dalsegno": "D.S.", "tocoda": "To Coda", "fine": "Fine"].first { sound[$0.key] != nil && sound[$0.key] != "no" }?.value
-        if isJump(words) || jump != nil { add("jump", 1, words.isEmpty ? jump : words) } else if !words.isEmpty {
+        if isJump(words) || jump != nil {
+            add("jump", 1, words.isEmpty ? jump : words)
+            if !words.isEmpty, !isJump(words) { out[out.count - 1].goes = jump }
+        } else if !words.isEmpty {
             let speed = sound["tempo"].flatMap(Double.init).flatMap { Int(exactly: $0.rounded()) }.flatMap { (10..<1000).contains($0) ? $0 : nil }
             let isAlone = !out.contains { $0.name == "metronome" }
             // The name of a movement stands in larger letters than its tempo.
@@ -244,8 +247,8 @@ extension Sheet.Sign {
         case "movement": kind = Node("words", ["font-weight": "bold", "font-size": "16"], text: text ?? "")
         case "jump":
             kind = Node("words", ["font-weight": "bold"], text: text ?? "")
-            let own = (text ?? "").lowercased().replacingOccurrences(of: " ", with: "")
-            sound = Node("sound", Self.isFine(text ?? "") && !own.contains("dacapo") ? ["fine": "yes"] : own.contains("tocoda") ? ["tocoda": "coda"] : own.contains("d.s") || own.contains("dalsegno") ? ["dalsegno": "segno"] : ["dacapo": "yes"])
+            let says = goes ?? text ?? "", own = says.lowercased().replacingOccurrences(of: " ", with: "")
+            sound = Node("sound", Self.isFine(says) && !own.contains("dacapo") ? ["fine": "yes"] : own.contains("tocoda") ? ["tocoda": "coda"] : own.contains("d.s") || own.contains("dalsegno") ? ["dalsegno": "segno"] : ["dacapo": "yes"])
         case "rehearsal": kind = Node("rehearsal", text: text ?? "")
         case "segno", "coda": kind = Node(name)
         case "metronome":
