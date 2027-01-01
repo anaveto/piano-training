@@ -4,14 +4,15 @@
 
 Swift's own compiler and test runner, without Xcode's build: the first time as long as that one, afterwards only the files that a change reaches, in seconds. It builds into build/unit, or UNIT.
 It ends with each failure once and with how many passed. DRAW=NUMBER: other draws (PianoTraining/Chance.swift); BUILT=1: nothing is built.
-HANG=SECONDS (300): what a test may compute between two lines of its log, or stand without computing, before it is ended and named. The tests after it run all the same, as after one that ends the program; of a suite with three that hang the rest is named and not run.
+HANG=SECONDS (300): how long a test may take between two lines of its log, at work or not, before it is ended and named; the time in which it waits for a core does not count. The tests after it run all the same, as after one that ends the program; of a suite with three that hang the rest is named and not run.
 """
-import atexit, collections, concurrent.futures, fcntl, json, os, re, shutil, signal, subprocess, sys, tempfile, time
+import atexit, collections, concurrent.futures, ctypes, fcntl, json, os, re, shutil, signal, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__)); TREE = os.path.dirname(HERE)
 XCODE = "/Applications/Xcode-27.2.0.app/Contents/Developer"
 CHAIN = XCODE + "/Toolchains/XcodeDefault.xctoolchain/usr"; PLATFORM = XCODE + "/Platforms/MacOSX.platform/Developer"
 ENV = dict(os.environ, DEVELOPER_DIR=XCODE)
+system, base = ctypes.CDLL(None), (ctypes.c_uint32 * 2)(); system.mach_timebase_info(ctypes.byref(base))
 
 
 def taken(project, files):
@@ -68,23 +69,33 @@ def begin(bundle, filters, log, home, *more, **variables):
     with open(log, "w") as to: return subprocess.Popen(words, stdout=to, stderr=to, env=env, start_new_session=True)
 
 
-def computed(pid):
-    """The seconds that a process has computed."""
-    told = subprocess.run(["ps", "-o", "time=", "-p", str(pid)], capture_output=True, text=True).stdout.strip(); all_ = 0.0
-    for part in re.split("[-:]", told or "0"): all_ = 60 * all_ + float(part)
-    return all_
+def spent(pid):
+    """The seconds of a process on a core, and on one or waiting for it, of all its threads together."""
+    took = (ctypes.c_uint64 * 40)()   # rusage_info_v4: 16 bytes of name, user, system, ..., runnable
+    if system.proc_pid_rusage(pid, 4, ctypes.byref(took)): return 0.0, 0.0
+    return tuple(t * base[0] / base[1] / 1e9 for t in (took[2] + took[3], took[36]))
+
+
+def counted(passed, worked, ready):
+    """Of the seconds that passed those in which a process did not wait for a core. `worked`, `ready`: as `spent` gives them, in that time."""
+    return min(passed, max(worked, passed - (ready - worked)))
 
 
 def watch(p, log, computes, stands):
-    """Waits until it ends: its code, or why it was ended. Not by the clock: on a Mac with much else to do 15 s of computing took a test over 300 s, for it only waited for a core."""
-    size, begun, last, stood = -1, 0.0, 0.0, time.time()
+    """Waits until it ends: its code, or why it was ended. Not by the clock: on a Mac with much else to do 15 s of computing took a test over 300 s, for it only waited for a core. What goes by without such a wait counts, at work or not:
+    a test that a fault left waiting for ever computed 20 s in 90 minutes, was neither at work for `computes` nor still for `stands`, and held a run up (1 January 2027).
+    How long a thread waited is told only when it gets a core, seconds later on a full Mac: so it is added up over half minutes."""
+    step = min(30, computes / 4, stands / 4); size, at, before, line, still = -1, time.time(), spent(p.pid), 0.0, 0.0
     while True:
-        try: return p.wait(2)
-        except subprocess.TimeoutExpired: own, now = computed(p.pid), os.path.getsize(log)
-        if now != size: size, begun = now, own
-        if own - last >= 0.01: last, stood = own, time.time()
-        if own - begun > computes or time.time() - stood > stands:
-            os.killpg(p.pid, signal.SIGKILL); p.wait(); return f"it computed {own - begun:.0f} s and stood {time.time() - stood:.0f} s"
+        try: return p.wait(min(2, step))
+        except subprocess.TimeoutExpired: now = time.time()
+        if now - at < step: continue
+        own, grown = spent(p.pid), os.path.getsize(log); worked = own[0] - before[0]
+        went = counted(now - at, worked, own[1] - before[1]); at, before = now, own
+        line = 0.0 if grown != size else line + went
+        still = 0.0 if grown != size or worked > went / 20 else still + went; size = grown
+        if line > computes or still > stands:
+            os.killpg(p.pid, signal.SIGKILL); p.wait(); return f"{line:.0f} s went by without a line of its log, {still:.0f} s of them without work"
 
 
 def suites(text):
