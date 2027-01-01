@@ -843,7 +843,7 @@ extension Words {
     static let goalRhythms = Words("Goal tempo for rhythms", "A rhythm gets faster up to here and is done when it is perfect at this tempo. Fast figures are done at less. A beat is a quarter; in 3/8, 6/8, 9/8 and 12/8 a dotted quarter.")
 
     static let tempo = Words("Tempo", "How fast it goes, in beats a minute.")
-    static let metronome = Words("Metronome", "Ticks while you play, on the beats of the metre: quarters in 4/4, halves in 2/2, dotted quarters in 6/8 and in 3/8, which has one beat to the bar here. Books also count 3/8 in three. Off: only the count before the start ticks.")
+    static let metronome = Words("Metronome", "Ticks while you play, on the beats of the metre: quarters in 4/4, halves in 2/2, dotted quarters in 6/8 and in 3/8, which has one beat to the bar here. Books also count 3/8 in three. Where a piece gives its tempo in eighths, each eighth ticks. Off: only the count before the start ticks.")
     static let pianoClicks = Words("Metronome from the piano", "The piano plays the chosen keyboard beat and subdivision sounds as its own drum clicks, also in its headphones. Off, or where the piano does not answer: the iPad plays the chosen iPad sounds.")
     static let earMetronome = Words("Metronome by ear", "Ticks while you listen and while you play by ear. Off: only the count-off ticks, and you find the rhythm by ear, too. Reading has a switch of its own.")
     static let metronomeSound = Words("Metronome sound", "What it sounds like: the piano's keyboard beat and subdivision sounds, the iPad beat and subdivision sounds, separate beat and subdivision volumes, and a listen button at any tempo and time signature.")
