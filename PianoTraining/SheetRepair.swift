@@ -191,44 +191,52 @@ extension Sheet {
         guard count <= 64 else { return nil }   // no fault: so many fill no bar, and to find that out takes long
         let isAlone = !bars[bar].voices.indices.contains { $0 != voice && bars[bar].voices[$0].staff == bars[bar].voices[voice].staff }
         let places = sounding.map { event in event.spot.flatMap { spot in time.map { $0.time(spot.x) + shift } } }
-        // Where the reader had put a silence, one is likely.
-        var gaps: Set<Int> = [], number = 0
-        for event in events { if event.gap != nil { gaps.insert(number) } else if !event.isGrace, event.length.type != 0 { number += 1 } }
+        // Where the reader had put a silence, one is likely, as long as it was.
+        var gaps: [Int: Int] = [:], number = 0
+        for event in events { if let gap = event.gap { gaps[number, default: 0] += gap } else if !event.isGrace, event.length.type != 0 { number += 1 } }
         // A staff that has triplets elsewhere has more of them.
         let staff = bars[bar].voices[voice].staff
         let hasTriplets = bars.contains { $0.voices.contains { $0.staff == staff && $0.events.count { $0.length.isTuplet } >= 3 } }
-        /// The event of each item of the cell, none for a silence.
-        struct Step { var cost = Double.infinity, from = 0, cell = 0, taken: [Int?] = [] }
+        // Several rests in a row that belong to another voice are one mistake.
+        func leftOut(_ isMore: Bool) -> Double { isMore ? 0.1 : isAlone ? 0.9 : 0.4 }
+        // In 6/8, 9/8 or 12/8 each beat has a dot, which is easily missed.
+        let metre = self.time(at: bar), dotted = metre.beats > 3 && metre.beats % 3 == 0 ? 5760 / metre.unit : .max
+        /// The event of each item of the cell, none for a silence. `silent`: how long it is silent before the next one.
+        struct Step { var cost = Double.infinity, from = 0, cell = 0, taken: [Int?] = [], silent = 0 }
         var table = Array(repeating: Array(repeating: Step(), count: whole / 240 + 1), count: count + 1)
         table[0][0].cost = 0
         for now in 0..<whole / 240 {
             for first in 0...count where table[first][now].cost < .infinity {
                 for (index, cell) in Self.cells.enumerated() where now * 240 + cell.ticks <= whole && !(cell.onBeat && now % 2 != 0 && whole % 720 != 0) {
-                    func go(_ item: Int, _ tick: Int, _ next: Int, _ cost: Double, _ taken: [Int?], _ before: Double) {
+                    func go(_ item: Int, _ tick: Int, _ next: Int, _ cost: Double, _ taken: [Int?], _ before: Double, _ silent: Int, isMore: Bool = false) {
                         guard item < cell.items.count else {
-                            if cost < table[next][now + cell.ticks / 240].cost { table[next][now + cell.ticks / 240] = Step(cost: cost, from: first, cell: index, taken: taken) }
+                            if cost < table[next][now + cell.ticks / 240].cost { table[next][now + cell.ticks / 240] = Step(cost: cost, from: first, cell: index, taken: taken, silent: silent) }
                             return
                         }
                         let (ticks, isGap) = cell.items[item]
-                        if isGap { return go(item + 1, tick + ticks, next, cost + (gaps.contains(next) ? 0.6 : 1.2) + (isAlone ? 0.4 : 0), taken + [nil], before) }
+                        if isGap {
+                            let isSame = silent > 0 && silent + ticks <= gaps[next] ?? 0
+                            return go(item + 1, tick + ticks, next, cost + (isSame ? 0 : (gaps[next] != nil ? 0.6 : 1.2) + (isAlone ? 0.4 : 0)), taken + [nil], before, silent + ticks)
+                        }
                         guard next < count else { return }
                         // Past the last note of the other voices it is a guess.
                         let far = places[next].map { min(1.2, abs($0 - Double(tick)) / 100) * (Double(tick) > time!.last ? 0.2 : 1) } ?? 0
                         // One beam or one 3 that was misread changes all its notes.
-                        let (misread, factor) = Self.misread(sounding[next].length, as: ticks)
-                        go(item + 1, tick + ticks, next + 1, cost + (factor == before ? min(0.1, misread) : misread) + far, taken + [next], factor)
+                        var (misread, factor) = Self.misread(sounding[next].length, as: ticks)
+                        if factor == 1.5, !sounding[next].length.isTuplet, tick % dotted == 0, ticks % dotted == 0 { misread = 0.1 }
+                        go(item + 1, tick + ticks, next + 1, cost + (factor == before ? min(0.1, misread) : misread) + far, taken + [next], factor, 0)
                         // A rest that belongs to another voice is left out.
-                        if sounding[next].pitches.isEmpty { go(item, tick, next + 1, cost + (isAlone ? 0.9 : 0.4), taken, before) }
+                        if sounding[next].pitches.isEmpty { go(item, tick, next + 1, cost + leftOut(isMore), taken, before, 0, isMore: true) }
                     }
                     // A long note that begins off the beat is rarer.
-                    go(0, now * 240, first, table[first][now].cost + cell.cost - (hasTriplets && cell.items.contains { $0.ticks % 30 != 0 } ? 0.3 : 0) + (cell.ticks > 240 && now % 2 != 0 && whole % 720 != 0 ? 0.3 : 0), [], 1)
+                    go(0, now * 240, first, table[first][now].cost + cell.cost - (hasTriplets && cell.items.contains { $0.ticks % 30 != 0 } ? 0.3 : 0) + (cell.ticks > 240 && now % 2 != 0 && whole % 720 != 0 ? 0.3 : 0), [], 1, table[first][now].silent)
                 }
             }
         }
         // Rests at the end may belong to another voice too.
         var last = count, dropped = 0.0, best = (cost: table[count][whole / 240].cost, first: count)
         while last > 0, sounding[last - 1].pitches.isEmpty {
-            (last, dropped) = (last - 1, dropped + (isAlone ? 0.9 : 0.4))
+            (last, dropped) = (last - 1, dropped + leftOut(last < count))
             if table[last][whole / 240].cost + dropped < best.cost { best = (table[last][whole / 240].cost + dropped, last) }
         }
         guard best.cost < 1.5 + 0.9 * Double(count) else { return nil }

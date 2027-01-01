@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Testing
 
@@ -67,6 +68,23 @@ import Testing
         return events.indices.filter { events[$0].gap == nil }.map { place in "\(events[place].isGrace ? "small " : "")\(events[place].pitches.first.map { "\($0.key)" } ?? "rest") at \(starts[place]): \(Int(events[place].length.ticks))" }
     }
 
+    nonisolated static let silent = [
+        Bar(testDescription: "a beat", printed: "C5:4 r:4 D5:4 E5:4", read: "C5:4 s:480 D5:4 E5:8", notes: ["72 at 0: 480", "74 at 960: 480", "76 at 1440: 480"]),
+        Bar(testDescription: "two beats", printed: "C5:4 r:2 D5:8 E5:8", read: "C5:4 s:960 D5:8 E5:16", notes: ["72 at 0: 480", "74 at 1440: 240", "76 at 1680: 240"]),
+        Bar(testDescription: "half a beat", printed: "C5:8 r:8 D5:4 E5:2", read: "C5:8 s:240 D5:4 E5:4", notes: ["72 at 0: 240", "74 at 480: 480", "76 at 960: 960"]),
+        Bar(testDescription: "where none is", printed: "C5:4 D5:4 E5:4 F5:4", read: "C5:4 s:480 D5:4 E5:4 F5:4", notes: ["72 at 0: 480", "74 at 480: 480", "76 at 960: 480", "77 at 1440: 480"]),
+    ]
+    /// Beside another voice, here a whole note that was read too short, a silence needs no rest on the page. It stays as long as it was read, and the note before it is not made longer. One that the full bar has no room for goes.
+    @Test(arguments: silent) func aSilenceBesideAnotherVoice(_ bar: Bar) { #expect(fitted(bar, beside: [(0, "G4:2.")]) == bar.notes) }
+
+    nonisolated static let rested = [
+        Bar(testDescription: "two at the end", printed: "C5:4 D5:4 E5:2", read: "C5:4 D5:4 E5:2 r:4 r:4", notes: ["72 at 0: 480", "74 at 480: 480", "76 at 960: 960"]),
+        Bar(testDescription: "two in the middle", printed: "C5:2 D5:2", read: "C5:2 r:4 r:4 D5:2", notes: ["72 at 0: 960", "74 at 960: 960"]),
+        Bar(testDescription: "two that are the bar's own", printed: "C5:4 D5:4 r:4 r:4", read: "C5:2 D5:4 r:4 r:4", notes: ["72 at 0: 480", "74 at 480: 480", "rest at 960: 480", "rest at 1440: 480"]),
+    ]
+    /// Two rests that the reader took over from another voice are left out together; the notes keep their lengths. Rests that the bar needs stay.
+    @Test(arguments: rested) func restsThatAreTooMany(_ bar: Bar) { #expect(fitted(bar) == bar.notes) }
+
     nonisolated static let small = [
         Bar(testDescription: "at the end", printed: "C5:4 D5:4 E5:4 F5:4 G5:16g", read: "C5:4 D5:4 E5:4 F5:8 G5:16g", notes: ["72", "74", "76", "77", "small 79"]),
         Bar(testDescription: "two at the end", printed: "C5:4 D5:4 E5:4 F5:4 G5:16g A5:16g", read: "C5:4 D5:4 E5:4 F5:8 G5:16g A5:16g", notes: ["72", "74", "76", "77", "small 79", "small 81"]),
@@ -75,6 +93,20 @@ import Testing
     ]
     /// A small note stays at its place in a bar whose lengths are mended.
     @Test(arguments: small) func aSmallNoteInAMendedBar(_ bar: Bar) { #expect(fitted(bar).map { $0.components(separatedBy: " at ")[0] } == bar.notes) }
+
+    struct Dotted: Sendable, CustomTestStringConvertible { let time: (Int, Int), read: String, left: String, lengths: [Int]; var testDescription: String { "\(read) in \(time.0)/\(time.1)" } }
+    nonisolated static let dotted = [
+        Dotted(time: (6, 8), read: "C5:4 D5:4", left: "C3:4. G3:4.", lengths: [720, 720]), Dotted(time: (9, 8), read: "C5:4 D5:4 E5:4", left: "C3:4. G3:4. E3:4.", lengths: [720, 720, 720]),
+        Dotted(time: (12, 8), read: "C5:2 D5:2", left: "C3:2. G3:2.", lengths: [1440, 1440]), Dotted(time: (6, 4), read: "C5:2 D5:2", left: "C3:2. G3:2.", lengths: [1440, 1440]),
+        Dotted(time: (6, 8), read: "C5:4 D5:4 E5:8", left: "C3:4. G3:4.", lengths: [720, 480, 240]), Dotted(time: (6, 8), read: "C5:4 D5:8 E5:4", left: "C3:4. G3:4.", lengths: [480, 240, 720]),
+        Dotted(time: (3, 4), read: "C5:4 D5:4", left: "C3:2.", lengths: [480, 960]),
+    ]
+    /// In 6/8, 9/8, 12/8 and 6/4 a beat is a note with a dot: where the reader missed the dots, they come back. In 3/4 no beat has one.
+    @Test(arguments: dotted) func theDotsOfBeatsOfThree(_ own: Dotted) {
+        var music = sheet([(0, own.read), (1, own.left)], time: own.time)
+        music.repairRhythm()
+        #expect(music.bars[0].voices[0].events.map { Int($0.length.ticks) } == own.lengths)
+    }
 
     /// Lengths are looked for in eighths. A bar of three sixteenths has one and a half: what does not fill it stays as it was read.
     @Test func aBarOfThreeSixteenthsStaysAsItWasRead() {
