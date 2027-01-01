@@ -109,6 +109,9 @@ def main(folder, passages, words, out_path, uses):
                     for name in hands.words(text):
                         if any(n['on'] == tick for n in ns): put('word', name, tick, min(end, tick + 480), text.strip())
             if id in words: worded.add(e['w']['id'])
+    # In a collection of several pieces one name can stand for more than one extract: those are left out.
+    names = collections.Counter(f"{e['w']['id']}:{e['bar']}-{e['bars']}" for f in files() for e in scores(f))
+    for kind in out: out[kind] = [r for r in out[kind] if names[r[0]] == 1]
     # One of each piece first, over all levels; at most so many of a kind.
     kept = {}
     for kind, rows in out.items():

@@ -21,12 +21,7 @@ struct RhythmBook {
             guard let data = try? (Data(contentsOf: url) as NSData).decompressed(using: .lzma) as Data, let all = try? JSONSerialization.jsonObject(with: data) as? [String: [[Any]]] else { log.error("rhythms not read: \(url.lastPathComponent, privacy: .public)"); continue }
             read.merge(all) { $0 + $1 }
         }
-        let wanted = Set(read.values.joined().compactMap { $0.first as? String })
-        var numbers: [String: Int] = [:]
-        for index in library.extracts.indices where library.extracts[index].layout == .two {
-            let id = library.id(index)
-            if wanted.contains(id) { numbers[id] = index }
-        }
+        let numbers = library.named(Set(read.values.joined().compactMap { $0.first as? String }))
         for (thing, all) in read {
             rows[thing] = all.compactMap { row in
                 guard row.count > 5, let id = row[0] as? String, let number = numbers[id], let level = (row[1] as? NSNumber)?.doubleValue, let hands = row[2] as? Int, let sharps = row[4] as? Int, let density = row[5] as? Int else { return nil }
