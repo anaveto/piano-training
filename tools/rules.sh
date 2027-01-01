@@ -1,6 +1,6 @@
 #!/bin/zsh
 # rules.sh OUT [SUITE[/TEST]...]: builds the rule tests (RuleTests/, docs/tests.md) and runs them on the Mac, all of them without names. The suites run in AT_ONCE (4) groups
-# beside each other, each with kept settings of its own. OUT/GROUP.log; it ends with each failure once and with how many passed.
+# beside each other, each with kept settings of its own. OUT/GROUP.log; it ends with each failure once, the tests that ended the program, and how many passed.
 # DRAW=NUMBER: other draws than those of 1 (PianoTraining/Chance.swift); tools/draws.sh goes through many. BUILT=1: nothing is built.
 # HANG=SECONDS (300): what a test may compute between two lines of its log, or stand without computing, before it is ended and named.
 set -u; unsetopt bgnice
@@ -57,6 +57,9 @@ cat $logs | sed -nE 's/.*[✔✘] Suite ([A-Za-z]+) .*after ([0-9.]+) seconds.*/
 { grep -vwFf <(awk '{print $1}' "$times.new") "$times"; cat "$times.new"; } > "$times.all"; mv "$times.all" "$times"
 cat /dev/null $hangs; grep -hE "✘ Test .*recorded an issue|Fatal error|error:" $logs | sed -E 's/^[^✘]*✘/✘/' | cut -c1-300 | awk '!was[$0]++' | head -60
 bad=0; for l in $logs; do grep -q "TEST EXECUTE SUCCEEDED" "$l" || bad=1; done; (( ! $#hangs )) || bad=1
-print "$(cat $logs | grep '✔ Test ' | grep -vc '✔ Test run with') passed, $(cat $logs $hangs | sed -nE 's/.*✘ Test ([^ (]+\([^)]*\)).*/\1/p' | sort -u | wc -l | tr -d ' ') failed; built in $(( built - began )) s, run in $(( $(date +%s) - built )) s"
+# A test that ends the program has no line of its own: xcodebuild names it at the end only, and goes on without it.
+ended=(${(f)"$(for l in $logs; do awk '/^Failing tests:/ { on = 1; next } !NF { on = 0 } on' "$l"; done | sed -E 's/^[[:space:]]*//; s/^-\[//; s/\]$//; s/^([A-Za-z]+)[ .]/\1\//' | sort -u | while read -r one; do cat $logs $hangs | grep -qF "✘ Test ${one#*/}" || print -r -- "$one"; done)"})
+(( ! $#ended )) || { print "ENDED THE PROGRAM: $ended"; bad=1 }
+print "$(cat $logs | grep '✔ Test ' | grep -vc '✔ Test run with') passed, $(( $#ended + $(cat $logs $hangs | sed -nE 's/.*✘ Test ([^ (]+\([^)]*\)).*/\1/p' | sort -u | wc -l | tr -d ' ') )) failed; built in $(( built - began )) s, run in $(( $(date +%s) - built )) s"
 grep -q '✔ Test \|✘ Test ' $logs || { print "NO TEST WAS RUN"; bad=1 }
 exit $bad

@@ -25,6 +25,8 @@ import Testing
     private func sitting(_ progression: String, _ voicing: Voicing, _ key: Int) -> Sitting {
         var settings = Settings()
         settings.options.dynamics = .no
+        // With the beat: what is far in free tempo stands in ChordsFreeTests.swift.
+        settings.harmony.isFree = false
         (settings.harmony.chosen, settings.harmony.progressions, settings.harmony.voicings, settings.harmony.keys) = (true, [progression], [voicing], [MusicKey(rawValue: key)])
         return Sitting(.harmony, with: settings)
     }
@@ -83,7 +85,7 @@ import Testing
         #expect(try play("I-V-vi-IV", .left, 7) { _ in [0: [36, 52, 67]] }.right[0])
     }
 
-    /// In free tempo a chord that is far has no colour; its place is shown, but not in a check-up.
+    /// In the practice round a chord that is far has no colour; its place is shown, but not in a check-up.
     @Test(arguments: [false, true]) func inFreeTempo(_ isCheckUp: Bool) throws {
         UserDefaults.standard.register(defaults: ["checkUp": isCheckUp])
         let own = sitting("I*2-V*2", .left, 7), reader = own.reader, free = reader.passages[0], all = chords(free, [1]), page = all.map(\.keys), near = page.first { $0 != page[0] }!, away = root(near, near[0] < 55 ? 55 : 43)

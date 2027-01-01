@@ -21,17 +21,19 @@ let cases = [
     Case(name: "technique automatic", subject: .technique, begin: { _ in }, none: { quiet(&$0); $0.technique.tempo = 90 }, rules: { $0.countdown = 7 }, other: { $0.autoTechnique = false }),
     Case(name: "rhythm by hand", subject: .rhythm, begin: { $0.autoRhythm = false }, none: { quiet(&$0); $0.timing = 40 }, rules: { $0.rhythm.timing = 45 }, other: { $0.rhythm.skills = ["triplets"] }),
     Case(name: "rhythm automatic", subject: .rhythm, begin: { _ in }, none: quiet, rules: { $0.rhythm.share = 20 }, other: { $0.rhythm.bars = 2 }),
-    Case(name: "progressions by hand", subject: .harmony, begin: { $0.autoHarmony = false }, none: { quiet(&$0); $0.strict.share = 4 }, rules: { $0.exact = true }, other: { $0.harmony.keys = [MusicKey(rawValue: 3)] }),
+    Case(name: "progressions by hand", subject: .harmony, begin: { ($0.autoHarmony, $0.harmony.isFree) = (false, false) }, none: { quiet(&$0); $0.strict.share = 4 }, rules: { $0.exact = true }, other: { $0.harmony.keys = [MusicKey(rawValue: 3)] }),
     Case(name: "reading automatic", subject: .keys, begin: { _ in }, none: { quiet(&$0); $0.rhythm.timing = 40 }, rules: { $0.judgeRests.toggle() }, other: { $0.tempo = 52 }),
     Case(name: "lead sheets by hand", subject: .leads, begin: { $0.autoLeads = false }, none: { quiet(&$0); $0.timing = 40 }, rules: { $0.leads.timing = 55 }, other: { $0.leads.tempo = 66 }),
     Case(name: "lead sheets automatic", subject: .leads, begin: { _ in }, none: { quiet(&$0); $0.leads.tempo = 66 }, rules: { $0.playsBass.toggle() }, other: { $0.autoLeads = false }),
     Case(name: "transposing by hand", subject: .transposing, begin: { ($0.autoTransposing, $0.transposing.music) = (false, [.five]) }, none: { quiet(&$0); $0.leads.timing = 55; $0.options.hands = 1 }, rules: { $0.timing = 60 }, other: { $0.transposing.tempo = 77 }),
     Case(name: "transposing automatic", subject: .transposing, begin: { _ in }, none: { quiet(&$0); $0.transposing.tempo = 77 }, rules: { $0.timing = 60 }, other: { $0.autoTransposing = false }),
     Case(name: "passages automatic", subject: .passages, begin: { _ in }, none: { quiet(&$0); $0.options.look = 3 }, rules: { $0.playing.isStrict = false }, other: { $0.playing.options.hands = 0 }),
-    Case(name: "progressions automatic", subject: .harmony, begin: { _ in }, none: quiet, rules: { $0.divideBelow = 300 }, other: { $0.harmony.rounds = 1 }),
+    Case(name: "progressions automatic", subject: .harmony, begin: { $0.harmony.isFree = false }, none: quiet, rules: { $0.divideBelow = 300 }, other: { $0.harmony.rounds = 1 }),
     Case(name: "by ear by hand", subject: .byEar, begin: { ($0.autoByEar, $0.byEar.keys) = (false, [MusicKey(rawValue: 7)]) }, none: { quiet(&$0); $0.byEar.showNew.toggle() }, rules: { $0.byEar.exact.toggle() }, other: { $0.byEar.keys = [MusicKey(rawValue: 5)] }),
     Case(name: "by ear in time", subject: .byEar, begin: { ($0.autoByEar, $0.byEar.isFree, $0.byEar.chosen) = (false, false, ["melody:3"]) }, none: quiet, rules: { $0.byEar.isFree = true }, other: { $0.byEar.chosen = ["melody:9"] }),
     Case(name: "by ear automatic", subject: .byEar, begin: { _ in }, none: quiet, rules: { $0.timing = 60 }, other: { $0.autoByEar = false }),
+    // With several chords: one alone is over with its first stroke.
+    Case(name: "progressions in free tempo", subject: .harmony, begin: { ($0.harmony.chosen, $0.harmony.progressions, $0.harmony.voicings) = (true, ["I-V-vi-IV"], [.close]) }, none: quiet, rules: { $0.exact = true }, other: { $0.harmony.isFree = false }),
 ]
 
 /// A session that is played up to a moment, held, changed and gone on with.

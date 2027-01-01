@@ -167,9 +167,9 @@ class BuildFolder(unittest.TestCase):
 
 class Rules(unittest.TestCase):
     """tools/rules.sh with a made-up tree: before anything is built it looks for suites that go on with what the one before left."""
-    def run_with(self, suite):
+    def run_with(self, suite, builder="#!/bin/zsh\nprint 'error: built'; exit 1\n"):
         with tempfile.TemporaryDirectory() as top:
-            for name, text in (("RuleTests/OtherTests.swift", "struct OtherTests {\n    init() { begin() }\n}\n"), ("RuleTests/NewTests.swift", suite), ("bin/xcodebuild", "#!/bin/zsh\nprint 'error: built'; exit 1\n")):
+            for name, text in (("RuleTests/OtherTests.swift", "struct OtherTests {\n    init() { begin() }\n}\n"), ("RuleTests/NewTests.swift", suite), ("bin/xcodebuild", builder)):
                 path = os.path.join(top, name); os.makedirs(os.path.dirname(path), exist_ok=True)
                 with open(path, "w") as f:
                     f.write(text)
@@ -183,6 +183,14 @@ class Rules(unittest.TestCase):
 
     def test_suites_that_all_begin_anew_are_built(self):
         self.assertEqual(self.run_with("struct NewTests {\n    init() { begin(); Room.moved = 0 }\n}\n"), (1, ["error: built", "NOT BUILT"]))
+
+    def test_a_test_that_ends_the_program_is_named(self):
+        told = ["◇ Test onceMore(_:) started.", "Restarting after unexpected exit, crash, or test timeout", "✔ Test other() passed after 0.001 seconds.", "✘ Test wrong() recorded an issue at A.swift:1:1: no",
+                "✘ Test wrong() failed after 0.001 seconds with 1 issue.", "", "Failing tests:", "\t-[NewTests onceMore(_:)]", "\tNewTests.heard()", "\tNewTests.wrong()", "", "** TEST EXECUTE FAILED **"]
+        code, lines = self.run_with("struct NewTests {\n    init() { begin() }\n}\n", "#!/bin/zsh\n[[ $1 == test-without-building ]] || exit 0\ncat <<'END'\n" + "\n".join(told) + "\nEND\n")
+        self.assertEqual(code, 1)
+        self.assertEqual(lines[:-1], ["✘ Test wrong() recorded an issue at A.swift:1:1: no", "ENDED THE PROGRAM: NewTests/heard() NewTests/onceMore(_:)"])
+        self.assertRegex(lines[-1], "^2 passed, 3 failed;")   # the made-up xcodebuild says the same for each of the two suites
 
 
 if __name__ == "__main__":

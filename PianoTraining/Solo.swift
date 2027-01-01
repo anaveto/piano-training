@@ -49,7 +49,7 @@ struct Solo: Codable, Equatable {
     /// The automatic mode, as in Progressions.
     var chosen = false
     var first = 70
-    var most = 200
+    var most = 120
     var step = 5
 
     /// "I-V-vi-IV:tones", as they are listed.
