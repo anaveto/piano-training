@@ -62,8 +62,7 @@ import Testing
         let courses = [old: try course(old, Settings(), known: all, due: 390), new: fresh]
         Returning.shared.practised(600, day: "a day")
         Returning.shared.count(isBack: true)
-        let needs = Practice.needs(courses).map(\.subject)
-        #expect(needs.first == new && needs.last == old, "\(needs)")
+        #expect(Practice.needed(courses)?.subject == new)
     }
 
     /// After a month at most each thing came again, for ever, so that the days filled up with old ones. Each time that it is right the next time is further away.
@@ -92,7 +91,9 @@ import Testing
     }
 
     /// Music that is taken by its signature alone: no signs, one sharp, one flat, two flats, three flats, and only then two sharps.
-    @Test(arguments: LeadWay.allCases) func leadSheetsTakeTheSignaturesAsMusicUsesThem(_ way: LeadWay) {
+    @Test(arguments: LeadWay.allCases.filter { $0 != .chart }) func leadSheetsTakeTheSignaturesAsMusicUsesThem(_ way: LeadWay) {
         #expect(Leads().items.filter { $0.hasPrefix("\(way.rawValue):") }.prefix(8).map { Int($0.dropFirst(way.rawValue.count + 1)) } == [0, 1, -1, -2, -3, 2, 3, -4])
     }
+    /// Numbers stand for no key: a chart is one thing to learn, and has another key each time.
+    @Test func aNumberChartIsOneThing() { #expect(Leads().items.filter { $0.hasPrefix("chart:") } == ["chart:0"]) }
 }

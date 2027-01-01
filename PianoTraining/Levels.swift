@@ -513,6 +513,7 @@ extension Course {
 
     /// At the upper edge for some seconds: what came of it, and "Undo".
     func tell(_ said: Said, _ undo: @escaping () -> Void) {
+        if said.next != nil || said.isAgain { call(.next) }
         Notices.shared.tell(.init(id: "level", text: words(said), icon: said.level.icon, button: "Undo") {
             log.notice("undone: \(said.level.rawValue, privacy: .public)")
             undo()

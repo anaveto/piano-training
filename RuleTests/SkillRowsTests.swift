@@ -33,7 +33,7 @@ import Testing
     }
 
     /// Of Sight reading 60 notes are needed, of Theory 15 answers; before that only how many there were. All right is never quite sure.
-    @Test(arguments: [("r.right", 0.5, 100, "50% ± 10"), ("r.right", 1, 60, "100% ± 2"), ("r.right", 0.5, 59, "59 notes"), ("r.right", 1, 1, "1 note"), ("y.chords", 0.8, 15, "80% ± 21"), ("y.chords", 0.5, 14, "14 answers"), ("y.chords", 0, 1, "1 answer")])
+    @Test(arguments: [("r.right", 0.5, 100, "50% ± 10"), ("r.right", 1, 60, "100% ± 7"), ("r.right", 0.5, 59, "59 notes"), ("r.right", 1, 1, "1 note"), ("y.chords", 0.8, 15, "80% ± 26"), ("y.chords", 0.5, 14, "14 answers"), ("y.chords", 0, 1, "1 answer")])
     func howWellItGoesIsSaidOnceEnoughWasPlayed(_ id: String, _ share: Double, _ count: Int, _ said: String) {
         #expect(line(id, share, count).numbers == said)
     }

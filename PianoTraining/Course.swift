@@ -1090,11 +1090,19 @@ final class Course {
         (state.stage, state.since, state.when, state.due) = (.learning, saved.asked, saved.asked, today())
         saved.items[item] = state
     }
+    /// What a press on "Too easy" or "Too hard" brings has still to come: the next step, or, taken back, what stood there before.
+    enum Call { case next, back }
+    @ObservationIgnored private var call: Call?
+    func call(_ own: Call) { call = own }
+    /// Told once, to whoever asks whether the time is over.
+    func takeCall() -> Call? { defer { call = nil }; return call }
+
     /// The way back to how all of it stood.
     func remember() -> () -> Void {
         let old = saved, before = (skipped, turnsDone, loudness, swaps), area = focus
         return { [weak self] in
             guard let self else { return }
+            call = .back
             (saved, fitted, (skipped, turnsDone, loudness, swaps)) = (old, nil, before)
             if let area, focus != area { _ = turnTo?(area) }
             look()
@@ -1204,11 +1212,11 @@ extension Course {
             if kind == .chorded, place["bassed:\(id)"] != nil { return isBuilt("bassed:\(id)") }
             if kind == .song, let own = members[Quiz.Kind.chorded.rawValue], !own.contains(where: isBuilt) { return false }
             let levels = (1...Phrase.levels).filter { place["phrase:\($0)"] != nil }, tune = String(id.prefix { $0 != "/" })
-            return levels.isEmpty || kind == .memory && learned[tune] != nil || WholeTunes.phrases[tune] ?? Phrase.levels <= (levels.last { isFirm("phrase:\($0)") } ?? 0) + 4
+            return levels.isEmpty || kind == .memory && learned[tune] != nil || (levels.last { isFirm("phrase:\($0)") }).map { WholeTunes.phrases[tune] ?? Phrase.levels <= $0 + 4 } == true
         }
         for before in [Quiz.Kind.roots, .whole] where kind != .whole && before != kind && place["\(before.rawValue):\(id)"] != nil { return isBuilt("\(before.rawValue):\(id)") }
         let levels = (1...Phrase.levels).filter { place["melody:\($0)"] != nil }
-        return levels.isEmpty || WholeTunes.phrases[id] ?? Phrase.levels <= (levels.last { isFirm("melody:\($0)") } ?? 0) + 4
+        return levels.isEmpty || (levels.last { isFirm("melody:\($0)") }).map { WholeTunes.phrases[id] ?? Phrase.levels <= $0 + 4 } == true
     }
 
     /// The step of Performing that opens another one. The cold start holds nothing up where it is not wanted.

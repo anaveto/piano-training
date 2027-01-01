@@ -92,8 +92,9 @@ final class Turns {
         if isNew || day.sessions.last?.field != field { day.sessions.append(Session(field: field)) }
         day.sessions[day.sessions.count - 1].lines[line, default: 0] += 1
         day.count += 1
-        given = Dictionary(uniqueKeysWithValues: ["line." + line, area].map { ($0, last[$0]) })
-        for id in [field.rawValue, "line." + line, area] { last[id] = Self.number(today, day.count) }
+        let all = [field.rawValue, "line." + line, area]
+        given = Dictionary(all.map { ($0, last[$0]) }) { first, _ in first }
+        for id in all { last[id] = Self.number(today, day.count) }
         keep()
     }
 

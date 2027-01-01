@@ -27,9 +27,13 @@ import Foundation
 
     /// So many rounds of what comes next, or all of it. Nothing where nothing comes.
     @discardableResult func work(upTo able: Int, rounds: Int = 1000) -> Done? {
-        guard case .climb(let own, var climb)? = course.nextTurn(settings.push) else { return nil }
+        guard case .climb(let own, let climb)? = course.nextTurn(settings.push) else { return nil }
+        return play(own, climb, upTo: able, rounds: rounds)
+    }
+    /// The same of an exercise that came already.
+    @discardableResult func play(_ own: Course.Exercise, _ next: Climb, upTo able: Int, rounds: Int = 1000) -> Done {
+        var climb = next, count = 0
         let first = climb.say(climb.tempo)
-        var count = 0
         while !climb.isOver, count < rounds {
             count += 1
             var turn = Climb.Turn.free, tempo = 0

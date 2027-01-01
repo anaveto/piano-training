@@ -102,6 +102,6 @@ import Testing
         #expect(next() == .metronome)
         try play()
         #expect(next() == (isRight ? nil : .section(4..<8)))
-        #expect(turns.turns[piece.id]?.due == (isRight ? today + 14 : nil))
+        #expect(turns.turns[piece.id]?.due == today + (isRight ? 14 : 0))
     }
 }

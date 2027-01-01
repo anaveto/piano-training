@@ -12,11 +12,13 @@ import Testing
         (settings.technique.chosen, settings.technique.materials, settings.technique.forms, settings.plan.together) = (true, materials, forms, together)
         return Learner(settings, focus: nil)
     }
-    /// Everything that a group has on a day, without a mistake: what came, with how many notes to a beat, and up to how many beats.
-    private func day(_ learner: Learner, _ family: Drill.Family) -> [String] {
+    /// Everything that a group has on a day, without a mistake: what came, in whichever order, with how many notes to a beat, and up to how many beats.
+    private func day(_ learner: Learner, _ family: Drill.Family) -> Set<String> {
         learner.course.focus(on: family.rawValue)
         defer { learner.nextDay() }
-        return learner.practise(upTo: 120).map { "\($0.id) \(Int($0.value)) \($0.clean)" }
+        let all = learner.practise(upTo: 120).map { "\($0.id) \(Int($0.value)) \($0.clean)" }
+        #expect(Set(all).count == all.count, "twice: \(all)")
+        return Set(all)
     }
     private func know(_ learner: Learner, _ id: String, at tempo: Int) { Speeds.shared.know(id, [7], of: [], goal: tempo, days: 1, gap: 0, onAll: true, learner.settings.push) }
 
@@ -130,6 +132,8 @@ import Testing
         learner.course.focus(on: Drill.Family.scales.rawValue)
         #expect(learner.work(upTo: 120)?.clean == 120)
         learner.nextDay()
+        #expect(notes(at: 110) == 1, "the scales with other fingers are not there yet")
+        for other in learner.course.exercises(in: Drill.Family.scales.rawValue) where other.id != "major:run" { know(learner, other.id, at: 120) }
         #expect([110, 130, 300].map { notes(at: $0) } == [2, 2, 4])
     }
 

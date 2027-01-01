@@ -334,6 +334,7 @@ final class Practice {
         course.turnTo = { [weak self] in self?.turn(to: $0) ?? false }
         course.steer(Double(settings.practiceLow) / 100...Double(settings.practiceHigh) / 100, gently: blocks.count == 1)
         firm = Set(course.path.filter(course.isFirm))
+        _ = course.takeCall()
         isLeft = false
         (more, turns, ending, climb, ahead, asked, begun) = (0, course.turnsDone, nil, nil, nil, 0, block.seconds)
         if !resumes { turnsOfDay.begin(block.field, line(block), Area(subject: block.subject, part: block.part ?? "").id, isNew: !block.goesOn, day) }
@@ -411,6 +412,8 @@ final class Practice {
         if block.kind == .checkUp { return over(course.waitsForKeys, "it waits for a keyboard with more keys") || over(!course.awaitsPlacement, "the check-up is done") && follows(time) || asked > 0 && over(time + length(block, until: time) / 2 >= longest(block), Self.late) }
         // What never runs out, as melodies by ear, would come again.
         if course.isPassed { without.insert(block.home) }
+        // "Too easy" and "Too hard" bring the next step of this area at once while something new may begin; what is taken back had begun.
+        if let call = course.takeCall(), call == .back || before + time < most { return false }
         // What is begun is worked to its end: a rhythm, a progression, a round of questions as long as there are any.
         guard asked > 0, course.isSpent || asked % step(block) == 0, !course.isPushing || course.turnsDone > turns else { return false }
         // Real music with the pattern of an exercise comes right after it, while there is time.

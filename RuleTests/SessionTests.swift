@@ -11,6 +11,8 @@ import Testing
     /// Two minutes of music take a moment: what is played as written is right, and one exercise follows the other.
     @Test(arguments: [Subject.rhythm, .technique, .harmony]) func playedAsWritten(_ subject: Subject) throws {
         let settings = Settings(), (reader, _, _, hand) = session(subject, settings)
+        // Staccato is short, as a hand plays it.
+        hand.change = { number, tick, _, hit in isShort(reader.passages[number], hit.key, tick) ? [Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2)] : [hit] }
         reader.start(settings, waiting: false)
         #expect(reader.phase == .playing)
         hand.go(Clock.now + 120)

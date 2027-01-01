@@ -120,7 +120,7 @@ import Testing
 
     /// The easiest first, one exercise in one key, and faster while it is clean, by 20 to its end at 120; then the next one.
     @Test func easiestFirstThenFaster() throws {
-        let own = try Sitting(.technique, "{}")
+        let own = Sitting(.technique, with: .byGroups)
         #expect(own.names == ["C major, five fingers in one place"])
         func isFirst(_ passage: Passage) -> Bool { passage.caption?.hasPrefix("C major, five fingers in one place") == true }
         try own.until { !isFirst($0.reader.passages[$0.reader.playing]) }
@@ -167,6 +167,8 @@ import Testing
             let (reader, _, _, hand) = session(subject, settings, in: folder)
             Speeds.shared.today = { day }; reader.course.today = { day }
             reader.start(settings, waiting: false)
+            // In the key of the day staccato follows legato: short as a hand plays it.
+            hand.change = { number, tick, _, hit in isShort(reader.passages[number], hit.key, tick) ? [Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2)] : [hit] }
             let first = try #require(reader.passages.first), next = reader.passages[1]
             #expect(first.isPractice && first.isFree && !next.isPractice && !next.isFree, "day \(day)")
             #expect(next.piece.notes.map(\.key) == first.piece.notes.map(\.key) && next.piece.notes.map(\.start) == first.piece.notes.map(\.start))

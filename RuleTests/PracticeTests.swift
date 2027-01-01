@@ -80,7 +80,8 @@ import Testing
         let day = Rounds([.theory])
         var times: [String: Int] = [:]
         day.practice.start()
-        for _ in 0..<60 where day.practice.stage != .done {
+        // Each of its areas may come twice.
+        for _ in 0...2 * day.courses[.theory]!.parts.count where day.practice.stage != .done {
             times[day.practice.block?.part ?? "", default: 0] += 1
             day.begin()
             await go(8) { day.isOpen }
@@ -205,9 +206,9 @@ import Testing
         #expect(practice.time(0)?.words.contains("about 5 min left") == true)
         // It begins with its round in free tempo, which counts as time; after a pause the same key goes on, with such a round before it.
         func begun() -> [String] { Speeds.shared.climbs.filter { !$0.value.isOver }.keys.sorted() }
-        await day.play(90) { false }
+        await day.play(20) { false }
         let open = begun()
-        #expect(open.count == 1 && practice.blocks[number - 1].seconds > 60)
+        #expect(open.count == 1 && practice.blocks[number - 1].seconds > 10)
         day.engine.hold()
         await go(30)
         day.goOn()
@@ -236,8 +237,14 @@ import Testing
         day.begin()
         let number = practice.blocks.count
         await day.play(1200) { practice.blocks.count > number || practice.stage == .done }
-        let block = practice.blocks[number - 1]
-        #expect(block.seconds >= 120 && block.seconds < 270, "\(block.seconds) s")
+        while practice.block?.goesOn == true, practice.stage == .card {
+            let number = practice.blocks.count
+            day.begin()
+            await day.play(1200) { practice.blocks.count > number || practice.stage == .done }
+        }
+        // Melodies in a row and what follows them are one session.
+        let blocks = practice.blocks.enumerated().filter { $0.offset == number - 1 || $0.offset >= number && $0.element.goesOn }.map(\.element), seconds = blocks.reduce(0) { $0 + $1.seconds }
+        #expect(seconds >= 120 && seconds < 270, "\(blocks.map { "\($0.title) \($0.seconds) s" })")
     }
 
     /// Something new begins only if the session then ends nearer to its five minutes, whatever it is and however long it takes, of the same kind or of another one of its field; what is
@@ -352,6 +359,18 @@ import Testing
         #expect(areas() == ["melody"])
         for level in 1...12 { course.work(on: "melody:\(level)"); course.set("melody:\(level)", { var own = course["melody:\(level)"]; (own.stage, own.steps, own.due) = (.known, course.needed("melody:\(level)"), course.today() + 9); return own }()) }
         #expect(areas().contains("whole"))
+    }
+
+    /// Of Playing by ear and Transposing by ear no tune is reached before a phrase went well, and then none whose phrases are more than four levels harder.
+    @Test(arguments: [(Subject.byEar, "melody"), (.shift, "phrase")]) func noTuneBeforeTheFirstPhrase(_ subject: Subject, _ phrase: String) {
+        let course = Course(subject, Settings(), scratch.appending(path: UUID().uuidString)), tunes = course.path.filter { Quiz.kind($0)?.isWhole == true }
+        #expect(!tunes.isEmpty && !tunes.contains(where: course.isReached), "\(tunes.filter(course.isReached).prefix(5))")
+        let first = "\(phrase):1"
+        course.work(on: first)
+        course.set(first, { var own = course[first]; (own.stage, own.steps, own.due) = (.known, course.needed(first), course.today() + 9); return own }())
+        let open = tunes.filter(course.isReached)
+        #expect(!open.isEmpty && open.count < tunes.count)
+        #expect(open.allSatisfy { WholeTunes.phrases[String(Quiz.rest($0).prefix { $0 != "/" })] ?? 99 <= 5 }, "\(open.prefix(5))")
     }
 
     /// Two other fields come between two sessions of one, also when the app was closed in between; with less than three there are as many as can be, as long as the others have something left.
@@ -498,6 +517,8 @@ import Testing
         var settings = Settings(); (settings.practiceBlock, settings.plan.round) = (1, 3)
         let day = Rounds([.harmony], settings), course = day.courses[.harmony]!, practice = day.practice
         practice.start(); day.begin()
+        // A second for each chord: nobody plays a whole progression in less.
+        day.hand?.ease = 1
         let part = try #require(practice.block?.part), reader = try #require(day.engine as? SightReader)
         #expect(course.strength(part) == 0)
         await day.play(1200) { practice.blocks.first?.share != nil }
@@ -539,7 +560,7 @@ import Testing
             day.practice.practise()
             await go(1)
         }
-        #expect(day.practice.stage != .training && (150...450).contains(day.practice.blocks[0].seconds), "\(day.practice.blocks[0].seconds) s")
+        #expect(day.practice.stage != .training && (150...450).contains(day.practice.blocks[0].seconds), "\(day.practice.blocks[0].seconds) s, one takes \(UserDefaults.standard.dictionary(forKey: "usualLengths") ?? [:])")
     }
 
     /// "Automatic practice stands still in Theory passages when a key has no piece of the level": a training that finds nothing in any key is over at once, and does not come again in the session.

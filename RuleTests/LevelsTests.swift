@@ -191,7 +191,9 @@ import Testing
         // Ties over the beat are as hard as eighths off the beat, and music has them more often.
         (.rhythm, "syncopes:1", .hard, "ties:1"), (.rhythm, "compound:1", .hard, "rests:1"),
         // The hardest of its group: first the other one that is as hard; then, as all that is harder has something easier before it that was never played, the easiest of these.
-        (.rhythm, "syncopes16:4", .easy, "rests16:1"), (.rhythm, "duplets:4", .easy, "dotted:1"),
+        (.rhythm, "syncopes16:4", .easy, "rests16:1"), (.rhythm, "accents32:4", .easy, "dotted:1"),
+        // All plain ones up to it are easier, and accents go on from them.
+        (.rhythm, "duplets:4", .easy, "accents32:1"),
         // On the path a seldom triad stands after the seventh chords; "|" is a triad over another bass note.
         (.chords, "7", .hard, "m"), (.chords, "m7", .easy, "maj7"), (.chords, "sus4", .hard, "|"), (.chords, "sus4", .easy, "sus2"), (.chords, "13", .hard, "9"),
         (.notes, "progression:ii7-V7-Imaj7*2", .hard, "progression:vi-IV-V-I"), (.notes, "bass:I*2-V*2", .easy, "bass:I-IV-V-I"),
@@ -285,7 +287,7 @@ import Testing
         let own = course(.rhythm)
         _ = own.say(.easy, of: "offbeats:2")
         let known = Set(own.path.filter { isKnown(own, $0) })
-        #expect(known == ["quarters:1", "quarters:2", "eighths:1", "eighths:2", "rests:1", "rests:2", "dotted:1", "dotted:2", "offbeats:1", "offbeats:2"], "\(known.sorted())")
+        #expect(known == ["quarters:1", "quarters:2", "eighths:1", "eighths:2", "rests:1", "rests:2", "accents:1", "accents:2", "dotted:1", "dotted:2", "offbeats:1", "offbeats:2"], "\(known.sorted())")
     }
 
     /// What was itself too hard is no step back: down twice, up, and down again.
@@ -364,7 +366,8 @@ import Testing
     @Test(arguments: [("major:leap.1-1.7.t", Level.easy, "major:leap.1-1.12.t"), ("major:leap.1-1.7.t", .hard, "major:leap.1-1.4.t"), ("major:run", .easy, "harmonic:run"), ("harmonic:run", .hard, "major:run")])
     func theNextExercise(_ id: String, _ level: Level, _ next: String) throws {
         let own = course(.technique), exercise = try #require(own.parts.flatMap(own.exercises).first { $0.id == id })
-        #expect(try #require(own.say(level, of: exercise, exercise.keys[0]).next).hasPrefix(next + ":"))
+        let came = own.say(level, of: exercise, exercise.keys[0]).next
+        #expect(came?.hasPrefix(next + ":") == true, "\(came ?? "nothing")")
     }
 
     /// The same leap comes with one hand after the other and with both: their names tell them apart.
@@ -376,15 +379,16 @@ import Testing
     /// The first exercise of all is too hard: slower and slower, at the slowest tempo it rests until tomorrow.
     @Test func slowerAndSlower() throws {
         let own = course(.technique, .byGroups), first = own.exercises(in: "Scales")[0], key = first.keys[0]
-        var tempos: [Int] = [], said = Said(level: .hard, item: "", isAgain: true)
+        var tempos: [Int] = [], said = Said(level: .hard, item: "", isAgain: true), climbs: [String] = []
         while said.isAgain, tempos.count < 40 {
             guard case .climb(let exercise, let climb) = own.nextTurn(own.settings.push) else { break }
             // As its page leaves it.
+            climbs.append("\(exercise.id) \(climb.key) \(climb.account) \(climb.per)")
             if exercise.id == first.id { tempos.append(climb.tempo); _ = Speeds.shared.keep(climb, of: first.id, clean: nil) }
             said = own.say(.hard, of: first, key)
         }
-        #expect(tempos.count > 1 && zip(tempos, tempos.dropFirst()).allSatisfy { $0 > $1 }, "\(tempos)")
-        #expect(Speeds.shared.rests(first.id, key))
+        #expect(tempos.count > 1 && zip(tempos, tempos.dropFirst()).allSatisfy { $0 > $1 }, "\(tempos), \(own.per(first)) notes to a beat, no slower than \(own.least): \(climbs.prefix(5))")
+        #expect(Speeds.shared.rests(first.id, key), "\(said)")
     }
 }
 
@@ -510,6 +514,20 @@ import Testing
         await go(20) { day.stands != nil }
         #expect(day.stands == old)
         #expect(course[old].stage == state.stage && course[old].steps == state.steps, "\(course[old]), before \(state)")
+        day.engine.stop()
+    }
+
+    /// After the five minutes nothing new begins, also where it is asked for by a press.
+    @Test(arguments: Level.allCases) func afterTheTimeNothingNewComes(_ level: Level) async throws {
+        let day = day(.rhythm)
+        if level == .hard { await go(20) { day.stands != nil }; day.press(.easy) }
+        await go(20) { day.stands != nil }
+        try #require(day.stands != nil && day.practice.stage == .training)
+        for _ in 0..<61 { Clock.now += 5; day.practice.practise() }
+        try #require(day.practice.block!.seconds > 300)
+        day.press(level)
+        await go(3)
+        #expect(day.practice.stage != .training)
         day.engine.stop()
     }
 
@@ -878,10 +896,11 @@ import Testing
 
     // MARK: A passage in Automatic practice
 
-    /// The right hand, the left, both, the other keys, in the piece, by heart: one press each up, and each of them down again.
-    @Test func aPassage() throws {
+    /// Both hands, the other keys, in the piece, by heart: one press each up, and each of them down again. Where hands apart are chosen the right and the left come before.
+    @Test(arguments: [(false, ["~own"]), (true, ["~right", "~left", "~own"])]) func aPassage(_ isApart: Bool, _ begins: [String]) throws {
         let own = piece(), id = try #require(Pieces.shared.add(1..<5, of: own.id)).id
-        func course() -> Course { let own = Course(.passages, Settings(), scratch.appending(path: UUID().uuidString)); (own.today, Speeds.shared.today) = ({ 100 }, { 100 }); own.begin(); own.focus(on: id); return own }
+        var settings = Settings(); settings.pieces.apart = isApart
+        func course() -> Course { let own = Course(.passages, settings, scratch.appending(path: UUID().uuidString)); (own.today, Speeds.shared.today) = ({ 100 }, { 100 }); own.begin(); own.focus(on: id); return own }
         func short(_ name: String?) -> String { name.map { String($0.dropFirst(id.count)) } ?? "-" }
         let all = course()
         guard case .climb(var exercise, var climb) = all.nextTurn(all.settings.push) else { Issue.record("nothing comes"); return }
@@ -893,9 +912,9 @@ import Testing
             (exercise, climb) = (other, own)
         }
         let first = row[0].split(separator: ":").last!
-        #expect(Array(row.prefix(4)) == ["~right:\(first)", "~left:\(first)", "~own:\(first)", ":\(first)"] || Array(row.prefix(3)) == ["~right:\(first)", "~left:\(first)", "~own:\(first)"], "\(row)")
+        #expect(Array(row.prefix(begins.count + 1)) == (begins + [""]).map { "\($0):\(first)" }, "\(row)")
         // Every key with the page, the bars in their place, every key by heart.
-        let kinds = row.dropFirst(3).map { String($0.prefix { $0 != ":" }) }
+        let kinds = row.dropFirst(begins.count).map { String($0.prefix { $0 != ":" }) }
         #expect(kinds == Array(repeating: "", count: 15) + ["~in"] + Array(repeating: "~heart", count: 15) && Set(row).count == row.count, "\(row)")
         var back: [String] = []
         while let next = all.say(.hard, of: exercise, climb.key).next, back.count < 40 {
