@@ -117,7 +117,7 @@ struct Guide: Equatable {
         own.isCheckUp = true
         let kept: Set = ["Practice round", "On the page", "Before the first note", "What to play", "What the app plays", "What counts", "1. Listen", "2. Copy", "3. Your own", "Trading fours"]
         own.rows = own.rows.filter { kept.contains($0.head) || subject == .notes && Quiz.kind(item) == nil && $0.head == "What to do" }
-        if subject == .chords { own.rows.append(Row(head: "What counts", text: "All notes of the chord, in one hand or both, in any position.")) }
+        if subject == .chords { own.rows.removeAll { $0.head == "What counts" }; own.rows.append(Row(head: "What counts", text: "All notes of the chord, in one hand or both, in any position. A wrong key counts at once.")) }
         if !subject.isPlayed { own.rows.append(Row(head: "What passes", text: "Two right answers of a kind, and more right than wrong; three where there are only two or three answers to choose from, one where the kind has only one question. Do not guess: “I don’t know” brings an easier question.")) }
         own.rows.append(Row(head: "In a check-up", text: "Nothing is explained yet: what you do not know is explained when you work on it."))
         return own
@@ -246,12 +246,13 @@ struct Guide: Equatable {
                 "What helps": "While it counts, look at signature, metre and the hardest bar. Keep your eyes ahead of your hands."])
         case .notes where Quiz.kind(item) == nil:
             return Guide(Subject.notes.title, "Listen, then play the same notes.", [
-                "What to do": "Listen. When the sign at the top says “Play”, find the note on the piano and play it in the same octave. Only your first answer counts, for the score at the top and for how soon the note comes again. The speaker button plays the question again." + unknown + (facts.isCheckUp ? "" : skip),
+                "What to do": "Listen. When the sign at the top says “Play”, find the note on the piano and play it\(settings.room.isWhole ? " in the same octave" : settings.room.hasOctaves([]) ? " in the same octave; one that lies beyond your keys in any octave" : ". On this keyboard any octave is right, because its buttons move the keys"). Only your first answer counts, for the score at the top and for how soon the note comes again. The speaker button plays the question again." + unknown + (facts.isCheckUp ? "" : skip),
                 "What helps": "Sing the note before you play it. New notes come one by one, among the ones you know.",
                 "From easy to hard": "One note at a time, then more octaves, then two or more notes in a row."])
         case .chords:
             return Guide("Chord notation", "Play the chord that the symbol names, in any octave.", [
                 "What to do": "All notes of the chord, in one hand or both, \(settings.rootLowest ? "with the root as the lowest note" : "in any position"). A note may be doubled in another octave: C E G C is C, as C E G is, and the symbol stays the same. Only a letter after a slash, as in C/E, asks for that bass note." + unknown + skip,
+                "What counts": "All notes down together. A wrong key counts at once, and so does a chord of three or more notes that you let go before it is whole. One or two notes are a search.",
                 "What may be missing": (settings.omissions ? "The fifth in chords of four and more notes, unless the symbol changes it; the ninth in m11 and in chords with a 13; the third in 11 and maj11." : "Nothing of the chord itself.")
                     + (settings.rootless ? " The root, where a bass player would have it." : "") + (settings.omissions ? " Over a bass note that is no note of the chord its root: Dm7/G is G with F A C." : ""),
                 "What may be added": "The 9 to chords with ♯11 or ♭13, the 11 to 13, maj13 and m13, the 13 to 9♯11.",
@@ -287,6 +288,7 @@ struct Guide: Equatable {
                 "3. Your own": fours || own.frees == 0 ? nil : "The chords go on, and the line is yours. Keep going, and keep it simple. Rests belong to it: only a silence of more than \(own.rest) beats is called a gap. Repeat a bit of the line you copied, change its rhythm, turn it round.",
                 "Trading fours": fours ? "The app plays four bars, and the sign at the top counts you in. Then you answer with four, and so on." : nil,
                 "How it goes on": settings.once || bars.most == 1 || !fours && own.matches == 0 ? nil : "If \(fours ? "it" : "the line you copied") was \(bars.first)% right or more the first time, the next one comes. Otherwise the same stays, in free tempo and in time in turn, until it is \(bars.enough) in time, for \(bars.most) rounds in time at most. Skip leaves it.",
+                "On the page": "The chords bar by bar. A / means that the chord before goes on.",
                 "Chord symbols": symbols + further,
                 "Which notes": way.details.prefix(1).uppercased() + way.details.dropFirst() + "." + (facts.shown == .notes ? " They are marked in blue on the keyboard on the page; the dark ones belong to the current chord." : "") + ([.few, .tones].contains(way) ? "" : " Over a dominant chord before a minor one ♭9, ♯9 and ♭13 fit, too, unmarked. In a blues the blues scale of the key fits over all its chords: C E♭ F G♭ G B♭ in C. Over Cm6 both B and B♭ fit: books differ.")
                     + (way == .tones ? "" : " A half step on the way to a note that fits is red at first and counts when that one comes.") + " A note up to half a beat before a new chord may belong to it already. Orange is what the app plays, green a key you play that fits, yellow a note of the line that is early or late, red one that does not fit.",

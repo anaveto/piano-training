@@ -113,7 +113,7 @@ struct RepertoireView: View {
                 }
             }
             WishRows()
-        } header: { Text("Next pieces") } footer: { Text("Short pieces that train your weakest areas, easy enough to learn soon. Swipe a piece away and it does not come back.") }
+        } header: { Text("Next pieces") } footer: { Text("Short pieces that train your weakest areas, about two thirds as hard as the hardest that you play, so that each is learned soon. Harder ones: “Level” above. Swipe a piece away and it does not come back.") }
     }
 
     // MARK: Rows

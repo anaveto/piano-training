@@ -328,8 +328,11 @@ struct SkillReport: Sendable {
         /// Days ago.
         let away: Int
         var id: String { ability.id }
-        /// How sure the share is: with 95 % likelihood it is no farther off than this.
-        var margin: Double { 1.96 * max(0.0001, share * (1 - share) / Double(max(1, count))).squareRoot() }
+        /// How sure the share is: with 95 % likelihood it is no farther off than this, by Wilson's interval, which also holds for few answers and where all were right.
+        var margin: Double {
+            let n = Double(max(1, count)), z = 1.96, all = 1 + z * z / n, middle = (share + z * z / (2 * n)) / all, half = z * (share * (1 - share) / n + z * z / (4 * n * n)).squareRoot() / all
+            return half + abs(share - middle)
+        }
         var isSure: Bool { count >= ability.least }
     }
 

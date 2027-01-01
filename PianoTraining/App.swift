@@ -289,7 +289,7 @@ struct SoundRows: Rowed {
                 Number("Number of keys", "How many keys the keyboard in use has. Nothing comes that needs more. Each keyboard has its own number.", usual: nil, Binding { midi.paired.book.current?.keys ?? 88 } set: { midi.paired.set(keys: $0) }, 25...88) { "\($0) keys" }
                 Toggle("Only a part of the keys", "Whatever you have to play, and all that you have to find by ear, stays between two keys that you choose. Each keyboard has its own.", isOn: part.isSet)
                 When(midi.paired.book.current?.only != nil, "Only a part of the keys") {
-                    Labeled("From the lowest to the highest key", "What does not fit between them waits, and its training says so. With fewer keys than a training needs nothing of it comes.") {
+                    Labeled("From the lowest to the highest key", "What does not fit between them waits, and its training says so. With fewer keys than a training needs nothing of it comes. C4 is middle C; some keyboards call it C3.") {
                         HStack(spacing: 6) {
                             NotePicker(title: "Lowest key", value: part.lowest, range: 21...part.highest.wrappedValue)
                             Text("–")

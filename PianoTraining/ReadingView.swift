@@ -30,7 +30,7 @@ struct ReadingView: OpenPage {
                 Toggle(Self.everything, isOn: Binding { reading.chosen == nil } set: { settings.reading.chosen = $0 ? nil : [] }).spot(Self.everything.name)
                 Toggle(Self.evenly, isOn: Binding { !reading.byAmount } set: { settings.reading.byAmount = !$0 }).spot(Self.evenly.name)
             } footer: {
-                Text("Every exercise comes in all keys. The numbers are the extracts that you have not read yet, and how many of them are near your level.")
+                Text("Each extract comes in every key, or in the keys that you chose. The numbers are the extracts that you have not read yet, and how many of them are near your level.")
             }
             Section("Styles") {
                 ForEach(rows.shown) { row in

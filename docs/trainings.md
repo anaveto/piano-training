@@ -193,7 +193,7 @@ The player's own music.
 - **What goes wrong:** the app shows the bars that go wrong again and again, and names what makes chosen bars hard, such as thirds or broken octaves. It opens the exercise of Scales and exercises for it.
 - **Step by step:** the app leads through learning a piece, from the first reading to playing the whole freely; see [Repertoire](repertoire.md#step-by-step). Every piece can be [printed](repertoire.md#printing).
 - **Bars as an exercise:** chosen bars become an exercise in all 15 keys, one key after the other as soon as the last one goes, slow at first and faster with each good round. Once they are known in their own key, they also come by heart: more of the notes are hidden each time, until all are.
-- **Theme in both hands:** the theme of a passage can become an exercise for both hands, one or two octaves apart.
+- **Upper line in both hands:** the upper line of a passage can become an exercise for both hands, one or two octaves apart.
 
 ## Dynamics
 
