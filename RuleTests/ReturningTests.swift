@@ -78,6 +78,14 @@ import Testing
         #expect(zip(waits, waits.dropFirst()).allSatisfy { $0 < $1 } && waits.last! > 1000, "\(waits)")
     }
 
+    /// What is chosen by hand comes every day, and each time that it is right the next time is further away: after a thousand days the number still has room, and a day for it.
+    @Test func everyDayForYears() {
+        let rule = Settings().transposingRule
+        var days = 1
+        for _ in 0..<1000 { let next = rule.gap(after: days, late: 0); #expect(next >= days); days = next }
+        #expect(days == 3650 && rule.gap(after: days, late: 5000) == 3650 && rule.gap(after: .max, late: .max) == 3650)
+    }
+
     /// C, Am, G, F, D, E flat, B flat, Dm, Em, Gm, Cm, A: as often as the pieces of the app are written in them, major and minor in one row and not one row for each.
     nonisolated private static let keys = [7, 22, 8, 6, 9, 4, 5, 21, 23, 20, 19, 10]
 

@@ -113,7 +113,8 @@ import Testing
     /// Of a group each kind comes once before a second one of the same kind: trills, then turns, not trills with other fingers.
     @Test func anotherKindFirst() {
         let learner = learner([.trills, .turns, .held])
-        #expect(Set(day(learner, .fingers).prefix(3).map { $0.split(separator: " ")[0] }) == ["major:trills", "major:turns", "major:held"])
+        // "major:held5" is held notes, too, with another finger.
+        #expect(Set(day(learner, .fingers).prefix(3).map { String($0.prefix { $0 != " " && !$0.isNumber }) }) == ["major:trills", "major:turns", "major:held"])
     }
 
     /// Real pieces with its pattern come where it ends in quarter notes, also before that share of its goal: a scale has them at 120.

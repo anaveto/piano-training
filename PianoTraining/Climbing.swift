@@ -366,11 +366,15 @@ extension Course {
     }
     /// One was begun and is not put away.
     var isPushing: Bool { begun != nil }
+    /// One after the other is worked to its end for the day, and `turnsDone` counts them.
+    var worksOneByOne: Bool { [.rhythm, .fingers].contains(subject) || subject == .harmony && !settings.harmony.isFree }
 
     /// It was put away for today.
     func climbed(rhythm item: String, _ climb: Climb) {
         let steps = Rhythm.steps(item), step = step(rhythm: item), next = step.map { $0 + (climb.isLearned ? 1 : 0) }
         putAway(item, Self.id(rhythm: item), goal(rhythm: item), among: Rhythm.places(Self.split(form: item).item), steps: step.flatMap { step in next.map { (step, $0, steps) } })
+        // After the last step mixed bars come until they were perfect once at the full tempo, and then others.
+        if step == nil, !steps.isEmpty, climb.isLearned { Speeds.shared.learned(bars: item) }
     }
     /// How far it is by its speed. `among`: so many places of it can go wrong, where its notes are others each time. `steps`: the step of a rhythm that was played, the one that comes next, and all of them.
     private func putAway(_ item: String, _ id: String, _ goal: Int, among: Int? = nil, steps: (step: Int, next: Int, all: [Rhythm.Step])? = nil) {

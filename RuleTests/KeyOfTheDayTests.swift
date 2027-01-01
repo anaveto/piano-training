@@ -276,7 +276,7 @@ import Testing
         #expect((speeds.wall(inKeys: id, 9, goal: 120, Settings().wall) != nil) == isOne)
     }
 
-    /// A trial begins where the exercise broke: each note of each hand is found again at its own time, where the left hand comes after the right one, too; in the notes of the level, with all its fingers.
+    /// A trial begins where the exercise broke: each note of each hand is found again at its own time, where the left hand comes after the right one, too; in the notes of the level, with the fingers that books have for it.
     @Test(arguments: ["C", "Am"]) func theMusicOfEachLimit(_ name: String) throws {
         let learner = Learner(), key = try #require(Syllabus.keys.first { $0.name == name })
         for target in try #require(Syllabus.steps[key.rawValue]).values.joined().map(\.target) {
@@ -287,7 +287,9 @@ import Testing
                 guard !music.line.moments[hand].isEmpty, !(drill.exam?.isApart == false && hand == 1) else { continue }
                 let found = music.line.moments[hand].map { moment in drill.origin(at: moment.tick, hand, in: own).map { music.tick($0) } ?? -1 }
                 #expect(found == music.line.moments[hand].map(\.tick), "\(target.id), hand \(hand)")
-                #expect(music.fingers[hand].allSatisfy { !$0.contains(0) }, "\(target.id), hand \(hand)")
+                // Books have no fingers for the inversions of seventh chords.
+                let isBare = ["V7:arpeggio-inverted", "vii7:arpeggio-inverted"].contains { target.id.hasPrefix($0) }
+                #expect(music.fingers[hand].contains { $0.contains(0) } == isBare, "\(target.id), hand \(hand)")
             }
         }
     }

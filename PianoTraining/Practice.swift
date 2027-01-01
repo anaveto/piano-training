@@ -349,10 +349,10 @@ final class Practice {
     private func need(_ block: Block) -> Need { Need(subject: block.subject, part: block.part, kind: block.kind, strength: 0, reason: block.reason, piece: block.piece) }
     private func line(_ block: Block) -> String { Rota.line(need(block)) }
 
-    /// "Too easy" at the end of an area: the block goes on with the next one, where the next step is. That was the turn of the first one. Not to an area that is off or left out today.
+    /// "Too easy" at the end of an area: the block goes on with the next one, where the next step is. That was the turn of the first one; of exercises only if one was worked to its end, or what was too easy would be the new one of the day. Not to an area that is off or left out today.
     private func turn(to part: String) -> Bool {
         guard stage == .training, let block, block.kind == .area || block.kind == .free && block.part != nil, let course = courses[block.subject], course.parts.contains(part), !Area(subject: block.subject, part: part).isOff(settings) else { return false }
-        if let own = block.part, block.kind == .area { course.train(own) }
+        if let own = block.part, block.kind == .area, !course.worksOneByOne || course.turnsDone > turns { course.train(own) }
         blocks[blocks.count - 1].part = part
         course.focus(on: part)
         turnsOfDay.begin(block.field, line(blocks[blocks.count - 1]), Area(subject: block.subject, part: part).id, isNew: false, day)
@@ -384,14 +384,14 @@ final class Practice {
     }
 
     /// Asked before each new question, piece of music or exercise, and not before the further tries at one: the block is over.
-    /// `after`: so many seconds later, for what comes after exercises that stand on the page.
-    func isOver(after: Double = 0) -> Bool {
+    /// `after`: so many seconds later, for what comes after exercises that stand on the page; `isFollowing`: the first one of the block stands there already.
+    func isOver(after: Double = 0, isFollowing: Bool = false) -> Bool {
         guard stage == .training, let block, let course = courses[block.subject] else { return true }
         // A step of a piece ends by itself.
         if block.piece != nil { return false }
         let time = block.seconds + after
-        // Pages with sheet music bring the first one without this question.
-        if asked == 0, time - begun >= 1 { asked = 1 }
+        // Pages with sheet music bring the first one without this question, and may ask for the next one before a key was struck.
+        if asked == 0, isFollowing || time - begun >= 1 { asked = 1 }
         if ends(block, course, time) { return true }
         if asked % step(block) == 0 {
             learn(block, until: time)
@@ -527,8 +527,8 @@ final class Practice {
         // Skipped or late: what was passed until then counts, and the training begins without the rest of it. With a smaller keyboard it stays as it is until the larger one is back.
         if block.kind == .checkUp, !course.waitsForKeys { if !course.awaitsPlacement { course.finishPlacing() } else if isEmpty || !without.contains(block.home) { course.leaveCheckUp() } }
         blocks[blocks.count - 1].learned = block.kind == .checkUp ? course.awaitsPlacement || course.waitsForKeys ? [] : [course.begins] : course.path.filter { course.isFirm($0) && !firm.contains($0) }.map(course.name)
-        // Skipped before anything of it was finished it has not had its turn.
-        if block.kind != .checkUp, ending == nil, !isEmpty, !isPlayed, asked <= step(block) {
+        // Skipped before anything of it was finished it has not had its turn; nor where of exercises all were skipped or too easy, and nothing of it is left.
+        if block.kind != .checkUp, !isEmpty, !isPlayed, course.worksOneByOne && block.kind == .area ? course.turnsDone == turns : ending == nil && asked <= step(block) {
             skipped[need(block).id, default: 0] += 1
             turnsOfDay.giveBack()
         } else if block.kind == .area, !isEmpty || isOwn(block) { course.train(block.part ?? "") }
@@ -580,12 +580,12 @@ final class Practice {
         rest()
         if stage == .training, let block {
             let part = block.part ?? ""
-            // That was its turn, unless an exercise is not worked to its end: it goes on today, and tomorrow it does not go before what had none.
+            // That was its turn, unless an exercise is not worked to its end: it goes on today, and tomorrow it does not go before what had none. What was skipped does not go on, and was no turn.
             if block.kind == .area, let course = courses[block.subject] {
                 if course.turnsDone > turns || asked > step(block) && !course.isMidway(part) {
                     course.putAwayLeft(in: part, until: course.today())
                     course.train(part)
-                } else if course.isMidway(part) { course.breakOff(part) }
+                } else if course.isMidway(part), course.hasWork(part) { course.breakOff(part) }
             }
             write("end", reason: "the session was ended", seconds: block.seconds)
         }

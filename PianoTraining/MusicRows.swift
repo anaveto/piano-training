@@ -128,7 +128,7 @@ extension SightReader {
 extension Practice {
     /// An area that is played from music goes by the session: it ends with it, and says how far it is.
     func lead(_ reader: SightReader) {
-        reader.isOver = { self.isOver(after: $0) }
+        reader.isOver = { self.isOver(after: $0, isFollowing: true) }
         reader.onClimb = { self.climb = $0 }
         reader.onEnd = { [unowned reader] in self.finish(share: reader.accuracy) }
     }

@@ -518,8 +518,8 @@ import Testing
         var settings = Settings(); (settings.practiceBlock, settings.plan.round) = (1, 3)
         let day = Rounds([.harmony], settings), course = day.courses[.harmony]!, practice = day.practice
         practice.start(); day.begin()
-        // A second for each chord: nobody plays a whole progression in less.
-        day.hand?.ease = 1
+        // Two seconds for each chord: what is over within one second counts as not played.
+        day.hand?.ease = 2
         let part = try #require(practice.block?.part), reader = try #require(day.engine as? SightReader)
         #expect(course.strength(part) == 0)
         await day.play(1200) { practice.blocks.first?.share != nil }
