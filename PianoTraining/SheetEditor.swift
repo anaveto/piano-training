@@ -34,6 +34,7 @@ struct SheetEditor: View {
     @State private var holding: Hold?
     @State private var places = BarPlaces()
     @State private var lines = Lines()
+    @Environment(\.dynamicTypeSize) private var type
     @State private var zoom = Zoom()
     @State private var calm: Calm?
     /// "From here to…" waits for the last note.
@@ -670,7 +671,7 @@ struct SheetEditor: View {
     private func line(_ plate: Plate, _ number: Int) -> some View {
         let piece = plate.engraving.piece, line = piece.lines[number], swing = SwingMarks(piece, line, width: SheetLine.width - Drawing.margin)
         return VStack(spacing: 0) {
-            Near(height: SheetLine.Numbers.height + (swing == nil ? 0 : SwingMarks.height)) {
+            Near(height: SheetLine.Numbers.height + (swing == nil ? 0 : SwingMarks.height(type))) {
                 VStack(spacing: 0) {
                     swing
                     SheetLine.Numbers(line: sheetLine(plate, number), chosen: keys == .change ? pick.bars : nil, name: { sheet.number($0) }) { choose(.tapped($0, pick.bars)) }
