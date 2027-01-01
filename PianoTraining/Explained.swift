@@ -141,7 +141,7 @@ extension Quiz {
             return more + " It leads to V: the lowest and the highest note each move out a half step, to 5." + end
         }
         let (name, figure, goal) = parts(text)
-        if let bass = chord(text).bass { return "\(name)\(goal.map { " of the key of \($0)" } ?? "") with its \([3: "third", 5: "fifth", 7: "seventh"][bass]!) as the lowest note: that is what \(figure) says." + end }
+        if let bass = chord(text).bass { return "\(name)\(goal.map { " of the key of \($0)" } ?? "") with its \([3: "third", 5: "fifth", 7: "seventh"][bass]!) as the lowest note: that is what \(figure) says." + (["I6/4", "i6/4"].contains(text) ? " Before V many books count it as a part of V and write cad. 6/4." : "") + end }
         if let goal {
             return "The \(name) of another key, as if \(goal) were home. In \(home.full) \(goal) is \(chord(goal).symbol(in: home)); its \(name) is \(own.says), \(notes)."
         }
@@ -157,7 +157,7 @@ extension Quiz {
         "melodic": "Upwards 6 and 7 are high, as in major; downwards it is natural minor.",
         "jazz": "Melodic minor as it goes up, the same way down.",
         "chromatic": "Every key, black and white: twelve half steps.",
-        "minorBlues": "The minor pentatonic scale and ♯4, the blue note.",
+        "minorBlues": "The minor pentatonic scale and ♯4, also written ♭5: a blue note. Many books call ♭3 and ♭7 blue notes, too.",
         "majorBlues": "The major pentatonic scale and the low third before the high one.",
         "bebop": "Both sevenths, so that in eighths the chord notes fall on the beat.",
         "sixthDiminished": "Major with one more note, between 5 and 6.",
@@ -166,6 +166,7 @@ extension Quiz {
         "wholeHalf": "A whole step and a half step in turn: eight notes.",
         "halfWhole": "A half step and a whole step in turn: eight notes.",
         "augmentedScale": "Three half steps and one half step in turn: six notes.",
+        "hirajoshi": "Five notes of a Japanese tuning: 1 2 ♭3 5 ♭6. Some books begin the same notes elsewhere under this name.",
     ]
 
     private static func scale(_ id: String, besides key: MusicKey?) -> String? {
@@ -202,7 +203,7 @@ extension Quiz {
         "Turnaround": "The last bars of a tune, leading back to its beginning.", "Rhythm changes, middle": "The middle of I Got Rhythm: each root is a fifth below the one before.", "Rhythm changes, beginning": "The first bars of I Got Rhythm.",
         "Backdoor": "Home from below: ♭VII7 instead of V7.", "Tritone substitution": "♭II7 instead of V7: the two share their third and seventh.", "Coltrane changes": "Three keys, each four half steps from the next, as in Giant Steps.",
         "Falling inner line": "One chord stays while a note in it falls by half steps.", "Dorian": "IV is major although the key is minor: that is the high 6 of the Dorian scale.", "Falling bass": "The lowest notes go down the scale.",
-        "Rising bass of gospel": "The lowest notes climb from I to V.", "Falling bass in minor": "The lowest notes go down from i to V.",
+        "Rising bass": "The lowest notes climb from I to V.", "Falling bass in minor": "The lowest notes go down from i to V.",
         "To the fifth": "It ends in another key: that of V.", "To the fourth": "It ends in another key: that of IV.", "To the relative minor": "It ends in the minor key with the same signs.", "To the relative major": "It ends in the major key with the same signs.",
         "A half step up": "It ends in the key a half step higher.", "A whole step up": "It ends in the key a whole step higher.", "A whole step down": "It ends in the key a whole step lower.", "A minor third up": "It ends in the key three half steps higher.",
         "A major third up": "It ends in the key four half steps higher.",

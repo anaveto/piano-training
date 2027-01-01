@@ -203,7 +203,7 @@ struct Progression: Identifiable {
         | IV I/5 V I | 1 0
         | I IV V7/7 I/3 | 0 0
         Falling bass | I V/3 vi I/5 IV I/3 ii V | 0 0
-        Rising bass of gospel | I I7/3 IV ♯iv°7 I/5 VI7 ii7 V7 | 0 0
+        Rising bass | I I7/3 IV ♯iv°7 I/5 VI7 ii7 V7 | 0 0
         | i ♭VII/3 ♭III:2 | 3 0
         Falling bass in minor | i i7/7 ♭VI V | 0 0
         | i v/3 iv/3 V | 0 0

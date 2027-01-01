@@ -998,7 +998,7 @@ struct TimingBar: View {
         if let now = engine.timing {
             HStack(spacing: 12) {
                 step("Slower", "minus", now, -Timing.step)
-                Text("\(now.tempo) a minute").font(.title3).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7).frame(width: 128)
+                Text("\(now.tempo) beats a minute").font(.title3).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7).frame(width: 176)
                     .accessibilityLabel("Tempo").accessibilityValue("\(now.tempo) beats a minute")
                 step("Faster", "plus", now, Timing.step)
                 Spacer(minLength: 12)
