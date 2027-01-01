@@ -459,7 +459,7 @@ final class Engraver {
         var drawing = Reader(notes: notes, starts: score.order.map(\.start), tied: score.order.map { Timed.tie($0.note, "stop") }, sharps: score.signatures, rows: hands.count, showsTempo: showsTempo)
         let line = try drawing.read(svg, total: score.total, octaveLines: stride(from: 0, to: octaves.count, by: 4).map { Array(octaves[$0..<$0 + 4]) }, margin: Self.margin, checks: checks, continues: continues)
         return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: score.bars[0].length == full ? 0 : score.bars[0].length,
-                     ticks: score.total, notes: hands.count == 2 ? notes : notes.map { .init(key: $0.key, start: $0.start, end: $0.end, staff: hands[$0.staff], voice: $0.voice, touch: $0.touch, row: $0.staff, last: $0.last, marks: $0.marks, ornament: $0.ornament) }, lines: [line], signs: score.signs.sorted { $0.start < $1.start }, sung: sung, swings: swings, isEither: isEither, counted: counted)
+                     ticks: score.total, notes: hands.count == 2 ? notes : notes.map { .init(key: $0.key, start: $0.start, end: $0.end, staff: hands[$0.staff], voice: $0.voice, touch: $0.touch, row: $0.staff, ties: $0.ties, marks: $0.marks, ornament: $0.ornament, leans: $0.leans) }, lines: [line], signs: score.signs.sorted { $0.start < $1.start }, sung: sung, swings: swings, isEither: isEither, counted: counted)
     }
 }
 
@@ -578,6 +578,8 @@ private enum OctaveLines {
 /// The notes of the music in the order of the text, with their times.
 private struct Timed {
     private(set) var order: [(start: Int, length: Int, note: Node)] = [], bars: [(start: Int, length: Int)] = [], total = 0, signs: [Piece.Sign] = []
+    /// Where sf and its like ask for an accent.
+    private var forced: Set<Int> = []
     /// The metre of each bar, and its signature.
     private var times: [Node] = [], sharps: [Int] = []
     /// The bar of each note in the order: a small note before a bar line stands at the time of the next bar.
@@ -594,7 +596,11 @@ private struct Timed {
             for sign in direction.all("direction-type").flatMap(\.children) {
                 let type = sign.attributes["type"] ?? "", number = sign.attributes["number"] ?? "1"
                 switch sign.name {
-                case "dynamics": sign.children.compactMap { Piece.Sign.level($0.name == "other-dynamics" ? $0.text : $0.name) }.forEach { add(.level($0)) }
+                case "dynamics":
+                    for name in sign.children.map({ $0.name == "other-dynamics" ? $0.text : $0.name }) {
+                        signs += Piece.Sign.read(name, staff: staff, at: now)
+                        if Piece.Sign.letters(name)?.isAccent == true { forced.insert(now) }
+                    }
                 case "wedge" where sign.attributes["id"]?.hasPrefix("octave-") == true: break
                 case "wedge" where type == "stop":
                     if let begun = open.removeValue(forKey: number), begun.start < now { signs.append(.init(kind: begun.kind, staff: begun.staff, start: begun.start, end: now)) }
@@ -683,7 +689,7 @@ private struct Timed {
                 }
             }
         }
-        var dots: Set<Spot> = [], lines: Set<Spot> = [], between: Set<Spot> = [], accents: Set<Spot> = [], rolled: Set<Key> = [], tied: [Key: [Int]] = [:]
+        var dots: Set<Spot> = [], lines: Set<Spot> = [], between: Set<Spot> = [], accents: Set<Spot> = [], rolled: Set<Key> = [], tied: [Key: [Int]] = [:], small: [[Int]: [Bool]] = [:]
         for (index, entry) in order.enumerated() {
             func bears(_ names: String...) -> Bool { names.contains { has(entry.note, "articulations/" + $0) } }
             let spot = Spot(place: places[index], start: entry.start)
@@ -691,6 +697,7 @@ private struct Timed {
             if bears("tenuto") { lines.insert(spot) }
             if bears("detached-legato") { between.insert(spot) }
             if bears("accent", "strong-accent") { accents.insert(spot) }
+            if let grace = entry.note.first("grace"), entry.note.first("chord") == nil { small[[places[index].voice, entry.start, homes[index]], default: []].append(grace.attributes["steal-time-following"] != nil && grace.attributes["slash"] != "yes") }
             if has(entry.note, "arpeggiate") { rolled.insert(Key(key: places[index].staff, start: entry.start)) }
             if Self.tie(entry.note, "stop") { tied[Key(key: keys[index], start: entry.start), default: []].append(index) }
         }
@@ -725,8 +732,10 @@ private struct Timed {
             let sign = ([index] + chain).compactMap { signs[$0] }.first
             set(index, start, end, sign != nil ? .ornament : rolled.contains(Key(key: place.staff, start: start)) ? .rolled
                 : dotted && (slurred || last || lined) || between.contains(spot) ? .portato : slurred ? .legato : dotted ? .staccato : lined ? .tenuto : .plain)
-            if accents.contains(spot) { notes[index]!.marks.insert(.accent) }
-            if !chain.isEmpty { notes[index]!.last = order[at].start }
+            if accents.contains(spot) || forced.contains(start) { notes[index]!.marks.insert(.accent) }
+            // One small note by itself, to which the file gives its time; of two or more none is long.
+            if small[[place.voice, start, homes[index]]] == [true] { notes[index]!.leans = Int((Double(entry.length) * Sheet.leaning(entry.note.all("dot").count)).rounded()) }
+            notes[index]!.ties = chain.map { order[$0].start }
             if chain.contains(where: { notes[$0]!.marks.contains(.fermata) }) { notes[index]!.marks.insert(.fermata) }
             notes[index]!.ornament = sign
         }
@@ -752,7 +761,7 @@ private struct Timed {
         return signs.reduce(into: [:]) { $0[$1.key] = ornament($1.key, keys[$1.key], $1.value) }
     }
 
-    /// The key beside a note is the next one of the scale, with the sign that its letter has in the bar, or as a sign at the ornament says. The one below may
+    /// The key beside a note is the next one of the scale, with the sign that its letter has in the bar or in the key, or as a sign at the ornament says. The one below may
     /// also be a half step away, as a leading note is (Grove's Dictionary, "Mordent").
     private func ornament(_ index: Int, _ key: Int, _ marks: Set<String>) -> Piece.Ornament {
         func has(_ names: String...) -> Bool { !marks.isDisjoint(with: names) }
@@ -764,10 +773,7 @@ private struct Timed {
             let same = order.filter { $0.start >= bars[bar].start && $0.start < bars[bar].start + bars[bar].length && $0.note.text("pitch/step") == letter }.map { (start: $0.start, pitch: Music.pitch($0.note)) }
             let fifth = Music.fifths.firstIndex(of: letter)!, signed = sharps[bar] > 0 ? (fifth < sharps[bar] ? 1 : 0) : (6 - fifth < -sharps[bar] ? -1 : 0)
             let written = same.last { $0.start <= at && $0.pitch.octave == high }?.pitch.alter ?? signed
-            // A step is a half or a whole one.
-            func isStep(_ apart: Int) -> Bool { (1...2 * abs(way)).contains(apart * way.signum()) }
-            let all = ([written] + same.map(\.pitch.alter)).map { natural + $0 }.filter(isStep)
-            return Set((all.isEmpty ? [way.signum() * min(2, max(1, (natural + written) * way.signum()))] : all).map { key + $0 })
+            return Set(Piece.Ornament.steps([written, signed] + same.map(\.pitch.alter), natural: natural, way: way).map { key + $0 })
         }
         func below() -> Set<Int> { marks.contains { $0.hasPrefix("below ") } ? near(-1) : near(-1).union([key - 1]) }
         // The short trill is written like any other one in Bach's time.
@@ -796,8 +802,6 @@ private struct Reader {
     private static let space = Engraver.space
     private static let alter = [0xE260: -1, 0xE261: 0, 0xE262: 1, 0xE263: 2, 0xE264: -2]
     /// The step (from C0) of the line that the clef names.
-    private static let clefSteps = [0xE050: 32, 0xE07A: 32, 0xE062: 24, 0xE07C: 24, 0xE05C: 28, 0xE07B: 28,
-                                    0xE051: 18, 0xE052: 25, 0xE053: 39, 0xE054: 46, 0xE05D: 21, 0xE063: 10, 0xE064: 17, 0xE065: 31, 0xE066: 38]
     private let left: Set<String>
 
     /// `sharps`: the key that holds for each note.
@@ -870,7 +874,8 @@ private struct Reader {
         let width = Int(Double(e.attributes["stroke-width"] ?? "") ?? 0)
         switch e.name {
         case "use":
-            let code = Int(e.attributes["xlink:href"]!.dropFirst().prefix(4), radix: 16)!, transform = e.attributes["transform"]!
+            // For "spiccato", "used for a stroke articulation, as opposed to a dot or a wedge" (MusicXML), Verovio takes the wedge of staccatissimo (artic.cpp, E4A6 above and E4A7 below).
+            let drawn = Int(e.attributes["xlink:href"]!.dropFirst().prefix(4), radix: 16)!, code = [0xE4A6: 0xE4AA, 0xE4A7: 0xE4AB][drawn] ?? drawn, transform = e.attributes["transform"]!
             let parts = transform.components(separatedBy: "scale("), at = Self.numbers(parts[0])
             let scale = parts[1].dropLast().components(separatedBy: ", ")
             guard scale[0] == scale[1], let size = ["0.72": 0, "0.54": 0x2000, "0.36": 0x4000][scale[0]] else { throw Music.Unfit("sign of size \(scale) in \(kind)") }
@@ -1025,7 +1030,7 @@ private struct Reader {
         var raised: [Place: Int] = [:]
         for (_, head) in heads.enumerated().sorted(by: { ($0.element.x, $0.offset) < ($1.element.x, $1.offset) }) {
             let note = notes[head.note]
-            guard let clef = table[note.staff]?.last(where: { $0.x < head.x }), let named = Self.clefSteps[clef.code] else { throw Music.Unfit("clef") }
+            guard let clef = table[note.staff]?.last(where: { $0.x < head.x }), let named = Piece.clefSteps[clef.code] else { throw Music.Unfit("clef") }
             if (clef.y - head.y) % (space / 2) != 0 { throw Music.Unfit("note between the lines") }
             let step = named + (clef.y - head.y) / (space / 2)
             guard step >= 0 else { throw Music.Unfit("below the piano") }

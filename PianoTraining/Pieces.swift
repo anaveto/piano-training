@@ -9,7 +9,7 @@ struct Excerpt: Codable, Equatable, Identifiable {
     var bars: Range<Int>, after = true
     /// It comes in the training.
     var isOn = true
-    /// The theme in both hands, so many octaves apart; as written without it.
+    /// The upper line in both hands, so many octaves apart; as written without it.
     var apart: Int?
     /// Where the bars have a name of their own.
     var name: String?
@@ -108,7 +108,7 @@ struct Work: Codable, Equatable, Identifiable {
         return place
     }
 
-    /// Whether these bars, or their theme in both hands so many octaves apart, lie on the keyboard.
+    /// Whether these bars, or their upper line in both hands so many octaves apart, lie on the keyboard.
     func fits(_ bars: Range<Int>, _ apart: Int?) -> Bool {
         let own = apart.map { sheet.excerpt(bars).doubled($0) } ?? sheet.excerpt(bars)
         return own.range.map { own.fits(own.sharps(at: 0), $0) } ?? false
@@ -423,7 +423,7 @@ final class Pieces {
 }
 
 extension Sheet {
-    /// The theme alone, in both hands, so many octaves apart: the upper line of the right hand, of the left one in a bar where the right one rests.
+    /// The upper line alone, in both hands, so many octaves apart: that of the right hand, of the left one in a bar where the right one rests.
     func doubled(_ octaves: Int) -> Sheet {
         var out = self
         let clefs = [clef(0, at: 0), clef(1, at: 0)]

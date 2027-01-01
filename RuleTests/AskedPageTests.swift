@@ -115,7 +115,7 @@ import Testing
         #expect(names(page.shown) == ["C4", "F♯4"] && page.colors == [[true], [false]] && page.isRight == false && page.prompt == "Play the 2 notes: 0 of 2")
         await press(own, 60)
         await press(own, 67)
-        #expect(names(page.shown) == ["C4", "G4"] && page.colors == [[true], [true]] && page.isRight == true && page.prompt == "Fifth up: C – G")
+        #expect(names(page.shown) == ["C4", "G4"] && page.colors == [[true], [true]] && page.isRight == true && page.prompt == "Perfect fifth up: C – G")
         own.stop()
     }
 
@@ -172,7 +172,7 @@ import Testing
         own.stop()
     }
 
-    @Test(arguments: [("interval:u7", "A new interval", "New: Fifth up"), ("chord:m:0", "A new chord", "New: Minor chord")])
+    @Test(arguments: [("interval:u7", "A new interval", "New: Perfect fifth up"), ("chord:m:0", "A new chord", "New: Minor chord")])
     func whatIsNewByEarIsNamedAndExplainedOnceItIsFound(_ item: String, _ before: String, _ after: String) async throws {
         let (page, own, statistics) = try await new(item)
         #expect(page.title == before && page.explained == nil)

@@ -78,8 +78,9 @@ struct OwnChords: Equatable {
         return sharps > place ? 1 : -sharps > 6 - place ? -1 : 0
     }
 
-    /// What it is called: the simplest chord whose notes these are, over its lowest note if it can be.
+    /// What it is called: as Free play calls it, else the simplest chord whose notes these are, over its lowest note if it can be.
     static func chord(_ keys: [Int]) -> (root: Int, type: ChordType)? {
+        if let own = Chord.named(keys), simple.contains(own.type), keys.contains(where: { $0 % 12 == own.root }), own.bass == nil || own.type.intervals.contains(where: { $0.semitones % 12 == own.bass }) { return (own.root, own.type) }
         let notes = Set(keys.map { $0 % 12 }), low = (keys.min() ?? 0) % 12
         for root in [low] + notes.subtracting([low]).sorted() {
             if let type = simple.first(where: { type in Set(type.intervals.map { ($0.semitones + root) % 12 }) == notes }) { return (root, type) }
@@ -94,15 +95,25 @@ struct OwnChords: Equatable {
     }
     private static let simple: [ChordType] = ["", "m", "7", "m7", "maj7", "6", "m6", "dim", "aug", "sus4", "sus2", "m7♭5", "dim7", "m(maj7)", "9", "m9", "maj9", "7sus4", "7♭9", "7♯9", "6/9", "7♯11", "7♭13", "maj7♯11", "m11", "13"].compactMap { ChordType(rawValue: $0) }
 
+    /// Keys as notes of their chord: each on the letter that it has above the root, A C♯ E G in D minor. The root as the key has it, else with the fewest signs in its chord.
+    private func written(_ keys: [Int], in chord: [Int]) -> [Written] {
+        let key = key, own = Self.chord(chord).map { own in
+            let (note, isSigned) = key.written(60 + own.root)
+            return (root: isSigned ? Chord(root: own.root, type: own.type).notes[0] : note, type: own.type)
+        }
+        return keys.map { one in
+            own.flatMap { own in
+                own.type.intervals.first { ($0.semitones + own.root.key - one) % 12 == 0 }.flatMap { Written(key: one, letter: (own.root.letter + $0.letters) % 7) }
+            } ?? key.written(one).note
+        }
+    }
+
     /// Their names in the key, as far as they have some.
     var names: [String] {
         chords.map { chord in
             guard let (root, type) = Self.chord(chord.keys) else { return "?" }
-            func name(_ key: Int) -> String {
-                let pitch = Sheet.Pitch(key: key + 60, sharps: self.key.sharps)
-                return Music.letters[pitch.step % 7] + (pitch.alter < 0 ? "♭" : pitch.alter > 0 ? "♯" : "")
-            }
-            return name(root) + type.rawValue + (chord.keys[0] % 12 == root ? "" : "/" + name(chord.keys[0] % 12))
+            let names = written([60 + root, chord.keys[0]], in: chord.keys).map(Chord.name)
+            return names[0] + type.rawValue + (chord.keys[0] % 12 == root ? "" : "/" + names[1])
         }
     }
 
@@ -127,7 +138,7 @@ struct OwnChords: Equatable {
                     let upper = hands[0].isEmpty ? 1 : 0
                     hands[upper] = Self.turned(hands[upper], by: turn)
                     for staff in 0...1 {
-                        own.voices[staff].events.append(Sheet.Event(pitches: hands[staff].map { Sheet.Pitch(key: $0, sharps: key.sharps) }, length: Sheet.Length(type: here.count == 1 ? hands[staff].isEmpty ? 0 : 1 : 2)))
+                        own.voices[staff].events.append(Sheet.Event(pitches: written(hands[staff], in: chord.keys).map { Sheet.Pitch(step: $0.step, alter: $0.alter) }, length: Sheet.Length(type: here.count == 1 ? hands[staff].isEmpty ? 0 : 1 : 2)))
                     }
                 }
                 sheet.bars.append(own)

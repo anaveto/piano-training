@@ -754,7 +754,7 @@ extension Piece {
         let some = own.map { index -> Note in
             let note = notes[index], isLast = note.start == ticks.upperBound
             // The last note leads nowhere, and is not held for longer than a beat.
-            return Note(key: note.key, start: note.start - begins, end: min(note.end, ticks.upperBound + pulse) - begins, staff: note.staff, voice: note.voice, touch: isLast && note.touch == .legato ? .plain : note.touch, row: note.row, last: note.last.map { min($0, ticks.upperBound) - begins }, marks: note.marks)
+            return Note(key: note.key, start: note.start - begins, end: min(note.end, ticks.upperBound + pulse) - begins, staff: note.staff, voice: note.voice, touch: isLast && note.touch == .legato ? .plain : note.touch, row: note.row, ties: note.ties.map { min($0, ticks.upperBound) - begins }, marks: note.marks)
         }
         let length = max(pulse, Int((Double(some.map(\.end).max() ?? pulse) / Double(pulse)).rounded(.up)) * pulse), swing = swings.last { $0.tick <= begins }
         let bends = (swing.map { [Swing(tick: 0, unit: $0.unit, isMark: $0.isMark)] } ?? []) + swings.filter { $0.tick > begins && $0.tick < begins + length }.map { Swing(tick: $0.tick - begins, unit: $0.unit, isMark: $0.isMark) }

@@ -113,7 +113,7 @@ struct RepertoireView: View {
                 }
             }
             WishRows()
-        } header: { Text("Next pieces") } footer: { Text("Short pieces that train your weakest areas, easy enough to learn soon. Swipe a piece away and it does not come back.") }
+        } header: { Text("Next pieces") } footer: { Text("Short pieces that train your weakest areas, about two thirds as hard as the hardest that you play, so that each is learned soon. Harder ones: “Level” above. Swipe a piece away and it does not come back.") }
     }
 
     // MARK: Rows
@@ -371,7 +371,7 @@ struct RepertoirePiece: OpenPage {
                     if entry.isOwn {
                         TextField("Title", text: text(\.title), prompt: Text("Title").foregroundStyle(.secondary))
                         TextField("Composer", text: text(\.composer), prompt: Text("Composer").foregroundStyle(.secondary))
-                        OwnLevel("Level to play", "How hard the piece is to play, on the scale of the whole app: 12 is the hardest. It helps the app to choose the next ones.", Binding { own.level } set: { entry.set(level: $0) }, shown: own.playing)
+                        OwnLevel("Level to play", "How hard the piece is to play, on the scale of the whole app: 12 is the hardest. 1 to 8 are about the grades of the exams of the Associated Board (ABRSM), 9 to 11 its diplomas. It helps the app to choose the next ones.", Binding { own.level } set: { entry.set(level: $0) }, shown: own.playing)
                         if let words = entry.estimated { Text(words).font(.body).foregroundStyle(.secondary) }
                     }
                     TextField("Book", text: text(\.book), prompt: Text("Book").foregroundStyle(.secondary))

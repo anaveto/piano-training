@@ -27,9 +27,9 @@ struct Sheet: Codable, Equatable {
             return 12 * (octave + 1) + [0, 2, 4, 5, 7, 9, 11][step - 7 * octave] + alter
         }
 
-        /// The key as it is written with this signature.
-        init(key: Int, sharps: Int) {
-            let note = MusicKey(rawValue: sharps + 7).written(key).note
+        /// The key as it is written with this signature, in minor with the raised notes of its scale.
+        init(key: Int, sharps: Int, isMinor: Bool = false) {
+            let note = MusicKey(rawValue: sharps + (isMinor ? 22 : 7)).written(key).note
             (step, alter) = (note.step, note.alter)
         }
         init(step: Int, alter: Int, isTied: Bool = false, isAcross: Bool = false) { (self.step, self.alter, self.isTied, self.isAcross) = (step, alter, isTied, isAcross) }

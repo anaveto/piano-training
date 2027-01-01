@@ -1,0 +1,827 @@
+/// Where each thing that the app teaches was looked up (SourcesTests.swift). A line: its place, the mark of what the app says, its sources by name, several with a semicolon between them.
+enum Sources {
+    static let lines: [(place: String, mark: String, sources: [String])] = table.split(separator: "\n").map { line in
+        let parts = line.components(separatedBy: " | ")
+        return (parts[0], parts.count > 1 ? parts[1] : "", parts.count > 2 ? parts[2].components(separatedBy: "; ") : [])
+    }
+
+    /// An address, or a book that has none.
+    static let named = [
+        "Baylor, five fingers": "https://openbooks.library.baylor.edu/pianobasics/chapter/major-five-finger-patterns/",
+        "Baylor, piano basics": "https://openbooks.library.baylor.edu/pianobasics/chapter/triad-inversions/",
+        "C. P. E. Bach": "https://iment.com/maida/familytree/henry/music/bachnotation.htm",
+        "Chappell": "https://jeffreychappell.com/pianist/q_a06.php",
+        "Dolmetsch articulation": "https://www.dolmetsch.com/musictheory21.htm",
+        "Dolmetsch ornaments": "https://www.dolmetsch.com/musictheory23.htm",
+        "Foundations of Aural Skills": "https://uen.pressbooks.pub/auralskills/chapter/playing-back-pitches/",
+        "Gerou and Lusk": "https://musescore.org/sites/musescore.org/files/2022-02/EssentialDictionaryOfMusicNotation_0.pdf",
+        "Hanon, Digital Greenhouse": "https://digitalgreenhouse.com.au/music/hanon-exercises",
+        "Hanon, Mutopia": "https://www.mutopiaproject.org/ftp/HanonCL/virtuoso-pianist-pt1/",
+        "Milne, circle of fifths": "https://milnepublishing.geneseo.edu/fundamentals-function-form/chapter/10-the-circle-of-fifths-2/",
+        "Mulholland and Hojnacki": "book: Joe Mulholland, Tom Hojnacki, Harmony 2, Berklee, 3rd edition",
+        "MusicXML": "https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/",
+        "OMT V7": "https://viva.pressbooks.pub/openmusictheory/chapter/strengthening-endings-with-v7/",
+        "OMT altered dominants": "https://viva.pressbooks.pub/openmusictheory/chapter/altered-and-extended-dominant-chords/",
+        "OMT asymmetry": "https://viva.pressbooks.pub/openmusictheory/chapter/twentieth-century-rhythmic-techniques/",
+        "OMT augmented sixths": "https://viva.pressbooks.pub/openmusictheory/chapter/augmented-sixth-chords/",
+        "OMT blues harmony": "https://viva.pressbooks.pub/openmusictheory/chapter/blues-harmony/",
+        "OMT blues scale": "https://viva.pressbooks.pub/openmusictheory/chapter/blues-melodies-and-the-blues-scale/",
+        "OMT cadences": "https://viva.pressbooks.pub/openmusictheory/chapter/intro-to-harmony/",
+        "OMT cadential 6/4": "https://viva.pressbooks.pub/openmusictheory/chapter/cadential-64/",
+        "OMT chord scales": "https://viva.pressbooks.pub/openmusictheory/chapter/chord-scale-theory/",
+        "OMT chord symbols": "https://viva.pressbooks.pub/openmusictheory/chapter/chord-symbols/",
+        "OMT chromatic scale": "https://viva.pressbooks.pub/openmusictheory/chapter/intro-to-diatonic-modes-and-the-chromatic-scale/",
+        "OMT classical schemas": "https://viva.pressbooks.pub/openmusictheory/chapter/classical-schemas/",
+        "OMT clefs": "https://viva.pressbooks.pub/openmusictheory/chapter/notation-of-notes-clefs-and-ledger-lines/",
+        "OMT collections": "https://viva.pressbooks.pub/openmusictheory/chapter/collections/",
+        "OMT compound metre": "https://viva.pressbooks.pub/openmusictheory/chapter/compound-meter/",
+        "OMT dissonance": "https://viva.pressbooks.pub/openmusictheory/chapter/metrical-dissonance/",
+        "OMT embellishing tones": "https://viva.pressbooks.pub/openmusictheory/chapter/embellishing-tones/",
+        "OMT figured bass": "https://viva.pressbooks.pub/openmusictheory/chapter/figured-bass/",
+        "OMT four chords": "https://viva.pressbooks.pub/openmusictheory/chapter/4-chord-schemas/",
+        "OMT half steps": "https://viva.pressbooks.pub/openmusictheory/chapter/half-and-whole-steps/",
+        "OMT ii V I": "https://viva.pressbooks.pub/openmusictheory/chapter/ii-v-i/",
+        "OMT intervals": "https://viva.pressbooks.pub/openmusictheory/chapter/intervals/",
+        "OMT inversion": "https://viva.pressbooks.pub/openmusictheory/chapter/inversion/",
+        "OMT jazz voicings": "https://viva.pressbooks.pub/openmusictheory/chapter/jazz-voicings/",
+        "OMT leading-tone chord": "https://viva.pressbooks.pub/openmusictheory/chapter/leading-tone-chord/",
+        "OMT minor scales": "https://viva.pressbooks.pub/openmusictheory/chapter/minor-scales/",
+        "OMT modal mixture": "https://viva.pressbooks.pub/openmusictheory/chapter/modal-mixture/",
+        "OMT modal schemas": "https://viva.pressbooks.pub/openmusictheory/chapter/modal-schemas/",
+        "OMT modes": "https://viva.pressbooks.pub/openmusictheory/chapter/diatonic-modes/",
+        "OMT modulation": "https://viva.pressbooks.pub/openmusictheory/chapter/extended-tonicization-and-modulation-to-closely-related-keys/",
+        "OMT notating rhythm": "https://viva.pressbooks.pub/openmusictheory/chapter/notating-rhythm/",
+        "OMT notation": "https://viva.pressbooks.pub/openmusictheory/chapter/other-aspects-of-notation/",
+        "OMT other rhythm": "https://viva.pressbooks.pub/openmusictheory/chapter/other-rhythmic-essentials/",
+        "OMT roman numerals": "https://viva.pressbooks.pub/openmusictheory/chapter/roman-numerals/",
+        "OMT scales": "https://viva.pressbooks.pub/openmusictheory/chapter/scales-and-scale-degrees/",
+        "OMT seventh chords": "https://viva.pressbooks.pub/openmusictheory/chapter/seventh-chords/",
+        "OMT simple metre": "https://viva.pressbooks.pub/openmusictheory/chapter/simple-meter-and-time-signatures/",
+        "OMT swing": "https://viva.pressbooks.pub/openmusictheory/chapter/swing-rhythms/",
+        "OMT tonicization": "https://viva.pressbooks.pub/openmusictheory/chapter/tonicization/",
+        "OMT triads": "https://viva.pressbooks.pub/openmusictheory/chapter/triads/",
+        "Puget Sound jazz chords": "https://musictheory.pugetsound.edu/mt21c/JazzChordBasics.html",
+        "Puget Sound jazz scales": "https://musictheory.pugetsound.edu/mt21c/JazzScales.html",
+        "Puget Sound jazz voicings": "https://musictheory.pugetsound.edu/mt21c/JazzChordVoicings.html",
+        "Puget Sound lead sheets": "https://musictheory.pugetsound.edu/mt21c/LeadSheetSymbols.html",
+        "Puget Sound major signatures": "https://musictheory.pugetsound.edu/mt21c/MajorKeySignatures.html",
+        "Puget Sound minor signatures": "https://musictheory.pugetsound.edu/mt21c/MinorKeySignatures.html",
+        "Puget Sound passing notes": "https://musictheory.pugetsound.edu/mt21c/PassingTones.html",
+        "Puget Sound suspension": "https://musictheory.pugetsound.edu/mt21c/Suspension.html",
+        "Puget Sound wide intervals": "https://musictheory.pugetsound.edu/mt21c/AugmentedAndDiminishedIntervals.html",
+        "RCM syllabus 2022": "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+        "Ring 653": "https://ianring.com/musictheory/scales/653",
+        "Ring 681": "https://ianring.com/musictheory/scales/681",
+        "SMuFL names": "https://raw.githubusercontent.com/w3c/smufl/gh-pages/metadata/glyphnames.json",
+        "University of Washington, piano class": "https://music.washington.edu/sites/music/files/documents/235_piano.pdf",
+        "Wikipedia Alberti bass": "https://en.wikipedia.org/wiki/Alberti_bass",
+        "Wikipedia Andalusian cadence": "https://en.wikipedia.org/wiki/Andalusian_cadence",
+        "Wikipedia Coltrane changes": "https://en.wikipedia.org/wiki/Coltrane_changes",
+        "Wikipedia Hirajoshi": "https://en.wikipedia.org/wiki/Hirajoshi_scale",
+        "Wikipedia Pachelbel": "https://en.wikipedia.org/wiki/Pachelbel%27s_Canon",
+        "Wikipedia accent": "https://en.wikipedia.org/wiki/Accent_(music)",
+        "Wikipedia accidental": "https://en.wikipedia.org/wiki/Accidental_(music)",
+        "Wikipedia altered chord": "https://en.wikipedia.org/wiki/Altered_chord",
+        "Wikipedia altered scale": "https://en.wikipedia.org/wiki/Altered_scale",
+        "Wikipedia arpeggio": "https://en.wikipedia.org/wiki/Arpeggio",
+        "Wikipedia backdoor": "https://en.wikipedia.org/wiki/Backdoor_progression",
+        "Wikipedia bar": "https://en.wikipedia.org/wiki/Bar_(music)",
+        "Wikipedia beam": "https://en.wikipedia.org/wiki/Beam_(music)",
+        "Wikipedia bebop scale": "https://en.wikipedia.org/wiki/Bebop_scale",
+        "Wikipedia blue note": "https://en.wikipedia.org/wiki/Blue_note",
+        "Wikipedia blues scale": "https://en.wikipedia.org/wiki/Blues_scale",
+        "Wikipedia bossa nova": "https://en.wikipedia.org/wiki/Bossa_nova",
+        "Wikipedia breath mark": "https://en.wikipedia.org/wiki/Breath_mark",
+        "Wikipedia cadence": "https://en.wikipedia.org/wiki/Cadence",
+        "Wikipedia caesura": "https://en.wikipedia.org/wiki/Caesura",
+        "Wikipedia chord notation": "https://en.wikipedia.org/wiki/Chord_notation",
+        "Wikipedia cinquillo": "https://en.wikipedia.org/wiki/Cinquillo",
+        "Wikipedia circle progression": "https://en.wikipedia.org/wiki/Vi%E2%80%93ii%E2%80%93V%E2%80%93I",
+        "Wikipedia clave": "https://en.wikipedia.org/wiki/Clave_(rhythm)",
+        "Wikipedia clef": "https://en.wikipedia.org/wiki/Clef",
+        "Wikipedia coda": "https://en.wikipedia.org/wiki/Coda_(music)",
+        "Wikipedia common progression": "https://en.wikipedia.org/wiki/Circle_of_fifths",
+        "Wikipedia cue note": "https://en.wikipedia.org/wiki/Cue_note",
+        "Wikipedia da capo": "https://en.wikipedia.org/wiki/Da_capo",
+        "Wikipedia dal segno": "https://en.wikipedia.org/wiki/Dal_segno",
+        "Wikipedia diminished seventh": "https://en.wikipedia.org/wiki/Diminished_seventh_chord",
+        "Wikipedia dynamics": "https://en.wikipedia.org/wiki/Dynamics_(music)",
+        "Wikipedia fermata": "https://en.wikipedia.org/wiki/Fermata",
+        "Wikipedia fifties": "https://en.wikipedia.org/wiki/%2750s_progression",
+        "Wikipedia fingering": "https://en.wikipedia.org/wiki/Fingering_(music)",
+        "Wikipedia glissando": "https://en.wikipedia.org/wiki/Glissando",
+        "Wikipedia grace note": "https://en.wikipedia.org/wiki/Grace_note",
+        "Wikipedia harmonization": "https://en.wikipedia.org/wiki/Harmonization",
+        "Wikipedia hemiola": "https://en.wikipedia.org/wiki/Hemiola",
+        "Wikipedia hexatonic scale": "https://en.wikipedia.org/wiki/Hexatonic_scale",
+        "Wikipedia improvisation": "https://en.wikipedia.org/wiki/Jazz_improvisation",
+        "Wikipedia key signature": "https://en.wikipedia.org/wiki/Key_signature",
+        "Wikipedia lead sheet": "https://en.wikipedia.org/wiki/Lead_sheet",
+        "Wikipedia ledger line": "https://en.wikipedia.org/wiki/Ledger_line",
+        "Wikipedia legato": "https://en.wikipedia.org/wiki/Legato",
+        "Wikipedia line cliché": "https://en.wikipedia.org/wiki/Line_clich%C3%A9",
+        "Wikipedia locked hands": "https://en.wikipedia.org/wiki/Locked_hands_style",
+        "Wikipedia marcato": "https://en.wikipedia.org/wiki/Marcato",
+        "Wikipedia metronome": "https://en.wikipedia.org/wiki/Metronome",
+        "Wikipedia modulation": "https://en.wikipedia.org/wiki/Modulation_(music)",
+        "Wikipedia mordent": "https://en.wikipedia.org/wiki/Mordent",
+        "Wikipedia motif": "https://en.wikipedia.org/wiki/Motif_(music)",
+        "Wikipedia musical terms": "https://en.wikipedia.org/wiki/Glossary_of_music_terminology",
+        "Wikipedia note value": "https://en.wikipedia.org/wiki/Note_value",
+        "Wikipedia octatonic scale": "https://en.wikipedia.org/wiki/Octatonic_scale",
+        "Wikipedia octave": "https://en.wikipedia.org/wiki/Octave",
+        "Wikipedia ornaments": "https://en.wikipedia.org/wiki/Ornament_(music)",
+        "Wikipedia pedals": "https://en.wikipedia.org/wiki/Piano_pedals",
+        "Wikipedia pentatonic scale": "https://en.wikipedia.org/wiki/Pentatonic_scale",
+        "Wikipedia polyrhythm": "https://en.wikipedia.org/wiki/Polyrhythm",
+        "Wikipedia portato": "https://en.wikipedia.org/wiki/Portato",
+        "Wikipedia power chord": "https://en.wikipedia.org/wiki/Power_chord",
+        "Wikipedia progressions": "https://en.wikipedia.org/wiki/List_of_chord_progressions",
+        "Wikipedia quartal harmony": "https://en.wikipedia.org/wiki/Quartal_and_quintal_harmony",
+        "Wikipedia rehearsal letter": "https://en.wikipedia.org/wiki/Rehearsal_letter",
+        "Wikipedia repeat sign": "https://en.wikipedia.org/wiki/Repeat_sign",
+        "Wikipedia rhythm changes": "https://en.wikipedia.org/wiki/Rhythm_changes",
+        "Wikipedia semitone": "https://en.wikipedia.org/wiki/Semitone",
+        "Wikipedia siciliana": "https://en.wikipedia.org/wiki/Siciliana",
+        "Wikipedia sight-reading": "https://en.wikipedia.org/wiki/Sight-reading",
+        "Wikipedia slur": "https://en.wikipedia.org/wiki/Slur_(music)",
+        "Wikipedia staccato": "https://en.wikipedia.org/wiki/Staccato",
+        "Wikipedia stride": "https://en.wikipedia.org/wiki/Stride_(music)",
+        "Wikipedia suspended chord": "https://en.wikipedia.org/wiki/Suspended_chord",
+        "Wikipedia sustain pedal": "https://en.wikipedia.org/wiki/Sustain_pedal",
+        "Wikipedia tempo": "https://en.wikipedia.org/wiki/Tempo",
+        "Wikipedia tenuto": "https://en.wikipedia.org/wiki/Tenuto",
+        "Wikipedia tie": "https://en.wikipedia.org/wiki/Tie_(music)",
+        "Wikipedia time signature": "https://en.wikipedia.org/wiki/Time_signature",
+        "Wikipedia transposition": "https://en.wikipedia.org/wiki/Transposition_(music)",
+        "Wikipedia tremolo": "https://en.wikipedia.org/wiki/Tremolo",
+        "Wikipedia tresillo": "https://en.wikipedia.org/wiki/Tresillo_(rhythm)",
+        "Wikipedia trill": "https://en.wikipedia.org/wiki/Trill_(music)",
+        "Wikipedia tritone substitution": "https://en.wikipedia.org/wiki/Tritone_substitution",
+        "Wikipedia tuplet": "https://en.wikipedia.org/wiki/Tuplet",
+        "Wikipedia turnaround": "https://en.wikipedia.org/wiki/Turnaround_(music)",
+        "Wikipedia twelve bars": "https://en.wikipedia.org/wiki/Twelve-bar_blues",
+        "Wikipedia upper structure": "https://en.wikipedia.org/wiki/Upper_structure",
+        "Wikipedia voicing": "https://en.wikipedia.org/wiki/Voicing_(music)",
+        "Wikipedia walking bass": "https://en.wikipedia.org/wiki/Bassline",
+        "Wikipedia waltz": "https://en.wikipedia.org/wiki/Waltz_(music)",
+        "Wiktionary legatissimo": "https://en.wiktionary.org/wiki/legatissimo",
+        "boogie, Study Bass": "https://www.studybass.com/lessons/blues-bass/the-boogie-woogie-blues-pattern/",
+        "comping guide, Piano With Jonny": "https://pianowithjonny.com/piano-lessons/jazz-piano-comping-guide-beginner-to-pro/",
+        "comping, Artissimo": "https://artissimo.co/music-dictionary/comping",
+        "leaps, Rebecca Bogart": "https://rebeccabogartpiano.com/how-to-stop-missing-leaps-at-the-piano/",
+        "quartal voicings, Jazzify": "https://en.jazzify.jp/blog/jazz-piano-quartal-voicings",
+        "rootless voicings, Piano With Jonny": "https://pianowithjonny.com/piano-lessons/rootless-voicings-for-piano-the-complete-guide/",
+        "shell voicings, Jazz Piano Master": "https://jazzpianomaster.com/blog/shell-voicings",
+        "trading, Columbia": "https://ccnmtl.columbia.edu/projects/jazzglossary/t/trading_eights.html",
+        "two-hand voicings, Learn Jazz Standards": "https://www.learnjazzstandards.com/blog/2-begining-jazz-piano-voicings/",
+        "walking bass, Harmonikeys": "https://harmonikeys.com/blog/en/walking-bass-left-hand-piano",
+    ]
+
+    private static let table = """
+    answers above | 6ac1f49e | OMT intervals; Puget Sound wide intervals
+    answers bass | 12960a42 | OMT roman numerals; OMT figured bass
+    answers cadence | ccdce1ef | Wikipedia cadence; OMT cadences
+    answers chord | 2f6f4c20 | OMT triads; OMT seventh chords; OMT figured bass
+    answers circle | ffe292dc | Wikipedia common progression; Milne, circle of fifths; OMT minor scales
+    answers clef | b500be4a | Wikipedia clef
+    answers degree | e273ab02 | OMT scales; OMT minor scales
+    answers ending | 398a5d9a | Wikipedia cadence; OMT cadences
+    answers far | f799bf2e | OMT clefs
+    answers figures | 56fff63e | OMT figured bass; Puget Sound suspension
+    answers foreign | 8716436d | OMT embellishing tones; Puget Sound passing notes
+    answers home | 49e688f5 | Puget Sound major signatures; Puget Sound minor signatures
+    answers interval | 5cc05479 | OMT intervals
+    answers leads | b3d293ad | OMT V7; OMT leading-tone chord
+    answers made | 7cc1c2a9 | OMT triads; OMT seventh chords; OMT figured bass
+    answers melody | ddef4ac4 | RCM syllabus 2022
+    answers mode | e9b55f3a | OMT modes; OMT minor scales; Wikipedia blue note; Puget Sound jazz scales; Wikipedia Hirajoshi
+    answers moved | 2ba23c65 | OMT modulation
+    answers name | 37198865 | OMT half steps
+    answers numeral | d8d7d502 | OMT roman numerals; OMT tonicization; OMT augmented sixths; OMT cadential 6/4
+    answers place | d1429d2e | OMT scales; OMT minor scales
+    answers progression | 6517a0e0 | OMT roman numerals; OMT figured bass
+    answers scale | ce86603a | OMT modes; OMT minor scales; Wikipedia blue note; Puget Sound jazz scales; Wikipedia Hirajoshi
+    answers side | 642d91c1 | none: higher, lower and the same are what the words mean
+    answers signature | a71be48b | Puget Sound major signatures; Puget Sound minor signatures
+    answers staff | 82f4525c | OMT clefs
+    answers tones | 32776941 | Puget Sound jazz voicings; Puget Sound minor signatures; Wikipedia tritone substitution
+    answers tune | 0e400a62 | Wikipedia harmonization; OMT modal mixture
+    answers voices | d711b1ea | OMT intervals
+    changes blues | 47dca691 | OMT blues harmony; Wikipedia twelve bars
+    changes cadence | bddca523 | OMT cadences; OMT V7
+    changes cadenceMinor | a0680f3b | OMT cadences; OMT V7
+    changes canon | ef1f9c73 | Wikipedia Pachelbel
+    changes fifties | 75feaa78 | Wikipedia fifties; OMT four chords
+    changes twoFive | c50904a6 | OMT ii V I
+    changes twoFiveMinor | 4f318b02 | OMT ii V I
+    chord  | 00786f2e | OMT chord symbols; Puget Sound lead sheets
+    chord (♭5) | 017870c1 | OMT chord symbols; Puget Sound lead sheets
+    chord 11 | b469d49f | Puget Sound jazz chords; Wikipedia chord notation
+    chord 13 | 8540f418 | Puget Sound jazz chords; Wikipedia chord notation
+    chord 13♯11 | 69a65ec8 | Puget Sound jazz chords; Wikipedia chord notation
+    chord 13♭5 | 321c4893 | Puget Sound jazz chords; Wikipedia chord notation
+    chord 13♭9 | 57db5845 | Puget Sound jazz chords; Wikipedia chord notation
+    chord 13♯9 | 5d46d747 | Puget Sound jazz chords; Wikipedia chord notation
+    chord 13♭9♯11 | 5f3cb92d | Puget Sound jazz chords; Wikipedia chord notation
+    chord 13♭9sus4 | cacffc8f | OMT chord symbols; Wikipedia suspended chord
+    chord 13sus4 | 183aee5e | OMT chord symbols; Wikipedia suspended chord
+    chord 5 | 308ef7e6 | Wikipedia power chord
+    chord 6 | ef601f96 | OMT chord symbols; Puget Sound lead sheets
+    chord 6/9 | 643ffb11 | Puget Sound jazz chords; Wikipedia chord notation
+    chord 7 | bfeb16e7 | OMT seventh chords; Puget Sound jazz chords
+    chord 7♯11 | 37a59cdf | Puget Sound jazz chords; Wikipedia chord notation
+    chord 7♭13 | 1e37e7b2 | Puget Sound jazz chords; Wikipedia chord notation
+    chord 7♭13sus4 | 3972757c | OMT chord symbols; Wikipedia suspended chord
+    chord 7♯5 | 165a5af8 | OMT seventh chords; Puget Sound jazz chords
+    chord 7♭5 | 97e1b052 | OMT seventh chords; Puget Sound jazz chords
+    chord 7♯9 | b8cbbac1 | Puget Sound jazz chords; Wikipedia chord notation
+    chord 7♭9 | bacbbde7 | Puget Sound jazz chords; Wikipedia chord notation
+    chord 7♯9♯11 | 3f2d4949 | Puget Sound jazz chords; Wikipedia chord notation
+    chord 7♭9♯11 | 70490bdf | Puget Sound jazz chords; Wikipedia chord notation
+    chord 7♭9♭13 | 56db56b2 | Puget Sound jazz chords; Wikipedia chord notation
+    chord 7♯9♭13 | 5c46d5b4 | Puget Sound jazz chords; Wikipedia chord notation
+    chord 7♭9♭5 | 08089dd0 | Puget Sound jazz chords; Wikipedia chord notation
+    chord 7♯9♭5 | 0e08a742 | Puget Sound jazz chords; Wikipedia chord notation
+    chord 7♭9♯5 | 1c0d5546 | Puget Sound jazz chords; Wikipedia chord notation
+    chord 7♯9♯5 | 1e0d586c | Puget Sound jazz chords; Wikipedia chord notation
+    chord 7♭9♯9 | 113befc1 | Puget Sound jazz chords; Wikipedia chord notation
+    chord 7♭9sus4 | 35d32119 | OMT chord symbols; Wikipedia suspended chord
+    chord 7alt | 1e0d586c | Wikipedia altered chord; OMT altered dominants
+    chord 7sus2 | 467f7834 | OMT chord symbols; Wikipedia suspended chord
+    chord 7sus4 | 48190f99 | OMT chord symbols; Wikipedia suspended chord
+    chord 9 | b7cbb92e | Puget Sound jazz chords; Wikipedia chord notation
+    chord 9♯11 | b969dc7e | Puget Sound jazz chords; Wikipedia chord notation
+    chord 9♭13 | 8640f5ab | Puget Sound jazz chords; Wikipedia chord notation
+    chord 9♭5 | 0f08a8d5 | Puget Sound jazz chords; Wikipedia chord notation
+    chord 9♯5 | 1f0d59ff | Puget Sound jazz chords; Wikipedia chord notation
+    chord 9sus4 | 36d322ac | OMT chord symbols; Wikipedia suspended chord
+    chord add11 | 7600da9f | Puget Sound jazz chords; Wikipedia chord notation
+    chord add♯11 | 7b00e27e | Puget Sound jazz chords; Wikipedia chord notation
+    chord add9 | 02abe4d9 | Puget Sound jazz chords; Wikipedia chord notation
+    chord aug | fb78674f | OMT chord symbols; Puget Sound lead sheets
+    chord dim | d79ec66c | OMT chord symbols; Puget Sound lead sheets
+    chord dim(maj7) | c3327432 | OMT seventh chords; Puget Sound jazz chords
+    chord dim7 | b6e195df | OMT seventh chords; Puget Sound jazz chords
+    chord m | d89ec7ff | OMT chord symbols; Puget Sound lead sheets
+    chord m(♯5) | dd9ecfde | OMT chord symbols; Puget Sound lead sheets
+    chord m(add11) | 1717c606 | Puget Sound jazz chords; Wikipedia chord notation
+    chord m(add9) | 7d9fa656 | Puget Sound jazz chords; Wikipedia chord notation
+    chord m(maj7) | 816d795b | OMT seventh chords; Puget Sound jazz chords
+    chord m(maj9) | 5f268c0a | Puget Sound jazz chords; Wikipedia chord notation
+    chord m11 | a1333556 | Puget Sound jazz chords; Wikipedia chord notation
+    chord m11♭5 | cf43af65 | Puget Sound jazz chords; Wikipedia chord notation
+    chord m13 | 9631059d | Puget Sound jazz chords; Wikipedia chord notation
+    chord m♭6 | 27772004 | OMT chord symbols; Puget Sound lead sheets
+    chord m6 | 28772197 | OMT chord symbols; Puget Sound lead sheets
+    chord m6/9 | a4bc787e | Puget Sound jazz chords; Wikipedia chord notation
+    chord m7 | 806d77c8 | OMT seventh chords; Puget Sound jazz chords
+    chord m7♭5 | c43275c5 | OMT seventh chords; Puget Sound jazz chords
+    chord m7♯5 | f2ebb2b7 | OMT seventh chords; Puget Sound jazz chords
+    chord m7♭9 | 37aa2af6 | Puget Sound jazz chords; Wikipedia chord notation
+    chord m9 | 3aaa2faf | Puget Sound jazz chords; Wikipedia chord notation
+    chord m9♭5 | ea4633d0 | Puget Sound jazz chords; Wikipedia chord notation
+    chord maj11 | 024f3baa | Puget Sound jazz chords; Wikipedia chord notation
+    chord maj13 | cf4cccf9 | Puget Sound jazz chords; Wikipedia chord notation
+    chord maj13♯11 | 705f5899 | Puget Sound jazz chords; Wikipedia chord notation
+    chord maj7 | beeb1554 | OMT seventh chords; Puget Sound jazz chords
+    chord maj7♯11 | 093b1494 | Puget Sound jazz chords; Wikipedia chord notation
+    chord maj7♯5 | 175a5c8b | OMT seventh chords; Puget Sound jazz chords
+    chord maj7♭5 | 98e1b1e5 | OMT seventh chords; Puget Sound jazz chords
+    chord maj7sus2 | 477f79c7 | OMT chord symbols; Wikipedia suspended chord
+    chord maj7sus4 | 47190e06 | OMT chord symbols; Wikipedia suspended chord
+    chord maj9 | bd208413 | Puget Sound jazz chords; Wikipedia chord notation
+    chord maj9♯11 | f54f2733 | Puget Sound jazz chords; Wikipedia chord notation
+    chord maj9♯5 | 573ce81a | Puget Sound jazz chords; Wikipedia chord notation
+    chord sus2 | cb6ec9c3 | OMT chord symbols; Wikipedia suspended chord
+    chord sus4 | 8b1b62f8 | OMT chord symbols; Wikipedia suspended chord
+    form Alberti bass | 7e754426 | Wikipedia Alberti bass
+    form Bass notes held by the pedal | 65c57675 | Wikipedia sustain pedal
+    form Block chords | e3b28db0 | University of Washington, piano class; Baylor, piano basics
+    form Boogie | 1a4e589a | boogie, Study Bass
+    form Broken against the direction | 8d4f34a2 | University of Washington, piano class; Baylor, piano basics
+    form Broken chords | 267f87bf | University of Washington, piano class; Baylor, piano basics
+    form Broken chords in the pedal | bbc9d452 | University of Washington, piano class; Baylor, piano basics
+    form Broken octaves | 420885a7 | Hanon, Digital Greenhouse
+    form Broken tenths | a157b558 | Wikipedia stride
+    form Chords joined by the pedal | 27f2a043 | Wikipedia sustain pedal
+    form Chords with the octave | e753c15f | RCM syllabus 2022
+    form Finger patterns | 0bc0c725 | Hanon, Digital Greenhouse
+    form Five fingers in one place | 1a897205 | Baylor, five fingers
+    form Four notes in every order | b5398a51 | none: the 24 orders of four notes are counted
+    form Fourths | 9dde76b5 | OMT intervals
+    form Growing leaps | 67cc07fd | Chappell
+    form Leaps, without a look at the keys | 27b2ab82 | Chappell
+    form Locked hands | ea865681 | Wikipedia locked hands
+    form Lower notes, then the highest | 5519547a | RCM syllabus 2022
+    form Lowest note, then the others | 5519547a | RCM syllabus 2022
+    form Octaves | dde5f165 | Hanon, Digital Greenhouse
+    form Octaves with held notes inside | 001530c3 | Hanon, Digital Greenhouse
+    form One key, other fingers | d9d64856 | Hanon, Digital Greenhouse
+    form One note held | fd1527cf | Hanon, Digital Greenhouse
+    form Open position | 09c0e949 | Wikipedia voicing
+    form Outer notes, then the middle | 5519547a | RCM syllabus 2022
+    form Scale or arpeggio | 022e0234 | Hanon, Digital Greenhouse
+    form Sixths | 0bdb4b73 | Hanon, Digital Greenhouse
+    form Stride | 0fa82c04 | Wikipedia stride
+    form Thirds | ab7afe70 | Hanon, Digital Greenhouse
+    form Tremolo | 20e764d9 | Hanon, Digital Greenhouse
+    form Trills | e435dff7 | Wikipedia trill
+    form Trills in thirds | 54ff1616 | Hanon, Digital Greenhouse
+    form Turns | 5d197599 | Wikipedia ornaments
+    form Walking bass | 077a1630 | walking bass, Harmonikeys
+    form Waltz | 0a5eba69 | Wikipedia waltz
+    form Without the middle note | 6c8031d1 | RCM syllabus 2022
+    guide byEar, The level | 8e8a1037 | none: the app's own scale, held against the grades of ABRSM
+    guide chords, Chord symbols | 5cba87d8 | OMT chord symbols; Puget Sound jazz chords; Puget Sound lead sheets
+    guide chords, From easy to hard | e0dfddd5 | RCM syllabus 2022
+    guide chords, Level | 018d8de1 | none: the app's own scale, held against the grades of ABRSM
+    guide chords, What may be added | 5d02152f | OMT jazz voicings; Puget Sound jazz voicings
+    guide chords, What may be missing | e0a7aafd | OMT jazz voicings; Puget Sound jazz voicings
+    guide harmony, Chord symbols | 6200d805 | OMT chord symbols; Puget Sound jazz chords; Puget Sound lead sheets
+    guide harmony, From easy to hard | 4f71ca28 | shell voicings, Jazz Piano Master; comping guide, Piano With Jonny
+    guide harmony, the numerals | dbd3b3e1 | OMT roman numerals; Wikipedia circle progression
+    guide keys, Even or swung | 4dea7686 | OMT swing
+    guide keys, In another key | e95eb3a6 | Wikipedia transposition
+    guide keys, “Swing” over the music | ab7ec368 | OMT swing
+    guide keys, What helps | 7d4ec2df | Wikipedia sight-reading
+    guide leads, Chord symbols | 92df1abd | OMT chord symbols; Puget Sound jazz chords; Puget Sound lead sheets
+    guide leads, Even or swung | 6e6072fc | OMT swing
+    guide leads, From easy to hard | d9f764f1 | shell voicings, Jazz Piano Master; comping guide, Piano With Jonny
+    guide leads, “Swing” over the music | f55a7c38 | OMT swing
+    guide leads, What a lead sheet is | 21188a1f | Wikipedia lead sheet
+    guide notes, From easy to hard | 6ccd7e5f | none: syllabi ask for intervals and melodies from a given note, not for single notes: an order of the app
+    guide notes, What helps | 89cbc5ca | Foundations of Aural Skills
+    guide passages, Even or swung | 4dea7686 | OMT swing
+    guide passages, “Swing” over the music | ab7ec368 | OMT swing
+    guide passages, What it is | 0cb5308d | none: it names what stands on the page
+    guide rhythm, In which order | 0c892a45 | none: an order, by the app's count of rhythms in piano pieces, and ABRSM asks for nearly the same one
+    guide rhythm, Swing | 80cf69bb | OMT swing
+    guide rhythm, The letters under the title | 1a646825 | Wikipedia polyrhythm
+    guide rhythm, The tempo | b5975a6e | OMT notation; Wikipedia musical terms
+    guide solo, Chord symbols | 5cba87d8 | OMT chord symbols; Puget Sound jazz chords; Puget Sound lead sheets
+    guide solo, From easy to hard | 583579ed | OMT chord scales
+    guide solo, What it is | b3409bde | Mulholland and Hojnacki
+    guide solo, Which notes | 108b7bfd | OMT chord scales; OMT blues scale; Mulholland and Hojnacki
+    guide technique, How fast | 5912bcff | RCM syllabus 2022
+    guide technique, Where to look | 82b303e8 | Chappell; leaps, Rebecca Bogart
+    guide theory, The level | 8e8a1037 | none: the app's own scale, held against the grades of ABRSM
+    guide transposing, A way to do it | 50dc6c02 | Wikipedia transposition; OMT clefs
+    guide transposing, From easy to hard | 959f56d5 | none: an order, by the app's count of the keys that music is in
+    lead bass | 763b02bf | Wikipedia lead sheet; OMT jazz voicings
+    lead block | b194699f | Wikipedia lead sheet; OMT jazz voicings
+    lead fills | 916febfe | Wikipedia lead sheet; OMT jazz voicings
+    lead guide | 9600e8b5 | OMT jazz voicings; Mulholland and Hojnacki
+    lead left | e0faf9c7 | Wikipedia lead sheet; OMT jazz voicings
+    lead position | bf4cb055 | Wikipedia lead sheet; OMT jazz voicings
+    lead rootless | 9210b866 | rootless voicings, Piano With Jonny; Mulholland and Hojnacki
+    lead roots | 8bbdf49f | Wikipedia lead sheet; OMT jazz voicings
+    lead shell | 774be4aa | shell voicings, Jazz Piano Master
+    lead spread | 1a5dfbc8 | two-hand voicings, Learn Jazz Standards; Mulholland and Hojnacki
+    lead stride | c3e25072 | Wikipedia stride
+    lead under | bb257a8c | Wikipedia lead sheet; OMT jazz voicings
+    lead walking | 2bc2660e | walking bass, Harmonikeys
+    material 6 | 5ac154bd | OMT chord symbols; OMT seventh chords
+    material 7 | b370c430 | OMT chord symbols; OMT seventh chords
+    material 9 | 9f50a566 | OMT chord symbols; OMT seventh chords
+    material altered | 6e630b63 | Puget Sound jazz scales; Wikipedia altered scale
+    material aug | a32adb7c | OMT chord symbols; OMT seventh chords
+    material augmentedScale | 5f3306e0 | Wikipedia hexatonic scale
+    material bebop | 6c177dfa | Wikipedia bebop scale
+    material blues | 2d89a5f9 | OMT chord symbols; OMT seventh chords
+    material cadence | 6bfba814 | OMT chord symbols; OMT seventh chords
+    material cadenceMinor | d252e0e3 | OMT chord symbols; OMT seventh chords
+    material canon | 76fc2a9d | OMT chord symbols; OMT seventh chords
+    material chromatic | 70cb2dd4 | OMT chromatic scale
+    material dim | 1f8c599d | OMT chord symbols; OMT seventh chords
+    material dim7 | d3cbdf27 | OMT chord symbols; OMT seventh chords
+    material dorian | a17c3566 | OMT modes
+    material fifties | 393743f4 | OMT chord symbols; OMT seventh chords
+    material halfWhole | 75d380d5 | Wikipedia octatonic scale
+    material harmonic | 3ec126d4 | OMT minor scales
+    material hirajoshi | 7b931ab2 | Wikipedia Hirajoshi
+    material jazz | 1093b54a | Wikipedia bebop scale; Puget Sound jazz scales
+    material kumoi | 8c647f4a | Ring 653
+    material locrian | 67ac8c0c | OMT modes
+    material locrian2 | d276e9d9 | Puget Sound jazz scales; Wikipedia altered scale
+    material lydian | 31ec5a54 | OMT modes
+    material lydianDominant | 8e24facc | Puget Sound jazz scales; Wikipedia altered scale
+    material M | 63ed1f0b | OMT chord symbols; OMT seventh chords
+    material m | d7250040 | OMT chord symbols; OMT seventh chords
+    material m6 | 0e7b1d9a | OMT chord symbols; OMT seventh chords
+    material m7 | 1034daa4 | OMT chord symbols; OMT seventh chords
+    material m7b5 | 558d4ef3 | OMT chord symbols; OMT seventh chords
+    material m9 | ed7e26ce | OMT chord symbols; OMT seventh chords
+    material maj7 | cb2e79d1 | OMT chord symbols; OMT seventh chords
+    material maj9 | c54ac70f | OMT chord symbols; OMT seventh chords
+    material major | 716558ac | OMT scales
+    material majorBlues | 47d0dd8c | OMT blues scale; Wikipedia blues scale
+    material majorPentatonic | 2b7caf72 | Wikipedia pentatonic scale
+    material melodic | 9bbf3934 | OMT minor scales
+    material minor | d794cca4 | OMT minor scales
+    material minor6Pentatonic | b9b264f3 | Ring 681
+    material minorBlues | 8a8b28e9 | OMT blues scale; Wikipedia blues scale
+    material minorPentatonic | 0b777100 | Wikipedia pentatonic scale
+    material minorSixthDiminished | e28c833a | Wikipedia bebop scale
+    material mixolydian | 83f2d4d0 | OMT modes
+    material mMaj7 | 036dbcaf | OMT chord symbols; OMT seventh chords
+    material phrygian | e5da339d | OMT modes
+    material sixthDiminished | 8e4680cb | Wikipedia bebop scale
+    material twoFive | 08a7174d | OMT chord symbols; OMT seventh chords
+    material twoFiveMinor | 3af17ec2 | OMT chord symbols; OMT seventh chords
+    material wholeHalf | 323f2825 | Wikipedia octatonic scale
+    material wholeTone | 90533af6 | Wikipedia hexatonic scale
+    metre 12/8 (3+3+2+2+2) | f3274491 | Wikipedia time signature; OMT asymmetry
+    metre 12/8 | 5e7e5593 | OMT compound metre
+    metre 2/2 | 74641471 | OMT simple metre
+    metre 2/4 | f9cc0f4f | OMT simple metre
+    metre 3/4 | ca33f593 | OMT simple metre
+    metre 3/8 | 8d385fda | Wikipedia time signature; OMT asymmetry
+    metre 4/4 | ae3aaedf | OMT simple metre
+    metre 5/4 (2+3) | 9d3e6ae8 | Wikipedia time signature; OMT asymmetry
+    metre 5/4 (3+2) | 1e0876ac | Wikipedia time signature; OMT asymmetry
+    metre 5/8 (2+3) | 99257556 | Wikipedia time signature; OMT asymmetry
+    metre 5/8 (3+2) | e16bbe4c | Wikipedia time signature; OMT asymmetry
+    metre 6/8 | 65ca18a1 | OMT compound metre
+    metre 7/8 (2+2+3) | 00cf09aa | Wikipedia time signature; OMT asymmetry
+    metre 7/8 (2+3+2) | 5150ee60 | Wikipedia time signature; OMT asymmetry
+    metre 7/8 (3+2+2) | 52658152 | Wikipedia time signature; OMT asymmetry
+    metre 8/8 (3+3+2) | 91c05b71 | Wikipedia time signature; OMT asymmetry
+    metre 9/8 (2+2+2+3) | 1927d866 | Wikipedia time signature; OMT asymmetry
+    metre 9/8 | 3be21f70 | OMT compound metre
+    pattern h1 | ce07fbc9 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h10 | eee8a911 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h11 | b4486002 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h12 | 8d7e13d9 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h13 | e42e0a8d | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h14 | 9205d2a1 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h15 | eb2d1751 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h16 | d5ff8027 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h17 | ce87f01c | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h18 | 0f685e3d | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h19 | 527eca09 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h2 | aa354858 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h20 | 27a244bf | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h21 | e9cd6ee5 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h22 | 63804cc5 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h23 | 2751e9dd | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h24 | c8d488c5 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h25 | af2b3a81 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h26 | 4e7217b5 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h27 | 2510117f | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h28 | 34393f45 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h29 | 31e4553f | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h3 | d65d7d7e | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h30 | 5418d44d | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h4 | addab718 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h5 | a4f011a2 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h6 | 799441a7 | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h7 | 46424aff | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h8 | 94c22a1b | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern h9 | 2467ad1d | Hanon, Digital Greenhouse; Hanon, Mutopia
+    pattern p12131415 | 37e2b5b5 | OMT intervals
+    pattern p123 | 10b289a9 | OMT intervals
+    pattern p1234 | e245e635 | OMT intervals
+    pattern p1235 | fe3edf91 | OMT intervals
+    pattern p13 | 4826d72e | OMT intervals
+    pattern p1324 | 86daa557 | OMT intervals
+    pattern p1353 | 6e58e815 | OMT intervals
+    pattern p14 | b49038be | OMT intervals
+    pattern p16 | cc54a41e | OMT intervals
+    progression i-i(maj7)-i7-i6 | ac22798f | Wikipedia line cliché
+    progression I-I/3-IV-V | 624f96a2 | OMT classical schemas; OMT figured bass
+    progression I-I7/3-IV-♯iv°7-I/5-VI7-ii7-V7 | 3ad9d343 | Wikipedia diminished seventh
+    progression i-i7/7-♭VI-V | 9aaee019 | OMT classical schemas; OMT figured bass
+    progression I-iii-IV-V | d093cf5a | Wikipedia progressions; OMT modal schemas
+    progression i-♭III-♭VII-♭VI | 58d8d442 | Wikipedia progressions; OMT modal schemas
+    progression I-Imaj7/7-vi*2 | 1dd5f14d | OMT classical schemas; OMT figured bass
+    progression I-IV-I-III7-vi*2 | 7dd53be4 | OMT modulation; Wikipedia modulation
+    progression I-IV-I-V | efe0506a | Wikipedia progressions; OMT modal schemas
+    progression i-iv-i-♭VII7-♭III*2 | 4a1f581f | OMT modulation; Wikipedia modulation
+    progression I-IV-V-I | c38e6a02 | Wikipedia progressions; OMT modal schemas
+    progression i-iv-V-i | fb0d0482 | Wikipedia progressions; OMT modal schemas
+    progression I-IV-V-I-vi-II7-V*2 | 37f0d6a5 | OMT modulation; Wikipedia modulation
+    progression I-IV-V-VI7-II*2 | 3d570e3a | OMT modulation; Wikipedia modulation
+    progression I-IV-V-♭VI7-♭II*2 | a647bc14 | OMT modulation; Wikipedia modulation
+    progression I-IV-V7/7-I/3 | 4c7ed139 | OMT classical schemas; OMT figured bass
+    progression I-IV-vi-V | 7d6cf66e | Wikipedia progressions; OMT modal schemas
+    progression i-iv-♭VII-♭III | 378e94fa | Wikipedia circle progression
+    progression i-iv-♭VII-♭III-♭VI-ii°-V-i | 6fb5b1c5 | Wikipedia circle progression
+    progression I-V-I-I7-IV*2 | 0036ef10 | OMT modulation; Wikipedia modulation
+    progression I-V-ii-IV | b9677637 | Wikipedia progressions; OMT modal schemas
+    progression I-V-IV-I | 05aac96a | Wikipedia progressions; OMT modal schemas
+    progression I-V-vi-iii-IV-I-IV-V | 8b04b4ce | Wikipedia Pachelbel
+    progression I-V-vi-IV | 85f00083 | OMT four chords
+    progression i-v/3-iv/3-V | 093819af | OMT classical schemas; OMT figured bass
+    progression I-V/3-vi-I/5-IV-I/3-ii-V | dca0f4d0 | OMT classical schemas; OMT figured bass
+    progression I-V/3-vi-IV | 84d014f8 | OMT classical schemas; OMT figured bass
+    progression I-V/3-vi-V | d9aea3cf | OMT classical schemas; OMT figured bass
+    progression I-vi-ii-V | 9c697ccf | OMT four chords; Wikipedia fifties
+    progression i-♭VI-♭III-♭VII | 4cf465ee | Wikipedia progressions; OMT modal schemas
+    progression i-♭VI-iv-V | 31aa9786 | Wikipedia progressions; OMT modal schemas
+    progression I-vi-IV-V | 32f1f3d8 | OMT four chords; Wikipedia fifties
+    progression i-♭VI-♭VII-i | f7fa3278 | Wikipedia progressions; OMT modal schemas
+    progression I-♭VII-IV-I | dc3b0a48 | Wikipedia progressions; OMT modal schemas
+    progression i-♭VII-♭VI-V | 26aacc02 | Wikipedia Andalusian cadence
+    progression i-♭VII-♭VI-♭VII | 991ca33b | Wikipedia progressions; OMT modal schemas
+    progression i-♭VII/3-♭III*2 | 96c61443 | OMT classical schemas; OMT figured bass
+    progression I*2 | 1bb26322 | OMT four chords
+    progression i*2 | b95affc5 | OMT four chords
+    progression I*2-IV*2 | 599488f8 | OMT four chords
+    progression i*2-iv*2 | 5cd42afb | OMT four chords
+    progression I*2-V*2 | 8b70dfcf | OMT four chords
+    progression I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½ | 364a51ec | Wikipedia rhythm changes
+    progression i7-IV7 | afc4e114 | OMT modal schemas
+    progression I7-IV7-I7*2-IV7*2-I7-VI7-ii7-V7-I7*½-VI7*½-ii7*½-V7*½ | 7b1c6cc1 | OMT blues harmony; Wikipedia twelve bars
+    progression I7-IV7-I7*2-IV7*2-I7*2-V7-IV7-I7-V7 | 21dd51b2 | OMT blues harmony; Wikipedia twelve bars
+    progression i7-viø7-iiø7-V7♭9 | 4bd4e904 | Mulholland and Hojnacki
+    progression I7*4-IV7*2-I7*2-V7-IV7-I7-V7 | 819d0500 | OMT blues harmony; Wikipedia twelve bars
+    progression i7*4-iv7*2-i7*2-♭VI7-V7-i7-V7 | 424ee325 | OMT blues harmony; Wikipedia twelve bars
+    progression ii7-♭II7-Imaj7*2 | a16fd1a5 | Wikipedia tritone substitution
+    progression ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2 | f276c572 | OMT ii V I
+    progression ii7-V7-Imaj7*2 | 3f020469 | OMT ii V I
+    progression ii7*½-V7*½-Imaj7 | 15240b52 | OMT ii V I
+    progression II7*2-ii7-V7-Imaj7*2 | 11010630 | Mulholland and Hojnacki
+    progression iii7-VI7-ii7-V7 | 191d3b95 | OMT ii V I; Wikipedia turnaround
+    progression III7*2-VI7*2-II7*2-V7*2 | 7926cc5b | Wikipedia rhythm changes
+    progression iiø7-V7♭9-i7*2 | 99c07ae5 | OMT ii V I
+    progression iiø7*½-V7♭9*½-i7 | 2d330d30 | OMT ii V I
+    progression Imaj7-♯i°7-ii7-V7 | f7771db1 | Wikipedia turnaround
+    progression Imaj7-♭iii°7-ii7-V7 | 01bf2f39 | Wikipedia turnaround
+    progression Imaj7-VI7-ii7-V7 | 25a32bb7 | OMT ii V I; Wikipedia turnaround
+    progression Imaj7-vi7-ii7-V7 | a50071cf | OMT ii V I; Wikipedia turnaround
+    progression Imaj7*½-♭III7*½-♭VImaj7*½-VII7*½-IIImaj7*½-V7*½-Imaj7 | 5048df25 | Wikipedia Coltrane changes
+    progression Imaj7*2-i7-IV7-♭VIImaj7*2 | 3e61bdca | OMT modulation; Wikipedia modulation
+    progression Imaj7*2-♯ivø7-VII7-IIImaj7*2 | dfc6d427 | OMT modulation; Wikipedia modulation
+    progression IV-I-V-vi | bdc30668 | OMT four chords
+    progression IV-I/3-ii-V | f96dc5cd | OMT classical schemas; OMT figured bass
+    progression iv-i/5-V-i | 2cc114f0 | OMT classical schemas; OMT figured bass
+    progression IV-I/5-V-I | e9ba9d30 | OMT classical schemas; OMT figured bass
+    progression IV-iv-I*2 | 70bbf622 | Wikipedia progressions; OMT modal schemas
+    progression IV-V-iii-vi | c2791afa | Wikipedia progressions; OMT modal schemas
+    progression iv7-♭VII7-♭IIImaj7-♭VImaj7-iiø7-V7♭9-i7*2 | 53e76420 | Mulholland and Hojnacki
+    progression iv7-♭VII7-♭IIImaj7*2 | 23f2dc6a | Mulholland and Hojnacki
+    progression iv7-♭VII7-Imaj7*2 | fe0c69b3 | Wikipedia backdoor
+    progression ♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 | 3d3324fb | Mulholland and Hojnacki
+    progression v7-I7-IVmaj7*2 | 9cc0005c | Mulholland and Hojnacki
+    progression vi-IV-I-V | e3742f0e | OMT four chords
+    progression vi-IV-V-I | 84c2f1e6 | Wikipedia progressions; OMT modal schemas
+    progression vi7-II7-ii7-V7 | 5d80f7a8 | Mulholland and Hojnacki
+    progression ♭VI7-V7♭9-i7*2 | 4cbe73d3 | Mulholland and Hojnacki
+    progression viiø7-III7-vi7*2 | a5339ecb | Mulholland and Hojnacki
+    question above | 8e26c32e | OMT intervals; Puget Sound wide intervals
+    question bass | bc80dca0 | OMT roman numerals; OMT figured bass
+    question cadence | 79377c7a | Wikipedia cadence; OMT cadences
+    question chord | d8850460 | OMT triads; OMT seventh chords; OMT figured bass
+    question circle | 5029b120 | Wikipedia common progression; Milne, circle of fifths; OMT minor scales
+    question clef | 78bd2765 | Wikipedia clef
+    question degree | fc973259 | OMT scales; OMT minor scales
+    question ending | b8835cd4 | Wikipedia cadence; OMT cadences
+    question far | c6749ea5 | OMT clefs
+    question figures | 51a9a0cd | OMT figured bass; Puget Sound suspension
+    question foreign | e1510dd0 | OMT embellishing tones; Puget Sound passing notes
+    question home | b9210e73 | Puget Sound major signatures; Puget Sound minor signatures
+    question interval | 34659e00 | OMT intervals
+    question leads | 3d8706cc | OMT V7; OMT leading-tone chord
+    question made | c0869a57 | OMT triads; OMT seventh chords; OMT figured bass
+    question melody | dabbc188 | RCM syllabus 2022
+    question mode | d46de241 | OMT modes; OMT minor scales; Wikipedia blue note; Puget Sound jazz scales; Wikipedia Hirajoshi
+    question moved | 92f33882 | OMT modulation
+    question name | 5d35387b | OMT half steps
+    question numeral | bee3fd38 | OMT roman numerals; OMT tonicization; OMT augmented sixths; OMT cadential 6/4
+    question place | 992ac826 | OMT scales; OMT minor scales
+    question progression | 1078120f | OMT roman numerals; OMT figured bass
+    question scale | d56d3c26 | OMT modes; OMT minor scales; Wikipedia blue note; Puget Sound jazz scales; Wikipedia Hirajoshi
+    question side | bd8759cb | none: higher, lower and the same are what the words mean
+    question signature | c1e08c5f | Puget Sound major signatures; Puget Sound minor signatures
+    question staff | 8ca764f7 | OMT clefs
+    question tones | eedb5d92 | Puget Sound jazz voicings; Puget Sound minor signatures; Wikipedia tritone substitution
+    question tune | 659774ab | Wikipedia harmonization; OMT modal mixture
+    question voices | 526add20 | OMT intervals
+    rhythm alone | 42b8b391 | OMT notation; Gerou and Lusk
+    rhythm atempo | a2e7f15b | OMT notation; Gerou and Lusk
+    rhythm bigtriplets | e7471594 | Wikipedia tuplet
+    rhythm bossa | 96fff686 | Wikipedia clave; Wikipedia bossa nova
+    rhythm changing | 14173d85 | OMT asymmetry
+    rhythm charleston | 52bbd7fa | comping, Artissimo; Wikipedia tresillo
+    rhythm cinquillo | 05127e21 | Wikipedia cinquillo
+    rhythm compound | 2ea2fb9b | OMT compound metre
+    rhythm compound16 | 6e1b6601 | OMT compound metre
+    rhythm compoundrests | fe546292 | OMT compound metre
+    rhythm dotted | 273fe644 | OMT notating rhythm
+    rhythm dotted8 | f0bb87fd | OMT notating rhythm
+    rhythm duplets | e521fd86 | Wikipedia tuplet
+    rhythm eighths | de25c5f8 | OMT notating rhythm; OMT simple metre
+    rhythm faster | a0e3eb91 | OMT notation; Gerou and Lusk
+    rhythm five4 | 22f9b9d3 | OMT asymmetry
+    rhythm fives | ffc0e823 | Wikipedia tuplet
+    rhythm habanera | 52d2df83 | Wikipedia tresillo
+    rhythm hemiola | 5d6325b7 | Wikipedia hemiola; OMT dissonance
+    rhythm hemiola8 | 41b31345 | Wikipedia hemiola; OMT dissonance
+    rhythm mixed | 4b0d1a49 | OMT notating rhythm; OMT simple metre
+    rhythm offbeats | 44095f01 | OMT other rhythm; Gerou and Lusk
+    rhythm quarters | 79dba9b5 | OMT notating rhythm; OMT simple metre
+    rhythm rests | 6ef0dfd8 | Gerou and Lusk; OMT notating rhythm
+    rhythm rests16 | abb3c822 | Gerou and Lusk; OMT notating rhythm
+    rhythm rumba32 | 5ceb13df | Wikipedia clave
+    rhythm sevens | dee5e706 | Wikipedia tuplet
+    rhythm siciliano | f2ba5b18 | Wikipedia siciliana
+    rhythm sixes | f535057d | Wikipedia tuplet
+    rhythm sixteenths | 75bb406d | OMT notating rhythm; OMT simple metre
+    rhythm slower | d06f49df | OMT notation; Gerou and Lusk
+    rhythm son23 | d0ad6afa | Wikipedia clave
+    rhythm son32 | 94ded0ac | Wikipedia clave
+    rhythm swing | d4f36714 | OMT swing
+    rhythm swingoff | 055773ac | OMT swing
+    rhythm syncopes | 080777db | OMT other rhythm; Gerou and Lusk
+    rhythm syncopes16 | f6f7ed1a | OMT other rhythm; Gerou and Lusk
+    rhythm thirtyseconds | 51f0b779 | OMT notating rhythm; OMT simple metre
+    rhythm ties | 454080bd | OMT notating rhythm
+    rhythm tresillo | ca85c036 | Wikipedia tresillo
+    rhythm tripletmixed | 45744208 | OMT other rhythm
+    rhythm triplets | 2c442652 | OMT other rhythm
+    rhythm uneven | 4f5f30e4 | OMT asymmetry
+    rhythm waves | 80d8d803 | OMT notation; Gerou and Lusk
+    sign 15ma | 3261c2f4 | Wikipedia octave
+    sign 15mb | 206d20b5 | Wikipedia octave
+    sign 8va | 81f1f773 | Wikipedia octave
+    sign 8vb | 990780c2 | Wikipedia octave
+    sign a tempo | e5db5874 | Wikipedia musical terms
+    sign above flat | 47adab8e | Dolmetsch ornaments
+    sign above natural | e68495ac | Dolmetsch ornaments
+    sign above sharp | f8fa4c15 | Dolmetsch ornaments
+    sign accent | 83d1841b | Wikipedia accent
+    sign arpeggiate | 2042d560 | Wikipedia arpeggio
+    sign arpeggiate-down | 139c6e52 | Wikipedia arpeggio
+    sign bass | f7f4c48b | Wikipedia clef
+    sign below flat | ab00d932 | Dolmetsch ornaments
+    sign below natural | cfd70f88 | Dolmetsch ornaments
+    sign below sharp | ff951a79 | Dolmetsch ornaments
+    sign breath-mark | 7e572a3d | Wikipedia breath mark
+    sign caesura | b61b42e7 | Wikipedia caesura
+    sign coda | aeede35c | Wikipedia coda
+    sign con forza | 7d9c501a | Wikipedia musical terms
+    sign cresc. | 438ea269 | Wikipedia musical terms
+    sign crescendo | 1aa3ec4a | Wikipedia dynamics; OMT notation
+    sign cue | 26acfc64 | Wikipedia cue note
+    sign D.C. | 86b266c4 | Wikipedia da capo
+    sign D.C. al Fine | c3a4840a | Wikipedia da capo
+    sign D.S. | 8c12d723 | Wikipedia dal segno
+    sign D.S. al Coda | 40d80852 | Wikipedia dal segno
+    sign delayed-turn | 3d334a21 | Wikipedia ornaments; C. P. E. Bach
+    sign detached-legato | e8292865 | Dolmetsch articulation
+    sign dim. | 0b4481f9 | Wikipedia musical terms
+    sign diminuendo | eaa2901c | Wikipedia dynamics; OMT notation
+    sign dolce | 3811dee1 | Wikipedia musical terms
+    sign double-sharp | ff643c9c | Wikipedia accidental
+    sign ending | b7d1e396 | Wikipedia repeat sign
+    sign ending-1 | 3546c987 | Wikipedia repeat sign
+    sign ending-2 | a3b8484c | Wikipedia repeat sign
+    sign espressivo | 0ac4b13a | Wikipedia musical terms
+    sign f | 1236bd9b | Wikipedia dynamics; OMT notation
+    sign fermata | 0fd8e475 | Wikipedia fermata
+    sign ff | 0a69c74a | Wikipedia dynamics; OMT notation
+    sign fff | 16c84e6d | Wikipedia dynamics; OMT notation
+    sign ffff | 5b16cb24 | Wikipedia dynamics; OMT notation
+    sign Fine | 643fe04e | Wikipedia da capo
+    sign finger-1 | f966b706 | Wikipedia fingering
+    sign finger-2 | de6d866e | Wikipedia fingering
+    sign finger-3 | a826237a | Wikipedia fingering
+    sign finger-4 | 02216f08 | Wikipedia fingering
+    sign finger-5 | 1cf3bbf9 | Wikipedia fingering
+    sign flat | f2f4b60e | Wikipedia accidental
+    sign flat-flat | e3850dd5 | Wikipedia accidental
+    sign fp | 906f4b67 | Wikipedia dynamics; OMT notation
+    sign fz | f9f199b4 | Dolmetsch articulation; Wikipedia musical terms
+    sign glissando | e9dfd488 | Wikipedia glissando
+    sign grace-long | f4004045 | Dolmetsch ornaments; Wikipedia grace note
+    sign grace-short | babb1716 | Dolmetsch ornaments; Wikipedia grace note
+    sign harmony | fc691fe0 | OMT chord symbols
+    sign inverted-mordent | 756666a9 | Wikipedia mordent; MusicXML
+    sign inverted-turn | 47698950 | Wikipedia ornaments; C. P. E. Bach
+    sign join | 4895fbdc | Wikipedia beam
+    sign legatissimo | cb2e71c1 | Wiktionary legatissimo
+    sign legato | 4365f599 | Wikipedia musical terms
+    sign leggiero | 8a78b82c | Wikipedia musical terms
+    sign light-heavy | f39f2a4b | Wikipedia bar
+    sign light-light | 55004969 | Wikipedia bar
+    sign loco | a80ce72c | Wikipedia musical terms
+    sign loudness | 55aedd55 | Wikipedia dynamics; OMT notation
+    sign m.d. | cba2eed7 | Wikipedia musical terms
+    sign m.s. | ce8e2552 | Wikipedia musical terms
+    sign metronome | a8445234 | Wikipedia metronome
+    sign mf | b0ae22bd | Wikipedia dynamics; OMT notation
+    sign mordent | c8eb94a7 | Wikipedia mordent; MusicXML
+    sign movement | 5aef04f1 | Wikipedia tempo; Wikipedia musical terms
+    sign mp | 0669030e | Wikipedia dynamics; OMT notation
+    sign natural | 76b63b30 | Wikipedia accidental
+    sign non-arpeggiate | 9ccac00c | MusicXML
+    sign p | b910e636 | Wikipedia dynamics; OMT notation
+    sign pedal | a50b56b5 | Wikipedia sustain pedal; Wikipedia pedals
+    sign pedal-bars | e5dab359 | Wikipedia sustain pedal; Wikipedia pedals
+    sign pp | e36e837f | Wikipedia dynamics; OMT notation
+    sign ppp | baf14c90 | Wikipedia dynamics; OMT notation
+    sign pppp | cc2b67a4 | Wikipedia dynamics; OMT notation
+    sign rehearsal | ee1ebeab | Wikipedia rehearsal letter
+    sign repeat | 4e99cab0 | Wikipedia repeat sign
+    sign repeat-begin | 9c2d7cbb | Wikipedia repeat sign
+    sign repeat-end | e8deeeeb | Wikipedia repeat sign
+    sign rf | 986b11fd | Dolmetsch articulation; Wikipedia musical terms
+    sign rfz | 416f6afd | Dolmetsch articulation; Wikipedia musical terms
+    sign rit. | 4ca2d401 | Wikipedia musical terms
+    sign segno | 066fd1db | Wikipedia dal segno
+    sign sempre | c7bfca85 | Wikipedia musical terms
+    sign sempre legato | 4897a853 | Wikipedia musical terms
+    sign separate | 9cde6a86 | Wikipedia beam
+    sign sf | f30e786c | Dolmetsch articulation; Wikipedia musical terms
+    sign sffz | 6bdc88f5 | Dolmetsch articulation; Wikipedia musical terms
+    sign sfp | c051b022 | Dolmetsch articulation; Wikipedia musical terms
+    sign sfz | e8313066 | Dolmetsch articulation; Wikipedia musical terms
+    sign sharp | e35171b1 | Wikipedia accidental
+    sign simile | e6495e2e | Wikipedia musical terms
+    sign slur | 55124470 | Wikipedia slur
+    sign sostenuto | e7cf2b84 | Wikipedia musical terms
+    sign sotto voce | 55548768 | Wikipedia musical terms
+    sign spiccato | b0229d07 | MusicXML; SMuFL names
+    sign staccatissimo | 8184b548 | Dolmetsch articulation
+    sign staccato | 8f3a3d68 | Dolmetsch articulation
+    sign stretto | 5fcd576e | Wikipedia musical terms
+    sign strong-accent | 1250eda0 | Wikipedia marcato
+    sign tempo | 0adb6899 | Wikipedia tempo; Wikipedia musical terms
+    sign tenuto | 270ffd44 | Wikipedia tenuto
+    sign tie | debb02bf | Wikipedia tie
+    sign To Coda | fc781ca8 | Wikipedia coda
+    sign tre corde | b7160243 | Wikipedia musical terms
+    sign treble | 9bacea1a | Wikipedia clef
+    sign tremolo-3 | 88c16c38 | Wikipedia tremolo; MusicXML
+    sign tremolo-to-3 | 8100f36e | Wikipedia tremolo; MusicXML
+    sign trill-mark | 381f9ac0 | Wikipedia trill; C. P. E. Bach
+    sign tuplet | fdf5671f | Wikipedia tuplet
+    sign turn | d837ecb4 | Wikipedia ornaments; C. P. E. Bach
+    sign una corda | 5aecf86c | Wikipedia musical terms
+    sign wavy-line | 7027e96e | Wikipedia trill; C. P. E. Bach
+    sign words | 45d013ab | Wikipedia tempo; Wikipedia musical terms
+    solo altered | b6955dd5 | Wikipedia altered scale
+    solo few | 8c33a370 | Wikipedia improvisation
+    solo fours | 88a56817 | trading, Columbia
+    solo guide | 0adb3440 | Mulholland and Hojnacki
+    solo motif | a2227374 | Mulholland and Hojnacki
+    solo scale | 65de2139 | OMT chord scales
+    solo tones | 30cf260d | OMT chord scales
+    voicing close | 4edf095a | OMT chord symbols; OMT jazz voicings
+    voicing drop2 | 1c5f40b5 | Wikipedia voicing
+    voicing fourths | e4aaca1b | quartal voicings, Jazzify; Wikipedia quartal harmony
+    voicing guide | 788cb400 | OMT jazz voicings; Mulholland and Hojnacki
+    voicing left | a469d70e | OMT chord symbols; OMT jazz voicings
+    voicing open | acd709fc | Wikipedia voicing
+    voicing position | 14850001 | OMT chord symbols; OMT jazz voicings
+    voicing root | 3af87b24 | OMT chord symbols; OMT jazz voicings
+    voicing rootless | 94046586 | rootless voicings, Piano With Jonny; Mulholland and Hojnacki
+    voicing shell | 18a118db | shell voicings, Jazz Piano Master
+    voicing spread | 3e92ad5d | two-hand voicings, Learn Jazz Standards; Mulholland and Hojnacki
+    voicing upper | 785ed749 | Wikipedia upper structure
+    word Altered scale | 52234329 | Wikipedia altered scale
+    word Bar | 446d15fe | OMT simple metre; OMT compound metre
+    word Bass note | 27f05fb5 | OMT inversion
+    word Beat | 9a95ec00 | OMT simple metre; OMT compound metre
+    word Cadence | 0afcb0d5 | Wikipedia cadence
+    word Chord | 12ed4260 | OMT triads
+    word Clef | 182d3271 | Wikipedia clef
+    word Dominant | 80f4fb3d | OMT scales
+    word Dotted note | a77d12e5 | Wikipedia note value; OMT notating rhythm
+    word Fingering | 1308e461 | Wikipedia fingering
+    word Guide tones | 8f0e5b7e | Puget Sound jazz voicings
+    word Half step | d2a2916b | Wikipedia semitone; OMT half steps
+    word Interval | 47f897cd | OMT intervals
+    word Key, as in C major | 8c9d43a2 | OMT scales
+    word Leading note | 995c99c7 | OMT scales
+    word Ledger line | ba11d8f8 | Wikipedia ledger line
+    word Legato, staccato | bf9735ed | Wikipedia legato; Wikipedia staccato
+    word Metre | f52535fe | OMT simple metre; OMT compound metre
+    word Mode | 2741eb78 | OMT modes
+    word Motif | c65a2eb9 | Wikipedia motif
+    word Octave | e836a85c | OMT intervals
+    word Pentatonic and blues scale | 050e36a2 | Wikipedia pentatonic scale; OMT blues scale
+    word Polyrhythm | 06c2ffcc | Wikipedia polyrhythm
+    word Position, inversion | 8f1da23a | OMT inversion
+    word Progression | 57758a57 | OMT cadences
+    word Quarter, eighth, sixteenth | 8c4d0df6 | Wikipedia note value; OMT notating rhythm
+    word Rest | 474a8994 | OMT notating rhythm
+    word Root | 7a8a35c9 | OMT triads
+    word Scale | 64bde08b | OMT scales; OMT collections
+    word Sharp ♯, flat ♭ and natural ♮ | 10195bce | Wikipedia accidental
+    word Shell | 84545e5d | shell voicings, Jazz Piano Master
+    word Signature | 8396da2c | Wikipedia key signature; OMT minor scales
+    word Syncopation | 3787c116 | OMT other rhythm
+    word Tenuto, portato | 3b500cac | Wikipedia tenuto; Wikipedia portato
+    word Third, fifth, seventh, ninth | 3fc0428b | OMT intervals
+    word Tie | a9eb1108 | OMT notating rhythm
+    word Tonic | 35a11632 | OMT scales
+    word Trading fours | 705db67c | trading, Columbia
+    word Triad | bc52403d | OMT triads
+    word Triplet | 143fe12c | OMT other rhythm
+    word Tritone | 0d7947bb | OMT intervals
+    word Voicing | e32edaf6 | Wikipedia voicing
+    word Walking bass | 56d50d40 | Wikipedia walking bass
+    """
+}
