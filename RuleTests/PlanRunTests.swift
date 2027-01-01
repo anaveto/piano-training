@@ -287,4 +287,463 @@ import Testing
         }
         try run.compare("plan what is needed most")
     }
+
+    // MARK: The words of the guide
+
+    /// The guide in lines: what it says above, and each of its rows.
+    private static func lines(_ guide: Guide?, _ texts: inout Texts) -> [String] {
+        guard let guide else { return ["no guide"] }
+        return ["\(guide.title) | \(texts(guide.task))\(guide.isCheckUp ? " | in a check-up" : "")"] + guide.rows.map { "\($0.head): \(texts($0.text))" } + ["words " + guide.words.map(\.head).joined(separator: ", ")]
+    }
+
+    nonisolated static let facts: [(String, Guide.Facts)] = [
+        ("waits", .init(waits: true)), ("pushes", .init(pushes: true)), ("a piece", .init(isPiece: true)), ("a piece that waits", .init(waits: true, isPiece: true, isEither: true)), ("a piece that is pushed", .init(pushes: true, isPiece: true, isSwung: true)),
+        ("a practice round", .init(isPractice: true)), ("a practice round that waits", .init(waits: true, isPractice: true)), ("in a check-up", .init(isCheckUp: true)), ("in a check-up that waits", .init(waits: true, isCheckUp: true)),
+        ("the answer is there", .init(isOpen: true)), ("asked in C", .init(asked: MusicKey(rawValue: 7))), ("asked in A minor", .init(asked: MusicKey(rawValue: 22))), ("with its keys", .init(hasKeys: true)), ("loud", .init(loudness: "soft, then loud")), ("loud, in free tempo", .init(waits: true, loudness: "soft")),
+        ("in another key", .init(key: "E♭ major")), ("swung", .init(isSwung: true)), ("either", .init(isEither: true)), ("with numerals", .init(shown: .numerals)), ("with its notes", .init(shown: .notes)), ("with its notes, sought", .init(shown: .notes, waits: true)),
+        ("in quarters", .init(pattern: .quarters)), ("as a Charleston", .init(pattern: .charleston)), ("broken", .init(pattern: .broken)), ("under a left hand", .init(under: "Made for the tests")), ("under a left hand that waits", .init(under: "Made for the tests", shown: .numerals, waits: true))]
+    nonisolated static let choices: [(String, String)] = [
+        ("everything by hand", #"{"autoHarmony":false,"autoLeads":false,"autoTransposing":false,"autoRhythm":false,"autoTechnique":false,"autoSolo":false,"autoNotes":false,"autoByEar":false,"autoTheory":false,"autoChords":false,"autoKeys":false}"#),
+        ("each once", #"{"once":true}"#), ("bars are scored", #"{"scoresBars":true}"#), ("the octave counts", #"{"exact":true,"heard":{"exact":true},"byEar":{"exact":true},"theory":{"exact":true}}"#), ("no bass is played", #"{"playsBass":false}"#),
+        ("numbers", #"{"harmony":{"numbers":true}}"#), ("a beat", #"{"harmony":{"isFree":false},"byEar":{"isFree":false},"heard":{"isFree":false},"technique":{"isFree":false}}"#), ("no beat", #"{"harmony":{"isFree":true},"byEar":{"isFree":true},"heard":{"isFree":true}}"#),
+        ("an echo", #"{"autoRhythm":false,"rhythm":{"kind":"Echo","judgesEvenness":false},"divides":false}"#), ("the page is empty", #"{"autoTechnique":false,"technique":{"page":"Nothing"}}"#), ("one key a day", #"{"push":{"keys":1,"firstTempo":72},"technique":{"most":400}}"#),
+        ("the tune is played by the player", #"{"leads":{"tune":false},"autoLeads":false}"#), ("a line alone", #"{"solo":{"listens":false,"matches":0,"frees":0,"along":true,"writes":true}}"#), ("only the copy", #"{"solo":{"frees":0,"matches":2,"along":false,"writes":false}}"#),
+        ("other bars", #"{"replayMost":1,"replayDone":80,"practiceLow":60,"practiceHigh":75,"practiceShort":4}"#), ("another rule", #"{"transposingRule":{"known":3,"nextDay":true},"tries":4}"#)]
+
+    /// Of each part of a training some items: the first one and one from its middle.
+    private static func items(_ subject: Subject) -> [String] {
+        switch subject {
+        case .passages: return ["made/1:7", "made/1:in", "made/1:heart"]
+        case .leads: return LeadWay.allCases.map { "\($0.rawValue):0" } + ["none:0"]
+        case .chords: return [""]
+        case .notes: return ["60", "x3", "interval:u4", "interval:d7", "chord:maj7:1", "chord:m:0", "degree:minor3", "side:2", "none:1"]
+        default: break
+        }
+        let course = Course(subject, Settings(), scratch.appending(path: UUID().uuidString))
+        var all: [String] = [], seen: [String: Int] = [:]
+        for item in course.path {
+            let kind = [.byEar, .theory].contains(subject) ? Quiz.kind(item)?.rawValue ?? item : subject == .rhythm ? String(item.suffix(2)) : subject == .transposing ? course.kind(of: item) : course.part(of: item)
+            seen[kind, default: 0] += 1
+            if [1, 7].contains(seen[kind]!) { all.append(item) }
+        }
+        return all + ["none"]
+    }
+
+    @Test(arguments: Subject.allCases) func theGuide(_ subject: Subject) throws {
+        var run = WholeRun(), texts = Texts()
+        let usual = Settings(), others = try Self.choices.map { ($0.0, try Settings(saved: Data($0.1.utf8))) }
+        for (number, item) in Self.items(subject).enumerated() {
+            let first = Self.lines(Guide.of(subject, item, usual), &texts)
+            run.say("“\(item)”\n    " + first.joined(separator: "\n    "))
+            func say(_ name: String, _ guide: Guide?) {
+                let own = Self.lines(guide, &texts), new = own.filter { !first.contains($0) }, gone = first.filter { !own.contains($0) }.map { String($0.prefix { $0 != ":" }.prefix(30)) }
+                if !(new.isEmpty && gone.isEmpty) { run.say("  \(name): " + (new + (gone.isEmpty ? [] : ["without " + gone.joined(separator: ", ")])).joined(separator: " ¦ ")) }
+            }
+            for (name, facts) in Self.facts where number < 2 || ["waits", "in a check-up", "the answer is there", "with its notes"].contains(name) { say(name, Guide.of(subject, item, usual, facts)) }
+            for (name, settings) in others where number < 2 || name == "everything by hand" { say(name, Guide.of(subject, item, settings)) }
+            if number < 2 { for (name, settings) in others { say("\(name), sought", Guide.of(subject, item, settings, .init(waits: true))) } }
+        }
+        run.say("about it\n    " + Self.lines(Guide.about(subject, usual), &texts).joined(separator: "\n    "))
+        for (name, settings) in others { run.say("about it, \(name): " + Self.lines(Guide.about(subject, settings), &texts).joined(separator: " ¦ ")) }
+        if subject == .notes { run.say("about all\n    " + Self.lines(Guide.about(nil, usual), &texts).joined(separator: "\n    ") + "\n" + Self.lines(Guide.about(nil, others[14].1), &texts).joined(separator: " ¦ ")) }
+        try run.compare("plan guide of " + subject.rawValue)
+    }
+
+    // MARK: Theory
+
+    nonisolated static let asked: [Quiz.Kind] = Quiz.Kind.theory.filter { !$0.isExample && $0 != .tune }
+
+    @Test(arguments: asked) func questionsOfTheory(_ kind: Quiz.Kind) throws {
+        var run = WholeRun()
+        func note(_ own: Written) -> String { "\(Chord.name(own))\(own.step / 7)" }
+        func notes(_ all: [[Written]]) -> String { all.map { $0.map(note).joined(separator: "+") }.joined(separator: " ") }
+        let all = Quiz.theory.filter { Quiz.kind($0) == kind }
+        for (number, item) in (all + ["\(kind.rawValue):none", "\(kind.rawValue):"]).enumerated() {
+            let keys = Quiz.theoryKeys(item) ?? [MusicKey(rawValue: 7)]
+            run.say("\(item): \(Quiz.name(item) ?? "no name"), \(keys.count) keys from \(keys.first?.name ?? "-") to \(keys.last?.name ?? "-")\n  \(Quiz.explained(item) ?? "not explained")")
+            let open = keys.isEmpty ? [] : all.count > 60 ? [keys[number * 7 % keys.count]] : Set([0, number * 7 % keys.count, keys.count / 2, keys.count - 1]).sorted().map { keys[$0] }
+            for key in open {
+                guard let own = Question.theory(item, in: key, tempo: 90) else { run.say("  \(key.name): none"); continue }
+                let first = "  \(key.name): \(own.asks) → \(own.says) | \(notes(own.answer)) | given \(notes(own.given)) | names \(own.names.joined(separator: " "))"
+                let second = "lacks \(own.lacks.map { $0.sorted() }) may \(own.may.map { $0.sorted() }) others \(own.others.sorted { $0.key < $1.key }.map { "\($0.key): \(notes($0.value))" })"
+                let third = "signature \(own.signature) \(own.figures ?? "") \(own.clef.map { "\($0)" } ?? "")\(own.turned ? " turned" : "")\(own.isLine ? " line" : "")\(own.hidesCount ? " hides its count" : "")"
+                run.say("\(first) | \(second) | \(third)")
+                if let text = Quiz.explained(item, besides: key), text != Quiz.explained(item) { run.say("    besides it: \(text)") }
+            }
+        }
+        for text in ["V7/ii", "V6/5", "V6/5/ii", "V4/2", "viiø7", "vii°6", "I6/4", "♭II6", "V+", "iv6", "V4/3/V"] where kind == .numeral {
+            let own = Quiz.parts(text), chord = Quiz.chord(text)
+            run.say("\(text): \(own.chord), \(own.figure), \(own.goal ?? "-"), \(chord.letter) \(chord.semitones) \(chord.type.rawValue) over \(chord.bass ?? 1)")
+        }
+        try run.compare("plan theory " + kind.rawValue)
+    }
+
+    /// What is said of every question that is heard or taken from music, and which other chords stand beside one.
+    @Test func whatIsSaidOfQuestions() throws {
+        var run = WholeRun()
+        let heard = [Subject.notes, .byEar].flatMap { Course($0, Settings(), scratch.appending(path: UUID().uuidString)).path }, real = ["made:major:V7", "made:minor:iv", "leads:major:V7", "leads:minor:vii°7", "leads:major:vii°", "leads:minor:V/V", "home:major", "home:minor:away", "ending:perfect", "ending:imperfect", "ending:half", "ending:deceptive", "ending:plagal", "ending:none", "foreign:passing", "foreign:neighbour", "foreign:suspension", "foreign:appoggiatura", "foreign:anticipation", "moved:major:V", "moved:minor:III", "tune:3", "made:none"]
+        for item in heard.filter({ Int($0) == nil }) + real { run.say("\(item): \(Quiz.name(item) ?? "no name") · \(Quiz.isAnswer(item) ? "the answer · " : "")\(Quiz.explained(item) ?? "nothing") · \(Ability.heard(item).sorted().joined(separator: " "))") }
+        for item in heard.filter({ Int($0) == nil }).enumerated().filter({ $0.offset % 4 == 0 }).map(\.element) { run.say("  in C and in C minor, \(item): \(Quiz.explained(item, besides: MusicKey(rawValue: 7)) ?? "-") / \(Quiz.explained(item, besides: MusicKey(rawValue: 19)) ?? "-")") }
+        for name in ["I", "V7", "ii6", "vii°7", "V/V", "IV"] { for isMinor in [false, true] { for isExact in [false, true] { run.say("beside \(name)\(isMinor ? " in minor" : "")\(isExact ? ", all its notes" : ""): " + Quiz.lookalikes(name, isMinor: isMinor, isExact: isExact).joined(separator: " ")) } } }
+        try run.compare("plan what is said of questions")
+    }
+
+    // MARK: The first steps
+
+    @Test func theFirstSteps() throws {
+        var run = WholeRun()
+        for (number, level) in [-0.1, 0, 0.19, 0.2, 0.39, 0.4, 0.59, 0.6, 0.79, 0.8, 0.99, 1, 1.4].enumerated() {
+            for seed in 0..<4 {
+                let key = MusicKey(rawValue: [7, 8, 6, 9, 5, 22, 23, 21, 10, 4][(number + 3 * seed) % 10]), own = FirstSteps(level: level, key: key, seed: seed + 10 * number), sheet = own.sheet
+                run.say("\(level), \(own.id), \(own.stage.name), \(key.name)\(sheet.isMinor ? ", minor" : ""), “\(sheet.title)”: " + sheet.bars.map { bar in
+                    (bar.time.map { "\($0.beats)/\($0.unit) " } ?? "") + (bar.sharps.map { "signs \($0) " } ?? "") + bar.voices.map { voice in voice.events.map { event in event.pitches.map { "\($0.step)\($0.alter == 0 ? "" : "(\($0.alter))")" }.joined(separator: "+") + ":\(event.length.type)\(event.length.dots > 0 ? "." : "")" }.joined(separator: " ") }.joined(separator: " // ")
+                }.joined(separator: " | "))
+            }
+        }
+        run.say(["first:1:2", "made/1", "first"].map { "\($0) \(FirstSteps.isOne($0))" }.joined(separator: ", "))
+        try run.compare("plan first steps")
+    }
+
+    // MARK: The skills
+
+    /// Lines of the record as the trainings write them, and some that none can read.
+    private static func record(_ day: Int) -> [String] {
+        var out: [String] = []
+        func notes(_ count: Int, _ mark: (Int) -> Int) -> String { "[" + (0..<count).map { "[\($0 * 240),\(55 + ($0 * 5 + day) % 24),\($0 % 2),\(mark($0))]" }.joined(separator: ",") + "]" }
+        for turn in 0..<6 {
+            let number = day * 7 + turn, low = 60 + number % 12, isGood = number % 5 != 0, right = isGood ? "true" : "false"
+            out.append(#"{"kind":"ear","notes":[\#(low),\#(low + turn)],"played":[\#(low),\#(low + turn + (isGood ? 0 : 1))],"right":\#(right)}"#)
+            out.append(#"{"kind":"byear","chord":"\#(["interval:u\(1 + turn)", "chord:m7:1", "mode:dorian", "melody:2", "bass:major:I V", "degree:minor3"][turn])","symbol":"\#(4 + turn)","played":[],"right":\#(day > 60 ? "true" : right)}"#)
+            out.append(#"{"kind":"theory","chord":"\#(["above:u4", "numeral:major:V7", "scale:dorian", "cadence:major:perfect", "tones:7", "figures:6"][turn])","symbol":"\#(12 - turn)","played":[],"right":\#(number % 3 == 0 ? "false" : "true")}"#)
+            out.append(#"{"kind":"chord","chord":"\#(["0:", "2:m7", "7:7", "9:m", "5:maj7", "11:m7b5"][turn])","symbol":"\#(["C", "D-7", "G7", "Am", "FΔ", "Bø"][turn])","played":[],"right":\#(turn == 5 && day < 70 ? "false" : right)}"#)
+        }
+        let more = day % 3 == 0 ? #","shade":"growing:2","shaded":0.\#(3 + day % 6),"even":0.\#(5 + day % 5),"figures":{"c.m7":[0.5,8],"":[0.9,30],"t.major:run":[0.\#(1 + day % 9),12],"h.3/2":[0.4]}"# : ""
+        out.append(#"{"kind":"technique","exercise":"major:run:\#(4 + day % 8)","key":\#(4 + day % 8),"notes":\#(notes(16) { $0 % 7 == 0 ? 1 : 2 })\#(more)}"#)
+        out.append(#"{"kind":"rhythm","exercise":"\#(["triplets:2", "3/2:0", "dotted:3"][day % 3])","key":7,"notes":\#(notes(14) { day < 40 && $0 % 2 == 0 ? 0 : 2 })}"#)
+        out.append(#"{"kind":"progression","exercise":"I-V:close:\#(["symbols", "numerals", "notes"][day % 3])","key":\#(day % 15),"notes":\#(notes(12) { ($0 + day) % 4 == 0 ? 0 : 2 })}"#)
+        out.append(#"{"kind":"solo","exercise":"I-V:\#(["tones", "guide", "motif", "scale"][day % 4]):symbols","key":\#(day % 15),"share":0.6,"notes":\#(notes(10) { $0 % 3 })}"#)
+        out.append(#"{"kind":"lead","exercise":"shell:symbols:made","key":\#(day % 15),"notes":\#(notes(10) { $0 % 3 == 0 ? 0 : 2 })}"#)
+        out.append(#"{"kind":"transposed","exercise":"five:\#(day % 4 - 1):made","key":\#(day % 15),"notes":\#(notes(10) { $0 % 2 + 1 })}"#)
+        out.append(#"{"kind":"\#(["reading", "free", "passage", "piece"][day % 4])","exercise":"made/\#(day)","key":\#(3 + day % 9),"notes":\#(notes(24) { ($0 * 3 + day) % 5 == 0 ? 0 : 2 }),"again":\#(day % 9 == 0)}"#)
+        if day % 20 == 0 { out += ["{", #"{"kind":"none","exercise":"a","key":7,"notes":[[0,60,0,2]]}"#, #"{"kind":"reading","exercise":"a","key":7,"notes":[[0,60,0]]}"#, #"{"kind":"progression","exercise":"a","key":7,"notes":[[0,60,0,2]]}"#, #"{"kind":"practice","event":"start"}"#] }
+        return out
+    }
+
+    @Test func theSkills() throws {
+        var run = WholeRun()
+        Log.on = true
+        for day in [0, 1, 2, 3, 20] {
+            for line in Self.record(day) {
+                var rows: SkillMap.Rows = [:]
+                SkillMap.count(Data(line.utf8), in: &rows)
+                run.say(String(line.prefix(70)) + " → " + rows.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value.points)/\($0.value.count)" }.joined(separator: "; "))
+            }
+        }
+        let home = scratch.appending(path: UUID().uuidString), folder = home.appending(path: "notes"), statistics = Statistics(home.appending(path: "statistics"))
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let map = SkillMap(home)
+        for day in 0..<100 {
+            Today.held = Self.noon + Double(day) * 86400
+            if ![12, 13, 50, 51, 52, 53, 54, 55, 56, 57, 58].contains(day) {
+                try Self.record(day).joined(separator: "\n").write(to: folder.appending(path: Statistics.name(.practice) + ".jsonl"), atomically: true, encoding: .utf8)
+                for subject in [Subject.keys, .chords, .rhythm] where day < 80 || subject != .rhythm { statistics.practise(subject, now: Today.held!); statistics.practise(subject, now: Today.held! + 20); statistics.rest(now: Today.held! + 21) }
+            }
+            guard [0, 6, 13, 27, 44, 58, 83, 99].contains(day) else { continue }
+            map.refreshNow()
+            let report = map.report
+            run.say("day \(day), gaps: " + report.gaps.map { "\($0.text) (\(String(format: "%.2f", $0.weight)), \($0.shares), \($0.counted))" }.joined(separator: " | "))
+            run.say("  moved: " + report.moved.map { "\($0.ability.name) \($0.shares) of \($0.counted)\($0.isBetter ? ", better" : "")" }.joined(separator: " | ") + " stuck: " + report.stuck.map { "\($0.ability.name) \($0.shares) of \($0.counted)" }.joined(separator: " | "))
+            run.say("  notices: " + map.notices(statistics, Set(Subject.allCases)).map(\.line).joined(separator: " | ") + " of Chord notation: " + map.notices(statistics, [.chords, .rhythm]).map(\.line).joined(separator: " | "))
+            run.say("  to come: " + Subject.allCases.map { "\($0.rawValue) \(map.gaps($0).map(\.id))" }.joined(separator: " "))
+            if [6, 99].contains(day) { run.say("  lines: " + report.lines.map { "\($0.ability.name) \($0.numbers ?? "-") \($0.when) ±\(String(format: "%.3f", $0.margin))" }.joined(separator: " | ")) }
+            var rows = SkillRows(report: report)
+            rows.open = [.keys]
+            run.say("  on the page: " + SkillRows.subjects.map { "\($0.rawValue) \(rows.lines($0).count) \(rows.button($0) ?? "-")" }.joined(separator: ", "))
+        }
+        try run.compare("plan skills")
+    }
+
+    /// Each ability by its name, and the items that train it.
+    @Test func theNamesOfTheSkills() throws {
+        var run = WholeRun(), ids: Set<String> = []
+        for day in 0..<30 { for line in Self.record(day) { var rows: SkillMap.Rows = [:]; SkillMap.count(Data(line.utf8), in: &rows); ids.formUnion(rows.keys.flatMap { $0.split(separator: " ").map(String.init) }) } }
+        ids.formUnion(["r", "r.none", "r.score", "e.note.3", "e.row.4", "e.up.13", "e.down.12", "e.kind.chord", "e.keys.few", "e.turn.2", "b.kind.melody", "y.keys.many", "c.root.10", "c.kind.sus4", "c.bass", "c.written", "h.hand.0", "h.hand.1", "h.ratio.3/2", "h.ratio.none", "h.none", "l.way.walking", "l.way.none", "l.shown.notes", "l.hand.1",
+                       "i.way.fours", "i.way.none", "m.kind.hymns", "m.kind.five", "m.by.2", "m.by.-3", "m.by.none", "p.voicing.rootless", "p.voicing.none", "p.shown.numerals", "p.hand.0", "p.keys.many", "t.loud.signs", "t.loud.growing", "t.loud.none", "t.even", "t.form.run", "t.form.none", "t.group.scales", "t.group.none", "t.hand.0", "t.keys.few", "f.c.m7", "f.t.major:run", "f.h.3/2", "f.h.none"])
+        let paths = Dictionary(uniqueKeysWithValues: Subject.allCases.filter { ![.leads, .passages].contains($0) }.map { ($0, Course($0, Settings(), scratch.appending(path: UUID().uuidString)).path) })
+        for id in ids.sorted() {
+            let own = Ability(id: id), all = paths.sorted { $0.key.rawValue < $1.key.rawValue }.flatMap { subject, path in path.enumerated().filter { path.count < 300 || $0.offset % 5 == 0 }.map(\.element).filter(own.trains).map { "\(subject.rawValue) \($0)" } }
+            run.say("\(id): \(own.name), \(own.subject.rawValue), \(own.least) \(own.unit); \(all.count) such as \(all.prefix(3).joined(separator: ", ")) … \(all.last ?? "-")")
+        }
+        for id in ["shell:2", "walking:-5", "block:0"] { run.say("\(id): " + ["l.way.shell", "l.way.walking", "l.keys.few", "l.keys.many"].filter { Ability(id: $0).trains(id) }.joined(separator: " ")) }
+        try run.compare("plan names of skills")
+    }
+
+    /// What makes a line hard to read.
+    @Test func whatIsHardToRead() throws {
+        var run = WholeRun()
+        typealias Line = [(tick: Int, key: Int, staff: Int)]
+        let lines: [(String, Line)] = [
+            ("nothing", []), ("steps", [(0, 60, 0), (480, 62, 0), (960, 64, 0), (1440, 65, 0)]), ("leaps and chords", [(0, 60, 0), (0, 64, 0), (480, 72, 0), (480, 76, 0), (480, 79, 0), (960, 60, 0), (1440, 67, 0), (1440, 68, 0)]),
+            ("low and high", [(0, 57, 0), (240, 84, 0), (480, 88, 0), (960, 62, 1), (1440, 36, 1), (1920, 40, 1), (1920, 60, 1), (2400, 59, 0), (2400, 61, 1)]), ("off the beat", [(240, 60, 0), (480, 62, 0), (720, 64, 0), (1560, 65, 0), (1680, 67, 0), (2400, 67, 0), (2760, 64, 0)]),
+            ("triplets", [(0, 60, 0), (160, 62, 0), (320, 64, 0), (480, 48, 1), (560, 50, 1), (640, 52, 1)]), ("sixteenths", [(0, 60, 0), (120, 62, 0), (240, 64, 0), (360, 65, 0)]), ("against each other", [(0, 60, 0), (160, 62, 0), (320, 64, 0), (0, 48, 1), (240, 50, 1), (480, 48, 1), (480, 64, 0), (720, 65, 0)])]
+        for (name, line) in lines { for key in [0, 3, 6, 7, 8, 11, 14, 22, 25] {
+            run.say("\(name) in \(MusicKey(rawValue: key).name): " + Ability.reading(line, in: MusicKey(rawValue: key)).map { $0.sorted().joined(separator: "+") }.joined(separator: " | "))
+        } }
+        for (name, line) in lines { run.say("\(name) in a score: " + Ability.reading(line, in: MusicKey(rawValue: 7), isScore: true).map { $0.sorted().joined(separator: "+") }.joined(separator: " | ")) }
+        let drawn = (-4...4).map { Optional((staff: $0 % 2 == 0 ? 0 : 1, ledgers: $0)) } + [nil]
+        for (name, line) in lines { run.say("\(name) as drawn: " + Ability.reading(line, in: MusicKey(rawValue: 7), drawn: drawn).map { $0.sorted().joined(separator: "+") }.joined(separator: " | ")) }
+        try run.compare("plan what is hard to read")
+    }
+
+    // MARK: Time and answers
+
+    @Test func timeAndAnswers() throws {
+        var run = WholeRun()
+        let home = scratch.appending(path: UUID().uuidString), statistics = Statistics(home.appending(path: "statistics")), subjects: [Subject] = [.keys, .chords, .theory, .rhythm, .solo]
+        statistics.targets = ["theory": 2, "chords": 0, "rhythm": 30]
+        func page(_ name: String) {
+            let week = PracticeWeek(statistics: statistics, subjects: subjects), days = Statistics.last(7), bars = week.bars(days)
+            run.say("\(name): week " + days.map { "\(Statistics.name($0)) \(week.total($0))" }.joined(separator: ", ") + "; \(bars.isStacked ? "stacked" : "side by side"), most \(Int(bars.most)), up to \(String(format: "%.1f", bars.top)), " + bars.parts.compactMap { part in bars.number(part).map { "\(part.subject.rawValue) \($0)\(part.isFull ? "" : " pale")" } }.joined(separator: " "))
+            run.say("  today " + subjects.map { "\(week.today($0) ?? "-") \(week.spokenToday($0) ?? "-") \(week.way($0).map { String(format: "%.2f", $0) } ?? "-") \(week.spokenWeek($0, days))" }.joined(separator: " | ") + "; \(week.sum(subjects, days)) \(week.hasTargets)")
+            let streak = statistics.streak()
+            run.say("  \(streak.now) and \(streak.longest), practised " + statistics.practised.map(Statistics.name).joined(separator: " "))
+            for span in PracticeSpan.allCases { let all = span.days(statistics); run.say("  \(span.rawValue): \(all.count) days from \(all.first.map(Statistics.name) ?? "-")\(span.byMonth ? " by month" : "")") }
+        }
+        page("at first")
+        for day in 0..<45 where ![4, 5, 17].contains(day) {
+            Today.held = Self.noon + Double(day) * 86400
+            for (number, subject) in subjects.enumerated() where (day + number) % 3 != 0 || day == 44 {
+                statistics.begin(subject)
+                var now = Today.held!
+                for step in 0..<(5 + (day * 3 + number * 7) % 60) { now += Double([8, 25, 29, 31, 12][(step + day) % 5]); statistics.practise(subject, now: now) }
+                statistics.rest(now: now + Double(day % 40))
+                let item = [Subject.keys: "\(5 + day % 5)", .chords: ["0:", "9:m7", "2:m"][day % 3], .theory: ["above:u4", "scale:dorian", "numeral:major:V7"][day % 3], .rhythm: "triplets:2", .solo: "I-V:tones:7"][subject]!
+                if subject.isPlayed { statistics.set(subject, [item: Tally(points: Double(day % 9) + 0.5, count: 10)]) } else { statistics.add(subject, [(item, day % 4 != 0), (item, true), ("none:1", false)]) }
+            }
+            if [0, 1, 3, 6, 18, 44].contains(day) { page("day \(day)") }
+        }
+        for subject in subjects {
+            run.say("\(subject.title): all " + subject.ranked(statistics.allTime(subject)).map { "\($0.name) \($0.tally.right ?? "-") \($0.tally.wrong)" }.joined(separator: ", ") + "; session " + subject.ranked(statistics.session(subject)).map(\.name).joined(separator: ", ") + "; \(statistics.noErrors(subject, told: nil))")
+            for chosen in [nil, subject.ranked(statistics.allTime(subject)).first?.name] {
+                let sums = AnswerSums(statistics: statistics, subject: subject, chosen: chosen)
+                run.say("  \(sums.heading), \(sums.total), " + sums.parts.map { "\($0.name) \($0.tally.wrong)" }.joined(separator: ", ") + "; " + sums.points.suffix(8).map { String(format: "%.2f", $0.value) }.joined(separator: " ") + "; tapped \(sums.tapped("m") ?? "none")")
+                run.say("  numbered \(DayRange(points: sums.points).isNumbered), \(DayRange(points: sums.points).days.lowerBound == sums.points.first?.day)")
+            }
+        }
+        statistics.flush(); statistics.notes.flush()
+        // What an older version wrote, and what nobody can read.
+        try Data(#"{"byEar chord:m:0":{"points":3,"count":4},"byEar melody:1":{"points":1,"count":2},"notes chord:m:0":{"points":1,"count":1}}"#.utf8).write(to: home.appending(path: "statistics/2026-01-05.json"))
+        try Data("{".utf8).write(to: home.appending(path: "statistics/2026-01-06.json"))
+        try Data("none".utf8).write(to: home.appending(path: "statistics/readme.txt"))
+        let again = Statistics(home.appending(path: "statistics"))
+        run.say("read again: " + Subject.allCases.map { "\($0.rawValue) \(again.allTime($0).values.reduce(Tally(), +).count) in \(again.history($0).count) days" }.joined(separator: ", ") + "; \(again.practised.count) days, targets " + Subject.allCases.map { "\(again.target($0).map { "\(Int($0))" } ?? "-")" }.joined(separator: " "))
+        run.say("words " + [0, 1, 29, 30, 59, 3540, 3600, 3660, 7199, 7230, 90000].map { spoken($0) }.joined(separator: ", ") + "; days " + ["2026-02-30", "2026-1", "x-y-z", "2026-12-31"].map { Statistics.date($0).map(Statistics.name) ?? "none" }.joined(separator: ", "))
+        run.files(home)
+        try run.compare("plan time and answers")
+    }
+
+    // MARK: Messages
+
+    @Test func theMessages() async throws {
+        var run = WholeRun()
+        Log.on = true
+        for (name, holds, seconds, length) in [("that wait", true, 8, 10), ("that go", false, 8, 10), ("that go soon", false, 2, 1)] {
+            let notices = Notices()
+            var done = 0, now = Self.noon
+            (notices.settings.noticeHolds, notices.settings.noticeSeconds, notices.settings.breakLength) = (holds, seconds, length)
+            func say(_ what: String) { run.say("\(name), \(what): \(notices.open.map { "\($0.id) “\($0.text)” \($0.icon) \($0.choices.map { "\($0.name) \($0.act)" })" } ?? "none")\(notices.holds ? ", holds" : ""), \(Int(notices.practised)) s, done \(done)") }
+            say("at first"); notices.gap(now: now); say("a gap")
+            for (number, act) in [Act.left, .right, .confirm].enumerated() {
+                notices.isAtWork = number == 1
+                notices.add(.init(id: "due", text: "Something is due", button: number == 2 ? nil : "Now", action: { done += 1 }))
+                notices.add(.init(id: "due", text: "Something else is due", button: number == 2 ? nil : "Now", action: { done += 10 }))
+                notices.add(.init(id: "more", text: "One more", icon: "star"))
+                say("gap \(notices.gap(now: now))"); say("gap again \(notices.gap(now: now))")
+                say("\(act) \(notices.act(act))"); say("gap after it \(notices.gap(now: now))"); say("and after that \(notices.gap(now: now))")
+                notices.drawn(-10); say("drawn a little"); notices.drawn(-31); say("drawn away"); notices.played(); say("a key")
+                notices.dismiss(); _ = notices.gap(now: now); notices.dismiss()
+            }
+            for minute in 0..<14 { now += 60; notices.practised(60, now: now); if minute % 4 == 0 { say("after \(minute) min, gap \(notices.gap(breakAfter: 5, now: now))"); notices.accept() } }
+            now += Double(60 * length); notices.practised(5, now: now); say("after a rest"); notices.breakAfter = 1
+            for _ in 0..<3 { now += 30; notices.practised(30, now: now) }
+            say("gap \(notices.gap(now: now))"); await go(Double(seconds) - 0.5); say("nearly its time"); await go(1); say("its time")
+            say("no act \(notices.act(.left)) \(notices.act(.confirm))")
+        }
+        try run.compare("plan messages")
+    }
+
+    // MARK: The home screen and the start pages
+
+    @Test func theHomeScreen() throws {
+        var run = WholeRun()
+        for saved in ["{}", #"{"hidden":["keys","leads","transposing","freePlay"]}"#, #"{"practiceWithout":["notes","chords","keys","leads"]}"#, #"{"technique":{"chosen":true,"materials":["major"],"keys":[15]}}"#, #"{"keyCount":25,"mostKeys":25,"technique":{"chosen":true,"materials":["major"],"forms":["Scale or arpeggio"],"keys":[9]},"rhythm":{"chosen":true,"skills":[]}}"#] {
+            let settings = try Settings(saved: Data(saved.utf8)), courses = Courses(settings, scratch.appending(path: UUID().uuidString)), offer = courses.offer(settings)
+            run.say("\(saved): offer \(offer.isOpen) \(offer.words ?? "-"); notices \(courses.notices(settings, lost: ["lost: one"])); empty \(courses.empty(settings).map(\.rawValue)); shown \(settings.shown.map(\.rawValue))")
+            for (hasTunes, hasMusic) in [(true, true), (false, true), (true, false)] { run.say("  tunes \(hasTunes) music \(hasMusic): \(courses.all(settings, hasTunes: hasTunes, hasMusic: hasMusic).keys.map(\.rawValue).sorted())") }
+            for columns in 1...3 { let cards = Category.cards(settings, columns: columns); run.say("  \(columns) columns: " + (0..<columns).map { Category.column($0, of: columns, cards).map { "\($0.rawValue) (\($0.places(settings).map { "\($0.id) \($0.title)" }.joined(separator: ", ")))" }.joined(separator: " ") }.joined(separator: " / ")) }
+        }
+        run.say("widths " + [300.0, 359, 360, 699, 700, 799, 800, 1200].map { "\(Int($0)) \(Category.columns($0, isLarge: false))\(Category.columns($0, isLarge: true))" }.joined(separator: " "))
+        for count in 1...3 { for wanted in [100.0, 400, 700] { for width in [320.0, 500, 768, 1024, 1194] { run.say("switch of \(count), \(Int(wanted)) in \(Int(width)): \(Switch(count, wanted: wanted, width: width, isCompact: false)) \(Switch(count, wanted: wanted, width: width, isCompact: true))") } } }
+        let statistics = Statistics(scratch.appending(path: UUID().uuidString)), places: [Place] = [.training(.keys), .training(.leads), .freePlay, .repertoire]
+        statistics.practise(.keys); statistics.practise(.keys, now: .now + 20)
+        var opened = Opened(places[0]), settings = Settings()
+        func say(_ what: String) { run.say("\(what): \(opened.place.title), open \(opened.open?.title ?? "none"), \(opened.before), number \(opened[among: places])") }
+        say("opened"); opened.turn(statistics); say("turned"); opened[among: places] = 1; say("another"); opened.turn(statistics); say("turned"); opened.place = places[1]; say("the same"); opened.place = .freePlay; opened.turn(statistics); say("free play")
+        for (card, isOpen) in [("a", true), ("b", true), ("a", false), ("c", false)] { settings.open(card, isOpen); run.say("\(card) \(isOpen): \(settings.homeOpen.sorted())") }
+        try run.compare("plan home screen")
+    }
+
+    @Test func theStartPages() throws {
+        var run = WholeRun()
+        func state(_ own: StartState) -> String { "\(own.isEmpty ? "empty" : "open") \(own.note ?? "-")" }
+        let hand = #""autoSolo":false,"autoHarmony":false,"autoRhythm":false,"autoTechnique":false"#
+        let all = ["{}", "{\(hand)}", #"{\#(hand),"solo":{"ways":[]},"harmony":{"isFree":false},"rhythm":{"kind":"Echo"},"technique":{"materials":["major"],"forms":["Scale or arpeggio"],"keys":[7,8]}}"#, #"{\#(hand),"harmony":{"isFree":true},"rhythm":{"kind":"Polyrhythm"},"technique":{"isFree":true,"materials":["major"],"keys":[7]}}"#,
+                   #"{\#(hand),"harmony":{"isFree":false,"voicings":[]},"rhythm":{"skills":[]},"technique":{"materials":[]}}"#, #"{\#(hand),"harmony":{"isFree":true,"progressions":[]},"rhythm":{"on":"Scales","keys":[]},"technique":{"isFree":true,"keys":[]}}"#, #"{"technique":{"chosen":true,"materials":["major"],"forms":["Scale or arpeggio"],"keys":[7]}}"#]
+        for saved in all {
+            let settings = try Settings(saved: Data(saved.utf8)), course = Course(.technique, settings, scratch.appending(path: UUID().uuidString))
+            for day in 0..<3 {
+                Today.held = Self.noon + Double(day) * 86400
+                run.say("\(saved), \(day): improvisation \(state(settings.soloStart)), progressions \(state(settings.harmonyStart)), rhythm \(state(settings.rhythmStart)), technique \(state(settings.techniqueStart(course))), fastest \(settings.fastest ?? "-")")
+                // Some of what is chosen has its turn today.
+                let today = Date.days(since: 2026)
+                var ids: [String: Int] = [:]
+                for own in settings.technique.exercises.prefix(day + 1) { for key in own.keys { ids["\(own.id):\(key.rawValue)"] = 60 + 7 * key.rawValue } }
+                for own in settings.harmony.works.prefix(day + 1) { for key in 4...10 { ids["\(own.id):\(key)"] = 66 } }
+                for own in settings.rhythm.works.prefix(2 + day) { ids["\(own.id):0"] = 70 }
+                Kept.set(ids.mapValues { (tempo: Int) -> Speeds.Last in Speeds.Last(tempo: tempo, day: today, isOver: true) }, "lastSpeeds")
+                Kept.set(ids.mapValues { (tempo: Int) -> Speeds.Best in Speeds.Best(tempo: tempo, at: Self.noon) }, "speeds")
+                Speeds.shared = Speeds()
+                run.say("  after a turn: progressions \(state(settings.harmonyStart)), rhythm \(state(settings.rhythmStart)), technique \(state(settings.techniqueStart(course))), fastest \(settings.fastest ?? "-")")
+            }
+        }
+        let statistics = Statistics(scratch.appending(path: UUID().uuidString))
+        for saved in [#"{"keyCount":25,"mostKeys":25,"technique":{"chosen":true,"materials":["major"],"forms":["Scale or arpeggio"],"keys":[9]}}"#, "{}"] { for subject in [Subject.technique, .keys, .theory] {
+            let settings = try Settings(saved: Data(saved.utf8)), course = Course(subject, settings, scratch.appending(path: UUID().uuidString))
+            for isEmpty in [false, true] { let page = StartPage(course: course, settings: settings, statistics: statistics, isEmpty: isEmpty); run.say("\(saved) \(subject.rawValue): off \(page.isOff), lacks \(page.lacks ?? "-"), levels \(page.levels != nil), errors \(page.hasErrors)") }
+            statistics.begin(.theory); statistics.add(.theory, [("above:u4", false)])
+        } }
+        var opens = StartOpens(), settings = Settings()
+        for waits in [true, false] { for step in 0..<4 {
+            settings.waitForPedal = waits
+            if step == 1 { opens.start(byPedal: false) } else if step == 2 { opens.start(byPedal: true) } else if step == 3 { opens.playAnyway(); opens.showsSettings = waits }
+            run.say("waits \(waits), step \(step): begun \(opens.isBegun), anyway \(opens.anyway), waits \(opens.waits(settings)), covered \(opens.isCovered(false)) \(opens.isCovered(true))")
+        } }
+        try run.compare("plan start pages")
+    }
+
+    // MARK: A piece that is learned
+
+    private static func longPiece(_ kind: Int) -> Sheet {
+        let bars = (0..<24).map { bar -> (String, String) in
+            let isEnd = bar % 8 == 7, low = ["C3", "F3", "G3", "A3"][bar % 4]
+            let upper = isEnd ? "C5:2 r:2" : bar % 4 == 3 ? "E5:2~ E5:2" : kind == 2 ? "C5:16 D5:16 E5:16 F5:16 G5:16 F5:16 E5:16 D5:16 C5:16 D5:16 E5:16 F5:16 G5:16 F5:16 E5:16 D5:16" : bar % 5 == 0 ? "C5:8 D5:8 E5:8 F5:8 G5:4 E5:4" : "C5:4 E5:4 G5:4 E5:4"
+            return (upper, kind == 1 ? "\(low):1" : isEnd ? "\(low):2 r:2" : "\(low):4 \(low):4 \(low):2")
+        }
+        var own = sheet([(0, bars.map(\.0).joined(separator: " | ")), (1, bars.map(\.1).joined(separator: " | "))], title: "Made for the tests")
+        own.bars[12].sharps = -2
+        own.tempo = [100, 60, 12][kind]
+        return own
+    }
+
+    @Test(arguments: 0..<3) func aPieceIsLearned(_ kind: Int) throws {
+        var run = WholeRun(), texts = Texts()
+        Log.on = true
+        var piece = Work(id: Pieces.newID(), sheet: Self.longPiece(kind), source: .hand), turn = LearningTurn()
+        run.hides = [piece.id: "the piece"]
+        run.say("about \(piece.stretch) bars at once, ends " + piece.sheet.bars.indices.map { String(format: "%.2f", piece.ends(after: $0)) }.joined(separator: " ") + "; sections \(piece.sections), joins \(piece.joins)")
+        Pieces.shared.save(piece)
+        for day in 0..<26 where day < 14 || day > 20 {
+            Today.held = Self.noon + Double(day) * 86400
+            let today = Date.days(since: 2026)
+            for turnNumber in 0..<5 {
+                piece = Pieces.shared[piece.id]!
+                let steps = LearningSteps(piece: piece), stage = piece.next
+                func rows(_ name: String, _ all: [LearningSteps.Row]) -> String { all.isEmpty ? "" : "\n  \(name): " + all.map { "\($0.title) — \($0.text)\($0.isNext ? " ←" : "") \($0.image)\($0.isReached ? " reached" : "")" }.joined(separator: " | ") }
+                if turnNumber == 0 { run.say("day \(day), \(stage)" + texts(rows("back", steps.back) + rows("read", steps.readings) + rows("sections", steps.sections) + rows("hard", steps.hard) + rows("whole", steps.whole) + "\n  spots \(piece.spots)") + "\n  tempos \(steps.tempos.map { "\($0.usual): " + $0.points.map { "\($0.bar) \(Int($0.tempo))" }.joined(separator: ", ") } ?? "none")") }
+                turn.begin(stage, of: piece)
+                guard let part = turn.part else { break }
+                run.say("  plays \(stage): \(part)")
+                for bar in part.bars where !(day == 2 && bar > 9) {
+                    let hard = bar % 7 == 3 ? 5 : 1, isRight = (bar * 11 + day * 3 + turnNumber) % (day < 5 ? 4 : 9) >= hard - (day > 8 ? 4 : 0)
+                    piece.plays[bar, default: []].append(.init(share: isRight ? 1 : 0.6 + Double(bar % 3) / 10, isSlow: bar % 11 == 4 && day < 6, day: today))
+                }
+                if case .free = stage { Pieces.shared.freely = (piece.id, 0, piece.sheet.bars.indices.map { $0 % 9 == 8 ? nil : 70 + Double(($0 * 13) % 90) }) }
+                Pieces.shared.save(piece)
+                turn.finish(piece.id)
+                turn.part = nil
+                turn.finish(piece.id)
+            }
+            if day == 9 { Pieces.shared.setSections([0, 5, 12], of: piece.id); run.say("other sections \(Pieces.shared[piece.id]!.sections), as suggested \(LearningSteps(piece: Pieces.shared[piece.id]!).isAsSuggested)") }
+            if day == 11 { Pieces.shared.setSections(nil, of: piece.id) }
+        }
+        let steps = LearningSteps(piece: Pieces.shared[piece.id]!)
+        run.say("bars " + steps.bars.map { "\($0.name) \($0.spoken)\($0.begins ? " begins" : "")\($0.isFirst ? " first" : "")" }.joined(separator: " | ") + "; turned \(steps.begins(turning: 4)) \(steps.begins(turning: 8)) \(steps.begins(turning: 0))")
+        Pieces.shared.setSections([3], of: "none"); Pieces.shared.finish("none", .whole, [:])
+        run.say("holds " + steps.piece.sections.map { "\(steps.piece.hold($0))" }.joined(separator: " ") + "; way \(String(describing: steps.piece.way))")
+        Pieces.shared.delete(piece.id)
+        try run.compare("plan a piece is learned \(["as it is", "with long notes", "with many notes"][kind])")
+    }
+
+    // MARK: The record of the app
+
+    private final class Time: @unchecked Sendable { var now = PlanRunTests.noon }
+
+    @Test func theRecord() throws {
+        var run = WholeRun()
+        let home = scratch.appending(path: UUID().uuidString), folder = home.appending(path: "Logs"), time = Time()
+        func all(_ folder: URL) -> String { ((try? FileManager.default.subpathsOfDirectory(atPath: folder.path)) ?? []).sorted().map { $0.replacing(#/-[0-9A-F]{4}-/#, with: "-x-") }.joined(separator: " ") }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for name in ["2026-01-01.log", "2026-09-09.log", "fault-2026-10-10", "fault-2026-10-11", "fault-2026-10-12", "fault-2026-10-13", "notes.txt"] { try Data(repeating: 65, count: 300).write(to: folder.appending(path: name)) }
+        for (days, bytes, keptDays, keptBytes) in [(3, 2000, 2, 500), (2, 400, 1, 90), (60, 100_000, 30, 100_000)] {
+            let log = LogFile(folder, days: days, bytes: bytes, keptDays: keptDays, keptBytes: keptBytes) { time.now }
+            for day in 0..<5 {
+                time.now += 86400 + 3661.25
+                log.add("day \(day)\nand more"); log.add(String(repeating: "é", count: 40 * day))
+                let name = log.keep(Data(repeating: 66, count: 40 + 30 * day), ["a b/c.xml", String(repeating: "long", count: 30) + ".json", "ü_-.pdf", "", "x"][day])
+                log.flush()
+                run.say("\(days) days, \(bytes) bytes, day \(day): \(name.replacing(#/-[0-9A-F]{4}-/#, with: "-x-")): \(all(folder))")
+            }
+            for file in try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil).filter({ $0.pathExtension == "log" }).sorted(by: { $0.path < $1.path }) { run.say("  \(file.lastPathComponent): " + (try String(contentsOf: file, encoding: .utf8)).replacing(#/-[0-9A-F]{4}-/#, with: "-x-").split(separator: "\n").joined(separator: " / ")) }
+        }
+        let kept: [String: Any] = ["volume": 3, "a": ["b": ["c": true], "list": [1, 2, 3]], "data": Data(#"{"x":{"y":2},"z":[1]}"#.utf8), "photo": Data([1, 2]), "long": String(repeating: "m", count: 700), "speeds": 3, "spots": [1]], flat = LoggedSettings.flat(kept)
+        run.say("flat: " + flat.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: "; "))
+        for (last, day) in [([String: String](), "2026-11-06"), (["day": "2026-11-06", "volume": "3", "gone": "1", "a.b.c": "0"], "2026-11-06"), (["day": "2026-11-05", "volume": "4"], "2026-11-06")] { let own = LoggedSettings.start(flat, last, day); run.say("start: \(own.lines.joined(separator: " / ")) next \(own.next.keys.sorted())") }
+        run.say("changes: " + LoggedSettings.changes(["a": "1", "b": "2", "c": "3"], ["a": "1", "b": "5", "d": "4"]).joined(separator: " / "))
+        var pulse = Pulse()
+        for (number, step) in ["ask", "on", "ask", "ask", "quick", "ask", "slow", "ask", "off", "slow", "on", "ask", "off", "ask"].enumerated() {
+            let now = Double(number)
+            switch step { case "ask": run.say("asked \(pulse.ask(now))"); case "on": pulse.turn(active: true); case "off": pulse.turn(active: false); case "quick": run.say("answer \(pulse.answer(now - 0.4, now).map(String.init) ?? "-")"); default: run.say("answer \(pulse.answer(now - 1.25, now).map(String.init) ?? "-")") }
+            run.say("  \(step): active \(pulse.isActive)")
+        }
+        struct Thing { let frame: CGRect, words: String?; var inside: [Thing] = [] }
+        let page = Thing(frame: CGRect(x: 0, y: 0, width: 100, height: 100), words: "page", inside: [Thing(frame: CGRect(x: 10, y: 10, width: 30, height: 30), words: "", inside: [Thing(frame: CGRect(x: 12, y: 12, width: 5, height: 5), words: String(repeating: "w", count: 90))]), Thing(frame: CGRect(x: 10, y: 10, width: 20, height: 20), words: "button"), Thing(frame: CGRect(x: 10, y: 10, width: 20, height: 20), words: "the same")])
+        for point in [CGPoint(x: 13, y: 13), CGPoint(x: 11, y: 11), CGPoint(x: 35, y: 35), CGPoint(x: 90, y: 90), CGPoint(x: 101, y: 3)] { run.say("at \(point.x) \(point.y): \(TouchedWords.label(at: point, in: page, frame: \.frame, words: \.words, inside: \.inside) ?? "nothing")") }
+        try run.compare("plan the record")
+    }
+
+    // MARK: The bars of a page
+
+    @Test func theBarsOfAPage() throws {
+        var run = WholeRun()
+        let places = BarPlaces(), names = (0..<3).map { _ in UUID() }
+        for (line, name) in names.enumerated() { places.set(name, BarPlaces.placed(Dictionary(uniqueKeysWithValues: (0..<4).map { bar in (line * 4 + bar, CGRect(x: 0.25 * Double(bar), y: 0, width: 0.25, height: 0.1)) }), in: CGRect(x: 20, y: 50 + 150 * Double(line), width: 400, height: 40))) }
+        places.set(names[2], [7: CGRect(x: 20, y: 350, width: 80, height: 40), 8: CGRect(x: 100, y: 350, width: 100, height: 40)])
+        run.say("bars \(places.bars), 7 from \(places.frame(7).map { "\($0)" } ?? "-") to \(places.frame(7, isEnd: true).map { "\($0)" } ?? "-"), 20 \(places.frame(20).map { "\($0)" } ?? "-")")
+        for (x, y) in [(25, 60), (130, 95), (419, 52), (421, 140), (0, 0), (300, 290), (150, 420), (600, 200), (210, 371)] { run.say("at \(x) \(y): \(places.bar(at: CGPoint(x: x, y: y)) ?? -1), near \(places.bar(at: CGPoint(x: x, y: y), reach: 30) ?? -1)") }
+        for chosen in [nil, 3..<4, 2..<6] as [Range<Int>?] { run.say("\(chosen.map { "\($0)" } ?? "none"): tapped " + [nil, 3, 5].map { "\(Range<Int>.tapped($0, chosen).map { "\($0)" } ?? "none")" }.joined(separator: " ") + (chosen.map { own in " up to " + [0, 3, 9].map { "\(own.upTo($0))" }.joined(separator: " ") + " ends \(own.bar(atEnd: false)) \(own.bar(atEnd: true))" } ?? "")) }
+        for isOther in [false, true] {
+            var pull = BarPull(), chosen: Range<Int>? = 1..<3
+            for (phase, x, y) in [(PullPhase.began, 30.0, 60.0), (.moved, 230, 60), (.moved, 232, 61), (.moved, 130, 210), (.ended, 130, 210), (.moved, 30, 60), (.began, 30, 900), (.moved, 130, 60), (.ended, 0, 0), (.began, 330, 260), (.moved, 30, 60), (.ended, 30, 60)] {
+                let felt = pull.rest(CGPoint(x: x, y: y), phase, places, &chosen) { place, phase in isOther && place.x < 200 }
+                run.say("finger \(phase) \(x) \(y)\(isOther ? " beside something else" : ""): \(felt.map { "\($0)" } ?? "-"), \(chosen.map { "\($0)" } ?? "none"), fixed \(pull.fixed ?? -1)")
+            }
+        }
+        var edge = EdgeScroll(), offset = 100.0
+        for (number, finger) in [300.0, 660, 690, 699, 699, 699, 699, 650, 699, 699, 40, 10, 2, 2, 2, 300, 2].enumerated() {
+            let next = edge.step(finger, from: number > 9 ? 400 : 500, in: CGRect(x: 0, y: 0, width: 500, height: 700), offset, most: 0...130, at: Double(number) * 0.2)
+            offset = next ?? offset
+            run.say("edge \(finger): \(next.map { String(format: "%.2f", $0) } ?? "stays")")
+        }
+        try run.compare("plan bars of a page")
+    }
 }
