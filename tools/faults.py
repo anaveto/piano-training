@@ -68,6 +68,8 @@ def push():
     for line in sys.stdin.read().splitlines():
         _, new, goal, old = line.split()
         if goal != "refs/heads/main" or not int(new, 16): continue
+        tests = sh("git", "-C", TREE, "ls-tree", "--name-only", new, "RuleTests/").stdout.split()
+        if late := unit.unbegun({os.path.basename(f): sh("git", "-C", TREE, "show", f"{new}:{f}").stdout for f in tests}): print("Not pushed to main: " + late, file=sys.stderr); return 1
         rules = set(ruled(sh("git", "-C", TREE, "show", new + ":PianoTraining.xcodeproj/project.pbxproj").stdout, sh("git", "-C", TREE, "ls-tree", "--name-only", new, "PianoTraining/").stdout.split()))
         lines = {f: own for f, own in changed([old, *begun()], new).items() if f in rules}
         if not lines or os.path.exists(f"{HELD}/{key(lines, rules)}"): continue
@@ -132,6 +134,7 @@ def main():
     p.add_argument("out"); p.add_argument("files", nargs="*"); p.add_argument("--since"); p.add_argument("--all", action="store_true")
     p.add_argument("--some", type=int); p.add_argument("--draw", type=int, default=1); p.add_argument("--most", type=int, default=20); p.add_argument("--at-once", type=int, default=max(2, (os.cpu_count() or 4) // 2))
     a = p.parse_args(); start = time.time(); rules = set(ruled())
+    if late := unit.unbegun({os.path.basename(f): open(f).read() for f in glob.glob(TREE + "/RuleTests/*.swift")}): print(late); return 2
     own = None if a.all or a.files else changed(a.since.split(",") if a.since else ["origin/main", *begun()])
     chosen = {f: [] for f in rules} if a.all else {f.split(":")[0]: f.split(":")[1:] for f in a.files} if a.files else {f: [",".join(str(n) for n, _ in l)] for f, l in own.items()}
     pages = sorted(set(chosen) - rules); chosen = {f: l for f, l in chosen.items() if f in rules}

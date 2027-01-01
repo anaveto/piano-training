@@ -92,6 +92,12 @@ def suites(text):
     return sorted(set(re.findall(r"\bstruct (\w+Tests)\b", text)))
 
 
+def unbegun(files):
+    """What is said of the files of tests, text by name, that do not begin anew: such a suite goes on with the draws and the clock that the one before left, and which one that was differs from run to run."""
+    own = sorted(f for f, text in files.items() if f.endswith("Tests.swift") and not re.search(r"\bbegin\(\)", text))
+    return "WITHOUT begin() IN init(): " + " ".join(own) if own else None
+
+
 def pattern(name, text):
     """What fits SUITE or SUITE/TEST and nothing else; nothing where there is none of that name."""
     suite, _, test = name.partition("/"); test = test.split("(")[0]
@@ -128,7 +134,8 @@ def read(text):
 def main():
     if len(sys.argv) < 2: sys.exit(__doc__)
     out = os.path.abspath(sys.argv[1]); os.makedirs(out, exist_ok=True); began = time.time(); folder = os.path.abspath(os.environ.get("UNIT") or TREE + "/build/unit")
-    text = "\n".join(open(f"{TREE}/RuleTests/{f}").read() for f in sorted(os.listdir(TREE + "/RuleTests")) if f.endswith(".swift")); wanted = sys.argv[2:] or suites(text)
+    tests = {f: open(f"{TREE}/RuleTests/{f}").read() for f in sorted(os.listdir(TREE + "/RuleTests")) if f.endswith(".swift")}; text = "\n".join(tests.values()); wanted = sys.argv[2:] or suites(text)
+    if late := unbegun(tests): print(late); return 1
     for name in wanted:
         if not pattern(name, text): print("NO SUCH TEST: " + name); return 1
     bundle = folder + "/RuleTests.xctest" if os.environ.get("BUILT") else build(folder, out + "/build.log")

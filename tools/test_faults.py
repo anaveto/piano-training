@@ -161,6 +161,16 @@ class Push(unittest.TestCase):
         self.write("Rule.swift", "func a() {}", "func c() {}"); self.commit()
         self.assertIn("Not pushed to main: 1 new lines in Rule.swift", self.push())
 
+    def test_a_suite_that_does_not_begin_anew_is_refused(self):
+        """With one in main tools/rules.sh ran no test of any branch (1 January 2027)."""
+        os.makedirs(self.top + "/RuleTests"); suite = Path(self.top + "/RuleTests/NewTests.swift"); suite.write_text("struct NewTests {\n}\n"); self.commit()
+        self.assertIn("WITHOUT begin() IN init(): NewTests.swift", self.push()); self.assertIs(self.push("work"), True)
+        self.write("Rule.swift", "func a() {}", "func c() {}")
+        r = subprocess.run(["/usr/bin/python3", "-I", "tools/faults.py", "out"], cwd=self.top, capture_output=True, text=True)
+        self.assertEqual((r.returncode, r.stdout), (2, "WITHOUT begin() IN init(): NewTests.swift\n"))
+        suite.write_text("struct NewTests {\n    init() { begin() }\n}\n"); self.git("checkout", "-q", "PianoTraining"); self.commit()
+        self.assertIs(self.push(), True)
+
     def test_a_rule_that_is_held_goes_in(self):
         self.write("Rule.swift", "func a() {}", "func c() {}"); self.commit(); self.hold()
         self.assertIs(self.push(), True)
