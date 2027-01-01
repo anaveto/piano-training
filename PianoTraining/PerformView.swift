@@ -197,7 +197,7 @@ private struct StepPage: OpenPage {
                 if let piece { TakeWays(piece: piece, step: step, chooses: $chooses) }
             }
         } header: { Text("Piece") } footer: {
-            if isDrawn { Text("A short piece from the app's collection, \(limits.shortest) to \(limits.longest) bars long and well below the level that you read." + (takes.hasShorts(limits) ? "" : " None of that length lies on the \(settings.keyCount) keys of the keyboard in use.")) }
+            if isDrawn { Text("A short piece from the app's collection, \(limits.shortest) to \(limits.longest) bars long and well below the level that you read." + (takes.hasShorts(limits) ? "" : " None of that length lies on \(settings.room.there).")) }
             if step == .heart { Text("The app takes finished pieces. " + Self.finished) }
         }
     }

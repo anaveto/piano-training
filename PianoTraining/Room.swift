@@ -91,7 +91,8 @@ struct Room: Equatable, Hashable {
     }
     /// And where bars need so many keys.
     func needs(_ needed: Int) -> String { "These bars need \(needed) keys, and \(isPart ? "\(keys) are set for the keyboard in use" : "the keyboard in use has \(keys)")." }
-    private var there: String { isPart ? "\(name), which are set for the keyboard in use" : "the \(keys) keys of the keyboard in use" }
+    /// The keys that there are.
+    var there: String { isPart ? "\(name), which are set for the keyboard in use" : "the \(keys) keys of the keyboard in use" }
     /// Nothing is there for what is chosen.
     var nothing: String { "Nothing of this lies on \(there)" }
     var none: String { "None of your pieces lies on \(there)." }
