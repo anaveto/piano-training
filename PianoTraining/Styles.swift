@@ -85,8 +85,14 @@ struct Style: Identifiable {
     var hasBass: Bool { !left.isEmpty }
     /// With so many keys at least one tune in twenty lies there in it, by 47 to 114 of them for each (31 December 2026).
     var least: Int { ["reggae": 25, "swing": 25, "montuno": 25, "bossa": 29, "ballad": 37, "tenths": 44, "threes": 44][id] ?? 32 }
-    /// What the hands do, as a sentence.
-    var task: String { details.prefix(1).uppercased() + details.dropFirst() + "." }
+    /// What the hands do, as a sentence. Songs have chords without a seventh, too.
+    var task: String { details.prefix(1).uppercased() + details.dropFirst() + "." + (voicing == .guide ? " A chord of three notes has its fifth in place of the seventh." : "") }
+    /// How it is counted aloud: as fine as the strokes of the hands are.
+    var counted: String {
+        let isFine = (right + "|" + left).split(separator: "|").contains { $0.enumerated().contains { $0.offset % 2 == 1 && !"-.".contains($0.element) } }
+        if metre == .six { return "1 2 3 4 5 6" }
+        return (1...(metre == .three ? 3 : 4)).map { isFine ? "\($0) e and a" : "\($0) and" }.joined(separator: " ")
+    }
 
     static let named = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
 
@@ -123,7 +129,8 @@ struct Style: Identifiable {
         Style(id: "push", name: "Rock: 1 and the and after 2", details: "both hands on 1, then half a beat before 3, and held", step: .rock, kind: .rock, level: 2.2, tempo: 90...133,
               right: "x-----x---------", left: "1-----1---------", drums: rock, progressions: ["I*2", "i*2", "I-V-vi-IV", "vi-IV-I-V", "i-♭VI-♭III-♭VII"], tags: ["Rock"], after: "eighths"),
         Style(id: "pushes", name: "Rock: 1, the and after 2, and 4", details: "the same with the chord once more on 4", step: .rock, kind: .rock, level: 2.6, tempo: 90...133,
-              right: "x-----x-----x---", left: "1-----1-----1---", drums: rock, progressions: ["I*2", "i*2", "I-V-vi-IV", "I-IV-vi-V", "I-V-IV-I"], tags: ["Rock"], after: "push"),
+              right: "x-----x-----x---", left: "1-----1-----1---", drums: rock, progressions: ["I*2", "i*2", "I-V-vi-IV", "I-IV-vi-V", "I-V-IV-I"], tags: ["Rock"], after: "push",
+              others: [("x-----x-----x---", "1---------------")]),
         Style(id: "rolling", name: "Broken sixteenths", details: "the right hand plays the notes of the chord one after the other, four to a beat, the left hand the bass note on 1 and 3; no drums", step: .fine, kind: .ballad, level: 2.8, tempo: 60...80,
               right: "bbbbbbbbbbbbbbbb", left: "1-------1-------", progressions: ["I*2", "i*2", "I-V-vi-IV", "I-vi-IV-V"], tags: ["Pop", "Stage & Screen"], after: "ballad", others: [("bbbbbbbbbbbbbbbb", "1---------------")]),
         Style(id: "waltz", name: "Waltz", details: "the left hand has the bass note on 1, the right hand the chord on 2 and 3", step: .fine, kind: .waltz, metre: .three, level: 2.9, tempo: 90...150,
@@ -134,15 +141,15 @@ struct Style: Identifiable {
               right: "x-x-x-x-x-x-", left: "1-----1-----", drums: [(36, "x..........."), (38, "......x....."), (42, "x.x.x.x.x.x.")], progressions: ["I*2", "i*2", "I-vi-IV-V", "I-V-vi-IV"], after: "waltz"),
         Style(id: "country", name: "Country: bass and chord in turn", details: "the left hand has the bass note on 1 and the fifth on 3, the right hand the chord on 2 and 4, short", step: .offbeat, kind: .country, level: 3.6, tempo: 87...130, isDry: true,
               right: "....x-......x-..", left: "1---....5---....", drums: [(36, "x.......x......."), (38, "..o.x.o...o.x.o."), (42, "..x...x...x...x.")], progressions: ["I*2", "I-IV-I-V", "I-IV-V-I", "I-V-IV-I"],
-              songs: ["Red River Valley", "Banks of the Ohio", "Wagon Wheels", "The Prisoner's Song", "Life's Railway to Heaven", "Hobo's Meditation", "My Little Lady", "Freight Train", "Oh! Susanna", "Have You Ever Been Lonely?", "Careless Love", "Alabama Jubilee", "The Entertainer", "That's a Plenty"], tags: ["Folk, World, & Country"], after: "beats",
+              songs: ["Red River Valley", "Banks of the Ohio", "Wagon Wheels", "The Prisoner's Song", "Life's Railway to Heaven", "Hobo's Meditation", "My Little Lady", "Freight Train", "Oh! Susanna", "Have You Ever Been Lonely?", "Careless Love", "Alabama Jubilee"], tags: ["Folk, World, & Country"], after: "beats",
               others: [("....x-......x-x-", "1---....5---...."), ("....x-x-....x-x-", "1---....5---....")]),
-        Style(id: "reggae", name: "Reggae: between the beats", details: "the right hand has the chord half a beat after each beat, short; the app plays the bass", step: .offbeat, kind: .reggae, level: 3.9, tempo: 60...100, isDry: true,
+        Style(id: "reggae", name: "Reggae: between the beats", details: "the right hand has the chord half a beat after each beat, short (counted twice as fast, on 2 and 4); the app plays the bass", step: .offbeat, kind: .reggae, level: 3.9, tempo: 60...100, isDry: true,
               right: "..x-..x-..x-..x-", bass: "1-----..1---5---", drums: [(36, "........x......."), (37, "........x......."), (42, "x.x.x.x.x.x.x.x.")], progressions: ["I*2", "i*2", "I-V-vi-IV", "i-♭VII-♭VI-♭VII", "I-IV-V-I"], tags: ["Reggae", "Rock", "Pop"], after: "eighths"),
-        Style(id: "dub", name: "Reggae with the bass", details: "the same, and the left hand has the bass: 1, 3 and 4", step: .offbeat, kind: .reggae, level: 4.3, tempo: 60...100, isDry: true,
+        Style(id: "dub", name: "Reggae with the bass", details: "the same, and the left hand has the bass: the root on 1 and 3, the fifth on 4", step: .offbeat, kind: .reggae, level: 4.3, tempo: 60...100, isDry: true,
               right: "..x-..x-..x-..x-", left: "1-----..1---5---", drums: [(36, "........x......."), (37, "........x......."), (42, "x.x.x.x.x.x.x.x.")], progressions: ["I*2", "i*2", "I-V-vi-IV", "i-♭VII-♭VI-♭VII"], tags: ["Reggae", "Rock", "Pop"], after: "reggae",
               others: [("..x-..x-..x-..x-", "1-------1-------"), ("..x-..x-..x-..x-", "1---------------"), ("..x-..x-..x-..x-", "........1---5---"), ("..xx..xx..xx..xx", "1-----..1---5---")]),
         Style(id: "swing", name: "Swing: 1 and the and after 2", details: "the right hand has third and seventh on 1 and late after 2, swung; the app walks in the bass", step: .swing, kind: .swing, level: 4.4, tempo: 85...160, isSwung: true, voicing: .guide,
-              right: "x-----x---......", bass: "walk", drums: swing, progressions: ["I*2", "ii7-V7-Imaj7*2", "Imaj7-vi7-ii7-V7", "I7*4-IV7*2-I7*2-V7-IV7-I7-V7"], songs: ["That Old Black Magic"], tags: ["Jazz"], after: "push",
+              right: "x-----x---......", bass: "walk", drums: swing, progressions: ["ii7-V7-Imaj7*2", "Imaj7-vi7-ii7-V7", "I7*4-IV7*2-I7*2-V7-IV7-I7-V7"], songs: ["That Old Black Magic"], tags: ["Jazz"], after: "push",
               others: [("......x-......x-", "1---------------"), ("..x-......x-....", "1---------------"), ("x-----x---......", "1-------1-------"), ("......x-......x-", "1-------1-------"), ("x-----x---......", "1-----1---......")]),
         Style(id: "shuffle", name: "Blues shuffle", details: "the left hand has root and fifth, then root and sixth, twice each, in swung eighths; the right hand third and seventh on 2 and 4", step: .swing, kind: .blues, level: 4.7, tempo: 77...128, isSwung: true, voicing: .guide,
               right: "....x---....x---", left: "a-a-b-b-a-a-b-b-", drums: [(36, "x.......x......."), (38, "....x.......x..."), (51, "x.x.x.x.x.x.x.x.")], progressions: ["I7*4-IV7*2-I7*2-V7-IV7-I7-V7", "I7-IV7-I7*2-IV7*2-I7*2-V7-IV7-I7-V7"], songs: blue, tags: ["Blues"], after: "swing",
@@ -156,23 +163,23 @@ struct Style: Identifiable {
         Style(id: "shout", name: "Gospel: fast", details: "the left hand has root and fifth on the beats, the right hand the chord between them, short", step: .soul, kind: .gospel, level: 5.3, tempo: 110...140, isDry: true,
               right: "..x-..x-..x-..x-", left: "1---5---1---5---", drums: [(36, "x...x...x...x..."), (38, "..x...x...x...x."), (44, "..x...x...x...x."), (51, "o.o.o.o.o.o.o.o.")], progressions: ["I*2", "I-IV-I-V", "I-I7/3-IV-♯iv°7-I/5-VI7-ii7-V7", "I-I/3-IV-V"], songs: hymns, after: "country",
               others: [("..x-..x-..x-..x-", "1---1---1---1---")]),
-        Style(id: "soul", name: "Soul", details: "the right hand has the chord on 1, after 2 and after 3, the left hand the bass with the bass drum on 1 and after 3", step: .soul, kind: .soul, level: 5.5, tempo: 86...105,
+        Style(id: "soul", name: "Soul", details: "the right hand has the chord on 1, after 2 and after 3, the left hand the bass with the bass drum on 1 and after 3, and the fifth on 4", step: .soul, kind: .soul, level: 5.5, tempo: 86...105,
               right: "x-----x---x-----", left: "1---------1-5---", drums: [(36, "x.........x....."), (38, "....x.......x..."), (42, "x.x.x.x.x.x.x.x.")], progressions: ["I*2", "I-vi-ii-V", "I-iii-IV-V", "i7-IV7"], songs: souls, tags: ["Funk / Soul"], after: "pushes",
-              others: [("x---..x---x-....", "1---------1-5---"), ("x---x-----x-x---", "1---------1-5---")]),
+              others: [("x---..x---x-....", "1---------1-5---"), ("x---x-----x-x---", "1---------1-5---"), ("x-----x---x-----", "1-----1---------")]),
         Style(id: "funk", name: "Funk: sixteenths with gaps", details: "short sixteenths: the left hand on 1, just before 2 and after 3, the right hand third and seventh on 2 and 4 and just before 3 and 1", step: .soul, kind: .funk, level: 6.0, tempo: 84...112, isDry: true, voicing: .guide,
               right: "....x..x....x..x", left: "1..1......1.....", drums: [(36, "x..x......x....."), (38, "....x..o.o..x..o"), (42, "x.x.x.x.x.x.x.x.")], progressions: ["i7-IV7", "I7*4-IV7*2-I7*2-V7-IV7-I7-V7"], songs: ["The Chicken", "The Jody Grind", "Butterfly", "Sister Sadie", "Work Song", "On Broadway"], tags: ["Funk / Soul"], after: "soul",
               others: [("..x.x..x..x.x..x", "1..1......1....."), ("..x..x....x..x..", "1.......1.1.....")]),
-        Style(id: "bossa", name: "Bossa nova", details: "the left hand has root and fifth on 1, after 2, on 3 and after 4, the right hand third and seventh over two bars: 1, after 2, 4, then 2 and after 3", step: .latin, kind: .bossa, level: 6.1, tempo: 110...140, voicing: .guide,
-              right: "x-----x-----x---|....x-----x-----", left: "1-----5-5-----1-", drums: [(36, "x.....x.x.....x."), (44, "....x.......x..."), (42, "o.o.o.o.o.o.o.o."), (37, "x.....x.....x...|....x.....x.....")], progressions: ["I*2", "ii7-V7-Imaj7*2", "Imaj7-vi7-ii7-V7", "iiø7-V7♭9-i7*2"],
+        Style(id: "bossa", name: "Bossa nova", details: "the left hand has the root on 1 and after 4, the fifth after 2 and on 3, the right hand third and seventh over two bars: 1, after 2, 4, then 2 and after 3", step: .latin, kind: .bossa, level: 6.1, tempo: 110...140, voicing: .guide,
+              right: "x-----x-----x---|....x-----x-----", left: "1-----5-5-----1-", drums: [(36, "x.....x.x.....x."), (44, "....x.......x..."), (42, "o.o.o.o.o.o.o.o."), (37, "x.....x.....x...|....x.....x.....")], progressions: ["ii7-V7-Imaj7*2", "Imaj7-vi7-ii7-V7", "iiø7-V7♭9-i7*2"],
               songs: bossas, tags: ["Latin"], after: "swing",
               others: [("x---..x-......x-|..x-..x-......x-", "1-----5-5-----1-"), ("....x-----x-----|x-----x-----x---", "1-----5-5-----1-"), ("x-----x-----x---|....x-----x-----", "1-------5-------")]),
         Style(id: "samba", name: "Samba", details: "the left hand has root and fifth in turn on the beats, the right hand third and seventh in sixteenths against them", step: .latin, kind: .samba, level: 6.6, tempo: 89...116, voicing: .guide,
               right: "x--x--x---x--x--", left: "1---5---1---5---", drums: [(36, "x...x...x...x..."), (44, "..x...x...x...x."), (45, "....x.......x..."), (38, "oooooooooooooooo")], progressions: ["ii7-V7-Imaj7*2", "Imaj7-VI7-ii7-V7", "Imaj7-vi7-ii7-V7"],
               songs: ["So Danco Samba", "Samba De Orfeu", "Mas Que Nada", "Brazil (Aquarela Do Brasil)", "Brazilian Like", "One Note Samba", "Chega De Saudade (No More Blues)", "Triste"], tags: ["Latin"], after: "bossa",
               others: [("x.x.xx.x.x.xx.x.", "1---5---1---5---"), ("x--x--x---x--x--", "1--15--51--15--5")]),
-        Style(id: "montuno", name: "Salsa: montuno", details: "the right hand plays the chord in two parts by turns, over two bars mostly between the beats; the app has the bass and the clave", step: .latin, kind: .salsa, level: 7.0, tempo: 80...120,
+        Style(id: "montuno", name: "Salsa: montuno", details: "the right hand plays the chord in two parts by turns, over two bars mostly between the beats; the app has the bass and the clave; bands play it about twice as fast", step: .latin, kind: .salsa, level: 7.0, tempo: 80...120,
               right: "x---1-u---1---u-|..1---u---1---u-", bass: "......5-----n---", drums: [(75, "....x...x.......|x.....x.....x..."), (42, "x...x...x...x..."), (45, "............x.x.")], progressions: ["I-IV-V-I", "i-iv-V-i", "I*2", "i*2"],
-              songs: ["Mambo Inn", "Sway", "Perhaps Perhaps Perhaps", "Besame Mucho", "On Broadway", "Armando's Rhumba", "Caravan", "Poinciana", "My Little Suede Shoes", "St. Thomas", "What A Difference A Day Made", "South American Way", "Carioca"], tags: ["Latin"], after: "bossa",
+              songs: ["Mambo Inn", "Sway", "Perhaps Perhaps Perhaps", "On Broadway", "Armando's Rhumba", "Caravan", "Poinciana", "My Little Suede Shoes", "What A Difference A Day Made", "South American Way", "Carioca"], tags: ["Latin"], after: "bossa",
               others: [("x---x-x---x---x-|..x---x---x---x-", "......5-----1---"), ("x---x-x---x---x-|..x---x---x---x-", "1---------------")]),
     ]
     private static let swing: [Drum] = [(51, "x...x.x.x...x.x."), (44, "....x.......x...")]

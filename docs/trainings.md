@@ -156,7 +156,7 @@ The tunes, songs and bars need the same files as Playing by ear. Without them th
 
 A passage of real music sounds twice, once with a mistake as players make it. The player says which one is wrong, where, and what it is. It takes the extracts of Sight reading; see [music-files.md](music-files.md).
 
-- **The mistakes:** a missing note, an extra note, a wrong key, a note too early or too late, a stop; later a loud note, a tune covered by the left hand, the pedal and the tempo. Those that players make most often come first.
+- **The mistakes:** a missing note, an extra note, a wrong key, a note too early or too late, a stop; later a loud note, a tune covered by the left hand, the pedal and the tempo.
 - **The steps:** which one; where; what it is; two hands; how it is played; mistakes that are hard to notice; one version alone, with no, one or several mistakes; without the page; the player's own playing of that day. Its settings add earlier days, pieces and takes.
 - With Automatic off the steps, the kinds of mistakes, the level, the length and the keys are chosen.
 - **The answer** can come while the music sounds. It is given on the page or without leaving the piano: the left and right pedals take the first or the second version, a tap or a key marks the note, and the pedals go along the kinds of mistakes.
@@ -261,7 +261,7 @@ Which finger takes which key, in short passages from real pieces. They need a fi
 - **Another way.** The fingers of the printed score where it has some, else those that the app finds for the player's hand, with the reason. A second one gets by without stretching. The app's way is one good way, not the right one.
 - **Both at speed.** Both ways are played in turns, slowly and then faster. The one that was clean more often is kept; without a clear difference it is the player's own.
 - **Later days.** The passage comes back without numbers and gets faster, until it runs at 90% of the speed at which the player's scales and pieces go by now. So a beginner is not asked for more than that, and the goal grows with the player.
-- **Ten stages,** what easy music needs most first: five keys; a little wider or closer; the same key again; a new place; thumb under; chords; a key held while others play; octaves; both hands; and passages of hard pieces, the player's own among them.
+- **Ten stages:** five keys; a little wider or closer; the same key again; a new place; thumb under; chords; a key held while others play; octaves; both hands; and passages of hard pieces, the player's own among them.
 - **Small and large hands.** The app asks once how far each hand reaches, when a passage needs it. What is too wide is rolled, jumped with the pedal, or shared with the other hand.
 - **Long runs** can be played in groups first, each in one place of the hand.
 - **By hand:** the stages, the hand, the keys and the tempo. A list shows every passage behind each stage and those whose fingers were found; a tap plays one. "Another passage" leaves the one at hand at any time.
@@ -310,11 +310,11 @@ The app sings or plays one part, and the player plays the piano part. The partne
 - **Going on:** some bars are covered. The player lets them go and comes back in on time; the partner never waits.
 - **Entries:** the player plays alone before the singer comes in, or counts 1, 2, 4 or 8 bars and comes in.
 - **Written changes of tempo:** the partner slows down, speeds up and holds notes where the page says so.
-- **A free singer:** the partner breathes and stretches as singers did on nine recordings of Schubert's *Winterreise*. In songs of which there are no such recordings, the way of stretching is taken from them.
+- **A free singer:** the partner takes time as singers did on nine recordings of Schubert's *Winterreise*. In songs of which there are no such recordings, the way of stretching is taken from them.
 - **Balance:** the singer gets softer and louder, and the player stays a little softer.
 - **You lead:** the player sets the tempo, slows down and holds. The app follows, though not all the way.
 - **Leading in turns:** the player leads one phrase and follows in the next.
-- **With a band:** bass and drums play with the player, over the tunes of Lead sheets: chords without their root, then chords that come early and stops, then four bars of the player's own in turns with the band. The drums are those of Accompanying: swing where the tune is swung, else those of the tune's style, a waltz in 3/4 and "Slow in six" in 6/8. Two bars of 2/4 have the drums of one bar of 4/4, a bar of 6/4 or 12/8 those of two bars of 3/4 or 6/8. A blues is swung also where its score does not say so.
+- **With a band:** bass and drums play with the player, over the tunes of Lead sheets: chords mostly without their root (a plain triad keeps it), then chords that come early and stops, then four bars of the player's own in turns with the band. The drums are those of Accompanying: swing where the tune is swung, else those of the tune's style, a waltz in 3/4 and "Slow in six" in 6/8. Two bars of 2/4 have the drums of one bar of 4/4, a bar of 6/4 or 12/8 those of two bars of 3/4 or 6/8. A blues is swung also where its score does not say so.
 - **Things go wrong:** the singer comes in late, skips a bar or goes back. Both find each other again within a bar.
 
 Each of the ten comes in three stages, with less help and a closer limit each time.

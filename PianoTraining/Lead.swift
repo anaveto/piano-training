@@ -411,7 +411,7 @@ struct LeadExercise {
     /// Where the left hand is free: what it has to play. The notes of its staff are one way to do so.
     let unders: [Under]
     /// In a style: which one, and the drums. Of a number chart: each bar with its chords, as they stand in it.
-    let style: Style?, drums: [Style.Beat], chart: [(tick: Int, names: [String], chords: [String])]
+    let style: Style?, drums: [Style.Beat], chart: [(tick: Int, names: [String], chords: [String], strokes: [Int])]
     /// In which positions each chord can lie, where they come close to one another. Over a bass note that the symbol names there is one.
     let positions: [Positions]
     /// How long its notes are held is up to the player.
@@ -422,6 +422,11 @@ struct LeadExercise {
     func isChord(staff: Int, start: Int, key: Int) -> Bool { chords.contains([staff, start, key]) }
 
     /// The tune by the time of each note, the tied ones in one.
+    /// How many beats each chord of a bar has, where they do not share it evenly; in 2/2 how many quarters.
+    static func strokes(_ starts: [Int], of whole: Int, unit: Int) -> [Int] {
+        guard starts.indices.contains(where: { starts[$0] * starts.count != whole * $0 }) else { return [] }
+        return zip(starts, starts.dropFirst() + [whole]).map { ($1 - $0) / min(480, 1920 / unit) }
+    }
     static func line(_ sheet: Sheet, _ whole: Int) -> [(key: Int, start: Int, end: Int)] {
         var line: [(key: Int, start: Int, end: Int)] = [], isHeld = false
         for (index, bar) in sheet.bars.enumerated() {
@@ -754,7 +759,7 @@ struct LeadExercise {
             return (bar * whole, here.map { index in
                 let own = changes[index].chord, chord = Numeral(letter: own.letter, semitones: own.semitones, type: own.type)
                 return chord.number(isMinor: tune.minor) + (own.bass.map { "/" + Numeral.place($0.letter, $0.semitones, isMinor: tune.minor) } ?? "")
-            }, here.map { index in symbols.first { $0.0 == changes[index].from }?.1 ?? "" })
+            }, here.map { index in symbols.first { $0.0 == changes[index].from }?.1 ?? "" }, Self.strokes(here.map { changes[$0].from % whole }, of: whole, unit: own.time[1]))
         }
         self.bass = styled?.bass ?? (way.voicing?.needsBass == true && way != .left ? zip(bass, changes).map { ($0.key, $1.from, $1.to) } : [])
     }

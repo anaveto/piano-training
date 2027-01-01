@@ -53,7 +53,7 @@ struct Guide: Equatable {
     }
 
     private static func counts(_ style: Style, _ octave: String) -> String {
-        "All notes of each chord\(octave), and the bass note, in the rhythm of the style. The same chord at another moment is wrong. " + (style.isDry ? "The notes with a dot are short: let go at once. " : "How long you hold them does not count, so you may use the pedal. ") + colours
+        (style.voicing == .guide ? "Third and seventh of each chord" : "All notes of each chord") + "\(octave), and the bass note, in the rhythm of the style. The same chord at another moment is wrong. " + (style.isDry ? "The notes with a dot are short: let go at once. " : "How long you hold them does not count, so you may use the pedal. ") + colours
     }
 
     /// How an exercise begins.
@@ -114,14 +114,14 @@ struct Guide: Equatable {
             guard let (progression, voicing) = Harmony.split(item) else { return nil }
             if let style = Harmony.style(item) {
                 return Guide("Progressions: \(style.name)", style.task, [
-                    "On the page": facts.shown == .notes ? "The notes, with the chord symbols above them." : (facts.shown == .symbols ? "Chord symbols" : settings.harmony.numbers ? "The chords as numbers" : "The chords as Roman numerals") + " over empty bars. The beginning is written out, to show the rhythm. It goes on in every bar." + later,
-                    "The rhythm": style.task + " Count along: 1 and 2 and 3 and 4 and.",
+                    "On the page": facts.shown == .notes ? "The notes, with the chord symbols above them." : (facts.shown == .symbols ? "Chord symbols" : settings.harmony.numbers ? "The chords as numbers" : "The chords as Roman numerals") + " over empty bars. The beginning is written out, to show the rhythm. It goes on like that." + later,
+                    "The rhythm": style.task + " Count along: \(style.counted).",
                     "What the app plays": band(style, settings.playsBass, settings, facts, tune: false),
                     "Chord symbols": symbols,
                     "“Swing” over the music": style.isSwung ? swing : nil,
                     "What counts": counts(style, octave(settings.exact)),
                     "What helps": "Say the rhythm aloud, then clap it. Then play it on one chord until your hands do it by themselves.",
-                    "From easy to hard": order + " Each style comes on one chord first, then on progressions that its songs are made of, then in the songs themselves, in Lead sheets."])
+                    "From easy to hard": order + " Most styles come on one chord first, then on progressions that their songs are made of, then in songs that go well with them, in Lead sheets."])
             }
             let plays = settings.playsBass && voicing.needsBass && !facts.waits, way = switch facts.pattern {
             case .held: ""
@@ -147,7 +147,7 @@ struct Guide: Equatable {
         case .leads:
             if let style = Leads.style(item) {
                 return Guide("Lead sheets: \(style.name)", style.task, [
-                    "On the page": "The chord symbols" + (facts.shown == .notes ? " and the notes." : " over empty bars. The beginning is written out, to show the rhythm. It goes on in every bar." + later) + (settings.leads.tune ? " The tune is not there: the app plays it." : ""),
+                    "On the page": "The chord symbols" + (facts.shown == .notes ? " and the notes." : " over empty bars. The beginning is written out, to show the rhythm. It goes on like that." + later) + (settings.leads.tune ? " The tune is not there: the app plays it." : ""),
                     "The rhythm": style.task + " Where a chord begins in the middle of a bar, the same rhythm goes on with the new chord.",
                     "What the app plays": band(style, settings.playsBass, settings, facts, tune: settings.leads.tune),
                     "Chord symbols": symbols + further,
@@ -159,27 +159,27 @@ struct Guide: Equatable {
             if way == .chart {
                 return Guide("Lead sheets: number chart", way.task + (settings.leads.tune ? " The app plays the tune." : ""), [
                     "What a number chart is": "Bands in Nashville write songs like this. Each number is a chord, by its place in the key: 1 is the chord on the first note of the key, 5 the one on the fifth. So one page is good for every key.",
-                    "On the page": "The whole song, four bars to a line, one number for each bar. Two numbers with a line under them share a bar. The key stands above it until the music begins: remember it.",
-                    "What the signs mean": "A dash is a minor chord: 6-. ° is a diminished one. 5/7 is the chord 5 with the note 7 at the bottom. In minor the home chord is 6-. What stands after a number means the same as in a chord symbol.",
+                    "On the page": "The whole song, four bars to a line, one number for each bar. Two numbers with a line under them share a bar; where they do not share it evenly, the strokes over each number are its beats, in 2/2 its quarters. The key stands above it until the music begins: remember it.",
+                    "What the signs mean": "A dash is a minor chord: 6-. ° is a diminished one. 5⁷ is a seventh chord on 5. 5/7 is the chord 5 with the note 7 at the bottom. In minor the home chord is 6- here; some write 1-. What stands after a number means the same as in a chord symbol.",
                     "What to play": way.task + " Hold it until the next number.",
                     "What the app plays": facts.waits ? nil : settings.leads.tune ? "The tune." : "Only the metronome.",
                     "What counts": "The right keys\(octave(settings.exact)), on the beat. A bar gets green when all its notes were right, yellow when some were, red when most were not. Then the chords are named under the numbers.",
-                    "What helps": "Before you begin, play 1, 4, 5 and 6- of the key once: most songs need little more."])
+                    "What helps": "Before you begin, play 1, 4, 5 and 6- of the key once: they come most."])
             }
             if way.group == .styles {
                 let known = Style.Kind.heard(in: .four).map { $0 == .pop ? "Pop with chords held or on every beat" : $0.rawValue }.joined(separator: ", ")
-                let drums = settings.harmony.drums ? "The tune and the drums. They begin two bars before you: they show the tempo and the style. A ballad has no drums: ticks show its tempo." : "The tune. You switched the drums off: two empty bars come before it."
+                let drums = settings.harmony.drums ? "The tune and the drums. They begin two bars before you: they show the tempo and the style. A ballad comes without drums here: ticks show its tempo." : "The tune. You switched the drums off: two empty bars come before it."
                 return Guide("Lead sheets: \(way == .named ? "one song, three styles" : "your own style")", way.task, [
                     "On the page": "The tune with its chord symbols. No rhythm is written for you.",
                     "What to play": way.task + (way == .named ? " Keep the style until the drums stop. After that comes the same music in another style." : ""),
                     "What the app plays": facts.waits ? nil : way == .named ? drums : "The tune.",
                     "Which styles come": way == .named ? "First those that you chose under “Styles” on the first page, then those that go well, then easy ones. Which song comes you can choose there, too, under “Tunes”." : nil,
-                    "The styles that the app knows": known + ". In 3/4: Waltz and Ballad, in 6/8: Slow in six. A song in 2/4 is written in 4/4 here, one in 6/4 in 3/4, one in 12/8 in 6/8. You learned their rhythms in the steps before; other common ones of each style are right, too.",
+                    "The styles that the app knows": known + ". In 3/4: Waltz and Ballad, in 6/8: Slow in six. A song in 2/4 is written in 4/4 here, one in 6/4 in 3/4, one in 12/8 in 6/8. You learned their rhythms in the steps before; some other common ones of each style are right, too.",
                     "Chord symbols": symbols + further,
                     "“Swing” over the music": facts.isSwung ? swing : nil,
-                    "What counts": "Two things. The rhythm: when you strike bass and chords is compared with the rhythms of the style, bar by bar. And the chords: to each symbol its bass note, and the third or the seventh, at any time before the next symbol. " + (way == .choice ? "The app marks the part of the song whose tune comes back: there your style changes, and each part keeps its own. Where no part comes back, the style changes in the middle. " : "") + colours,
+                    "What counts": "Two things. The rhythm: when you strike bass and chords is compared with the rhythms of the style, bar by bar; three quarters of the strokes in place are enough. And the chords: to each symbol its bass note, and the third or the seventh (of a sus chord the fourth or the second, of C6 the sixth), at any time before the next symbol. " + (way == .choice ? "The app marks the part of the song whose tune comes back: there your style changes, and each part keeps its own. Where no part comes back, the style changes in the middle. " : "") + colours,
                     "What is never wrong": "Every other note of the chord, its ninth, and over a seventh chord on the way home its thirteenth; in the last beat before a new symbol also a step to its bass note.",
-                    "What helps": way == .named ? "Listen to the two bars of drums. Where are bass drum and snare drum? The left hand goes with the bass drum." : "Look at the tempo and at the words of the title: a slow song can be a ballad or gospel, a fast one country or samba. There is no wrong choice."])
+                    "What helps": way == .named ? "Listen to the two bars of drums. Where are bass drum and snare drum? In country, waltz, funk, bossa and samba the left hand goes with the bass drum." : "Look at the tempo and at the words of the title: a slow song can be a ballad or gospel, a fast one country or samba. There is no wrong choice."])
             }
             let voicing = way.voicing, tune = way.group == .accompany && settings.leads.tune, bass = settings.playsBass && voicing?.needsBass == true && way != .left
             let plays = tune || bass ? "The app plays the " + (tune ? bass ? "tune and the bass." : "tune." : "bass.") : nil
@@ -239,7 +239,7 @@ struct Guide: Equatable {
             guard let drill = Drill.split(item).flatMap({ Drill($0.group) }) else { return nil }
             if facts.isPiece {
                 return Guide("\(Subject.technique.title): in a real piece", facts.waits ? "No beat: the music waits until each note is right." : "Play what is written, in time. Keep going if you make mistakes.", [
-                    "What it is for": "The bars have the pattern of the exercise: \(drill.name.lowercased()). Look for it before you begin.",
+                    "What it is for": "The bars have \(Figures.isOwn(item) ? "the pattern of the exercise" : "a pattern like that of the exercise"): \(drill.name.lowercased()). Look for it before you begin.",
                     "“Swing” over the music": facts.isSwung ? swing : nil,
                     "What counts": facts.waits ? "Right notes. " + colours : "The right keys, on the beat, held as long as written; not as strict as an exercise. " + colours,
                     "How it goes on": "Other bars each time. When they go well, the next ones with this pattern are harder."])
@@ -295,18 +295,18 @@ struct Guide: Equatable {
             case .trouble: "Keep listening: the singer will make a mistake. Find each other again."
             }
             return Guide("\(Subject.others.title): \(step.name.lowercased())", task, [
-                "On the page": step == .band ? "Your chords in notes, with their symbols above. The third and the seventh are in the left hand; the root is missing, because the bass plays it."
+                "On the page": step == .band ? "Your chords in notes, with their symbols above. In a chord with a seventh the third and the seventh are in the left hand, and the root is mostly left to the bass. A plain triad keeps its root."
                     : "Your part on two staves." + (own.voice && step != .leads ? " The staff above them is the singer’s, or what the violin has." : own.voice ? " In hymns the tune stands above them." : ""),
                 "“Swing” over the music": facts.isSwung ? swing : nil,
                 "What the app plays": step == .band ? "The tune, the bass and \(settings.harmony.drums ? "the drums" : "the metronome")." : "The other part: a singer’s line, a violin’s, or the part of the second player at the piano." + (step == .entries ? " Before some entries it plays your part, too, until you come in." : ""),
-                "The breath": own.breath && [.entries, .changes, .free, .balance, .strict, .goesOn].contains(step) && !(step == .entries && stage == 3) ? "The circle beside the text fills in the beat before the singer comes in. A singer breathes in for about a beat: watch and listen for that when you play with people." : nil,
-                "How to follow": [.changes, .free, .turns].contains(step) ? "Listen to the words’ length, not to a beat in your head. Before a long note ends you hear where the next one will be. If you are not sure, wait a moment with the bass and come in with the next strong beat." : nil,
+                "The breath": own.breath && [.entries, .changes, .free, .balance, .strict, .goesOn].contains(step) && !(step == .entries && stage == 3) ? "The circle beside the text fills in the beat before the singer comes in. A singer breathes in just before the first note: watch and listen for that when you play with people." : nil,
+                "How to follow": [.changes, .free, .turns].contains(step) ? "Listen to the words’ length, not to a beat in your head. Before a long note ends you hear where the next one will be." + (step == .changes ? " How much the singer changes is the app’s choice; a real one does it otherwise each time. Where no “a tempo” follows, the old tempo comes back after two bars." : "") : nil,
                 "How to lead": [.leads, .turns].contains(step) ? "Show the tempo in the notes before: slow down over several notes, not on one. Give an entry with a small breath of your own. The app follows, but it has a tempo of its own, as people do." : nil,
                 "Getting back in": [.goesOn, .trouble].contains(step) ? "Do not repair what is gone. Keep counting, look at the next bar, and come in there with the bass or with one hand." : nil,
                 "Pushes and stops": step == .band && stage == 2 ? "A push is a chord half a beat before the bar: it is tied over, and the bass drum comes with it. At a stop all play one short chord and are silent until the next bar." : nil,
                 "Your own four bars": step == .band && stage == 3 ? "In the green bars only the bass and \(settings.harmony.drums ? "the drums go on. Two strokes, on the snare drum and on a low drum, come just before them, and just before you play chords again" : "the metronome go on"). Play what you like, and be back with the chords on the first beat after them." : nil,
                 "What counts": step == .trouble ? "A bar after the singer’s mistake you are together again. Then most notes come in time." : "The distance between two notes that belong together: here \(limit) thousandths of a second or less, on average. Enough of your notes come in time. After a slip you are back in the next bar."
-                    + (step == .balance ? " And your keys go down more softly than the singer’s, softer still where the singer is soft." : step == .leads ? " And you do what the page asks: slow down, hold." : ""),
+                    + (step == .balance ? " And your keys go down about as softly as the singer’s, or more softly, and softer still where the singer is soft." : step == .leads ? " And you do what the page asks: slow down by 8% or more, hold a note a third longer or more." : ""),
                 "What costs nothing": "A wrong note, or one left out, as long as you go on.",
                 "How it goes on": "Two good ones in a row, and the next step comes. Each step comes back later with less help and a smaller distance."
                     + (settings.autoOthers && own.fixed > 0 ? " Your tempo of \(own.fixed) quarter notes a minute stays. Where that is slower than the step has it by itself, the step does not count as known." : "")])
@@ -370,7 +370,7 @@ struct Guide: Equatable {
                 "What counts": step == .which ? "Which one is wrong." : "\(step.isPair ? "Which one, the place" : "Whether it is right, each place")\(step.asksKind ? " and the kind" : ""), all together. "
                     + (settings.verdictNear == .note ? "The place is the note itself." : "The place is right on the same \(settings.verdictNear == .beat ? "beat" : "bar") in the same hand."),
                 "After the answer": "The place sounds once more, first with the mistake and then as it is written." + (step.asksKind && settings.finding.fix > 0 ? " Then the beat can be played as it should be; that is not judged." : ""),
-                "What it is good for": "To hear in your own playing what went wrong, where, and what it was: only that can be practised.",
+                "What it is good for": "To hear in your own playing what went wrong, where, and what it was, so that you can practise it.",
                 "From easy to hard": "Which of two is wrong; where; what it is; two hands; how it is played; mistakes that are hard to notice; one version alone; without the page; your own playing of that day."])
         case .solo:
             guard let way = Solo.way(item) else { return nil }
@@ -398,14 +398,14 @@ struct Guide: Equatable {
             guard let (stage, _) = Fingering.split(item) else { return nil }
             let own = settings.fingering
             return Guide("Fingering: \(stage.name.lowercased())", stage.task, [
-                "On the page": "A short passage from a real piece. The numbers are fingers: 1 is the thumb, 5 the little finger. Those of the right hand stand above the notes, those of the left hand below.",
+                "On the page": "A short passage from a real piece. The numbers are fingers: 1 is the thumb, 5 the little finger. Those of the right hand mostly stand above the notes, those of the left hand below.",
                 "1. Find": "Try it as often as you like. Nothing counts, and the music waits for you.",
                 "2. Tell": "The app hears keys, not fingers. So you play your fingers on C D E F G in the rhythm of the passage: right hand with the thumb on C, left hand with the little finger on C. Notes that sound together are told together. A tap on a note corrects its finger.",
                 "3. Look": "Beside your fingers stands another way, with the reason: from the printed score where it has numbers, else from the app. The app’s way is one good way, not the right one: of two good pianists each often takes another finger.",
                 "4. Play both": "Slowly, then faster, \(own.rounds) tempos, in turns. The way that was clean more often is kept; without a clear difference yours stays.",
                 "What counts": "How it sounds: the right keys, in time, held for their length. \(colours)",
                 "How it goes on": "On later days the passage comes back" + (own.hides ? " without numbers" : "") + ". \(climb)",
-                "If it hurts": "Stop and rest. A finger that hurts is the wrong one for you.",
+                "If it hurts": "Stop and rest. Then try another finger. If it goes on hurting, ask a teacher or a doctor.",
                 "In which order": Fingering.stagesThere.map(\.name).joined(separator: ". ") + "."])
         }
     }
@@ -685,8 +685,8 @@ extension Quiz.Kind {
         case .chain: "Find the root of each chord first, the lowest note when it stands on its root. Then compare each with the next."
         case .carry: "Say the way from one chord or bar to the next. Then go the same way once more, with the signs of the key."
         case .pattern: "Compare the first note of both, then the last one."
-        case .swap: "Look at the chord after it: how far does the root fall or rise?"
-        case .modal: "Look at the third above the tonic: major or minor. Then at the note below the tonic, and at the sixth."
+        case .swap: "Look at the chords before and after it: how far does the root move?"
+        case .modal: "Look at the third above the tonic: major or minor. Then at the note below the tonic, at the sixth, the fourth and the second."
         case .modern: "Look at the distances: seconds, fourths or thirds, and whether they all stay the same."
         case .subject: "Compare the first note of the second voice with the very first note, and see whether the steps after it are the same."
         case .long: "Compare the first notes, the signs and the lowest notes with those of the first line."
@@ -703,7 +703,7 @@ extension Guide {
     /// Beside what comes at a wall.
     static func wall(_ rule: Wall.Rule) -> Guide {
         Guide("Where a tempo stops", "Find the place, change something there, and let the piano decide.", [
-            "Why it comes": "The exercise got no faster for some time, though all is clean below, and it went wrong at the same place. More of the same seldom helps then; doing something else there often does.",
+            "Why it comes": "The exercise got no faster for some time, though all is clean below, and it went wrong at the same place. Teachers then look for another movement, other fingers or other groups at that place.",
             "1. Find the place": "Short groups, each by itself up to the first note of the next one, a little faster than your limit. Each has two tries. If one hand is enough to stop it, the app finds that out, too.",
             "2. Change something": "One movement, or other fingers, for this kind of place. The drawing shows it at half the tempo. Begin without sound, then two notes, then the group. “Something else” shows what other changes there are for it. In a rhythm it is another grouping, between two chords which keys stay down. Where no place is slower than the rest, one thing changes in all of it.",
             "3. Play both ways": "Yours and the new one, in turns, slowly, at your limit and faster. The new way stays only if it is clearly clean more often.",
@@ -752,9 +752,9 @@ extension Guide {
                 "By hand": own])
         case .fingers:
             return Guide(Subject.fingers.title, "Which finger takes which key: you find it, compare it and keep it.", [
-                "What it is good for": "A passage that is hard is often only fingered badly. Good fingers make it easier at once, and the same patterns come in every piece.",
+                "What it is good for": "A passage that is hard is often only fingered badly. Good fingers make it easier at once, and the same patterns come again in many pieces.",
                 "How it goes": "You find your own fingers, tell them to the app, and see another way. Where they differ you play both, slowly and then faster, and what goes better stays.",
-                "From easy to hard": "Five neighbouring keys first, then what easy music has most: an open hand, a key that comes again, a new place, thumb under. Then chords, held keys, octaves, both hands, and hard pieces, your own among them. In real pieces from the first day.",
+                "From easy to hard": "Five neighbouring keys first, then an open hand, a key that comes again, a new place, thumb under. Then chords, held keys, octaves, both hands, and hard pieces, your own among them. In real pieces from the first day.",
                 "Where its fingers come from": "Printed numbers stand in the scores themselves. Where a score has none, the app looks for a way by itself, after the free program auto-fingering: a small network that learned from printed fingerings, and rules for reaching, crossing and moving" + (Fingers.Weights.isGiven ? ", some of them learned from the fingers of pianists" : ", set by hand") + ". No pianist has looked at these.",
                 "Small and large hands": "The app asks once how far each hand reaches, when a passage needs it, and then looks for fingers that fit your hand.",
                 "How fast": "A passage is done at \(settings.fingering.share)% of the speed at which your scales and pieces go by now, so it gets faster as you do. Chords and octaves go slower.",
@@ -798,10 +798,10 @@ extension Guide {
         case .others:
             return Guide(Subject.others.title, "The app plays the other part, as a singer, a second player or a band would.", [
                 "What it is good for": "Playing with people: hearing them while you play, going on after a slip, coming in at the right time, following, leading.",
-                "What counts": "How far apart two notes are that belong together, in thousandths of a second. Good players manage about 30. The steps in strict time ask for 80, then 50, then 30; those with a free tempo for 100, 70 and 50.",
+                "What counts": "How far apart two notes are that belong together, in thousandths of a second. Trained players manage 30 to 50. The steps in strict time ask for 80, then 50, then 30; those with a free tempo for 100, 70 and 50.",
                 "From easy to hard": "In strict time; going on after bars that you leave out; entries; written changes of tempo; a free singer; staying softer; leading; leading in turns; a band; and things that go wrong. Each step comes in three stages, between the others.",
                 "Which music comes": "Songs with piano, hymns and chorales, pieces for two at the piano, sonatas with violin, and tunes with chords. The music is easier than what you read in Sight reading, because your ears have to be with the other one. It gets harder when your notes come in time.",
-                "The free singer": "How long the bars take comes from nine recordings of Schubert’s “Winterreise”.",
+                "The free singer": "How long the bars take comes from nine recordings of Schubert’s “Winterreise”. In other songs that is borrowed from there, so it need not fit the words.",
                 "The same music again": "A piece comes again until it is good, at most \(settings.others.tries) times.",
                 "By hand": own])
         case .solo:
@@ -821,12 +821,12 @@ extension Guide {
         case .performing:
             let own = settings.performing
             return Guide(Subject.performing.title, "Playing a piece once, from beginning to end, as before listeners.", [
-                "What it is good for": "The first time decides, and nobody warms up on the stage. You learn to begin cold and to go on after a slip.",
+                "What it is good for": "The first time decides: on a stage you can try the piano with a few notes at most. You learn to begin cold and to go on after a slip.",
                 "The cold start": "The piece that you are working on, first thing in the day. The first key begins it; there is no second one that day. The piece can be changed before that.",
                 "While you play": "No beat, no colours, no pause: the pedals only sound. If you do not know where to go on, tap the page: it names the next place.",
                 "What is said afterwards": "First whether you reached the end. Then where you stopped, and whether you went on, left something out or went back. Then how many of the notes came, and whether the tempo held. Slower is no mistake.",
                 "A stop": "Longer than \(own.stop.formatted()) seconds more than the music asks for; at a fermata, a rest or the end of a section \(own.pause.formatted()) seconds.",
-                "From easy to hard": "A short piece once; your own piece cold; going on when the page goes dark; beginning anywhere; by heart; several pieces in a row; with listeners; a recital."])
+                "The steps": "A short piece once; your own piece cold; going on when the page goes dark; beginning anywhere; by heart; several pieces in a row; with listeners; a recital."])
         case .notes, .chords, .byEar, .shift, .theory, .mistakes:
             return Guide(subject!.title, "", [:])
         }

@@ -35,7 +35,7 @@ struct Fingering: Codable, Equatable {
             case .chords: "Which fingers fit the shape of the notes struck together?"
             case .held: "One key stays down. Which fingers stay free for the others?"
             case .octaves: "Octaves and wider: 1 and 5, or 1 and 4?"
-            case .both: "Fingers for both hands, best not both changing their place at once."
+            case .both: "Fingers for both hands, played together."
             case .page: "All of it, as in a piece that you learn."
             }
         }
@@ -350,7 +350,7 @@ struct Fingering: Codable, Equatable {
         if let wide {
             let names = wide.keys.count > 1 ? "\(Self.name(wide.keys.min()!, sharps)) and \(Self.name(wide.keys.max()!, sharps))" : "This"
             return Answer(kind: .wide, other: differs == nil ? nil : other, loose: loose, isPrinted: isPrinted, title: "Too wide for your hand",
-                          text: "\(names) at once. Three ways round it: strike the lower note first and roll up to the top; let go of it and jump, with the right pedal down; or take one note with the other hand. Here the notes may come one after the other.")
+                          text: "\(names) at once. Three ways round it that keep every note: strike the lower note first and roll up to the top; let go of it and jump, with the right pedal down; or take one note with the other hand. Here the notes may come one after the other.")
         }
         guard let differs else {
             let hand = line.hands.first { hand in Self.needs(line.moments[hand], told[hand], hand).contains { $0.contains(line.stage) } } ?? line.hands[0]
@@ -362,7 +362,7 @@ struct Fingering: Codable, Equatable {
                       text: hand + why(differs.hand, differs.at, other) + " That does not make yours wrong: of two good pianists each often takes another finger.")
     }
 
-    static let looseText = "Without stretching: the hand moves along instead of opening, thumb and fifth finger go on black keys, too, and octaves take 1 and 5. Some teachers want it so, others do not; nobody has measured which is better."
+    static let looseText = "Without stretching: the hand moves along instead of opening, thumb and fifth finger go on black keys, too, and octaves take 1 and 5. Some teachers want it so, others do not."
 
     private static func finger(_ number: Int) -> String { ["", "thumb", "second finger", "third finger", "fourth finger", "fifth finger"][min(5, max(0, number))] }
     static func name(_ key: Int, _ sharps: Int) -> String {
@@ -376,17 +376,17 @@ struct Fingering: Codable, Equatable {
         if needs.contains(.turn), at > 0, let turn = turn(moments[at - 1], fingers[at - 1], moment, now, hand) {
             let isBlack = moments[at...].dropFirst().prefix(3).contains { $0.keys.contains(where: Fingers.isBlack) }
             return turn == .under ? "The thumb goes under to \(name), after the \(finger(fingers[at - 1][0])), " + (isBlack ? "so that the long fingers lie on the black keys that follow." : "so that the hand has all its fingers for what follows.")
-                : "The \(finger(now[0])) goes over the thumb to \(name), so that the line goes on without a gap."
+                : "The \(finger(now[0])) goes over the thumb to \(name), and the hand comes into its new place."
         }
         if needs.contains(.octaves) {
-            return Set(now).isSuperset(of: [1, 5]) ? "1 and 5 take the widest notes." : now.contains(4) ? "1 and 4 take the octave: with a black key the hand stays where it is, if it is wide enough." : "The outer fingers take the widest notes."
+            return Set(now).isSuperset(of: [1, 5]) ? "1 and 5 take the widest notes." : now.contains(4) ? "1 and 4 take the octave, as is usual on a black key, if the hand is wide enough. Other teachers take 1 and 5 for all." : "The outer fingers take the widest notes."
         }
         if needs.contains(.held), let key = moments[..<at].reversed().lazy.flatMap({ before in zip(before.keys, before.ends).filter { $1 > moment.tick + 20 }.map(\.0) }).first {
             return "\(Self.name(key, sharps)) stays down, so \(name) goes to a finger that is free: the \(finger(now[0]))."
         }
-        if needs.contains(.chords) { return "The shape decides: \(now.map(String.init).joined(separator: " ")), a finger for each key and no two of them far apart." }
+        if needs.contains(.chords) { return "The shape decides: \(now.map(String.init).joined(separator: " ")), a finger for each key." }
         if needs.contains(.same), at > 0 {
-            return fingers[at - 1] == now ? "The same key again: the same finger will do." : "The same key again, with another finger each time: so the key is up in time when it goes fast."
+            return fingers[at - 1] == now ? "The same key again: the same finger will do." : "The same key again, with another finger each time: so it can go faster."
         }
         if needs.contains(.place) { return "The hand moves to a new place. The \(finger(now[0])) lands on \(name), so that what follows lies under the hand." }
         if needs.contains(.near) { return "The hand shifts by a key here: the \(finger(now[0])) takes \(name), and the next notes lie under the other fingers." }

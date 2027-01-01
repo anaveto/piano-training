@@ -44,6 +44,14 @@ private extension Sheet {
     }
 }
 
+extension ExampleBook.Row {
+    /// A chain of chords goes on with a root that the signature has: who goes on "in the key of the signature" finds no other one.
+    var goesOnInKey: Bool {
+        guard more.count > 1, let last = (more[1] as? [[Any]])?.last, last.count > 1, let letter = last[0] as? Int, let semitones = last[1] as? Int else { return true }
+        return [0, 2, 4, 5, 7, 9, 11][letter] == semitones
+    }
+}
+
 extension Question {
     /// A question with one right answer of a few, or the notes with which a chain or a pattern goes on, on a tune or on a piece.
     mutating func ask(_ row: ExampleBook.Row) -> Bool {

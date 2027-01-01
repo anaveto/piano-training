@@ -13,8 +13,8 @@ struct Outcome: Codable, Equatable {
     var slips: [Slip] = []
     /// Of the notes in the bars that were played, the part that came.
     var share = 0.0
-    /// Quarter notes a minute, and how much faster the last third was than the first: 1 for the same.
-    var tempo = 0.0, drift = 1.0
+    /// Quarter notes a minute, and how much faster the last third was than the first: 1 for the same; nothing where the page changes the tempo, or too little was played to tell.
+    var tempo = 0.0, drift: Double?
     var seconds = 0.0
 
     var wentBack: Bool { slips.contains { $0.way == .back } }
@@ -48,6 +48,8 @@ struct Terrain {
     let bars: [Double]
     /// The chords after which time may pass: a fermata, a rest, the end of a section.
     private(set) var loose: Set<Int> = []
+    /// After its first beat the page asks for another tempo: a later one that is faster or slower may be as written.
+    let changesTempo: Bool
     /// Jumps that the page asks for: from the chord before a repeat sign to where it leads.
     private(set) var links: [(from: Int, to: Int)] = []
     /// The first and the last chord of what is to be played, and the one at which it ends after a da capo.
@@ -105,6 +107,8 @@ struct Terrain {
         (self.chords, self.firsts) = (chords, firsts + [notes.count])
         start = max(0, min(chords.count - 1, chords.partitioningPlace { $0.at >= bars[part.lowerBound] - 0.01 }))
         goal = max(start, part.upperBound < sheet.bars.count ? chord(bars[part.upperBound] - 0.02) ?? 0 : chords.count - 1)
+        // At the first beat it is the tempo of the whole.
+        changesTempo = part.contains { bar in sheet.bars[bar].signs?.contains { (bar > part.lowerBound || $0.tick > 0) && ($0.speed != nil || $0.name == "tempo" || Sheet.Sign.isTempo($0.text ?? "")) } == true }
         self.fine = fine.flatMap { $0 + 1 < sheet.bars.count ? chord(bars[$0 + 1] - 0.02) : nil }
     }
 
@@ -307,7 +311,7 @@ struct Judge {
         guard let usual = middle(steps) else { return (runs, moments, verdict) }
         verdict.tempo = usual > 0 ? 60 / usual : 0
         let third = steps.count / 3
-        if third >= 4, let early = middle(steps[..<third]), let late = middle(steps[(steps.count - third)...]), late > 0 { verdict.drift = early / late }
+        if third >= 4, !ground.changesTempo, let early = middle(steps[..<third]), let late = middle(steps[(steps.count - third)...]), late > 0 { verdict.drift = early / late }
 
         for index in steps.indices {
             let (a, b) = (moments[index], moments[index + 1]), isSame = a.run == b.run, way = isSame ? .on : runs[b.run].way
@@ -389,7 +393,10 @@ extension Sheet {
     /// The notes and the tempo, which count least.
     func more(_ verdict: Outcome, _ limits: Performing) -> String {
         let held = Double(limits.held) / 100
-        return "\(Int((100 * verdict.share).rounded())) of 100 notes. " + (verdict.drift > 1 + held ? "It got faster." : verdict.drift < 1 / (1 + held) ? "It got slower." : "The tempo held.")
+        return (["\(Int((100 * verdict.share).rounded())) of 100 notes."] + [verdict.drift.map { drift in
+            let way = drift > 1 ? "faster" : "slower", much = max(drift, 1 / drift)
+            return much > 1 + held ? "It got \(way)." : much > 1.05 ? "It got a little \(way)." : "The tempo held."
+        }].compactMap(\.self)).joined(separator: " ")
     }
 }
 

@@ -25,11 +25,11 @@ enum OthersStep: String, CaseIterable, Codable, Identifiable {
         case .goesOn: "Some bars are covered: let them go, and come back in on time. The other part never waits."
         case .entries: "You play alone before the singer comes in, or you count bars and come in yourself."
         case .changes: "The singer slows down, speeds up and holds notes where the page says so. You follow."
-        case .free: "The singer breathes and stretches as singers did on nine recordings of Schubert's Winterreise. The page does not say where."
+        case .free: "The singer takes time as singers did on nine recordings of Schubert's Winterreise. The page does not say where."
         case .balance: "The singer gets softer and louder. You stay a little softer, and follow."
         case .leads: "You set the tempo, and the app follows, though not all the way. The page asks you to slow down or to hold."
         case .turns: "You lead one phrase and follow in the next."
-        case .band: "Bass and drums with you: chords without their root, then chords that come early and stops, then four bars of your own in turns with the band."
+        case .band: "Bass and drums with you: chords mostly without their root, then chords that come early and stops, then four bars of your own in turns with the band."
         case .trouble: "The singer comes in late, skips a bar or goes back. You find each other again within a bar."
         }
     }
@@ -49,7 +49,7 @@ enum OthersStep: String, CaseIterable, Codable, Identifiable {
     /// What is new in a stage.
     func stage(_ number: Int) -> String {
         let all = switch self {
-        case .strict: ["easy songs and hymns", "all songs", "as close as players are who know each other"]
+        case .strict: ["easy songs and hymns", "all songs", "as close as trained players are"]
         case .goesOn: ["one bar is covered", "two bars are covered", "you do not see beforehand which"]
         case .entries: ["1 or 2 bars", "3 or 4 bars", "up to 8 bars, without a sign"]
         case .changes: ["half as much as a singer does", "as much as a singer does", "each time another amount"]
@@ -57,7 +57,7 @@ enum OthersStep: String, CaseIterable, Codable, Identifiable {
         case .balance: ["loud, then soft", "it changes every two bars", "it swells and fades"]
         case .leads: ["slow down once", "slow down, go on in tempo, and hold a note", "the app follows less"]
         case .turns: ["the page shows who leads", "the one who leads is freer", "only the first phrase is marked"]
-        case .band: ["chords without their root", "chords that come early, and stops", "four bars of your own in turns"]
+        case .band: ["chords mostly without their root", "chords that come early, and stops", "four bars of your own in turns"]
         case .trouble: ["once", "twice", "three times, in a whole song"]
         }
         return all[number - 1]

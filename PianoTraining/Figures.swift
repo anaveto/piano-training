@@ -11,6 +11,12 @@ import Foundation
         return names(drill).first(where: figuresInPieces.contains)
     }
 
+    /// The pieces show the pattern of the group itself, not only one like it: a double trill is no row of thirds.
+    static func isOwn(_ item: String) -> Bool {
+        let group = Drill.split(item)?.group ?? item
+        return Drill(group).map { name(group) == "\($0.material):\($0.form.short)" } ?? false
+    }
+
     /// The patterns that a group stands for, the nearest first.
     nonisolated static func names(_ drill: Drill) -> [String] {
         let own = drill.source, isMinor = own.isMinor, scale = isMinor ? "harmonic" : "major", triad = isMinor ? "m" : "M", form: Drill.Form

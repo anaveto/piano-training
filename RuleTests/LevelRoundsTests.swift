@@ -144,10 +144,10 @@ import Testing
 
     // MARK: Where a tempo stops
 
-    private func waller(_ step: Wall.Step) throws -> Waller {
+    private func waller(_ step: Wall.Step, _ kind: Wall.Kind = .direction) throws -> Waller {
         let settings = Settings()
         var wall = Wall(key: 7, tempo: 200, place: 4, hand: 0, day: 0)
-        (wall.step, wall.answer, wall.at, wall.table) = (step, .place, 4, [.init(kind: .direction), .init(kind: .joining)])
+        (wall.step, wall.answer, wall.at, wall.table) = (step, .place, 4, [.init(kind: kind), .init(kind: .joining)])
         let course = course(.technique, settings), own = Waller(Player(), statistics(), course, try #require(course.walled("major:run", wall)), wall, isAsked: false)
         own.start(settings, waiting: false)
         return own
@@ -163,6 +163,13 @@ import Testing
         let own = try waller(.groups), before = try #require(own.timing?.tempo)
         own.skip(.hard)
         #expect(own.timing?.tempo == before * 2 / 3 && own.phase == .place && !own.isDone)
+        own.stop()
+    }
+
+    /// A leap lies between two groups: one ends with the note before it, the next begins with the note it reaches.
+    @Test func groupsAroundALeap() throws {
+        let own = try waller(.groups, .leap), ticks = own.line.moments[0].map(\.tick)
+        #expect(own.groups.count == 2 && own.groups.first?.upperBound == ticks[3] && own.groups.last?.lowerBound == ticks[4])
         own.stop()
     }
 

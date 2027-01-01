@@ -71,7 +71,7 @@ final class Passage {
         /// Where the rhythm is free: the style that it has to have, from tick to tick; and of "One song, three styles" all of them.
         var feels: [Feel] = [], round: Style.Round?
         /// A page of numbers in place of the staves (ChartView.swift): each bar with its chords, also by their names.
-        var chart: [(tick: Int, names: [String], chords: [String])] = []
+        var chart: [(tick: Int, names: [String], chords: [String], strokes: [Int])] = []
         /// From memory: the ticks of the symbols that are hidden until their chord was due.
         var hidden: Set<Int> = []
         /// Where any octave is right, the one with the least way from the chord before is.

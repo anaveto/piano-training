@@ -178,9 +178,9 @@ struct WallStage: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(change.fingers == nil ? (waller.wall.answer == .all ? "In all of it: " : "") + change.kind.change : "Other fingers there: \(waller.words ?? ""). They stand on the page.").bold()
                     ForEach(Array(change.kind.steps.enumerated()), id: \.offset) { Text("\($0.offset + 1). \($0.element)") }
-                    Text("You notice it yourself: " + change.kind.sign.prefix(1).lowercased() + change.kind.sign.dropFirst())
+                    Text("Aim for this: " + change.kind.sign.prefix(1).lowercased() + change.kind.sign.dropFirst())
                     Text("The app hears the result, not the movement. If it hurts, stop and rest.").foregroundStyle(.secondary)
-                    Link("Read more: Neil Stannard, pianotechniques.org", destination: change.kind.page).font(.callout)
+                    Link("Read more: " + change.kind.source.name, destination: change.kind.source.page).font(.callout)
                 }
                 .font(.body).fixedSize(horizontal: false, vertical: true).frame(maxWidth: 560, alignment: .leading)
             }

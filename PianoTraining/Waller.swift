@@ -300,7 +300,7 @@ final class Waller {
         case .groups: alone()
         case .rest:
             let left = wall.table.count - wall.change - 1
-            say("The limit still stands after \(tried). Now it rests for \(counted(wall.away, "day")), as long as \(rule.rest) of your turns with it take: that often helps more than another try. \(left > 0 ? "If it stands after that, too, something else comes: there \(left == 1 ? "is one more thing" : "are \(left) more things") to try." : "Then it comes back.")")
+            say("The limit still stands after \(tried). Now it rests for \(counted(wall.away, "day")), as long as \(rule.rest) of your turns with it take: a rest is tried in place of another change. \(left > 0 ? "If it stands after that, too, something else comes: there \(left == 1 ? "is one more thing" : "are \(left) more things") to try." : "Then it comes back.")")
         default: say("The limit still stands after \(tried) and a rest: that is all the app has for it. The goal stays. It comes every \(counted(wall.away, "day")) now, up to the tempo that is clean and past it when it can. If it still stops after \(counted(rule.turns, "turn")), the place is looked for anew: it may be another one by then.")
         }
         if !wall.isSaid {
@@ -697,7 +697,7 @@ final class Waller {
         case .direction: return cut(index - 1, index - 1)
         case .joining: return cut(index, index)
         case .wide: return cut(index - 1, index)
-        case .leap: return cut(index - 2, index - 1)
+        case .leap: return cut(index - 1, index)
         default: return [place]
         }
     }

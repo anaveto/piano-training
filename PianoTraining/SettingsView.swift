@@ -1248,7 +1248,7 @@ struct WallRules: Rowed {
             Section {
                 Number("Turns without a gain", "So many times with an exercise, one after the other, it got no faster. A turn is a day on which you play it, whether you play every day or twice a week.", usual: first.turns, $settings.wall.turns, 3...30) { "\($0) turns" }
                 Number("A gain is at least", "How much faster than before it has to have been clean.", usual: first.gain, $settings.wall.gain, 1...20) { "\($0)%" }
-                Number("At the same place on", "In so many of these turns it went wrong at the same place. Slips fall anywhere.", usual: first.days, $settings.wall.days, 1...max(1, rule.turns)) { counted($0, "turn") }
+                Number("At the same place on", "In so many of these turns it went wrong at the same place. A single slip does not show that.", usual: first.days, $settings.wall.days, 1...max(1, rule.turns)) { counted($0, "turn") }
                 Number("Only mistakes near the limit", "What goes wrong slower than this does not count here.", usual: first.near, $settings.wall.near, 50...100, step: 5) { "from \($0)% of it" }
                 Number("Clean below the limit", "Otherwise the exercise is not learned yet, and needs time.", usual: first.clean, $settings.wall.clean, 50...100, step: 5) { "\($0) of 100 times" }
                 Number("Below the limit means", nil, usual: first.below, $settings.wall.below, 50...100, step: 5) { "up to \($0)% of it" }

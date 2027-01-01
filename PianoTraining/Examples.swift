@@ -196,7 +196,7 @@ extension Question {
         // The help goes step by step: its notes are gathered, then it is named, then it is to be found in a passage without any mark.
         func bar(_ row: ExampleBook.Row) -> Int { row.more.count > 11 ? row.more[11] as? Int ?? 0 : 0 }
         let sought = kind == .made && level >= 7 ? ExampleBook.shared.row(kind, rest, most: level, sharps: sharps) { bar($0) > 0 } : nil
-        guard let (row, extract, signs) = sought ?? ExampleBook.shared.row(kind, rest, most: level, sharps: sharps, where: { kind != .suits || suits($0, in: key) }) else { return nil }
+        guard let (row, extract, signs) = sought ?? ExampleBook.shared.row(kind, rest, most: level, sharps: sharps, where: { kind == .suits ? suits($0, in: key) : kind != .carry || $0.goesOnInKey }) else { return nil }
         let isWhole = kind == .home || kind == .moved || kind == .modal
         out.example = Example(id: row.id, extract: extract, key: MusicKey(rawValue: signs + (row.isMinor ? 22 : 7)), marked: isWhole ? nil : row.from..<row.to, isNote: kind == .foreign)
         let isOfKind = [.chain, .carry, .pattern, .swap, .modal, .modern, .subject, .long].contains(kind)

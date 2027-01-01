@@ -77,7 +77,7 @@ struct Finding: Codable, Equatable {
         var isPlayed: Bool { [.loud, .covered, .pedal, .tempo].contains(self) }
     }
 
-    /// The items of each step, the mistakes that players make most often first: up to the two hands as beginners make them, then as a pianist on stage.
+    /// The items of each step, in an order of the app's own.
     static let all: [String] = Step.allCases.flatMap { step in
         let kinds: [String] = switch step {
         case .which, .place: ["missed", "wrong"]

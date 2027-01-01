@@ -27,7 +27,7 @@ extension Course {
         switch subject {
         case .harmony, .solo, .leads: group(item)
         case .chords: kind(of: item)
-        // The kinds of mistakes of a step follow each other by how often they are made, not by how hard they are to hear.
+        // The kinds of mistakes of a step are not one harder than the other.
         case .mistakes: part(of: item)
         default: item
         }

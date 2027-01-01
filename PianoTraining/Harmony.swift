@@ -34,12 +34,13 @@ struct Numeral: Hashable {
         return (off < 0 ? "♭" : off > 0 ? "♯" : "") + "\(own.letter + 1)"
     }
 
-    /// "1 5 6- 4", as bands in Nashville write it. In minor the home chord is 6-, so that the same chords have the same numbers in major and in minor.
+    /// "1 5⁷ 6- 4", as bands in Nashville write it: figures of the chord stand high, so that 5⁷ is no 57. In minor the home chord is 6-, so that the same chords have the same numbers in major and in minor.
     func number(isMinor: Bool) -> String {
         func place(_ letter: Int, _ semitones: Int) -> String { Self.place(letter, semitones, isMinor: isMinor) }
         let name = type.rawValue, kind = name.hasPrefix("dim") ? "°" + name.dropFirst(3) : name.hasPrefix("m") && !name.hasPrefix("maj") ? "-" + name.dropFirst() : name
         let low = bass.flatMap { bass in type.intervals.first { $0.letters + 1 == bass } ?? type.intervals.last }
-        return place(letter, semitones) + kind + (low.map { "/" + place((letter + $0.letters) % 7, (semitones + $0.semitones) % 12) } ?? "")
+        let high = String(kind.map { $0.wholeNumberValue.map { Array("⁰¹²³⁴⁵⁶⁷⁸⁹")[$0] } ?? $0 })
+        return place(letter, semitones) + high + (low.map { "/" + place((letter + $0.letters) % 7, (semitones + $0.semitones) % 12) } ?? "")
     }
 
     init(letter: Int, semitones: Int, type: ChordType) { (text, self.letter, self.semitones, self.type, beats) = ("", letter, semitones, type, 4) }

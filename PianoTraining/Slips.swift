@@ -21,11 +21,12 @@ struct Slips {
     /// The moments at which something is struck.
     private let moments: [Int]
 
-    /// Nothing where the music has signs whose playing is a matter of taste.
+    /// Nothing where the music has signs whose playing is a matter of taste, or where the page itself asks for a halt or another tempo: that would be no mistake.
     init?(_ piece: Piece, hand: Int?, tempo: Int) {
         let own = piece.notes.indices.filter { piece.notes[$0].key > 0 && piece.notes[$0].end > piece.notes[$0].start && (hand == nil || piece.notes[$0].staff == hand) }
         let shortest = own.map { piece.notes[$0].end - piece.notes[$0].start }.min() ?? 0, times = Set(own.map { piece.notes[$0].start }).sorted()
-        guard times.count >= 5, own.count <= 120, shortest >= 60, piece.swings.isEmpty, !piece.notes.contains(where: { [.grace, .ornament, .rolled].contains($0.touch) }),
+        guard times.count >= 5, own.count <= 120, shortest >= 60, piece.swings.isEmpty, !piece.notes.contains(where: { [.grace, .ornament, .rolled].contains($0.touch) || $0.marks.contains(.fermata) }),
+              !piece.lines.contains(where: { $0.words.contains { $0.parts.contains { Sheet.Sign.isTempo($0.text) } } }),
               !piece.lines.contains(where: { $0.glyphs.contains { Self.accents.contains($0.code) } }) else { return nil }
         // Fast notes are heard one by one.
         (self.piece, self.hand, moments, tick) = (piece, hand, times, max(60 / Double(tempo) / Double(Piece.quarter), 0.14 / Double(shortest)))
@@ -40,12 +41,12 @@ struct Slips {
 
     /// A little uneven, as a hand is; the tune above the rest, and as loud as the page says.
     private func played(_ own: [Int]) -> [Stroke] {
-        let asked = Expression.asked(piece.signs, ticks: piece.ticks), hands = Dictionary(grouping: own) { [piece.notes[$0].staff, piece.notes[$0].start] }
+        let hasTune = hasTuneAbove, asked = Expression.asked(piece.signs, ticks: piece.ticks), hands = Dictionary(grouping: own) { [piece.notes[$0].staff, piece.notes[$0].start] }
         return hands.values.flatMap { chord -> [Stroke] in
             let off = Double.random(in: -0.006...0.006), top = chord.map { piece.notes[$0].key }.max()!
             return chord.map { index in
-                let note = piece.notes[index], isTune = note.key == top && (note.staff == 0 || hand != nil), isFirst = part(note.start).isFirst
-                let loud = (asked(note.staff, note.start) ?? 58) + (isTune ? 8 : note.staff == 0 ? -5 : -9) + (isFirst ? 3 : 0) + Double.random(in: -2...2)
+                let note = piece.notes[index], isTune = note.key == top && (note.staff == 0 || hand != nil), isEven = hand == nil && !hasTune, isFirst = part(note.start).isFirst
+                let loud = (asked(note.staff, note.start) ?? 58) + (isEven ? 0 : isTune ? 8 : note.staff == 0 ? -5 : -9) + (isFirst ? 3 : 0) + Double.random(in: -2...2)
                 let from = Double(note.start) * tick, length = Double(note.end - note.start) * tick
                 var end = from + (note.touch == .staccato ? 0.5 * length : note.touch == .legato ? length + 0.01 : 0.95 * length)
                 if let pedal = pedals.first(where: { Double($0.from) * tick <= end && end < Double($0.to) * tick }) { end = Double(pedal.to) * tick }
@@ -195,9 +196,19 @@ struct Slips {
         }
     }
 
+    /// The tune is surely in the right hand: it plays single notes, mostly on the beats, too, and the left hand has chords, or no fewer notes than the tune. A tune in the left hand has chords above it
+    /// or between its beats, as in Schumann's "The Happy Farmer"; where it cannot be told, both hands are equally loud and neither covers the other.
+    private var hasTuneAbove: Bool {
+        func chords(_ staff: Int) -> [Int: Int] { piece.notes.filter { $0.staff == staff && $0.key > 0 && $0.end > $0.start }.reduce(into: [:]) { $0[$1.start, default: 0] += 1 } }
+        let right = chords(0), left = chords(1), beats = piece.begins.dropLast().filter { $0 >= 0 }
+        guard !right.isEmpty, !left.isEmpty else { return false }
+        let isLine = 2 * right.values.count { $0 == 1 } >= right.count, isOnBeat = 2 * beats.count { right[$0] != nil } >= beats.count
+        return isLine && isOnBeat && (2 * left.values.count { $0 > 1 } >= left.count || left.count >= right.count)
+    }
+
     /// The left hand over the tune of the right one.
     private func covered(_ strokes: [Stroke]) -> [Made] {
-        guard hand == nil, (0...1).allSatisfy({ staff in strokes.filter { $0.staff == staff }.count >= 4 }) else { return [] }
+        guard hand == nil, hasTuneAbove, (0...1).allSatisfy({ staff in strokes.filter { $0.staff == staff }.count >= 4 }) else { return [] }
         return [22, 30, 40].map { more in
             let all = strokes.map { stroke -> Stroke in
                 var stroke = stroke

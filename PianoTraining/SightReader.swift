@@ -2100,7 +2100,8 @@ final class SightReader {
             let library = Library.shared, piece = try library.piece(row.extract, in: row.key), tempo = settings.autoTechnique ? Figures.tempo(course.speed(group), row) : settings.technique.tempo, free = isFree
             var own = settings
             (own.options.rhythmOnly, own.options.hands, own.options.transposes, own.options.sings) = (false, 2, false, false)
-            let caption = "\(drill.name.capitalizedFirst) in a real piece\n\(library.title(row.extract)) · \(free ? "in free tempo" : "\(tempo) quarter notes a minute")"
+            let named = Figures.isOwn(group) ? "\(drill.name.capitalizedFirst) in a real piece" : "Like “\(drill.name)”, in a real piece"
+            let caption = "\(named)\n\(library.title(row.extract)) · \(free ? "in free tempo" : "\(tempo) quarter notes a minute")"
             let passage = try lying(Passage(piece, own, tempo: tempo, caption: caption, item: "\(group):\(row.key.rawValue)", extract: (row.id, library.work(row.extract).style, row.level)))
             (lastPiece, pieced[passages.count]) = (row.id, group)
             return passage

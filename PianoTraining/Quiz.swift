@@ -56,7 +56,7 @@ struct Quiz: Codable, Equatable {
                                     "goes": "Notes that want to go on", "ornament": "Ornaments", "sign": "Signs", "word": "Words on the page", "repeats": "Repeats and jumps",
                                     "onward": "Going on with several chords", "between": "A dominant in between",
                                     "chain": "Chains of chords", "carry": "Carrying a chain or a pattern on", "pattern": "Patterns higher or lower", "swap": "Chords with a task", "modal": "Scales of whole passages",
-                                    "modern": "Harmony after 1900", "subject": "Fugues, inventions, canons", "long": "Long forms"][rawValue]! }
+                                    "modern": "New harmony", "subject": "Fugues, inventions, canons", "long": "Long forms"][rawValue]! }
         var details: String {
             ["side": "two notes: is the second one higher, lower or the same", "voices": "two lines together, first side by side, then each its own way", "mode": "one after the other up to the octave, from major to the blues scale", "name": "as F♯ or B♭, in any octave",
              "staff": "one written note on the lines and between them, treble and bass clef", "interval": "two notes, up, down or together", "degree": "one note after a cadence that gives the key", "chord": "the kind and which note is the lowest",
@@ -73,7 +73,7 @@ struct Quiz: Codable, Equatable {
              "section": "the bridge, or the first part again",
              "goes": "the leading note and the seventh, played on", "ornament": "trills, turns, rolled chords and small notes, played", "sign": "what a sign asks of the hand", "word": "what rit. or dolce asks for", "repeats": "the bar that comes next",
              "onward": "a tune that stops, and its next two or three chords", "between": "two chords of a tune, and the dominant that leads from one to the other",
-             "chain": "roots that all move in the same way", "carry": "the next root, or the next notes", "pattern": "bars that come again on other notes", "swap": "substitutes, borrowed and passing chords", "modal": "natural minor, Dorian or Mixolydian",
+             "chain": "roots that all move in the same way", "carry": "the next root, or the next notes", "pattern": "bars that come again on other notes", "swap": "substitutes, borrowed and passing chords", "modal": "major, minor, Dorian, Mixolydian and others",
              "modern": "fourths, clusters, whole tones", "subject": "where the second voice begins", "long": "sonatas, dances, rondos and variations"][rawValue]!
         }
     }

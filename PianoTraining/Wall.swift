@@ -241,7 +241,7 @@ extension Wall {
             switch self {
             case .grouped: ["Only one group, up to the beat, and stop there.", "Group after group, with a rest on each beat.", "All of it slowly, without the rests."]
             case .beat: ["Say it in time, without the piano.", "Only the last notes before the strong beat, and that beat.", "The whole group, slowly."]
-            case .common: ["Hold the first chord, and touch the new keys of the second one without a sound.", "The two chords, slowly, as often as you like.", "The same without looking at your hand."]
+            case .common: ["Hold the keys that both chords have, let go of the others, and touch the new ones without a sound.", "The two chords, slowly, as often as you like.", "The same without looking at your hand."]
             default: ["Only the movement, two notes long: on the closed lid, or in the air.", "The same two notes on the keys.", "The whole group, slowly. The movement may be larger than it will be later."]
             }
         }
@@ -268,20 +268,20 @@ extension Wall {
         /// What to do in another way.
         var change: String {
             switch self {
-            case .octaves: "Take 1 and 5 for every octave, on black keys, too. The hand goes in one curve over the whole group, instead of up and down for each octave."
-            case .chords: "Begin a group with the chord that has the most notes. Between two chords the hand closes."
+            case .octaves: "Take 1 and 5 for every octave, on black keys, too; other teachers take 4 there. The hand goes in one curve over the whole group, instead of up and down for each octave."
+            case .chords: "Between two chords the hand lets go for a moment."
             case .shake: "Forearm and finger turn to the same side, a little. The turn plays the note, not the finger alone."
-            case .leap: "The note before the leap sends the hand off: play it to its end, and look at the key where you will land before you go. The leap belongs to the group that begins with that note."
-            case .turn: "The thumb does not reach under the hand. It stays behind the finger that plays, and the arm carries the hand on, until the thumb is over its key."
+            case .leap: "The note before the leap sends the hand off: play it to its end, and look at the key where you will land before you go. It is the last note of its group; the next group begins where you land."
+            case .turn: "The thumb does not reach under the hand. It stays behind the finger that plays, and the arm carries the hand on, until the thumb is over its key. Where a finger goes over the thumb, the thumb stays on its key like a hinge, and the hand turns over it to its new place."
             case .same: "Another finger each time the key comes again: begin the group with the thumb, 1 3 2 or 1 4 3 2."
             case .wide: "The hand does not stay open. It closes after each note and moves to the next one. The wide step lies between two groups, not inside one."
             case .direction: "The group ends on the note where the line turns, and the next one begins there."
             case .black: "The hand goes in towards the black keys before a short finger needs one, and out again after it."
-            case .fingers: "The arm stands behind the finger that plays, the hand slightly turned towards it. The group ends on the next beat."
+            case .fingers: "The arm stands behind the finger that plays. Hand and forearm turn a little towards it together, without a bend at the wrist. The group ends on the next beat."
             case .joining: "Play each group with the first note of the next one. Touch that last key without a sound first; then play it and go on from there."
-            case .together: "In this group two or three notes have to fall together. Play only those with both hands; then all the others with them."
+            case .together: "Play only the notes that fall together, with both hands; then all the others with them."
             case .beat: "The group does not begin on the strong beat: it goes there. Say its notes aloud up to the next strong beat, with the weight on that one, then play them like that."
-            case .common: "The keys that both chords have stay down. Only the others move, each to the nearest key of the next chord, and they move while the first chord still sounds."
+            case .common: "The keys that both chords have stay down. Only the others move, each to the nearest key of the next chord."
             case .grouped: "The groups do not begin on the beat. Each one begins with the note after it and goes to the next beat. Hear it in these groups, and play it like that."
             }
         }
@@ -289,7 +289,7 @@ extension Wall {
         var short: String {
             switch self {
             case .octaves: "one curve over the octaves"
-            case .chords: "the hand closes between the chords"
+            case .chords: "the hand lets go between the chords"
             case .shake: "forearm and finger turn together"
             case .leap: "the note before the leap sends the hand off"
             case .turn: "the thumb stays behind the finger that plays"
@@ -317,7 +317,7 @@ extension Wall {
             case .wide: "Between the two notes the hand feels small."
             case .direction: "The note where it turns has no accent of its own."
             case .black: "No finger has to bend to find its key."
-            case .fingers: "The fourth finger’s note is as loud as the others."
+            case .fingers: "The note of each finger is as loud as the others."
             case .joining: "No gap is heard at the beat."
             case .together: "Both hands sound like one key."
             case .beat: "The next strong beat comes by itself."
@@ -325,19 +325,22 @@ extension Wall {
             case .grouped: "The note on the beat is where you arrive, not where you begin."
             }
         }
-        /// The page of the teacher from whom it comes, Neil Stannard, who studied with Dorothy Taubman.
-        var page: URL {
-            URL(string: "https://www.pianotechniques.org/" + {
-                switch self {
-                case .turn: "2015/07/speed-at-piano.html"
-                case .same, .black: "2013/07/fingering-repost.html"
-                case .direction, .joining, .beat, .grouped: "2011/07/on-grouping-notes.html"
-                case .octaves, .fingers, .shake: "2026/12/weak-fourth-finger-and-what-about.html"
-                case .chords, .common: "2022/04/birds-of-feather-technical-grouping-of.html"
-                case .wide, .leap: "search?q=leaps&max-results=20"
-                case .together: "2024/07/teaching-piano-at-early-grades-all.html"
-                }
-            }())!
+        /// Where it was looked up, and by whom: most of it Neil Stannard, who studied with Dorothy Taubman.
+        var source: (name: String, page: URL) {
+            let (name, page) = switch self {
+            case .turn: ("Neil Stannard, pianotechniques.org", "https://www.pianotechniques.org/2015/07/speed-at-piano.html")
+            case .same: ("Neil Stannard, pianotechniques.org", "https://www.pianotechniques.org/2013/07/fingering-repost.html")
+            case .direction, .joining, .wide: ("Neil Stannard, pianotechniques.org", "https://www.pianotechniques.org/2011/07/on-grouping-notes.html")
+            case .octaves, .fingers: ("Neil Stannard, pianotechniques.org", "https://www.pianotechniques.org/2026/12/weak-fourth-finger-and-what-about.html")
+            case .leap: ("Neil Stannard, pianotechniques.org", "https://www.pianotechniques.org/search?q=leaps&max-results=20")
+            case .black: ("Golandsky Institute, on the Taubman approach", "https://www.golandskyinstitute.org/resources/")
+            case .shake: ("Taubman Technique: Basic Principles", "https://static1.squarespace.com/static/5bce3b37755be226157218fc/t/625cfb936748d17246ec1564/1650260883971/Taubman+Technique:+Basic+Principles+(Handout.English).2022_ASOTA.pdf")
+            case .chords: ("University of Nebraska, for small hands", "https://digitalcommons.unl.edu/musicpresentations/1/")
+            case .common: ("Open Music Theory, jazz voicings", "https://viva.pressbooks.pub/openmusictheory/chapter/jazz-voicings/")
+            case .together: ("Melissa Harris Piano Studio", "https://www.melissaharrispianostudio.com/post/how-to-get-the-hands-to-work-together")
+            case .beat, .grouped: ("The Well-Tempered Clavier, a walk through the fugue in C minor", "https://www.informance.biz/content/pages/10-the-well-tempered-clavier-part-1/55-walkthrough-prelude-and-fugue-no-2-in-c-minor-2")
+            }
+            return (name, URL(string: page)!)
         }
         /// Two groups share the note at which they meet, or the second one begins with it.
         var shares: Bool { self == .direction || self == .joining }
@@ -350,7 +353,8 @@ extension Wall {
         var out: Set<Kind> = []
         func isBlack(_ keys: [Int]) -> Bool { keys.contains(where: Fingers.isBlack) }
         func isOctave(_ keys: [Int]) -> Bool { keys.count > 1 && keys.max()! - keys.min()! == 12 }
-        if !Set(now).isDisjoint(with: last) { out.insert(.same) }
+        // A key that two chords share keeps its finger: another one each time is for a single key.
+        if now.count == 1, now == last { out.insert(.same) }
         if max(now.max()!, last.max()!) - min(now.min()!, last.min()!) > (now.count + last.count > 2 ? 14 : 12) { out.insert(.leap) }
         if now.count > 1, last.count > 1 { out.insert(isOctave(now) && isOctave(last) ? .octaves : .chords) }
         if now.count == 1, last.count == 1 {
@@ -363,7 +367,8 @@ extension Wall {
             if fingers == nil, row.count > 5, step != 0, (0..<5).allSatisfy({ (row[$0] - row[$0 + 1]) * step > 0 }) { out.insert(.turn) }
         }
         if let fingers, Fingering.needs(moments, fingers, hand)[at].contains(.turn) { out.insert(.turn) }
-        if isBlack(now) != isBlack(last) { out.insert(.black) }
+        // A long finger lies on a black key by itself: the hand goes in for the thumb and the fifth finger.
+        if isBlack(now) != isBlack(last), fingers.map({ !Set($0[isBlack(now) ? at : at - 1]).isDisjoint(with: [0, 1, 5]) }) ?? true { out.insert(.black) }
         return out.isEmpty ? [.fingers] : Kind.allCases.filter(out.contains)
     }
 }
