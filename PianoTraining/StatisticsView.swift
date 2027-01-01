@@ -59,10 +59,9 @@ struct TallyRow: View {
         let name: Double, number: Double, most: Int
 
         init(_ rows: [(name: String, tally: Tally)], _ type: DynamicTypeSize) {
-            let size = UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(min(type, Self.largest)))).pointSize
-            func widest(_ words: [String], _ font: UIFont) -> Double { words.map { ($0 as NSString).size(withAttributes: [.font: font]).width.rounded(.up) + 1 }.max() ?? 0 }
-            name = widest(rows.map(\.name), .boldSystemFont(ofSize: size))
-            number = widest(rows.map(\.tally.wrong), .monospacedDigitSystemFont(ofSize: size, weight: .regular))
+            let size = UIFont.size(.subheadline, min(type, Self.largest))
+            name = UIFont.boldSystemFont(ofSize: size).widest(rows.map(\.name))
+            number = UIFont.monospacedDigitSystemFont(ofSize: size, weight: .regular).widest(rows.map(\.tally.wrong))
             most = max(1, rows.map(\.tally.count).max() ?? 1)
         }
     }
@@ -101,6 +100,17 @@ struct TallyRow: View {
         .frame(minWidth: 80, idealWidth: 80, maxWidth: .infinity).frame(height: 20)
     }
     private var number: some View { Text(tally.wrong).monospacedDigit().foregroundStyle(.secondary).lineLimit(1).frame(width: table.number, alignment: .trailing) }
+}
+
+extension UIFont {
+    /// How large a style of text is.
+    static func size(_ style: TextStyle, _ type: DynamicTypeSize) -> Double {
+        preferredFont(forTextStyle: style, compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(type))).pointSize
+    }
+    /// The width of the widest of them in one line.
+    func widest(_ texts: [String]) -> Double { texts.map { ($0 as NSString).size(withAttributes: [.font: self]).width.rounded(.up) + 1 }.max() ?? 0 }
+    /// The same of their words: with less room than this one of them would break.
+    func widestWord(_ texts: [String]) -> Double { widest(texts.flatMap { $0.split(separator: " ").map(String.init) }) }
 }
 
 /// The progress of a training above its own page.

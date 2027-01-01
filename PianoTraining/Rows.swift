@@ -153,6 +153,20 @@ struct Labeled<Content: View>: Row {
     }
 }
 
+#if !RULES
+/// What is known of something: its name and the value beside it. Wider than a whole row they stand under each other, and what is still too long goes on in the next line.
+struct Fact: View {
+    let name: Text, value: Text
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) { name; value }
+            VStack(alignment: .leading, spacing: 2) { name; value }.lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+#endif
+
 /// The number beside a stepper. A tap on it opens a field, to type it.
 struct TypedNumber: View {
     let name: String, text: String
