@@ -292,17 +292,17 @@ extension Bank {
 
 extension Reading {
     /// In a few words, or by the name that it was saved under.
-    func name(_ saved: [String: Reading]) -> String {
+    func name(_ saved: [String: Reading], of all: [String]? = nil) -> String {
         if let name = saved.first(where: { $0.value == self })?.key { return name }
         let filters = (kinds.sorted() + metres.sorted() + marks.sorted()).joined(separator: ", ")
         guard let chosen else { return filters.isEmpty ? "Everything" : "Everything with \(filters)" }
-        let styles = Dictionary(grouping: Library.shared.works.map(\.place) + [Self.book]) { String($0.prefix { $0 != "/" }) }.mapValues(Set.init)
+        let styles = Dictionary(grouping: (all ?? Library.shared.works.map(\.place)) + [Self.book]) { String($0.prefix { $0 != "/" }) }.mapValues(Set.init)
         var names: [String] = []
         for (style, places) in styles.sorted(by: { $0.key < $1.key }) where !places.isDisjoint(with: chosen) {
-            names += style == "Exercises" ? ["Bach exercises"] : places.isSubset(of: chosen) ? [style] : Set(places.intersection(chosen).map { String($0.split(separator: "/")[1]) }).sorted()
+            names += style == "Exercises" ? ["Bach exercises"] : places.isSubset(of: chosen) ? [style] : Set(places.intersection(chosen).map { $0.split(separator: "/").dropFirst().dropLast().joined(separator: "/") }).sorted()
         }
-        let all = (names.isEmpty ? "Nothing" : names.count > 4 ? names.prefix(3).joined(separator: ", ") + " and \(names.count - 3) more" : names.joined(separator: ", "))
-        return all + (filters.isEmpty ? "" : " with \(filters)")
+        let said = (names.isEmpty ? "Nothing" : names.count > 4 ? names.prefix(3).joined(separator: ", ") + " and \(names.count - 3) more" : names.joined(separator: ", "))
+        return said + (filters.isEmpty ? "" : " with \(filters)")
     }
     @MainActor var isBookAlone: Bool { chosen == [Self.book] && hasBook || Library.shared.extracts.isEmpty }
 
