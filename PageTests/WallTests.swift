@@ -51,7 +51,7 @@ import Testing
 
     /// At a progression the groups are the changes from one chord to the next.
     @Test func atAProgression() async throws {
-        let app = try await open(.harmony, Drawn.across)
+        let app = try await open(.harmony, Drawn.across, #","harmony":{"isFree":false}"#)
         try await change(app, "Each change of chords by itself")
         try await app.close()
     }

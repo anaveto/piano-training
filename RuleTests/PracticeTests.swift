@@ -283,7 +283,7 @@ import Testing
 
     /// The block's time is over between two keys of a progression: it is put away with those that had their turn, so that what was learned counts and another one can come.
     @Test func aProgressionIsPutAwayWithItsBlock() async throws {
-        var settings = Settings(); (settings.practiceShort, settings.practiceBlock) = (1, 1)
+        var settings = Settings(); (settings.practiceShort, settings.practiceBlock, settings.harmony.isFree) = (1, 1, false)
         let day = Rounds([.harmony], settings), course = day.courses[.harmony]!, practice = day.practice
         practice.start(); day.begin()
         let part = try #require(practice.block?.part)
@@ -293,6 +293,18 @@ import Testing
         #expect(Speeds.shared.climbs(today: Course.id(harmony: group)).count < course.path.count { Harmony.group($0) == group })
         #expect(record.count == 1 && record.due > course.today())
         #expect(course.strength(part) > 0)
+    }
+
+    /// In free tempo there is nothing to put away: what was right in the block counts for its skill, and the next block brings others.
+    @Test func progressionsInFreeTempoFillTheirBlock() async throws {
+        var settings = Settings(); (settings.practiceShort, settings.practiceBlock) = (1, 1)
+        let day = Rounds([.harmony], settings), course = day.courses[.harmony]!, practice = day.practice
+        practice.start(); day.begin()
+        let part = try #require(practice.block?.part)
+        #expect(course.strength(part) == 0)
+        await day.play(1200) { practice.blocks.first?.share != nil }
+        #expect(practice.blocks.first?.share == 1 && course.strength(part) > 0 && Speeds.shared.climbs.isEmpty)
+        #expect((45...90).contains(practice.blocks[0].seconds), "\(practice.blocks[0].seconds) s")
     }
 
     /// Nothing was played: nothing to tell. All is right in a check-up of the ear: it ends by itself, and much is known at once. Asked for again, it comes first in Automatic practice.

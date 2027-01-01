@@ -166,14 +166,14 @@ The app shows a chord symbol, and the player plays the chord.
 
 ### Progressions
 
-Chords one after the other, in every key and in time.
+Chords one after the other, in every key, in free tempo. With “Free tempo” off they go by the metronome, and in a [style](#styles) always.
 
 - One chord, then two chords, then the 54 most frequent progressions of songs, blues and jazz.
 - Thirteen with a moving bass, such as V over its third, and nine that lead into another key and end there.
 - Twelve voicings: the root alone, the chord on its root, close, open, shell, guide tones, rootless, fourths, drop 2, upper structures and others. A 9, 11 or 13 that a symbol names is in the hand above the root.
 - The most frequent come first, each in the keys in which most songs have it. A progression opens once its chords can be read.
-- They are read from notes, from chord symbols, from numerals, or from numbers (`1 5 6- 4`). Without notes, each chord appears on the staff after its beat. The first chord may lie in any octave; from then on only the position nearest to the chord before is right, as that was played. The bass note may lie in any octave.
-- The app can play the bass, and it can play each progression first.
+- They are read from notes, from chord symbols, from numerals, or from numbers (`1 5 6- 4`). Without notes, each chord appears on the staff once it was found, or after a wrong key. The first chord may lie in any octave; from then on only the position nearest to the chord before is right, as that was played. The bass note may lie in any octave.
+- The app can play each progression first, and with the metronome it can play the bass.
 - "In a song" plays a tune that has the progression, first eight bars, then all of it, and the player adds the chords. Automatic practice does so for each progression that is firm.
 
 ### Styles

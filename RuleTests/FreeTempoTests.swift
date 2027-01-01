@@ -6,7 +6,8 @@ import Testing
     init() { begin() }
 
     /// Begun by the pedal, with one moment in three left out in time, so that free tempo comes again and again: the second, the fifth and so on, wherever they lie in the bar. Without a key at all it would be left alone, not failed.
-    private func failing(_ subject: Subject, _ saved: String = "{}") throws -> Sitting {
+    /// Progressions have rounds in time only with the metronome.
+    private func failing(_ subject: Subject, _ saved: String = #"{"harmony":{"isFree":false}}"#) throws -> Sitting {
         if subject == .passages {
             var work = Work(id: Pieces.newID(), sheet: sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 A4:4 B4:4 G4:4 | C5:1")]), source: .hand)
             work.excerpts = [Excerpt(id: work.id + "/1", bars: 0..<3)]
@@ -69,9 +70,24 @@ import Testing
         reader.stop()
     }
 
+    /// Leaving notes out and Transposing are played freely there, also where the app played them first: nothing is looked for. After the last note it stays until the player says that it is over, and then it counts.
+    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces"), arguments: [Subject.spare, .transposing], [false, true]) func thePlayerEndsIt(_ subject: Subject, _ listens: Bool) throws {
+        let own = try Sitting(subject, #"{"\#(subject == .spare ? "spare" : "transposing")":{"isFree":true,"listens":\#(listens)}}"#), reader = own.reader, number = listens ? 1 : 0, hand = own.hand
+        hand.ends = false
+        let passage = reader.passages[number], notes = passage.piece.notes, moments = Set(notes.indices.filter { passage.isPlayed($0) && notes[$0].key > 0 && notes[$0].end > notes[$0].start }.map { notes[$0].start }).count
+        hand.go(Clock.now + 300) { hand.free == (number, moments) }
+        #expect(hand.free == (number, moments) && moments > 3, "\(hand.free) of \(moments)")
+        hand.go(Clock.now + 3)
+        #expect(reader.playing == number && !passage.isDone && reader.asksDone && reader.answered == number)
+        hand.ends = true
+        try own.until { $0.reader.answered > number }
+        #expect(passage.score.count > 3 && passage.score.points == Double(passage.score.count) && passage.extras.isEmpty, "\(passage.id): \(passage.score)")
+        reader.stop()
+    }
+
     /// Before its first key the pedal pauses it, as it did while a count-off stood there; after the first key it says that the round is over. The button can say so at any time.
     @Test(arguments: [Subject.rhythm, .technique, .harmony]) func thePedalBeforeTheFirstKey(_ subject: Subject) throws {
-        let own = try Sitting(subject, "{}"), reader = own.reader
+        let own = try Sitting(subject, #"{"harmony":{"isFree":false}}"#), reader = own.reader
         own.hand.due = .infinity
         own.hand.go(Clock.now + 5)
         try #require(reader.passages[0].isFree)

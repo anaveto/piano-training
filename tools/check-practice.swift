@@ -380,7 +380,14 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                     case .harmony:
                         // Each progression gets easier with every time and in every key, up to somewhat more than what is wanted.
                         // The next key of the same one, as long as it has its turn (SightReader.chooseProgression).
-                        let item = course.begun ?? (course.isPlacing ? nil : goesOn.flatMap { course.climb(harmony: $0) == nil ? nil : $0 }) ?? course.next(), group = Harmony.group(item)
+                        let item = course.begun ?? (course.isPlacing || settings.harmony.isFree ? nil : goesOn.flatMap { course.climb(harmony: $0) == nil ? nil : $0 }) ?? course.next(), group = Harmony.group(item)
+                        if settings.harmony.isFree(item) {
+                            // In free tempo there is no tempo to reach: the chords are found the better, the more often the progression came, in whatever key.
+                            let skill = min(1.3, (plays[group] ?? player.speed / 250 * worse("\(block.subject.rawValue).\(course.part(of: item))")) * 1.02); plays[group] = skill; clock += 25
+                            result = attempt(60, 60 * skill * (course[item].shown ? 1 : 0.9))
+                            course.played(harmony: item, share: result); tried(item, result)
+                            break
+                        }
                         goesOn = group
                         let most = 1.3 * Double(course.goal(harmony: group)) / 60 / Harmony.pace(group)
                         var skill = plays[group] ?? player.speed / 250 * worse("\(block.subject.rawValue).\(course.part(of: item))")

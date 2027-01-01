@@ -80,7 +80,7 @@ struct Life { var found: Int?, turn: Int?, wall: Wall?, isRight = false, plays =
 @MainActor func go() async {
     Later.begin()
     let root = CommandLine.folder(1), players = CommandLine.arguments.count > 2 ? CommandLine.count(2) : 500
-    let settings = Settings(), rule = settings.wall, push = settings.push, group = "major:run"
+    let settings = { var own = Settings(); own.harmony.isFree = false; return own }(), rule = settings.wall, push = settings.push, group = "major:run"
     var day = 0, number = 0
     Settings().save()
     func course(_ subject: Subject = .technique, _ settings: Settings) -> Course {

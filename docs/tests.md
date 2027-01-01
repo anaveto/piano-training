@@ -34,7 +34,7 @@ A new rule gets a rule test, a new page a drawing. A page test by taps comes onl
     tools/rules.sh OUTPUT_DIR
     tools/rules.sh OUTPUT_DIR SessionTests HarmonyTests/minor
 
-It builds the scheme `Rules` and runs the suites in four groups beside each other, each with kept settings of its own; the last line says how many passed.
+It builds the scheme `Rules` and runs the suites in four groups beside each other, each with kept settings of its own; the last line says how many passed. A test that hangs is ended and named: it has computed for 300 s, or stood for as long. One that only waits for a core on a busy Mac goes on. After a change of `tools/rules.sh`: `python3 -I tools/rules_test.py`, 40 s, without Xcode.
 
 The target `RuleTests` compiles the app's own files for the Mac, with the engraving library and the music that lies in `PianoTraining/`. A new file of rules needs nothing. A new file with a page in it, or with something that only an iPad has, is named in the list "not in RuleTests" of the project file. Player, log and drawing are replaced by `tools/session/stubs.swift`, which the check programs use, too.
 

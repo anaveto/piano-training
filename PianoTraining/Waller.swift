@@ -513,7 +513,7 @@ final class Waller {
     private var name: String { own.id + "~place" }
 
     private func alone() {
-        guard let climb = Speeds.shared.climb(name, [wall.key], start: wall.tempo * rule.slow / 100, most: wall.top(rule), per: own.per, reads: false, settings.push) else {
+        guard let climb = Speeds.shared.climb(name, [wall.key], start: wall.tempo * rule.slow / 100, most: wall.top(rule), limit: Climb.unlimited, per: own.per, reads: false, settings.push) else {
             wall.due = course.today() + 1
             save(wall)
             return isDone = true

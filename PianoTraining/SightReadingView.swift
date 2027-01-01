@@ -167,7 +167,7 @@ struct Evenly: Rowed {
 /// How a session pushes the speed.
 struct Pushing: Rowed {
     @Binding var push: Push
-    static let about = "You work on one passage until it is done for the day. A new one: you read it once in free tempo, then it comes at the first tempo. After a mistake you play it in free tempo, so that your hands learn it right, and then slower: a new one at two thirds and at one third of the first tempo, one that you could play before at the tempo that was perfect. When it is perfect, it gets faster. After three failures in a row it rests until tomorrow."
+    static let about = "You work on one passage until it is done for the day. A new one: you read it once in free tempo, then it comes at the first tempo. After a mistake you play it in free tempo, so that your hands learn it right, and then slower: a new one at two thirds and at one third of the first tempo, one that you could play before at the tempo that was perfect. When it is perfect, it gets faster, up to 120 beats a minute, a real piece up to its own tempo. After three failures in a row it rests until tomorrow."
 
     var rows: some Part {
         let first = Settings.first.push

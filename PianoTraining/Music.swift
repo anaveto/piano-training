@@ -641,6 +641,12 @@ struct Settings: Codable, Equatable {
             if pedal == rightButton { rightButton = 66 }
         }
         let first = Settings()
+        // Before progressions came in free tempo what grows by itself went on up to 200 and 160: beyond 120 there is nothing to learn. A limit that the user set stays.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["harmony"] as? [String: Any])?["isFree"] == nil {
+            if harmony.most == 200 { harmony.most = first.harmony.most }
+            if solo.most == 200 { solo.most = first.solo.most }
+            if leads.most == 160 { leads.most = first.leads.most }
+        }
         // Until version 35 several trainings had these each for itself: what was set in one of them is now that of all.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["listens"] == nil {
             func own<Value: Equatable>(_ name: String, _ first: Value, _ trainings: [String] = ["harmony", "leads"]) -> Value { trainings.compactMap { (old[$0] as? [String: Any])?[name] as? Value }.first { $0 != first } ?? first }

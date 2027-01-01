@@ -36,15 +36,25 @@ extension Course {
     /// Notes a minute at which an exercise of Technique is done: what is set for a scale, less for chords, octaves and the like.
     func goal(_ group: String, _ variation: String? = nil) -> Int {
         // Five fingers in one place are done at half the speed of the scale: the scale itself is what comes next.
-        let half = Drill(group)?.form == .five ? 0.5 : 1
-        return Int((Double(settings.technique.most) * Self.ease(group) * half * (variation == nil ? 1 : 0.85)).rounded())
+        guard let own = Drill(group) else { return settings.technique.most }
+        let most = Double(settings.technique.most) * Self.ease(group) * (own.form == .five ? 0.5 : 1) * (variation == nil ? 1 : 0.85)
+        // What never has more notes to a beat is done where its beat ends.
+        return min(Int(most.rounded()), limit * Drill(group, speed: most, hand: nil, variation: variation).figure)
     }
+    /// Beats a minute at which all that is no real piece ends; more only where the user set a faster goal.
+    private var limit: Int {
+        switch subject { case .technique: max(Climb.fastest, settings.technique.most / 4); case .rhythm: max(Climb.fastest, settings.rhythm.most); case .harmony: max(Climb.fastest, settings.harmony.most); default: Climb.fastest }
+    }
+    /// A real piece goes on to its own tempo.
+    private func limit(_ exercise: Exercise) -> Int { subject == .passages && !Pieces.shared.isExercise(exercise.group) ? Climb.unlimited : limit }
     nonisolated static func ease(_ group: String) -> Double { Drill(group).map { $0.pace * pow(0.97, $0.source.level - 1) } ?? 1 }
 
     /// Each hand by itself once and both in its own key, which finds the tempo; then in every key. When that is done, with the bars around it, and by heart.
     private func passage(_ excerpt: String) -> [Exercise] {
         guard let (piece, own, _) = Pieces.shared.find(excerpt + ":heart") else { return [] }
-        let items = members[excerpt] ?? [], keys = items.compactMap { Int($0.split(separator: ":").last!) }, goal = piece.sheet.tempo
+        let items = members[excerpt] ?? [], keys = items.compactMap { Int($0.split(separator: ":").last!) }, metre = piece.sheet.time(at: own.bars.lowerBound)
+        // An exercise that was made is no piece: its tempo ends where that of all others does.
+        let goal = piece.isExercise == true ? min(piece.sheet.tempo, Int((Double(limit) * Piece.quarters(metre.beats, metre.unit)).rounded())) : piece.sheet.tempo
         func one(_ variation: String?, _ keys: [Int]) -> Exercise {
             Exercise(id: excerpt + (variation.map { "~" + $0 } ?? ""), group: excerpt, variation: variation, keys: keys, goal: goal)
         }
@@ -202,7 +212,7 @@ extension Course {
                 return .loudness
             }
             guard let own = next(in: part) else { continue }
-            if let climb = Speeds.shared.climb(own.id, open(own.id, own.keys), start: Int(start(own).rounded()), most: most(own.id, own.goal), per: per(own), reads: settings[practice: subject] != .off, isHeld: isHeld(own.id), push) {
+            if let climb = Speeds.shared.climb(own.id, open(own.id, own.keys), start: Int(start(own).rounded()), most: most(own.id, own.goal), limit: limit(own), per: per(own), reads: settings[practice: subject] != .off, isHeld: isHeld(own.id), push) {
                 log.notice("turn of \(part, privacy: .public)\(self.focus == nil ? ", the weakest with \((1000 * self.strength(part)).rounded() / 1000)" : "", privacy: .public): climb \(own.id, privacy: .public) \(climb.account, privacy: .public)")
                 return .climb(own, climb)
             }
@@ -217,7 +227,7 @@ extension Course {
         for part in focus.map({ [$0] }) ?? own where part != Area.dynamics {
             let all = exercises(in: part), had = all.filter { !Speeds.shared.climbs(today: $0.id).isEmpty }
             for own in had.isEmpty ? [all.last(where: isBegun) ?? all.first].compactMap({ $0 }) : had {
-                guard let climb = Speeds.shared.climb(anyway: own.id, own.keys, start: Int(start(own).rounded()), most: own.goal, per: per(own), had: skipped, push) else { continue }
+                guard let climb = Speeds.shared.climb(anyway: own.id, own.keys, start: Int(start(own).rounded()), most: own.goal, limit: limit(own), per: per(own), had: skipped, push) else { continue }
                 log.notice("\(own.id, privacy: .public) once more today: climb \(climb.account, privacy: .public)")
                 return .climb(own, climb)
             }
@@ -280,7 +290,7 @@ extension Course {
     /// A rhythm comes, the same bars each time, until it is put away for the day. Nothing if it was today.
     func climb(rhythm item: String) -> Climb? {
         let form = Self.split(form: item).form, id = Self.id(rhythm: item), isNew = form == nil ? isUnplayed(item) : !Speeds.shared.knows(id)
-        let climb = Speeds.shared.climb(id, [0], start: isNew || form != nil ? settings.push.firstTempo : Int(tempo(rhythm: item).rounded()), most: most(id, goal(rhythm: item)), reads: settings.rhythm.practice != .off, isHeld: isHeld(id), settings.push)
+        let climb = Speeds.shared.climb(id, [0], start: isNew || form != nil ? settings.push.firstTempo : Int(tempo(rhythm: item).rounded()), most: most(id, goal(rhythm: item)), limit: limit, reads: settings.rhythm.practice != .off, isHeld: isHeld(id), settings.push)
         log.notice("climb \(item, privacy: .public) \(climb?.account ?? "had its turn today", privacy: .public)")
         return climb
     }
@@ -302,7 +312,7 @@ extension Course {
         return Speeds.shared.climbs.filter { $0.key.hasPrefix(start) && $0.value.day == today() && !$0.value.isOver }.keys.sorted().lazy.map { key in
             let own = key.dropFirst(start.count).split(separator: ":"), name = own.dropLast().joined(separator: ":"), item = Self.split(form: name).item
             return (name: name, item: self.subject == .harmony ? "\(item):\(own.last ?? "")" : item)
-        }.first { own in path.contains(own.item) && area.map { part(of: own.item) == $0 } != false }?.name
+        }.first { own in (subject != .harmony || !settings.harmony.isFree(own.name)) && path.contains(own.item) && area.map { part(of: own.item) == $0 } != false }?.name
     }
     /// One was begun and is not put away.
     var isPushing: Bool { begun != nil }
@@ -333,10 +343,10 @@ extension Course {
 
     nonisolated static func id(fingers item: String) -> String { "fingers/" + item }
 
-    /// Fingers that were found come back on another day, faster while they are clean, until the first mistake. `tempo`: at which they were clean when they were found. Nothing if it was today.
+    /// Fingers that were found come back on another day, faster while they are clean, until the first mistake, up to the tempo of the passage. `tempo`: at which they were clean when they were found. Nothing if it was today.
     func climb(fingers item: String, tempo: Int, goal: Int) -> Climb? {
         let id = Self.id(fingers: item), most = max(Climb.slowest + 1, goal)
-        return Speeds.shared.climb(id, [0], start: max(Climb.slowest, tempo * 3 / 4), most: self.most(id, most), isHeld: isHeld(id), settings.push)
+        return Speeds.shared.climb(id, [0], start: max(Climb.slowest, tempo * 3 / 4), most: self.most(id, most), limit: Climb.unlimited, isHeld: isHeld(id), settings.push)
     }
 
     /// It was put away for today.
@@ -361,6 +371,12 @@ extension Course {
         let group = Self.split(form: name).item, known = path.filter { Harmony.group($0) == group && !later.contains($0) }.compactMap { Harmony.key($0)?.rawValue }
         return open(Self.id(harmony: name), known.isEmpty ? keys(harmony: name) : known)
     }
+    /// In free tempo one that goes well comes with the numerals alone, note by note, or with the left hand of a piece: that one is music with a beat, and is worked with the metronome.
+    func form(harmony item: String) -> String? {
+        guard isFirm(item), let voicing = Harmony.split(item)?.voicing, Int.random(in: 0..<100) < settings.harmony.varied else { return nil }
+        return (["numerals", "broken"] + (voicing == .close ? settings.harmony.fitting.map { "own.\($0.id)" } : [])).randomElement()
+    }
+
     /// With the numerals alone, in another rhythm, or with the left hand of a piece. A style has its own rhythm.
     func drawn(harmony item: String) -> String {
         let group = Harmony.group(item), own = settings.harmony
@@ -371,7 +387,7 @@ extension Course {
     /// A progression comes in one key, with the same notes each time, until it is put away for the day; then in the next key, while it has time.
     func climb(harmony group: String) -> Climb? {
         let form = Self.split(form: group).form, id = Self.id(harmony: group)
-        let climb = Speeds.shared.climb(id, openKeys(harmony: group), start: form == nil ? Int(tempo(harmony: group).rounded()) : settings.push.firstTempo, most: most(id, goal(harmony: group)), reads: settings.harmony.practice != .off, isHeld: isHeld(id), settings.push)
+        let climb = Speeds.shared.climb(id, openKeys(harmony: group), start: form == nil ? Int(tempo(harmony: group).rounded()) : settings.push.firstTempo, most: most(id, goal(harmony: group)), limit: limit, reads: settings.harmony.practice != .off, isHeld: isHeld(id), settings.push)
         log.notice("climb \(group, privacy: .public) \(climb?.account ?? "had its turn today", privacy: .public)")
         return climb
     }
@@ -486,7 +502,8 @@ extension Course {
         let ids = switch subject {
         case .fingers: path.map(Self.id(fingers:))
         case .rhythm: path.map(Self.id(rhythm:))
-        case .harmony: path.map { Self.id(harmony: Harmony.group($0)) }
+        // Without a beat there is no tempo at which it could stop.
+        case .harmony: path.filter { !settings.harmony.isFree($0) }.map { Self.id(harmony: Harmony.group($0)) }
         default: climbs ? (focus.map { [$0] } ?? parts).flatMap { exercises(in: $0) }.map(\.id) : []
         }
         // One that needs more keys than there are waits.

@@ -45,7 +45,7 @@ enum Effect: Int, Comparable {
         .rhythm: words([(.made, "autoRhythm rhythm.bars rhythm.kind rhythm.on rhythm.hands rhythm.pair rhythm.ratio rhythm.switches rhythm.other rhythm.accompanied rhythm.tempo"),
                         (.choice, "rhythm.skills rhythm.metres rhythm.own rhythm.keys rhythm.chosen rhythm.against"), (.rules, "rhythm.share rhythm.split rhythm.judgesEvenness rhythm.swing"),
                         (.next, "listens rhythm.level rhythm.practice rhythm.most rhythm.step rhythm.varied rhythm.bending rhythmOrder rhythmRule"), (.none, "rhythm.timing fermatas")]),
-        .harmony: words([(.made, "autoHarmony harmony.rounds harmony.shown harmony.numbers harmony.pattern harmony.tempo harmony.chosenOwn"), (.choice, "harmony.progressions harmony.voicings harmony.keys chordSource harmony.chosen harmony.rhythms"),
+        .harmony: words([(.made, "autoHarmony harmony.isFree harmony.rounds harmony.shown harmony.numbers harmony.pattern harmony.tempo harmony.chosenOwn"), (.choice, "harmony.progressions harmony.voicings harmony.keys chordSource harmony.chosen harmony.rhythms"),
                          (.rules, "playsBass exact harmony.drums harmony.drumming"), (.next, "harmony.own harmony.order listens harmony.practice harmony.most harmony.step harmony.varied harmony.oneKey showsNew harmonyOrder harmonyRule"),
                          (.none, "harmony.timing strict fermatas")]),
         .others: words([(.made, "autoOthers others.step others.stage others.level others.share others.fixed others.partners others.keys others.style others.pieces others.tunes others.bars others.part"),
