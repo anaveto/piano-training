@@ -77,6 +77,8 @@ final class Planter: SyntaxRewriter {
     }
 
     private func condition(_ expression: ExprSyntax, among others: Bool) -> ExprSyntax {
+        // `while true` is none: with one the loop could end, and the function behind it would give nothing back.
+        if expression.is(BooleanLiteralExprSyntax.self) { return expression }
         if let list = expression.as(SequenceExprSyntax.self), list.elements.contains(where: { $0.is(UnresolvedTernaryExprSyntax.self) || ["&&", "||"].contains($0.as(BinaryOperatorExprSyntax.self)?.operator.text) }) { return deeper(expression) }
         guard let number = next(others ? "left out" : "turned round", expression) else { return deeper(expression) }
         return call(others ? "leftOut" : "turned", number, deeper(expression))
@@ -138,12 +140,14 @@ final class Planter: SyntaxRewriter {
         }
         return assigns(node)
     }
-    /// `let a: Int; if b { a = 1 } else { a = 2 }`: somewhere above a name has no value yet.
+    /// `let a: Int; if b { a = 1 } else { a = 2 }`: somewhere above a name has no value yet. A `var` that may be nil is nil, a `let` is not.
     private func assigns(_ node: Syntax) -> Bool {
         var at: Syntax? = node
         while let own = at {
             if let list = own.as(CodeBlockItemListSyntax.self), list.contains(where: { item in
-                item.item.as(VariableDeclSyntax.self)?.bindings.contains { $0.initializer == nil && $0.accessorBlock == nil && !($0.typeAnnotation?.type.trimmedDescription.hasSuffix("?") ?? false) } == true
+                guard let own = item.item.as(VariableDeclSyntax.self) else { return false }
+                let isLet = own.bindingSpecifier.tokenKind == .keyword(.let)
+                return own.bindings.contains { $0.initializer == nil && $0.accessorBlock == nil && (isLet || !($0.typeAnnotation?.type.trimmedDescription.hasSuffix("?") ?? false)) }
             }) { return true }
             if own.is(FunctionDeclSyntax.self) { return false }
             at = own.parent
