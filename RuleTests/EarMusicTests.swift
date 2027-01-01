@@ -13,13 +13,14 @@ import Testing
         #expect(own.library != nil)
     }
     /// The page goes on meanwhile.
-    @Test func theyAreReadBesideThePage() async throws {
+    @Test func theyAreReadBesideThePage() async {
         EarMusic.readsBeside = true
         let own = EarMusic()
         own.prepare(pieces: true)
         #expect(own.lines.isEmpty && own.library == nil)
         // They come from another thread, when it has read them.
-        while own.lines.isEmpty || own.library == nil { try await Task.sleep(for: .milliseconds(20)) }
+        await Scores.until { !own.lines.isEmpty && own.library != nil }
+        #expect(!own.lines.isEmpty && own.library != nil)
     }
 
     // MARK: Before the first question
