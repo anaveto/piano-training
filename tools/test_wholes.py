@@ -247,6 +247,20 @@ class Keys(unittest.TestCase):
             with self.subTest(goal): self.assertEqual(shape.rows(goal, shift), wholes.features.bars(extracts.in_key(root, goal, shift)))
 
 
+class Mode(unittest.TestCase):
+    """Major or minor: the keys that somebody chose have to hold the piece."""
+    def mode(self, low, by_notes, sharps=0, first=0, last=None, high='EEEE'): return wholes.is_minor(ET.fromstring(score(('Piano', piano(*high, low=low)))), first, last or len(high), sharps, by_notes)
+    def test_a_piece_ends_on_its_keynote(self):
+        for name, low, sharps, by_notes, minor in (('A minor', 'CCEA', 0, False, True), ('C major', 'AAEC', 0, True, False), ('E minor', 'GGBE', 1, False, True), ('D minor', 'FFAD', -1, False, True), ('F major', 'DDAF', -1, True, False)):
+            with self.subTest(name): self.assertIs(self.mode(low, by_notes, sharps), minor)
+    def test_one_that_ends_on_another_note_goes_by_all_its_notes(self): self.assertEqual([self.mode('CCEG', True), self.mode('CCEG', False)], [True, False])
+    def test_it_is_the_end_of_the_movement_and_not_of_the_score(self): self.assertIs(self.mode('CACC', False, last=2), True)
+    def test_bars_of_rest_behind_the_end_say_nothing(self):
+        root = ET.fromstring(score(('Piano', piano(*'EEEE', low='CCAC'))))
+        for e in root.find('part').findall('measure')[3].findall('note'): e.remove(e.find('pitch')); ET.SubElement(e, 'rest')
+        self.assertIs(wholes.is_minor(root, 0, 4, 0, False), True)
+
+
 class Break(unittest.TestCase):
     def test_after_a_break_the_work_goes_on_behind_the_last_whole_line(self):
         line = lambda ident: base64.b64encode(pickle.dumps((ident, dict(missing='x')))) + b'\n'

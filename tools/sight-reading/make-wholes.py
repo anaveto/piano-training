@@ -260,6 +260,14 @@ def again(root, first, last):
     return max((len(bars) / p for p in range(1, len(bars) // AGAIN + 1) if sum(a == b for a, b in zip(bars, bars[p:])) > .8 * (len(bars) - p)), default=1)
 
 
+def is_minor(root, first, last, sharps, by_notes):
+    """A movement ends on its keynote, in minor too where the last chord is a major one; one that ends on neither keynote of its signature goes by the notes that sound longest."""
+    for i in range(last - 1, first - 1, -1):
+        keys = [extracts.midi(n) for p in root.findall('part') for bar in p.findall('measure')[i:i + 1] for n in bar.findall('note') if n.find('pitch') is not None]
+        if keys: return {(7 * sharps + 9) % 12: True, 7 * sharps % 12: False}.get(min(keys) % 12, by_notes)
+    return by_notes
+
+
 # A piece
 
 reader, model = None, None
@@ -485,6 +493,7 @@ def one(job):
         for own in read['movements']:
             a, last = score.measures[own['first']], own['first'] + own['bars']; b = score.measures[last] if last < len(score.measures) else score.end
             out['movements'].append({**own, 'mode': own['minor'], **measure(score, a, b, own['sharps'], piece['source'], piece.get('shared', False)), 'marks': marks(part, own['first']), 'empty': gone if last == read['bars'] else 0, 'sung': bool(root.get('sung')), 'again': again(root, own['first'], last), 'chain': chain(root, own['first'], last)})
+            own = out['movements'][-1]; own['minor'] = is_minor(root, own['first'], last, own['sharps'], own['minor'])
         return index, out
     except extracts.Unfit as e: return index, dict(missing='left out: ' + str(e))
     except Exception as e: return index, dict(missing=f'not read: {type(e).__name__} {str(e)[:60]}')
