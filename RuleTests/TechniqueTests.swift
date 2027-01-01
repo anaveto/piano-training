@@ -269,6 +269,29 @@ import Testing
         #expect(shades().allSatisfy { Set($0).count == 1 && $0[0] != nil } && Set(shades().map { $0[0] }).count == 3, "\(shades())")
     }
 
+    /// What a piece of four bars asks for at its beginning, in its third bar and at its end, with these signs in the third bar; `shade`: the loudness that is set for it.
+    private func asked(_ marks: [Sheet.Sign], _ shade: Shade?) -> [Int?] {
+        let work = Scores.piece(Scores.fourBars) { $0.sheet.bars[2].signs = marks }
+        var settings = Settings()
+        settings.playing.shade = shade
+        let own = Sitting(.passages, with: settings, .init(id: work.id, bars: 0..<4, tempo: 60)), music = own.reader.passages[0].piece
+        own.reader.stop()
+        return [0, 3840, 7200].map { Expression.asked(music.signs, ticks: music.ticks)(0, $0).map { Int($0.rounded()) } }
+    }
+    private static let loud = [Sheet.Sign(name: "ff", staff: 0, tick: 0)]
+
+    /// A loudness that is set for a piece takes the place of its own signs: it is as loud as if it had none.
+    @Test func aLoudnessInPlaceOfThePiecesOwn() throws {
+        let growing = Shade(shape: .growing, low: 2, high: 6), own = asked(Self.loud, growing), levels = try #require(own.count == 3 ? own.compactMap(\.self) : nil)
+        #expect(own == asked([], growing))
+        #expect(levels.count == 3 && levels == levels.sorted() && Set(levels).count == 3)
+    }
+
+    /// Without one the signs of the piece stay, and one without signs asks for nothing.
+    @Test func theSignsOfThePieceStay() {
+        #expect(asked(Self.loud, nil)[1] != nil && asked([], nil) == [nil, nil, nil])
+    }
+
     /// Music without a sign for loud and soft gets some from the app, and they count.
     @Test func signsWhereTheMusicHasNone() throws {
         let own = try Sitting(.keys, shaded: #""autoKeys":false,"technique":{"dynamics":"Shown"},"options":{"dynamics":"Counts","shaded":100}"#)

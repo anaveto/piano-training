@@ -797,7 +797,7 @@ final class SightReader {
 
     /// "I can't play this", in a check-up: it is broken off, and the next one is counted off.
     func pass() {
-        guard course.isPlacing, phase != .stopped, !verdict.isOpen, passages.indices.contains(playing) else { return }
+        guard course.isPlacing, phase != .stopped, !verdict.isOpen, passages.indices.contains(playing) else { return }   // no fault: while it is begun there is always one at hand
         // Just after the end it means the one before, if that was left alone.
         let number = phase == .playing && answered < playing && !passages[answered].isPlayed ? answered : playing, own = item(of: number), waits = phase != .playing
         passages[number].isWithheld = false
@@ -1412,7 +1412,7 @@ final class SightReader {
 
     /// How many of the beats before the next exercise have begun.
     func counted(after row: Row) -> Int {
-        guard phase == .playing, let next = passages.firstIndex(where: { $0 === row.passage }).map({ $0 + 1 }), next < passages.count, next <= playing + 1 else { return 0 }
+        guard phase == .playing, let next = passages.firstIndex(where: { $0 === row.passage }).map({ $0 + 1 }), next < passages.count else { return 0 }
         let passage = passages[next]
         let all = gap(before: passage, after: row.passage)
         if passage.isFree { return next > playing ? 0 : opening == nil ? all : count.map { max(0, all - $0 + 1) } ?? 0 }

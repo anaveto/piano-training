@@ -118,6 +118,23 @@ import Testing
         reader.stop()
     }
 
+    /// "Skip" in the round in free tempo that follows a failure: the round in time of the same music goes, too, and another piece comes.
+    @Test func aSkippedPieceTakesItsRoundsAlong() throws {
+        var settings = book()
+        settings.once = false
+        let (reader, _, _, hand) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        let first = reader.passages[0], half = first.piece.ticks / 2
+        hand.change = { number, tick, _, hit in number == 0 && tick > half ? [] : [hit] }
+        hand.ends = false
+        hand.go(Clock.now + 200) { reader.playing == 1 }
+        try #require(reader.passages.prefix(3).map(\.id) == [first.id, first.id, first.id] && reader.passages[1].isFree && !reader.passages[2].isFree)
+        reader.skip()
+        #expect(reader.passages[1...2].map(\.isSkipped) == [true, true])
+        #expect(reader.passages[reader.playing].id != first.id && reader.passages[reader.playing...].allSatisfy { $0.id != first.id })
+        reader.stop()
+    }
+
     /// Without colours it counts all the same.
     @Test func withoutColours() throws {
         var settings = book()
