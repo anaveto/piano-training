@@ -61,10 +61,26 @@ import Testing
     @Test func aTempoThatGrowsIsTold() throws { #expect(abs(try #require(try drift(scale())) - 1.2) < 0.02) }
     /// A tempo at the first beat is that of the whole.
     @Test func theFirstTempoIsNoChange() throws { #expect(try drift(scale(.init(name: "tempo", staff: 0, tick: 0, text: "Allegro"))) != nil) }
-    @Test(arguments: [("tempo", "Più mosso"), ("words", "accel."), ("words", "rit."), ("words", "a tempo")]) func aTempoThatThePageChangesIsNoDrift(_ name: String, _ text: String) throws {
+    @Test(arguments: [("tempo", "Più mosso"), ("words", "accel."), ("words", "rit."), ("words", "a tempo"), ("words", "poco rit."), ("words", "un poco più mosso"), ("words", "allargando"), ("words", "morendo")]) func aTempoThatThePageChangesIsNoDrift(_ name: String, _ text: String) throws {
         #expect(try drift(scale(.init(name: name, staff: 0, tick: 0, text: text), at: 7)) == nil)
     }
-    @Test func otherWordsChangeNoTempo() throws { #expect(try drift(scale(.init(name: "words", staff: 0, tick: 0, text: "dolce"), at: 7)) != nil) }
+    @Test(arguments: ["dolce", "ritmico", "con espressione"]) func otherWordsChangeNoTempo(_ text: String) throws { #expect(try drift(scale(.init(name: "words", staff: 0, tick: 0, text: text), at: 7)) != nil) }
+
+    /// An accent asks for a louder note. How much louder, and against which notes, the page says with the numbers of the settings; where no loudness is looked at, it promises no count.
+    @Test(arguments: [(Options.Judged.no, false, false), (.shown, true, false), (.counted, true, true)]) func accentsAreMeasuredAsThePageSays(_ judged: Options.Judged, _ isTold: Bool, _ isCounted: Bool) throws {
+        var settings = Settings()
+        settings.options.dynamics = judged
+        settings.strict.loudness = 15
+        let guide = try #require(Guide.of(.rhythm, "accents:1", settings))
+        let text = try #require(guide.rows.first { $0.head == "Accents" }?.text)
+        #expect(text.hasPrefix("A note with the sign > is louder than the others."))
+        #expect(text.contains("5 of 127 steps above the four nearest notes") == isTold && text.contains("you read how many") == isTold && text.contains("is a mistake") == isCounted, "\(text)")
+        // 65 among notes of 60 is an accent, 64 is none.
+        for (loud, right) in [(65, 1), (64, 0)] {
+            let strokes = (0..<5).map { Expression.Stroke(tick: $0 * 240, key: 60, staff: 0, velocity: $0 == 2 ? loud : 60, isAccented: $0 == 2) }
+            #expect(Expression.accents(strokes, at: [[480]], least: Double(settings.strict.loudness) / 3).right == right)
+        }
+    }
 
     // MARK: Finding mistakes
 
@@ -79,7 +95,7 @@ import Testing
         #expect(try slips(Self.tune, Self.chords) != nil)
         #expect(try slips(Self.tune, Self.chords) { $0.bars[0].voices[0].events[3].marks.insert("fermata") } == nil)
     }
-    @Test(arguments: [("rit.", true), ("accel.", true), ("a tempo", true), ("dolce", false)]) func noMistakeWhereTheTempoChanges(_ text: String, _ isOut: Bool) throws {
+    @Test(arguments: [("rit.", true), ("accel.", true), ("a tempo", true), ("molto rall.", true), ("dolce", false)]) func noMistakeWhereTheTempoChanges(_ text: String, _ isOut: Bool) throws {
         #expect((try slips(Self.tune, Self.chords) { $0.bars[1].signs = [.init(name: "words", staff: 0, tick: 0, text: text)] } == nil) == isOut)
     }
 

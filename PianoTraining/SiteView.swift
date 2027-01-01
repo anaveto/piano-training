@@ -22,9 +22,22 @@ struct SiteView: View {
                 }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if midi.connected == nil { Text("Keyboard disconnected").font(.title3).foregroundStyle(.secondary).padding(8).frame(maxWidth: .infinity).background(Color.paper) }
+                VStack(spacing: 0) {
+                    if midi.connected == nil { Text("Keyboard disconnected").font(.title3).foregroundStyle(.secondary).padding(8).frame(maxWidth: .infinity) }
+                    if site.isSilent {
+                        HStack(spacing: 16) {
+                            Text("The page has lost its sound, and an exercise may not start.")
+                            Button("Load it again") { site.open() }.buttonStyle(.tall)
+                        }
+                        .font(.title3).padding(8).frame(maxWidth: .infinity)
+                    }
+                }
+                .background(Color.paper)
             }
-            .toolbar { SettingsButton(shows: $showsSettings) }
+            .toolbar {
+                Button("Load the page again", systemImage: "arrow.clockwise") { site.open() }
+                SettingsButton(shows: $showsSettings)
+            }
             .sheet(isPresented: $showsSettings) { SettingsMenu(page: "Pedals") }
             .onActs { acts in
                 let all = own.acts.filter(acts.contains)
@@ -52,7 +65,7 @@ private struct SitePage: UIViewRepresentable {
 }
 
 /// The site stays open while the app runs: whoever comes back finds the exercise that was left.
-@MainActor @Observable final class SiteBrowser: NSObject, WKNavigationDelegate, WKUIDelegate {
+@MainActor @Observable final class SiteBrowser: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     private static var all: [Site: SiteBrowser] = [:]
     static func of(_ site: Site) -> SiteBrowser {
         if let own = all[site] { return own }
@@ -65,6 +78,8 @@ private struct SitePage: UIViewRepresentable {
 
     let site: Site
     private(set) var fault: String?
+    /// Its sound did not come back by itself (SiteSound.swift): only loaded again it has one.
+    private(set) var isSilent = false
     /// The name of the one that is connected.
     @ObservationIgnored var keyboard: String? { didSet { tellKeyboard() } }
     @ObservationIgnored private var presses = SitePress()
@@ -74,6 +89,8 @@ private struct SitePage: UIViewRepresentable {
         // The pedal is no touch: without this the exercise that it starts would have no sound.
         setup.mediaTypesRequiringUserActionForPlayback = []
         setup.userContentController.addUserScript(WKUserScript(source: Self.midi, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
+        setup.userContentController.addUserScript(WKUserScript(source: SiteSound.script, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
+        setup.userContentController.add(self, contentWorld: .page, name: "site")
         setup.userContentController.addUserScript(WKUserScript(source: buttons, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .defaultClient))
         let view = WKWebView(frame: .zero, configuration: setup)
         (view.navigationDelegate, view.uiDelegate, view.allowsBackForwardNavigationGestures) = (self, self, true)
@@ -84,7 +101,8 @@ private struct SitePage: UIViewRepresentable {
     private init(_ site: Site) { self.site = site }
 
     func open() {
-        fault = nil
+        log.notice("\(self.site.name, privacy: .public): loaded anew")
+        (fault, isSilent) = (nil, false)
         view.load(URLRequest(url: view.url ?? site.page))
     }
 
@@ -94,16 +112,32 @@ private struct SitePage: UIViewRepresentable {
     func press(_ acts: [Act], at now: Double = Clock.now) {
         guard presses.takes(acts, at: now) else { return log.notice("\(self.site.name, privacy: .public): pressed twice, counts once") }
         Task {
+            // What the button begins waits for the sound.
+            _ = try? await view.callAsyncJavaScript("await pianoSound.wake()", contentWorld: .page)
             let all = (try? await ask("piano.found()") as? String).flatMap { try? JSONDecoder().decode([SitePress.Found].self, from: Data($0.utf8)) } ?? [], place = SitePress.place(acts, all)
             if let place { _ = try? await ask("piano.press(\(place))") }
             log.notice("\(self.site.name, privacy: .public): \(all.map { "\($0.act.rawValue)\($0.isInSight ? "" : " out of sight")" }, privacy: .public) on the page, \(place.map { "pressed \(all[$0].act.rawValue)" } ?? "no \(acts.map(\.rawValue))", privacy: .public)")
             // What it is called there, should it be there under another name.
-            if place == nil, let names = try? await ask("piano.names()") as? String { log.notice("\(self.site.name, privacy: .public): its buttons are \(names, privacy: .public)") }
+            if place == nil { await tellButtons("") }
+            // What came of it.
+            try? await Task.sleep(for: .seconds(3))
+            await tellButtons(" after 3 s")
         }
     }
 
+    private func tellButtons(_ when: String) async { if let names = try? await ask("piano.names()") as? String { log.notice("\(self.site.name, privacy: .public): its buttons\(when, privacy: .public) are \(names, privacy: .public)") } }
+
     /// In a world of its own, which the site does not see. What is asked from here counts as a touch, so that the site may begin its sound.
     private func ask(_ words: String) async throws -> Any? { try await view.evaluateJavaScript(words, in: nil, contentWorld: .defaultClient) }
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) { tell(message.body as? [String] ?? []) }
+
+    /// What its sound does and what goes wrong in it.
+    private func tell(_ said: [String]) {
+        guard said.count == 2 else { return }
+        if said[0] == "silent" { isSilent = true } else if said[0] == "sounds" { isSilent = false }
+        log.notice("\(self.site.name, privacy: .public), \(said[0], privacy: .public): \(said[1], privacy: .public)")
+    }
 
     // MARK: The keys
 
@@ -118,7 +152,7 @@ private struct SitePage: UIViewRepresentable {
 
     func webView(_ view: WKWebView, didCommit navigation: WKNavigation?) {
         log.notice("\(self.site.name, privacy: .public): \(view.url?.path() ?? "?") opens")
-        fault = nil
+        (fault, isSilent) = (nil, false)
         tellKeyboard()
     }
     func webView(_ view: WKWebView, didFailProvisionalNavigation navigation: WKNavigation?, withError error: Error) {

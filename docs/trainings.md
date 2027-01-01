@@ -86,6 +86,7 @@ No training of the app's own: the [site](https://www.sightreadingfactory.com) of
 - The pedal that starts and pauses in the trainings, the middle one at first, presses “Start” and “Next” there. Where both stand on the page all the time, they take turns; where neither does, it sends the site's own shortcut for the next exercise. A second press within half a second counts as one with the first.
 - A button that is grey, hidden or covered is not pressed. The other pedals and the keys press nothing.
 - The site hears the keys and the right pedal as from a keyboard that is connected to it (Web MIDI), which iPadOS does not offer by itself.
+- After a break, as when the app was in the background, the sound of the site comes back by itself; iPadOS leaves it dead, and "Start" would wait for it for ever. Should it stay away, the page says so. A button in the bar loads the page again at any time.
 - All of this holds on this page, not in the separate Sight Reading Factory app.
 
 ## Listening
@@ -375,7 +376,7 @@ Pianists play a piece, and the player plays after them. There is no mark and no 
 
 - **What there is:** pieces with a score, and classical pieces, jazz and pop recordings without one, each from easy to hard. The best known pianists come first; the page opens eight and the rest on a tap.
 - **The way:** the player's own playing first, then one pianist after the other in the video, each with a playing after it, and the own way again at the end. Then comes the next harder piece.
-- **Side by side:** the app finds the passage that was played and shows time and loudness of both over the bars. It names every place where the difference is larger than what writing down a recording gets wrong, the largest first; the page opens eight and the rest on a tap. Each can be heard from both, one after the other, on the same piano sound, or in the video.
+- **Side by side:** the app finds the passage that was played and shows time and loudness of both over the bars. Each playing is measured against the rest of itself, so one that is louder or faster throughout shows no difference. It names every place where the difference is larger than what writing down a recording gets wrong, the largest first; the page opens eight and the rest on a tap. Each can be heard from both, one after the other, on the same piano sound, or in the video.
 - **One hand alone** is enough: it is laid beside the same notes of the pianist. On fewer than 88 keys any octave is right.
 - **Slower:** all that sounds on this page can be heard at 25 to 100% of its own tempo, the videos at the nearest speed that YouTube has.
 - **Without a score** the recording takes its place: a passage is learned from it note for note, and places are named by the time in it. The names of pop and jazz tunes come from the titles of the videos; a wrong one is put right with Rename.

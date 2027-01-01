@@ -22,7 +22,7 @@ var times: [Double] = [], count = 0, kinds: [String: Int] = [:]
 for line in lines {
     guard line.count == 3, let image = picture(line[1]), let file = FileManager.default.contents(atPath: line[2]) else { check(false, "no files for \(line[0])"); continue }
     guard var sheet = try? Sheet(file: file) else { check(false, "\(line[0]) is no sheet"); continue }
-    sheet.repairRhythm()
+    sheet.repairRhythm(file)
     let start = Date(), (new, changes, doubts) = ScanRepair.plain(sheet, file: file, picture: image)
     times.append(Date().timeIntervalSince(start))
     count += changes.count

@@ -46,7 +46,7 @@ import Testing
         let items = reader.passages.prefix(10).map { "\($0.item ?? "")" }
         #expect(Set(items).count == 10, "\(items)")
         #expect(reader.passages.prefix(10).allSatisfy { !$0.isPractice && $0.caption?.contains("in free tempo") == true && $0.caption?.contains("a minute") == false })
-        for number in 1..<10 { #expect(try #require(begun[number]) - over[number - 1]! < 1, "before \(items[number])") }
+        for number in 1..<10 { #expect(try #require(begun[number]) - #require(over[number - 1], "round \(number - 1) was never over") < 1, "before \(items[number])") }
         #expect(reader.accuracy == 1 && Speeds.shared.climbs.isEmpty)
         reader.stop()
     }

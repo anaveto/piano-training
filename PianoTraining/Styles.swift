@@ -250,7 +250,7 @@ extension Style {
     /// The notes of both hands for these chords, and of the app's bass and drums. `isLast`: the last chord is held to its end, for an exercise that ends there.
     /// Nil where a chord has no such form.
     func bars(_ changes: [Change], count: Int, in key: MusicKey, start: Int = 0, endsHeld: Bool = false) -> Bars? {
-        guard !changes.isEmpty, let voiced = voicing.voiced(changes.map(\.chord), in: key, start: start, mixed: true) else { return nil }
+        guard !changes.isEmpty, let voiced = voicing.voiced(changes.map(\.chord), in: key, start: start, mixed: true, bass: changes.map { Self.bass($0.low).key }) else { return nil }
         let whole = ticks
         var hands = [[[Sheet.Event]]](repeating: [[Sheet.Event]](repeating: [], count: count), count: 2), marked: Set<[Int]> = [], played: [(key: Int, start: Int, end: Int)] = []
         var placed: [[(at: Int, length: Int, pitches: [Sheet.Pitch])]] = [[], []]

@@ -456,7 +456,7 @@ final class Waller {
     /// The new way in a few words.
     var words: String? { change.map(called) }
     private func called(_ change: Wall.Change) -> String {
-        change.fingers.map { way in "\(Fingering.name(line.moments[hand][moments.lowerBound].keys[0], line.sharps)) with \(moments.map { way[hand][$0].map(String.init).joined(separator: "+") }.joined(separator: " "))" } ?? change.kind.short
+        change.fingers.map { way in "\(line.moments[hand][moments.lowerBound].name(line.moments[hand][moments.lowerBound].keys[0], line.sharps)) with \(moments.map { way[hand][$0].map(String.init).joined(separator: "+") }.joined(separator: " "))" } ?? change.kind.short
     }
 
     /// From the answer to the change; of a passage the fingers of the place are asked for first, without them half of the changes cannot be named.
@@ -675,7 +675,7 @@ final class Waller {
         // Of what was struck: when, by which hand, and how loud.
         let struck = passage.played.filter { $0[2] == hand && $0[6] > 0 && $0[4] > -9999 }, own = struck.filter { $0[0] + begins == note }.map { $0[6] }.max(), rest = struck.filter { $0[0] + begins != note }.map { $0[6] }.sorted()
         guard let own, rest.count > 1 else { return nil }
-        let name = Fingering.name(line.moments[hand].first { $0.tick == note }!.keys[0], line.sharps)
+        let moment = line.moments[hand].first { $0.tick == note }!, name = moment.name(moment.keys[0], line.sharps)
         return "Loudness of the \(name): \(own), of the others \(rest[rest.count / 2])."
     }
     /// The one note at which something happens: where the line turns, the one that sends the hand off, or the one that is reached.
@@ -727,7 +727,7 @@ extension Waller {
     private static let hands = ["right hand", "left hand"]
 
     private func name(_ moment: Fingering.Moment) -> String {
-        let names = moment.keys.map { Fingering.name($0, line.sharps) }
+        let names = moment.keys.map { moment.name($0, line.sharps) }
         return names.count < 3 ? names.joined(separator: " and ") : "the chord with \(names.last!) on top"
     }
     var tempo: Int { own.say(wall.tempo) }
