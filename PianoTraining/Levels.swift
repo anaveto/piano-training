@@ -103,11 +103,11 @@ extension Course {
         let areas = others.compactMap { thing in areaLevel(thing).map { (area: home(thing), level: $0) } }.filter { up ? $0.level > height : $0.level < height }
             .enumerated().sorted { (up ? $0.element.level : -$0.element.level, $0.offset) < (up ? $1.element.level : -$1.element.level, $1.offset) }.map(\.element.area)
         // In another area the same progression, then the nearest one that is no easier on the way up and no harder on the way down: no single chord again after a whole cadence, because it lies otherwise in
-        // the hand. Up, what is easier there comes at last. Of a rhythm how it begins.
+        // the hand. Up, what is easier in any of them comes at last. Of a rhythm how it begins.
         return near + whole(areas).enumerated().map { place, thing in
             let by = subject == .rhythm ? 0 : up ? hardness(thing) - hard : hard - hardness(thing), isSame = thing.prefix { $0 != ":" } == own.prefix { $0 != ":" }
             return (thing: thing, area: areas.firstIndex(of: home(thing))!, turn: isSame ? 0 : by < 0 ? 2 : 1, by: abs(by), place: place)
-        }.filter { up || $0.turn < 2 }.sorted { ($0.area, $0.turn, $0.by, $0.place) < ($1.area, $1.turn, $1.by, $1.place) }.map(\.thing)
+        }.filter { up || $0.turn < 2 }.sorted { ($0.turn / 2, $0.area, $0.turn, $0.by, $0.place) < ($1.turn / 2, $1.area, $1.turn, $1.by, $1.place) }.map(\.thing)
     }
     /// On from a rhythm the harder ones come, those of its group first, then those of its group that are as hard. None comes while an easier one of its own group is open: no two against three eighths before
     /// three to a beat. At last comes what else is open, the easiest first.

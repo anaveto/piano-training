@@ -212,15 +212,21 @@ import Testing
         #expect(own.say(.hard, of: came).next.map(own.thing) == back)
     }
 
-    /// The same progression is known in that way, too: the next one there is no easier. What is easier there comes once nothing else is left.
+    /// At the end of a way to play, where so much is known of the next harder way: one there that is harder comes; where only easier ones are left there, the same progression in the way after that; and
+    /// what is easier once nothing else is left.
     @Test func noEasierInAHarderWay() throws {
-        let own = course(.harmony), item = try #require(own.things["ii7-V7-Imaj7*2:position"]?[0]), undo = own.wayBack()
-        for other in own.path where own.thing(other) != own.thing(item) && (own.part(of: other) == own.part(of: item) || other.hasPrefix("ii7-V7-Imaj7*2:close:")) { put(other, .known, in: own) }
-        let next = try #require(own.say(.easy, of: item).next)
-        #expect(own.part(of: next) == own.part(of: "ii7-V7-Imaj7*2:close:7") && size(own, next) >= size(own, item), "\(next)")
-        undo()
-        for other in own.path where ![own.thing(item), "I*2:close"].contains(own.thing(other)) { put(other, .known, in: own) }
-        #expect(own.say(.easy, of: item).next.map(own.thing) == "I*2:close")
+        func next(_ isKnown: (Course, String) -> Bool) throws -> (course: Course, item: String) {
+            let own = course(.harmony), item = try #require(own.things["ii7-V7-Imaj7*2:position"]?[0])
+            for other in own.path where own.thing(other) != own.thing(item) && (own.part(of: other) == own.part(of: item) || isKnown(own, other)) { put(other, .known, in: own) }
+            return (own, try #require(own.say(.easy, of: item).next))
+        }
+        func isClose(_ item: String) -> Bool { item.contains(":close:") }
+        let (own, harder) = try next { isClose($1) && self.size($0, $1) == self.size($0, "ii7-V7-Imaj7*2:close:7") }
+        #expect(isClose(harder) && size(own, harder) > size(own, "ii7-V7-Imaj7*2:close:7"), "\(harder)")
+        let same = try next { isClose($1) && self.size($0, $1) >= self.size($0, "ii7-V7-Imaj7*2:close:7") }.item
+        #expect(!isClose(same) && same.hasPrefix("ii7-V7-Imaj7*2:"), "\(same)")
+        let (last, left) = try next { $0.thing($1) != "I*2:close" }
+        #expect(last.thing(left) == "I*2:close")
     }
 
     /// Of its own group only easier rhythms are left, played in another way: the harder ones of other groups come first.

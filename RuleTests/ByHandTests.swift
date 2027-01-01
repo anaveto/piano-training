@@ -98,6 +98,16 @@ import Testing
         reader.stop()
     }
 
+    /// A piece that is played again and again keeps it, too.
+    @Test func thePieceOnceMore() throws {
+        let own = try sitting(.piece), reader = own.reader, before = try #require(reader.timing)
+        press(own) { $0.set(tempo: before.tempo - 15) }
+        let number = reader.playing
+        try own.until { $0.reader.playing > number }
+        #expect(reader.timing == Timing(tempo: before.tempo - 15, isFree: false) && now(own).beatsAMinute == before.tempo - 15)
+        reader.stop()
+    }
+
     /// Below the slowest tempo of Rhythm by hand, as slowly as the app plays at all; from there the app goes on by its steps, and no further down.
     @Test func belowTheSlowest() throws {
         let own = try sitting(.rhythms), reader = own.reader
