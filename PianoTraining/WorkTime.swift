@@ -30,9 +30,12 @@ struct WorkTime: Equatable {
         return minutes > 0 ? "\(word)\(minutes) min left" : word.isEmpty ? "< 1 min left" : "\(word)1 min left"
     }
 
-    var words: String {
-        [spoken(spent.rounded(.down)) + " spent", left.flatMap { $0 > 0 ? remaining($0) : nil }, share.map { "\(Int((100 * $0).rounded(.down)))% done" }, isEndless ? "ends with this exercise" : nil,
-         spoken(today) + " today"].compactMap { $0 }.joined(separator: " · ")
+    var words: String { shorter[0] }
+
+    /// All of it first, then with less and less for a narrow bar: the share follows from the times, and what is left is said longest.
+    var shorter: [String] {
+        let spent = spoken(spent.rounded(.down)) + " spent", left = left.flatMap { $0 > 0 ? remaining($0) : nil }, end = isEndless ? "ends with this exercise" : nil, today = spoken(today) + " today"
+        return [[spent, left, share.map { "\(Int((100 * $0).rounded(.down)))% done" }, end, today], [spent, left, end, today], [spent, left], [left ?? spent]].map { $0.compactMap { $0 }.joined(separator: " · ") }
     }
 }
 
@@ -63,8 +66,9 @@ struct WorkMinutes: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 5)) { _ in
-            let today = statistics.today(subject)
-            Text((practice?.time(today) ?? .alone(today - before, today: today, target: statistics.target(subject))).words).font(.callout).monospacedDigit().foregroundStyle(.secondary)
+            let today = statistics.today(subject), own = practice?.time(today) ?? .alone(today - before, today: today, target: statistics.target(subject))
+            ViewThatFits(in: .horizontal) { ForEach(own.shorter.enumerated().map(\.offset), id: \.self) { Text(own.shorter[$0]) } }
+                .font(.callout).monospacedDigit().foregroundStyle(.secondary).accessibilityElement(children: .ignore).accessibilityLabel(own.words)
         }
         .lineLimit(1).minimumScaleFactor(0.7)
     }

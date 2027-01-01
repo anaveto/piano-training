@@ -16,8 +16,18 @@ import Testing
     }
     /// The next chord that is asked, by its id.
     private func next(_ own: ChordTrainer) async throws -> String {
-        await go(20) { own.isOpen }
+        await go(20) { own.takesAnswer }
         return try #require(own.chord).id
+    }
+
+    /// Every chord that is ticked comes, however rare it is, and nothing else; without that choice the most frequent ones.
+    @Test(arguments: [([ChordType.allCases.last!], Array(0..<12)), ([ChordType(rawValue: "13♯11")!], [6]), (ChordType.allCases, Array(0..<12))]) func tickedChords(_ types: [ChordType], _ roots: [Int]) {
+        var settings = Settings(); (settings.autoChords, settings.autoChosen, settings.autoFrequent, settings.chords, settings.roots) = (true, true, 5, Set(types), Set(roots))
+        let path = Course(.chords, settings, scratch.appending(path: UUID().uuidString)).path, missing = types.flatMap { type in roots.map { Chord(root: $0, type: type).id } }.filter { !path.contains($0) }
+        let others = path.filter { id in Chord(id: id).map { types.contains($0.type) && roots.contains($0.root) } != true }
+        #expect(missing.isEmpty && others.isEmpty && Set(path).count == path.count, "missing \(missing.prefix(5)), others \(others.prefix(5))")
+        settings.autoChosen = false
+        #expect(Course(.chords, settings, scratch.appending(path: UUID().uuidString)).path.count == 5)
     }
 
     /// Usually the notes stand there after the right answer alone, and nothing sounds.
@@ -35,6 +45,21 @@ import Testing
         #expect(try await next(own) != chord)
         #expect(own.answer.isEmpty && sounds.all.isEmpty)
         own.stop()
+    }
+
+    /// On from a wrong answer, and the page left in the same moment: no other chord is asked.
+    @Test func leftAsItGoesOnNoChordIsAsked() async throws {
+        let settings = try byHand(#"{"verdictEverywhere":true,"chordShowAnswer":true}"#), own = trainer(settings).own
+        own.enter(); own.start(settings)
+        let chord = try await next(own)
+        for key in [60, 61, 62] { own.key(key, true) }
+        for key in [60, 61, 62] { own.key(key, false) }
+        own.verdict.act(.right)
+        try #require(own.verdict.stage == .told && own.correct == false && !own.answer.isEmpty)
+        own.verdict.act(.confirm)
+        own.stop()
+        await go(20)
+        #expect(!own.takesAnswer && (own.chord == nil || own.chord?.id == chord))
     }
 
     /// "Show answer when incorrect": the notes stand there and sound, and another chord comes without the right keys.

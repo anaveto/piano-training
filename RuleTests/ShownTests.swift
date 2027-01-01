@@ -14,7 +14,8 @@ import Testing
         ("ritardando", .rhythm, #""autoRhythm":false,"rhythm":{"skills":["atempo"]}"#, { $0.tapping?.bends.isEmpty == false && $0.tapping?.isSparse == false }),
         ("by oneself", .rhythm, #""autoRhythm":false,"rhythm":{"skills":["alone"]}"#, { $0.tapping?.bends.isEmpty == false && $0.tapping?.isSparse == true }),
         ("a falling bass by symbols", .harmony, #""autoHarmony":false,"harmony":{"progressions":["I-V/3-vi-I/5-IV-I/3-ii-V"]}"#, { $0.symbols.filter { $0.name.contains("/") }.count == 3 }),
-        ("a falling bass by numerals", .harmony, #""autoHarmony":false,"harmony":{"progressions":["I-V/3-vi-I/5-IV-I/3-ii-V"],"shown":"Numerals"}"#, { $0.symbols.filter { $0.name.hasPrefix("I") || $0.name.hasPrefix("V") }.count >= 5 })]
+        ("a falling bass by numerals", .harmony, #""autoHarmony":false,"harmony":{"progressions":["I-V/3-vi-I/5-IV-I/3-ii-V"],"shown":"Numerals"}"#, { $0.symbols.filter { $0.name.hasPrefix("I") || $0.name.hasPrefix("V") }.count >= 5 }),
+        ("a falling bass by numbers", .harmony, #""autoHarmony":false,"harmony":{"progressions":["I-V/3-vi-I/5-IV-I/3-ii-V"],"shown":"Numerals","numbers":true}"#, { $0.symbols.filter { "1456".contains($0.name.prefix(1)) }.count >= 5 })]
     nonisolated private static func technique(_ material: String, _ form: String, _ drill: String = "") -> String { "\"autoTechnique\":false,\"technique\":{\"materials\":[\"\(material)\"],\"forms\":[\"\(form)\"],\"drill\":{\(drill)}}" }
     nonisolated private static let hasPedal: (Passage) -> Bool = { own in MainActor.assumeIsolated { [Piece.Sign.Kind.down, .up].allSatisfy { kind in own.piece.signs.contains { $0.kind == kind } } } }
 
@@ -99,7 +100,7 @@ import Testing
         #expect(section.reader.passages.map(\.tempo).first == 60 && section.reader.passages.map(\.tempo).max() == 100 && section.result.clean == 100, "\(section.reader.passages.map(\.tempo))")
         #expect(passage.piece.notes.filter { $0.key > 0 }.count == 17 && passage.hand == nil && passage.piece.ticks == 4 * 1920 + 960, "\(passage.piece.ticks)")
         #expect(Pieces.shared[id]!.plays.mapValues(\.count).filter { $0.value > 1 }.keys.sorted() == [0, 1, 2, 3])
-        #expect(turns.next(level: 1, practised: 0, Settings())?.kind == .section(4..<8))
+        #expect(turns.next(level: 1, Settings())?.kind == .section(4..<8))
         let second = try play(.section(4..<8))
         #expect(try #require(second.reader.passages.first).piece.notes.filter { $0.key > 0 }.map(\.key).prefix(3) == [60, 60, 64], "\(second.reader.passages[0].piece.notes.map(\.key))")
         #expect(turns.turns[id]?.cycle == 2 && turns.turns[id]?.isBegun == false)

@@ -12,6 +12,8 @@ struct Way: Codable, Equatable {
     var wholes: [Reading] = [], frees: [Reading] = []
     /// The tempo of each bar in quarter notes a minute, the last time that it was played freely.
     var curve: [Double?]?
+    /// What was too easy for the player before there were cycles: "read", "whole", or the bars of a section, "4-8".
+    var known: [String]?
 }
 
 extension Work {
@@ -77,7 +79,7 @@ extension Sheet {
         if section.lowerBound > own.lowerBound {
             let bar = section.lowerBound - 1, place = Double(ticks(of: bar)) - wish(bar), least = place <= 0 ? 0 : beat(in: bar, near: place) ?? 0
             // Silence before the first note is left out, as far as whole beats of it go.
-            if let first = onsets(bar).filter({ $0 >= least }).min() { from = max(least, stride(from: least, through: first, by: beat(bar)).last { beat(in: bar, near: Double($0)) == $0 } ?? least) }
+            if let first = onsets(bar).filter({ $0 >= least }).min() { from = max(least, Array(stride(from: least, through: first, by: beat(bar))).last { beat(in: bar, near: Double($0)) == $0 } ?? least) }
         }
         if section.upperBound < own.upperBound {
             let bar = section.upperBound, whole = ticks(of: bar), most = wish(bar) >= Double(whole) ? whole : beat(in: bar, near: wish(bar)) ?? whole

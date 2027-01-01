@@ -3,6 +3,8 @@ import Testing
 
 /// How notes and chords are spelled, which rows of notes are asked, and the staves of Notation.swift: every sign has its place on them.
 struct StaffTests {
+    init() { Chance.begin() }
+
     private func keys(_ row: [Int]) -> [[Written]] { row.map { [Written(key: $0)] } }
     private func room(_ notes: [Int], _ count: Int) -> StaffLayout.Room {
         let steps = notes.map { Written(key: $0).step }

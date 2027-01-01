@@ -15,6 +15,14 @@ import Testing
 
     // MARK: What comes
 
+    /// Hands that divide a beat differently are found with who plays which part, so that the exercise is the same.
+    @Test(arguments: [("C5:8t D5:8t E5:8t C5:4 C5:2", "C3:8 G3:8 C3:4 C3:2", 3, 2), ("C5:8 D5:8 C5:4 C5:2", "C3:8t E3:8t G3:8t C3:4 C3:2", 2, 3),
+                      ("C5:8t D5:8t E5:8t C5:4 C5:2", "C3:16 E3:16 G3:16 E3:16 C3:4 C3:2", 3, 4), ("C5:16 D5:16 E5:16 D5:16 C5:4 C5:2", "C3:8t E3:8t G3:8t C3:4 C3:2", 4, 3)])
+    func handsAgainstEachOther(_ right: String, _ left: String, _ above: Int, _ below: Int) {
+        let found = sheet([(0, right), (1, left)]).finds(0..<1).compactMap(\.ratio)
+        #expect(found == [Ratio(right: above, left: below)], "\(found)")
+    }
+
     /// All of a short piece: in its own key, from memory, then in the other 14. Bars of a longer one come within it as well, at the end.
     @Test func keysOfAPassage() throws {
         let short = piece(twoBars), whole = try #require(Pieces.shared.add(0..<2, of: short.id))
@@ -52,10 +60,11 @@ import Testing
 
     /// A passage with notes for two hands begins with both; with the right one by itself only where the player wants the hands apart.
     @Test(arguments: [false, true]) func handsTogetherAtFirst(isApart: Bool) throws {
-        PieceTurns.shared.rules.apart = isApart
+        var settings = Settings()
+        settings.pieces.apart = isApart
         let own = piece("E4:4 F4:4 G4:4 E4:4 | D4:4 E4:4 F4:4 D4:4 | C4:4 E4:4 G4:4 E4:4 | D4:4 F4:4 C4:2", "C3:2 E3:2 | G2:2 B2:2 | C3:2 E3:2 | G2:2 C3:2")
         try #require(Pieces.shared.add(1..<4, of: own.id))
-        let session = Sitting(.passages, with: Settings()), first = try #require(session.reader.passages.first)
+        let session = Sitting(.passages, with: settings), first = try #require(session.reader.passages.first)
         #expect(first.caption?.contains("right hand alone") == isApart && first.hand == (isApart ? 0 : nil), "\(first.caption ?? "")")
         #expect(Set(first.piece.notes.indices.filter { first.isPlayed($0) && first.piece.notes[$0].key > 0 }.map { first.piece.notes[$0].staff }) == (isApart ? [0] : [0, 1]))
         session.hand.go(Clock.now + 30)
@@ -82,8 +91,8 @@ import Testing
 
     /// Pushed: after a clean one it goes on faster, and the fastest clean tempo is kept.
     @Test func fasterWhenItWasClean() throws {
-        let own = piece(twoBars), session = play(own, pushes: true, 60) { $0.report?.contains("clean at 80, now 86") == true }
-        #expect(session.reader.report?.contains("clean at 80, now 86") == true, "\(session.reader.report ?? "nothing")")
+        let own = piece(twoBars), session = play(own, pushes: true, 60) { $0.report?.contains("clean at 80, now 100") == true }
+        #expect(session.reader.report?.contains("clean at 80, now 100") == true, "\(session.reader.report ?? "nothing")")
         session.reader.stop()
         let part = SightReader.Part(id: own.id, bars: 0..<2, tempo: 80, pushes: true)
         #expect(Speeds.shared.best[part.speed + ":0"]?.tempo == 80, "\(Speeds.shared.best)")
@@ -123,11 +132,99 @@ import Testing
         #expect(Pieces(folder).listed.isEmpty && Pieces(folder).kept(own.id, "fingers") == nil)
     }
 
+    /// A ready score that a later version has right reaches the copy that was opened before, with its passages and what was played of it; swing that the user turned stays turned. One that the user changed stays, and so does one with other bars.
+    @Test func mendedScores() throws {
+        let folder = scratch.appending(path: UUID().uuidString), pieces = Pieces(folder)
+        func file(_ right: String) throws -> Data { try sheet([(0, right), (1, "C3:2 G3:2 | E3:2 C3:2")], title: "In the file").written(over: nil) }
+        let old = try file("C4:1 D4:1 E4:1 F4:1 | G4:2 C5:2"), new = try file("C4:1 D4:1 E4:1 F#4:1 | G4:2 C5:2"), other = try file("C4:1 D4:1 E4:1 F4:1 | G4:2 C5:2 | C4:4")
+        for id in ["repertoire-same", "repertoire-swung", "repertoire-changed", "repertoire-longer", "repertoire-gone"] {
+            var own = Work(id: id, sheet: try Sheet(file: old), source: .own)
+            own.sheet.title = "On the shelf"
+            if id.hasSuffix("changed") { own.sheet.bars[1].voices[0].events[0].pitches[0].finger = "5" }
+            if id.hasSuffix("swung") { own.turnSwing() }
+            own.plays = [0: [.init(share: 1)]]
+            pieces.save(own)
+            pieces.keep(old, "musicxml", of: id)
+        }
+        let before = pieces.all
+        pieces.renew { ["repertoire-same": new, "repertoire-swung": new, "repertoire-changed": new, "repertoire-longer": other][$0] }
+        let same = try #require(pieces["repertoire-same"])
+        #expect(try same.sheet.bars == Sheet(file: new).bars && same.sheet.title == "On the shelf" && same.plays == [0: [.init(share: 1)]] && pieces.kept("repertoire-same", "musicxml") == new)
+        var swung = try #require(pieces["repertoire-swung"])
+        #expect(swung.isSwung)
+        swung.turnSwing()
+        #expect(try swung.sheet.bars == Sheet(file: new).bars)
+        let others = ["repertoire-changed", "repertoire-longer", "repertoire-gone"]
+        #expect(others.allSatisfy { id in pieces[id] == before.first { $0.id == id } && pieces.kept(id, "musicxml") == old })
+    }
+
     // MARK: Print
 
     private func printed(_ paper: PrintedScore.Paper = .a4, _ size: Double = PrintedScore.size, fingers: [String: String] = [:], numbers: BarNumbers = .lines, times: Int = 48) throws -> PrintedScore {
         let right = Array(repeating: twoBars, count: times).joined(separator: " | "), left = Array(repeating: "C3:2 G3:2 | E3:2 C3:2", count: times).joined(separator: " | ")
         return try PrintedScore(sheet([(0, right), (1, left)], title: "Little tune").written(over: nil), title: "Little tune", composer: "", paper: paper, size: size, fingers: fingers, numbers: numbers)
+    }
+
+    /// So many quarter notes up the scale in each bar, by its own key, with one foreign note and a small one before the bar line. `keys`: from which bar on.
+    private func scales(_ bars: Int, _ keys: [Int: Int]) -> Sheet {
+        var out = sheet([(0, Array(repeating: "C4:4 D4:4 E4:4 F4:4 G4:16g", count: bars).joined(separator: " | ")), (1, Array(repeating: "C3:2 B2:2", count: bars).joined(separator: " | "))], sharps: keys[0]!)
+        for (bar, sharps) in keys { out.bars[bar].sharps = sharps }
+        for bar in out.bars.indices {
+            let key = out.key(at: bar)
+            for voice in 0...1 { for event in out.bars[bar].voices[voice].events.indices { for index in out.bars[bar].voices[voice].events[event].pitches.indices {
+                let step = out.bars[bar].voices[voice].events[event].pitches[index].step + bar % 3, sign = key.sign(ofStep: step)
+                out.bars[bar].voices[voice].events[event].pitches[index] = Sheet.Pitch(step: step, alter: event == 2 && voice == 0 ? (sign > 0 ? 0 : sign + 1) : sign)
+            } } }
+        }
+        return out
+    }
+
+    /// A new key stands within a line, as a new metre does: its signs are written at its bar line, each note is read by the key of its own bar, and no bar stands alone before it.
+    @Test(arguments: [(0, 3), (2, -3), (-5, 5), (7, 0), (0, -7), (-4, -1), (4, 2)]) func aNewKeyWithinALine(_ from: Int, _ to: Int) throws {
+        for bar in [1, 5, 7] {
+            let own = scales(11, [0: from, bar: to]), made = try own.engraved(theEngraver, flows: true), room = Double(Engraver.width * Engraver.space)
+            #expect(made.unread.isEmpty && made.missing.isEmpty)
+            #expect(made.lines.dropLast().allSatisfy { $0.count > 1 }, "\(made.lines)")
+            for line in made.piece.lines.dropLast() { #expect(Double(line.strokes.filter { $0.y1 == $0.y2 && $0.y1 == line.staves[0] }.map { max($0.x1, $0.x2) }.max() ?? 0) > 0.97 * room) }
+            let asked = own.bars.flatMap { $0.voices.flatMap { $0.events.flatMap { $0.pitches.map(\.key) } } }
+            #expect(made.piece.notes.map(\.key).filter { $0 > 0 }.sorted() == asked.sorted())
+            // The signs that belong to no note: at the beginning of each line and at the change.
+            let number = try #require(made.lines.firstIndex { $0.contains(bar) }), line = made.piece.lines[number], inside = made.lines[number].lowerBound < bar
+            let signs = line.glyphs.filter { $0.note == -1 && [0xE260, 0xE261, 0xE262].contains($0.code) }, edge = inside ? line.edges[bar - made.lines[number].lowerBound - 1] : 0
+            let new = signs.filter { Double($0.x) > Double(edge) }
+            #expect(new.count { $0.code == (to > 0 ? 0xE262 : 0xE260) } == 2 * abs(to), "\(from) to \(to) at bar \(bar + 1): \(new.count) signs")
+            if inside, to == 0 { #expect(new.count { $0.code == 0xE261 } == 2 * abs(from), "what no longer holds is taken back") }
+        }
+    }
+
+    /// A note that is tied over several lines is struck once and held to its end, in whatever bar of a line it begins, alone and with the same key in another voice.
+    @Test(arguments: 0..<4) func tiedOverSeveralLines(_ begins: Int) throws {
+        var own = sheet([(0, (0..<14).map { $0 < begins ? "r:1" : "C5:1" }.joined(separator: " | ")), (1, Array(repeating: "C3:4 D3:4 E3:4 F3:4", count: 14).joined(separator: " | "))])
+        for voice in 0..<2 {
+            // The other voice comes in two bars later.
+            if voice == 1 { for bar in own.bars.indices { var more = own.bars[bar].voices[0]; if bar < begins + 2 { more.events = [Sheet.Event(length: Sheet.Length(type: 1))] }; own.bars[bar].voices.append(more) } }
+            for bar in own.bars.indices.dropLast() { for one in own.bars[bar].voices.indices where own.bars[bar].voices[one].staff == 0 && !own.bars[bar].voices[one].events[0].pitches.isEmpty { own.bars[bar].voices[one].events[0].pitches[0].isTied = true } }
+            let made = try own.engraved(theEngraver, flows: true)
+            #expect(made.lines.count > 2 && made.missing.isEmpty)
+            let struck = made.piece.notes.filter { $0.key == 72 && $0.end > $0.start }
+            #expect(struck.map(\.start) == (0...voice).map { 1920 * (begins + 2 * $0) } && struck.allSatisfy { $0.end == 14 * 1920 }, "\(struck.map { ($0.start, $0.end) })")
+        }
+    }
+
+    /// A tie from one voice into another one of the staff holds the key on, whichever of them is written first, there and back too.
+    @Test(arguments: [0, 1]) func tiedIntoAnotherVoice(_ first: Int) throws {
+        let voices = ["C5:4 r:4 C5:2", "r:4 C5:4 r:2"]
+        var own = sheet([(0, voices[first]), (0, voices[1 - first]), (1, "C3:1")])
+        own.bars[0].voices[first].events[0].pitches[0].isTied = true
+        own.bars[0].voices[1 - first].events[1].pitches[0].isTied = true
+        let made = try own.engraved(theEngraver, flows: true), struck = made.piece.notes.filter { $0.key == 72 && $0.end > $0.start }
+        #expect(made.missing.isEmpty && struck.map(\.start) == [0] && struck.map(\.end) == [1920], "\(struck.map { ($0.start, $0.end) })")
+    }
+
+    /// Bars that have to begin a line, as those of a picture: five before one are three and two, both as wide as the page.
+    @Test func barsBeforeALineThatHasToBegin() throws {
+        let made = try sheet([(0, Array(repeating: "C4:4 D4:4 E4:4 F4:4", count: 9).joined(separator: " | "))]).engraved(theEngraver, tolerant: true, flows: true, stops: [5])
+        #expect(made.lines == [0..<3, 3..<5, 5..<9])
     }
 
     /// Every bar is on the pages of each paper; a small staff needs fewer of them than a large one, and the booklet lays them two on a side.

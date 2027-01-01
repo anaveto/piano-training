@@ -1,8 +1,14 @@
+import os
 import XCTest
 
 /// Run with tools/test.sh, which plays the part of the keyboard. The steps print "STEP name" for it.
 final class UITests: XCTestCase {
-    let app = XCUIApplication()
+    /// The same exercises come in each run, and Swift goes through its sets in the same order.
+    let app = {
+        let app = XCUIApplication()
+        app.launchEnvironment = ["DRAW": "1", "SWIFT_DETERMINISTIC_HASHING": "1"]
+        return app
+    }()
     var training: XCUIElement { app.buttons["Notes and chords by ear"] }
 
     override func setUp() {
@@ -16,12 +22,15 @@ final class UITests: XCTestCase {
     /// It has begun. The count itself is over while a search through a full page still runs, and that search holds up the app.
     var begun: Bool { app.buttons["Pause"].waitForExistence(timeout: 60) }
     /// Which pedal starts and pauses: before the start and in every pause.
-    var sign: String { "Press the middle pedal to start. Press it again to pause." }
+    var sign: String { "Press the play button in the top right (or the middle pedal) to start. Press it again to pause." }
 
+    /// The test piano reads it in the app's log, among what the app says; tools/test.sh does what is not for the piano when it is printed.
     func step(_ name: String) {
         if name == "picture" { pictured = Date.now }
+        steps.notice("STEP \(name, privacy: .public)")
         print("STEP \(name)"); fflush(stdout)
     }
+    private let steps = Logger(subsystem: "PianoTraining", category: "app")
     /// When this test put its picture into the photo library, where those of the tests before stand, too.
     var pictured = Date.now
 
@@ -34,6 +43,32 @@ final class UITests: XCTestCase {
         while done() == before, .now < end { usleep(200_000) }
         XCTAssertGreaterThan(done(), before, "\(name) was not done", line: line)
     }
+
+    /// How many lines of the test piano's log have been read.
+    private(set) var read = 0
+    /// Waits until the app says this in its log, as the test piano has it, after what was waited for before. A look at the page holds up the app, on a full Mac for seconds, and keys that come meanwhile are
+    /// judged late (5 of 10 runs, 1 January 2027): while time is judged, nothing looks.
+    func said(_ text: String, _ most: Double = 60, line: UInt = #line) {
+        guard let file = ProcessInfo.processInfo.environment["PIANO"] else { return XCTFail("tools/test.sh keeps this log", line: line) }
+        let end = Date.now + most
+        repeat {
+            let all = ((try? String(contentsOfFile: file, encoding: .utf8)) ?? "").components(separatedBy: "\n")
+            if let found = all.indices.dropFirst(read).first(where: { all[$0].contains("  " + text) }) { read = found + 1; return }
+            usleep(200_000)  // fixed wait: between two looks at the log, in a loop that asks
+        } while .now < end
+        XCTFail("not said within \(most) s: \(text)", line: line)
+    }
+
+    /// The keyboard is new after a fresh install: the first page offers it.
+    func pair(line: UInt = #line) {
+        let button = app.buttons["Pair"]
+        XCTAssertTrue(button.waitForExistence(timeout: 15), "no new keyboard is offered", line: line)
+        // The first page still comes to its place on a full Mac, and a tap on the way there is lost (36.3, 31 December 2026: "hit point {-1, -1}").
+        XCTAssertTrue(button.waitForPlace(timeout: 15), "the new keyboard cannot be tapped", line: line)
+        button.tap()
+        connected(line: line)
+    }
+    func connected(line: UInt = #line) { XCTAssertTrue(app.buttons["Piano-A, Connected"].waitForExistence(timeout: 15), "no keyboard is connected", line: line) }
 
     func see(_ text: String, _ seconds: Double = 15, line: UInt = #line) {
         XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: seconds), "not seen: \(text)", line: line)
@@ -68,8 +103,8 @@ final class UITests: XCTestCase {
     func title(_ text: String) -> XCUIElement { app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", text)).firstMatch }
 
     /// Scrolls to what stands further down: a list draws only what is near the page.
-    func scroll(to element: XCUIElement, line: UInt = #line) {
-        for _ in 0..<8 { if element.waitForExistence(timeout: 1) && element.isHittable { break }; app.swipeUp(velocity: 500) }
+    func scroll(to element: XCUIElement, above: Bool = false, line: UInt = #line) {
+        for _ in 0..<8 { if element.waitForExistence(timeout: 1) && element.isHittable { break }; if above { app.swipeDown(velocity: 500) } else { app.swipeUp(velocity: 500) } }
         XCTAssertTrue(element.exists, "not reached: \(element)", line: line)
     }
 
@@ -187,10 +222,10 @@ final class UITests: XCTestCase {
     func open(_ card: String) {
         let head = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", card + ": ")).firstMatch
         XCTAssertTrue(head.waitForExistence(timeout: 10), card)
-        if head.value as? String == "open" { return }
+        if head.value as? String == "expanded" { return }
         for _ in 0..<4 { if head.isHittable { break }; app.swipeUp(velocity: 500) }
         head.tap()
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND value == 'open'", card + ": ")).firstMatch.waitForExistence(timeout: 5), "\(card) does not open")
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND value == 'expanded'", card + ": ")).firstMatch.waitForExistence(timeout: 5), "\(card) does not open")
     }
 
     /// After a photo in Pieces: all of it.
@@ -270,15 +305,18 @@ final class UITests: XCTestCase {
 }
 
 /// In place of XCTest's own, which look for the first time after a second and then write a description of the page before each further look.
+/// Only the time between two looks counts, as in `Visit.wait`: a look lasts as long as the app stands still, and on a full Mac that was 4.8 of 10 s (31 December 2026).
 extension XCUIElement {
-    @nonobjc func waitForExistence(timeout: TimeInterval) -> Bool { stands(true, timeout) }
-    @nonobjc func waitForNonExistence(timeout: TimeInterval) -> Bool { stands(false, timeout) }
+    @nonobjc func waitForExistence(timeout: TimeInterval) -> Bool { comes(timeout) { exists } }
+    @nonobjc func waitForNonExistence(timeout: TimeInterval) -> Bool { comes(timeout) { !exists } }
+    /// It can be tapped.
+    func waitForPlace(timeout: TimeInterval) -> Bool { comes(timeout) { isHittable } }
 
-    private func stands(_ there: Bool, _ timeout: TimeInterval) -> Bool {
-        let end = Date.now + timeout
-        while exists != there {
-            if .now >= end { return false }
-            RunLoop.current.run(until: .now + 0.2)
+    private func comes(_ timeout: TimeInterval, _ isSo: () -> Bool) -> Bool {
+        var left = timeout
+        while !isSo() {
+            if left <= 0 { return false }
+            RunLoop.current.run(until: .now + 0.2); left -= 0.2
         }
         return true
     }

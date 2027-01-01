@@ -21,10 +21,22 @@ struct Engraving {
     var unread: [Int: String] = [:]
 }
 
+/// The rule for octave lines in questions; that for engraved music stands in Engraver.swift.
+enum OctaveLine {
+    /// How many octaves nearer to the staff notes that sound together are written: where one lies beyond so many ledger lines above the upper staff or below the lower
+    /// one, and the others stay on the staff or next to it. `steps`: from the lowest line of the staff. Below 0: under a line.
+    static func up(_ steps: [Int], isUpper: Bool, beyond ledgers: Int) -> Int {
+        guard let low = steps.min(), let high = steps.max() else { return 0 }
+        let far = isUpper ? high - 9 - 2 * ledgers : -1 - 2 * ledgers - low
+        let own = (0...max(0, (far + 6) / 7)).last { $0 == 0 || (isUpper ? low - 7 * $0 >= -2 : high + 7 * $0 <= 10) }!
+        return isUpper ? own : -own
+    }
+}
+
 extension Sheet {
-    /// The bars of each line are as many as fit, `most` at the most; a new key or metre begins a new line. A bar with more notes than
-    /// a line has room for goes over several. `tolerant`: so does one that cannot be drawn on one line, in place of an error.
-    /// `flows`: the metre may change within a line. `empty`: also the rests of a voice that has nothing else, beside another one. `stops`: bars that begin a line in any case.
+    /// The bars of each line are as many as fit, `most` at the most; a new key or metre begins a new line, but for `flows`. A bar with more notes than
+    /// a line has room for goes over several. `tolerant`: so does one that cannot be drawn on one line for another reason, in place of an error.
+    /// `flows`: key and metre may change within a line. `empty`: also the rests of a voice that has nothing else, beside another one. `stops`: bars that begin a line in any case.
     func engraved(_ engraver: Engraver, most: Int = 4, exercise: Int = 0, tolerant: Bool = false, flows: Bool = false, empty: Bool = false, stops: Set<Int> = []) throws -> Engraving {
         var sheet = self, reasons: [Int: String] = [:]
         while true {
@@ -39,6 +51,15 @@ extension Sheet {
                 guard tolerant, reasons[error.bar] == nil else { throw error.reason }
                 (sheet.bars[error.bar].voices, reasons[error.bar]) = (Bar().voices, "\(error.reason)")
             }
+        }
+    }
+
+    /// An extract on one line, or on two where it is too wide, and more where one of its bars is.
+    static func engraved(_ music: Music, _ layout: Music.Layout = .two, _ engraver: Engraver, exercise: Int = 0, key: MusicKey) throws -> Piece {
+        do { return try engraver.engrave(try music.opened(layout), exercise: exercise, key: key) } catch is Engraver.Wide where layout == .two {
+            var sheet = try Sheet(music.root)
+            sheet.isMinor = key.isMinor
+            return try sheet.engraved(engraver, most: (sheet.bars.count + 1) / 2, exercise: exercise, flows: true).piece
         }
     }
 
@@ -166,7 +187,7 @@ extension Sheet {
         func alone(_ bar: Int, _ reason: Error?) throws {
             var reason = reason, own: [(Piece, [Engraving.Spot])]?
             for checks in tolerant ? [true, false] : [true] {
-                for count in tolerant ? [1, 2, 4].map({ $0 * crowds[bar] }) : [crowds[bar]] where own == nil && (reason == nil || !checks || count > 1) {
+                for count in [1, 2, 4].map({ $0 * crowds[bar] }) where own == nil && (reason == nil || !checks || count > 1) && (tolerant || reason == nil || reason is Engraver.Wide) {
                     do { own = try parts(bar, count, checks: checks) } catch { reason = reason ?? error }
                 }
                 if own != nil, !checks { unread[bar] = reason.map { "\($0)" } }
@@ -186,9 +207,9 @@ extension Sheet {
             if crowds[first] > 1 { try alone(first, nil); continue }
             // The one beat after a passage stands on its last line.
             let most = first + most + 1 == bars.count && ticks(of: bars.count - 1) < time(at: bars.count - 1).ticks ? most + 1 : most
-            let last = (first + 1..<bars.count).first { heads.contains($0) || stops.contains($0) || bars[$0].sharps.map { $0 != sharps(at: first) } ?? false || !flows && bars[$0].time.map { $0 != time(at: first) } ?? false || bars[$0].signs?.contains { $0.name == "movement" && $0.tick == 0 } == true } ?? bars.count
+            let last = (first + 1..<bars.count).first { heads.contains($0) || stops.contains($0) || !flows && (bars[$0].sharps.map { $0 != sharps(at: first) } ?? false || bars[$0].time.map { $0 != time(at: first) } ?? false) || bars[$0].signs?.contains { $0.name == "movement" && $0.tick == 0 } == true } ?? bars.count
             if heads.contains(first) { full = 0 }
-            // Before a new key within a movement the last two lines share their bars, so that none stands alone over the whole width.
+            // Before a line that has to begin within a movement the last two lines share their bars, so that none stands alone over the whole width.
             let end = last - first <= most ? last : first + (heads.contains(last) || last - first >= 2 * most ? most : (last - first + 1) / 2)
             var number = end - first
             while true {
@@ -228,7 +249,7 @@ extension Sheet {
         // Over the end of a line within its bar a note sounds on, and under a slur a line's last note is no end.
         for index in spots.indices where split.contains(spots[index].bar) && spots[index].pitch != nil && notes[index].touch != .grace {
             let spot = spots[index], own = notes[index], edge = piece.lines[rows[spot]!].end, end = begins[spot.bar] + Self.starts(bars[spot.bar].voices[spot.voice].events, bar: ticks(of: spot.bar))[spot.event + 1]
-            func change(_ index: Int, end: Int? = nil, touch: Piece.Touch? = nil) { let own = notes[index]; notes[index] = Piece.Note(key: own.key, start: own.start, end: end ?? own.end, staff: own.staff, voice: own.voice, touch: touch ?? own.touch, row: own.row, last: own.last, ornament: own.ornament) }
+            func change(_ index: Int, end: Int? = nil, touch: Piece.Touch? = nil) { let own = notes[index]; notes[index] = Piece.Note(key: own.key, start: own.start, end: end ?? own.end, staff: own.staff, voice: own.voice, touch: touch ?? own.touch, row: own.row, last: own.last, marks: own.marks, ornament: own.ornament) }
             // One that is tied to the note before it has no time of its own.
             if end > edge, let long = own.end > own.start ? index : notes.indices.first(where: { notes[$0].key == own.key && notes[$0].start < own.start && notes[$0].end == edge }), notes[long].end == edge { change(long, end: end) }
             if own.touch == .plain, own.end > own.start, slurs.contains(where: { ($0.from.bar, $0.from.event) <= (spot.bar, spot.event) && (spot.bar, spot.event) < ($0.to.bar, $0.to.event) && lane($0.from.bar, $0.from.voice) == lane(spot.bar, spot.voice) }) { change(index, touch: .legato) }
@@ -241,7 +262,7 @@ extension Sheet {
                 let voice = last.voice
                 for index in spots.indices where spots[index].bar == last.bar && spots[index].voice == voice && spots[index].event == last.event && notes[index].touch == .plain && notes[index].end > notes[index].start {
                     let own = notes[index]
-                    notes[index] = Piece.Note(key: own.key, start: own.start, end: own.end, staff: own.staff, voice: own.voice, touch: .legato, last: own.last, ornament: own.ornament)
+                    notes[index] = Piece.Note(key: own.key, start: own.start, end: own.end, staff: own.staff, voice: own.voice, touch: .legato, last: own.last, marks: own.marks, ornament: own.ornament)
                 }
             }
         }
@@ -341,7 +362,7 @@ extension Sheet {
             } else {
                 let new = bar.clefs.filter { $0.tick == 0 && $0 != lastClef($0.staff, before: number) }
                 let time = bar.time.map { $0 == self.time(at: number - 1) ? [] : [Node("time", $0.sign, [Node("beats", text: "\($0.beats)"), Node("beat-type", text: "\($0.unit)")])] } ?? []
-                let key = isFile && bar.sharps.map { $0 != self.sharps(at: number - 1) } ?? false ? [Node("key", [:], [Node("fifths", text: "\(bar.sharps!)")])] : []
+                let key = bar.sharps.map { $0 != self.sharps(at: number - 1) } ?? false ? [Node("key", [:], [Node("fifths", text: "\(bar.sharps!)")])] : []
                 if !new.isEmpty || !time.isEmpty || !key.isEmpty { measure.children.append(Node("attributes", [:], key + time + new.map(text))) }
             }
             if isFile, number == 0 { measure.children.append(Node("sound", ["tempo": "\(tempo)"])) }
@@ -557,13 +578,7 @@ extension Sheet {
             part.children.append(measure)
             begun += whole
         }
-        // Accidentals by the signature of each part of it.
-        var first = range.lowerBound
-        while first < range.upperBound {
-            let end = (first + 1..<range.upperBound).first { self.sharps(at: $0) != self.sharps(at: $0 - 1) } ?? range.upperBound
-            try Music.writeSigns(Node("part", [:], Array(part.children[first - range.lowerBound..<end - range.lowerBound])), self.sharps(at: first))
-            first = end
-        }
+        try Music.writeSigns(part, sharps)
         if !isFile { root.attributes["tempo"] = "shown" }
         if continues { root.attributes["continues"] = "yes" }
         if !octaves.isEmpty { root.attributes["octaves"] = octaves.map(String.init).joined(separator: " ") }
@@ -737,11 +752,13 @@ extension Sheet {
                 }
             }
         }
+        /// Where the beat begins from which the usual groups are counted: where a printed beam goes on over it, its first note there.
+        var from = 0
         for (index, event) in events.enumerated() where !event.isGrace {
             guard event.gap == nil, !event.pitches.isEmpty, flags(event) > 0 else { close(); continue }
-            if let first = group.first {
+            if group.isEmpty { from = index } else {
                 let wide = !isCompound && (time.unit < 4 || time.unit == 4 && time.beats % 2 == 0) && shift == 0 && (group + [index]).allSatisfy { flags(events[$0]) == 1 && !events[$0].length.isTuplet } ? 2 * beat : beat
-                if event.beam == false || crosses(index) || event.beam == nil && isApart(first, index, wide) { close() }
+                if event.beam == false || crosses(index) || event.beam == nil && isApart(from, index, wide) { close(); from = index } else if event.beam == true, isApart(from, index, wide) { from = index }
             }
             group.append(index)
         }
@@ -774,11 +791,15 @@ extension Piece {
         var notes = notes, curves: [Int: [Shape]] = [:], ends: [Int: Int] = [:]
         let space = CGFloat(Engraver.space)
         for tie in ties.sorted(by: { notes[$0.first].start > notes[$1.first].start }) {
-            let (a, b) = (notes[tie.first], notes[tie.next])
+            let b = notes[tie.next], own = notes[tie.first]
+            // What goes over the end of the line may be held in it already: the note that was struck goes on, else it would be asked for again where the line begins.
+            let struck = own.end > own.start ? tie.first : notes.indices.filter { notes[$0].key == own.key && notes[$0].start == own.start && notes[$0].end > own.start && notes[$0].touch != .grace }
+                .max { (notes[$0].voice == own.voice ? 1 : 0, notes[$0].end, -$0) < (notes[$1].voice == own.voice ? 1 : 0, notes[$1].end, -$1) } ?? tie.first
+            let a = notes[struck]
             // Two voices may be tied to one note.
             let end = ends[tie.next] ?? b.end, last = b.end > b.start ? b.last ?? b.start : a.last, begin = b.end > b.start || ends[tie.next] == nil ? b.start : a.end
             ends[tie.next] = end
-            notes[tie.first] = Note(key: a.key, start: a.start, end: max(a.end, end), staff: a.staff, voice: a.voice, touch: a.touch, last: last, ornament: a.ornament)
+            notes[struck] = Note(key: a.key, start: a.start, end: max(a.end, end), staff: a.staff, voice: a.voice, touch: a.touch, last: last, marks: a.marks.union(b.marks.intersection(.fermata)), ornament: a.ornament)
             // With those that the line holds on from there: they have no time of their own.
             for index in notes.indices where index == tie.next || notes[index].key == b.key && notes[index].start == b.start && notes[index].end == b.start && notes[index].touch != .grace {
                 notes[index] = Note(key: b.key, start: a.start, end: a.start, staff: notes[index].staff, voice: notes[index].voice, touch: .plain)

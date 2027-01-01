@@ -13,16 +13,25 @@ func check(_ right: Bool, _ what: String) {
 
 struct Entry: Decodable { let id: String, title: String, composer: String, offset: Int, length: Int }
 func scores(_ file: String) throws -> [(String, Sheet, String)] {
-    let data = try Data(contentsOf: URL(fileURLWithPath: file), options: .mappedIfSafe), length = Int(UInt32(littleEndian: data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) }))
+    let data = try Data(contentsOf: URL(fileURLWithPath: file), options: .mappedIfSafe)
+    guard data.count > 8 else { throw CocoaError(.fileReadCorruptFile) }
+    let length = Int(UInt32(littleEndian: data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) }))
+    guard length <= data.count - 8 else { throw CocoaError(.fileReadCorruptFile) }
     var bad: [String] = []
     let out = try JSONDecoder().decode([Entry].self, from: data[8..<8 + length]).compactMap { entry -> (String, Sheet, String)? in
+        guard entry.offset >= 0, entry.length >= 0, entry.offset + entry.length <= data.count else { bad.append("\(entry.id) is cut off"); return nil }
         do { return ("\(entry.composer): \(entry.title)", try Sheet(file: (Data(data[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data), entry.id) } catch { bad.append("\(entry.id): \(error)"); return nil }
     }
     check(bad.isEmpty, "\(out.count) scores open, \(bad.count) do not: \(bad.prefix(8))")
     return out
 }
 
-let all = try scores(CommandLine.arguments[1])
+let all = reading(CommandLine.arguments[1]) { try scores(CommandLine.arguments[1]) }
+// Each score that is long enough gets a level from its notes, by the numbers that the app brings.
+if let file = Bundle.main.url(forResource: "Levels", withExtension: "list"), let notes = try JSONDecoder().decode(LevelGuess.self, from: (Data(contentsOf: file) as NSData).decompressed(using: .lzma) as Data).notes {
+    let none = all.filter { LevelNotes.counts($0.1) != nil && notes.level($0.1) == nil }, short = all.count { LevelNotes.counts($0.1) == nil }
+    check(none.isEmpty, "a level from the notes: \(none.count) scores without one, as \(none.prefix(3).map(\.0)); \(short) are too short")
+}
 var lengths: [Int: Int] = [:], edges: [String: Int] = [:]
 for (name, sheet, _) in all {
     let sections = Work(id: "x", sheet: sheet, source: .own).sections(of: 4), parts = sheet.movements
@@ -167,7 +176,7 @@ do {
 /// A made-up player: pieces by days, each session of about five minutes as automatic practice has them.
 @MainActor final class Learner {
     let turns = PieceTurns(isKept: false), settings = Settings()
-    var day = 100, practised = 0.0, level = 2.2, cycles: [(day: Int, id: String, cycle: Int)] = [], ended: [String: [Int]] = [:], news: [Int] = [], came: [String: [Int]] = [:], bad: [String] = [], idle = 0
+    var day = 100, practised = 0.0, returned = 0.0, level = 2.2, cycles: [(day: Int, id: String, cycle: Int)] = [], ended: [String: [Int]] = [:], news: [Int] = [], came: [String: [Int]] = [:], bad: [String] = [], idle = 0
     /// By the piece, its cycle and its sections: the part that is right with the metronome, the bars with errors, and the tempo in free tempo.
     var brings: (_ id: String, _ cycle: Int, _ sections: [Range<Int>]) -> (share: Double, errors: Set<Int>, pace: Double) = { _, cycle, sections in
         (cycle > 2 ? 0.97 : 0.9, Set((cycle > 2 ? Array(sections.prefix(1)) : stride(from: 0, to: sections.count, by: 2).map { sections[$0] }).map(\.lowerBound)), min(0.9, 0.35 + 0.15 * Double(cycle)))
@@ -175,8 +184,9 @@ do {
 
     init(_ offers: @escaping () -> [PieceTurns.Offer]) {
         settle()
-        PieceTurns.shared = turns
+        (PieceTurns.shared, Returning.shared) = (turns, Returning(isKept: false))
         turns.offers = offers
+        turns.rules = { PieceRules() }
         turns.today = { [unowned self] in day }; Speeds.shared.today = turns.today
     }
 
@@ -199,18 +209,25 @@ do {
         came[name, default: []].append(day)
         turns.count(step, .init(share: step.kind == .metronome ? own.share : 1, errors: step.kind == .metronome ? own.errors : [], tempos: step.kind == .free ? work.sheet.bars.indices.map { own.pace * work.sheet.speed(at: $0) } : [], clean: step.kind.bars == nil ? nil : own.share > 0.95 ? step.tempo : step.tempo * 4 / 5))
         if turns.turns[step.id]!.cycle > step.cycle, step.cycle > 1 || !turns.turns[step.id]!.isBegun { ended[step.id, default: []].append(day) }
-        practised += step.seconds
+        spend(step.seconds, isBack: was.returns > 0)
+    }
+
+    private func spend(_ seconds: Double, isBack: Bool) {
+        practised += seconds
+        if isBack { returned += seconds }
+        Returning.shared.practised(seconds, day: "\(day)")
+        Returning.shared.count(isBack: isBack)
     }
 
     /// A session goes on while the next step brings it nearer to five minutes; other areas take the rest of the time.
     func session(others: Double) {
         var steps: [PieceTurns.Step] = [], spent = 0.0
-        while let step = turns.next(after: steps, level: level, practised: practised, settings), steps.isEmpty || abs(spent + step.seconds - 300) < abs(spent - 300) {
+        while let step = turns.next(after: steps, level: level, settings), steps.isEmpty || abs(spent + step.seconds - 300) < abs(spent - 300) {
             play(step)
             steps.append(step); spent += step.seconds
         }
         if steps.isEmpty { idle += 1 }
-        practised += others
+        spend(others, isBack: false)
     }
 }
 
@@ -266,8 +283,8 @@ do {
     for (what, isRead) in [("60 days of three hours", { (_: ListedPiece) in false }), ("the same, with all of up to 40 bars at the level read", { $0.read! <= 2.2 && $0.bars! <= 40 })] {
         let own = Learner { typed.filter { !isRead($0) }.map { work in .init(id: work.id, isOwn: false, read: work.read!, play: work.play ?? work.read!, bars: work.bars!, work: { Work(id: work.id, sheet: scores[work.id]!, source: .own) }, open: { Pieces.shared.save(Work(id: work.id, sheet: scores[work.id]!, source: .own)) }) } }
         for _ in 0..<60 { for _ in 0..<10 { own.session(others: 780) }; own.day += 1 }
-        let read = own.turns.turns.keys.compactMap { list[$0] }, returned = own.turns.turns.values.reduce(0) { $0 + $1.returned }, open = own.turns.turns.values.filter { $0.due == nil && !$0.isBack }.count
-        check(own.bad.isEmpty && own.idle == 0 && 100 * returned <= 15 * own.practised + 60_000, "\(what): \(own.news.count) new pieces, to read \(read.compactMap(\.read).min() ?? 0) to \(read.compactMap(\.read).max() ?? 0), up to \(read.compactMap(\.bars).max() ?? 0) bars; \(open) not put away, \(own.cycles.count) cycles, \(Int(100 * returned / own.practised)) % of the time for what came back, \(own.idle) sessions without a step; broken: \(Set(own.bad).sorted().prefix(5))")
+        let read = own.turns.turns.keys.compactMap { list[$0] }, open = own.turns.turns.values.filter { $0.due == nil && !$0.isBack }.count
+        check(own.bad.isEmpty && own.idle == 0 && 100 * own.returned <= 15 * own.practised + 60_000, "\(what): \(own.news.count) new pieces, to read \(read.compactMap(\.read).min() ?? 0) to \(read.compactMap(\.read).max() ?? 0), up to \(read.compactMap(\.bars).max() ?? 0) bars; \(open) not put away, \(own.cycles.count) cycles, \(Int(100 * own.returned / own.practised)) % of the time for what came back, \(own.idle) sessions without a step; broken: \(Set(own.bad).sorted().prefix(5))")
     }
 }
 MainActor.assumeIsolated {

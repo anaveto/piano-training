@@ -5,22 +5,55 @@ struct RhythmExercise: Codable, Equatable {
     struct Word: Codable, Equatable { let tick: Int, name: String, part: Double? }
     /// What it counts for: "eighths:1".
     var item: String
-    let title: String, details: [String]
+    let title: String
+    var details: [String]
     /// By quarter notes a minute; in it one tone for each hand where any key counts.
-    let sheet: Sheet
+    var sheet: Sheet
     var hand: Int?
     /// The app plays the other hand.
     var isAccompanied = false
-    let on: Rhythm.On, level: Double
+    var on: Rhythm.On
+    let level: Double
     /// How it is counted; where that changes, by quarters.
-    let metre: Metre
+    var metre: Metre
     /// Where the tempo changes, and what stands above the staves there; `part`: to which part of the tempo.
     var bends: [Bend] = [], words: [Word] = []
     /// Beats a minute that make so many quarter notes.
     var share = 1.0
-    /// How many bars were asked for; a pattern may need more.
-    var asked: Int?
+    /// An extract of the library in place of the sheet, which has only its tempo. `single`: the only hand that has the rhythm there.
+    struct Extract: Codable, Equatable { let extract: Int, id: String; var key: MusicKey }
+    var piece: Extract?, single: Int?
+    /// How many bars were asked for; a pattern may need more. Over how many beats a round of one rhythm against another goes, where that is not one.
+    var asked: Int?, beats: Int?
     var swings: Bool { Rhythm.split(item)?.skill?.swings ?? false }
+
+    /// The same rhythm on any key.
+    var tapped: RhythmExercise {
+        var own = self
+        own.on = .tap
+        Rhythm.put(&own.sheet, .tap, sheet.key(at: 0))
+        return own
+    }
+
+    /// The same on the keys that there are: where the hands lie too far apart, one of them an octave nearer to the other. Nothing where that does not do. Of a real piece its extract tells.
+    func lying(on room: Room) -> RhythmExercise? {
+        if room.isWhole || on == .tap || piece != nil { return self }
+        func keys(_ sheet: Sheet, _ staff: Int) -> [Int] { hand.map { $0 == staff } ?? true ? sheet.bars.flatMap { $0.voices.filter { $0.staff == staff }.flatMap { $0.events.flatMap { $0.pitches.map(\.key) } } } : [] }
+        for (staff, steps) in [(0, 0), (1, 7), (0, -7)] {
+            var own = self
+            for bar in own.sheet.bars.indices {
+                for voice in own.sheet.bars[bar].voices.indices where own.sheet.bars[bar].voices[voice].staff == staff {
+                    for event in own.sheet.bars[bar].voices[voice].events.indices {
+                        for pitch in own.sheet.bars[bar].voices[voice].events[event].pitches.indices { own.sheet.bars[bar].voices[voice].events[event].pitches[pitch].step += steps }
+                    }
+                }
+            }
+            let right = keys(own.sheet, 0), left = keys(own.sheet, 1)
+            // The hands never share a key.
+            if room.fits(right + left), (left.max() ?? 0) < right.min() ?? 128 { return own }
+        }
+        return nil
+    }
 }
 
 extension Rhythm {
@@ -30,8 +63,9 @@ extension Rhythm {
         var dice = Leap.Dice(state: UInt64(bitPattern: Int64(seed)))
         let open = chosen.filter(skill.fits).sorted { ($0.unit, $0.beats, "\($0.groups)") < ($1.unit, $1.beats, "\($1.groups)") }, others = others.sorted { $0.id < $1.id }
         let metres = open.isEmpty ? skill.metres : open, first = metres.randomElement(using: &dice)!
-        // A pattern takes turns with itself only.
+        // A pattern takes turns with itself only. The bossa nova clave begins with either of its bars.
         let size = max(1, skill.bars.count), number = skill.group == .tempo ? max(4, count) : skill.bars.isEmpty ? count : max(size, (count + size - 1) / size * size)
+        let turn = skill.id == "bossa" ? Int.random(in: 0...1, using: &dice) : 0
         let own = (0..<number).map { _ in skill.id == "changing" ? metres.randomElement(using: &dice)! : first }
         let figures = others.filter { $0.id != skill.id && $0.level <= max(2, skill.level) }.flatMap(\.figures)
         let ties = skill.id == "ties" ? 0.6 : others.contains { $0.id == "ties" } && skill.bars.isEmpty ? 0.15 : 0
@@ -39,7 +73,7 @@ extension Rhythm {
         func voice() -> [[Sheet.Event]] {
             var bars: [[Figure]] = []
             for (index, metre) in own.enumerated() {
-                if !skill.bars.isEmpty { bars.append([skill.bars[index % size]]) } else if index % 4 == 2, own[index - 2] == metre { bars.append(bars[index - 2]) } else {
+                if !skill.bars.isEmpty { bars.append([skill.bars[(index + turn) % size]]) } else if index % 4 == 2, own[index - 2] == metre { bars.append(bars[index - 2]) } else {
                     bars.append(fill(metre, skill.figures, figures, ends: index == number - 1 && number > 1, &dice))
                 }
             }
@@ -73,6 +107,7 @@ extension Rhythm {
     }
 
     /// Notes of the right hand against those of the left, over and over, and one stroke of both at the end. `other`: a ratio that takes turns with it.
+    /// On broken chords each round begins with the lowest note: C E G against C E.
     static func exercise(_ ratio: Ratio, _ other: Ratio? = nil, bars count: Int, alone: Int?, on: On, key: MusicKey, tempo: Double) -> RhythmExercise {
         let beats = min(4, max(1, ratio.beats)), time = Sheet.Time(beats: max(2, beats), unit: 4), rounds = beats == 1 ? 2 : 1
         var sheet = Sheet()
@@ -90,8 +125,8 @@ extension Rhythm {
         last.ticks = 480
         sheet.bars.append(last)
         sheet.tempo = max(10, Int(tempo.rounded()))
-        put(&sheet, on, key)
-        let item = "\(ratio.id):0"
+        put(&sheet, on, key, rounds: [ratio.right, ratio.left])
+        let item = "\(ratio.id):\(on == .tap ? 0 : 1)"
         let details = [beats == 1 ? "" : "over \(beats) beats", "\(Int(tempo.rounded())) quarter notes a minute", other == nil && alone == nil ? ratio.grid ?? "" : ""]
         return RhythmExercise(item: item, title: Ratio(right: ratio.right, left: ratio.left).name + (other.map { ", then \($0.right) against \($0.left)" } ?? ""), details: details.filter { !$0.isEmpty },
                               sheet: sheet, hand: alone, on: on, level: ratio.level, metre: Metre(time.beats, time.unit))
@@ -182,7 +217,7 @@ extension Rhythm {
     }
 
     /// Gives each struck note its tone; one held by a tie keeps it.
-    private static func put(_ sheet: inout Sheet, _ on: On, _ key: MusicKey) {
+    fileprivate static func put(_ sheet: inout Sheet, _ on: On, _ key: MusicKey, rounds: [Int] = [4, 4]) {
         sheet.bars[0].sharps = on == .tap ? 0 : key.sharps
         sheet.isMinor = on != .tap && key.isMinor
         for staff in 0...1 {
@@ -191,7 +226,7 @@ extension Rhythm {
                 for event in sheet.bars[bar].voices[staff].events.indices where !sheet.bars[bar].voices[staff].events[event].pitches.isEmpty {
                     let isTied = sheet.bars[bar].voices[staff].events[event].pitches[0].isTied
                     if !holds { number += 1 }
-                    var pitch = tone(number, on, key, staff)
+                    var pitch = tone(number, on, key, staff, round: rounds[staff])
                     pitch.isTied = isTied
                     sheet.bars[bar].voices[staff].events[event].pitches = [pitch]
                     holds = isTied
@@ -201,14 +236,16 @@ extension Rhythm {
     }
 
     /// The tone of a note by its number. For any key: the middle line.
-    static func tone(_ number: Int, _ on: On, _ key: MusicKey, _ staff: Int) -> Sheet.Pitch {
+    static func tone(_ number: Int, _ on: On, _ key: MusicKey, _ staff: Int, round: Int = 4) -> Sheet.Pitch {
         guard on != .tap else { return Sheet.Pitch(step: staff == 0 ? 34 : 22, alter: 0) }
         let letter = (((key.sharps * 4) % 7 + 7) % 7 + (key.isMinor ? 5 : 0)) % 7
         // The hands never share a key.
-        let base = staff == 0 ? 28 + letter + (on == .one && letter < 3 ? 7 : 0) : 21 + letter - (letter > 2 || on == .scale ? 7 : 0)
+        let base = staff == 0 ? 28 + letter + (on == .one && letter < 3 ? 7 : 0) : 21 + letter - (letter > 2 || on == .scale || on == .broken ? 7 : 0)
         let degree = switch on {
-        case .tap, .one: 0
+        case .tap, .one, .pieces: 0
         case .five: [0, 1, 2, 3, 4, 3, 2, 1][number % 8]
+        // Up through the chord, as many notes as a round has; more of them up and down.
+        case .broken: round <= 4 ? [0, 2, 4, 7][number % round] : [0, 2, 4, 7, 4, 2][number % 6]
         case .scale: number % 14 < 8 ? number % 14 : 14 - number % 14
         }
         let step = base + degree, signs = [3, 0, 4, 1, 5, 2, 6]

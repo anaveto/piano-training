@@ -1,0 +1,215 @@
+import Foundation
+
+/// The keys that the keyboard in use has. A small one has buttons that move them by octaves: whether something lies on it is asked of the tones from which to which it goes, in whichever octave.
+struct Room: Equatable, Hashable {
+    let keys: Int
+    /// The lowest key of a part of them that is set by hand, which no button moves, and how many the keyboard itself has.
+    private let own: Int?, built: Int
+
+    init(keys: Int) { (self.keys, own, built) = (keys, nil, keys) }
+    /// `only`: nothing beyond these keys either.
+    init(keys: Int, only: ClosedRange<Int>?) {
+        let all = Room(keys: keys)
+        guard let only, only.lowerBound > all.range.lowerBound || only.upperBound < all.range.upperBound else { self = all; return }
+        (self.keys, own, built) = (min(only.count, keys), only.lowerBound, keys)
+    }
+
+    /// All 88: nothing is left out, and each octave counts as it is written.
+    static let whole = Room(keys: 88)
+    var isWhole: Bool { own == nil && keys >= 88 }
+    var isPart: Bool { own != nil }
+    /// "25 keys", "the keys from C3 to C5".
+    var name: String { isPart ? "the keys from \(Self.name(range.lowerBound)) to \(Self.name(range.upperBound))" : "\(keys) keys" }
+    private static func name(_ key: Int) -> String { "\(keyNames[key % 12])\(key / 12 - 1)" }
+    /// Four octaves have a place for a line and for another hand below it.
+    var holdsBoth: Bool { keys >= 49 }
+
+    /// The lowest key as such keyboards are built, before a button moves them: C3 up to 37 keys.
+    private static let lows = [(25, 48), (44, 41), (49, 36), (64, 33), (73, 28), (85, 21)]
+    var low: Int { own ?? Self.lows.last { $0.0 <= keys }?.1 ?? 48 }
+    /// The keys, as they lie without the buttons.
+    var range: ClosedRange<Int> { low...min(108, low + keys - 1) }
+
+    /// All keys from the lowest to the highest one are there, in one of the octaves.
+    func fits(_ lowest: Int, _ highest: Int) -> Bool { isWhole || ((lowest - low) % 12 + 12) % 12 + highest - lowest < keys }
+    func fits(_ all: some Sequence<Int>) -> Bool { isWhole || Self.ends(all).map { fits($0.low, $0.high) } ?? true }
+    private static func ends(_ all: some Sequence<Int>) -> (low: Int, high: Int)? {
+        var ends: (low: Int, high: Int)?
+        for key in all { ends = (min(key, ends?.low ?? key), max(key, ends?.high ?? key)) }
+        return ends
+    }
+    /// So many keys a keyboard that begins with the same note would have to have for these, where this one has too few.
+    func lacks(_ all: some Sequence<Int>) -> Int? { fits(all) ? nil : Self.ends(all).map { (($0.low - low) % 12 + 12) % 12 + $0.high - $0.low + 1 } }
+
+    /// The places that its keys can have, the usual one first.
+    var places: [ClosedRange<Int>] { isPart ? [range] : [0, 1, -1, 2, -2, 3].map { low + 12 * $0 }.filter { $0 >= 21 && $0 + keys <= 109 }.map { $0...$0 + keys - 1 } }
+
+    /// Whether each note keeps its own octave: not on so few keys that the buttons are a part of playing.
+    func hasOctaves(_ all: some Sequence<Int>) -> Bool { isWhole || built >= 49 && all.allSatisfy(range.contains) }
+    /// The note itself, or in the nearest octave in which its key is there.
+    func near(_ key: Int) -> Int {
+        if isWhole || range.contains(key) { return key }
+        return key < range.lowerBound ? key + 12 * ((range.lowerBound - key + 11) / 12) : key - 12 * ((key - range.upperBound + 11) / 12)
+    }
+
+    /// So many half steps the buttons have moved the keys of the keyboard in use, as far as its keys have told.
+    @MainActor static var moved = 0
+    /// A key was struck that would not be there: a button has moved them.
+    @MainActor func hear(_ key: Int) {
+        guard !isWhole, !isPart else { return Self.moved = 0 }
+        while key < range.lowerBound + Self.moved { Self.moved -= 12 }
+        while key > range.upperBound + Self.moved { Self.moved += 12 }
+    }
+    /// So far, in octaves, something has to be moved to lie on the keys as they are now; none where it does not fit at all.
+    @MainActor func lift(_ lowest: Int, _ highest: Int) -> Int {
+        let (low, high) = (range.lowerBound + Self.moved, range.upperBound + Self.moved)
+        return isWhole ? 0 : [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5].map { 12 * $0 }.first { lowest + $0 >= low && highest + $0 <= high } ?? 0
+    }
+    /// Where each of these lies on the keys as they are now: all so many octaves away, or where together they go farther than the keys, each in the nearest octave that has its key.
+    @MainActor func lying(_ all: some Sequence<Int>) -> (Int) -> Int {
+        guard !isWhole, let ends = Self.ends(all) else { return { $0 } }
+        let (by, moved) = (lift(ends.low, ends.high), Self.moved)
+        return fits(ends.low, ends.high) ? { $0 + by } : { near($0 - moved) + moved }
+    }
+    @MainActor func lying(_ all: [Written]) -> [Written] {
+        guard !isWhole, let low = all.map(\.key).min() else { return all }
+        // A wide chord comes together above its lowest note, which stays the lowest.
+        let near = fits(all.map(\.key)) ? all : all.map { $0.up(-(($0.key - low) / 12)) }.sorted { $0.key < $1.key }, place = lying(near.map(\.key))
+        return near.map { $0.up((place($0.key) - $0.key) / 12) }
+    }
+    /// So many keys in a row for a line, as near to where it usually lies as a part of the keys that is set by hand lets it be. `under`, `over`: how far it may go beyond.
+    func window(_ usual: ClosedRange<Int>, under: Int = 0, over: Int = 0) -> ClosedRange<Int> {
+        guard isPart else { return usual }
+        let isWide = keys >= 12 + under + over, (low, high) = isWide ? (range.lowerBound + under, range.upperBound - over) : (range.lowerBound, range.upperBound)
+        let first = max(low, min(usual.lowerBound, high - usual.count + 1))
+        return first...min(high, first + usual.count - 1)
+    }
+    /// Where any key counts, and the right hand's keys begin at this one: with a place for both hands on the keys as they are now.
+    @MainActor func split(_ key: Int) -> Int {
+        let edge = min(5, (keys - 1) / 2), own = (range.lowerBound + edge...range.upperBound - edge).contains(key) ? key : range.lowerBound + keys / 2
+        return own + Self.moved
+    }
+}
+
+extension SoloExercise {
+    /// Every note of a chord is there once.
+    static func lies(on room: Room) -> Bool { room.keys >= 12 }
+}
+
+extension Chord {
+    /// Its lowest note, and the others as near above it as they can be.
+    static func lies(_ item: String, on room: Room) -> Bool { room.keys >= 24 || Chord(id: item).map { $0.lies(on: room) } ?? true }
+    func lies(on room: Room) -> Bool {
+        let keys = notes.map(\.key), low = keys.min() ?? 0
+        return room.keys >= 24 || room.fits(keys.map { low + ($0 - low) % 12 })
+    }
+}
+
+extension Piece {
+    /// What the player has to strike of it lies on these keys, moved as it is set: by chance, where it does by one of the distances.
+    func lies(on room: Room, _ options: Options) -> Bool {
+        // In the rhythm alone any key counts.
+        if options.rhythmOnly { return true }
+        let own = notes.filter { $0.key > 0 && (options.hands > 1 || $0.staff == options.hands) }.map(\.key)
+        return (!options.transposes ? [0] : options.shift != 0 ? [options.shift] : Options.drawn).contains { by in room.fits(own.map { $0 + by }) }
+    }
+}
+
+extension Question {
+    @MainActor private static var found: [Room: [String: Bool]] = [:]
+    /// Something of this kind lies on a part of the keys that is set by hand, in one key at least. What is drawn anew each time is looked at some times.
+    @MainActor static func lies(_ item: String, on room: Room) -> Bool {
+        guard let kind = Quiz.kind(item) else { return true }
+        if let known = found[room]?[item] { return known }
+        let draws = [.melody: 40, .voices: 20, .side: 20][kind] ?? (kind.isTheory ? 4 : 1)
+        var made = false, lies = false
+        search: for key in Quiz().keys(for: item, all: true) {
+            for draw in 0..<draws {
+                guard let own = kind.isTheory ? Question.theory(item, in: key, tempo: 60, most: 10) : Question(item, in: key, tempo: 60, given: true, phrase: draw) else { continue }
+                made = true
+                if own.fits(room) { lies = true; break search }
+            }
+        }
+        found[room, default: [:]][item] = lies || !made
+        return lies || !made
+    }
+}
+
+extension Room {
+    /// So often something is drawn until it lies on these keys.
+    var draws: Int { isWhole ? 30 : isPart ? 1000 : 60 }
+    /// Whether an item can be played on these keys. Of what is drawn anew each time – a phrase, a voicing, bars of a piece – it is looked at when it comes.
+    @MainActor func takes(_ item: String, of subject: Subject) -> Bool {
+        if isWhole { return true }
+        switch subject {
+        case .technique: return Drill.split(item).map { Drill.lies($0.group, in: $0.key, on: self) } ?? true
+        case .harmony: return Voiced.lies(item, on: self)
+        case .leads: return (Leads.split(item)?.way ?? LeadWay(rawValue: Leads.group(item))).map { $0.least <= keys } ?? true
+        case .transposing: return Transposing.least(item) <= keys
+        case .chords: return Chord.lies(item, on: self)
+        case .notes, .byEar, .theory: return !isPart || Question.lies(item, on: self)
+        case .solo: return !isPart || SoloExercise.lies(on: self)
+        default: return true
+        }
+    }
+}
+
+/// Which progressions lie on few keys; on three octaves from C to C all do. Found once beside everything else, because there are thousands.
+@MainActor enum Voiced {
+    private static var found: [Room: [String: Bool]] = [:]
+    private static var isAtWork = false
+    /// Those that asked while it was at work: they hear of it, too, and ask anew for another keyboard.
+    private static var waiting: [@MainActor () -> Void] = []
+
+    /// Until it is known an item counts as one that does: the exercise itself is looked at when it comes.
+    static func lies(_ item: String, on room: Room) -> Bool { holdsAll(room) || found[room]?[item] != false }
+    /// Three octaves from C to C are among them.
+    private static func holdsAll(_ room: Room) -> Bool { room.keys >= 37 + (12 - room.low % 12) % 12 }
+
+    /// Nothing is left to be looked at.
+    static func knows(_ items: [String], on room: Room) -> Bool { holdsAll(room) || items.allSatisfy { found[room]?[$0] != nil } }
+
+    /// `done`: not where all is known already.
+    static func measure(_ items: [String], on room: Room, then done: @escaping @MainActor () -> Void) {
+        guard !knows(items, on: room) else { return }
+        waiting.append(done)
+        guard !isAtWork else { return }
+        isAtWork = true
+        let known = found[room] ?? [:], left = items.filter { known[$0] == nil }
+        DispatchQueue.global(qos: .utility).async {
+            let began = ProcessInfo.processInfo.systemUptime, lock = NSLock(), size = 200
+            var own: [String: Bool] = [:]
+            DispatchQueue.concurrentPerform(iterations: (left.count + size - 1) / size) { part in
+                let some = left[part * size..<min(left.count, (part + 1) * size)].map { ($0, isLying($0, room)) }
+                lock.withLock { for (item, lies) in some { own[item] = lies } }
+            }
+            log.notice("\(own.count { $0.value }) of \(own.count) progressions lie on \(room.name, privacy: .public), found in \(Int(1000 * (ProcessInfo.processInfo.systemUptime - began))) ms")
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    found[room, default: [:]].merge(own) { $1 }
+                    isAtWork = false
+                    let all = waiting
+                    waiting = []
+                    all.forEach { $0() }
+                }
+            }
+        }
+    }
+
+    /// From one of the places in which its first chord can lie.
+    nonisolated static func isLying(_ item: String, _ room: Room) -> Bool {
+        guard let (progression, voicing) = Harmony.split(item), let key = Harmony.key(item) else { return true }
+        return (0..<4).contains { HarmonyExercise(progression, voicing, in: key, tempo: 60, rounds: 1, start: $0, on: room) != nil }
+    }
+}
+
+/// What an exercise asks for goes farther than the keys that there are: it waits for a keyboard that has them.
+struct Lacks: Error, CustomStringConvertible {
+    let room: Room
+    var description: String { "not on \(room.name)" }
+}
+
+extension Settings {
+    /// Of the keyboard in use.
+    var room: Room { Room(keys: keyCount, only: keyRange) }
+}

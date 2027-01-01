@@ -3,7 +3,7 @@ import Testing
 
 /// How pieces are learned in cycles and take turns (PieceTurns.swift): each rule by one case, on made-up music. Long times and all scores: tools/check-learning.swift.
 @MainActor struct PieceTurnsTests {
-    private final class Day { var now = 100 }
+    private final class Day { var now = 100, rules = PieceRules() }
     private let day = Day(), turns: PieceTurns
 
     init() {
@@ -11,7 +11,8 @@ import Testing
         turns = PieceTurns.shared
         turns.offers = { [] }
         let day = day
-        (turns.today, Speeds.shared.today) = ({ day.now }, { day.now })
+        (turns.today, Speeds.shared.today, turns.rules) = ({ day.now }, { day.now }, { day.rules })
+        Returning.shared = Returning(isKept: false)
     }
 
     /// Bars with a note on each beat for the right hand and one for the left hand on the first.
@@ -26,7 +27,7 @@ import Testing
     }
     private func offer(_ id: String, _ level: Double, isOwn: Bool = false) -> PieceTurns.Offer { .init(id: id, isOwn: isOwn, read: level, play: level, bars: 8, work: { Pieces.shared[id] ?? piece(id) }, open: { piece(id) }) }
 
-    private func next(_ session: [PieceTurns.Step] = [], level: Double = 2) -> PieceTurns.Step? { turns.next(after: session, level: level, practised: 100_000, Settings()) }
+    private func next(_ session: [PieceTurns.Step] = [], level: Double = 2) -> PieceTurns.Step? { turns.next(after: session, level: level, Settings()) }
     /// Plays a step: with this share, errors in these bars, in free tempo at this part of the piece's own.
     private func play(_ step: PieceTurns.Step, _ share: Double = 1, errors: Set<Int> = [], pace: Double = 0.7) {
         _ = turns.part(of: step, Settings())
@@ -83,26 +84,28 @@ import Testing
             day.now += 1
             #expect(next()?.kind == .free)
         }
-        #expect(turns.next(level: 2, practised: 10, Settings())?.id == "a", "nothing else is there")
+        #expect(next()?.id == "a", "nothing else is there")
     }
 
-    /// What comes back has a part of the time: beyond it a new piece goes before it.
+    /// What comes back has a part of the time of all practice (`Settings.practiceBack`): beyond it a new piece goes before it.
     @Test func newMusicStaysTheLargerPart() throws {
         piece("a"); piece("b")
         turns.offers = { [self.offer("n", 2)] }
         try cycle("a"); try cycle("a", 1); try cycle("b")
         day.now += 7
-        #expect(turns.next(level: 2, practised: 300, Settings())?.id == "a", "nothing came back until now")
-        try cycle("a", 1); try cycle("b")
-        day.now += 14
-        #expect(try #require(turns.turns["a"]).returned > 45)
-        #expect(turns.next(level: 2, practised: 300, Settings())?.id == "n" && next()?.id == "a")
+        #expect(next()?.id == "a", "nothing came back until now")
+        Returning.shared.practised(60, day: "a day")
+        Returning.shared.count(isBack: true)
+        #expect(next()?.id == "n")
+        Returning.shared.practised(600, day: "a day")
+        Returning.shared.count(isBack: false)
+        #expect(next()?.id == "a")
     }
 
     /// Never two cycles of one in a row while another can come: it waits for one cycle of another piece, then two, then four, and new ones go on coming.
     @Test func waitsLongerEachTime() throws {
         turns.offers = { (1...40).map { self.offer("n\($0)", 1 + Double($0) / 100) } }
-        turns.rules.days = 1000
+        day.rules.days = 1000
         piece("a")
         try cycle("a")
         var cycles: [String] = []
@@ -145,7 +148,7 @@ import Testing
     @Test func newPiecesNeverRunOut() throws {
         func long(_ id: String, _ level: Double, _ bars: Int, play: Double? = nil) -> PieceTurns.Offer { .init(id: id, isOwn: false, read: level, play: play ?? level, bars: bars, work: { Pieces.shared[id] ?? piece(id) }, open: { piece(id) }) }
         turns.offers = { [long("1", 1.2, 20), long("2", 2, 40), long("long", 1.9, 41), long("harder", 2.4, 20), long("harder and long", 2.5, 100), long("hard to play", 2, 20, play: 4.6), long("hard", 7, 300)] }
-        turns.rules.rest = 1000
+        day.rules.rest = 1000
         var all: [String] = []
         while let step = next(), all.count < 9, turns.turns[step.id] == nil { all.append(step.id); play(step); try cycle(step.id) }
         #expect(all == ["2", "1", "long", "harder", "hard to play", "harder and long", "hard"], "\(all)")
@@ -251,15 +254,64 @@ import Testing
         #expect(turns.turn(work).left == [.section(2..<6), .section(6..<12)])
     }
 
-    /// Where each piece stands and the numbers of the rules are there after a new start.
+    /// Where each piece stands is there after a new start; the numbers of the rules are those of the settings.
     @Test func readAgain() throws {
         let own = PieceTurns(), work = piece("a")
         own.today = { 100 }
-        #expect(own.turns.isEmpty && own.rules == PieceRules() && !own.rules.apart)
+        #expect(own.turns.isEmpty && own.rules() == Settings().pieces && !own.rules().apart)
         own.count(own.step(.free, of: work, Settings()), .init(share: 0.9, tempos: Array(repeating: 70, count: 8)))
-        own.rules.over = 90
         let again = PieceTurns()
-        #expect(again.turns == own.turns && again.turns["a"]?.left == [.section(0..<4), .section(4..<8)] && again.turns["a"]?.pace == 0.7 && again.rules.over == 90)
+        #expect(again.turns == own.turns && again.turns["a"]?.left == [.section(0..<4), .section(4..<8)] && again.turns["a"]?.pace == 0.7)
+    }
+
+    /// What was too easy before there were cycles is not asked for again.
+    @Test func wasTooEasyBefore() {
+        var work = piece("a", 12)
+        work.way = Way(known: ["read", "4-8"])
+        #expect(turns.turn(work).left == [.section(0..<4), .section(8..<12)] && turns.turn(work).isBegun)
+        work.way = Way(known: ["whole"])
+        work.plays = [0: [.init(share: 1, day: 98)]]
+        #expect(turns.turn(work).due == 105 && turns.turn(work).cycle == 2)
+    }
+
+    // MARK: Too easy, too hard
+
+    /// "if something is too easy, treat it as known and go on to the next difficulty increment": the next step of the cycle, in the first one and in the next; after the run with the metronome the piece is put away.
+    @Test func tooEasyStepByStep() throws {
+        piece("a")
+        #expect(turns.know(.free, of: "a") == .section(0..<4) && turns.know(.section(0..<4), of: "a") == .section(4..<8))
+        #expect(turns.know(.section(4..<8), of: "a") == nil, "the cycle is over")
+        #expect(turns.turns["a"]?.cycle == 2 && turns.turns["a"]?.due == nil)
+        #expect(turns.know(.free, of: "a") == .metronome && turns.know(.metronome, of: "a") == nil)
+        #expect(turns.turns["a"]?.due == day.now + 7 && turns.turns["a"]?.cycle == 3)
+        piece("short", 4)
+        #expect(turns.know(.section(0..<4), of: "short") == nil && turns.turns["short"]?.due == day.now + 7)
+    }
+
+    /// "if something is too hard, fall back to the previous difficulty increment": in place of a piece that the app chose comes one that is half a level easier. What the player chose, or has read, stays.
+    @Test func tooHardAtTheFirstReading() throws {
+        turns.offers = { [self.offer("a", 2), self.offer("b", 1.9), self.offer("c", 1.5), self.offer("own", 6)] }
+        let first = try #require(next())
+        _ = turns.part(of: first, Settings())
+        #expect(first.id == "a" && turns.putBack("a") && next()?.id == "c")
+        _ = turns.part(of: try #require(next()), Settings())
+        play(turns.step(.free, of: try #require(Pieces.shared["c"]), Settings()))
+        #expect(!turns.putBack("c"), "it was read")
+        piece("mine")
+        #expect(!turns.putBack("mine") && turns.turns["mine"] == nil)
+    }
+
+    /// What was undone stands as before.
+    @Test func undone() throws {
+        let work = piece("a")
+        play(turns.step(.free, of: work, Settings()))
+        let before = turns.turns["a"]
+        _ = turns.know(.section(0..<4), of: "a")
+        #expect(turns.turns["a"] != before)
+        turns.set(before, of: "a")
+        #expect(turns.turns["a"] == before)
+        turns.set(nil, of: "a")
+        #expect(turns.turns["a"] == nil)
     }
 
     /// Every step is for both hands, with the metronome or free, and the whole as the page prints it, but for the first reading.

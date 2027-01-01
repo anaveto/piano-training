@@ -6,7 +6,7 @@ import SwiftUI
 
 /// In the app from Palette.swift.
 
-let numbers = CommandLine.arguments.dropFirst().compactMap(Int.init), (part, parts, times, most) = (numbers[0], numbers[1], numbers[2], Double(numbers[3]))
+let (part, parts) = CommandLine.part(1), (times, most) = (CommandLine.count(3), Double(CommandLine.number(4)))
 var bad = 0
 func expect(_ name: String, _ ok: Bool, _ more: @autoclosure () -> String = "") { print(ok ? "ok  " : "BAD ", name, ok ? "" : more()); if !ok { bad += 1 } }
 
@@ -33,6 +33,7 @@ for (number, item) in items.enumerated() where number % parts == part {
             // Nothing of what comes next stands there, and one of its notes sounds there.
             let next = piece.notes.indices.filter { piece.notes[$0].key > 0 && piece.notes[$0].start == example.stop! }, tones = Set(own.answer[0].map { $0.key % 12 }).union(own.may[0])
             if next.contains(where: { !example.hidden.contains($0) }) || !example.chosen.isDisjoint(with: example.hidden) { odd.append("\(own.says) \(example.id): the answer is seen") }
+            if piece.notes.indices.contains(where: { piece.notes[$0].start >= example.stop! && !example.hidden.contains($0) }) { odd.append("\(own.says) \(example.id): notes or rests after it are seen") }
             if !next.isEmpty, !next.contains(where: { tones.contains(piece.notes[$0].key % 12) }) { odd.append("\(own.says) \(example.id): another chord follows") }
         }
         if own.kind == .made, !isMet, !example.isSecret {

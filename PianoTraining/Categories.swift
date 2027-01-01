@@ -1,22 +1,6 @@
 import SwiftUI
 
-/// What a line on a card of the home screen opens: a training, or the list of pieces, which is none.
-enum Place: Hashable, Identifiable {
-    case training(Subject), repertoire
-
-    var id: String { subject?.rawValue ?? "repertoire" }
-    var title: String { subject?.title ?? "Repertoire" }
-    var subject: Subject? { if case .training(let subject) = self { subject } else { nil } }
-    /// Music can be photographed, changed and listened to without one.
-    var needsKeyboard: Bool { subject != nil && subject != .passages && subject != .technique }
-}
-
 extension Category {
-    var places: [Place] { among(Subject.there).map(Place.training) + (self == .pieces && PieceList.isThere ? [.repertoire] : []) }
-
-    /// Without those that were switched off.
-    func places(_ settings: Settings) -> [Place] { places.filter { !settings.hidden.contains($0.id) } }
-
     var icon: String {
         switch self {
         case .reading: "book"
@@ -29,19 +13,17 @@ extension Category {
     }
 }
 
+#if !RULES
 /// A card for each category, a list of its trainings; as high as it needs to be, in as many columns as the width has room for.
 struct CategoryCards: View {
     let courses: Courses, settings: Settings, width: CGFloat
-    @Environment(Midi.self) private var midi
     @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
-        let count = type.isAccessibilitySize ? (width < 700 ? 1 : 2) : width < 360 ? 1 : width < 800 ? 2 : 3
-        // Of three columns each is nearly as high as the others when Pieces, the longer card, stands under the shorter one.
-        let all = (count == 3 ? [.reading, .listening, .theory, .technique, .pieces, .music] : Category.allCases).filter { !$0.places(settings).isEmpty }
+        let count = Category.columns(width, isLarge: type.isAccessibilitySize), all = Category.cards(settings, columns: count)
         HStack(alignment: .top, spacing: 14) {
             ForEach(0..<count, id: \.self) { column in
-                VStack(spacing: 14) { ForEach(Array(stride(from: column, to: all.count, by: count)), id: \.self) { card(all[$0]) } }.frame(maxWidth: .infinity)
+                VStack(spacing: 14) { ForEach(Category.column(column, of: count, all), id: \.self) { card($0) } }.frame(maxWidth: .infinity)
             }
         }
     }
@@ -62,7 +44,6 @@ struct CategoryCards: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(place.title)
-                .disabled(midi.connected == nil && place.needsKeyboard)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -71,6 +52,7 @@ struct CategoryCards: View {
         .background(Color.card, in: .rect(cornerRadius: 16))
     }
 }
+#endif
 
 /// A page that opens from another one. iPadOS hands every open page over again when one of them changes what it offers: its next page, its title, its buttons. Drawn anew for that, the page
 /// would offer its own anew too: a circle, in which the app stood still for minutes. So a page that is handed over as the same one stays as it is; what changes on it draws it anew as before.
@@ -113,6 +95,7 @@ struct Same<Page: OpenPage>: View {
     static var all: [ObjectIdentifier: [Weak]] = [:]
 }
 
+#if !RULES
 /// The page of a training, and at its top the others of its category to move to.
 struct CategoryPage: OpenPage {
     @Environment(Player.self) private var player
@@ -121,38 +104,30 @@ struct CategoryPage: OpenPage {
     /// Those of the category.
     let places: [Place]
     let courses: Courses
-    @State private var place: Place
+    @State private var pages: Opened
+    private var place: Place { pages.place }
     /// The one it opens with.
     private let first: Place
     nonisolated var page: String { "\(places) \(first)" }
-    /// The one whose page stands there. None on the way from one to another: the work of the one that is left has stopped before the next one begins.
-    @State private var open: Place?
-    /// Seconds of the training today, before its page opened.
-    @State private var before = 0.0
+    private var before: Double { pages.before }
     /// Of the page, and of the switch with all its names.
     @State private var width = 0.0
     @State private var wanted = 0.0
 
-    /// Where the switch stands: in the bar between its buttons, in a row of its own below it, or folded into a menu. One training alone has none.
-    private enum Kind { case none, bar, row, menu }
-
     init(places: [Place], courses: Courses, place: Place) {
         (self.places, self.courses, first) = (places, courses, place)
-        _place = State(initialValue: place)
+        _pages = State(initialValue: Opened(place))
     }
 
-    private var kind: Kind {
-        places.count < 2 ? .none : size == .compact || wanted > width - 32 ? .menu : wanted > width - 420 ? .row : .bar
-    }
+    private var kind: Switch { .init(places.count, wanted: wanted, width: width, isCompact: size == .compact) }
 
     var body: some View {
         ZStack {
-            if let open { page(open) } else {
+            if let open = pages.open { page(open) } else {
                 Color.paper.onAppear {
-                    if let subject = place.subject { before = statistics.today(subject) }
                     // A file from another app opens the pieces again.
                     Inbox.shared.isOpen = false
-                    open = place
+                    pages.turn(statistics)
                 }
             }
         }
@@ -162,7 +137,8 @@ struct CategoryPage: OpenPage {
                 switch kind {
                 case .bar: if let subject = place.subject { WorkMinutes(subject: subject, practice: nil, before: before) }
                 case .row: choice.padding(.bottom, 4)
-                case .none, .menu: EmptyView()
+                case .menu: menu.padding(.horizontal, 16).padding(.bottom, 4)
+                case .none: EmptyView()
                 }
             }
             .frame(maxWidth: .infinity).background(Color.paper)
@@ -170,12 +146,11 @@ struct CategoryPage: OpenPage {
         .background(alignment: .top) { choice.hidden().onGeometryChange(for: Double.self) { $0.size.width } action: { wanted = $0 } }
         .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
         .onPaper()
-        .onChange(of: place) { open = nil }
         .toolbar {
             ToolbarItem(placement: .principal) {
                 if kind == .bar { choice } else {
                     VStack(spacing: 0) {
-                        if kind == .menu { menu } else { Text(place.title).font(.headline) }
+                        if kind != .menu { Text(place.title).font(.headline) }
                         if let subject = place.subject { WorkMinutes(subject: subject, practice: nil, before: before) }
                     }
                     .lineLimit(1).minimumScaleFactor(0.7)
@@ -184,17 +159,19 @@ struct CategoryPage: OpenPage {
         }
     }
 
-    private var choice: some View { Names(names: places.map(\.title), chosen: Binding { places.firstIndex(of: place) ?? 0 } set: { place = places[$0] }).fixedSize() }
+    private var choice: some View { Names(names: places.map(\.title), chosen: $pages[among: places]).fixedSize() }
 
     private var menu: some View {
         Menu {
-            Picker("Training", nil, selection: $place) { ForEach(places) { Text($0.title).tag($0) } }.pickerStyle(.inline).labelsHidden()
+            Picker("Training", nil, selection: $pages.place) { ForEach(places) { Text($0.title).tag($0) } }.pickerStyle(.inline).labelsHidden()
         } label: {
             HStack(spacing: 4) {
-                Text(place.title).font(.headline)
+                Text(place.title).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
                 Image(systemName: "chevron.down").font(.footnote.bold())
             }
             .foregroundStyle(Color.primary)
+            // The bar of a narrow window gives a menu all the width that its words ask for, and lays it under the buttons on both sides.
+            .frame(idealWidth: width < 500 ? max(90, width - 240) : nil, maxWidth: width < 500 ? max(90, width - 240) : nil)
         }
     }
 
@@ -207,28 +184,62 @@ struct CategoryPage: OpenPage {
         case .training(.harmony): HarmonyView(player, statistics, courses.harmony)
         case .training(.leads): LeadView(player, statistics, courses.leads)
         case .training(.keys): SightSetupView(player, statistics, courses.keys)
+        case .training(.transposing): TransposingView(player, statistics, courses.transposing)
         case .training(.rhythm): RhythmView(player, statistics, courses.rhythm)
         case .training(.technique): TechniqueView(player, statistics, courses.technique, courses.passages)
         case .training(.passages): PiecesView(player, statistics, courses.passages)
         case .training(.solo): SoloView(player, statistics, courses.solo)
+        case .freePlay: FreePlayView()
         case .repertoire: RepertoireView(player: player, statistics: statistics, courses: courses)
         }
     }
 }
 
 /// The system's switch, each name as wide as it needs to be: five fit beside each other upright. SwiftUI's own makes all as wide as the longest.
-private struct Names: UIViewRepresentable {
+struct Names: UIViewRepresentable {
     let names: [String]
     @Binding var chosen: Int
+
+    /// The view is made once; what a tap changes may be another value by then.
+    final class Keeper { var take: (Int) -> Void = { _ in } }
+    func makeCoordinator() -> Keeper { Keeper() }
 
     func makeUIView(context: Context) -> UISegmentedControl {
         let view = UISegmentedControl(items: names)
         view.apportionsSegmentWidthsByContent = true
-        view.addAction(UIAction { [weak view] _ in if let view { chosen = view.selectedSegmentIndex } }, for: .valueChanged)
+        view.addAction(UIAction { [weak view, keeper = context.coordinator] _ in if let view { keeper.take(view.selectedSegmentIndex) } }, for: .valueChanged)
         return view
     }
 
-    func updateUIView(_ view: UISegmentedControl, context: Context) { view.selectedSegmentIndex = chosen }
+    func updateUIView(_ view: UISegmentedControl, context: Context) {
+        context.coordinator.take = { chosen = $0 }
+        if view.numberOfSegments != names.count {
+            view.removeAllSegments()
+            for (index, name) in names.enumerated() { view.insertSegment(withTitle: name, at: index, animated: false) }
+        }
+        for (index, name) in names.enumerated() where index < view.numberOfSegments && view.titleForSegment(at: index) != name { view.setTitle(name, forSegmentAt: index) }
+        view.selectedSegmentIndex = chosen
+    }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UISegmentedControl, context: Context) -> CGSize? { uiView.intrinsicContentSize }
 }
+
+/// One of a few values beside each other: all of one width, or each as wide as its name where the window has no room for that; a menu where there is none for the names either. None is cut.
+struct Segments<Value: Hashable>: View {
+    let name: String, values: [Value]
+    @Binding var chosen: Value
+    let title: (Value) -> String
+
+    init(_ name: String, _ values: [Value], _ chosen: Binding<Value>, _ title: @escaping (Value) -> String) { (self.name, self.values, _chosen, self.title) = (name, values, chosen, title) }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            picker.pickerStyle(.segmented)
+            Names(names: values.map(title), chosen: Binding { values.firstIndex(of: chosen) ?? 0 } set: { chosen = values[$0] }).accessibilityLabel(name)
+            picker.pickerStyle(.menu)
+        }
+    }
+
+    private var picker: some View { Picker(name, nil, selection: $chosen) { ForEach(values, id: \.self) { Text(title($0)) } }.labelsHidden() }
+}
+#endif

@@ -27,6 +27,9 @@ final class ScanInk {
         let xs: [Double], ys: [Double]
         /// From one of its lines to the next: in a photo not the same all over the page.
         var gap: Double
+        /// How much more ink its lines have than the paper between them, 0 to 1: in 156 pictures without music at most 0.43, in 190 pages of music, blurred ones too,
+        /// the strongest staff has 0.72 or more.
+        var strength = 1.0
         /// `hints` are less clear.
         var clefs: [Clef] = [], hints: [Clef] = []
         var left: Double { xs[0] }
@@ -45,7 +48,7 @@ final class ScanInk {
     private var rows: [Int] = []
     private(set) lazy var spots: [Spot] = findSpots()
     private(set) var staves: [Staff] = []
-    /// Its lines are too pale for ink: the picture is blurred.
+    /// Its lines are too pale for ink: the picture is blurred, the print worn or the sheet leans.
     private(set) var isPale = false
     /// The page with its paper made even: 255 is paper.
     private let even: [UInt8]
@@ -67,6 +70,9 @@ final class ScanInk {
         func value(_ all: [Int], _ share: Double) -> Double { var sum = 0; return Double(all.firstIndex { sum += $0; return Double(sum) >= share * Double(count) } ?? 255) }
         return (255 - value(levels, 0.01)) / max(1, value(steps, 0.995))
     }()
+    /// Its edges are soft; pale lines alone are a worn print, or a sheet that leans. A few bars taken from close by have wide edges, too, and so has much that is no music:
+    /// leaves have lines that are taken for staves, and a soft background. What is blurred as much as 10 points is so whatever it shows.
+    private(set) lazy var isBlurred = staves.contains { $0.strength > 0.55 || edge > 10 } && edge > (staves.contains { !$0.clefs.isEmpty } ? max(4.3, 0.2 * space) : 4.3)
     /// 1 where there is ink, or a thin line that is only darker than what is around it.
     private(set) lazy var fine: [UInt8] = {
         let mean = Self.box(even.map(Float.init), width, height, max(5, Int(1.2 * space) | 1))
@@ -121,7 +127,11 @@ final class ScanInk {
         staves = findStaves(runs, space)
         // In a blurred photo the lines are too pale for ink.
         let paler = Self.space(fine, width, height), thin = Self.runs(fine, width, height), pale = paler >= 5 ? findStaves(thin.runs, paler, long: 1, [0.91, 0.94, 0.97, 1, 1.03, 1.06, 1.09, 1.12]) : []
-        if pale.count >= 2 * max(1, staves.count) { (staves, space, isPale, self.black, runs, rows) = (pale, paler, true, fine, thin.runs, thin.rows) }
+        if pale.count >= 2 * max(1, staves.count) { (staves, space, isPale, self.black, runs, rows) = (pale, paler, true, fine, thin.runs, thin.rows) } else {
+            // On a sheet that leans the lines stand wider at one end of the page.
+            let own = staves
+            staves = (own + pale.filter { new in !own.contains { other in new.xs.contains { other.left...other.right ~= $0 && abs(other.top(at: $0) - new.top(at: $0)) < 5 * space } } }).sorted { $0.middle < $1.middle }
+        }
         for index in staves.indices { (staves[index].clefs, staves[index].hints) = clefs(of: staves[index]) }
     }
 
@@ -303,11 +313,15 @@ final class ScanInk {
             for line in 0..<4 { value -= ink(Double(line) + 0.5, gap) / 4 }
             inks.append(Double(value))
             let off = ink(-1, gap) > ink(4, gap) + 0.2 ? -gap : ink(5, gap) > ink(0, gap) + 0.2 ? gap : 0, ys = strips.map { points[$0]! + off }
-            found.append(Staff(xs: strips.map { Double(centres[$0]) }, ys: ys.indices.map { Self.median(Array(ys[max(0, $0 - 2)..<min(ys.count, $0 + 3)])) }, gap: gap))
+            found.append(Staff(xs: strips.map { Double(centres[$0]) }, ys: ys.indices.map { Self.median(Array(ys[max(0, $0 - 2)..<min(ys.count, $0 + 3)])) }, gap: gap, strength: Double(value)))
         }
         // The edge of the paper may look like one; its lines are much weaker.
         let usual = Self.median(inks)
         found = zip(found, inks).filter { $0.1 > 0.6 * usual }.map(\.0)
+        // A worn staff is found in pieces, one behind the other at one height.
+        found = found.sorted { $0.left < $1.left }.reduce(into: []) { all, new in
+            if let i = all.firstIndex(where: { $0.right < new.left && abs($0.top(at: new.left) - new.top(at: new.left)) < 1.5 * u }) { all[i] = Staff(xs: all[i].xs + new.xs, ys: all[i].ys + new.ys, gap: all[i].gap, strength: max(all[i].strength, new.strength)) } else { all.append(new) }
+        }
         // Pieces of a staff that is there already, and what is much shorter than the others, are none.
         let longest = found.map { $0.right - $0.left }.max() ?? 0
         var kept: [Staff] = []

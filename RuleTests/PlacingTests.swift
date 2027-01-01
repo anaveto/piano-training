@@ -8,7 +8,7 @@ import Testing
         UserDefaults.standard.register(defaults: ["checkUp": true])
     }
 
-    private func course(_ subject: Subject) -> Course { Course(subject, Settings(), scratch.appending(path: UUID().uuidString)) }
+    private func course(_ subject: Subject, _ settings: Settings = Settings()) -> Course { Course(subject, settings, scratch.appending(path: UUID().uuidString)) }
 
     /// Answers for the training: right, wrong, or "I don't know".
     private func answer(_ course: Course, _ item: String, _ isRight: Bool, passes: Bool = false) {
@@ -35,12 +35,14 @@ import Testing
                 course.begin()
                 let plan = try #require(course.placement?.plan)
                 count = plan.count
+                // One that is not among the kinds of the plan lies before or behind that where the knowledge ends.
+                let ends = knows < count ? course.path.firstIndex { course.kind(of: $0) == plan[knows] }! : course.path.count
                 var asked: [String] = [], shares = [0.0]
                 while course.isPlacing, asked.count < 100 {
                     let item = course.next(not: asked.last)
                     #expect(item != asked.last || course.path.filter { course.kind(of: $0) == course.kind(of: item) }.count == 1, "\(item) twice in a row")
                     asked.append(item)
-                    answer(course, item, plan.firstIndex(of: course.kind(of: item))! < knows, passes: passes)
+                    answer(course, item, plan.firstIndex(of: course.kind(of: item)).map { $0 < knows } ?? (course.path.firstIndex(of: item)! < ends), passes: passes)
                     if let left = course.placingLeft?.share { shares.append(left) }
                 }
                 #expect(asked[0] == course.path.first { course.kind(of: $0) == plan[0] })
@@ -51,6 +53,21 @@ import Testing
                 knows += 1
             }
         }
+    }
+
+    /// Someone who reads as well as this level and has a fifth less right for each level above it begins there, not with music that is too hard.
+    @Test(arguments: [0.1, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 7, 7.5, 8, 8.5, 9, 9.5]) func aReaderBeginsAtTheirLevel(_ reads: Double) {
+        let course = course(.keys)
+        course.begin()
+        var levels: [Double] = []
+        while course.isPlacing, levels.count < 20 {
+            let item = course.next(), first = course.firstStep(), level = first ?? max(1, course.level("Classical"))
+            let share = min(1, max(0.1, 0.85 - (level < 1 && reads < 1 ? 0.5 : 0.2) * (level - reads)))
+            levels.append(level)
+            if first != nil { course.played(first: level, item, share: share) } else { course.played(extract: "\(levels.count)", style: "Classical", level: level, item, share: share, staves: [1, 1], alone: false) }
+        }
+        let found = course.level("Classical")
+        #expect(abs(found - reads) <= 0.7 && levels.count <= 6, "begins at \(found) after \(levels)")
     }
 
     /// Whoever knows the path up to somewhere is taken to know about as much: the beginning of a kind that goes on through all of it says nothing of its end.
@@ -132,6 +149,11 @@ import Testing
             wrongs += right ? 0 : 1
             return right ? [hit] : wrongs % 2 == 0 ? [Hit(key: hit.key + 1, on: hit.on + 0.3, off: hit.off + 0.3)] : []
         }
+        // In free tempo another key is tried before each chord.
+        own.hand.tries = { [hand = own.hand] number, _ in
+            known[number] = known[number] ?? isRight(number)
+            return known[number]! ? [] : [hand.stranger(number)]
+        }
         #expect(reader.isCheckUp)
         own.hand.go(Clock.now + 900) { !reader.isCheckUp || reader.phase == .stopped }
         #expect(!reader.isCheckUp && Clock.now - 2000 <= 300, "\(Int(Clock.now - 2000)) s, \(reader.course.placement?.questions ?? 0) answered")
@@ -141,16 +163,17 @@ import Testing
     @Test(arguments: [Subject.rhythm, .harmony, .leads], 0..<8) func itIsOverInFiveMinutesWhenHeardFirst(_ subject: Subject, _ number: Int) {
         guard Subject.there.contains(subject) else { return }
         Clock.now = 2000
-        var settings = Settings(), known: [Int: Bool] = [:]
+        var settings = Settings()
         settings.options.dynamics = .no
-        (settings.rhythm.listens, settings.harmony.listens, settings.leads.listens) = (true, true, true)
+        settings.listens = true
+        /// Of eleven rounds three go wrong, for each number other ones; the first player knows all.
+        func isRight(_ place: Int) -> Bool { number == 0 || (37 * place + 5 * number) % 11 > 2 }
         let own = Sitting(subject, with: settings), reader = own.reader
         own.hand.ease = subject == .harmony ? 3.5 : 0.5
         own.hand.change = { place, _, _, hit in
-            let right = known[place] ?? (number == 0 || Int.random(in: 0..<4) > 0)
-            known[place] = right
-            return right ? [hit] : [Hit(key: hit.key + 1, on: hit.on, off: hit.off)]
+            isRight(place) ? [hit] : [Hit(key: hit.key + 1, on: hit.on, off: hit.off)]
         }
+        own.hand.tries = { [hand = own.hand] place, _ in isRight(place) ? [] : [hand.stranger(place)] }
         #expect(reader.isCheckUp && reader.passages[0].tapping?.isHeard == true)
         // Nobody waits, so all of it counts, what the app plays, too.
         var spent = 0.0, lost = 0.0
@@ -172,8 +195,42 @@ import Testing
         if isPaused { reader.pause() }
         Clock.now += 1000
         if isPaused { reader.resume() }
-        own.hand.go(Clock.now + 300) { reader.course.placement?.questions ?? 9 > 0 }
+        // The very first one is a single stroke.
+        own.hand.go(Clock.now + 300) { reader.course.placement?.questions ?? 9 > 1 }
         #expect(reader.isCheckUp && (1..<200).contains(reader.course.placement?.seconds ?? 0), "\(reader.course.placement?.seconds ?? 0) s")
+    }
+
+    /// A progression that the check-up took as learned and that never gets clean casts doubt on its kind: another one of it comes before all others, and when that fails, too, the
+    /// kind is to be learned. One that gets clean is no more than that.
+    @Test(arguments: [true, false]) func aTurnThatNeverGetsCleanCastsDoubt(_ isClean: Bool) throws {
+        Speeds.shared = Speeds(isKept: false)
+        var settings = Settings(); settings.harmony.isFree = false
+        let course = course(.harmony, settings), kind = "open"
+        course.begin()
+        while course.isPlacing { answer(course, course.next(), true) }
+        #expect(firm(course).contains(kind))
+        var item = try #require(course.path.first { course.kind(of: $0) == kind && course[$0].isTaken == true })
+        for turn in 1...2 {
+            let group = Harmony.group(item), id = Course.id(harmony: group)
+            var climb = try #require(course.climb(harmony: group)), rounds = 0
+            while !climb.isOver, rounds < 200 {
+                let result: Climb.Turn = if case .free = climb.round { .free } else { isClean ? .clean : .mistake }
+                climb.seconds += 20
+                _ = climb.count(result, course.settings.push, isLate: climb.seconds >= 600)
+                _ = Speeds.shared.keep(climb, of: id, clean: result == .clean ? climb.tempo : nil)
+                rounds += 1
+            }
+            // It had all of its time in this key.
+            course.played(harmony: "\(group):\(climb.key)", share: 1, climb: climb)
+            course.putAwayLeft(until: Date.days(since: 2026))
+            #expect(course["\(group):\(climb.key)"].isTaken != true, "\(group) is still taken as learned")
+            if isClean { break }
+            if turn == 1 {
+                item = try #require(course.path.first { course[$0].isTaken == true && course[$0].due == 0 })
+                #expect(course.kind(of: item) == kind && Harmony.group(item) != group && (0..<20).contains { _ in course.next() == item }, "\(item) comes next")
+            }
+        }
+        #expect(firm(course).contains(kind) == isClean)
     }
 
     /// One that version 35.11 began goes on with its answers; only chords close to one another, which lay in any octave then, are asked again.
@@ -182,7 +239,7 @@ import Testing
         new.startCheckUp()
         let plan = try #require(new.placement?.plan), good = ["I-IV-V7/7-I/3:close:7", "I*2-V*2:left:7", "IV-V-iii-vi:position:7", "I*2:root:7", "I*2:open:7"]
         func list(_ all: [String]) -> String { "[" + all.map { "\"\($0)\"" }.joined(separator: ",") + "]" }
-        let kinds = #"{"root":{"easy":1,"easyRight":1,"hard":1,"hardRight":1,"verdict":2},"position":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"close":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"left":{"easy":1,"easyRight":1,"hard":1,"hardRight":0,"verdict":1},"open":{"easy":1,"easyRight":1,"hard":1,"hardRight":0,"verdict":1},"shell":{"easy":0,"easyRight":0,"hard":1,"hardRight":0}}"#
+        let kinds = #"{"root":{"easy":1,"easyRight":1,"hard":1,"hardRight":1,"verdict":2},"position":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"close":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"left":{"easy":1,"easyRight":1,"hard":1,"hardRight":0,"verdict":1},"open":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"shell":{"easy":0,"easyRight":0,"hard":1,"hardRight":0},"guide":{"easy":0,"easyRight":0,"hard":1,"hardRight":0}}"#
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data(#"{"version":2,"asked":1,"isPlaced":true,"items":{},"seen":[],"times":[],"levels":{},"placement":{"questions":9,"kinds":\#(kinds),"levels":[],"missed":[],"plan":\#(list(plan)),"asked":\#(list(good)),"low":0,"high":0,"size":\#(size),"good":\#(list(good))}}"#.utf8).write(to: folder.appending(path: "harmony.json"))
         let course = Course(.harmony, Settings(), folder)
@@ -195,7 +252,7 @@ import Testing
             asked.append(course.kind(of: item))
             answer(course, item, true)
         }
-        #expect(asked == ["close", "left"])
+        #expect(asked == ["close", "left"], "\(plan)")
         #expect(firm(course) == ["root", "position", "close", "left", "open"])
     }
 }

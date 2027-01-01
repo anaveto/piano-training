@@ -1,11 +1,12 @@
 import SwiftUI
 import Testing
+import Vision
 @testable import PianoTraining
 
 /// The pages of the trainings: the pedal that starts and pauses them, what is chosen on them, and how they look.
 @MainActor @Suite(.serialized) struct TrainingTests {
     nonisolated static let asked: [Subject] = [.notes, .byEar, .chords, .theory], played = Subject.there.filter { $0 != .passages && !asked.contains($0) }
-    private let sign = "Press the middle pedal to start. Press it again to pause.", left = "Press the left pedal to start. Press it again to pause."
+    private let sign = "Press the play button in the top right (or the middle pedal) to start. Press it again to pause.", left = "Press the play button in the top right (or the left pedal) to start. Press it again to pause."
 
     init() { Drawn.step("silent") }
 
@@ -34,22 +35,32 @@ import Testing
 
     // MARK: The pedal
 
-    /// It starts, pauses and goes on in every training, one sign says so, and nothing is counted or asked before; the menu holds the work, which goes on by itself.
+    /// It starts, pauses and goes on in every training, one sign says so, and nothing is counted or asked before; the menu holds the work, which goes on by itself. By ear it plays once more what is
+    /// looked for, and the button pauses.
     @Test(arguments: asked + played) func thePedal(_ subject: Subject) async throws {
-        let app = try await Visit()
+        let app = try await Visit(), sign = subject == .byEar ? "Press the play button in the top right (or the middle pedal) to start. Press the button again to pause, the middle pedal plays the same once more." : sign
         try await app.tap(subject.title)
         if app.one("Start", .button) != nil {
-            try await app.see(sign)
+            // There the button in the page starts, and the one in the bar comes after it.
+            try await app.see("Press “Start” (or the middle pedal) to start. The pause button in the top right ", begins: true)
             try await app.tap("Start")
         }
         try await app.see(sign)
         try await app.see("Begin")
-        try await Task.sleep(for: .seconds(1))
+        try await Task.sleep(for: .seconds(1))   // fixed wait: nothing may begin before the pedal
         #expect(app.one("Begin") != nil && app.one("Listen") == nil && app.one("Play the note") == nil && app.one("Count ", begins: true) == nil)
         Drawn.step("pedal")
         try await app.see("Pause")
         try await app.gone(sign)
-        Drawn.step("pedal")
+        if subject == .byEar {
+            try await app.see("Hear it again", within: 10)
+            let before = Visit.told("to hear once more")
+            Drawn.step("pedal")
+            // Not by the clock: on a busy Mac the pedal came 1.2 s after its step, when "Pause" was touched already.
+            try await app.wait(5, "the pedal does not play it again") { Visit.told("to hear once more") > before }
+            #expect(app.one("Continue") == nil)
+            try await app.tap("Pause")
+        } else { Drawn.step("pedal") }
         try await app.see("Continue")
         try await app.see(sign)
         Drawn.step("pedal")
@@ -82,13 +93,16 @@ import Testing
     @Test func anotherPedal() async throws {
         let app = try await open(.notes, #"{"waitForPedal":false}"#)
         try await app.wait(10, "it does not begin by itself") { app.one("Pause") != nil && app.one("Skip") != nil }
-        try await shared(app, "Pedal") { try await app.tap("Left") }
-        #expect(Store.shared.settings.pedal == 67)
+        try await shared(app, "Pedals") {
+            // It changes places with the middle one, which now presses the left button.
+            try await app.choose("Left pedal", from: "Starts, pauses and confirms")
+        }
+        #expect(Store.shared.settings[act: .confirm] == [67] && Store.shared.settings[act: .left] == [66])
         // What the app does itself, over its first page (App.swift).
-        Drawn.midi.pedal = 67; defer { Drawn.midi.pedal = 66 }
+        Drawn.midi.acts = Store.shared.settings.acts; defer { Drawn.midi.acts = Settings().acts }
         try await app.see("Pause")
         Drawn.step("pedal")
-        try await Task.sleep(for: .seconds(1))
+        try await Task.sleep(for: .seconds(1))   // fixed wait: the middle pedal may no longer pause
         #expect(app.one("Pause") != nil)
         Drawn.step("pedal left")
         try await app.see(left)
@@ -98,12 +112,70 @@ import Testing
         try await app.close()
     }
 
+    // MARK: By ear
+
+    /// Free tempo is on at first, and what belongs to the beat stands there only without it. At work: the app plays at once, nothing is counted, and the button or the pedal plays the same again.
+    @Test func byEarInFreeTempo() async throws {
+        let app = try await open(.byEar, #"{"waitForPedal":false}"#)
+        try await app.see("Hear it again", within: 10)
+        var signs: Set<String> = []
+        func look(_ until: () -> Bool, _ what: String) async throws {
+            try await app.wait(20, what) { app.all.compactMap(\.label).filter { ["Listen", "Play"].contains($0) || $0.hasPrefix("Your turn in") || $0.hasPrefix("Count ") }.forEach { signs.insert($0) }; return until() }
+        }
+        try await look({ app.one("Play") != nil }, "it is never the player's turn")
+        try await app.tap("Hear it again")
+        try await look({ app.one("Listen") != nil }, "it is not heard again")
+        try await look({ app.one("Play") != nil }, "it is never the player's turn again")
+        Drawn.step("pedal")
+        try await look({ app.one("Listen") != nil }, "the pedal does not play it again")
+        #expect(app.one("Pause") != nil && app.one("Continue") == nil && app.one("Done", .button) == nil)
+        #expect(signs == ["Listen", "Play"], "\(signs)")
+        try await app.tap("Skip")
+        try await look({ app.one("Play") != nil }, "no other one after Skip")
+        try await app.close()
+    }
+
+    /// The test piano finds melody after melody: each one is followed by the next, without a pedal or a button.
+    @Test func melodyAfterMelody() async throws {
+        for step in ["loud", "leave", "perfect"] { Drawn.step(step) }; defer { Drawn.step("silent") }
+        let app = try await open(.byEar, #"{"waitForPedal":false,"autoByEar":false,"byEar":{"chosen":["melody:1"]}}"#)
+        var turns: [String] = []
+        try await app.wait(60, "no four melodies in a minute") {
+            if let turn = ["Listen", "Play"].first(where: { app.one($0) != nil }), turns.last != turn { turns.append(turn) }
+            return turns.filter { $0 == "Listen" }.count > 4
+        }
+        #expect(app.says("100%"), "\(app.all.compactMap(\.label))")
+        try await app.close()
+    }
+
+    /// The switch on the page of the training: with it off the metronome, the count-off and the strictness stand there; it stays as it is set.
+    @Test func freeTempoIsSwitched() async throws {
+        let app = try await Visit()
+        try await app.tap(Subject.byEar.title)
+        try await app.see("Free tempo")
+        #expect(app.one("Free tempo")?.value == "1" && !app.everything.contains { $0.label == "Metronome by ear" || $0.label == "Strictness" })
+        try await app.turn("Free tempo")
+        #expect(!Store.shared.settings.byEar.isFree && Store.shared.settings.heard.isFree)
+        try await app.scroll(to: "Metronome by ear")
+        try await app.scroll(to: "Free tempo")
+        try await app.turn("Free tempo")
+        try await app.gone("Metronome by ear")
+        #expect(Store.shared.settings.byEar.isFree)
+        // The first values of the training bring it back.
+        var own = Settings(); (own.byEar.isFree, own.heard.isFree) = (false, false)
+        own.reset(.byEar)
+        #expect(own.byEar.isFree && !own.heard.isFree)
+        try await app.close()
+    }
+
     // MARK: Automatic practice
 
     /// Each training by itself, from its check-up on: it comes up and begins, and while its explanation is read the question waits.
     @Test(arguments: asked + played) func inAutomaticPractice(_ subject: Subject) async throws {
         UserDefaults.standard.set(true, forKey: "checkUp"); defer { UserDefaults.standard.removeObject(forKey: "checkUp") }
         let others = Subject.allCases.filter { $0 != subject }.map { #""\#($0.rawValue)""# }.joined(separator: ",")
+        // The page of a case before may have left it switched off.
+        Courses.shared.adopt(try Settings(saved: Data(#"{"practiceWithout":["\#(subject.rawValue)"]}"#.utf8)))
         let app = try await Visit(#"{"heard":{},"practiceWithout":[\#(others)]}"#)
         try await app.tap("Automatic practice")
         try await app.tap("Begin now")
@@ -128,9 +200,11 @@ import Testing
         try await app.turn("Automatic")
         try await app.scroll(to: "Notes asked, None")
         try await app.tap("Notes asked, None")
-        try await app.see("No chosen note in this range")
+        // Above it stands that the question asked until then is gone.
+        try await app.wait(5, "No chosen note in this range") { app.says("No chosen note in this range") }
+        try await app.scroll(to: "G")
         try await app.tap("C")
-        try await app.see("Play the note", within: 10)
+        try await app.wait(10, "Play the note") { app.says("Play the note") }
         try await app.tap("E")
         try await app.tap("G")
         #expect(Store.shared.settings.keys == [0, 4, 7])
@@ -170,13 +244,19 @@ import Testing
         try await again.close()
     }
 
-    /// The range in which the tempo stays follows the target.
-    @Test func whereTheTempoStays() async throws {
-        let app = try await Visit(#"{"target":81}"#)
+    /// Where it gets easier and harder is one setting, whether it is changed at a training or for Automatic practice.
+    @Test func easierBelowAndHarderAbove() async throws {
+        let app = try await Visit()
         try await app.tap("Settings")
         try await app.scroll(to: "Sight reading", .button)
         try await app.tap("Sight reading")
-        try await app.scroll(to: "The tempo stays from 76 to 86%", begins: true)
+        try await app.step("80%, Easier below", up: true)
+        try await app.back()
+        try await app.scroll(to: "Automatic practice", .button)
+        try await app.tap("Automatic practice")
+        try await app.scroll(to: "81%, Easier below")
+        try await app.step("90%, Harder above", up: true)
+        #expect((Store.shared.settings.practiceLow, Store.shared.settings.practiceHigh) == (81, 91))
         try await app.close()
     }
 
@@ -213,6 +293,21 @@ import Testing
 
     // MARK: How it looks
 
+    /// The words over a line of music grow with the text size of the iPad: chord symbols and the count-off, up to the first of the five largest sizes, where the music still has its room.
+    @Test func marksGrowWithTheText() async throws {
+        let app = try await open(.leads)
+        try await app.see("Chords ", begins: true)
+        func heights(_ size: UIContentSizeCategory) async throws -> [Double] {
+            app.drawn.window.traitOverrides.preferredContentSizeCategory = size
+            try await app.drawn.settle()
+            return try ["Chords ", "Count-off"].map { name in Double(try #require(app.one(name, begins: true), "\(name) at \(size.rawValue)").frame.height) }
+        }
+        let usual = try await heights(.large), larger = try await heights(.accessibilityMedium), largest = try await heights(.accessibilityExtraExtraExtraLarge)
+        #expect(zip(usual, larger).allSatisfy { $1 > 1.4 * $0 }, "\(usual), then \(larger)")
+        #expect(largest == larger)
+        try await app.close()
+    }
+
     /// Lines of music at 70% of the width are so much shorter; without the bar that moves with the music nothing of its colour lies on them.
     @Test func sizeAndCursor() async throws {
         let app = try await open(.keys, #"{"waitForPedal":false}"#)
@@ -233,8 +328,9 @@ import Testing
         let narrow = try line()
         #expect(abs(narrow.width / wide.width - 0.7) < 0.01, "\(wide), \(narrow)")
         for _ in 0..<5 {
-            #expect(app.drawn.picture.count(in: narrow, isBar) == 0)
-            try await Task.sleep(for: .milliseconds(200))
+            let (across, dots) = app.drawn.picture.points(narrow), odd = dots.indices.filter { isBar(dots[$0].0, dots[$0].1, dots[$0].2) }
+            #expect(odd.isEmpty, "\(odd.count) dots like the bar in \(narrow), from \(odd.first.map { ($0 % across, $0 / across) } ?? (0, 0)) to \(odd.last.map { ($0 % across, $0 / across) } ?? (0, 0)) of \(across) across: \(odd.prefix(5).map { dots[$0] })")
+            try await Task.sleep(for: .milliseconds(200))   // fixed wait: a second of music, in which no bar may show
         }
         #expect(app.one("Pause") != nil)
         try await app.close()
@@ -283,8 +379,10 @@ import Testing
     @Test(arguments: asked) func settingsHaveRoomForTheirWords(_ subject: Subject) async throws {
         let app = try await open(subject, #"{"autoNotes":false,"asksNotes":false,"autoByEar":false,"autoChords":false,"autoTheory":false}"#)
         try await app.drawn.settle()
-        let words = app.everything.filter { $0.traits.contains(.staticText) && $0.label!.contains(where: \.isLetter) }.map { (name: $0.label!, room: $0.frame.size) }
-        try #require(words.count > 4, "\(words)")
+        func written() -> [(name: String, room: CGSize)] { app.everything.filter { $0.traits.contains(.staticText) && $0.label!.contains(where: \.isLetter) }.map { ($0.label!, $0.frame.size) } }
+        // On a full Mac the music comes line by line: the two sentences above it and the words of two lines, the fewest that a draw has.
+        try await app.wait(10, "only \(written())") { written().count > 3 }
+        let words = written()
         let narrow = words.filter { $0.room.width < 100 && $0.room.height > 60 }
         #expect(narrow.isEmpty, "\(narrow)")
         try await app.close()
@@ -304,7 +402,7 @@ import Testing
             #expect(Settings.load().rightColor == Store.shared.settings.rightColor)
         }
         func points(_ colour: [Double]) -> Int { app.drawn.picture.count(in: app.drawn.window.bounds) { r, g, b in zip([r, g, b], colour).allSatisfy { abs(Double($0) - 255 * $1) < 12 } } }
-        // A round in free tempo comes first, and a count-off.
+        // A round in free tempo comes first.
         try await app.wait(45, "no right note") { app.everything.contains { $0.label!.hasPrefix("Line ") && $0.value?.hasPrefix("green 0") == false && $0.value?.hasPrefix("green ") == true } }
         try await app.wait(5, "the right notes have not this colour") { points(blue) > 20 }
         #expect(points(green()) == 0)
@@ -329,7 +427,7 @@ import Testing
 
 extension UIImage {
     /// The points of a part of it, from left to right and down, each with red, green and blue from 0 to 255.
-    private func points(_ area: CGRect) -> (wide: Int, all: [(Int, Int, Int)]) {
+    fileprivate func points(_ area: CGRect) -> (wide: Int, all: [(Int, Int, Int)]) {
         let part = cgImage!.cropping(to: area.applying(CGAffineTransform(scaleX: scale, y: scale)).integral)!, wide = part.width, high = part.height
         var bytes = [UInt8](repeating: 0, count: 4 * wide * high)
         let context = CGContext(data: &bytes, width: wide, height: high, bitsPerComponent: 8, bytesPerRow: 4 * wide, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
@@ -338,6 +436,14 @@ extension UIImage {
     }
 
     func count(in area: CGRect, _ isSo: (Int, Int, Int) -> Bool) -> Int { points(area).all.filter(isSo).count }
+
+    /// The print on it in small letters, line after line without a space; a word that is cut off ends with "…". A line that a bar covers by half is read as dots, too, with no word before them.
+    func words() throws -> String {
+        let request = VNRecognizeTextRequest()
+        (request.recognitionLevel, request.usesLanguageCorrection) = (.accurate, false)
+        try VNImageRequestHandler(cgImage: cgImage!).perform([request])
+        return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.map { $0.lowercased().replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "...", with: "…").drop { $0 == "…" } }.joined()
+    }
 
     /// The box around all that is dark there, in points of the screen.
     func ink(in area: CGRect) -> CGRect? {

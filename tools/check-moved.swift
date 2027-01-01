@@ -10,7 +10,7 @@ func json(_ file: URL) -> Plain { (try? JSONSerialization.jsonObject(with: Data(
 func items(_ file: URL) -> [String: Plain] { json(file)["items"] as? [String: Plain] ?? [:] }
 
 @MainActor func go() {
-    let root = URL(fileURLWithPath: CommandLine.arguments[1]).appending(path: "moved"), files = FileManager.default
+    let root = CommandLine.folder(1).appending(path: "moved"), files = FileManager.default
     try? files.removeItem(at: root); try! files.createDirectory(at: root, withIntermediateDirectories: true)
     func isShort(_ item: String) -> Bool { Quiz.kind(item)?.place == .notes }
     /// Everything that an item keeps but the number of the question, which is counted on.
@@ -42,8 +42,8 @@ func items(_ file: URL) -> [String: Plain] { json(file)["items"] as? [String: Pl
 
     if CommandLine.arguments.count > 2 {
         let record = URL(fileURLWithPath: CommandLine.arguments[2]), copy = root.appending(path: "record")
-        try! files.copyItem(at: record.appending(path: "Application Support"), to: copy)
-        let plist = try! PropertyListSerialization.propertyList(from: Data(contentsOf: record.appending(path: "settings.plist")), format: nil) as! Plain
+        reading("Application Support in \(record.path)") { try files.copyItem(at: record.appending(path: "Application Support"), to: copy) }
+        let plist = reading("settings.plist in \(record.path)") { try PropertyListSerialization.propertyList(from: Data(contentsOf: record.appending(path: "settings.plist")), format: nil) } as? Plain ?? stop("settings.plist holds no settings")
         let settings = try! Settings(saved: plist["settings"] as! Data), old = try! JSONSerialization.jsonObject(with: plist["settings"] as! Data) as! Plain, own = old["byEar"] as! Plain
         expect("the record: its settings go with the questions", settings.heard.spacing == own["spacing"] as! Double && settings.heard.tempo == own["tempo"] as! Int && settings.heard.keys == settings.byEar.keys
                && settings.heardRule == settings.byEarRule && settings.byEar.kinds == [.melody] && !settings.heard.kinds.contains(.melody) && settings.spacing == old["spacing"] as! Double)
@@ -127,7 +127,7 @@ func items(_ file: URL) -> [String: Plain] { json(file)["items"] as? [String: Pl
     expect("settings: only melodies, or none: the others stay out of the practice", tune.practiceWithoutAreas == areas && short.practiceWithoutAreas == ["byEar.melody"] && short.heard.path.allSatisfy { $0.hasPrefix("interval") })
     let order = read(["noteOrder": ["66"] + Settings().noteItems.filter { $0 != "66" }, "byEarOrder": ["chord:m7:0"] + Quiz.items.filter { $0 != "chord:m7:0" }]), path = Course(.notes, order, root.appending(path: "order")).path
     expect("settings: the user's own orders, in turns", path.prefix(3) == ["66", "chord:m7:0", "60"] && Set(path) == Set(Course(.notes, Settings(), root.appending(path: "order")).path) && order.byEarOrder.allSatisfy { !isShort($0) })
-    let before = Quiz.Kind.theory.filter { !$0.isExample }.map(\.rawValue), all = read(["theory": ["kinds": before]]), few = read(["theory": ["kinds": ["name", "staff"]]])
+    let before = Quiz.Kind.theory.filter { !$0.isExample && $0 != .circle }.map(\.rawValue), all = read(["theory": ["kinds": before]]), few = read(["theory": ["kinds": ["name", "staff"]]])
     expect("settings: who had chosen all kinds of Theory has the questions on real pieces, too; who had chosen some keeps them", all.theory.kinds == Set(Quiz.Kind.theory) && few.theory.kinds == [.name, .staff])
     var without = all
     without.theory.kinds.remove(.made)

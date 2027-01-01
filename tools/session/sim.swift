@@ -1,6 +1,6 @@
 import Foundation
 struct Hit { var key: Int, on: Double, off: Double, vel = 60 }
-/// "C4:4 r:4 E4+G4:8 C4:4~ C4:8. | ..." staff 0 bars and staff 1 bars. length: number, dots, t for triplet, s for seven in the time of four; suffix ' staccato, ~ tie, ( slur begin, ) slur end
+/// "C4:4 r:4 E4+G4:8 C4:4~ C4:8. | ..." staff 0 bars and staff 1 bars. length: number, dots, t for triplet, s for seven in the time of four; suffix ' staccato, - tenuto, > accent, ^ fermata, ~ tie, ( slur begin, ) slur end
 func pitch(_ s: String) -> Sheet.Pitch {
     let l = ["C":0,"D":1,"E":2,"F":3,"G":4,"A":5,"B":6][String(s.prefix(1))]!, a = s.contains("#") ? 1 : s.contains("b") ? -1 : 0
     return Sheet.Pitch(step: Int(String(s.last!))! * 7 + l, alter: a)
@@ -11,7 +11,7 @@ func events(_ bar: String) -> [Sheet.Event] {
         var e = Sheet.Event()
         e.length = Sheet.Length(type: Int(len.prefix { $0.isNumber })!, dots: len.contains(".") ? 1 : 0, actual: len.contains("t") ? 3 : len.contains("s") ? 7 : 1, normal: len.contains("t") ? 2 : len.contains("s") ? 4 : 1)
         if names != "r" { e.pitches = names.split(separator: "+").map { var q = pitch(String($0)); q.isTied = len.contains("~"); return q } }
-        if len.contains("'") { e.marks = ["staccato"] }
+        e.marks = Set([("'", "staccato"), ("-", "tenuto"), (">", "accent"), ("^", "fermata")].filter { len.contains($0.0) }.map(\.1))
         if len.contains("(") { e.slurBegins = 1 }
         if len.contains(")") { e.slurEnds = 1 }
         if len.contains("g") { e.isGrace = true }
@@ -32,18 +32,19 @@ func sheet(_ voices: [(Int, String)], time: (Int, Int) = (4, 4), sharps: Int = 0
     return s
 }
 @MainActor var theEngraver: Engraver { Library.shared.engraver! }
-/// Exact playing of a passage that is scheduled.
-@MainActor func exact(_ p: Passage) -> [Hit] {
+/// Exact playing of a passage that is scheduled, with its ornaments; on a keyboard with few keys in the octave in which it lies there. `adorns`: without them, each note alone.
+@MainActor func exact(_ p: Passage, adorns: Bool = true) -> [Hit] {
     let notes = p.piece.notes.indices.filter { p.isPlayed($0) }.map { p.piece.notes[$0] }.filter { $0.key > 0 && $0.end > $0.start && $0.touch != .grace }
-    return Dictionary(grouping: notes) { [$0.key, $0.start] }.map { place, group in
+    let plain = Dictionary(grouping: notes) { [$0.key, $0.start] }.map { place, group in
         let next = notes.filter { $0.key == place[0] && $0.start > place[1] }.map(\.start).min() ?? .max, end = group.map(\.end).max()!
         let on = p.start + p.sounds(place[1]) * p.tick, off = p.start + p.sounds(min(end, next)) * p.tick
-        return Hit(key: place[0] + p.shift, on: on, off: next <= end ? max(off - 0.05, (on + off) / 2) : off)
-    }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }
+        return Hit(key: place[0] + p.shift + p.lift, on: on, off: next <= end ? max(off - 0.05, (on + off) / 2) : off)
+    }
+    return p.adorned(plain.map { ($0.key, $0.on, $0.off) }, asked: { _, _, _ in adorns }).map { Hit(key: $0.key, on: $0.on, off: $0.off) }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }
 }
-/// Staccato, unless another voice holds the key; `tick`: where it sounds.
+/// Staccato, unless another voice holds the key; `tick`: where it sounds, with an ornament the last stroke of it.
 @MainActor func isShort(_ p: Passage, _ key: Int, _ tick: Int) -> Bool {
-    let here = p.piece.notes.indices.filter { p.isPlayed($0) }.map { p.piece.notes[$0] }.filter { $0.key + p.shift == key && $0.end > $0.start && abs(p.sounds($0.start) - Double(tick)) < 1 }
+    let here = p.piece.notes.indices.filter { p.isPlayed($0) }.map { p.piece.notes[$0] }.filter { $0.key + p.shift == key && $0.end > $0.start && (abs(p.sounds($0.start) - Double(tick)) < 1 || $0.ornament != nil && p.sounds($0.start) < Double(tick) && Double(tick) < p.sounds($0.end)) }
     return here.contains { short in short.touch == .staccato && !here.contains { $0.touch != .staccato && $0.end >= short.end } }
 }
 /// Drives a passage alone through the same steps as SightReader.key.
@@ -82,5 +83,5 @@ func sheet(_ voices: [(Int, String)], time: (Int, Int) = (4, 4), sharps: Int = 0
 /// Where a program keeps its files: an empty folder of its own.
 let scratch = ProcessInfo.processInfo.environment["HOMEDIR"].map { URL(fileURLWithPath: $0) } ?? .temporaryDirectory.appending(path: UUID().uuidString)
 @MainActor func settle() {
-    Pieces.shared = Pieces(scratch.appending(path: UUID().uuidString + "/pieces")); Shades.shared = Shades(isKept: false); Speeds.shared = Speeds(isKept: false); PieceTurns.shared = PieceTurns(isKept: false)
+    Pieces.shared = Pieces(scratch.appending(path: UUID().uuidString + "/pieces")); Shades.shared = Shades(isKept: false); Speeds.shared = Speeds(isKept: false); (Turns.shared, PieceTurns.shared) = (Turns(isKept: false), PieceTurns(isKept: false))
 }

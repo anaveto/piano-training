@@ -170,10 +170,11 @@ func corrected(_ heard: Question, at place: Int, holds: Bool) -> Bool? {
                               ("clef:soprano:0", 7, "Play the note, soprano clef: C4"), ("clef:alto:3", 4, "Play the note, alto clef: B♭3"), ("tones:relative:major", 22, "Play the tonic chord of the relative major of A minor: C major"), ("tones:m7♭5", 24, "Play the third and the seventh of Bm7♭5: D A")] {
         expect(text, says(item, key) == text, says(item, key))
     }
-    // The keys that occur most come first, each on a place of its own, from 0 to 7.
-    let major = MusicKey.major.sorted { $0.place < $1.place }, minor = MusicKey.minor.sorted { $0.place < $1.place }
-    expect("the keys by their use: \(major.prefix(8).map(\.name).joined(separator: " ")), \(minor.prefix(8).map(\.name).joined(separator: " "))",
-           [major, minor].allSatisfy { all in all.map(\.place) == (0..<15).map { Double($0) / 2 } && zip(all, all.dropFirst()).allSatisfy { MusicKey.uses[$0.rawValue] >= MusicKey.uses[$1.rawValue] } }, "")
+    // The keys that occur most come first, major and minor in one order, each on a place of its own, from 0 to 7: so up to three signs open 13 keys, up to seven all of them.
+    let ranked = (Array(MusicKey.major) + Array(MusicKey.minor)).sorted { $0.place < $1.place }, open = (0...7).map { signs in ranked.filter { $0.place <= Double(signs) }.count }
+    expect("the keys by their use: \(ranked.map(\.name).joined(separator: " ")); up to 0 to 7 signs: \(open)",
+           ranked.map(\.place) == (0..<30).map { Double($0) * 7 / 29 } && zip(ranked, ranked.dropFirst()).allSatisfy { MusicKey.uses[$0.rawValue] >= MusicKey.uses[$1.rawValue] }
+               && ranked.prefix(12).map(\.rawValue) == [7, 22, 8, 6, 9, 4, 5, 21, 23, 20, 19, 10] && open == [1, 5, 9, 13, 17, 21, 25, 30], "")
     // Both notes of an interval are in the key that is named, and it is as wide as its name says.
     var outside: [String] = [], intervals = 0
     for item in Quiz.theory where Quiz.kind(item) == .above { for key in theory.keys(for: item, all: true) { for _ in 0..<8 {
@@ -362,7 +363,7 @@ func corrected(_ heard: Question, at place: Int, holds: Bool) -> Bool? {
     // The automatic mode, with players of different ears: what each gets right of a kind.
     for subject in [Subject.notes, .byEar, .theory] {
     for (name, ear) in [("a beginner", 0.0), ("someone in the middle", 5.0), ("a good ear", 8.0)] {
-        let folder = URL(fileURLWithPath: CommandLine.arguments[1]).appending(path: "\(subject.rawValue) \(name)")
+        let folder = CommandLine.folder(1).appending(path: "\(subject.rawValue) \(name)")
         try? FileManager.default.removeItem(at: folder)
         var day = 1, own = Settings()
         (own.byEar.showNew, own.heard.showNew) = (true, true)

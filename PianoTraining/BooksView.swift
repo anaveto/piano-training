@@ -1,4 +1,5 @@
 import AVFoundation
+import PhotosUI
 import UniformTypeIdentifiers
 import SwiftUI
 import Vision
@@ -9,142 +10,74 @@ struct BooksView: OpenPage {
     let statistics: Statistics
     let course: Course
     @State private var books = Books.shared
-    @State private var text = ""
-    @State private var isTyping = false
-    @State private var found: [Book] = []
-    @State private var isAsking = false
-    /// The catalogues were asked for other editions too.
-    @State private var hasAll = false
+    @State private var desk = BooksDesk()
     @State private var scans = false
     @State private var showsFiles = false
-    @State private var isTaking = false
-    @State private var problem: String?
-    @State private var leaving: String?
 
     var body: some View {
         PaperList {
-            if !text.isEmpty { results } else {
+            if !desk.text.isEmpty { results } else {
                 Section {
                     if BarcodeCamera.isThere { Button("Scan a barcode", systemImage: "barcode.viewfinder") { scans = true } }
-                    Button("Add a book as a PDF", systemImage: "doc.badge.plus") { showsFiles = true }.disabled(isTaking)
-                    if isTaking { HStack { Text("Taking the file in, and looking for its pieces…"); Spacer(); ProgressView() }.foregroundStyle(.secondary) }
-                    if books.all.isEmpty { Text(BarcodeCamera.isThere ? "Scan the barcode on the back of a book, one book after the other. Without a barcode, type the title or the number above." : "Type the title of a book above, or the number under its barcode.").foregroundStyle(.secondary) }
+                    Button("Add a book as a PDF", systemImage: "doc.badge.plus") { showsFiles = true }.disabled(desk.isTaking)
+                    if desk.isTaking { HStack { Text("Taking the file in, and looking for its pieces…"); Spacer(); ProgressView() }.foregroundStyle(.secondary) }
+                    if books.all.isEmpty { Text(BooksDesk.help(hasCamera: BarcodeCamera.isThere)).foregroundStyle(.secondary) }
                 }
                 if !books.all.isEmpty {
-                    Section("\(books.all.count) book\(books.all.count == 1 ? "" : "s")") {
+                    Section(counted(books.all.count, "book")) {
                         ForEach(books.all) { book in
-                            NavigationLink { Same(BookPage(player: player, statistics: statistics, course: course, id: book.id)) } label: { BookRow(book: book, state: Self.state(book)) }
-                                .modifier(Leaving(book: book, leaving: $leaving))
+                            NavigationLink { Same(BookPage(player: player, statistics: statistics, course: course, id: book.id)) } label: { BookRow(book: book, state: book.state) }
+                                .modifier(Leaving(book: book, desk: desk))
                         }
                     }
                 }
             }
         }
         .font(.title3)
-        .searchable(text: $text, isPresented: $isTyping, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title or number of a book")
+        .searchable(text: $desk.text, isPresented: $desk.isTyping, prompt: "Title or number")
         .autocorrectionDisabled()
-        .onSubmit(of: .search) { if BookNumber.read(text) != nil { add(text) } else if found.count == 1 { put(found[0]) } }
+        .onSubmit(of: .search) { desk.submit() }
         .onPaper()
         .navigationTitle("My books")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $scans) { ScanView() }
-        .fileImporter(isPresented: $showsFiles, allowedContentTypes: [.pdf], allowsMultipleSelection: true) { result in
-            do { take(try result.get()) } catch { problem = "The file was not opened: \(error.localizedDescription)" }
-        }
-        .alert("Not opened", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
-        .task(id: text) {
-            found = text.isEmpty ? [] : books.table.search(text)
-            hasAll = false
-            guard found.isEmpty, text.count > 3 else { return isAsking = false }
-            isAsking = true
-            // The catalogues are asked once the typing has ended.
-            try? await Task.sleep(for: .milliseconds(700))
-            guard !Task.isCancelled else { return }
-            let found = await books.search(text)
-            if !Task.isCancelled { (self.found, isAsking) = (found, false) }
-        }
-        .task {
-            // The table is read before the first letter.
-            await Task.detached { _ = BookTable.shared }.value
-            await books.takeIncoming()
-            await books.lookUp()
-        }
+        .fileImporter(isPresented: $showsFiles, allowedContentTypes: [.pdf], allowsMultipleSelection: true) { desk.take($0) }
+        .alert("Not opened", isPresented: Binding { desk.problem != nil } set: { if !$0 { desk.problem = nil } }) {} message: { Text(desk.problem ?? "") }
+        .task(id: desk.text) { await desk.search() }
+        .task { await desk.appear() }
     }
 
-    /// One file after the other: a scan may have hundreds of megabytes.
-    private func take(_ files: [URL]) {
-        isTaking = true
-        Task {
-            for url in files {
-                let isSecured = url.startAccessingSecurityScopedResource()
-                defer { if isSecured { url.stopAccessingSecurityScopedResource() } }
-                do { try await books.add(pdf: url) } catch {
-                    log.error("book \(url.lastPathComponent, privacy: .public) not taken in: \(error, privacy: .public)")
-                    problem = "\(url.lastPathComponent): \((error as? Sheet.Unfit)?.description ?? error.localizedDescription)"
-                }
-            }
-            isTaking = false
-        }
-    }
-
-    /// A book goes at once, and one that is a file only after a question.
+    /// A book goes after a question.
     private struct Leaving: ViewModifier {
         let book: Book
-        @Binding var leaving: String?
+        @Bindable var desk: BooksDesk
         func body(content: Content) -> some View {
-            if Books.shared.pages(of: book) != nil { content.deletes(book.name, "Its file goes with it. Notes that were read from it stay.", id: book.id, leaving: $leaving) { Books.shared.removeWithFile(book.id) } }
-            else { content.swipeActions { Button("Remove", role: .destructive) { Books.shared.remove(book.id) }.tint(.badText) } }
+            let asks = desk.question(book)
+            content.deletes(book.name, asks.about, word: asks.word, id: book.id, leaving: $desk.leaving) { desk.remove(book) }
         }
-    }
-
-    /// How many pieces are in it, or what was not found.
-    static func state(_ book: Book) -> String {
-        let books = Books.shared
-        if let pages = books.pages(of: book) { return books.asked.contains(book.id) ? "Looking for its pieces…" : [book.parts?.isEmpty == false ? counted(book.parts!.count, "piece") : "", counted(pages.count ?? 0, "page")].filter { !$0.isEmpty }.joined(separator: " · ") }
-        if books.asked.contains(book.id) { return "Looking it up…" }
-        if books.isOpen(book), book.byHand.isEmpty { return book.title.isEmpty ? BookNumber.read(book.id) == nil ? "Not known: type its title" : book.asked == nil ? "Not looked up yet: no answer" : "Not found in any catalogue" : "Its pieces were not found" }
-        let count = books.pieces(in: book).count
-        return "\(count) piece\(count == 1 ? "" : "s")"
     }
 
     @ViewBuilder private var results: some View {
         Section {
-            ForEach(found) { book in
-                Button { put(book) } label: {
+            ForEach(desk.found) { book in
+                Button { desk.put(book) } label: {
                     HStack {
                         BookRow(book: book, state: "")
                         Spacer()
-                        if books[book.id] != nil { Text("In your books").font(.body).foregroundStyle(.goodText) } else { Image(systemName: "plus.circle").foregroundStyle(Color.accentColor) }
+                        if desk.isMine(book) { Text("In your books").font(.body).foregroundStyle(.goodText) } else { Image(systemName: "plus.circle").foregroundStyle(Color.accentColor) }
                     }
                     .contentShape(.rect)
                 }
                 .foregroundStyle(.primary)
             }
-            if isAsking { HStack { Text("Looking it up…"); Spacer(); ProgressView() }.foregroundStyle(.secondary) }
-            else if found.isEmpty {
-                if let number = BookNumber.read(text) { Button("Add \(BookNumber.written(number))") { add(number) } }
-                else { Button("Add “\(text)”") { put(Book(id: "own-" + Pieces.newID(), title: text)) } }
-            } else if !hasAll, BookNumber.read(text) == nil { Button("Look for other editions") { more() } }
+            switch desk.way {
+            case .looks: HStack { Text("Looking it up…"); Spacer(); ProgressView() }.foregroundStyle(.secondary)
+            case .number(let number): Button("Add \(BookNumber.written(number))") { desk.add(number) }
+            case .title: Button("Add “\(desk.text)”") { desk.addTitle() }
+            case .further: Button("Look for other editions") { desk.more() }
+            case nil: EmptyView()
+            }
         }
-    }
-
-    private func more() {
-        (hasAll, isAsking) = (true, true)
-        Task {
-            let asked = text, other = await books.search(asked, further: true)
-            if asked == text { (found, isAsking) = (found + other.filter { one in !found.contains { $0.id == one.id } }, false) }
-        }
-    }
-
-    private func add(_ number: String) {
-        books.add(number: number)
-        (text, isTyping) = ("", false)
-    }
-
-    private func put(_ book: Book) {
-        if books[book.id] == nil { books.put(book) }
-        (text, isTyping) = ("", false)
-        Task { await books.lookUp() }
     }
 }
 
@@ -170,11 +103,14 @@ struct BookPage: OpenPage {
     nonisolated var page: String { id }
     @State private var books = Books.shared
     @State private var mine = Repertoire.shared
-    @State private var text = ""
-    @State private var found: [ListedPiece] = []
-    @State private var title = ""
-    /// Books by the typed title.
-    @State private var others: [Book] = []
+    @State private var desk: BookDesk
+    @State private var leaves = false
+    @State private var photos: [PhotosPickerItem] = []
+
+    init(player: Player, statistics: Statistics, course: Course, id: String) {
+        (self.player, self.statistics, self.course, self.id) = (player, statistics, course, id)
+        _desk = State(initialValue: BookDesk(id))
+    }
 
     var body: some View {
         if let book = books[id], let pages = books.pages(of: book) { BookFilePage(player: player, statistics: statistics, course: course, book: book, pages: pages) { dismiss(); books.removeWithFile(id) } } else { printed }
@@ -183,11 +119,11 @@ struct BookPage: OpenPage {
     private var printed: some View {
         PaperList {
             if let book = books[id] {
-                if !text.isEmpty { results(book) } else {
+                if !desk.text.isEmpty { results(book) } else {
                     Section {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(book.name).font(.title2.bold())
-                            if !book.title.isEmpty { Text([book.detail, id.hasPrefix("own-") ? "" : BookNumber.written(id)].filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(.secondary) }
+                            if !book.title.isEmpty { Text(desk.about(book)).foregroundStyle(.secondary) }
                         }
                     }
                     if let why = book.unsure {
@@ -198,55 +134,81 @@ struct BookPage: OpenPage {
                             Menu { ForEach(books.others(than: book)) { other in Button(other.name) { books.fill(id, other) } } } label: { HStack { Label("Another book", systemImage: "books.vertical"); Spacer() }.contentShape(.rect) }
                         }
                     }
-                    if books.asked.contains(id) || books.isOpen(book) { missing(book) }
+                    if desk.isMissing(book) { missing(book) }
+                    if desk.isNew {
+                        Section {
+                            HStack {
+                                Text("These pieces were read from the page. Take away what is not in the book.").foregroundStyle(.secondary)
+                                Spacer()
+                                Button("Done") { desk.isNew = false }.buttonStyle(.main)
+                            }
+                        }
+                    }
                     let inside = books.pieces(in: book), works = inside.works, unknown = inside.others
                     if !works.isEmpty {
                         Section("Pieces") {
                             ForEach(works) { work in
                                 NavigationLink { Same(RepertoirePiece(player: player, statistics: statistics, course: course, id: work.id)) } label: {
                                     HStack {
+                                        if desk.isNew { away("Take out \(work.title)") { books.takeOut(id, work) } }
                                         name(work)
                                         Spacer()
                                         if let own = mine[work.id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) }
                                     }
                                 }
-                                .swipeActions { if book.byHand.contains(work.id) { Button("Take out", role: .destructive) { books.change(id, work) }.tint(.badText) } }
+                                .swipeActions { Button("Take out", role: .destructive) { books.takeOut(id, work) }.tint(.badText) }
                             }
                         }
                     }
                     if !unknown.isEmpty { Section("Also in the book, not in the list of pieces") { ForEach(Array(unknown.enumerated()), id: \.offset) { unlisted($0.element, book) } } }
-                    Section { Button("Remove this book", role: .destructive) { dismiss(); books.remove(id) }.foregroundStyle(.badText) }
+                    if !desk.isMissing(book) { Section { pictures } footer: { Text("Is something missing? Pictures of the contents pages add what they name.") } }
+                    Section {
+                        Button("Remove this book", role: .destructive) { leaves = true }.foregroundStyle(.badText)
+                            .confirmationDialog("Remove “\(book.name)”?", isPresented: $leaves, titleVisibility: .visible) { Button("Remove", role: .destructive) { dismiss(); books.remove(id) } } message: { Text(book.loss) }
+                    }
                 }
             }
         }
         .font(.title3)
-        .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Add a piece: composer, title or number")
+        .searchable(text: $desk.text, prompt: "Add a piece")
         .autocorrectionDisabled()
         .onPaper()
+        .fullScreenCover(isPresented: $desk.showsCamera) { Scanner(take: { desk.read([$0]) }, takeEach: { desk.read($0) }).ignoresSafeArea() }
+        .onChange(of: photos) {
+            desk.take(photos: photos.map { photo in { try? await photo.loadTransferable(type: Data.self) } })
+            photos = []
+        }
+        .alert(desk.problem ?? "", isPresented: Binding { desk.problem != nil } set: { if !$0 { desk.problem = nil } }) {}
         .navigationTitle(books[id]?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: text) {
-            try? await Task.sleep(for: .milliseconds(120))
-            guard !Task.isCancelled else { return }
-            let list = mine.list, text = text, found = await Task.detached { list.search(text).works }.value
-            if !Task.isCancelled { self.found = found }
+        .task(id: desk.text) { await desk.search() }
+    }
+
+    /// The camera for the contents pages, or pictures that are there; several in one go.
+    @ViewBuilder private var pictures: some View {
+        if desk.isReading { HStack { Text("Reading the contents…"); Spacer(); ProgressView() }.foregroundStyle(.secondary) } else {
+            if Scanner.isThere { Button("Photograph the contents pages", systemImage: "camera") { desk.showsCamera = true } }
+            PhotosPicker(selection: $photos, matching: .images) { Label("Choose pictures of them", systemImage: "photo.on.rectangle") }
         }
     }
+
+    private func away(_ label: String, _ act: @escaping () -> Void) -> some View { Button(label, systemImage: "minus.circle.fill", role: .destructive, action: act).labelStyle(.iconOnly).buttonStyle(.borderless).foregroundStyle(.badText) }
 
     private func name(_ work: ListedPiece) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(work.title)
-            Text([mine.list.composer(work), work.of ?? "", work.levels].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+            Text(desk.about(work)).font(.body).foregroundStyle(.secondary)
         }
     }
 
     /// What the list does not have goes on the user's own by a tap, as it is written.
     private func unlisted(_ line: String, _ book: Book) -> some View {
         HStack {
+            if desk.isNew { away("Take out \(line)") { books.takeOut(id, line: line) } }
             Text(line)
             Spacer()
-            if let own = mine.all.first(where: { $0.title == line && $0.book == book.name }) { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else {
-                AddButton { mine.put(OwnPiece(id: "own-" + Pieces.newID(), title: line, composer: book.by, book: book.name)) }
+            if let own = desk.own(line, book) { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else {
+                AddButton { desk.add(line, book) }
             }
         }
     }
@@ -254,40 +216,33 @@ struct BookPage: OpenPage {
     /// The search of Repertoire: a tap puts a piece into the book.
     private func results(_ book: Book) -> some View {
         Section {
-            let own = Set(books.contents(book).flatMap { $0.works.map(\.id) })
-            ForEach(found) { work in
-                Button { if !own.contains(work.id) || book.byHand.contains(work.id) { books.change(id, work) } } label: {
+            ForEach(desk.found) { work in
+                Button { desk.turn(work, book) } label: {
                     HStack {
                         name(work)
                         Spacer()
-                        if own.contains(work.id) { Label("In the book", systemImage: "checkmark").font(.body).foregroundStyle(.goodText) } else { Image(systemName: "plus.circle").foregroundStyle(Color.accentColor) }
+                        if desk.isInside(work, book) { Label("In the book", systemImage: "checkmark").font(.body).foregroundStyle(.goodText) } else { Image(systemName: "plus.circle").foregroundStyle(Color.accentColor) }
                     }
                     .contentShape(.rect)
                 }
                 .foregroundStyle(.primary)
             }
-            if found.isEmpty { Text("Nothing found.").foregroundStyle(.secondary) }
+            if desk.found.isEmpty { Text("Nothing found.").foregroundStyle(.secondary) }
         }
     }
 
     /// What was not found, and the two ways on: its title, or its pieces.
     private func missing(_ book: Book) -> some View {
         Section {
-            if books.asked.contains(id) { HStack { Text("Looking it up…"); Spacer(); ProgressView() }.foregroundStyle(.secondary) } else {
-                Text(book.title.isEmpty ? BookNumber.read(id) == nil ? "Only its publisher knows this number. Type the title of the book, or add its pieces above." : book.asked == nil ? "Not every catalogue answered. Look again, or type the title of the book, or add its pieces above." : "No catalogue knows this number. Type the title of the book, or add its pieces above."
-                    : "What is in this book was not found. Add its pieces above, one tap each.").foregroundStyle(.secondary)
-                if BookNumber.read(id) != nil { Button("Look again", systemImage: "arrow.clockwise") { Task { await books.lookUp(id) } } }
-                if book.title.isEmpty || !others.isEmpty {
-                    TextField("Title of the book", text: $title, prompt: Text("Title of the book").foregroundStyle(.secondary)).onSubmit {
-                        guard !title.isEmpty else { return }
-                        var named = book
-                        named.title = title
-                        books.put(named)
-                        Task { others = Array(await books.search(title).prefix(8)) }
-                    }
+            if desk.isAsked { HStack { Text("Looking it up…"); Spacer(); ProgressView() }.foregroundStyle(.secondary) } else {
+                Text(desk.lacks(book)).foregroundStyle(.secondary)
+                pictures
+                if desk.canLookAgain { Button("Look again", systemImage: "arrow.clockwise") { Task { await books.lookUp(id) } } }
+                if desk.asksTitle(book) {
+                    TextField("Title of the book", text: $desk.title, prompt: Text("Title of the book").foregroundStyle(.secondary)).onSubmit { desk.name(book) }
                 }
-                ForEach(others) { other in
-                    Button { books.fill(id, other); others = [] } label: { BookRow(book: other, state: BooksView.state(other)).contentShape(.rect) }.foregroundStyle(.primary)
+                ForEach(desk.others) { other in
+                    Button { desk.fill(other) } label: { BookRow(book: other, state: other.state).contentShape(.rect) }.foregroundStyle(.primary)
                 }
             }
         }
@@ -297,13 +252,7 @@ struct BookPage: OpenPage {
 /// The camera, open for one book after the other.
 private struct ScanView: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var books = Books.shared
-    /// The last one first.
-    @State private var scanned: [String] = []
-    /// Not watched: it changes with every picture.
-    private final class Sight { var scan = BookScan { text in MainActor.assumeIsolated { Books.shared.table[text]?.id } } }
-    @State private var sight = Sight()
-    @State private var isReading = false
+    @State private var desk = ScanDesk { AudioServicesPlaySystemSound(1057) }
     @State private var isRefused = false
 
     var body: some View {
@@ -314,12 +263,12 @@ private struct ScanView: View {
                         Button("Open the settings") { if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) } }.buttonStyle(.main)
                     }
                 } else {
-                    BarcodeCamera(isRefused: $isRefused) { codes in take(sight.scan.see(codes: codes.map(\.text)), "\(codes)") } printed: { lines in take(sight.scan.see(print: lines), "print \(lines)") }
-                        .overlay(alignment: .bottom) { if isReading { Text("Reading the number beside the barcode…").padding(12).background(Color.card, in: .rect(cornerRadius: 12)).padding() } }
+                    BarcodeCamera(isRefused: $isRefused) { desk.see(codes: $0) } printed: { desk.see(print: $0) }
+                        .overlay(alignment: .bottom) { if desk.isReading { Text("Reading the number beside the barcode…").padding(12).background(Color.card, in: .rect(cornerRadius: 12)).padding() } }
                 }
                 PaperList {
-                    if scanned.isEmpty { Text("Hold the back of the book in front of the camera, with its barcode or its printed number.").foregroundStyle(.secondary) }
-                    ForEach(scanned.compactMap { books[$0] }) { BookRow(book: $0, state: BooksView.state($0)) }
+                    if desk.scanned.isEmpty { Text("Hold the back of the book in front of the camera, with its barcode or its printed number.").foregroundStyle(.secondary) }
+                    ForEach(desk.all) { BookRow(book: $0, state: $0.state) }
                 }
                 .frame(maxHeight: 300)
             }
@@ -329,28 +278,6 @@ private struct ScanView: View {
             .toolbar { Button("Done") { dismiss() } }
         }
         .presentationSizing(.page)
-    }
-
-    private func take(_ found: BookScan.Found?, _ seen: String) {
-        if isReading != sight.scan.isReading { isReading.toggle() }
-        guard let found else { return }
-        let book: Book?
-        switch found {
-        case .book(let number, let instead):
-            book = books.add(number: number)
-            // The shop's barcode went in as a book of its own a moment ago.
-            if let instead, let other = books[BookNumber.plain(instead)], other.id != book?.id, other.title.isEmpty, other.byHand.isEmpty {
-                books.remove(other.id)
-                scanned.removeAll { $0 == other.id }
-            }
-        case .unknown(let number): book = books.add(number: number, isAny: true)
-        }
-        guard let book else { return log.notice("scan \(seen, privacy: .public): \(String(describing: found), privacy: .public), no book") }
-        guard scanned.first != book.id else { return }
-        log.notice("scan \(seen, privacy: .public): \(String(describing: found), privacy: .public), \(book.id) “\(book.title, privacy: .public)”, \(BooksView.state(book), privacy: .public)")
-        scanned.removeAll { $0 == book.id }
-        scanned.insert(book.id, at: 0)
-        AudioServicesPlaySystemSound(1057)
     }
 }
 

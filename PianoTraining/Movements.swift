@@ -7,7 +7,9 @@ extension SightReader.Part {
         guard all.count > 1 else { return [self] }
         return all.map { own in
             var out = Self(id: id, bars: own, tempo: max(10, Int((Double(tempo) * sheet.speed(at: own.lowerBound) / sheet.speed(at: bars.lowerBound)).rounded())), sharps: sharps, hand: hand)
-            (out.isFree, out.repeats, out.pushes, out.asPrinted) = (isFree, repeats, pushes, asPrinted)
+            (out.isFree, out.repeats, out.pushes, out.anyway, out.asPrinted, out.stage, out.isAlone) = (isFree, repeats, pushes, anyway, asPrinted, stage, isAlone)
+            out.most = most.map { max(10, Int((Double($0) * sheet.speed(at: own.lowerBound) / sheet.speed(at: bars.lowerBound)).rounded())) }
+            (out.from, out.to) = (own.lowerBound == bars.lowerBound ? from : nil, own.upperBound == bars.upperBound ? to : nil)
             return out
         }
     }

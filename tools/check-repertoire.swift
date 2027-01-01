@@ -11,7 +11,7 @@ func check(_ right: Bool, _ what: String) {
 }
 
 @MainActor func go() throws {
-    let list = PieceList(URL(fileURLWithPath: CommandLine.arguments[1])), folder = URL(fileURLWithPath: CommandLine.arguments[2])
+    let list = CommandLine.pieces(1), folder = CommandLine.folder(2)
     print(list.works.count, "works,", list.bare.count, "titles,", list.composers.count, "composers")
     check(PieceList.split("Chopin, Op.9/2 – Nocturne; K331; Dvořák ♭") == ["chopin", "9", "2", "nocturne", "k", "331", "dvorak", "flat"], "split")
     check(PieceList.slips(Array("moonlihgt".utf8), Array("moonlight".utf8), most: 2) == 1, "two letters in the wrong order are one slip")
@@ -49,7 +49,7 @@ func check(_ right: Bool, _ what: String) {
     check(again.count == before.count - 1 && again.unclear.count == 1 && Set(third.all.map(\.id)) == Set(before.map(\.id)).subtracting([hand.id]), "the table reads back into the list")
     check(Repertoire(folder, list).all == before, "it is there after a new start")
 
-    // What stays ready comes back later each time, at most after 120 days.
+    // What stays ready comes back later each time, without an end.
     if let work = list.works.first(where: { $0.play != nil }) {
         var own = mine.add(work, .can)
         own.pause = 7
@@ -87,9 +87,103 @@ func check(_ right: Bool, _ what: String) {
         let picks = next.picks(.init(stay: stay)).filter { $0.area != nil }
         check(!picks.isEmpty && picks.allSatisfy { $0.work.bars.map(stay.bars.contains) ?? (stay == .weeks) }, "to learn in \(stay.rawValue): " + picks.map { "\($0.work.title), \($0.work.bars ?? 0) bars" }.joined(separator: " · "))
     }
+    // A level for pieces that nobody has graded, where the list brings it.
+    if list.bare.contains(where: { $0.guess != nil }) {
+        check(list.bare.allSatisfy { $0.guess.map { (0...11).contains($0.level) } ?? false }, "every bare title has a level")
+        // A guess shown as one number would pass for a grading.
+        let bald = list.bare.filter { $0.guess?.isSound != true }, works = list.works.filter { $0.sure ?? 0 >= 4 && $0.play != nil && !Guess(level: $0.play!, span: $0.span).isSound }
+        check(bald.isEmpty && works.isEmpty, "every guessed level says from where to where: \(bald.count) titles and \(works.count) works do not, as \((bald.map(\.title) + works.map(\.title)).prefix(3))")
+        for (title, composer, range) in [("Transcendental Étude no. 13", "Franz Liszt", 8.0...11.0), ("Little Waltz for Children", "Unknown Person", 0.0...4.5), ("chopin nocturne in c", "", 5.0...8.5)] {
+            let guess = list.guess(title, by: composer)
+            check(guess.map { range.contains($0.level) && $0.isSound } ?? false, "\(title), \(composer): \(guess.map { "\(String(format: "%.1f", $0.level)), shown as \($0.text)" } ?? "none")")
+        }
+    }
+    // What a piece took corrects its level for the user.
+    do {
+        let even = OwnLevels(tries: ["a": (3, 8), "b": (5, 16), "c": (4, 11.3), "d": (6, 22.6)])
+        check(even.shift.isEmpty, "pieces that took what their level says: nothing changes")
+        let one = OwnLevels(tries: ["a": (3, 8), "b": (5, 16), "c": (4, 11.3), "d": (6, 22.6), "e": (4, 34), "f": (5, 6)])
+        check(one.shift.keys.sorted() == ["e", "f"] && one.shift["e"]! > 0.9 && one.shift["f"]! < -0.9, "three times the practice: a level harder; a third of it: a level easier \(one.shift)")
+        check(OwnLevels(tries: ["a": (3, 8), "e": (4, 34), "f": (5, 6)]).shift.isEmpty, "three pieces are too few to compare")
+    }
+    // The most listed pieces, level by level.
+    for level in [PieceList.Most.own] + list.levels {
+        var most = PieceList.Most()
+        most.level = level
+        let found = list.most(most, centre: 4.5, without: [])
+        check(!found.isEmpty && zip(found, found.dropFirst()).allSatisfy { $0.lists! >= $1.lists! }, "most listed, level \(level): " + found.prefix(4).map { "\(list.composer($0)) \($0.title) \($0.lists!)" }.joined(separator: " · "))
+    }
+    do {
+        let all = list.levels.map { level in
+            var most = PieceList.Most()
+            most.level = level
+            return Set(list.most(most, centre: nil, without: []).map(\.id))
+        }
+        check(all.reduce(0) { $0 + $1.count } == all.reduce(Set()) { $0.union($1) }.count, "no piece stands at two levels")
+    }
+    // Everything else that can be worked on: the manners, sight reading, and each kind.
+    for aim in [PieceAim.rubato, .cantabile] + list.kinds.map(PieceAim.kind) {
+        var wish = NextPieces.Wish()
+        wish.aims = [aim.id]
+        let picks = next.picks(wish)
+        check(!picks.isEmpty && picks.allSatisfy { aim.holds($0.work) }, "\(aim.name): " + picks.map { "\(list.composers[$0.work.c].name) \($0.work.title) \($0.work.play ?? 0)" }.joined(separator: " · "))
+    }
+    do {
+        var wish = NextPieces.Wish()
+        wish.aims = [PieceAim.sight.id]
+        let picks = next.picks(wish)
+        check(picks.count == 5 && picks.allSatisfy(\.isSight) && Set(picks.map(\.work.id)).count == 5, "sight reading alone: " + picks.map { "\($0.work.title) \($0.work.read ?? 0)" }.joined(separator: " · "))
+        wish.aims = [PieceAim.kind("jazz").id, PieceAim.sight.id]
+        wish.focus = [.octaves]
+        let mixed = next.picks(wish)
+        check(mixed.contains { $0.isSight } && mixed.contains { $0.area == .octaves } && mixed.contains { PieceAim.kind("jazz").holds($0.work) }, "jazz, octaves and sight reading together")
+    }
+    // Ratings: without one nothing changes; what needs work leads with them, too; a tag can be left out.
+    do {
+        let plain = next.picks(), waltz = PieceTag(.kind, "waltz"), study = PieceTag(.kind, "study")
+        var none = next
+        none.liking = Liking(values: Taste().values([:]))
+        check(none.picks().map(\.work.id) == plain.map(\.work.id), "no rating: the suggestions are the same")
+        let waltzes = list.works.filter { $0.tags?.contains("waltz") ?? false }.prefix(3), studies = list.works.filter { $0.tags?.contains("study") ?? false }.prefix(2)
+        var ratings: [String: Rating] = [:]
+        for work in waltzes { ratings[work.id] = Rating(stars: 5, reasons: [waltz.id: 1]) }
+        for work in studies { ratings[work.id] = Rating(stars: 1, reasons: [study.id: -1]) }
+        let learned = Taste.learned(ratings, list), values = Taste().values(learned)
+        check(values[waltz]! >= Taste.clear && values[study]! <= -Taste.clear, "three waltzes liked, two studies not: \(values[waltz]!), \(values[study]!)")
+        var liked = next, waltzesBefore = 0, waltzesNow = 0, studiesBefore = 0, studiesNow = 0, areas = true
+        liked.liking = Liking(values: values, weight: Taste.Weight.much.points)
+        for shift in -2...3 {
+            let before = next.picks(.init(shift: shift)), now = liked.picks(.init(shift: shift))
+            areas = areas && before.filter { $0.area != nil }.count == now.filter { $0.area != nil }.count && Set(before.compactMap(\.area)) == Set(now.compactMap(\.area))
+            func count(_ picks: [NextPieces.Pick], _ tag: PieceTag) -> Int { picks.filter { list.tags(of: $0.work).contains(tag) }.count }
+            (waltzesBefore, waltzesNow, studiesBefore, studiesNow) = (waltzesBefore + count(before, waltz), waltzesNow + count(now, waltz), studiesBefore + count(before, study), studiesNow + count(now, study))
+        }
+        check(areas, "with ratings the same areas that need work come")
+        check(waltzesNow >= waltzesBefore && studiesNow <= studiesBefore && (waltzesNow > waltzesBefore || studiesNow < studiesBefore), "waltzes \(waltzesBefore) before, \(waltzesNow) now; studies \(studiesBefore) before, \(studiesNow) now")
+        var out = Taste()
+        out.isOn = false
+        out.choices = [study.id: .never, waltz.id: .paused, "Kind:rag": .like]
+        check(out.hidden == [study, waltz] && out.values(learned).isEmpty, "left out for good and for now, also with the ratings switched off")
+        var without = next
+        without.liking = Liking(hidden: out.hidden)
+        check((-2...3).allSatisfy { shift in without.picks(.init(shift: shift)).allSatisfy { !list.tags(of: $0.work).contains(study) && !list.tags(of: $0.work).contains(waltz) } }, "none of a tag that is left out")
+        without.liking = Liking(hidden: [PieceTag(.trains, weak[0].area.rawValue)])
+        check(without.picks().allSatisfy { $0.area != weak[0].area } && without.picks().count >= 4, "an area that is left out: another one comes in its place")
+        if let one = list.works.first(where: { ($0.tags ?? []).contains("waltz") && $0.era != nil }) {
+            let marks = liked.liking.marks(one, list)
+            check(marks.contains { $0.tag == waltz && $0.likes }, "its tag is marked as liked")
+        }
+        let kept = Repertoire(folder.appending(path: "taste"), list)
+        kept.rate("chopin-op28-7", Rating(stars: 4, reasons: [waltz.id: 1]))
+        kept.taste.choices[study.id] = .never
+        let later = Repertoire(folder.appending(path: "taste"), list)
+        check(later.ratings["chopin-op28-7"]?.stars == 4 && later.taste.choices[study.id] == .never, "kept after a new start")
+        later.rate("chopin-op28-7", nil)
+        check(later.ratings.isEmpty, "a rating taken away")
+    }
     for area in Trained.allCases {
         let picks = next.picks(.init(focus: [area]))
-        check(picks.count == 1 && picks[0].work.strength(area) >= 25, "focus \(area.name): " + picks.map { "\(list.composer($0.work)): \($0.work.title), \($0.work.levels)" }.joined())
+        check((1...4).contains(picks.count) && picks.allSatisfy { $0.work.strength(area) >= 25 }, "focus \(area.name): " + picks.map { "\(list.composer($0.work)): \($0.work.title), \($0.work.levels)" }.joined())
     }
     if let first = next.picks()[safe: 4]?.work.id {
         var after = next

@@ -7,10 +7,10 @@ import SwiftUI
 
 @MainActor @Observable final class Midi {
     var connected: String? = "Mac"
-    @ObservationIgnored var pedal = 66
+    @ObservationIgnored var pressed = 66
     @ObservationIgnored var onKey: ((Int, Bool, Double, Int) -> Void)?
     @ObservationIgnored var onSustain: ((Bool, Double) -> Void)?
-    @ObservationIgnored var pedalActions: [(id: ObjectIdentifier, action: () -> Void)] = []
+    @ObservationIgnored var pedalActions: [(id: ObjectIdentifier, action: (Act) -> Bool)] = []
 }
 struct MetronomeButton: View { var body: some View { EmptyView() } }
 struct SettingsButton: View { @Binding var shows: Bool; var body: some View { EmptyView() } }
@@ -140,7 +140,7 @@ let near = 0.05
     return (turns, faults, measured.count >= least)
 }
 
-let (width, height, kind) = (Int(CommandLine.arguments[1])!, Int(CommandLine.arguments[2])!, CommandLine.arguments[3])
+let (width, height, kind) = (CommandLine.number(1), CommandLine.number(2), CommandLine.arguments[3])
 let app = NSApplication.shared; app.setActivationPolicy(.prohibited)
 MainActor.assumeIsolated {
     let home = URL.temporaryDirectory.appending(path: UUID().uuidString)
