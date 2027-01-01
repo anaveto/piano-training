@@ -21,8 +21,9 @@ import Testing
         course.today = { 400 }
         defer { course.today = { Date.days(since: 2026) } }
         var named: Visit?
+        Chance.begin()
         for _ in 0..<20 where named == nil {
-            let app = try await Visit(on: NavigationStack { SightReadingView(Drawn.player, Drawn.statistics, course, settings, waiting: false) })
+            let app = try await Visit(on: NavigationStack { SightReadingView(Drawn.player, Drawn.statistics, course, settings, waiting: false) }, kept: true)
             try await app.wait(20, "no chords on the page") { app.says("Chords ") }
             if app.says("right hand from") { named = app } else { try await app.close() }
         }
