@@ -14,14 +14,12 @@ forced=$(grep -HnE '(environment\["[^"]+"\]|getenv\([^)]*\))!' $own $root/tools/
 build=$(mktemp -d); trap 'rm -r $build' EXIT
 sed -E 's/private\(set\) //; s/private //' $root/PianoTraining/SightReader.swift > $build/SightReader.swift
 for file in Trainer Asker EarTrainer; do sed -E 's/private\(set\) //; s/private //' $root/PianoTraining/$file.swift > $build/$file.swift; done
-# What is kept of the scores that came in, without their pages.
-{ print 'import Foundation'; sed -n '/^struct Taken/,/^}/p' $root/PianoTraining/Originals.swift } > $build/Taken.swift
 # What notes the keys as music is written by playing it, without the page.
 { print 'import Foundation\n@MainActor'; sed -n '/^final class Recorder/,/^}/p' $root/PianoTraining/SheetEditor.swift } > $build/Recorder.swift
 # As in the unit tests: every file but those with pages and with what only an iPad has, and of the others what stands outside of `#if !RULES`.
 out=(${(f)"$(sed -n '/not in RuleTests \*\/ = {/,/);/p' $root/PianoTraining.xcodeproj/project.pbxproj | grep -oE '[A-Za-z0-9+]+\.swift')"} SightReader.swift Trainer.swift Asker.swift EarTrainer.swift)
 app=(${${(f)"$(print -l $root/PianoTraining/*.swift)"}:#*/(${(j:|:)~out})})
-app+=($root/tools/session/*.swift $build/{SightReader,Trainer,Asker,EarTrainer,Taken,Recorder}.swift)
+app+=($root/tools/session/*.swift $build/{SightReader,Trainer,Asker,EarTrainer,Recorder}.swift)
 sdk=${SDK:-macosx}; [[ $sdk == macosx ]] && target=arm64-apple-macos15.0 || target=arm64-apple-ios18.0-simulator   # SDK=iphonesimulator: tools/piano.sh
 common=(-swift-version 5 -D RULES -target $target -I $root/Verovio/include -L $root/Verovio/$sdk)
 fast=${3:--Onone}; [[ $1 == types ]] && fast=-types
