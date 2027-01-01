@@ -40,12 +40,14 @@ extension UITests {
         hold(40) { colours(2).dropFirst(2).first ?? 0 == 0 }
         step("pedal")
         XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 3))
-        let first = colours(1), second = colours(2), share = accuracy()
-        XCTAssertEqual(first.dropFirst(), [0, 0, 1])
+        let second = colours(2), share = accuracy()
         XCTAssertGreaterThan(second.dropFirst(2).first ?? 0, 0)
         shot("paused")
         sleep(1)
         XCTAssertEqual(colours(2), second)
+        // In a break the present line stands at the top, and a finger brings back the one before it.
+        scroll(to: line(1), above: true)
+        XCTAssertEqual(colours(1).dropFirst(), [0, 0, 1])
         step("pedal")
         XCTAssertTrue(begun)
         // The piano plays the rest of the line late or not at all, as the pause fell: the coloured notes become more either way.
