@@ -4,40 +4,24 @@ import UniformTypeIdentifiers
 #if !RULES
 /// The pages of a score before they are printed: paper, size, own fingerings, and the system's print dialogue.
 struct PrintSheet: View, Identifiable {
-    private let job: PrintJob
-    var id: String { job.id }
+    var id: String { desk.job.id }
 
     @Environment(\.dismiss) private var dismiss
     @AppStorage("printPaper") private var paper = PrintedScore.Paper.a4
     @AppStorage("printSize") private var size = PrintedScore.size
-    @State private var score: PrintedScore?
-    @State private var problem: String?
-    @State private var isMaking = false
-    @State private var writes = false
-    @State private var fingers: [String: String]
-    /// The note that gets a finger.
-    @State private var chosen: String?
+    @State private var desk: PrintDesk
     @State private var printer = Printer()
 
     init(_ piece: Work) { self.init(PrintJob(piece)) }
-    init(_ job: PrintJob) {
-        self.job = job
-        let id = job.id
-        _fingers = State(initialValue: Pieces.shared.kept(id, "fingers").flatMap {
-            do { return try JSONDecoder().decode([String: String].self, from: $0) } catch {
-                log.error("fingerings of \(id) not read, \($0.count) bytes: \(error)")
-                return nil
-            }
-        } ?? [:])
-    }
+    init(_ job: PrintJob) { _desk = State(initialValue: PrintDesk(job)) }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 controls
                 Divider()
-                if let score { pages(score) } else if let problem { Text(problem).font(.title3).frame(maxHeight: .infinity) } else { ProgressView().frame(maxHeight: .infinity) }
-                if writes { Divider(); hand }
+                if let score = desk.score { pages(score) } else if let problem = desk.problem { Text(problem).font(.title3).frame(maxHeight: .infinity) } else { ProgressView().frame(maxHeight: .infinity) }
+                if desk.writes { Divider(); hand }
             }
             .frame(maxWidth: .infinity)
             .background(alignment: .topTrailing) { Printer.Place(printer: printer).frame(width: 90, height: 1) }
@@ -47,37 +31,18 @@ struct PrintSheet: View, Identifiable {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() } }
                 ToolbarItemGroup(placement: .primaryAction) {
-                    if let score { ShareLink("Save as a PDF", item: Sheets(score: score), preview: SharePreview(score.title)).labelStyle(.iconOnly) }
-                    Button("Print", systemImage: "printer") { if let score, let wrong = printer.print(score) { problem = wrong } }
-                        .labelStyle(.titleAndIcon).buttonStyle(.main).fixedSize().disabled(score == nil || isMaking)
+                    if let score = desk.score { ShareLink("Save as a PDF", item: Sheets(score: score), preview: SharePreview(score.title)).labelStyle(.iconOnly) }
+                    Button("Print", systemImage: "printer") { desk.printOut(printer.print) }
+                        .labelStyle(.titleAndIcon).buttonStyle(.main).fixedSize().disabled(desk.score == nil || desk.isMaking)
                 }
             }
-            .alert("Not done", isPresented: Binding { problem != nil && score != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
+            .alert("Not done", isPresented: Binding { desk.problem != nil && desk.score != nil } set: { if !$0 { desk.problem = nil } }) {} message: { Text(desk.problem ?? "") }
         }
         .presentationSizing(.page)
-        .task(id: Wish(paper: paper, size: size, fingers: fingers)) { await make() }
+        .task(id: Wish(paper: paper, size: size, fingers: desk.fingers)) { await desk.make(paper, size) }
     }
 
     private struct Wish: Equatable { let paper: PrintedScore.Paper, size: Double, fingers: [String: String] }
-
-    private func make() async {
-        // Not at each step of the size.
-        if score != nil { try? await Task.sleep(for: .milliseconds(250)) }
-        guard !Task.isCancelled else { return }
-        isMaking = true
-        let (file, title, composer, paper, size, fingers, numbers) = (job.file, job.title, job.composer, paper, size, fingers, Store.shared.settings.playing.numbers)
-        let made = await Task.detached(priority: .userInitiated) { Result { try PrintedScore(file(), title: title, composer: composer, paper: paper, size: size, fingers: fingers, numbers: numbers) } }.value
-        guard !Task.isCancelled else { return }
-        isMaking = false
-        switch made {
-        case .success(let new):
-            log.notice("print of \(id): \(new.pages.count) pages, \(paper.rawValue), staff \(size) mm, \(fingers.count) fingerings\(new.missing.isEmpty ? "" : ", not all notes drawn in bars \(new.missing.map { $0 + 1 })")")
-            (score, problem) = (new, nil)
-        case .failure(let error):
-            (score, problem) = (nil, "This score cannot be printed.")
-            Task.detached { [id] in log.error("not printed: \(id), \((try? file()).map { "\($0.count) bytes, kept as " + log.keep($0, id + ".musicxml") } ?? "no file"): \(error, privacy: .public)") }
-        }
-    }
 
     private let staff = Words("Staff", "How high the five lines are together. Larger is easier to read and takes more pages.")
     private let fingerings = Words("Write fingerings", "Tap a note and choose its finger. The numbers stay with the piece and are printed.")
@@ -89,13 +54,11 @@ struct PrintSheet: View, Identifiable {
                 VStack(spacing: 10) { choices }
             }
             HStack(spacing: 10) {
-                Text(note).foregroundStyle(.secondary)
-                if isMaking, score != nil { ProgressView() }
+                Text(desk.note).foregroundStyle(.secondary)
+                if desk.isMaking, desk.score != nil { ProgressView() }
             }
             .font(.body)
-            if let bars = score?.missing, !bars.isEmpty {
-                Text("Not all notes could be drawn in bar\(bars.count == 1 ? "" : "s") \(bars.map { "\($0 + 1)" }.joined(separator: ", ")).").font(.body).foregroundStyle(.badText)
-            }
+            if let missing = desk.missing { Text(missing).font(.body).foregroundStyle(.badText) }
         }
         .font(.title3)
         .padding(.horizontal, 20).padding(.vertical, 12)
@@ -104,15 +67,7 @@ struct PrintSheet: View, Identifiable {
     @ViewBuilder private var choices: some View {
         Picker("Paper", nil, selection: $paper) { ForEach(PrintedScore.Paper.allCases) { Text($0.rawValue).tag($0) } }.pickerStyle(.segmented).fixedSize()
         BareNumber(staff.name, nil, $size, PrintedScore.sizes, step: 0.5) { "Staff \($0.formatted(.number.precision(.fractionLength(1)))) mm" }
-        Toggle(fingerings.name, nil, isOn: $writes).fixedSize().onChange(of: writes) { chosen = nil }
-    }
-
-    private var note: String {
-        guard let score else { return " " }
-        let pages = counted(score.pages.count, "page")
-        guard score.paper == .booklet else { return score.paper == .henle ? "\(pages), 235 × 310 mm" : pages }
-        let sheets = (score.sides.count + 1) / 2
-        return score.sides.count == 1 ? "\(pages) on one side of A3" : "\(pages) on \(counted(sheets, "sheet")) of A3: print on both sides, turn on the short edge, fold in the middle"
+        Toggle(fingerings.name, nil, isOn: $desk.writes).fixedSize()
     }
 
     // MARK: Pages
@@ -121,7 +76,7 @@ struct PrintSheet: View, Identifiable {
         ScrollView {
             // They go up with the first page: across there is little height for the pages.
             VStack(alignment: .leading, spacing: 4) { ForEach([staff, fingerings], id: \.name) { Explanation(about: "\($0.name): \($0.about!)") } }.padding([.horizontal, .top], 20)
-            LazyVStack(spacing: 20) { ForEach(score.pages.indices, id: \.self) { PageView(score: score, page: $0, chosen: chosen, tap: writes ? { chosen = $0 } : nil) } }.padding(20)
+            LazyVStack(spacing: 20) { ForEach(score.pages.indices, id: \.self) { PageView(score: score, page: $0, chosen: desk.chosen, tap: desk.writes ? { desk.chosen = $0 } : nil) } }.padding(20)
         }
         .clipped()
     }
@@ -158,21 +113,14 @@ struct PrintSheet: View, Identifiable {
 
     private var hand: some View {
         HStack(spacing: 14) {
-            if let chosen {
+            if desk.chosen != nil {
                 Text("Finger")
-                ForEach(1...5, id: \.self) { finger in Button("\(finger)") { write("\(finger)", chosen) }.buttonStyle(.main) }
-                Button("None") { write("", chosen) }.buttonStyle(.tall)
+                ForEach(1...5, id: \.self) { finger in Button("\(finger)") { desk.write("\(finger)") }.buttonStyle(.main) }
+                Button("None") { desk.write("") }.buttonStyle(.tall)
             } else { Text("Tap a note.").foregroundStyle(.secondary) }
         }
         .font(.title3)
         .frame(maxWidth: .infinity, minHeight: 60)
-    }
-
-    /// Nothing written takes away the one that the file has.
-    private func write(_ finger: String, _ note: String) {
-        fingers[note] = finger
-        chosen = nil
-        do { Pieces.shared.keep(try JSONEncoder().encode(fingers), "fingers", of: id) } catch { log.error("fingerings of \(id) not written: \(error)") }
     }
 }
 
@@ -187,7 +135,7 @@ private struct Sheets: Transferable {
 /// The system's print dialogue, on the paper that was chosen.
 final class Printer: NSObject, UIPrintInteractionControllerDelegate {
     weak var place: UIView?
-    private var paper = CGSize.zero
+    private var setup = PrintSetup(.a4, sides: 1)
     /// The dialogue is there.
     private(set) var isOpen = false
 
@@ -208,9 +156,9 @@ final class Printer: NSObject, UIPrintInteractionControllerDelegate {
         let info = UIPrintInfo(dictionary: ["UIPrintInfoQualityKey": 5]), controller = UIPrintInteractionController.shared
         info.jobName = title
         info.outputType = colour
-        info.orientation = own == .booklet ? .landscape : .portrait
-        info.duplex = sides == 1 ? .none : own == .booklet ? .shortEdge : .longEdge
-        paper = CGSize(width: own.sheet.width * PrintedScore.point, height: own.sheet.height * PrintedScore.point)
+        setup = PrintSetup(own, sides: sides)
+        info.orientation = setup.isAcross ? .landscape : .portrait
+        info.duplex = switch setup.turn { case .none: .none; case .short: .shortEdge; case .long: .longEdge }
         (controller.printInfo, controller.printingItem, controller.delegate) = (info, data, self)
         isOpen = controller.present(from: place.bounds, in: place, animated: true) { [weak self] _, isPrinted, error in
             self?.isOpen = false
@@ -220,7 +168,7 @@ final class Printer: NSObject, UIPrintInteractionControllerDelegate {
     }
 
     func printInteractionController(_ controller: UIPrintInteractionController, choosePaper papers: [UIPrintPaper]) -> UIPrintPaper {
-        .bestPaper(forPageSize: CGSize(width: min(paper.width, paper.height), height: max(paper.width, paper.height)), withPapersFrom: papers)
+        .bestPaper(forPageSize: setup.page, withPapersFrom: papers)
     }
 
     /// Where the dialogue points to. It stands on the page, below the button: a bar of iPadOS 27 makes what is in it anew, and the place is gone.
