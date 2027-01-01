@@ -325,16 +325,15 @@ final class Course {
         case .passages: (Pieces.shared.items(on: settings.room).filter(settings.playing.takes), settings.passageOrder)
         case .performing: (Performing.items(hasExtracts: !Library.shared.extracts.isEmpty, hasPieces: !Pieces.shared.listed.isEmpty), settings.performOrder)
         }
-        if subject == .harmony {
-            Voiced.measure(all, on: settings.room) { [weak self] in
-                guard let self else { return }
-                made = nil
-                adopt(self.settings)
-            }
+        let lying = Lying.of(subject)
+        lying?.measure(all, on: settings.room) { [weak self] in
+            guard let self else { return }
+            made = nil
+            adopt(self.settings)
         }
         // What needs more keys than there are waits for a keyboard that has them.
-        let there = settings.room.isWhole ? all : all.filter { settings.room.takes($0, of: subject) }
-        waitsForKeys = settings.room.keys < settings.mostKeys && (subject == .keys ? settings.room.keys < 61 : subject == .harmony ? settings.room.keys < 37
+        let there = settings.room.isWhole ? all : all.filter { lying?.lies($0, on: settings.room) ?? settings.room.takes($0, of: subject) }
+        waitsForKeys = settings.room.keys < settings.mostKeys && (subject == .keys || subject == .technique && lying?.knows(all, on: settings.room) == false ? settings.room.keys < 61 : subject == .harmony ? settings.room.keys < 37
             : subject == .notes ? !settings.room.range.contains(settings.autoLow) || !settings.room.range.contains(settings.autoHigh) : 10 * there.count < 9 * all.count)
         isCut = subject == .passages ? !settings.room.isWhole && there.isEmpty && Pieces.shared.items(on: .whole).contains(where: settings.playing.takes) : there.count < all.count
         // In automatic practice areas that are off do not come, not even in the check-up.
@@ -433,6 +432,15 @@ final class Course {
         saved.keyTurns = (saved.keyTurns ?? [:]).merging([key: today()]) { $1 }
         if saved.keyDays?.last != today() { saved.keyDays = ((saved.keyDays ?? []) + [today()]).suffix(200) }
         train(Area.keys)
+    }
+    /// A line that rests is not left any more in these of the keys that were begun.
+    func leave(_ line: Syllabus.Line, in isMeant: (_ key: Int) -> Bool) {
+        saved.visits = visits.map { visit in
+            var own = visit
+            if isMeant(own.key) { own.left.removeAll { $0 == line.rawValue } }
+            return own
+        }.filter { !$0.left.isEmpty || $0.day == today() }
+        save()
     }
     /// What a check-up found of the scale in all keys, notes a minute.
     var scale: Double { saved.levels?["major:run"] ?? 0 }
@@ -1211,6 +1219,8 @@ extension Course {
     func answer(whole item: String, right: Bool, isAlone: Bool) {
         count(of: item, isClean: right)
         note(right)
+        // Chosen by hand before its turn in Automatic practice it has begun, too: else it was heard again each time, and never came from memory.
+        if right, self[item].stage == .waiting, place[item] != nil { bring(item) }
         // Its first time through is worth all the steps but the last one.
         answer(item, right: right, quick: isAlone || !isBuilt(item), steps: isBuilt(item) ? 1 : max(1, needed - 1))
     }
@@ -1654,7 +1664,7 @@ extension Course {
         // The first ones move the reader's level faster. The more of a style were read, the more what is its own counts: half after four.
         let counts = saved.read ?? [:], by = "~by:\(style)", own = saved.levels?[by] ?? 0, base = (reader ?? old) + (seems - old) * (counts["~reader"] ?? 0 < 10 ? 0.3 : 0.15)
         saved.levels = (saved.levels ?? [:]).merging([by: own + (seems - base - own) / Double((counts[by] ?? 0) + 5), "~reader": base]) { $1 }
-        saved.levels![style] = self.level(style)
+        set(level: self.level(style), of: style)
         saved.read = counts.merging([style: (counts[style] ?? 0) + 1, by: (counts[by] ?? 0) + 1, "~reader": (counts["~reader"] ?? 0) + 1]) { $1 }
         move(to: base)
         log.notice("level \(style, privacy: .public) \(old) to \(self.level(style)): \(share) at \(level)")
@@ -2006,7 +2016,7 @@ extension Course {
         }
         let old = tempo(rhythm: item), new = old * pow(1 + Double(settings.rhythm.step) / 100, (isPlacing ? 2 : 1) * off(share))
         saved.levels = (saved.levels ?? [:]).merging([item: new]) { $1 }
-        if way == Rhythm.piece, !alone { saved.levels!["~piece"] = min(10, max(1, pieceLevel + (isPlacing ? 0.6 : 0.2) * off(share))) }
+        if way == Rhythm.piece, !alone { set(level: min(10, max(1, pieceLevel + (isPlacing ? 0.6 : 0.2) * off(share))), of: "~piece") }
         log.notice("tempo of \(item, privacy: .public) \(old) to \(self.tempo(rhythm: item)): \(share)")
         let steps = steps(share)
         if isPlacing { return placed(item, share) }

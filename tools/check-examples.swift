@@ -29,7 +29,7 @@ func strange(_ own: Question, _ example: Example, _ piece: Piece, _ song: SongPa
         if example.open == nil || example.open!.notes.count != piece.notes.count { note("not the same notes with the symbols") }
         if changes.first(where: { $0.from == begin + example.stop! }).map({ own.says.hasSuffix(symbol($0.chord)) || symbol($0.chord).hasPrefix(String(own.says.split(separator: " ").last!.prefix(1))) }) != true { note(own.says) }
     case .suits:
-        let all = Set(own.answer.map { $0[0].key % 12 } + own.others.values.joined().map { $0[0].key % 12 }), held = piece.notes.filter { $0.staff == 0 && $0.key > 0 && min($0.end, marked.upperBound) - max($0.start, marked.lowerBound) >= 480 }
+        let all = Set(own.answer.map { $0[0].key % 12 } + own.others.values.joined().map { $0.notes[0].key % 12 }), held = piece.notes.filter { $0.staff == 0 && $0.key > 0 && min($0.end, marked.upperBound) - max($0.start, marked.lowerBound) >= 480 }
         if !held.allSatisfy({ all.contains($0.key % 12) }) { note("a long note of the tune is not in \(own.says)") }
         if let there, !Numeral(letter: there.letter, semitones: there.semitones, type: there.type).type.intervals.allSatisfy({ step in own.answer.contains { ($0[0].key - own.answer[0][0].key - step.semitones) % 12 == 0 } }) { note("the chord is not in \(own.says)") }
         let keys = own.answer.map { $0[0].key }
@@ -37,8 +37,8 @@ func strange(_ own: Question, _ example: Example, _ piece: Piece, _ song: SongPa
         // The others are right as well, and what is neither is not.
         for (place, others) in own.others { for other in others {
             var attempt = Attempt(own, exact: false), last = Attempt.Verdict.open
-            for (number, moment) in own.answer.enumerated() where last != .wrong { last = attempt.key(number == place ? other[0].key : moment[0].key, true) }
-            if last != .right { note("\(Chord.name(other[0])) is not taken") }
+            for (number, moment) in own.answer.enumerated() where last != .wrong { last = attempt.key(number == place ? other.notes[0].key : moment[0].key, true) }
+            if last != .right { note("\(Chord.name(other.notes[0])) is not taken") }
         } }
     case .returns, .built, .section:
         if piece.lines.count != song.lines || Set(piece.notes.map(\.staff)) != [0] { note("\(piece.lines.count) lines, \(song.lines) asked for") }

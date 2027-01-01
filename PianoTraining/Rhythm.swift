@@ -150,8 +150,8 @@ struct Skill: Identifiable, Hashable {
 
     /// The metre in which it goes from beat to beat: each way of playing it has another one, so that the three together meet them.
     func metre(_ way: Int) -> Metre { metres[max(0, way - 1) % metres.count] }
-    /// What stands around it on a beat.
-    func plain(_ part: Int) -> Figure { even ?? Figure(part == 720 ? "4." : "4") }
+    /// What stands around it on a beat: even notes where they fill beats of this length, else one note. Two eighths do not fill the long beat of 5/8; with them the bar had no end.
+    func plain(_ part: Int) -> Figure { even.flatMap { $0.ticks % part == 0 ? $0 : nil } ?? Figure(part == 720 ? "4." : "4") }
 
     /// The steps in which it is learned: on each beat where it can begin, on two, wherever it fits, then mixed. Where only two fit into the bar these are all of them, and rests alone make no bar.
     /// None for a pattern of whole bars, a change of the tempo or of the metre: they come as they are from the beginning.

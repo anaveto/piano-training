@@ -75,7 +75,8 @@ nonisolated private let parts = [(88, 48, 72), (88, 53, 77), (88, 43, 67), (88, 
                 let asked = try #require(question, "\(item) is never found on \(room.name)")
                 if subject != .theory { try #require((asked.given + asked.answer).joined().allSatisfy { room.range.contains($0.key) }, "\(item): \(asked.notes) on \(room.name)") }
                 if subject != .theory { try #require(Set(asked.notes).isSubset(of: asked.sounds.map(\.key)), "\(item): \(asked.notes) is not what sounds") }
-                if asked.kind == .degree { try #require(asked.sounds.allSatisfy { room.range.contains($0.key) }, "\(item): the chords before it sound \(asked.sounds.map(\.key)) on \(room.name)") }
+                // Nor does anything else sound beyond them: chords that tell the key, chords over a bass, a bass below chords.
+                if subject == .notes || subject == .byEar { try #require(asked.sounds.allSatisfy { room.range.contains($0.key) }, "\(item) sounds \(asked.sounds.map(\.key)) on \(room.name)") }
             }
         }
         // The chords that tell the key before a note have all twelve of an octave.

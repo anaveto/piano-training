@@ -434,7 +434,7 @@ MainActor.assumeIsolated { go() }
 func line(_ keys: [Int]) -> [[Written]] { keys.map { [Written(key: $0)] } }
 for (name, second) in [("another way", [62, 60, 62, 60]), ("another note", [60, 61, 60, 62])] {
     var own = Question(item: "ornament:trill", kind: .ornament, key: MusicKey(rawValue: 7)); (own.answer, own.isLine) = (line([60, 62, 60, 62]), true)
-    if name == "another way" { own.ways = [line(second)] } else { own.others = [1: line([61])] }
+    if name == "another way" { own.ways = [line(second)] } else { own.others = [1: [.init(notes: [Written(key: 61)], lacks: [], name: "", says: "")]] }
     for played in [second, [60, 62, 60, 62], second] {
         own.stand(played.map { [$0] })
         let again = [[60, 62, 60, 62], second].map { keys in play(own) { $0 = keys.map { [$0] } }.last == .right }
