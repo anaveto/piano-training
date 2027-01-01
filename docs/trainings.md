@@ -243,6 +243,14 @@ By imitation first. The app plays bass and chords, and a short idea over them.
 - Then whole songs. The app plays a tune over its chords; the player plays its first half as it is and changes the second, later all of it. Or the player copies the first bars of a song and improvises a chorus to its end. The first one is a short song like those that the player plays, or a blues of twelve bars. Any song can be chosen, in its own key or in others.
 - The app says how much of a copy was right, whether an idea is still there and what is new in it, whether the player kept going, and how many notes fit. It gives no marks for taste. A keyboard on the page shows the notes that fit, but not while an idea is copied.
 
+### Free play
+
+No training: nothing is asked, judged or counted.
+
+- Every key sounds at once from the iPad, as loud as it is struck, with the pedal, also those that the octave buttons of a small keyboard move beyond the 88 of a piano. A keyboard that plays its keys itself goes on doing so; where the keys sound is set for each keyboard, under "Sound and keyboard".
+- The page shows the notes that sound on two staves, their names, and the chord where they are one, over its lowest note: C/E. Where several names fit, it is the one that songs and jazz charts have most often. When the hands leave the keys, the last notes stay until the next key.
+- Notes without a chord are written with the fewest sharps or flats.
+
 ## Pieces
 
 ### Learn a piece
@@ -303,6 +311,8 @@ Dynamics belong to Scales and exercises, Learn a piece and Sight reading.
 - A keyboard with several ports is one keyboard. A paired one that comes another way, on its cable instead of by Bluetooth, is the same one where both names tell the same model. Two of one model on two cables are two.
 - All paired keyboards stand on the home page. A tap on one of them takes it. While none is connected, a paired one that comes on is connected by itself, on every page; the one that was used last goes first where it comes within 3 seconds. One that is connected is never left. One that was tapped while it was off is waited for until another one comes on or the app is left.
 - Each keyboard has its own sound setting, its own trainings in Automatic practice and its own number of keys. They come with it.
+- "Only a part of the keys", beside the number of keys, sets a lowest and a highest key by hand, for a piano, too. Every training then keeps between them, as on a keyboard with so few keys; what does not fit there waits, and its page says so. Off, nothing changes.
+- What is found by ear sounds on the keys on which it is to be played: a melody, a chord or a line to copy is moved by whole octaves, on the page and as the app plays it.
 - A key counts at the moment that the keyboard's own clock tells. The clock of some stands, as that of the SMK25Mini by Bluetooth: there a key counts when it arrives.
 - Nothing asks for a key that is not there. The app looks for a key, a voicing or an extract that lies on the keyboard, or takes fewer octaves; a rhythm on notes comes in another key or on other notes, and is tapped where none lie there. On fewer than 88 keys sheet music is right in any octave, because buttons move the keys of a small keyboard; the page says where it lies.
 - Performing takes pieces and bars that lie on the keys, and short ones from the app's collection; a take is right in any octave. In Finding mistakes a key marks the notes of its name in every octave where the page goes past the keyboard.

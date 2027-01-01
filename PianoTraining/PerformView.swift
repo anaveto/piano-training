@@ -88,7 +88,7 @@ struct PerformView: View {
 
     private func row(_ step: Performing.Step) -> some View {
         let item = step.rawValue, own = course[item], isDone = own.stage == .known, isNext = next == step, needed = course.needed(item), name = "\(steps.firstIndex(of: step)! + 1). \(step.name)"
-        let state = !course.path.contains(item) ? settings.room.isWhole || Pieces.shared.listed.isEmpty ? "Needs a piece" : "Needs a piece for \(settings.keyCount) keys" : isDone ? "Done; it comes back now and then" : own.steps > 0 ? "Went well on \(own.steps) of \(needed) days" : course.isReached(item) ? "" : "Opens after “\(course.opener(of: item).map(course.name) ?? "")”"
+        let state = !course.path.contains(item) ? settings.room.isWhole || Pieces.shared.listed.isEmpty ? "Needs a piece" : "Needs a piece for \(settings.room.name)" : isDone ? "Done; it comes back now and then" : own.steps > 0 ? "Went well on \(own.steps) of \(needed) days" : course.isReached(item) ? "" : "Opens after “\(course.opener(of: item).map(course.name) ?? "")”"
         return NavigationLink { Same(StepPage(step: step, player: player, courses: courses)) } label: {
             line(isDone ? "checkmark.circle.fill" : own.steps > 0 ? "checkmark.circle" : isNext ? "play.circle.fill" : "circle", name, step.task + (state.isEmpty ? "" : " \(state)."), isOn: isNext, isGood: own.steps > 0 || isDone)
         }

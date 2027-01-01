@@ -411,7 +411,7 @@ final class Asker {
     /// It could be asked with these settings, too.
     private func stays(_ question: Question, _ settings: Settings) -> Bool {
         let old = own, new = settings[quiz: course.subject], automatic = settings[autoQuiz: course.subject]
-        return automatic == isAutomatic && settings.keyCount == self.settings.keyCount && (new.first, new.bassLevel, new.chordLevel) == (old.first, old.bassLevel, old.chordLevel) && (!isTapped || !question.choices.isEmpty)
+        return automatic == isAutomatic && settings.room == self.settings.room && (new.first, new.bassLevel, new.chordLevel) == (old.first, old.bassLevel, old.chordLevel) && (!isTapped || !question.choices.isEmpty)
             && (automatic ? course.asks(question.item) : new.list.contains(question.item) && new.begin(question.item) == old.begin(question.item)) && new.keys(for: question.item, all: automatic && !new.limited).contains(question.key)
             && (question.heardIn == nil || course.keeps(question.key, question.item, heard: question.heardIn))
     }
@@ -988,8 +988,7 @@ final class Asker {
         if kind == .familiar, course.learned[Quiz.rest(item)] != nil { isNew = false }
         isMet = isTheory && automatic && kind == .made && course.isNew(item) && !isTapped
         if kind.isWhole {
-            question = lacks(item, key) ? nil : part(item, keys, shifted)
-            question?.lie(on: settings.room)
+            question = lacks(item, key) ? nil : part(item, keys, shifted)?.lying(on: settings.room)
             guard let question else { return try await leaveOut(item) }
             return try await put(question, isCounted: false)
         }
@@ -1013,9 +1012,7 @@ final class Asker {
             }
             if made == nil, kind.hasBeat || kind.base == .hands || before?.engrave(tempo: own.tempo) == true { made = before }
         }
-        if let first = made?.given.first?.first?.key, made?.side != nil { made = made?.lifted(by: settings.room.lift(first - 3, first + 3) / 12) }
-        made?.lie(on: settings.room)
-        question = made
+        question = made?.lying(on: settings.room)
         // In another key it sounds twice until it was right once.
         if shifted != nil, automatic, !isNew, !course.isPlacing, course[item].stage == .learning, course[item].steps == 0 { question?.hearings = 2 }
         guard let question else { return try await leaveOut(item) }

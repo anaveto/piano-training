@@ -6,12 +6,12 @@ Its sixteen trainings go from the names of the keys to a recital.
 
 ![The home page: a large button "Automatic practice", below it the fifteen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
-This page describes version 36.5 (January 2027). The results in the pictures are made up.
+This page describes version 36.6 (January 2027). The results in the pictures are made up.
 
 ## What you need
 
 - An iPad with iPadOS 18 or later.
-- A digital piano or keyboard with MIDI, connected by Bluetooth or cable. 25 keys are enough: what needs more [waits for a larger keyboard](docs/trainings.md#keyboards). An acoustic piano alone does not work. Without one you can only practise questions answered by tapping.
+- A digital piano or keyboard with MIDI, connected by Bluetooth or cable. 25 keys are enough: what needs more [waits for a larger keyboard](docs/trainings.md#keyboards). An acoustic piano does not work. Without one you can only practise questions answered by tapping.
 - A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account you repeat this every 7 days; your progress stays.
 - For Sight reading, Leaving notes out, Lead sheets, Finding mistakes and Repertoire, files that are not here, because part of the music is under copyright. You can [make most of them](docs/music-files.md).
 
@@ -21,8 +21,8 @@ This page describes version 36.5 (January 2027). The results in the pictures are
 
 - **Sight reading.** Short extracts of real pieces and songs, new to you, in every key, with the metronome or at your own pace. What did not go well comes again until it is 95% right, four tries at most. For beginners it starts with one hand and three notes.
 - **Leaving notes out.** Music too hard at sight, kept in time: bass, tune and one note of each chord stay.
-- **Lead sheets.** You play a tune with your own accompaniment from chord symbols, from single bass notes to whole songs from memory.
-- **Transposing at sight.** You read in one key and play in another, from five-finger tunes to songs and hymns.
+- **Lead sheets.** You play a tune from chord symbols with your own accompaniment, at last whole songs from memory.
+- **Transposing at sight.** You read in one key and play in another, from five-finger tunes to hymns.
 
 **Listening**
 
@@ -44,11 +44,12 @@ This page describes version 36.5 (January 2027). The results in the pictures are
 
 **Making music**
 
-- **Improvisation.** You copy short ideas over bass and chords, change them, then play your own, at last over whole songs.
+- **Improvisation.** You copy short ideas, change them, then play your own, at last over whole songs.
+- **Free play.** You hear whatever you play from the iPad, and see its notes and chords.
 
 **Pieces**
 
-- **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes that you enter. You learn it step by step, with its repeats, and bars that go wrong become exercises.
+- **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes that you enter. You learn it step by step, and bars that go wrong become exercises.
 - **Performing.** A piece once, to the end, as before listeners.
 
 | ![Sight reading: the piano part of a song, green up to where it is played, the next songs below, and at the bottom the result of the one before, 100% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in D major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 82% right, with what was uneven](docs/pictures/technique.png) |

@@ -298,6 +298,8 @@ struct Question {
     /// A part of a whole tune; and what is asked for where it is played in one's own way.
     var part: Phrases?, want: Recall.Want?
     struct Phrases { let title: String, form: WholeTune.Form, phrases: Range<Int>, count: Int, isFromMemory: Bool }
+    /// So many of the sounds, the first ones, are the tune, and the others go under it; nothing where all go together.
+    var upper: Int?
     /// Transposing by ear: the key in which it is heard, what sounds there, and how far away it is played, where that is asked for in words.
     var heardIn: MusicKey?, asHeard: [Sheet.Sounding]?, way: String?
     /// In two goes, after a mistake: first the same where it was heard, then this one again.
@@ -321,29 +323,84 @@ struct Question {
     var notes: [Int] { answer.joined().map(\.key) }
     /// The keyboard has too few keys to tell the octave: any one is right, also of what has to be read.
     var isAfloat = false
-    /// What has to be struck lies on the keys that there are: a line and two voices as a whole, of all else each moment by itself.
+    /// What has to be struck lies on the keys that there are: what was heard as a whole; of Theory all but a line, and the bass and the chords of a whole tune, each moment by itself.
     func fits(_ room: Room) -> Bool {
-        if room.isWhole || side != nil || tune != nil || !choices.isEmpty { return true }
+        if room.isWhole || tune != nil || !choices.isEmpty { return true }
         // Where it was heard it is played, too, after a mistake.
         guard back.allSatisfy({ $0.fits(room) }) else { return false }
         if let want { return room.fits((want.line + want.low).map(\.key)) }
-        return isLine || isRow || kind == .voices ? room.fits(notes) : answer.allSatisfy { room.fits($0.map(\.key)) }
+        return (kind.isTheory || part != nil) && !isLine ? answer.allSatisfy { room.fits($0.map(\.key)) } : room.fits(reach)
     }
-    /// Takes the keys that there are: where they do not tell the octave any one is right, and the bass of a whole tune that goes farther than they do changes its octave.
-    mutating func lie(on room: Room) {
-        if isLine, !room.fits(notes) { isLine = false }
-        isAfloat = !room.hasOctaves(notes)
-        for index in back.indices { back[index].lie(on: room) }
-        for index in goal.indices { goal[index].lie(on: room) }
-    }
-    /// All of it so many octaves higher: whether a note is higher or lower than another one can be told only where there are keys on both sides of it.
-    func lifted(by octaves: Int) -> Question {
-        func up(_ all: [[Written]]) -> [[Written]] { all.map { $0.map { Written(step: $0.step + 7 * octaves, alter: $0.alter) } } }
-        var next = self
-        (next.answer, next.given) = (up(answer), up(given))
-        next.sounds = sounds.map { Sheet.Sounding(key: $0.key + 12 * octaves, on: $0.on, off: $0.off, velocity: $0.velocity) }
-        if let side, let first = next.given.first?.first, let second = next.answer.first?.first { next.says = Self.says(side, first, second) }
+    /// The keys that it takes. Whether a note is higher or lower than another one can be told only where there are keys on both sides of that one.
+    private var reach: [Int] { side == nil ? (answer + given).joined().map(\.key) : given.joined().flatMap { [$0.key - 3, $0.key + 3] } + notes }
+    /// On the keys as they are now, on the page and as it sounds: what the app plays is what has to be found. A note that is read from its clef stays on its line, and so does a passage of a real piece in Theory.
+    @MainActor func lying(on room: Room) -> Question {
+        if room.isWhole { return self }
+        var next = tune != nil || !choices.isEmpty || example != nil && want == nil ? self : part != nil || want != nil ? tuneLying(on: room) : allLying(on: room)
+        // The bass of a whole tune that goes farther than the keys changes its octave.
+        if isLine, !room.fits(notes) { next.isLine = false }
+        // Where the keys do not tell the octave any one is right.
+        next.isAfloat = !room.hasOctaves(next.notes)
+        // After a mistake it is played where it was heard, and then where it is asked for.
+        (next.back, next.goal) = (back.map { $0.lying(on: room) }, goal.map { $0.lying(on: room) })
+        if let asHeard {
+            var heard = self
+            heard.sounds = asHeard
+            let off = sounds.isEmpty ? 0 : next.sounds[0].key - sounds[0].key
+            next.asHeard = next.back.first?.sounds ?? (room.fits(asHeard.prefix(upper ?? asHeard.count).map(\.key)) ? heard.tuneLying(on: room).sounds : asHeard.map { $0.at($0.key + off) })
+        }
         return next
+    }
+    /// A whole tune, or both hands of a piece: the tune as it is, with an octave for its bass below it where there are the keys. Its bass and each chord lie in the nearest octave that has theirs.
+    @MainActor private func tuneLying(on room: Room) -> Question {
+        let count = upper ?? sounds.count, line = sounds.prefix(count).map(\.key)
+        guard let low = line.min(), let high = line.max() else { return self }
+        let hasBass = count < sounds.count && room.fits(low - 12, high), by = room.lift(hasBass ? low - 12 : low, high)
+        let place: (Int) -> Int = hasBass ? { $0 + by } : room.lying(line)
+        func under(_ key: Int) -> Int { room.lying([key + by])(key + by) }
+        func moved(_ note: Written, _ to: Int) -> Written { note.up((to - note.key) / 12) }
+        var next = self
+        next.sounds = sounds.prefix(count).map { $0.at(place($0.key)) }
+        for (_, own) in Dictionary(grouping: sounds.dropFirst(count), by: \.on).sorted(by: { $0.key < $1.key }) {
+            let bass = own[0].at(under(own[0].key)), chord = room.lying(own.dropFirst().map { $0.key + by })
+            next.sounds += [bass] + own.dropFirst().map { $0.at(chord($0.key + by)) }.filter { $0.key != bass.key }
+        }
+        next.answer = answer.map { moment in
+            part?.form == .chords ? room.lying(moment) : moment.map { moved($0, part?.form == .bass ? under($0.key) : place($0.key)) }
+        }
+        next.given = given.isEmpty ? [] : Array(next.answer.prefix(given.count))
+        next.want?.line = want!.line.map { (place($0.key), $0.at) }
+        next.want?.low = want!.low.map { (place($0.key), $0.at) }
+        return next
+    }
+    /// Something short: all of it so many octaves away; where together it goes farther than the keys, each moment as it sounds.
+    @MainActor private func allLying(on room: Room) -> Question {
+        var next = self
+        guard clef == nil, room.fits(reach) else {
+            for (_, moment) in Dictionary(grouping: sounds.indices, by: { sounds[$0].on }) {
+                let place = room.lying(moment.map { sounds[$0].key })
+                for index in moment { next.sounds[index] = sounds[index].at(place(sounds[index].key)) }
+            }
+            return next
+        }
+        let octaves = room.lift(reach.min() ?? 0, reach.max() ?? 0) / 12
+        if octaves == 0 { return self }
+        (next.answer, next.given) = (answer.map { $0.map { $0.up(octaves) } }, given.map { $0.map { $0.up(octaves) } })
+        // The chords that tell the key before a note stay where they are.
+        for index in sounds.indices where kind != .degree || index == sounds.count - 1 { next.sounds[index] = sounds[index].at(sounds[index].key + 12 * octaves) }
+        if let side, let first = next.given.first?.first, let second = next.answer.first?.first { next.says = Self.says(side, first, second) }
+        // The other hand goes along only where it would not lie below any more.
+        let low = next.notes.min() ?? 0
+        next.parts = parts.enumerated().map { staff, own in
+            hand == nil || staff == hand || own.contains { $0.notes.contains { $0.key >= low } } ? own.map { Part(notes: $0.notes.map { $0.up(octaves) }, start: $0.start, end: $0.end) } : own
+        }
+        if isRow || isLine, let hand, parts.indices.contains(hand) { next.write(line: next.parts[hand]) }
+        return next
+    }
+    /// A line by itself stands in the clef that it lies in.
+    private mutating func write(line: [Part]) {
+        let keys = line.flatMap { $0.notes.map(\.key) }, isLow = keys.reduce(0, +) < 60 * keys.count
+        (parts, hand) = (isLow ? [[], line] : [line], isLow ? 1 : 0)
     }
     private static func says(_ side: Int, _ first: Written, _ second: Written) -> String {
         "\(["Lower", "The same", "Higher"][side + 1]): \(Chord.name(first))\(first.step / 7) – \(Chord.name(second))\(second.step / 7)"
@@ -522,8 +579,8 @@ extension Question {
     init(row notes: [Int]) {
         self.init(item: "x\(notes.count)", kind: .melody, key: MusicKey(rawValue: 7))
         answer = notes.map { [Written(key: $0)] }
-        let line = answer.enumerated().map { Part(notes: $1, start: 480 * $0, end: 480 * $0 + 480) }, isLow = notes.reduce(0, +) < 60 * notes.count
-        (parts, hand, isRow) = (isLow ? [[], line] : [line], isLow ? 1 : 0, true)
+        isRow = true
+        write(line: answer.enumerated().map { Part(notes: $1, start: 480 * $0, end: 480 * $0 + 480) })
         says = answer.map { Chord.name($0[0]) }.joined(separator: " ")
     }
 

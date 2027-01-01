@@ -429,7 +429,7 @@ private struct OnceMore: View {
 }
 
 /// All lines in a break, to scroll through, the present one at the top. A scroll view opens at the first lines and goes to its place after that, at times by way of others, so `open`, the lines
-/// as they stood while they were played, stay until the present one stands at the top.
+/// as they stood while they were played, stay until the present one stands at the top, as large as they were: in the height of the page alone, all of them would be made smaller to fit.
 private struct StoppedLines<Line: View, Open: View>: View {
     let row: Int, rows: [SightReader.Row], height: Double
     let line: (SightReader.Row) -> Line
@@ -456,12 +456,13 @@ private struct StoppedLines<Line: View, Open: View>: View {
             .onChange(of: row) { scroll.scrollTo(row, anchor: .top) }
         }
         .opacity(isThere ? 1 : 0)
-        .overlay(alignment: .top) { if !isThere { VStack(spacing: 0) { open }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).clipped() } }
+        .overlay(alignment: .top) { if !isThere { VStack(spacing: 0) { open }.fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).clipped() } }
     }
 
     /// Where the present line stands. The heights of lines that were not drawn yet are guessed, so the first way to it may end beside it.
+    /// Seen only a turn of the run loop later: in the same one the page is laid out again from its first lines, which were then on the screen for a picture, 20 ms before the present one.
     private func place(_ scroll: ScrollViewProxy) -> some View {
-        Color.clear.onGeometryChange(for: Double.self) { $0.frame(in: .named("StoppedLines")).minY } action: { if abs($0) < 1 { isThere = true } else { scroll.scrollTo(row, anchor: .top) } }
+        Color.clear.onGeometryChange(for: Double.self) { $0.frame(in: .named("StoppedLines")).minY } action: { if abs($0) < 1 { DispatchQueue.main.async { isThere = true } } else { scroll.scrollTo(row, anchor: .top) } }
     }
 }
 

@@ -1,16 +1,18 @@
 import SwiftUI
 
-/// What a line on a card of the home screen opens: a training, or one of the two lists of pieces, which are none.
+/// What a line on a card of the home screen opens: a training, or what is none, free play and the two lists of pieces.
 enum Place: Hashable, Identifiable {
-    case training(Subject), repertoire, performances
+    case training(Subject), freePlay, repertoire, performances
 
-    var id: String { subject?.rawValue ?? (self == .repertoire ? "repertoire" : "performances") }
-    var title: String { subject?.title ?? (self == .repertoire ? "Repertoire" : "Great performances") }
+    var id: String { switch self { case .training(let subject): subject.rawValue; case .freePlay: "freePlay"; case .repertoire: "repertoire"; case .performances: "performances" } }
+    var title: String { switch self { case .training(let subject): subject.title; case .freePlay: "Free play"; case .repertoire: "Repertoire"; case .performances: "Great performances" } }
     var subject: Subject? { if case .training(let subject) = self { subject } else { nil } }
 }
 
 extension Category {
-    var places: [Place] { among(Subject.there).map(Place.training) + (self == .pieces ? (PieceList.isThere ? [.repertoire] : []) + (Performances.isThere ? [.performances] : []) : []) }
+    var places: [Place] {
+        among(Subject.there).map(Place.training) + (self == .music ? [.freePlay] : self == .pieces ? (PieceList.isThere ? [.repertoire] : []) + (Performances.isThere ? [.performances] : []) : [])
+    }
 
     /// Without those that were switched off.
     func places(_ settings: Settings) -> [Place] { places.filter { !settings.hidden.contains($0.id) } }
@@ -34,7 +36,7 @@ struct CategoryCards: View {
 
     var body: some View {
         let count = type.isAccessibilitySize ? (width < 700 ? 1 : 2) : width < 360 ? 1 : width < 800 ? 2 : 3
-        // Of three columns each is nearly as high as the others when Pieces, the longer card, stands under the shorter one.
+        // Of three columns each is nearly as high as the others when Pieces stands under the shorter card.
         let all = (count == 3 ? [.reading, .listening, .theory, .technique, .pieces, .music] : Category.allCases).filter { !$0.places(settings).isEmpty }
         HStack(alignment: .top, spacing: 14) {
             ForEach(0..<count, id: \.self) { column in
@@ -215,6 +217,7 @@ struct CategoryPage: OpenPage {
                 Songs.arrange([.solo: courses.solo, .chords: courses.chords, .harmony: courses.harmony, .leads: courses.leads, .byEar: courses.byEar], isStrict: false)
             }
         case .training(.performing): PerformView(player, statistics, courses)
+        case .freePlay: FreePlayView()
         case .repertoire: RepertoireView(player: player, statistics: statistics, courses: courses)
         case .performances: PerformancesView(player: player)
         }

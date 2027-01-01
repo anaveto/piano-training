@@ -2,7 +2,7 @@
 // virtual keyboards on the Mac do not reach it). Answers each question of the app: first wrong, then right.
 // In sight reading it plays the first exercise right, with one wrong key in it, leaves the second one out, plays the
 // third 0.2 s late, and the others right.
-//   stdin: the app's log lines, and "add NAME ID", "remove NAME", "quit"
+//   stdin: the app's log lines, among them the steps of the tests, "STEP pedal", in the order in which app and test came to them; and "add NAME ID", "remove NAME", "quit"
 import CoreMIDI
 import Foundation
 import os
@@ -378,6 +378,7 @@ func handleLine(_ line: String) throws {
     guard let range = line.range(of: "[PianoTraining:app] ") else { return }
     let text = String(line[range.upperBound...])
     say(String(format: "%6.2f  ", Date().timeIntervalSince(start)) + text)
+    if text.hasPrefix("STEP ") { return try obey(String(text.dropFirst(5))) }
     if text.hasPrefix("notes start=") { if !silent { try read(text) }; return }
     if text.contains(" stops after ") {
         (left, moments) = (left + 1, [])
@@ -490,16 +491,19 @@ func strike(_ moments: [String], every: Double, pause: Double = 0) {
     }
 }
 
+/// The keyboards that a step names by a letter.
+let letters: [String: (name: String, id: Int32)] = ["A": ("Piano-A", 7001), "B": ("Piano-B", 7002), "S": ("SMK25Mini", 7003), "C": ("SINCO-SMK25Mini", 7004)]
 func command(_ line: String) { do { try obey(line) } catch { say("NOT READ: \(line.prefix(300))") } }
 func obey(_ line: String) throws {
     let words = line.split(separator: " ").map(String.init)
     switch words.first {
     case "pedal":
-        // The middle one if none is named.
+        // By its controller number or its side, the middle one if none is named.
         _ = try playing()
-        pedal(UInt32(try need(UInt8(words.dropFirst().first ?? "66"))))
+        let named = words.dropFirst().first ?? "66"
+        pedal(UInt32(try need(["left": 67, "right": 64][named] ?? UInt8(named))))
     case "add":
-        let name = try need(words.dropFirst().first), id = try need(words.dropFirst(2).first.flatMap { Int32($0) })
+        let own = try need(words.dropFirst().first), name = letters[own]?.name ?? own, id = try need(letters[own]?.id ?? words.dropFirst(2).first.flatMap { Int32($0) })
         // Two of one name could not be told apart, nor taken away one by one.
         if sources.contains(where: { $0.name == name }) { return say("\(name) is there already") }
         var source = MIDIEndpointRef()
@@ -517,7 +521,7 @@ func obey(_ line: String) throws {
         inputs[name] = input
         say("add \(name) status=\(status)")
     case "remove":
-        let name = try need(words.dropFirst().first)
+        let own = try need(words.dropFirst().first), name = letters[own]?.name ?? own
         sources.filter { $0.name == name }.forEach { MIDIEndpointDispose($0.ref) }
         sources.removeAll { $0.name == name }
         if let input = inputs.removeValue(forKey: name) { MIDIEndpointDispose(input) }
@@ -537,6 +541,8 @@ func obey(_ line: String) throws {
     case "leave": leave()
     case "again": rightChord.forEach { press($0, held: 0.8) }
     case "eager": eager = true
+    // The question that was asked last, answered when the test says so ("silent" before it): with its last key one too high, and right.
+    case "wrong", "right": for (index, note) in lastQuestion.enumerated() { DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 0.3) { press(words[0] == "wrong" && index == lastQuestion.count - 1 ? note + 1 : note) } }
     case "upper": staff = 0
     // A page test goes on when it reads that these are done.
     case "exact": exact = true; say("step exact")

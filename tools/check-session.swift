@@ -1850,10 +1850,12 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     expect("what is spent and what is left are 10 minutes together, at every second; not at \(odd.prefix(5))", odd.isEmpty)
 }
 
-@MainActor func wait(_ seconds: Double, until isDone: () -> Bool = { false }) {
+/// So many seconds, and no longer. Until something is done: on a Mac with much else to do for as many looks as it has time for otherwise.
+@MainActor func wait(_ seconds: Double, until isDone: (() -> Bool)? = nil) {
     let end = Date.now + seconds, ahead = Clock.now - ProcessInfo.processInfo.systemUptime
+    var looks = isDone == nil ? 0 : Int(1000 * seconds)
     // The time stands still but for what a check moves it: here it goes on by itself.
-    while Date.now < end, !isDone() { RunLoop.main.run(mode: .default, before: min(end, .now + 0.001)); Clock.now = ProcessInfo.processInfo.systemUptime + ahead }
+    while Date.now < end || looks > 0, isDone?() != true { looks -= 1; RunLoop.main.run(mode: .default, before: .now + 0.001); Clock.now = ProcessInfo.processInfo.systemUptime + ahead }
 }
 
 /// Playing by ear, Theory, Ear and Chord notation after a wrong answer: the right one counts as it is played, at once, with keys still down and while the question sounds again; and a pause keeps the question.

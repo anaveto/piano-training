@@ -138,7 +138,7 @@ final class MistakeFinder {
                 course.skipped.formUnion(missing)
                 item = course.next()
             } else {
-                if deck.isEmpty { deck = own.list.filter { !missing.contains($0) }.shuffled() }
+                if deck.isEmpty { deck = own.list.filter { !missing.contains($0) && settings.room.takes($0, of: .mistakes) }.shuffled() }
                 guard !deck.isEmpty else { return end() }
                 item = deck.removeLast()
             }
