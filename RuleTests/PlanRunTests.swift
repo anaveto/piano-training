@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 
 /// What a player is led through over many days, and what the pages say of it, written down whole and compared with what stands in RuleTests/Runs/ (how: RunTests.swift): the days of automatic practice, one session with all that
@@ -745,5 +746,176 @@ import Testing
             run.say("edge \(finger): \(next.map { String(format: "%.2f", $0) } ?? "stays")")
         }
         try run.compare("plan bars of a page")
+    }
+
+    // MARK: The settings
+
+    /// The first values with every switch turned and every number a little higher, as far as a setting takes it.
+    private static func others() throws -> Settings {
+        func turned(_ value: Any) -> Any {
+            if let all = value as? [String: Any] { return all.mapValues(turned) }
+            guard let number = value as? NSNumber else { return value }
+            if CFGetTypeID(number) == CFBooleanGetTypeID() { return !number.boolValue }
+            return number.doubleValue == number.doubleValue.rounded() ? number.intValue + 1 : number.doubleValue + 0.5
+        }
+        func known(_ own: [String: Any], _ place: [String]) -> [String: Any] {
+            own.filter { key, value in (try? Settings(saved: JSONSerialization.data(withJSONObject: (place + [key]).reversed().reduce(value) { [$1: $0] }))) != nil }
+        }
+        let first = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(Settings())) as? [String: Any])
+        var own = known(try #require(turned(first) as? [String: Any]), [])
+        for (key, value) in first where own[key] == nil { if let group = turned(value) as? [String: Any] { own[key] = known(group, [key]) } }
+        return try Settings(saved: JSONSerialization.data(withJSONObject: own))
+    }
+
+    @Test func theSettingsOfATrainingGoBack() throws {
+        var run = WholeRun(), texts = Texts()
+        let first = Settings(), others = try Self.others()
+        run.say("all others: " + others.changes(since: first).joined(separator: " · "))
+        for subject in Subject.allCases {
+            var own = others
+            own.reset(subject)
+            run.say("\(subject.rawValue) as at first: " + texts(own.changes(since: others).joined(separator: " · ")) + "; also \(Settings.shared(subject))")
+        }
+        run.say("slowest " + Settings.paced.map { "\($0.rawValue) \(others[slowest: $0])" }.joined(separator: " ") + "; practice " + Subject.allCases.map { "\($0.rawValue) \(others[practice: $0])" }.joined(separator: " "))
+        for (number, subject) in Settings.paced.enumerated() {
+            var own = first
+            (own[slowest: subject], own[practice: subject]) = (30 + number, .free)
+            run.say("  \(subject.rawValue) set: " + own.changes(since: first).joined(separator: " · "))
+        }
+        try run.compare("plan settings go back")
+    }
+
+    @Test func settingsAreReadFromWhatWasKept() throws {
+        var run = WholeRun()
+        Log.on = true
+        let first = Settings()
+        for saved in [nil, "", "{", "[1]", "{}", #"{"bars":3}"#, #"{"autoKeys":false,"rhythm":{"kind":"Echo","tempo":77}}"#, #"{"autoKeys":"no","rhythm":{"kind":"none","tempo":77},"harmony":3}"#, #"{"rhythm":{"kind":"none","tempo":"fast"},"autoSolo":false,"what":{"is":1}}"#, #"{"push":{"steps":{"first":"x","second":7}},"technique":{"forms":["none"],"tempo":90}}"#] {
+            if let saved { UserDefaults.standard.set(Data(saved.utf8), forKey: "settings") } else { UserDefaults.standard.removeObject(forKey: "settings") }
+            let own = Settings.load()
+            run.say("\(saved ?? "nothing"): " + own.changes(since: first).joined(separator: " · "))
+        }
+        Log.lines = Log.lines.map { $0.replacing(#/kept-[^ ]*-settings.json/#, with: "kept-settings.json") }
+        try run.compare("plan settings are read")
+    }
+
+    /// Each page of the settings as it stands there: its rows, what they say, and the words between them.
+    @Test(arguments: [0, 1, 2]) func thePagesOfTheSettings(_ kind: Int) throws {
+        var run = WholeRun(), texts = Texts()
+        let others = try Self.others()
+        let menu = OpenMenu { own in
+            if kind == 1 { own = others }
+            if kind == 2 { (own.autoNotes, own.autoChords, own.autoKeys, own.autoHarmony, own.autoSolo, own.autoLeads, own.autoTransposing, own.autoRhythm, own.autoTechnique, own.autoByEar, own.autoTheory) = (false, false, false, false, false, false, false, false, false, false, false) }
+        }
+        /// Lists of many entries are counted: some of them are of the app's own music.
+        func say(_ page: String) -> [String] {
+            let lines = menu.lines(page), isList = lines.count > 60
+            run.say("“\(page)”" + (isList ? ", a long list" : ""))
+            if isList { return [] }
+            var section = ""
+            for line in lines {
+                if line.section != section { section = line.section; run.say("  [\(section)]") }
+                run.say("  \(line.name): \(line.says)\(line.isGrey ? " (grey)" : "") \(texts(line.about))")
+            }
+            run.say("  words " + menu.texts(page).map { texts($0) }.joined(separator: " ¦ "))
+            return lines.filter { $0.row == nil }.map(\.name)
+        }
+        var pages = Array(say("").prefix(40))
+        pages += Subject.allCases.map(\.title).filter { !pages.contains($0) }
+        var seen: Set<String> = []
+        for page in pages where seen.insert(page).inserted { for inner in say(page) where !["Order", "Tunes"].contains(inner) && !menu.lines("\(page) › \(inner)").isEmpty { _ = say("\(page) › \(inner)") } }
+        if kind == 0 { for subject in Subject.allCases { run.say("“Default values” of \(subject.title): \((try? menu.loss("Default values", subject.title)) ?? "-")") } }
+        try run.compare("plan pages of the settings \(["at first", "all others", "by hand"][kind])")
+    }
+
+    /// The order in which new things come: found by a name, put first and moved.
+    @Test func theOrderOfWhatIsNew() throws {
+        var run = WholeRun()
+        for subject in [Subject.chords, .theory, .notes] {
+            let course = Course(subject, Settings(), scratch.appending(path: UUID().uuidString))
+            var order: [String] = []
+            let list = OrderView(course: course, order: .init { order } set: { order = $0 })
+            for search in ["Bb7", "c#m", "B♭ 7", "key", "maj", "zz", "D"] { run.say("\(subject.rawValue) “\(search)”: " + list.found(search).prefix(6).map(course.name).joined(separator: ", ")) }
+            let last = course.path.last!
+            list.put(last); run.say("put: \(order.firstIndex(of: last) ?? -1) of \(order.count)")
+            list.move(IndexSet([5, 6]), to: 1); run.say("moved: " + order.prefix(8).joined(separator: " "))
+            run.say("all of them \(list.found("").count)")
+        }
+        try run.compare("plan order of what is new")
+    }
+
+    // MARK: The work of a training
+
+    enum Press: Sendable { case pedal, button, wait(Double), key(Int), covers(Bool), guides(Bool), keyboard(Bool), active(Bool), set(String), empty(Bool), act(Act), second, repeats, close, holds(Bool) }
+    struct Work1: Sendable, CustomTestStringConvertible {
+        let subject: Subject, saved: String, name: String
+        var testDescription: String { name }
+    }
+    nonisolated static let works: [Work1] = [
+        Work1(subject: .notes, saved: "{}", name: "notes by ear"), Work1(subject: .byEar, saved: #"{"byEar":{"isFree":true}}"#, name: "melodies by ear in free tempo"), Work1(subject: .theory, saved: #"{"waitForPedal":false}"#, name: "theory without the pedal"), Work1(subject: .chords, saved: "{}", name: "chords"),
+        Work1(subject: .technique, saved: "{}", name: "technique"), Work1(subject: .harmony, saved: #"{"harmony":{"isFree":false}}"#, name: "progressions"), Work1(subject: .harmony, saved: #"{"harmony":{"isFree":true},"waitForPedal":false}"#, name: "progressions in free tempo"),
+        Work1(subject: .passages, saved: #"{"verdictEverywhere":true}"#, name: "a passage with the player's verdict"), Work1(subject: .solo, saved: "{}", name: "improvisation")]
+    nonisolated static let presses: [Press] = [
+        .second, .pedal, .wait(3), .key(60), .second, .wait(4), .key(62), .pedal, .wait(2), .button, .wait(2), .covers(true), .wait(1), .button, .covers(false), .wait(1), .guides(true), .set(#"{"exact":true,"otherBreak":5}"#), .guides(false), .wait(2), .keyboard(false), .wait(2), .pedal, .keyboard(true), .wait(1), .pedal, .wait(2),
+        .active(false), .wait(1), .active(true), .pedal, .wait(3), .key(64), .act(.left), .act(.right), .act(.confirm), .empty(true), .wait(1), .empty(false), .pedal, .wait(2), .holds(true), .wait(2), .holds(false), .wait(1), .repeats, .button, .wait(5), .act(.confirm), .wait(30), .close]
+
+    @Test(arguments: works) func theWorkOfATraining(_ own: Work1) async throws {
+        var run = WholeRun(), last = ""
+        Log.on = true
+        let desk = try Bench(own.subject, own.saved)
+        func say(_ what: String) {
+            let engine = desk.engine, now = desk.around, work = desk.run
+            let state = "\(work.button(now).rawValue), sign \(work.sign(now).map { "\($0)" } ?? "none")\(work.isOn ? ", on" : "")\(work.running ? ", runs" : "")\(work.isReady ? ", ready" : "")\(work.began ? ", began" : "")\(work.canStart(now) ? ", can start" : "")\(work.isOver(now) ? ", over" : "")\(work.isAway(now) ? ", away" : "")\(work.isAbove(now) ? ", above" : "")"
+            let more = "turn \(engine.turn.map { "\($0)" } ?? "-")\(engine.asksDone ? ", asks done" : "")\(engine.awaitsKey ? ", awaits a key" : "")\(engine.asksAgain ? ", asks again" : "")\(engine.isAtEnd ? ", at its end" : "")\(engine.isBetween ? ", between" : "")\(engine.verdict.isOpen ? ", verdict" : ""), sounds \(desk.sounds), \(Int(desk.statistics.today(own.subject, now: Date(timeIntervalSince1970: Clock.now)))) s, notices \(Notices.shared.isAtWork) \(Notices.shared.breakAfter)"
+            run.say("\(what): " + (state + "; " + more == last ? "the same" : state + "; " + more))
+            last = state + "; " + more
+        }
+        say("at first")
+        for press in Self.presses {
+            switch press {
+            case .pedal: desk.pedal()
+            case .button: desk.button()
+            case .wait(let seconds): await desk.go(seconds)
+            case .key(let key): desk.press(key)
+            case .covers(let isCovered): desk.around.isCovered = isCovered
+            case .guides(let isGuided): desk.run.isGuided = isGuided
+            case .keyboard(let isThere): desk.around.hasKeyboard = isThere
+            case .active(let isActive): desk.around.isActive = isActive
+            case .set(let saved): desk.around.settings = try Settings(saved: Data(saved.utf8))
+            case .empty(let isEmpty): desk.around.isEmpty = isEmpty
+            case .act(let act): run.say("  taken \(desk.run.act(act, pressed: act == .confirm ? 64 : 1, desk.around))")
+            case .second: desk.run.second(desk.around)
+            case .repeats: desk.around.repeats = true; desk.run.goOn(desk.around)
+            case .close: desk.run.close(desk.around)
+            case .holds(let isOn): if isOn { Notices.shared.settings.noticeHolds = true; Notices.shared.add(.init(id: "due", text: "Something is due")); Notices.shared.gap() } else { Notices.shared.dismiss() }
+            }
+            desk.look()
+            say("\(press)".components(separatedBy: "(\"")[0])
+        }
+        for (buttons, hasKeyboard) in [([64], true), ([64, 21], true), ([], false), ([21], true)] { for (spares, again) in [(false, false), (true, false), (false, true)] { for button in [nil, "Begin"] { run.say("sign: " + Act.sign(buttons, button: button, hasKeyboard: hasKeyboard, sparesRight: spares, hearsAgain: again)) } } }
+        try run.compare("plan work on " + own.name)
+    }
+
+    // MARK: What is chosen before a training
+
+    @Test func whatIsChosen() throws {
+        var run = WholeRun()
+        for group in Progression.Group.allCases { for source in ChordSource.allCases {
+            let row = ProgressionRow(group, source), none: Set<String> = ["other"], some = none.union(row.all.prefix(1).map(\.id)), all = row.turned(some)
+            run.say("\(group) \(source): \(row.all.count), " + row.all.prefix(4).map { "\($0.id) “\($0.chip)”" }.joined(separator: ", ") + "; \(row.button(none)) \(row.button(some)) \(row.button(all)), \(all.count) then \(row.turned(all).sorted())")
+        } }
+        run.say("keys " + (-7...7).map(Leads.chip).joined(separator: " "))
+        var rhythm = Rhythm()
+        for pair in Rhythm.pairs { rhythm.take(pair); run.say("\(pair.right)/\(pair.left): beats \(rhythm.ratio.beats), on \(Rhythm.pairs.filter(rhythm.isOn).map { "\($0.right)/\($0.left)" })") }
+        for (names, hand) in [([String](), nil), (["one"], nil), (["one", "two"], 0), (["one", "two", "three"], 1)] as [([String], Int?)] { run.say("lacking: \(Rhythm.lacking(names, hand: hand) ?? "nothing")") }
+        for hands in Rhythm.Hands.allCases { rhythm.hands = hands; run.say("hands \(hands): in a piece \(rhythm.handsInPiece)") }
+        for metre in Metre.common.prefix(2) { rhythm.add(metre); run.say("metres \(rhythm.allMetres.map(\.name)), chosen \(rhythm.metres.map(\.name).sorted()), own \(rhythm.own.count); \(metre.draft) \(metre.isFull)") }
+        rhythm.removeOwn(); run.say("without \(rhythm.own.count) \(rhythm.metres.count)")
+        for saved in ["{}", #"{"autoRhythm":false}"#, #"{"rhythm":{"chosen":true}}"#, #"{"autoRhythm":false,"rhythm":{"kind":"Polyrhythm"}}"#, #"{"autoRhythm":false,"rhythm":{"kind":"Echo"}}"#] { let own = try Settings(saved: Data(saved.utf8)); for isAll in [false, true] { run.say("lists \(saved) \(isAll): \(own.rhythmLists(isAll: isAll))") } }
+        for materials in [["major"], ["M"], ["chromatic"], ["cadence"], []] as [Set<String>] { var own = Technique(); own.materials = materials; run.say("ways of \(materials.sorted()): \(own.possible.map(\.rawValue).sorted())") }
+        var own = Technique()
+        for note in [3, 9, 1, 0, 9, 5] { own.take(note: note); run.say("four notes \(own.drill.four)") }
+        run.say("patterns \(own.allPatterns.prefix(12).map(\.id)) of \(own.allPatterns.count)")
+        for text in ["1 3 2 4", "1,3,2,4", "1324", "", "abc", "9", "1-5"] { run.say("typed “\(text)”: \(Pattern.typed(text).map(\.id) ?? "none")") }
+        try run.compare("plan what is chosen")
     }
 }
