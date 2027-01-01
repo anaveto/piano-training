@@ -170,7 +170,7 @@ def met(text, done):
 
 def tried(run, number, tests, seconds, most):
     """What the tests that come by a fault make of it. With the 20 quickest alone 33 of 150 faults were called missed that had slower tests, too (1 January 2027)."""
-    for some in batches(tests, most):
+    for some in (own for batch in batches(tests, most) for own in unit.apart(batch)):
         done, code = run.run("", ["/".join(t.split(".", 1)[-1].split("/")[:2]) for t in some], limit=20 + 5 * sum(seconds[t] for t in some), FAULT=number)
         failed = [t for t, (ok, _) in done.items() if not ok]
         if failed: return "found by " + failed[0].split("/")[1]
