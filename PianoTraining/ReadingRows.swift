@@ -3,24 +3,29 @@ import Foundation
 /// The rows of "What to read" (ReadingView.swift): the styles with their composers and collections, which of them are on, and how much of each is left to read.
 struct ReadingRows {
     struct Row: Identifiable, Equatable {
-        let id: String, title: String, depth: Int
+        /// Style, composer, collection, as far as it goes. A name may have a stroke in it: "AC/DC".
+        let path: [String], title: String
+        var id: String { ReadingRows.id(path) }
+        var depth: Int { path.count - 1 }
         /// The collections under it, and its extracts not read yet: all, and near the level now.
         var places: Set<String> = [], unread = 0, near = 0, all = 0
         var opens: Bool { depth < 2 && id != "Exercises" }
         var left: String? { all > 0 ? "\(unread) unread, \(near) near your level" : nil }
+        /// The rows it is folded under.
+        fileprivate var above: [String] { path.indices.dropFirst().map { ReadingRows.id(path[..<$0]) } }
     }
     enum State: String { case off, partly = "partly on", on }
+
+    private static func id(_ path: some Sequence<String>) -> String { path.joined(separator: "/") }
 
     private(set) var all: [Row] = []
     /// Unfolded.
     var open: Set<String> = []
 
-    var shown: [Row] {
-        all.filter { row in row.depth == 0 || open.contains(row.id.split(separator: "/").dropLast().joined(separator: "/")) && (row.depth == 1 || open.contains(String(row.id.split(separator: "/")[0]))) }
-    }
+    var shown: [Row] { all.filter { $0.above.allSatisfy(open.contains) } }
     /// What a search leads to is not folded away.
     mutating func unfold(_ sought: String?) {
-        for row in all where row.title == sought { for depth in 0..<row.depth { open.insert(row.id.split(separator: "/").prefix(depth + 1).joined(separator: "/")) } }
+        for row in all where row.title == sought { open.formUnion(row.above) }
     }
 
     func state(_ row: Row, _ reading: Reading) -> State {
@@ -43,8 +48,8 @@ struct ReadingRows {
         for work in library.works {
             let parts = [work.style, work.composer, work.collection]
             for depth in 0..<3 {
-                let id = parts[0...depth].joined(separator: "/")
-                found[id, default: Row(id: id, title: parts[depth], depth: depth)].places.insert(work.place)
+                let path = Array(parts[0...depth])
+                found[Self.id(path), default: Row(path: path, title: parts[depth])].places.insert(work.place)
             }
         }
         for (style, extracts) in fitting {
@@ -58,11 +63,11 @@ struct ReadingRows {
                 }
             }
         }
-        if hasBook { found["Exercises"] = Row(id: "Exercises", title: "Bach: BachScholar’s “Sight-Reading & Harmony”", depth: 0, places: [Reading.book]) }
+        if hasBook { found["Exercises"] = Row(path: ["Exercises"], title: "Bach: BachScholar’s “Sight-Reading & Harmony”", places: [Reading.book]) }
         let order = ["Exercises", "Renaissance", "Baroque", "Classical", "Romantic", "Early modern", "Minimalist and new music", "Ragtime", "Jazz and blues", "Latin", "Gospel", "Soul and funk",
                      "Country", "Pop and rock", "Musicals", "Film and TV", "Games", "Electronic", "New age", "Hymns", "Four parts", "Folk"]
-        func place(_ row: Row) -> (Int, String) { (order.firstIndex(of: String(row.id.prefix { $0 != "/" })) ?? order.count, row.id) }
-        all = found.values.sorted { place($0) < place($1) }
+        func place(_ row: Row) -> Int { order.firstIndex(of: row.path[0]) ?? order.count }
+        all = found.values.sorted { place($0) == place($1) ? $0.path.lexicographicallyPrecedes($1.path) : place($0) < place($1) }
     }
 }
 

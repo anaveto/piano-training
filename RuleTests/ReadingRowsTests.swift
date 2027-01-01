@@ -161,4 +161,30 @@ import Testing
         #expect(Reading.foot(nil, []) == "None chosen: all of them." && Reading.foot("Such as leaps.", []) == "Such as leaps. None chosen: all of them.")
         #expect(Reading.foot("Such as leaps.", ["leaps"]) == "Such as leaps." && Reading.foot(nil, ["3/4"]) == "")
     }
+
+    // MARK: Names that are like another one
+
+    /// The composers' names have signs in them: "AC/DC".
+    @Test func aNameWithAStrokeStandsThereAsAnyOther() throws {
+        var rows = try rows(Settings(), Self.library([("Pop and rock", "ABBA", "Hits", [10]), ("Pop and rock", "AC/DC", "MuseScore", [10])]))
+        rows.open = ["Pop and rock"]
+        #expect(rows.shown.map(\.title) == ["Pop and rock", "ABBA", "AC/DC"])
+        rows.open.insert("Pop and rock/AC/DC")
+        #expect(rows.shown.map(\.title) == ["Pop and rock", "ABBA", "AC/DC", "MuseScore"])
+        rows.open = []
+        rows.unfold("AC/DC")
+        #expect(rows.open == ["Pop and rock"])
+        rows.unfold("MuseScore")
+        #expect(rows.open == ["Pop and rock", "Pop and rock/AC/DC"])
+    }
+    @Test func whatIsChosenIsSaidWithItsWholeName() {
+        #expect(chosen(["Pop and rock/AC/DC/MuseScore"]).name([:], of: ["Pop and rock/AC/DC/MuseScore", "Pop and rock/ABBA/Hits"]) == "AC/DC")
+        #expect(chosen(["Pop and rock/ABBA/Hits"]).name([:], of: ["Pop and rock/AC/DC/MuseScore", "Pop and rock/ABBA/Hits"]) == "ABBA")
+    }
+    /// "Robert Lowry" and "Robert Lowry D. D.": each with its own collections below it.
+    @Test func theCollectionsStandUnderTheirComposer() throws {
+        var rows = try rows(Settings(), Self.library([("Hymns", "Robert Lowry", "Gospel hymns", [10]), ("Hymns", "Robert Lowry D. D.", "Old hymns", [10])]))
+        rows.open = ["Hymns", "Hymns/Robert Lowry"]
+        #expect(rows.shown.map(\.title) == ["Hymns", "Robert Lowry", "Gospel hymns", "Robert Lowry D. D."])
+    }
 }
