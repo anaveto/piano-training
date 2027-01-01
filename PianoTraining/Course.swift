@@ -853,9 +853,11 @@ final class Course {
         let twin = subject != .theory || isTwin ? nil : last.flatMap { last in (ready + due + (Int.random(in: 0..<3) == 0 ? known + old : [])).first { Quiz.isAlike($0, last) } }
         // Progressions in free tempo are done so quickly that new ones would never end: every other one is one whose day has come, as long as there is time left for what comes back.
         let between = comesBack && subject == .harmony && settings.harmony.isFree && saved.asked % 2 == 1 ? due.min { self[$0].due < self[$1].due } : nil
-        let item = taken.first ?? twin ?? mixed ?? between ?? (pace == .harder ? learning.first(where: isNew) : nil) ?? inTurn(learning) ?? longest(ready) ?? learning.first(where: isNew) ?? due.randomElement() ?? known.randomElement()
+        // With the metronome one at work comes in its turn alone, and is not drawn between the others.
+        let turn = inTurn(learning), drawn = turn != nil && mixed.map(learning.contains) == true ? nil : mixed
+        let item = taken.first ?? twin ?? drawn ?? between ?? (pace == .harder ? learning.first(where: isNew) : nil) ?? turn ?? longest(ready) ?? learning.first(where: isNew) ?? due.randomElement() ?? known.randomElement()
             ?? longest(old) ?? self.any
-        let why = item == taken.first ? "it comes back" : item == twin ? "much like the one before" : item == mixed ? "one that is known, between the others" : ready.contains(item) ? "its turn" : learning.contains { $0 == item && isNew($0) } ? "new" : due.contains(item) ? "due" : known.contains(item) ? "known, as nothing waits" : old.contains(item) ? "before its turn, as nothing waits" : "nothing else is left"
+        let why = item == taken.first ? "it comes back" : item == twin ? "much like the one before" : item == drawn ? "one that is known, between the others" : ready.contains(item) ? "its turn" : learning.contains { $0 == item && isNew($0) } ? "new" : due.contains(item) ? "due" : known.contains(item) ? "known, as nothing waits" : old.contains(item) ? "before its turn, as nothing waits" : "nothing else is left"
         log.notice("next \(self.name(item), privacy: .public): \(why, privacy: .public); \(ready.count) of \(learning.count) being learned have their turn, \(due.count) due, \(known.count) known, \(self.pending.count) on the page, pace \("\(self.pace)", privacy: .public), the last was \(self.last ?? "none", privacy: .public)")
         (back[item], isTwin, last) = (nil, item == twin, item)
         return item

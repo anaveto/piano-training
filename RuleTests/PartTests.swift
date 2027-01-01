@@ -79,6 +79,8 @@ nonisolated private let parts = [(88, 48, 72), (88, 53, 77), (88, 43, 67), (88, 
                 if subject == .notes || subject == .byEar { try #require(asked.sounds.allSatisfy { room.range.contains($0.key) }, "\(item) sounds \(asked.sounds.map(\.key)) on \(room.name)") }
             }
         }
+        // The chords that tell the key before a note have all twelve of an octave.
+        #expect(room.takes("degree:major0", of: .notes) == (room.keys >= 12))
         #expect(own.notes.allSatisfy(room.range.contains) && own.noteItems.compactMap(Int.init).allSatisfy(room.range.contains))
     }
 
