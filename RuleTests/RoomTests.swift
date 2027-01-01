@@ -335,6 +335,20 @@ import Testing
         #expect(own.extras.isEmpty && !own.marks.contains { $0 == .wrong || $0 == .off }, "\(row(own)), wrong keys \(own.extras.map(\.key)): \(own.reasons.map(\.info))")
     }
 
+    /// On a small keyboard the first key tells the octave, by what is written near it: not by a grace note or a trill of the other hand that is long past or still to come and has a key of the same name.
+    @Test(arguments: [("A4:4 C5:4 B4:4 D5:4 | C5:1", "r:2 A3:8g G3:2 | C3:1", nil, 0, 69, -12), ("C5:4 A4:4 B4:4 D5:4 | C5:1", "A3:8g G3:2 r:2 | C3:1", nil, 1, 69, -12),
+                      ("r:2 G4:2 | C5:1", "A3:4 C4:4 r:2 | C3:1", 1, 0, 57, 12), ("G4:2 r:2 | C5:1", "r:2 A3:4 C4:4 | C3:1", 0, 2, 57, 12)] as [(String, String, Int?, Int, Int, Int)])
+    func whatIsFarTellsNoOctave(_ right: String, _ left: String, _ trill: Int?, _ beat: Int, _ key: Int, _ by: Int) throws {
+        Room.moved = 0
+        var music = sheet([(0, right), (1, left)])
+        if let trill { music.bars[0].voices[0].events[trill].marks.insert("trill-mark") }
+        let own = Passage(try music.engraved(theEngraver, tolerant: true).piece, settings(37), tempo: 60, extract: ("x", "", 1))
+        #expect(own.fits(settings(37).room))
+        own.schedule(start: 100, tick: own.pace)
+        let time = 100 + Double(beat), found = own.match(own.own(key + by, at: time), at: time)
+        #expect(found != nil && abs(found!.late) < 0.01, "taken for \(own.own(key + by, at: time))")
+    }
+
     /// A question asks in a key in which it lies on 25 keys, and any octave is right.
     @Test func askedOnFewKeys() async throws {
         let own = settings(25), course = Course(.theory, own, scratch.appending(path: UUID().uuidString)), asker = Asker(Player(), Statistics(scratch.appending(path: UUID().uuidString)), course)

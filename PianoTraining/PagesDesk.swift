@@ -152,7 +152,7 @@ final class PagesDesk {
     @discardableResult func use(_ one: EngravedPiece, done: (Work) -> Void) -> Task<Void, Never>? {
         var pages = taken
         // The pages that are its own.
-        let next = one.parts > 1 ? nil : engraved.first { ($0.page, $0.line) > (one.page, one.line) && $0.page > one.page }?.page
+        let next = one.parts > 1 ? nil : engraved.first { $0.page > one.page }?.page
         let end = next ?? chosen.max().map { $0 + 1 } ?? one.page + 1
         (pages.name, pages.chosen) = ("\(one.name.prefix(1).lowercased() + one.name.dropFirst()) of \(taken.name)", chosen.filter { $0 >= one.page && $0 < end })
         if let there = Originals.shared.reading(of: pages, pages.name) { done(there); return nil }

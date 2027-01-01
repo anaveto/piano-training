@@ -118,10 +118,10 @@ import Testing
         own.judge()
         return own.extras.isEmpty && own.piece.notes.indices.allSatisfy { own.piece.notes[$0].key == 0 || own.piece.notes[$0].end == own.piece.notes[$0].start || own.marks[$0] == .right }
     }
-    private func free(_ line: String, _ left: String?, swing: Double = 0.5, sign: String? = nil) throws -> Passage {
+    private func free(_ line: String, _ left: String?, swing: Double = 0.5, sign: String? = nil, on event: Int = 0, hand: Int? = nil) throws -> Passage {
         var music = sheet([(0, line)] + (left.map { [(1, $0)] } ?? []))
-        if let sign { music.bars[0].voices[0].events[0].marks.insert(sign) }
-        let own = Passage(try music.engraved(theEngraver, tolerant: true).piece, Settings(), tempo: 60, extract: ("x", "", 1), swing: swing)
+        if let sign { music.bars[0].voices[0].events[event].marks.insert(sign) }
+        let own = Passage(try music.engraved(theEngraver, tolerant: true).piece, Settings(), tempo: 60, hand: hand, extract: ("x", "", 1), swing: swing)
         own.bars = music.begins
         own.free()
         return own
@@ -145,4 +145,26 @@ import Testing
         #expect(notes.contains { $0.touch == .grace })
         #expect(isRight(own, hits), "\(row(own)), wrong keys \(own.extras.map(\.key))")
     }
+
+    /// What is no key of an ornament or grace note is wrong in free tempo: without any; far from the trill that is played; beside a grace note; where the grace note or the trill is still to come, or the grace
+    /// note is long gone; and the grace note of a hand that is not asked for.
+    @Test(arguments: [("C5:4 D5:4 E5:4 F5:4", nil, nil, [], 73), ("G4:2 C5:2", nil, 0, [67], 73), ("A4:8g G4:4 C5:4 D5:4 E5:4", nil, nil, [], 73), ("C5:4 D5:4 A5:8g G5:4 F5:4", nil, nil, [], 81),
+                      ("A5:8g G5:4 F5:4 E5:4 D5:4", nil, nil, [79, 77, 76], 81), ("C5:4 D5:4 G5:2", nil, 2, [], 81), ("C5:4 D5:4 E5:4 F5:4", "A3:8g G3:1", nil, [], 57)] as [(String, String?, Int?, [Int], Int)])
+    func aKeyOfNoOrnamentIsWrong(_ line: String, _ left: String?, _ trill: Int?, _ before: [Int], _ key: Int) throws {
+        let own = try free(line, left, sign: trill == nil ? nil : "trill-mark", on: trill ?? 0, hand: left == nil ? nil : 0)
+        for (place, right) in before.enumerated() { #expect(own.follow(right, at: 100 + Double(place), velocity: 60) == .right) }
+        #expect(own.follow(key, at: 104, velocity: 60) == .wrong)
+    }
+
+    /// After a pause the music begins later than it was to: its grace note, too.
+    @Test func aGraceNoteMovesWithTheMusic() throws {
+        let own = Passage(try sheet([(0, "A4:8g G4:4 C5:4 D5:4 E5:4")]).engraved(theEngraver, tolerant: true).piece, Settings(), tempo: 60, extract: ("x", "", 1))
+        own.schedule(start: 100, tick: own.pace)
+        own.move(to: 103)
+        let hits = exact(own)
+        #expect(hits.contains { $0.key == 69 && $0.on > 102.8 && $0.on < 103 })
+        play(own, hits)
+        #expect(own.extras.isEmpty && own.marks.allSatisfy { $0 == nil || $0 == .right }, "\(row(own)), wrong keys \(own.extras.map(\.key))")
+    }
+
 }
