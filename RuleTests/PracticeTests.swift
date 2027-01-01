@@ -453,6 +453,47 @@ import Testing
         #expect(turns.part(.rhythm) == 0)
     }
 
+    /// "Too hard" where a training has nothing easier, or "Too easy" where it has nothing harder: with the next question the training comes that has it, in the same session where it is of the same field, and "Undo" leads
+    /// back, before it came, from its card and out of it. One that is left out today does not come.
+    @Test(arguments: [([.notes, .byEar], true), ([.keys, .theory], false)] as [([Subject], Bool)], Level.allCases) func anotherTrainingHasWhatIsEasier(_ both: [Subject], _ isOneField: Bool, _ level: Level) throws {
+        let day = Rounds(both), practice = day.practice
+        practice.start()
+        practice.begin()
+        let from = try #require(practice.block), to = try #require(both.first { $0 != from.subject }), pass = try #require(day.courses[from.subject]?.passTo)
+        #expect(!practice.isOver())
+        try #require(pass(to, level))()
+        #expect(!practice.isOver(), "taken back before it came")
+        func goOn() throws -> () -> Void {
+            let back = try #require(day.courses[from.subject]?.passTo?(to, level))
+            #expect(practice.isOver())
+            practice.finish(share: 1)
+            #expect(practice.stage == .card && practice.block?.subject == to && practice.block?.goesOn == isOneField)
+            #expect(practice.block?.reason == "\(level == .hard ? "Easier" : "Harder") than \(from.subject.title)")
+            return back
+        }
+        try goOn()()
+        #expect(practice.stage == .card && practice.block?.subject == from.subject && practice.block?.part == from.part && practice.blocks.count == 2)
+        practice.begin()
+        let back = try goOn()
+        practice.begin()
+        #expect(!practice.isOver(), "one of it comes")
+        back()
+        #expect(practice.stage == .card && practice.block?.subject == from.subject && practice.block?.part == from.part)
+        practice.begin()
+        practice.end()
+        #expect(day.courses.values.allSatisfy { $0.passTo == nil })
+        back()
+        #expect(practice.stage == .done)
+    }
+    @Test func aTrainingLeftOutIsNoWayDown() throws {
+        var settings = Settings(); settings.practiceWithout = [Subject.notes.rawValue]
+        let day = Rounds([.notes, .byEar], settings), practice = day.practice
+        practice.start()
+        practice.begin()
+        #expect(practice.block?.subject == .byEar)
+        #expect(day.courses[.byEar]?.passTo?(.notes, .hard) == nil && !practice.isOver())
+    }
+
     /// After three minutes of something else: what waited for three days comes when it brings the session nearer to five minutes. Is it too long for that, the session is over, and what was worked yesterday does not
     /// take its place; that comes only where nothing else waits.
     @Test(arguments: [(200.0, Subject.harmony), (300, nil), (nil, .theory)] as [(Double?, Subject?)]) func nothingOfYesterdayFillsASession(_ length: Double?, _ wanted: Subject?) {
@@ -464,8 +505,12 @@ import Testing
         if let own = courses[.harmony] { own.train(own.parts[0]) }
         day = 9; courses[.theory]!.train(courses[.theory]!.parts[0])
         day = 10
-        let choice = Rota(courses: courses, all: courses, turns: turns, settings: settings, without: []), next = choice.follow(Turns.Session(field: .theory), 180, most: 300, but: nil) { $0.subject == .harmony ? length! : 192 }
+        func time(_ need: Practice.Need) -> Double { need.subject == .harmony ? length! : 192 }
+        let choice = Rota(courses: courses, all: courses, turns: turns, settings: settings, without: []), next = choice.follow(Turns.Session(field: .theory), 180, most: 300, but: nil, length: time)
         #expect(next?.subject == wanted)
+        // The page counts on what can follow, not on what does not come.
+        let own = Practice.Need(subject: .theory, part: courses[.theory]!.parts[1], kind: .area, strength: 0, reason: "", last: 0)
+        #expect(choice.shortest(.theory, after: own, but: nil, length: time) == length ?? 192)
     }
 
     /// A saved limit of ten minutes was that of all; one that the user chose stays.

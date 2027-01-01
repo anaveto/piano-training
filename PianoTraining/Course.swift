@@ -156,6 +156,8 @@ final class Course {
     @ObservationIgnored private(set) var isBrought = false
     /// Automatic practice goes on to this part, as nothing harder is left in its own; no: it cannot.
     @ObservationIgnored var turnTo: ((String) -> Bool)?
+    /// Nothing easier or harder is left here: Automatic practice goes on in this training, which has it. What leads back; nil: that one does not come today, or no session runs.
+    @ObservationIgnored var passTo: ((Subject, Level) -> (() -> Void)?)?
     /// Items that do not come yet, because others have to come before them (Together.swift). Automatic practice sets them, anew before anything is brought in, and leaves none behind.
     @ObservationIgnored var later: Set<String> = []
     /// What the player went past: it does not come again in this session.
