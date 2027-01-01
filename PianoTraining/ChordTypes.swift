@@ -307,12 +307,18 @@ extension Chord {
         return names
     }()
 
-    /// The other chords that have just these notes, over the same lowest one: Am7/C beside C6. Only what is written somewhere.
+    /// The bass notes that each kind of chord is written over somewhere, as half steps above its root.
+    private static let writtenOver: [ChordType: Set<Int>] = FrequentChord.all.reduce(into: [:]) { $0[$1.type, default: []].insert($1.bass ?? 0) }
+
+    /// The other chords that have just these notes, over the same lowest one: Am7/C beside C6. Only what is written somewhere over that bass: C E G is no Em(♯5)/B♯, and Cmaj7 no Em♭6/C.
+    /// A chord of equal steps, dim7 or aug, has each of its notes as a root.
     static func alsoNamed(_ keys: some Collection<Int>) -> [Chord] {
         guard let low = keys.min(), let own = named(keys) else { return [] }
-        let notes = Set(keys.map { ($0 - low) % 12 }), written = Set(FrequentChord.all.map(\.type))
+        let notes = Set(keys.map { ($0 - low) % 12 })
         return notes.sorted().flatMap { root in
-            ChordType.allCases.filter { type in written.contains(type) && Set(type.intervals.map { ($0.semitones + root) % 12 }) == notes }.map { Chord(root: (low + root) % 12, type: $0, bass: root == 0 ? nil : 12 - root) }
+            let bass = (12 - root) % 12
+            return ChordType.allCases.filter { type in (type == own.type || writtenOver[type]?.contains(bass) == true) && Set(type.intervals.map { ($0.semitones + root) % 12 }) == notes }
+                .map { Chord(root: (low + root) % 12, type: $0, bass: root == 0 ? nil : bass) }
         }.filter { $0 != own }
     }
 }

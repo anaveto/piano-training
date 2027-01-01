@@ -305,8 +305,9 @@ import Testing
     /// Wikipedia, "Thirteenth": C13 has C E G B♭ A, and its symbol does not say which ninth; "Eleventh chord"; Open Music Theory, "Chord Symbols".
     @Test(arguments: [([48, 52, 55, 58, 69], "C13"), ([48, 52, 55, 59, 69], "Cmaj13"), ([48, 51, 55, 58, 65], "Cm11"), ([48, 53, 55, 58, 62], "C9sus4"), ([48, 57, 64, 67, 71], "Cmaj13"), ([57, 60, 64, 67, 71], "Am9")])
     func largeChordsKeepTheirRoot(_ keys: [Int], _ name: String) { #expect(Chord.named(keys)?.symbol == name) }
-    /// Wikipedia, "Sixth chord": C6 is an Am7 over its third, "tonally ambiguous".
-    @Test(arguments: [([60, 64, 67, 69], "also Am7/C"), ([64, 67, 69, 72], "also C6/E"), ([60, 64, 67], "")])
+    /// Wikipedia, "Sixth chord": C6 is an Am7 over its third, "tonally ambiguous"; "Diminished seventh chord": each of its notes can be the root. C E G and C E G B have one name in every book.
+    @Test(arguments: [([60, 64, 67, 69], "also Am7/C"), ([64, 67, 69, 72], "also C6/E"), ([60, 64, 67], ""), ([55, 60, 64], ""), ([60, 64, 67, 71], ""), ([60, 62, 64, 67], ""),
+                      ([60, 63, 66, 69], "also D♯dim7/C, F♯dim7/C, Adim7/C")])
     func otherNamesAreTold(_ keys: [Int], _ text: String) {
         var play = FreePlay()
         for key in keys { play.key(key, true, at: 1) }
