@@ -22,8 +22,8 @@ import Testing
     }
 
     /// The beats that sound from the end of what came before, or from the pedal, until the first key of a round may come, and the seconds until then.
-    private func before(_ number: Int, _ own: Sitting, _ begun: [Int: Double]) -> (ticks: Int, seconds: Double) {
-        let from = number == 0 ? 1000 : own.reader.passages[number - 1].end, to = own.reader.passages[number].isFree ? begun[number]! : own.reader.passages[number].start
+    private func before(_ number: Int, _ own: Sitting, _ begun: [Int: Double]) throws -> (ticks: Int, seconds: Double) {
+        let from = number == 0 ? 1000 : own.reader.passages[number - 1].end, to = own.reader.passages[number].isFree ? try #require(begun[number], "round \(number) is in free tempo") : own.reader.passages[number].start
         return (own.player.clicks.filter { $0.at > from - 0.01 && $0.at < to + 0.01 && $0.at != to }.count, to - from)
     }
 
@@ -41,14 +41,14 @@ import Testing
         }
         #expect(begun.count >= 6 && shown.isEmpty, "\(begun.count) rounds in free tempo, a number in \(shown.sorted())")
         for number in begun.keys.sorted() {
-            let (ticks, seconds) = before(number, own, begun)
+            let (ticks, seconds) = try before(number, own, begun)
             #expect(ticks == 0 && seconds < 0.7, "round \(number): \(ticks) ticks, \(seconds) s")
         }
         // After it the same comes in time, counted off for as long as it is set.
         let timed = reader.passages.indices.filter { $0 > 0 && $0 <= reader.playing && !reader.passages[$0].isFree && reader.passages[$0 - 1].isFree && reader.passages[$0].isScheduled }
         #expect(!timed.isEmpty)
         for number in timed {
-            let next = reader.passages[number], beats = before(number, own, begun).ticks
+            let next = reader.passages[number], beats = try before(number, own, begun).ticks
             #expect(beats == next.beats.counted(set.gapSame, at: next.pace), "round \(number) in time: \(beats) beats")
         }
         reader.stop()
@@ -72,7 +72,7 @@ import Testing
 
     /// Leaving notes out and Transposing are played freely there, also where the app played them first: nothing is looked for. After the last note it stays until the player says that it is over, and then it counts.
     @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces"), arguments: [Subject.spare, .transposing], [false, true]) func thePlayerEndsIt(_ subject: Subject, _ listens: Bool) throws {
-        let own = try Sitting(subject, #"{"autoTransposing":false,"\#(subject == .spare ? "spare" : "transposing")":{"isFree":true,"listens":\#(listens),"music":["tunes"]}}"#), reader = own.reader, number = listens ? 1 : 0, hand = own.hand
+        let own = try Sitting(subject, #"{"autoTransposing":false,"spare":{"isFree":true,"listens":\#(listens)},"transposing":{"isFree":true,"listens":\#(listens),"music":["tunes"]}}"#), reader = own.reader, number = listens ? 1 : 0, hand = own.hand
         hand.ends = false
         let passage = reader.passages[number], notes = passage.piece.notes, moments = Set(notes.indices.filter { passage.isPlayed($0) && notes[$0].key > 0 && notes[$0].end > notes[$0].start }.map { notes[$0].start }).count
         hand.go(Clock.now + 300) { hand.free == (number, moments) }
@@ -120,9 +120,10 @@ import Testing
     @Test func inTimeItIsCounted() throws {
         let own = try Sitting(.technique, "{}"), reader = own.reader
         own.hand.go(Clock.now + 300) { reader.playing >= 4 && reader.passages[4].isScheduled && Clock.now > reader.passages[4].start }
+        try #require(reader.passages.count > 4, "\(reader.passages.count) exercises came")
         for number in 1...4 {
-            let last = reader.passages[number - 1], next = reader.passages[number], beats = next.beats.counted(own.settings.gapSame, at: next.pace), second = next.pace * Double(next.beat)
-            #expect(!next.isFree && before(number, own, [:]).ticks == beats, "round \(number): \(before(number, own, [:]).ticks) of \(beats) beats")
+            let last = reader.passages[number - 1], next = reader.passages[number], beats = next.beats.counted(own.settings.gapSame, at: next.pace), second = next.pace * Double(next.beat), ticks = try before(number, own, [:]).ticks
+            #expect(ticks == beats, "round \(number): \(ticks) of \(beats) beats")
             #expect(abs(next.start - last.end - Double(beats) * second) < 0.02, "round \(number): \((next.start - last.end) / second) beats")
         }
         reader.stop()
@@ -133,7 +134,8 @@ import Testing
         let own = isClean ? try Sitting(.technique, "{}") : try failing(.technique), reader = own.reader
         own.hand.go(Clock.now + 100) { reader.playing == 1 && reader.passages[1].isScheduled && Clock.now > reader.passages[1].start - 0.1 }
         let last = try #require(reader.rows.last)
-        #expect(reader.passages.count == 2 && reader.ending(of: last) == .counted(nil))
+        try #require(reader.passages.count == 2, "\(reader.passages.count) exercises came")
+        #expect(reader.ending(of: last) == .counted(nil))
         own.hand.go((reader.passages[1].start + reader.passages[1].end) / 2)
         #expect(reader.passages.count == 2 && reader.ending(of: last) == (isClean ? .counted(nil) : nil))
         reader.stop()
@@ -169,8 +171,8 @@ import Testing
             return begun.count >= 2
         }
         let again = try #require(begun.keys.max()), pace = { (number: Int) in reader.passages[number] }
-        #expect(before(0, own, begun).ticks == pace(0).beats.counted(3, at: pace(0).pace))
-        #expect(again == 2 && before(again, own, begun).ticks == pace(again).beats.counted(5, at: pace(again).pace))
+        #expect(try before(0, own, begun).ticks == pace(0).beats.counted(3, at: pace(0).pace))
+        #expect(try again == 2 && before(again, own, begun).ticks == pace(again).beats.counted(5, at: pace(again).pace))
         reader.stop()
     }
 
