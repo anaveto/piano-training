@@ -437,6 +437,7 @@ final class Trainer {
             statistics.add(.notes, question.map { ("\($0)", false) })
             statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, chord: EarRow.isTogether(row.item) ? row.item : nil, played: [], velocities: [], right: false, seconds: nil, automatic: settings.autoNotes, source: row.source, says: row.title))
         }
+        // What was played before is no answer any more.
         (asked, judging, strokes, tries, phase, incorrect, isShifted, isApart) = (nil, nil, [], [], .shown, false, false, false)
         hush()
         run {

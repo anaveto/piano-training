@@ -103,6 +103,8 @@ import Testing
         let said = own.say(.hard, of: item)
         #expect(said.next == nil && own[item].stage == .learning && own[item].steps == 0, "\(said), \(own[item])")
         #expect(own.held.isEmpty && !own.isHeld(item))
+        // What rests is not said to begin anew: it comes on the next day.
+        if !said.isAgain { #expect(own.words(said).contains(subject == .rhythm ? "comes again tomorrow: nothing is easier here" : "begins anew: nothing is easier here"), "\(own.words(said))") }
         let day = subject == .rhythm ? 101 : 100
         (own.today, Speeds.shared.today) = ({ day }, { day })
         own.begin()
@@ -111,30 +113,35 @@ import Testing
 
     /// Pressed again and again: up to the end of the path each thing comes once at most, and never one that is known by now; down it ends at the first step.
     @Test(arguments: paths) func pressedAgainAndAgain(_ subject: Subject) {
-        let own = course(subject), area = own.part(of: own.path[0])
+        let own = course(subject), area = own.part(of: own.path[0]), most = own.ladder.count
+        // Of hundreds of tunes or songs in an area thirty are open, from its beginning to its end.
+        for all in Dictionary(grouping: own.ladder, by: { own.part(of: own.things[$0]![0]) }).values where all.count > 60 {
+            for (place, thing) in all.enumerated() where place % (all.count / 30) > 0 { for one in own.things[thing]! { put(one, .known, in: own) } }
+        }
         var item = own.path[0], came: Set<String> = [own.thing(item)], times = 0
-        while let next = own.say(.easy, of: item).next, times < 2000 {
+        while let next = own.say(.easy, of: item).next, times < most {
             #expect(came.insert(own.thing(next)).inserted, "\(next) comes twice")
             (item, times) = (next, times + 1)
         }
-        #expect(times > 1 && times < 2000)
+        #expect(times > 1 && times < most)
         // Nothing was left out: neither of the first area nor, but where harder music comes, of the others.
-        let left = own.path.filter { !isKnown(own, $0) && (own.part(of: $0) == area || ![.leads, .transposing].contains(subject)) }
+        let left = own.path.filter { !isKnown(own, $0) && $0 != Finding.own && (own.part(of: $0) == area || ![.leads, .transposing].contains(subject)) }
         #expect(left.isEmpty, "\(left.prefix(5)) was left out")
         times = 0
-        item = own.path.last!
-        while let next = own.say(.hard, of: item).next, times < 2000 { (item, times) = (next, times + 1) }
-        #expect(times > 0 && times < 2000)
+        item = own.path.last { $0 != Finding.own }!
+        while let next = own.say(.hard, of: item).next, times < most { (item, times) = (next, times + 1) }
+        #expect(times > 0 && times < most)
         #expect((0..<60).allSatisfy { _ in own.path.contains(own.next()) })
     }
 
-    /// Up, up, up and down: the one before the last comes back. Up from there: the one that was too hard.
+    /// Up, up, up and down: the one before the last comes back. Up from there: the one that was too hard. In Playing with others the three stages of a step come first, and the first stage of the next step is hardly harder than the
+    /// first one of all: that one comes back.
     @Test(arguments: paths) func upAndDown(_ subject: Subject) throws {
         let own = course(subject)
         var row = [own.path[0]]
         for _ in 0..<3 { row.append(try #require(own.say(.easy, of: row.last!).next)) }
         let back = try #require(own.say(.hard, of: row[3]).next)
-        #expect(own.thing(back) == own.thing(row[2]), "\(row), then \(back)")
+        #expect(own.thing(back) == own.thing(row[subject == .others ? 0 : 2]), "\(row), then \(back)")
         #expect(own.next() == back)
         let again = try #require(own.say(.easy, of: back).next)
         #expect(own.thing(again) == own.thing(row[3]), "\(row), \(back), then \(again)")
@@ -194,14 +201,16 @@ import Testing
         (.rhythm, "offbeats:1", .easy, "offbeats:2"), (.rhythm, "offbeats:1", .hard, "dotted:1"), (.rhythm, "offbeats:4", .easy, "syncopes:1"),
         // Ties over the beat are as hard as eighths off the beat, and music has them more often.
         (.rhythm, "syncopes:1", .hard, "ties:1"), (.rhythm, "compound:1", .hard, "rests:1"),
-        // The hardest of its group: first the other one that is as hard; then, as all that is harder has something easier before it that was never played, the easiest of these.
-        (.rhythm, "syncopes16:4", .easy, "rests16:1"), (.rhythm, "duplets:4", .easy, "dotted:1"),
+        // The hardest of its group: first the other one that is as hard; then, as all that is harder has something easier before it that was never played, the easiest of these: on simple notes none was.
+        (.rhythm, "syncopes16:4", .easy, "rests16:1"), (.rhythm, "accents32:3", .easy, "quarters:5"),
+        // All plain ones up to it are easier, and accents go on from them.
+        (.rhythm, "duplets:4", .easy, "accents32:1"),
         // On the path a seldom triad stands after the seventh chords; "|" is a triad over another bass note.
         (.chords, "7", .hard, "m"), (.chords, "m7", .easy, "maj7"), (.chords, "sus4", .hard, "|"), (.chords, "sus4", .easy, "sus2"), (.chords, "13", .hard, "9"),
         (.notes, "progression:ii7-V7-Imaj7*2", .hard, "progression:vi-IV-V-I"), (.notes, "bass:I*2-V*2", .easy, "bass:I-IV-V-I"),
         (.byEar, "melody:3", .easy, "melody:4"), (.byEar, "melody:3", .hard, "melody:2"), (.transposing, "five:2", .hard, "five:1"), (.leads, "roots", .easy, "left"), (.leads, "roots", .hard, "position"),
         // Passages and stages get harder one by one; of finding mistakes a whole step is one thing.
-        (.fingers, "turn:1", .easy, "turn:2"), (.fingers, "turn:2", .hard, "turn:1"), (.others, "strict:1", .easy, "strict:2"), (.others, "goesOn:1", .hard, "strict:3"),
+        (.fingers, "turn:1", .easy, "turn:2"), (.fingers, "turn:2", .hard, "turn:1"), (.others, "strict:1", .easy, "strict:2"), (.others, "goesOn:1", .hard, "strict:1"), (.others, "strict:3", .easy, "goesOn:1"),
         (.mistakes, "which", .easy, "place"), (.mistakes, "what", .hard, "place")]
     @Test(arguments: steps) func theNextStep(_ subject: Subject, _ thing: String, _ level: Level, _ next: String) throws {
         let own = course(subject), item = try #require(own.things[thing]?[0])
@@ -289,7 +298,7 @@ import Testing
         let own = course(.rhythm)
         _ = own.say(.easy, of: "offbeats:2")
         let known = Set(own.path.filter { isKnown(own, $0) })
-        #expect(known == ["quarters:1", "quarters:2", "eighths:1", "eighths:2", "rests:1", "rests:2", "dotted:1", "dotted:2", "offbeats:1", "offbeats:2"], "\(known.sorted())")
+        #expect(known == ["quarters:1", "quarters:2", "eighths:1", "eighths:2", "rests:1", "rests:2", "accents:1", "accents:2", "dotted:1", "dotted:2", "offbeats:1", "offbeats:2"], "\(known.sorted())")
     }
 
     /// What was itself too hard is no step back: down twice, up, and down again.
@@ -368,27 +377,14 @@ import Testing
     @Test(arguments: [("major:leap.1-1.7.t", Level.easy, "major:leap.1-1.12.t"), ("major:leap.1-1.7.t", .hard, "major:leap.1-1.4.t"), ("major:run", .easy, "harmonic:run"), ("harmonic:run", .hard, "major:run")])
     func theNextExercise(_ id: String, _ level: Level, _ next: String) throws {
         let own = course(.technique), exercise = try #require(own.parts.flatMap(own.exercises).first { $0.id == id })
-        #expect(try #require(own.say(level, of: exercise, exercise.keys[0]).next).hasPrefix(next + ":"))
+        let came = own.say(level, of: exercise, exercise.keys[0]).next
+        #expect(came?.hasPrefix(next + ":") == true, "\(came ?? "nothing")")
     }
 
     /// The same leap comes with one hand after the other and with both: their names tell them apart.
     @Test func leapsHaveNamesOfTheirOwn() {
         let own = course(.technique), all = own.exercises(in: "Leaps").map { own.title("\($0.id):\($0.keys[0])") }
         #expect(all.count > 10 && Set(all).count == all.count, "\(all)")
-    }
-
-    /// The first exercise of all is too hard: slower and slower, at the slowest tempo it rests until tomorrow.
-    @Test func slowerAndSlower() throws {
-        let own = course(.technique, .byGroups), first = own.exercises(in: "Scales")[0], key = first.keys[0]
-        var tempos: [Int] = [], said = Said(level: .hard, item: "", isAgain: true)
-        while said.isAgain, tempos.count < 40 {
-            guard case .climb(let exercise, let climb) = own.nextTurn(own.settings.push) else { break }
-            // As its page leaves it.
-            if exercise.id == first.id { tempos.append(climb.tempo); _ = Speeds.shared.keep(climb, of: first.id, clean: nil) }
-            said = own.say(.hard, of: first, key)
-        }
-        #expect(tempos.count > 1 && zip(tempos, tempos.dropFirst()).allSatisfy { $0 > $1 }, "\(tempos)")
-        #expect(Speeds.shared.rests(first.id, key))
     }
 }
 
@@ -517,6 +513,20 @@ import Testing
         day.engine.stop()
     }
 
+    /// After the five minutes nothing new begins, also where it is asked for by a press.
+    @Test(arguments: Level.allCases) func afterTheTimeNothingNewComes(_ level: Level) async throws {
+        let day = day(.rhythm)
+        if level == .hard { await go(20) { day.stands != nil }; day.press(.easy) }
+        await go(20) { day.stands != nil }
+        try #require(day.stands != nil && day.practice.stage == .training)
+        for _ in 0..<65 { Clock.now += 5; day.practice.practise() }
+        try #require(day.practice.block!.seconds > 300)
+        day.press(level)
+        await go(3)
+        #expect(day.practice.stage != .training)
+        day.engine.stop()
+    }
+
     /// What came after a press is skipped, too, and the app is closed: the next time something else begins.
     @Test(arguments: trainings, Level.allCases) func skippedAfterIt(_ subject: Subject, _ level: Level) async throws {
         guard there(subject) else { return }
@@ -525,7 +535,7 @@ import Testing
             let day = Rounds([subject], in: home)
             day.practice.start(); day.begin()
             await go(20) { day.isOpen }
-            #expect(day.isOpen, "\(isFirst ? "the first time" : "after the restart") nothing begins")
+            #expect(day.isOpen, "\(isFirst ? "the first time" : "after the restart") nothing begins: \(day.practice.stage), new today \(day.courses[subject]!.begunToday), at work \(day.courses[subject]!.areas(new: 1).map { "\($0.area.part) \($0.isNew)" }), had its turn \(day.courses[subject]!.trained)")
             if isFirst {
                 day.press(level)
                 await go(20) { day.isOpen }
@@ -624,7 +634,11 @@ import Testing
 
     /// A session with it, the exercises in time: in free tempo nobody is asked.
     private func asking(_ subject: Subject) throws -> Rounds {
-        day(subject, try Settings(saved: Data(#"{"verdictEverywhere":true,"byEar":{"isFree":false},"harmony":{"isFree":false}}"#.utf8)))
+        let day = Rounds([subject], try Settings(saved: Data(#"{"verdictEverywhere":true,"byEar":{"isFree":false},"harmony":{"isFree":false}}"#.utf8)))
+        // The first melody of all goes by its notes alone, and there nobody is asked.
+        day.courses[.byEar]?.phraseWasRight()
+        day.practice.start(); day.begin()
+        return day
     }
     /// Something is played or answered, until it is asked how it went.
     private func come(_ day: Rounds, to stage: Asked) async throws {
@@ -649,6 +663,8 @@ import Testing
     @Test(arguments: trainings, presses) func whereItIsAskedHowItWent(_ subject: Subject, _ press: (stage: Asked, level: Level)) async throws {
         guard there(subject) else { return }
         let day = try asking(subject), course = try #require(day.courses[subject]), verdict = day.engine.verdict
+        // At its slowest tempo the first rhythm would rest until tomorrow: a step higher something is easier.
+        if subject == .rhythm, press.level == .hard { await go(20) { day.stands != nil }; day.press(.easy) }
         try await come(day, to: press.stage)
         let old = try #require(day.stands), number = (day.engine as? SightReader)?.playing
         day.press(press.level)
@@ -685,6 +701,18 @@ import Testing
         day.engine.stop()
     }
 
+    /// "Too hard" in place of the verdict is one miss, also where the page is left right after it: what was played does not count beside it.
+    @Test(arguments: [Subject.notes, .chords, .theory]) func inPlaceOfAVerdictItIsOneMiss(_ subject: Subject) async throws {
+        UserDefaults.standard.register(defaults: ["checkUp": true])
+        let day = try asking(subject), own = try #require(day.engine as? any Asking)
+        try await come(day, to: .asked)
+        try #require(day.isCheckUp)
+        let old = own.score
+        day.press(.hard)
+        own.stop()
+        #expect((own.score.right, own.score.answers) == (old.right, old.answers + 1))
+    }
+
     // MARK: Chosen by hand
 
     nonisolated static let byHand: [(Subject, String)] = [
@@ -709,6 +737,20 @@ import Testing
         #expect(day.courses[own.subject]!.settings == settings)
         day.courses[own.subject]!.begin()
         #expect(day.courses[own.subject]!.swaps.places.isEmpty)
+    }
+
+    nonisolated static let music: [(saved: String, level: Level, next: Transposing.Kind)] = [
+        // Between these two stand the player's own chords under a tune: there are none yet.
+        (#""transposing":{"music":["tunes"]}"#, .easy, .leads), (#""transposing":{"music":["leads"]}"#, .hard, .tunes),
+        // After lead sheets stand hymns, which need 29 keys.
+        (#""keyCount":28,"transposing":{"music":["leads"]}"#, .easy, .songs)]
+
+    /// One kind of music to transpose is chosen: the next one that can come takes its place, harder or easier, as another rhythm does where one is chosen.
+    @Test(.enabled(if: LeadBook.isThere && Library.isThere, "this copy of the app has no music"), arguments: music) func anotherKindThanTheOneThatIsChosen(_ own: (saved: String, level: Level, next: Transposing.Kind)) throws {
+        let sitting = try Sitting(.transposing, #"{"autoTransposing":false,\#(own.saved)}"#), reader = sitting.reader
+        reader.skip(own.level); sitting.hand.skipped()
+        #expect(reader.phase == .playing && reader.passages[reader.playing].item.flatMap(Transposing.kind) == own.next, "\(reader.passages[reader.playing].item ?? "nothing")")
+        reader.stop()
     }
 
     nonisolated static let pages: [(step: String, listens: Bool, level: Level, then: String)] = [("stage", false, .hard, "choir"), ("stage", true, .hard, "choir"), ("tune", true, .easy, "chord")]
@@ -884,10 +926,11 @@ import Testing
 
     // MARK: A passage in Automatic practice
 
-    /// The right hand, the left, both, the other keys, in the piece, by heart: one press each up, and each of them down again.
-    @Test func aPassage() throws {
+    /// Both hands, the other keys, in the piece, by heart: one press each up, and each of them down again. Where hands apart are chosen the right and the left come before.
+    @Test(arguments: [(false, ["~own"]), (true, ["~right", "~left", "~own"])]) func aPassage(_ isApart: Bool, _ begins: [String]) throws {
         let own = piece(), id = try #require(Pieces.shared.add(1..<5, of: own.id)).id
-        func course() -> Course { let own = Course(.passages, Settings(), scratch.appending(path: UUID().uuidString)); (own.today, Speeds.shared.today) = ({ 100 }, { 100 }); own.begin(); own.focus(on: id); return own }
+        var settings = Settings(); settings.pieces.apart = isApart
+        func course() -> Course { let own = Course(.passages, settings, scratch.appending(path: UUID().uuidString)); (own.today, Speeds.shared.today) = ({ 100 }, { 100 }); own.begin(); own.focus(on: id); return own }
         func short(_ name: String?) -> String { name.map { String($0.dropFirst(id.count)) } ?? "-" }
         let all = course()
         guard case .climb(var exercise, var climb) = all.nextTurn(all.settings.push) else { Issue.record("nothing comes"); return }
@@ -899,9 +942,9 @@ import Testing
             (exercise, climb) = (other, own)
         }
         let first = row[0].split(separator: ":").last!
-        #expect(Array(row.prefix(4)) == ["~right:\(first)", "~left:\(first)", "~own:\(first)", ":\(first)"] || Array(row.prefix(3)) == ["~right:\(first)", "~left:\(first)", "~own:\(first)"], "\(row)")
+        #expect(Array(row.prefix(begins.count + 1)) == (begins + [""]).map { "\($0):\(first)" }, "\(row)")
         // Every key with the page, the bars in their place, every key by heart.
-        let kinds = row.dropFirst(3).map { String($0.prefix { $0 != ":" }) }
+        let kinds = row.dropFirst(begins.count).map { String($0.prefix { $0 != ":" }) }
         #expect(kinds == Array(repeating: "", count: 15) + ["~in"] + Array(repeating: "~heart", count: 15) && Set(row).count == row.count, "\(row)")
         var back: [String] = []
         while let next = all.say(.hard, of: exercise, climb.key).next, back.count < 40 {

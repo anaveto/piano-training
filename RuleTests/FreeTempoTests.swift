@@ -134,7 +134,7 @@ import Testing
         reader.stop()
     }
 
-    /// Clean rounds in time follow each other as before: the first beat of the count sounds as the last bar ends, and none is silent. In free tempo comes only what is another exercise.
+    /// Clean rounds in time follow each other as before: the first beat of the count sounds as the last bar ends, and none is silent. In free tempo comes only what is another exercise. Before the real piece with its pattern some beats are silent, two seconds at most: there the last round is judged.
     @Test func inTimeItIsCounted() throws {
         let own = try Sitting(.technique, "{}"), reader = own.reader
         own.hand.go(Clock.now + 300) { reader.playing >= 4 && reader.passages[4].isScheduled && Clock.now > reader.passages[4].start }
@@ -144,7 +144,8 @@ import Testing
         for number in timed {
             let last = reader.passages[number - 1], next = reader.passages[number], beats = next.beats.counted(own.settings.gapSame, at: next.pace), second = next.pace * Double(next.beat), ticks = try before(number, own, [:]).ticks
             #expect(ticks == beats, "round \(number): \(ticks) of \(beats) beats")
-            #expect(abs(next.start - last.end - Double(beats) * second) < 0.02, "round \(number): \((next.start - last.end) / second) beats")
+            let silent = (next.start - last.end) / second - Double(beats), most = names[number] == names[number - 1] ? 0 : (2 / second).rounded(.up)
+            #expect(abs(silent - silent.rounded()) < 0.02 && (0...most).contains(silent.rounded()), "round \(number): \(silent) silent beats")
         }
         reader.stop()
     }

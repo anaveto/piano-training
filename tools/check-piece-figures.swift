@@ -16,6 +16,8 @@ func expect(_ name: String, _ isRight: Bool, _ more: String = "") { print(isRigh
         if place == nil { number += 1 }
         let course = Course(.technique, settings, root.appending(path: "figures-\(place ?? number)"))
         course.today = { day }
+        // As in Automatic practice: an exercise is put away after one key, and its piece follows.
+        course.hasOneKey = true
         return course
     }
     // The extracts.

@@ -67,11 +67,13 @@ import Testing
         _ = learner.work(upTo: 30)
         let open = try #require(learner.work(upTo: 200, rounds: 3))
         #expect(open.key == "G" && open.id == Self.first[1])
+        let stood = try #require(Speeds.shared.climbs["\(open.id):8"])
+        #expect(stood.say(stood.tempo) > open.first && !stood.isOver, "\(stood.account)")
         learner.course.flush()
         let again = Learner(in: home, day: 2)
         #expect(again.course.isMidway(Area.keys))
         guard case .climb(let own, let climb)? = again.course.nextTurn(again.settings.push) else { Issue.record("nothing comes"); return }
-        #expect(own.id == open.id && MusicKey(rawValue: climb.key).name == "G" && climb.say(climb.tempo) == 100, "\(own.id) \(climb.account)")
+        #expect(own.id == open.id && MusicKey(rawValue: climb.key).name == "G" && climb.tempo == stood.tempo, "\(own.id) \(climb.account)")
         #expect(again.practise(upTo: 30).count == 3)
     }
 
@@ -296,7 +298,7 @@ import Testing
         #expect((speeds.wall(inKeys: id, 9, goal: 120, Settings().wall) != nil) == isOne)
     }
 
-    /// A trial begins where the exercise broke: each note of each hand is found again at its own time, where the left hand comes after the right one, too; in the notes of the level, with all its fingers.
+    /// A trial begins where the exercise broke: each note of each hand is found again at its own time, where the left hand comes after the right one, too; in the notes of the level, with the fingers that books have for it.
     @Test(arguments: ["C", "Am"]) func theMusicOfEachLimit(_ name: String) throws {
         let learner = Learner(), key = try #require(Syllabus.keys.first { $0.name == name })
         for target in try #require(Syllabus.steps[key.rawValue]).values.joined().map(\.target) {
@@ -307,7 +309,9 @@ import Testing
                 guard !music.line.moments[hand].isEmpty, !(drill.exam?.isApart == false && hand == 1) else { continue }
                 let found = music.line.moments[hand].map { moment in drill.origin(at: moment.tick, hand, in: own).map { music.tick($0) } ?? -1 }
                 #expect(found == music.line.moments[hand].map(\.tick), "\(target.id), hand \(hand)")
-                #expect(music.fingers[hand].allSatisfy { !$0.contains(0) }, "\(target.id), hand \(hand)")
+                // Books have no fingers for the inversions of seventh chords.
+                let isBare = ["V7:arpeggio-inverted", "vii7:arpeggio-inverted"].contains { target.id.hasPrefix($0) }
+                #expect(music.fingers[hand].contains { $0.contains(0) } == isBare, "\(target.id), hand \(hand)")
             }
         }
     }
@@ -359,15 +363,17 @@ import Testing
         let down = course.say(.hard, of: second.exercise, second.climb.key), third = try #require(now(learner))
         #expect(third.exercise.level == "Preparatory A" && third.exercise.id == first.exercise.id && third.climb.key == first.climb.key)
         #expect(course.words(down).contains("waits. Next: "), "\(course.words(down))")
-        #expect(learner.work(upTo: 200)?.clean == 100, "no faster than the easier level asks")
+        #expect(learner.play(third.exercise, third.climb, upTo: 200).clean == 100, "no faster than the easier level asks")
         #expect(course.step(.legato, Syllabus.keys[0]) == 1)
         let rest = learner.practise(upTo: 30)
         #expect(rest.map(\.id) == Array(Self.first.dropFirst()), "\(rest)")
     }
 
-    /// From the first level to the last and back, press by press, none left out.
+    /// From the first level to the last and back, press by press, none left out. Level 1 of the broken triads (one octave, hands apart, triplets at 50) asks for the same as Preparatory B, and Level 3 of the chromatic scale
+    /// (eighths at 80) for the same as Level 2: who has the one has the other.
     @Test(arguments: ["C", "Am"], [Syllabus.Line.legato, .brokenTriads, .solidTriads, .chromatic, .arpeggio]) func pressByPress(_ name: String, _ line: Syllabus.Line) throws {
-        let learner = Learner(), course = learner.course, key = try #require(Syllabus.keys.first { $0.name == name }), all = try #require(Syllabus.steps[key.rawValue]?[line]), wanted = all.map(\.target.level.name)
+        let learner = Learner(), course = learner.course, key = try #require(Syllabus.keys.first { $0.name == name }), all = try #require(Syllabus.steps[key.rawValue]?[line])
+        let same: String? = [.brokenTriads: "Level 1", .chromatic: "Level 3"][line], wanted = all.map(\.target.level.name).filter { $0 != same }
         var up: [String] = [], down: [String] = [], last: (exercise: Course.Exercise, climb: Climb)?
         while up.count < 40, let own = now(learner, all[0].name) {
             last = own; up.append(own.exercise.level ?? "")
@@ -425,7 +431,12 @@ import Testing
     @Test func everyThirdSession() throws {
         let learner = Learner(focus: nil), settings = learner.settings, turns = Turns(isKept: false)
         var courses = Dictionary(uniqueKeysWithValues: [Subject.theory, .rhythm, .byEar].map { ($0, Course($0, settings, scratch.appending(path: UUID().uuidString))) })
-        courses.values.forEach { $0.today = { 1 } }
+        // All of it was begun on another day: there is always something else to do.
+        for course in courses.values {
+            course.today = { 0 }
+            course.parts.forEach(course.train)
+            course.today = { 1 }
+        }
         courses[.technique] = learner.course
         var fields: [Field] = [], parts: [String?] = []
         for _ in 0..<12 {

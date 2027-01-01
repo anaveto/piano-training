@@ -156,7 +156,8 @@ import Testing
         for (row, own) in zip(page.lines, rows) {
             let right = row.columns.last!.x
             for line in own { #expect(line.from < line.to && line.y > row.staves[1] + 4 * Engraver.space && line.y < row.height) }
-            if own.last!.ends == false { #expect(abs(own.last!.to - right) < Engraver.space / 2, "up to the end of the row") }
+            let last = try #require(own.last, "no line on this row")
+            if !last.ends { #expect(abs(last.to - right) < Engraver.space / 2, "up to the end of the row") }
         }
         // Between its rows nothing goes up or down.
         #expect(page.signs.map { "\($0.kind)" } == ["down", "up", "down", "up"])

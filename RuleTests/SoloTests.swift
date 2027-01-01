@@ -165,7 +165,7 @@ import Testing
         var settings = own.settings
         (settings.solo.tempo, settings.solo.keys) = (tempo, [MusicKey(rawValue: key)])
         own.solo.adopt(settings)
-        #expect(own.solo.report == "“Four chords in C” is gone: the new settings ask for another key or another tempo")
+        #expect(own.solo.gone == "“Four chords in C” is gone: the new settings ask for another key or another tempo")
         #expect(own.solo.exercise?.key.name == name && own.solo.tempo == tempo && own.solo.phase == .ready)
         own.solo.stop()
     }

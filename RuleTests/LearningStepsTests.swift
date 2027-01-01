@@ -59,7 +59,7 @@ import Testing
         try play(own)
         #expect(try signs() == ["checkmark.circle.fill", "circle", "checkmark.circle.fill", "play.circle.fill"])
         try play(own)
-        #expect(try now().standing == "Cycle 2" && signs() == ["play.circle.fill", "circle", "circle", "circle"])
+        #expect(try now().standing == "Cycle 2, after 1 cycle of other pieces" && signs() == ["play.circle.fill", "circle", "circle", "circle"])
         try play(own)
         try play(own, 0.9, errors: [9])
         #expect(try signs() == ["checkmark.circle.fill", "checkmark.circle.fill", "checkmark.circle.fill", "play.circle.fill"])
