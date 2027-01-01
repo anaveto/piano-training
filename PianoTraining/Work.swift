@@ -68,11 +68,13 @@ extension Engine {
     func sustain(_ down: Bool, _ time: Double) {}
 }
 
+let nothingToAsk = "Nothing of what is chosen can be asked here. Choose something else in the settings."
+
 /// One that asks questions, with no beat.
 @MainActor protocol Asking: Engine {
     var score: Score { get }
     var isOver: (() -> Bool)? { get set }
-    /// Said where the page says what to do: of a question that went with a change of the settings.
+    /// Said where the page says what to do: of a question that went with a change of the settings, or that nothing can be asked.
     var gone: String? { get }
     /// The lists beside the question may say what went wrong and what is being learned: not while a question by ear is open, as they would tell the answer.
     var isTold: Bool { get }
@@ -101,13 +103,13 @@ extension Asker: Asking {
     var takesTurns: Bool { course.subject != .theory || turn != nil }
 }
 
-extension Soloist: Engine {
+extension Soloist: Engine, HasTiming {
     var usesRightPedal: Bool { true }
     func guide(_ settings: Settings) -> Guide? { guide }
     func hold() { if phase == .playing || phase == .said { toggle() } }
 }
 
-extension SightReader: Engine {
+extension SightReader: Engine, HasTiming {
     var isAtEnd: Bool { phase == .stopped }
     var usesRightPedal: Bool { true }
     func guide(_ settings: Settings) -> Guide? { guide }
@@ -130,6 +132,23 @@ extension Act {
         if button != nil { return start + pause + " (or \(Act.names(pausing))) pauses." }
         return start + (pausing == own ? "Press it again to pause." : pause + " (or \(Act.names(pausing))) to pause.")
     }
+}
+
+/// The beat of the exercise at hand, as the page shows it: beats a minute, and whether it is played in free tempo in place of it.
+struct Timing: Equatable {
+    /// What can be set by hand.
+    static let range = 20...300, step = 5
+    let tempo: Int, isFree: Bool
+}
+
+/// An engine whose exercises have a beat, which the player may change or leave out at any moment.
+@MainActor protocol HasTiming: AnyObject {
+    /// Nothing where the exercise has no beat by the settings.
+    var timing: Timing? { get }
+    func set(tempo beats: Int)
+    func set(free: Bool)
+    /// What the player changes here is kept as the setting of the training, where nothing else keeps it.
+    var onSetting: ((@escaping (inout Settings) -> Void) -> Void)? { get set }
 }
 
 #if !RULES

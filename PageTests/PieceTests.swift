@@ -73,7 +73,7 @@ import Testing
         try await app.tap("Get faster when perfect")
         #expect(app.one("Metronome")?.traits.contains(.selected) == true, "only with a beat there is a speed")
         try await app.tap("Play")
-        try await app.wait(60, "faster after a clean one") { app.all.contains { $0.label!.contains("now 86") } }
+        try await app.wait(60, "faster after a clean one") { app.all.contains { $0.label!.contains("now 100") } }
         try await app.back()
         try await app.see("Fastest clean: 80", begins: true)
         try await app.close()
@@ -97,7 +97,7 @@ import Testing
         func top() -> (line: Int, at: CGFloat) {
             app.all.filter { $0.label!.hasPrefix("Line ") && $0.frame.minY > page.minY }.min { $0.frame.minY < $1.frame.minY }.map { (Int($0.label!.dropFirst(5).prefix { $0.isNumber }) ?? 0, $0.frame.minY) } ?? (0, 0)
         }
-        try await app.wait(60, "line \(line) at the top") { app.one("Pause") != nil && top().line >= line && top().at < 150 }
+        try await app.wait(60, "line \(line) at the top") { app.one("Pause") != nil && top().line >= line && top().at < 206 }
         // It has come to rest there.
         var played = top(), since = Date.now
         try await app.wait(3, "the lines rest") {
@@ -128,6 +128,9 @@ import Testing
         }
         CFRunLoopAddObserver(CFRunLoopGetMain(), turns, .commonModes)
         Places.listen(); defer { Places.seen = nil }
+        // What is drawn: the dark points of each strip of the page, the first one that of the bar with the tempo.
+        func strips(_ picture: UIImage) -> [Int] { stride(from: page.minY, to: page.maxY, by: 50).map { picture.count(in: CGRect(x: 0, y: $0, width: page.width, height: 50)) { $0 + $1 + $2 < 300 } } }
+        let before = strips(app.drawn.picture)
         try await app.tap("Pause")
         try await app.wait(5, "no break") { watch.drawn.count == 12 && !stood.isEmpty }
         ticks.invalidate()
@@ -139,11 +142,12 @@ import Testing
         // A picture of the screen may fall between any two of them, which on a full Mac it did in two of 17 breaks.
         let place = try #require(app.drawn.views(UIScrollView.self).first).contentOffset.y, places = Places.seen ?? []
         #expect(places.isEmpty == (line == 1) && places.allSatisfy { $0 == place }, "seen at \(places) before \(place)")
-        // What is drawn: the dark points of each strip of the page.
-        func strips(_ picture: UIImage) -> [Int] { stride(from: page.minY, to: page.maxY, by: 50).map { picture.count(in: CGRect(x: 0, y: $0, width: page.width, height: 50)) { $0 + $1 + $2 < 300 } } }
         let last = strips(app.drawn.picture), all = watch.drawn.map(strips)
         print("BREAK line \(line) of \(bars): line \(played.line) at \(played.at), then line \(now.line) at \(now.at), seen \(stood.map { "\($0.line) at \(Int($0.at))" }); \(all.map { zip($0, last).map { abs($0 - $1) }.max()! }) of \(last.max()!)")
-        #expect(all.allSatisfy { zip($0, last).allSatisfy { abs($0 - $1) * 20 <= last.max()! } }, "other music is drawn at first: \(all.prefix(4)), at last \(last)")
+        func isLike(_ one: [Int], _ other: [Int]) -> Bool { zip(one, other).allSatisfy { abs($0 - $1) * 20 <= last.max()! } }
+        // On a full Mac the first pictures are still those of the page before the break, without "As written".
+        #expect(all.drop { isLike($0, before) }.allSatisfy { isLike($0, last) }, "other music is drawn at first: \(all.prefix(4)), before \(before), at last \(last)")
+        #expect(isLike([before[0]], [last[0]]), "the music is seen through the bar: \(last[0]) dark points, before \(before[0])")
         // They can be drawn down to the first one.
         try await app.drag(CGPoint(x: 410, y: 300), CGPoint(x: 410, y: 700), 0.3)
         if line > 1 { try await app.wait(5, "the lines do not move") { top().line < line || top().at > played.at + 100 } }
