@@ -1,18 +1,18 @@
 # Piano Training
 
-Piano Training is an iPad app for people who learn or play the piano. The app shows or plays something, you play it on a digital piano connected to the iPad, and the app shows which notes were right and what was wrong with the others.
+Piano Training is an iPad app for people who learn or play the piano. The app shows or plays something, you play it on a digital piano connected to the iPad, and it shows which notes were right and what was wrong with the others.
 
 Its twelve trainings go from the names of the keys to difficult bars of your own pieces. The Repertoire page helps you find, learn and print pieces.
 
-![The home page: a large button "Automatic practice", below it the twelve trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
+![The home page: a large button "Automatic practice", below it the twelve trainings, Free play and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
-This page describes version 36.5 (January 2027). The results in the pictures are made up.
+This page describes version 36.8 (January 2027). The results in the pictures are made up.
 
 ## What you need
 
 - An iPad with iPadOS 18 or later.
 - A digital piano or keyboard with MIDI, connected by Bluetooth or cable. 25 keys are enough: what needs more [waits for a larger keyboard](docs/trainings.md#keyboards). An acoustic piano alone does not work. Without one you can only practise questions answered by tapping.
-- A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account, repeat this every 7 days; your progress stays.
+- A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account you must repeat this every 7 days; your progress stays.
 - For Sight reading, Lead sheets and Repertoire, files that are not here, because part of the music is under copyright. You can [make those for the first two](docs/music-files.md).
 
 ## The trainings
@@ -32,7 +32,7 @@ This page describes version 36.5 (January 2027). The results in the pictures are
 
 - **Chord notation.** You play the chord that a symbol, such as Cm7, stands for. There are 80 kinds, the most frequent first.
 - **Progressions.** Chord sequences from songs, blues and jazz, in every key.
-- **Keys, intervals, analysis.** Written questions, answered on the piano, from the names of the keys to chords and keys in real pieces.
+- **Keys, intervals, analysis.** Written questions, answered on the piano, from key names to chords and keys in real pieces.
 
 **Technique**
 
@@ -42,11 +42,12 @@ This page describes version 36.5 (January 2027). The results in the pictures are
 **Making music**
 
 - **Improvisation.** The app plays bass and chords, and you make up a line over them, first with two notes, later with scales.
+- **Free play.** You hear what you play from the iPad, and see its notes and chords.
 
 **Pieces**
 
-- **Great performances** (needs music files). Play after pianists on YouTube, and see and hear where you differ.
-- **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes you enter. You learn it step by step, and the bars that go wrong become exercises.
+- **Great performances** (needs music files). Play after pianists on YouTube; see and hear where you differ.
+- **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes you enter. Step by step, and bars that go wrong become exercises.
 
 | ![Sight reading: the piano part of a song, green up to where it is played, the next songs below, and at the bottom the result of the one before, 100% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in D major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 82% right, with what was uneven](docs/pictures/technique.png) |
 | --- | --- |
@@ -58,10 +59,10 @@ This page describes version 36.5 (January 2027). The results in the pictures are
 
 One tap, and the app leads you through the trainings.
 
-- A training begins with a check-up of what you know.
-- Each training has a few minutes a day, on your weakest area. Then come the bars that you added, and sight reading, playing by ear and improvisation for as long as you like.
+- The first time, a training begins with a check-up of what you know.
+- Each training has a few minutes a day, on your weakest area. Then come the bars you added, and sight reading, playing by ear and improvisation for as long as you like.
 - Each exercise begins with an ungraded practice round.
-- Scales and exercises, rhythms and your pieces must be perfect before they get faster. Elsewhere the difficulty changes so you get 80 to 90% right.
+- Scales and exercises, rhythms and your pieces must be perfect before they get faster. Elsewhere the difficulty changes so that you get 80 to 90% right.
 
 | ![Notes and chords by ear: the staff with the keys that were struck, all green, and below it the four chords, D, A, Bm, G, and 100% right](docs/pictures/question.png) | ![Statistics: a bar chart of the practice time of seven days in the colors of the trainings, and below it the total time, the days with practice and the days in a row](docs/pictures/statistics.png) |
 | --- | --- |
@@ -71,12 +72,12 @@ One tap, and the app leads you through the trainings.
 
 ## Repertoire
 
-This page needs files that are not here. Without them you can still learn and print your own pieces.
+Without [its files](#what-you-need) you can still learn and print your own pieces.
 
 - **Find.** 43,700 piano pieces with their level. The app suggests short ones for your weakest areas.
 - **Learn and print.** 2,270 of them have a score in the app.
 - **My books.** A PDF of a book opens by the titles of its pieces, to read, print and play.
-- **What is this piece?** Play some of it or photograph a page.
+- **What is this piece?** Play or photograph some of it.
 
 | ![The page of a piece, Chopin's Prelude in E minor: its level to play and to read, what it trains, its status "Learning", buttons to work on it and to print it, and easier pieces of the same kind](docs/pictures/repertoire.png) | ![The print page: buttons for paper and size, a switch for fingerings, and the first page of the prelude as it will be printed](docs/pictures/print.png) |
 | --- | --- |
@@ -93,7 +94,7 @@ This page needs files that are not here. Without them you can still learn and pr
 
 [All signs and limits](docs/how-it-judges.md)
 
-What you play stays on the iPad. The app goes online only to look up books, pieces and scores, and for YouTube.
+What you play stays on the iPad. The app goes online only for books, pieces, scores and YouTube.
 
 ## For builders
 

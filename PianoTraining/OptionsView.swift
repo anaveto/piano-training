@@ -58,6 +58,7 @@ struct OptionsRows: Rowed {
     }
 }
 
+#if !RULES
 /// The same on the page of a piece, with what it shares with the other trainings.
 struct OptionsPage: OpenPage {
     @Stored var settings
@@ -73,6 +74,7 @@ struct OptionsPage: OpenPage {
             .navigationBarTitleDisplayMode(.inline)
     }
 }
+#endif
 
 /// How uneven the eighths of a beat are.
 struct Swing: Rowed {

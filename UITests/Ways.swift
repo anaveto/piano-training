@@ -40,12 +40,14 @@ extension UITests {
         hold(40) { colours(2).dropFirst(2).first ?? 0 == 0 }
         step("pedal")
         XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 3))
-        let first = colours(1), second = colours(2), share = accuracy()
-        XCTAssertEqual(Array(first[1...]), [0, 0, 1])
-        XCTAssertGreaterThan(second[2], 0)
+        let second = colours(2), share = accuracy()
+        XCTAssertGreaterThan(second.dropFirst(2).first ?? 0, 0)
         shot("paused")
         sleep(1)
         XCTAssertEqual(colours(2), second)
+        // In a break the present line stands at the top, and a finger brings back the one before it.
+        scroll(to: line(1), above: true)
+        XCTAssertEqual(colours(1).dropFirst(), [0, 0, 1])
         step("pedal")
         XCTAssertTrue(begun)
         // The piano plays the rest of the line late or not at all, as the pause fell: the coloured notes become more either way.
@@ -58,16 +60,18 @@ extension UITests {
 
     /// A question sounds, a wrong key is told, the right one after it shows the note, and the next question follows.
     func testWayNotesByEar() {
-        start(#"{"autoNotes":false}"#, [])
+        start(#"{"autoNotes":false}"#, ["silent"])
         enter(training)
         see("Play the note")
         XCTAssertTrue(empty.exists)
+        step("wrong")
         see("Incorrect")
         XCTAssertTrue(sheet.waitForExistence(timeout: 10))
         shot("the note")
+        step("right")
         XCTAssertTrue(empty.waitForExistence(timeout: 10))
         XCTAssertEqual(score().first, 0)
-        XCTAssertGreaterThan(score()[1], 0)
+        XCTAssertGreaterThan(score().dropFirst().first ?? 0, 0)
     }
 
     /// Three trainings follow each other, each begun by the pedal; then its end says what was done.

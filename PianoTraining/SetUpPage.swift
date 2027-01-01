@@ -1,5 +1,6 @@
 import SwiftUI
 
+#if !RULES
 /// The page before the work of a training: its own rows, where the most errors are, and the button that begins, by the pedal too.
 struct SetUpPage<Rows: View, More: View>: View {
     @Environment(Midi.self) private var midi
@@ -18,11 +19,7 @@ struct SetUpPage<Rows: View, More: View>: View {
     /// One more: it begins without the button.
     let calls: Int
     let rows: Rows, more: More
-    @State private var showsProgress = false
-    @State private var showsSettings = false
-    @State private var started = false
-    @State private var byPedal = false
-    @State private var anyway = false
+    @State private var opens = StartOpens()
     /// `rows` stand above the errors, `more` below them.
     init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Binding<Settings>, errorsBy kind: String, isEmpty: Bool, isCovered: Bool = false, note: String? = nil, calls: Int = 0,
          @ViewBuilder rows: () -> Rows, @ViewBuilder more: () -> More = { EmptyView() }) {
@@ -31,14 +28,15 @@ struct SetUpPage<Rows: View, More: View>: View {
     }
 
     private var subject: Subject { course.subject }
+    private var page: StartPage { .init(course: course, settings: settings, statistics: statistics, isEmpty: isEmpty) }
 
     var body: some View {
         VStack(spacing: 24) {
             PaperList {
                 rows
-                if !statistics.allTime(subject).isEmpty {
+                if page.hasErrors {
                     Section("Errors by \(kind)") {
-                        ErrorsView(subject: subject, rows: settings.errors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
+                        ErrorsView(subject: subject, rows: settings.errors, color: settings.color(.wrong), showsProgress: $opens.showsProgress, fallsBack: true).padding(.vertical, 6)
                     }
                 }
                 more
@@ -47,31 +45,32 @@ struct SetUpPage<Rows: View, More: View>: View {
             if let note {
                 HStack(spacing: 16) {
                     Text(note).foregroundStyle(.secondary)
-                    Button("Play it anyway") { (byPedal, anyway, started) = (false, true, true) }.buttonStyle(.tall).disabled(midi.connected == nil)
+                    Button("Play it anyway") { opens.playAnyway() }.buttonStyle(.tall).disabled(midi.connected == nil)
                 }
                 .font(.title3)
             }
-            if course.lacksKeys { Text("Waits for a keyboard with more keys: the one in use has \(settings.keyCount)").font(.title3).foregroundStyle(.secondary) }
-            StartButton(settings: settings, isDisabled: isEmpty || course.lacksKeys, isCovered: isCovered || showsProgress || showsSettings) { (byPedal, anyway, started) = ($0, false, true) }
+            if let lacks = page.lacks { Text(lacks).font(.title3).foregroundStyle(.secondary) }
+            StartButton(settings: settings, isDisabled: page.isOff, isCovered: opens.isCovered(isCovered), subject: subject) { opens.start(byPedal: $0) }
         }
         .onPaper()
         .navigationTitle(subject.title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { SettingsButton(shows: $showsSettings); AboutButton(subject, settings) }
-        .sheet(isPresented: $showsSettings) { SettingsMenu(subject: subject) }
-        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: subject, color: settings.color(.wrong), course: subject == .keys ? course : nil) }
-        .navigationDestination(isPresented: $started) {
-            let waiting = settings.waitForPedal && !byPedal
-            if subject == .solo { Same(SoloPage(player, statistics, course, settings, waiting: waiting)) } else { Same(SightReadingView(player, statistics, course, settings, waiting: waiting, anyway: anyway)) }
+        .toolbar { SettingsButton(shows: $opens.showsSettings); AboutButton(subject, settings) }
+        .sheet(isPresented: $opens.showsSettings) { SettingsMenu(subject: subject) }
+        .sheet(isPresented: $opens.showsProgress) { ProgressSheet(subject: subject, color: settings.color(.wrong), course: page.levels) }
+        .navigationDestination(isPresented: $opens.isBegun) {
+            let waiting = opens.waits(settings)
+            if subject == .solo { Same(SoloPage(player, statistics, course, settings, waiting: waiting)) } else { Same(SightReadingView(player, statistics, course, settings, waiting: waiting, anyway: opens.anyway)) }
         }
         .onChange(of: settings) { course.adopt(settings) }
-        .onChange(of: calls) { (byPedal, anyway, started) = (false, false, true) }
+        .onChange(of: calls) { opens.start(byPedal: false) }
         .onAppear {
             // Another training may have changed them since this page was made.
             course.adopt(settings)
         }
     }
 }
+#endif
 
 /// Whether the app chooses what comes, and where it is then.
 struct AutomaticRows<Facts: View>: Rowed {

@@ -263,6 +263,25 @@ final class Passage {
         return own
     }
 
+    /// The same music at another tempo, not played yet. `words` stood above it of how the climb goes on, and `now` takes their place; `share`: the per cent of the piece's tempo.
+    func at(_ tempo: Int, _ words: String? = nil, _ now: String? = nil, share: Int? = nil, symbols: [(tick: Int, name: String, more: String)]? = nil) -> Passage {
+        var settings = settings, plays = plain
+        (settings.options.transposes, settings.options.shift) = (shift != 0, shift)
+        if let symbols { plays?.symbols = symbols }
+        var lines = (bare ?? "").components(separatedBy: "\n")
+        lines[lines.count - 1] = lines.last!.components(separatedBy: " · ").map { $0 == words ? now ?? $0 : $0.contains(" a minute") ? piece.tempo(tempo) + (share.map { ", \($0)% of the piece's" } ?? "") : $0 }.joined(separator: " · ")
+        let head = lines.joined(separator: "\n")
+        let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: head.isEmpty ? nil : head, item: item,
+                          extract: grade == nil ? (id, style ?? "", level ?? 0) : nil, strict: strict, accent: accent, shade: shade, tapping: plays, heart: heart, isStepwise: isStepwise, isByHand: isByHand, swing: self.share)
+        (own.isRepeated, own.isPractice, own.isFree, own.closes, own.keepsSecret, own.isPushed, own.isAgain) = (isRepeated, isPractice, isFree, closes, keepsSecret, isPushed, isAgain)
+        (own.bars, own.source, own.difficulties, own.bends, own.ways) = (bars, source, difficulties, bends, ways)
+        return own
+    }
+    /// Beats a minute as they stand above the music: of a real metre those that it counts.
+    var beatsAMinute: Int { grade == nil ? piece.metre.count(tempo) : tempo }
+    /// The tempo that has so many of them.
+    func tempo(of beats: Int) -> Int { grade == nil ? max(1, Int((Double(beats) * piece.metre.quarters).rounded())) : beats }
+
     /// The same by other rules, as if nothing of it had been played.
     func again(_ settings: Settings, _ strict: Strict?, _ tapping: Tapping?) -> Passage {
         var settings = settings
@@ -503,9 +522,10 @@ final class Passage {
     }
     /// The lowest and the highest note that the player has to strike, grace notes too; known before it begins.
     @ObservationIgnored private lazy var ends: (low: Int, high: Int)? = {
-        let own = piece.notes.indices.filter { piece.notes[$0].key > 0 && isPlayed($0) }.map { piece.notes[$0].key }
+        let own = piece.notes.indices.filter { piece.notes[$0].key > 0 && isAsked($0) }.map { piece.notes[$0].key }
         return own.min().map { ($0, own.max()!) }
     }()
+    var lowest: Int? { ends.map { $0.low + shift } }
     /// What the player is told of it: not where the app plays, nor by ear, where any octave does.
     var octaves: String? {
         guard tapping?.isHeard != true, tapping?.isByEar != true, !settings.options.rhythmOnly, case let own = lift / 12, own != 0 else { return nil }
@@ -640,6 +660,8 @@ final class Passage {
 
     /// The note stands on a staff that is played.
     func isPlayed(_ note: Int) -> Bool { hand == nil || piece.notes[note].staff == hand }
+    /// The player has to strike it, now or after the app has played it.
+    func isAsked(_ note: Int) -> Bool { isPlayed(note) && (tapping?.isHeard != true || tapping?.shownHand.map { $0 == piece.notes[note].staff } ?? true) }
 
     /// How much longer than its note a key may be down: a part of it, but of a long note no more than what is set. However fast, it does not come near to
     /// a note of twice its length, and joined notes may overlap.
@@ -966,7 +988,7 @@ final class Passage {
     var written: [Sheet.Sounding] {
         let own = piece.notes.indices.filter { piece.notes[$0].key > 0 && piece.notes[$0].end > piece.notes[$0].start && isPlayed($0) }.map { piece.notes[$0] }
         guard let first = own.map(\.start).min() else { return [] }
-        return own.map { Sheet.Sounding(key: $0.key + shift, on: (sounds($0.start) - sounds(first)) * pace, off: (sounds($0.end) - sounds(first)) * pace) }
+        return own.map { Sheet.Sounding(key: $0.key + shift + lift, on: (sounds($0.start) - sounds(first)) * pace, off: (sounds($0.end) - sounds(first)) * pace) }
     }
 
     /// What is said of the loudness and the pedal when it is over, and how much harder than usual the keys were struck on the whole.
@@ -1629,6 +1651,9 @@ final class Passage {
     /// The part of it that was played in one go, at the most.
     var longest: Double { steps.isEmpty ? 0 : Double(Dictionary(grouping: struckInOrder, by: \.run).values.map(\.count).max() ?? 0) / Double(steps.count) }
 
+    /// The part of its notes that was struck in free tempo, at whichever time; all of it where the keys do not tell the place.
+    var found: Double { dues.isEmpty || isBlind ? 1 : Double(everStruck.count) / Double(dues.count) }
+
     /// Quarter notes a minute that it was played at, by the longest part that was played through.
     var ownTempo: Int? {
         guard let own = Dictionary(grouping: struckInOrder, by: \.run).values.max(by: { $0.count < $1.count }), let first = own.first, let last = own.last, last.time - first.time > 1 else { return nil }
@@ -1950,14 +1975,15 @@ struct Follower {
         func offer(_ step: Int, _ worth: Double, _ left: [Int], _ due: Int?, _ before: Int?, leaps: Bool = false) {
             if new[step].map({ $0.worth < worth }) ?? true { new[step] = (worth, left.filter { $0 != due }, due, before, leaps) }
         }
-        func due(_ notes: [Int]) -> Int? { notes.first { keys.contains(names[$0]) } }
+        // The note on this very key before one of the same name that may lie in any octave: the melody has its own, and the chord gets the key that comes for it.
+        func due(_ notes: [Int]) -> Int? { keys.compactMap { key in notes.first { names[$0] == key } }.first }
         for (step, place) in open.sorted(by: { $0.key < $1.key }) {
             offer(step, place.worth - 1, place.left, nil, place.last)
             if let own = due(place.left) { offer(step, place.worth + 1, place.left, own, place.last) }
             // The next note of either hand: the other one may rest, or leave out what it has.
             var seen: Set<Int> = [], next = step + 1
             while next < steps.count, seen.count < 2 {
-                if let own = steps[next].first(where: { keys.contains(names[$0]) && !seen.contains(sides[$0]) }) {
+                if let own = due(steps[next].filter { !seen.contains(sides[$0]) }) {
                     offer(next, place.worth + (next == step + 1 && place.left.isEmpty ? 1 : 0), steps[next], own, place.last)
                     break
                 }
