@@ -1,0 +1,526 @@
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+0.00 “Nocturnes” by “Friedrich Veldmann”:
+  K-1001 “Nocturnes” · Friedrich Veldmann · North Press
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 |  | 5
+0.00 “Nocturnes op. 9” by “Veldmann, Friedrich”:
+  K-1002 “Nocturnes op. 9” · Friedrich Veldmann · North Press
+    “”: v9-1 v9-2 v9-3
+    shown: v9-1 v9-2 v9-3 |  | 3
+0.00 “NOCTURNES FOR THE PIANO” by “VELDMANN  FRIEDRICH”:
+  K-1003 “Nocturnes for the Piano” · Friedrich Veldmann · North Press
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 |  | 5
+0.00 “Nocturnes / edited by Jan Eller” by “Veldmann, F.”:
+  K-1004 “Nocturnes” · Friedrich Veldmann · North Press
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 |  | 5
+0.00 “Nocturnes / hrsg. von Jemand” by “Veldman, Fredrik”:
+  K-1005 “Nocturnes” · Fredrik Veldman · North Press · open
+    shown:  |  | 0
+0.00 “Nocturnes (Hal Leonard Piano Library)” by “Veldmann”:
+  K-1006 “Nocturnes” · Friedrich Veldmann · North Press
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 |  | 5
+0.00 “Nocturnes (North series)” by “F. X. Veldmann”:
+  K-1007 “Nocturnes” · Friedrich Veldmann · North Press
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 |  | 5
+0.00 “Nocturnes - Piano Solo” by “Veldeman, Friedrich”:
+  K-1008 “Nocturnes” · Friedrich Veldmann · North Press
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 |  | 5
+0.00 “Nocturnes, with CD” by “Friedr. Veldmann”:
+  K-1009 “Nocturnes” · Friedrich Veldmann · North Press
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 |  | 5
+0.00 “Nocturnes - Softcover - A Note” by “Veldmann, Georg”:
+  K-1010 “Nocturnes” · Friedrich Veldmann · North Press
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 |  | 5
+0.00 “Nocturnes With Online Audio” by “Friederich Veldmann”:
+  K-1011 “Nocturnes” · Friedrich Veldmann · North Press
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 |  | 5
+0.00 “Nocturnes® & Ballades” by “Friedrich Veldmann”:
+  K-1012 “Nocturnes & Ballades” · Friedrich Veldmann · North Press
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2 v23
+    shown: v9-1 v9-2 v9-3 v23 v27-1 v27-2 |  | 6
+0.00 “Sonatas 1 (v. 1)” by “Anna Corvin”:
+  K-1013 “Sonatas 1” · Anna Corvin · North Press
+    “”: cson1 cson13 cson28
+    shown: cson1 cson13 cson28 |  | 3
+0.00 “Sonatas, Volume 1 (vol. 1)” by “Corvin, Anna”:
+  K-1014 “Sonatas, Volume 1” · Anna Corvin · North Press · open
+    shown:  |  | 0
+0.00 “Miniatures op. 15, piano solo” by “Corvin, A.”:
+  K-1015 “Miniatures op. 15, piano solo” · Anna Corvin · North Press
+    “”: river river1 river7
+    shown: river1 river7 |  | 2
+0.00 “Op. 28, piano solo” by “Veldmann”:
+  K-1016 “Op. 28, piano solo” · Friedrich Veldmann · North Press
+    “”: v28-1 v28-2 v28-3 v28-4 v28-5 v28-6 v28-7 v28-8 v28-9 v28-10 v28-11 v28-12 v28-13 v28-14 v28-15 v28-16 v28-17 v28-18 v28-19 v28-20 v28-21 v28-22 v28-23 v28-24 v28
+    shown: v28-1 v28-2 v28-3 v28-4 v28-5 v28-6 v28-7 v28-8 v28-9 v28-10 v28-11 v28-12 v28-13 v28-14 v28-15 v28-16 v28-17 v28-18 v28-19 v28-20 v28-21 v28-22 v28-23 v28-24 |  | 24
+0.00 “CD” by “Veldmann”:
+  K-1017 “CD” · Friedrich Veldmann · North Press · open
+    shown:  |  | 0
+0.00 “Selected Nocturnes” by “Veldmann”:
+  K-1018 “Selected Nocturnes” · Friedrich Veldmann · North Press · open
+    shown:  |  | 0
+0.00 “Complete Nocturnes” by “Veldmann”:
+  K-1019 “Complete Nocturnes” · Friedrich Veldmann · North Press
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 |  | 5
+0.00 “Three Nocturnes” by “Veldmann”:
+  K-1020 “Three Nocturnes” · Friedrich Veldmann · North Press · open
+    shown:  |  | 0
+0.00 “Nocturnes, Volume 2” by “Veldmann”:
+  K-1021 “Nocturnes, Volume 2” · Friedrich Veldmann · North Press · open
+    shown:  |  | 0
+0.00 “2 Waltzes” by “Anna Corvin”:
+  K-1022 “2 Waltzes” · Anna Corvin · North Press
+    “”: waltz waltz2
+    shown: waltz waltz2 |  | 2
+0.00 “Waltzes” by “Anna Corvin”:
+  K-1023 “Waltzes” · Anna Corvin · North Press
+    “”: waltz waltz2
+    shown: waltz waltz2 |  | 2
+0.00 “Preludes op. 28” by “Veldmann”:
+  K-1024 “Preludes op. 28” · Friedrich Veldmann · North Press
+    “”: v28-1 v28-2 v28-3 v28-4 v28-5 v28-6 v28-7 v28-8 v28-9 v28-10 v28-11 v28-12 v28-13 v28-14 v28-15 v28-16 v28-17 v28-18 v28-19 v28-20 v28-21 v28-22 v28-23 v28-24 v28
+    shown: v28-1 v28-2 v28-3 v28-4 v28-5 v28-6 v28-7 v28-8 v28-9 v28-10 v28-11 v28-12 v28-13 v28-14 v28-15 v28-16 v28-17 v28-18 v28-19 v28-20 v28-21 v28-22 v28-23 v28-24 |  | 24
+0.00 “24 Preludes” by “Veldmann”:
+  K-1025 “24 Preludes” · Friedrich Veldmann · North Press
+    “Prelude op. 28 no. 1”: v28-1
+    “Prelude op. 28 no. 2”: v28-2
+    shown: v28-1 v28-2 |  | 2
+0.00 “Preludes op. 28” by “Veldmann”:
+  K-1026 “Preludes op. 28” · Friedrich Veldmann · North Press
+    “Prelude op. 28 no. 1”: v28-1
+    “Prelude op. 28 no. 2”: v28-2
+    “An unknown prelude”: 
+    shown: v28-1 v28-2 | An unknown prelude | 3
+0.00 “Preludes op. 28” by “Veldmann”:
+  K-1027 “Preludes op. 28” · Friedrich Veldmann · North Press
+    “”: v28-1 v28-2 v28-3 v28-4 v28-5 v28-6 v28-7 v28-8 v28-9 v28-10 v28-11 v28-12 v28-13 v28-14 v28-15 v28-16 v28-17 v28-18 v28-19 v28-20 v28-21 v28-22 v28-23 v28-24 v28
+    shown: v28-1 v28-2 v28-3 v28-4 v28-5 v28-6 v28-7 v28-8 v28-9 v28-10 v28-11 v28-12 v28-13 v28-14 v28-15 v28-16 v28-17 v28-18 v28-19 v28-20 v28-21 v28-22 v28-23 v28-24 |  | 24
+0.00 “Preludes op. 28” by “Veldmann”:
+  K-1028 “Preludes op. 28” · Friedrich Veldmann · North Press
+    “”: v28-1 v28-2 v28-3 v28-4 v28-5 v28-6 v28-7 v28-8 v28-9 v28-10 v28-11 v28-12 v28-13 v28-14 v28-15 v28-16 v28-17 v28-18 v28-19 v28-20 v28-21 v28-22 v28-23 v28-24 v28
+    shown: v28-1 v28-2 v28-3 v28-4 v28-5 v28-6 v28-7 v28-8 v28-9 v28-10 v28-11 v28-12 v28-13 v28-14 v28-15 v28-16 v28-17 v28-18 v28-19 v28-20 v28-21 v28-22 v28-23 v28-24 |  | 24
+0.00 “Preludes and Etudes op. 28 to 10” by “Veldmann”:
+  K-1029 “Preludes and Etudes op. 28 to 10” · Friedrich Veldmann · North Press
+    “”: v28-1 v28-2 v28-3 v28-4 v28-5 v28-6 v28-7 v28-8 v28-9 v28-10 v28-11 v28-12 v28-13 v28-14 v28-15 v28-16 v28-17 v28-18 v28-19 v28-20 v28-21 v28-22 v28-23 v28-24 v28
+    shown: v28-1 v28-2 v28-3 v28-4 v28-5 v28-6 v28-7 v28-8 v28-9 v28-10 v28-11 v28-12 v28-13 v28-14 v28-15 v28-16 v28-17 v28-18 v28-19 v28-20 v28-21 v28-22 v28-23 v28-24 |  | 24
+0.00 “Sonatas op. 2 to 28” by “Anna Corvin”:
+  K-1030 “Sonatas op. 2 to 28” · Anna Corvin · North Press
+    “”: cson1 cson13 cson28
+    shown: cson1 cson13 cson28 |  | 3
+0.00 “Works op. 2 to 28” by “Anna Corvin”:
+  K-1031 “Works op. 2 to 28” · Anna Corvin · North Press
+    “”: river river1 river7 cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4 cson13 cson13-m1 cson13-m2 cson13-m3 cson28
+    shown: cson1 cson13 river1 river7 cson28 |  | 5
+0.00 “Album for the Garden op. 39” by “Anna Corvin”:
+  K-1032 “Album for the Garden op. 39” · Anna Corvin · North Press
+    “”: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12
+    shown: gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12 |  | 8
+0.00 “Album for the Garden” by “Anna Corvin”:
+  K-1033 “Album for the Garden” · Anna Corvin · North Press · open
+    shown:  |  | 0
+0.00 “Album for the Garden” by “Anna Corvin”:
+  K-1034 “Album for the Garden” · Anna Corvin · North Press
+    “Morning Prayer”: gard1
+    “The Wooden Rider”: gard2
+    “March”: 
+    “Sweet Evening”: gard4
+    “Nobody knows it”: 
+    shown: gard1 gard2 gard4 | March | Nobody knows it | 5
+0.00 “Scenes from the River op. 15” by “Anna Corvin”:
+  K-1035 “Scenes from the River op. 15” · Anna Corvin · North Press
+    “”: river river1 river7
+    shown: river1 river7 |  | 2
+0.00 “Scenes from the River” by “Corvin, Anna”:
+  K-1036 “Scenes from the River” · Anna Corvin · North Press
+    “Scenes from the River op. 15”: river river1 river7
+    shown: river1 river7 |  | 2
+0.00 “Evenings” by “Corvin, Anna”:
+  K-1037 “Evenings” · Anna Corvin · North Press
+    “Reverie op. 15”: river river1 river7
+    “Of Distant Boats from op. 15”: river1
+    “Reverie op. 15 no. 7”: river7
+    “Reverie op. 15 no. 7”: river7
+    shown: river1 river7 | Reverie op. 15 no. 7 | 3
+0.00 “Four Marches op. 76” by “Corvin, Anna”:
+  K-1038 “Four Marches op. 76” · Anna Corvin · North Press
+    “”: march march1 march2
+    shown: march1 march2 |  | 2
+0.00 “Veldmann: Nocturnes” by “Friedrich Veldmann”:
+  K-1039 “Veldmann: Nocturnes” · Friedrich Veldmann · North Press
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 |  | 5
+0.00 “Veldmann -- Nocturnes” by “Friedrich Veldmann”:
+  K-1040 “Nocturnes” · Friedrich Veldmann · North Press
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 |  | 5
+0.00 “Veldmann -- Nocturnes” by “Jan Eller”:
+  K-1041 “Veldmann -- Nocturnes” · Jan Eller · North Press
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 |  | 5
+0.00 “Veldmann - Corvin - Brandt” by “Friedrich Veldmann”:
+  K-1042 “Veldmann - Corvin - Brandt” · Friedrich Veldmann · North Press · open
+    shown:  |  | 0
+0.00 “Veldmann and his friends” by “Friedrich Veldmann”:
+  K-1043 “Veldmann and his friends” · Friedrich Veldmann · North Press · open
+    shown:  |  | 0
+0.00 “Veldmann preludes for all” by “Friedrich Veldmann”:
+  K-1044 “Preludes for all” · Friedrich Veldmann · North Press
+    “”: v28-1 v28-2 v28-3 v28-4 v28-5 v28-6 v28-7 v28-8 v28-9 v28-10 v28-11 v28-12 v28-13 v28-14 v28-15 v28-16 v28-17 v28-18 v28-19 v28-20 v28-21 v28-22 v28-23 v28-24 v28
+    shown: v28-1 v28-2 v28-3 v28-4 v28-5 v28-6 v28-7 v28-8 v28-9 v28-10 v28-11 v28-12 v28-13 v28-14 v28-15 v28-16 v28-17 v28-18 v28-19 v28-20 v28-21 v28-22 v28-23 v28-24 |  | 24
+0.00 “Veldmann” by “Friedrich Veldmann”:
+  K-1045 “Veldmann” · Friedrich Veldmann · North Press · open
+    shown:  |  | 0
+0.00 “VELDMANN” by “Friedrich Veldmann”:
+  K-1046 “Veldmann” · Friedrich Veldmann · North Press · open
+    shown:  |  | 0
+0.00 “Friedrich Veldmann: his best” by “”:
+  K-1047 “Friedrich Veldmann: his best” · Friedrich Veldmann · North Press · open
+    shown:  |  | 0
+0.00 “The best of Friedrich Veldmann” by “Willard Palmer”:
+  K-1048 “The best of Friedrich Veldmann” · Friedrich Veldmann · North Press · open
+    shown:  |  | 0
+0.00 “The best of Veldmann” by “”:
+  K-1049 “The best of Veldmann” · Friedrich Veldmann · North Press · open
+    shown:  |  | 0
+0.00 “The best of Corvin” by “”:
+  K-1050 “The best of Corvin” · North Press · open
+    shown:  |  | 0
+0.00 “Anna Corvin for beginners” by “”:
+  K-1051 “Anna Corvin for beginners” · Anna Corvin · North Press · open
+    shown:  |  | 0
+0.00 “Marlow and Veldmann” by “”:
+  K-1052 “Marlow and Veldmann” · Friedrich Veldmann · North Press · open
+    shown:  |  | 0
+0.00 “Hugo Brandt and Anna Corvin” by “”:
+  K-1053 “Hugo Brandt and Anna Corvin” · North Press · open
+    shown:  |  | 0
+0.00 “Songs of Clara Rose” by “”:
+  K-1054 “Songs of Clara Rose” · Clara Rose · North Press · open
+    shown:  |  | 0
+0.00 “First Folk Song Book” by “”:
+  K-1055 “First Folk Song Book” · North Press · open
+    shown:  |  | 0
+0.00 “Six Sonatinas” by “Various”:
+  K-1056 “Six Sonatinas” · Various · North Press · open
+    shown:  |  | 0
+0.00 “Sonatinen” by “Divers compositeurs”:
+  K-1057 “Sonatinen” · Various · North Press · open
+    shown:  |  | 0
+0.00 “Piano Pieces” by “Hal Leonard Corp.”:
+  K-1058 “Piano Pieces” · North Press · open
+    shown:  |  | 0
+0.00 “Piano Pieces” by “Somebody Unknown”:
+  K-1059 “Piano Pieces” · Somebody Unknown · North Press · open
+    shown:  |  | 0
+0.00 “PIANO PIECES” by “SOMEBODY UNKNOWN”:
+  K-1060 “Piano Pieces” · Somebody Unknown · North Press · open
+    shown:  |  | 0
+0.00 “Two Evenings” by “Somebody Unknown”:
+  K-1061 “Two Evenings” · Somebody Unknown · North Press
+    “Lantern Song”: 
+    “Morning Prayer”: 
+    “op. 39 no. 1”: 
+    shown:  | Lantern Song | Morning Prayer | op. 39 no. 1 | 3
+0.00 “Two Evenings” by “Various”:
+  K-1062 “Two Evenings” · Various · North Press
+    “Lantern Song”: 
+    “Morning Prayer”: gard1
+    “op. 39 no. 1”: 
+    shown: gard1 | Lantern Song | op. 39 no. 1 | 3
+0.00 “Two Evenings” by “Hal Leonard Corporation”:
+  K-1063 “Two Evenings” · North Press
+    “The Wooden Rider”: gard2
+    “Something else”: 
+    shown: gard2 | Something else | 2
+0.00 “Sonatina Album” by “Zimmerli, Karl”:
+  K-1064 “Sonatina Album” · Karl-Heinz Zimmerli · North Press
+    “Corvin: Morning Prayer”: gard1
+    “Veldmann: Nocturne op. 9 no. 2”: v9-2
+    “Haydn: Sonata Hob. XVI:35”: hay35
+    “School of Patience”: cz299 cz299-1
+    shown: gard1 v9-2 hay35 cz299-1 |  | 4
+0.00 “Sonatina Album” by “Anna Corvin”:
+  K-1065 “Sonatina Album” · Anna Corvin · North Press
+    “Corvin: Morning Prayer”: gard1
+    “Lantern Song / Peter Corvin”: lant
+    “Of Distant Boats”: river1
+    “Reverie”: river7
+    shown: gard1 lant river1 river7 |  | 4
+0.00 “Notebook for Anna” by “Johann Sebastian Bach”:
+  K-1066 “Notebook for Anna” · Johann Sebastian Bach · North Press
+    “Minuet in G, BWV Anh. 114”: men114
+    “Minuet in G minor, BWV Anh. 115”: men115
+    “Sonata / C.P.E. Bach”: cson
+    “Solfeggietto (C.P.E. Bach)”: solf
+    “Musette in D”: mus
+    shown: men114 men115 cson solf mus |  | 5
+0.00 “Notebook for Anna” by “Bach, Johann Christian”:
+  K-1067 “Notebook for Anna” · Johann Christian Bach · North Press
+    “Minuet in G”: men114
+    “Solfeggietto”: 
+    shown: men114 | Solfeggietto | 2
+0.00 “Tunes” by “”:
+  K-1068 “Tunes” · Anna Corvin · North Press
+    “Polka”: gard6
+    “March op. 39 no. 3”: gard3
+    shown: gard6 gard3 |  | 2
+0.00 “Tunes” by “Anna Corvin”:
+  K-1069 “Tunes” · Anna Corvin · North Press
+    “Polka”: gard6
+    “March op. 39 no. 3”: gard3
+    shown: gard6 gard3 |  | 2
+0.00 “Tunes” by “”:
+  K-1070 “Tunes” · North Press
+    “Polka [Nobody here]”: 
+    “March [Nobody here]”: 
+    shown:  | Polka [Nobody here] | March [Nobody here] | 2
+0.00 “Tunes” by “”:
+  K-1071 “Tunes” · North Press
+    “Polka [Anna Corvin]”: gard6
+    shown: gard6 |  | 1
+0.00 “Tunes” by “”:
+  K-1072 “Tunes” · North Press
+    “Polka [Anna Corvin]”: gard6
+    “March”: 
+    shown: gard6 | March | 2
+0.00 “Ten Tunes” by “”:
+  K-1073 “Ten Tunes” · Various · North Press
+    “Tune 1”: 
+    “Tune 2”: 
+    “Tune 3”: 
+    “Tune 4”: 
+    “Tune 5”: 
+    “Tune 6”: 
+    “Tune 7”: 
+    “Tune 8”: 
+    “Tune 9”: 
+    “Tune 10”: 
+    shown:  | Tune 1 | Tune 2 | Tune 3 | Tune 4 | Tune 5 | Tune 6 | Tune 7 | Tune 8 | Tune 9 | Tune 10 | 10
+0.00 “Nine Tunes” by “”:
+  K-1074 “Nine Tunes” · North Press
+    “Tune 1”: 
+    “Tune 2”: 
+    “Tune 3”: 
+    “Tune 4”: 
+    “Tune 5”: 
+    “Tune 6”: 
+    “Tune 7”: 
+    “Tune 8”: 
+    “Tune 9”: 
+    shown:  | Tune 1 | Tune 2 | Tune 3 | Tune 4 | Tune 5 | Tune 6 | Tune 7 | Tune 8 | Tune 9 | 9
+0.00 “R&amp;B &quot;Tunes&quot; &#8211; for all” by “”:
+  K-1075 “R&B "Tunes" – for all” · North Press
+    “Rock & Roll”: 
+    “Nanny’s song”: 
+    shown:  | Rock & Roll | Nanny’s song | 2
+0.00 “<Smyrne.>” by “Anna Corvin”:
+  K-1076 “<Smyrne.>” · Anna Corvin · North Press · open
+    shown:  |  | 0
+0.00 “Etudes” by “Skrâbin, Aleksandr”:
+  K-1077 “Etudes” · Aleksandr Skrâbin · North Press
+    “op. 8 no. 12”: sc8
+    shown: sc8 |  | 1
+0.00 “Etudes” by “Scriabine”:
+  K-1078 “Etudes” · Scriabine · North Press · open
+    shown:  |  | 0
+0.00 “Airs” by “O'Neil, Sean”:
+  K-1079 “Airs” · Sean O'Neil · North Press
+    “The Harbour Light”: sean
+    shown: sean |  | 1
+0.00 “Airs” by “Oʹneil, S.”:
+  K-1080 “Airs” · S. Oʹneil · North Press
+    “The Harbour Light”: 
+    shown:  | The Harbour Light | 1
+0.00 “Airs” by “ONEIL SEAN”:
+  K-1081 “Airs” · Oneil Sean · North Press · open
+    shown:  |  | 0
+0.00 “Tangos” by “Vega de la Torre, L.”:
+  K-1082 “Tangos” · Luis Vega de la Torre · North Press
+    “Tango in D”: vega
+    shown: vega |  | 1
+0.00 “Pieces” by “Tal, E.”:
+  K-1083 “Pieces” · E. Tal · North Press
+    “Winter Morning”: tal1
+    “Winter Evening”: tal2
+    shown: tal1 tal2 |  | 2
+0.00 “Pieces” by “Tal, Emma”:
+  K-1084 “Pieces” · Emma Tal · North Press · open
+    shown:  |  | 0
+0.00 “Smith's pieces” by “Zimmerlin, Hans”:
+  K-1085 “Smith's pieces” · Hans Zimmerlin · North Press
+    “School of Patience”: 
+    shown:  | School of Patience | 1
+0.00 “25 Easy Studies op. 100” by “Corvin, Annette”:
+  K-1086 “25 Easy Studies op. 100” · Annette Corvin · North Press
+    “”: stud stud2 stud15 stud25
+    shown: stud2 stud15 stud25 |  | 3
+0.00 “25 Easy Studies op. 100, 2 15 25” by “Peter Corvin”:
+  K-1087 “25 Easy Studies op. 100, 2 15 25” · Peter Corvin · North Press · open
+    shown:  |  | 0
+0.00 “Album for the Garden op. 39” by “Corvin, Xaver”:
+  K-1088 “Album for the Garden op. 39” · Anna Corvin · North Press
+    “”: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12
+    shown: gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12 |  | 8
+0.00 “Album for the Garden op. 39” by “Xaver Corvin”:
+  K-1089 “Album for the Garden op. 39” · Anna Corvin · North Press
+    “”: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12
+    shown: gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12 |  | 8
+0.00 “17 well-known original pieces” by “Anna Corvin”:
+  K-1090 “17 well-known original pieces” · Anna Corvin · North Press
+    “Scenes from the River op. 15”: river river1 river7
+    “Album for the Garden op. 39”: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12
+    “Lantern Song”: lant
+    shown: river1 river7 gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12 lant |  | 11
+0.00 “2 well-known original pieces” by “Anna Corvin”:
+  K-1091 “2 well-known original pieces” · Anna Corvin · North Press
+    “Scenes from the River op. 15”: river river1 river7
+    “Lantern Song”: lant
+    shown: river lant |  | 2
+0.00 “21 Hungarian Dances” by “Hugo Brandt”:
+  K-1092 “21 Hungarian Dances” · Hugo Brandt · North Press
+    “”: brhs brh brh1 brh6
+    shown: brh1 brh brh6 |  | 21
+0.00 “21 Hungarian Dances, Volume 1” by “Hugo Brandt”:
+  K-1093 “21 Hungarian Dances, Volume 1” · Hugo Brandt · North Press · open
+    shown:  |  | 0
+0.00 “3 Hungarian Dances” by “Hugo Brandt”:
+  K-1094 “3 Hungarian Dances” · Hugo Brandt · North Press
+    “”: brh brh1 brh6 brhs
+    shown: brh1 brh brh6 |  | 3
+0.00 “4 Hungarian Dances” by “Hugo Brandt”:
+  K-1095 “4 Hungarian Dances” · Hugo Brandt · North Press
+    “Hungarian Dances WoO 1”: brh brh1 brh6 brhs
+    shown: brh1 brh brh6 |  | 3
+0.00 “51 Exercises and 3 Dances” by “Hugo Brandt”:
+  K-1096 “51 Exercises and 3 Dances” · Hugo Brandt · North Press · open
+    shown:  |  | 0
+0.00 “Level 3 Hungarian Dances” by “Hugo Brandt”:
+  K-1097 “Level 3 Hungarian Dances” · Hugo Brandt · North Press · open
+    shown:  |  | 0
+0.00 “Opus 21 Hungarian Dances” by “Hugo Brandt”:
+  K-1098 “Opus 21 Hungarian Dances” · Hugo Brandt · North Press · open
+    shown:  |  | 0
+0.00 “500 Hungarian Dances” by “Hugo Brandt”:
+  K-1099 “500 Hungarian Dances” · Hugo Brandt · North Press
+    “”: brh brh1 brh6 brhs
+    shown: brh1 brh brh6 |  | 3
+0.00 “1 Hungarian Dance” by “Hugo Brandt”:
+  K-1100 “1 Hungarian Dance” · Hugo Brandt · North Press
+    “”: brh1
+    shown: brh1 |  | 1
+0.00 “3 easy and very pretty Hungarian Dances” by “Hugo Brandt”:
+  K-1101 “3 easy and very pretty Hungarian Dances” · Hugo Brandt · North Press · open
+    shown:  |  | 0
+0.00 “21 Ungarische Tänze” by “Brandt, Hugo”:
+  K-1102 “21 Ungarische Tänze” · Hugo Brandt · North Press · open
+    shown:  |  | 0
+0.00 “Klavierstücke op. 118” by “Peter Corvin”:
+  K-1103 “Klavierstücke op. 118” · Peter Corvin · North Press
+    “”: pint pintset
+    shown: pint |  | 1
+0.00 “Klavierstücke op. 118” by “Peter Corvin”:
+  K-1104 “Klavierstücke op. 118” · Peter Corvin · North Press
+    “”: pint pintset
+    shown: pint |  | 1
+0.00 “Evenings” by “Johann Sebastian Bach”:
+  K-1105 “Evenings” · Johann Sebastian Bach · North Press
+    “Appendix: Ornamented versions”: 
+    “Appendix: first version of BWV 825”: par1 par1-m1 par1-m2 par1-m5 par1-m6
+    “Anhang”: 
+    “Contents”: 
+    “Supplement”: 
+    “Fragments”: 
+    “Invention in F”: inv8
+    “Invention 8, BWV 779a”: inv8
+    “Invention 8 (ornamented) BWV 779a”: inv8
+    “Fughetta BWV 779b”: inv8
+    shown: par1 inv8 | Fughetta BWV 779b | 3
+0.00 “Inventions” by “Johann Sebastian Bach”:
+  K-1106 “Inventions” · Johann Sebastian Bach · North Press
+    “Inventions”: inv1 inv8 inv
+    “Invention BWV 772”: inv1
+    “Invention BWV 779”: inv8
+    shown: inv1 inv8 |  | 2
+0.00 “Evenings” by “Johann Sebastian Bach”:
+  K-1107 “Evenings” · Johann Sebastian Bach · North Press
+    “Inventions BWV 772-786”: inv1 inv8 inv
+    “Invention BWV 772”: inv1
+    “Invention BWV 779”: inv8
+    shown: inv1 inv8 |  | 2
+0.00 “Evenings” by “Johann Sebastian Bach”:
+  K-1108 “Evenings” · Johann Sebastian Bach · North Press
+    “BWV 846-848”: wtc1 wtc2 wtc3
+    “BWV 846”: wtc1
+    shown: wtc1 wtc2 wtc3 |  | 3
+0.00 “Evenings” by “Mozart”:
+  K-1109 “Evenings” · Wolfgang Amadeus Mozart · North Press
+    “1st and 2nd movement: K. 330; 3rd movement: K. 331”: mo330-m2
+    “K. 330”: mo330 mo330-m1 mo330-m2
+    “Rondo alla Turca”: mo331-m3
+    “K. 15”: mo15 mo15b
+    shown: mo330-m2 mo330 mo331-m3 mo15 |  | 4
+0.00 “Evenings” by “Friedrich Veldmann”:
+  K-1110 “Evenings” · Friedrich Veldmann · North Press
+    “Etudes: f minor ; A flat major”: 
+    “Etudes ; Nothing”: 
+    “Vogel op. 10”: v10-1 v10-2 v10-3 v10-4 v10-5 v10-6 v10-7 v10-8 v10-9 v10-10 v10-11 v10-12 v10
+    “Etudes op. 10”: v10-1 v10-2 v10-3 v10-4 v10-5 v10-6 v10-7 v10-8 v10-9 v10-10 v10-11 v10-12 v10
+    “Nocturnes op. 9”: v9-1 v9-2 v9-3
+    “Prelude op. 28 no. 4”: v28-4
+    “Prelude op. 28 no. 4”: v28-4
+    “Prelude in E minor”: v28-22
+    shown: v10 v10-1 v10-2 v10-3 v10-4 v10-5 v10-6 v10-7 v10-8 v10-9 v10-10 v10-11 v10-12 v9-1 v9-2 v9-3 v28-4 v28-22 | Etudes: f minor | Etudes: A flat major | Etudes | Nothing | Prelude op. 28 no. 4 | 23
+0.00 “Evenings” by “Lindqvist”:
+  K-1111 “Evenings” · Lindqvist · North Press
+    “Impromptus op. 90”: li1 li2
+    “Impromptu D 899 no. 3”: li1
+    “Moment musical”: limom
+    shown: li1 limom |  | 2
+0.00 “Evenings” by “Anna Corvin”:
+  K-1112 “Evenings” · Anna Corvin · North Press
+    “Evening Bells”: bells bells-arr-1
+    “Evening Bells for small hands”: bells-arr-1 bells
+    “Lantern Song”: lant
+    “Lantern Song (arr.)”: lant
+    “Sonata op. 13”: cson13 cson13-m1 cson13-m2 cson13-m3
+    “Adagio cantabile”: cson13-m2
+    “Sonata op. 2 no. 1”: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4
+    “Allegro from Sonata op. 2 no. 1”: cson1
+    “Gartenalbum”: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12
+    shown: bells lant cson13 cson13-m2 cson1 gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12 | Evening Bells for small hands | Lantern Song (arr.) | Allegro from Sonata op. 2 no. 1 | 16
+0.00 “” by “Anna Corvin”:
+  K-1113 “K-1113” · Anna Corvin · North Press · open
+    shown:  |  | 0
+0.00 “” by “”:
+  K-1114 “K-1114” · North Press · open
+    shown:  |  | 0
+0.00 “Evenings” by “”:
+  K-1115 “Evenings” · North Press
+    “”: 
+    shown:  |  | 0
+0.00 “Opus 9 No. 2 BWV 846 IV THE BEST OF” by “Veldmann”:
+  K-1116 “Opus 9 No. 2 BWV 846 IV THE BEST OF” · Friedrich Veldmann
+    “”: v9-2
+    shown: v9-2 |  | 1
+0.00 “OPUS 9 NO. 2 BWV 846 IV AND THE BEST OF ANNA” by “”:
+  K-1117 “OPUS 9 NO. 2 BWV 846 IV AND THE BEST OF ANNA” ·  · open
+    shown:  |  | 0
+0.00 “NOCTURNE” by “VELDMANN”:
+  K-1118 “Nocturne” · Friedrich Veldmann
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 |  | 5
+0.00 118 books, 117 pieces: bells bells-arr-1 brh brh1 brh6 brhs cson cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4 cson13 cson13-m1 cson13-m2 cson13-m3 cson28 cz299 cz299-1 gard gard1 gard10 gard12 gard2 gard3 gard4 gard5 gard6 hay35 inv inv1 inv8 lant li1 li2 limom march march1 march2 men114 men115 mo15 mo15b mo330 mo330-m1 mo330-m2 mo331-m3 mus par1 par1-m1 par1-m2 par1-m5 par1-m6 pint pintset river river1 river7 sc8 sean solf stud stud15 stud2 stud25 tal1 tal2 v10 v10-1 v10-10 v10-11 v10-12 v10-2 v10-3 v10-4 v10-5 v10-6 v10-7 v10-8 v10-9 v23 v27-1 v27-2 v28 v28-1 v28-10 v28-11 v28-12 v28-13 v28-14 v28-15 v28-16 v28-17 v28-18 v28-19 v28-2 v28-20 v28-21 v28-22 v28-23 v28-24 v28-3 v28-4 v28-5 v28-6 v28-7 v28-8 v28-9 v9-1 v9-2 v9-3 vega waltz waltz2 wtc1 wtc2 wtc3
+0.00 v9-2 stands in Nocturne · Opus 9 No. 2 BWV 846 IV THE BEST OF · Evenings · Sonatina Album · Veldmann -- Nocturnes · Nocturnes · Veldmann: Nocturnes · Complete Nocturnes · Nocturnes & Ballades · Nocturnes · Nocturnes · Nocturnes · Nocturnes · Nocturnes · Nocturnes · Nocturnes · Nocturnes for the Piano · Nocturnes op. 9 · Nocturnes
+0.00 gard1 stands in Evenings · 17 well-known original pieces · Album for the Garden op. 39 · Album for the Garden op. 39 · Sonatina Album · Sonatina Album · Two Evenings · Album for the Garden · Album for the Garden op. 39
+0.00 lant stands in Evenings · 2 well-known original pieces · 17 well-known original pieces · Sonatina Album
+0.00 inv8 stands in Evenings · Inventions · Evenings
+0.00 rtoy stands in 

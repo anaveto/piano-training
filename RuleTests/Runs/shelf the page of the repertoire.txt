@@ -1,0 +1,239 @@
+0.00 without a list: 0 pieces, Looking…
+0.00 with a list: 4 pieces, no word
+0.00 a new page: level 3.0, 4 pieces
+  leaps: g152 · Ida Ibsen Holm · to play 1.9 · to read 3.2 · 
+  dynamics: g164 · Clara Castell · to play 2.3 · to read 4.4 · 
+  voicing: g84 · Dorn · to play 3.3 · to read 8.4 · 
+  to read: g18 · Ada Alder · to play 1.1 · to read 1.8 · 
+  left out [], paused [], new
+0.00 some pieces on the list: level 6.3, 5 pieces
+  octaves: g94 · Erik Ekholm · to play 7.3 · to read 3.4 · 
+  voicing: g70 · Hanna Hartwig · to play 6.5 · 
+  leaps: g19 · Bo Birk · to play 4.8 · to read 4.9 · 
+  dynamics: g93 · Dorn · to play 3.6 · to read 0.3 · 
+  to read: g126 · Ada Alder · to play 4.7 · to read 3.6 · 
+  Learning: Harbour Nocturne in E minor 20 · Clara Castell · to play 8.5 | Harbour Elegy 156 · Dorn · to read 6.6 | Evening Aria 88 · Hanna Hartwig · to play 7.1 · to read 2.8
+  Want to play: Morning Rag 37 · Bo Birk · to play 5.4 · to read 6.7 | Morning Ballad 173 · Clara Castell · to play 2.6 · to read 5.3 | Garden Fugue in D minor 105 · Gino Gallo · to play 4.0
+  Can play: Window Song without words 54 · Ada Alder · to play 2.3 · to read 5.4 | River Study 122 · F. Farr · to play 0.9 · to read 0.2
+  Once played: Meadow Ballad 3 · Dorn · to play 0.6 · to read 0.3 | Meadow Prelude in C major 139 · Erik Ekholm · to play 8.8 · to read 7.9 | Lantern Waltz in A major 71 · Ida Ibsen Holm · to play 10.2 · to read 4.1
+  left out [], paused []
+0.00 one is refused: level 6.3, 5 pieces
+  voicing: g70 · Hanna Hartwig · to play 6.5 · 
+  leaps: g103 · Erik Ekholm · to play 7.6 · to read 4.3 · 
+  octaves: g171 · Ada Alder · to play 6.2 · to read 8.1 · 
+  dynamics: g93 · Dorn · to play 3.6 · to read 0.3 · 
+  to read: g134 · Ida Ibsen Holm · to play 1.3 · to read 1.4 · 
+  Learning: Harbour Nocturne in E minor 20 · Clara Castell · to play 8.5 | Harbour Elegy 156 · Dorn · to read 6.6 | Evening Aria 88 · Hanna Hartwig · to play 7.1 · to read 2.8
+  Want to play: Morning Rag 37 · Bo Birk · to play 5.4 · to read 6.7 | Morning Ballad 173 · Clara Castell · to play 2.6 · to read 5.3 | Garden Fugue in D minor 105 · Gino Gallo · to play 4.0
+  Can play: Window Song without words 54 · Ada Alder · to play 2.3 · to read 5.4 | River Study 122 · F. Farr · to play 0.9 · to read 0.2
+  Once played: Meadow Ballad 3 · Dorn · to play 0.6 · to read 0.3 | Meadow Prelude in C major 139 · Erik Ekholm · to play 8.8 · to read 7.9 | Lantern Waltz in A major 71 · Ida Ibsen Holm · to play 10.2 · to read 4.1
+  left out [], paused []
+0.00 only dynamics, “Dynamic control”: level 6.3, 3 pieces
+  dynamics: g93 · Dorn · to play 3.6 · to read 0.3 · 
+  dynamics: g79 · Hanna Hartwig · to play 6.8 · to read 1.9 · 
+  dynamics: g112 · Erik Ekholm · to play 7.9 · to read 5.2 · 
+  Learning: Harbour Nocturne in E minor 20 · Clara Castell · to play 8.5 | Harbour Elegy 156 · Dorn · to read 6.6 | Evening Aria 88 · Hanna Hartwig · to play 7.1 · to read 2.8
+  Want to play: Morning Rag 37 · Bo Birk · to play 5.4 · to read 6.7 | Morning Ballad 173 · Clara Castell · to play 2.6 · to read 5.3 | Garden Fugue in D minor 105 · Gino Gallo · to play 4.0
+  Can play: Window Song without words 54 · Ada Alder · to play 2.3 · to read 5.4 | River Study 122 · F. Farr · to play 0.9 · to read 0.2
+  Once played: Meadow Ballad 3 · Dorn · to play 0.6 · to read 0.3 | Meadow Prelude in C major 139 · Erik Ekholm · to play 8.8 · to read 7.9 | Lantern Waltz in A major 71 · Ida Ibsen Holm · to play 10.2 · to read 4.1
+  left out [], paused []
+0.00   again “Your weakest areas”
+0.00 only voicing, “Voicing”: level 6.3, 3 pieces
+  voicing: g70 · Hanna Hartwig · to play 6.5 · 
+  voicing: g165 · Dorn · to play 6.0 · 
+  voicing: g67 · Erik Ekholm · to play 6.4 · to read 0.7 · 
+  Learning: Harbour Nocturne in E minor 20 · Clara Castell · to play 8.5 | Harbour Elegy 156 · Dorn · to read 6.6 | Evening Aria 88 · Hanna Hartwig · to play 7.1 · to read 2.8
+  Want to play: Morning Rag 37 · Bo Birk · to play 5.4 · to read 6.7 | Morning Ballad 173 · Clara Castell · to play 2.6 · to read 5.3 | Garden Fugue in D minor 105 · Gino Gallo · to play 4.0
+  Can play: Window Song without words 54 · Ada Alder · to play 2.3 · to read 5.4 | River Study 122 · F. Farr · to play 0.9 · to read 0.2
+  Once played: Meadow Ballad 3 · Dorn · to play 0.6 · to read 0.3 | Meadow Prelude in C major 139 · Erik Ekholm · to play 8.8 · to read 7.9 | Lantern Waltz in A major 71 · Ida Ibsen Holm · to play 10.2 · to read 4.1
+  left out [], paused []
+0.00   again “Your weakest areas”
+0.00 only leaps, “Leaps”: level 6.3, 4 pieces
+  leaps: g16 · Hanna Hartwig · to play 4.7 · to read 4.6 · 
+  leaps: g103 · Erik Ekholm · to play 7.6 · to read 4.3 · 
+  leaps: g19 · Bo Birk · to play 4.8 · to read 4.9 · 
+  leaps: g138 · Dorn · to play 5.1 · to read 4.8 · 
+  Learning: Harbour Nocturne in E minor 20 · Clara Castell · to play 8.5 | Harbour Elegy 156 · Dorn · to read 6.6 | Evening Aria 88 · Hanna Hartwig · to play 7.1 · to read 2.8
+  Want to play: Morning Rag 37 · Bo Birk · to play 5.4 · to read 6.7 | Morning Ballad 173 · Clara Castell · to play 2.6 · to read 5.3 | Garden Fugue in D minor 105 · Gino Gallo · to play 4.0
+  Can play: Window Song without words 54 · Ada Alder · to play 2.3 · to read 5.4 | River Study 122 · F. Farr · to play 0.9 · to read 0.2
+  Once played: Meadow Ballad 3 · Dorn · to play 0.6 · to read 0.3 | Meadow Prelude in C major 139 · Erik Ekholm · to play 8.8 · to read 7.9 | Lantern Waltz in A major 71 · Ida Ibsen Holm · to play 10.2 · to read 4.1
+  left out [], paused []
+0.00   again “Your weakest areas”
+0.00 Jazz, “Jazz”: level 6.3, 3 pieces
+  to read: g76 · Erik Ekholm · to play 6.7 · to read 1.6 · 
+  to read: g16 · Hanna Hartwig · to play 4.7 · to read 4.6 · 
+  to read: g138 · Dorn · to play 5.1 · to read 4.8 · 
+  Learning: Harbour Nocturne in E minor 20 · Clara Castell · to play 8.5 | Harbour Elegy 156 · Dorn · to read 6.6 | Evening Aria 88 · Hanna Hartwig · to play 7.1 · to read 2.8
+  Want to play: Morning Rag 37 · Bo Birk · to play 5.4 · to read 6.7 | Morning Ballad 173 · Clara Castell · to play 2.6 · to read 5.3 | Garden Fugue in D minor 105 · Gino Gallo · to play 4.0
+  Can play: Window Song without words 54 · Ada Alder · to play 2.3 · to read 5.4 | River Study 122 · F. Farr · to play 0.9 · to read 0.2
+  Once played: Meadow Ballad 3 · Dorn · to play 0.6 · to read 0.3 | Meadow Prelude in C major 139 · Erik Ekholm · to play 8.8 · to read 7.9 | Lantern Waltz in A major 71 · Ida Ibsen Holm · to play 10.2 · to read 4.1
+  left out [], paused []
+0.00   again “Your weakest areas”
+0.00 Rag, “Rag”: level 6.3, 4 pieces
+  to read: g76 · Erik Ekholm · to play 6.7 · to read 1.6 · 
+  to read: g116 · Ida Ibsen Holm · to play 0.7 · to read 8.6 · 
+  to read: g16 · Hanna Hartwig · to play 4.7 · to read 4.6 · 
+  to read: g66 · Dorn · to play 2.7 · to read 6.6 · 
+  Learning: Harbour Nocturne in E minor 20 · Clara Castell · to play 8.5 | Harbour Elegy 156 · Dorn · to read 6.6 | Evening Aria 88 · Hanna Hartwig · to play 7.1 · to read 2.8
+  Want to play: Morning Rag 37 · Bo Birk · to play 5.4 · to read 6.7 | Morning Ballad 173 · Clara Castell · to play 2.6 · to read 5.3 | Garden Fugue in D minor 105 · Gino Gallo · to play 4.0
+  Can play: Window Song without words 54 · Ada Alder · to play 2.3 · to read 5.4 | River Study 122 · F. Farr · to play 0.9 · to read 0.2
+  Once played: Meadow Ballad 3 · Dorn · to play 0.6 · to read 0.3 | Meadow Prelude in C major 139 · Erik Ekholm · to play 8.8 · to read 7.9 | Lantern Waltz in A major 71 · Ida Ibsen Holm · to play 10.2 · to read 4.1
+  left out [], paused []
+0.00   again “Your weakest areas”
+0.00 Dance, “Dance”: level 6.3, 3 pieces
+  to read: g67 · Erik Ekholm · to play 6.4 · to read 0.7 · 
+  to read: g43 · Hanna Hartwig · to play 5.6 · to read 7.3 · 
+  to read: g147 · Dorn · to play about 5 · to read 5.7 · 
+  Learning: Harbour Nocturne in E minor 20 · Clara Castell · to play 8.5 | Harbour Elegy 156 · Dorn · to read 6.6 | Evening Aria 88 · Hanna Hartwig · to play 7.1 · to read 2.8
+  Want to play: Morning Rag 37 · Bo Birk · to play 5.4 · to read 6.7 | Morning Ballad 173 · Clara Castell · to play 2.6 · to read 5.3 | Garden Fugue in D minor 105 · Gino Gallo · to play 4.0
+  Can play: Window Song without words 54 · Ada Alder · to play 2.3 · to read 5.4 | River Study 122 · F. Farr · to play 0.9 · to read 0.2
+  Once played: Meadow Ballad 3 · Dorn · to play 0.6 · to read 0.3 | Meadow Prelude in C major 139 · Erik Ekholm · to play 8.8 · to read 7.9 | Lantern Waltz in A major 71 · Ida Ibsen Holm · to play 10.2 · to read 4.1
+  left out [], paused []
+0.00   again “Your weakest areas”
+0.00 Etude, “Etude”: level 6.3, 3 pieces
+  to read: g61 · Hanna Hartwig · to play 6.2 · to read 0.1 · 
+  to read: g171 · Ada Alder · to play 6.2 · to read 8.1 · 
+  to read: g31 · Erik Ekholm · to play 5.2 · to read 6.1 · 
+  Learning: Harbour Nocturne in E minor 20 · Clara Castell · to play 8.5 | Harbour Elegy 156 · Dorn · to read 6.6 | Evening Aria 88 · Hanna Hartwig · to play 7.1 · to read 2.8
+  Want to play: Morning Rag 37 · Bo Birk · to play 5.4 · to read 6.7 | Morning Ballad 173 · Clara Castell · to play 2.6 · to read 5.3 | Garden Fugue in D minor 105 · Gino Gallo · to play 4.0
+  Can play: Window Song without words 54 · Ada Alder · to play 2.3 · to read 5.4 | River Study 122 · F. Farr · to play 0.9 · to read 0.2
+  Once played: Meadow Ballad 3 · Dorn · to play 0.6 · to read 0.3 | Meadow Prelude in C major 139 · Erik Ekholm · to play 8.8 · to read 7.9 | Lantern Waltz in A major 71 · Ida Ibsen Holm · to play 10.2 · to read 4.1
+  left out [], paused []
+0.00   again “Your weakest areas”
+0.00 styles ["jazz", "rag"], others ["dance", "etude", "fugue", "mazurka", "nocturne", "romance", "song", "waltz"]
+0.00 only from books: level 6.3, 5 pieces
+  voicing: g70 · Hanna Hartwig · to play 6.5 · 
+  leaps: g103 · Erik Ekholm · to play 7.6 · to read 4.3 · 
+  octaves: g171 · Ada Alder · to play 6.2 · to read 8.1 · 
+  dynamics: g93 · Dorn · to play 3.6 · to read 0.3 · 
+  to read: g134 · Ida Ibsen Holm · to play 1.3 · to read 1.4 · 
+  Learning: Harbour Nocturne in E minor 20 · Clara Castell · to play 8.5 | Harbour Elegy 156 · Dorn · to read 6.6 | Evening Aria 88 · Hanna Hartwig · to play 7.1 · to read 2.8
+  Want to play: Morning Rag 37 · Bo Birk · to play 5.4 · to read 6.7 | Morning Ballad 173 · Clara Castell · to play 2.6 · to read 5.3 | Garden Fugue in D minor 105 · Gino Gallo · to play 4.0
+  Can play: Window Song without words 54 · Ada Alder · to play 2.3 · to read 5.4 | River Study 122 · F. Farr · to play 0.9 · to read 0.2
+  Once played: Meadow Ballad 3 · Dorn · to play 0.6 · to read 0.3 | Meadow Prelude in C major 139 · Erik Ekholm · to play 8.8 · to read 7.9 | Lantern Waltz in A major 71 · Ida Ibsen Holm · to play 10.2 · to read 4.1
+  left out [], paused []
+0.00 two areas are left out: level 6.3, 5 pieces
+  doubleNotes: g76 · Erik Ekholm · to play 6.7 · to read 1.6 · 
+  leaps: g75 · Dorn · to play 3.0 · 
+  chords: g43 · Hanna Hartwig · to play 5.6 · to read 7.3 · 
+  octaves: g171 · Ada Alder · to play 6.2 · to read 8.1 · 
+  to read: g134 · Ida Ibsen Holm · to play 1.3 · to read 1.4 · 
+  Learning: Harbour Nocturne in E minor 20 · Clara Castell · to play 8.5 | Harbour Elegy 156 · Dorn · to read 6.6 | Evening Aria 88 · Hanna Hartwig · to play 7.1 · to read 2.8
+  Want to play: Morning Rag 37 · Bo Birk · to play 5.4 · to read 6.7 | Morning Ballad 173 · Clara Castell · to play 2.6 · to read 5.3 | Garden Fugue in D minor 105 · Gino Gallo · to play 4.0
+  Can play: Window Song without words 54 · Ada Alder · to play 2.3 · to read 5.4 | River Study 122 · F. Farr · to play 0.9 · to read 0.2
+  Once played: Meadow Ballad 3 · Dorn · to play 0.6 · to read 0.3 | Meadow Prelude in C major 139 · Erik Ekholm · to play 8.8 · to read 7.9 | Lantern Waltz in A major 71 · Ida Ibsen Holm · to play 10.2 · to read 4.1
+  left out ["dynamics", "voicing"], paused []
+0.00 they are back: level 6.3, 5 pieces
+  leaps: g16 · Hanna Hartwig · to play 4.7 · to read 4.6 · 
+  octaves: g171 · Ada Alder · to play 6.2 · to read 8.1 · 
+  dynamics: g93 · Dorn · to play 3.6 · to read 0.3 · 
+  chords: g4 · Erik Ekholm · to play 4.3 · to read 3.4 · 
+  to read: g134 · Ida Ibsen Holm · to play 1.3 · to read 1.4 · 
+  Learning: Harbour Nocturne in E minor 20 · Clara Castell · to play 8.5 | Harbour Elegy 156 · Dorn · to read 6.6 | Evening Aria 88 · Hanna Hartwig · to play 7.1 · to read 2.8
+  Want to play: Morning Rag 37 · Bo Birk · to play 5.4 · to read 6.7 | Morning Ballad 173 · Clara Castell · to play 2.6 · to read 5.3 | Garden Fugue in D minor 105 · Gino Gallo · to play 4.0
+  Can play: Window Song without words 54 · Ada Alder · to play 2.3 · to read 5.4 | River Study 122 · F. Farr · to play 0.9 · to read 0.2
+  Once played: Meadow Ballad 3 · Dorn · to play 0.6 · to read 0.3 | Meadow Prelude in C major 139 · Erik Ekholm · to play 8.8 · to read 7.9 | Lantern Waltz in A major 71 · Ida Ibsen Holm · to play 10.2 · to read 4.1
+  left out ["voicing"], paused []
+1.00 “”:  /  / not sure / not asked / Nothing found. “”
+2.00 “piece”: Winter Pieces, Op. 4 · Clara Castell · to play 5.0 · not mine | Snow, Op. 4 No. 2 · Clara Castell · Winter Pieces · to play 4.0 · not mine | Fugue · Clara Castell · Winter Pieces · to play 7.0 · not mine | Prelude · Clara Castell · Winter Pieces · to play 5.0 · not mine | Ice, Op. 4 No. 10 · Clara Castell · Winter Pieces · to play 6.0 · not mine /  / sure / not asked / something
+2.00   added: Want to play
+3.00 “study 12”: Harbour Study 12 · Dorn · to play about 1 · to read 1.2 · not mine /  / sure / not asked / something
+3.00   added: Want to play
+6.00 “evening rain”: Evening Study 32 · F. Farr · to play 8.9 · to read 0.2 · not mine | Evening Nocturne in E minor 120 · Dorn · to play 4.5 · not mine | Evening Study 152 · Ida Ibsen Holm · to play 1.9 · to read 3.2 · not mine | Evening Song without words 64 · Bo Birk · to play 6.3 · to read 0.4 · not mine | Evening Aria 8 · Ida Ibsen Holm · to play 8.1 · to read 6.8 · not mine /  / not sure / Evening rain · Anna Corvin · to play about 5 · The library / something
+6.00   added: Want to play
+6.00   added from a library: Evening rain, “”
+9.00 “zzz qqq”:  /  / not sure /  / Nothing found, here or online. “zzz qqq”
+10.00 “x”:  /  / not sure / not asked / Nothing found. “x”
+11.00 “12”: Harbour Study 12 · Dorn · to play about 1 · to read 1.2 · Want to play /  / sure / not asked / something
+11.00   added: Want to play
+12.00 no library answers: Nothing found here. No library answered: is the iPad online?
+13.00 no library has it: Nothing found, here or online.
+13.00 by hand: level 6.3, 5 pieces
+  leaps: g16 · Hanna Hartwig · to play 4.7 · to read 4.6 · 
+  octaves: g171 · Ada Alder · to play 6.2 · to read 8.1 · 
+  dynamics: g93 · Dorn · to play 3.6 · to read 0.3 · 
+  chords: g4 · Erik Ekholm · to play 4.3 · to read 3.4 · 
+  to read: g134 · Ida Ibsen Holm · to play 1.3 · to read 1.4 · 
+  Learning: Harbour Nocturne in E minor 20 · Clara Castell · to play 8.5 | Harbour Elegy 156 · Dorn · to read 6.6 | Evening Aria 88 · Hanna Hartwig · to play 7.1 · to read 2.8
+  Want to play: Evening rain · Anna Corvin · to play about 5 | Morning Rag 37 · Bo Birk · to play 5.4 · to read 6.7 | Morning Ballad 173 · Clara Castell · to play 2.6 · to read 5.3 | Winter Pieces, Op. 4 · Clara Castell · to play 5.0 | Harbour Study 12 · Dorn · to play about 1 · to read 1.2 | Evening Study 32 · F. Farr · to play 8.9 · to read 0.2 | Garden Fugue in D minor 105 · Gino Gallo · to play 4.0 | By hand · Nobody · to play about 4
+  Can play: Window Song without words 54 · Ada Alder · to play 2.3 · to read 5.4 | River Study 122 · F. Farr · to play 0.9 · to read 0.2
+  Once played: Meadow Ballad 3 · Dorn · to play 0.6 · to read 0.3 | Meadow Prelude in C major 139 · Erik Ekholm · to play 8.8 · to read 7.9 | Lantern Waltz in A major 71 · Ida Ibsen Holm · to play 10.2 · to read 4.1
+  left out ["voicing"], paused [], added By hand
+13.00 its page: level 6.3, 5 pieces
+  leaps: g16 · Hanna Hartwig · to play 4.7 · to read 4.6 · 
+  octaves: g171 · Ada Alder · to play 6.2 · to read 8.1 · 
+  dynamics: g93 · Dorn · to play 3.6 · to read 0.3 · 
+  chords: g4 · Erik Ekholm · to play 4.3 · to read 3.4 · 
+  to read: g134 · Ida Ibsen Holm · to play 1.3 · to read 1.4 · 
+  Learning: Harbour Nocturne in E minor 20 · Clara Castell · to play 8.5 | Harbour Elegy 156 · Dorn · to read 6.6 | Evening Aria 88 · Hanna Hartwig · to play 7.1 · to read 2.8
+  Want to play: Evening rain · Anna Corvin · to play about 5 | Morning Rag 37 · Bo Birk · to play 5.4 · to read 6.7 | Morning Ballad 173 · Clara Castell · to play 2.6 · to read 5.3 | Winter Pieces, Op. 4 · Clara Castell · to play 5.0 | Harbour Study 12 · Dorn · to play about 1 · to read 1.2 | Evening Study 32 · F. Farr · to play 8.9 · to read 0.2 | Garden Fugue in D minor 105 · Gino Gallo · to play 4.0 | By hand · Nobody · to play about 4
+  Can play: Window Song without words 54 · Ada Alder · to play 2.3 · to read 5.4 | River Study 122 · F. Farr · to play 0.9 · to read 0.2
+  Once played: Meadow Ballad 3 · Dorn · to play 0.6 · to read 0.3 | Meadow Prelude in C major 139 · Erik Ekholm · to play 8.8 · to read 7.9 | Lantern Waltz in A major 71 · Ida Ibsen Holm · to play 10.2 · to read 4.1
+  left out ["voicing"], paused [], opened own-4326c43e87e6cff5
+13.00 undone: level 6.3, 5 pieces
+  leaps: g16 · Hanna Hartwig · to play 4.7 · to read 4.6 · 
+  octaves: g171 · Ada Alder · to play 6.2 · to read 8.1 · 
+  dynamics: g93 · Dorn · to play 3.6 · to read 0.3 · 
+  chords: g4 · Erik Ekholm · to play 4.3 · to read 3.4 · 
+  to read: g134 · Ida Ibsen Holm · to play 1.3 · to read 1.4 · 
+  Learning: Harbour Nocturne in E minor 20 · Clara Castell · to play 8.5 | Harbour Elegy 156 · Dorn · to read 6.6 | Evening Aria 88 · Hanna Hartwig · to play 7.1 · to read 2.8
+  Want to play: Evening rain · Anna Corvin · to play about 5 | Morning Rag 37 · Bo Birk · to play 5.4 · to read 6.7 | Morning Ballad 173 · Clara Castell · to play 2.6 · to read 5.3 | Winter Pieces, Op. 4 · Clara Castell · to play 5.0 | Harbour Study 12 · Dorn · to play about 1 · to read 1.2 | Evening Study 32 · F. Farr · to play 8.9 · to read 0.2 | Garden Fugue in D minor 105 · Gino Gallo · to play 4.0 | By hand · Nobody · to play about 4
+  Can play: Window Song without words 54 · Ada Alder · to play 2.3 · to read 5.4 | River Study 122 · F. Farr · to play 0.9 · to read 0.2
+  Once played: Meadow Ballad 3 · Dorn · to play 0.6 · to read 0.3 | Meadow Prelude in C major 139 · Erik Ekholm · to play 8.8 · to read 7.9 | Lantern Waltz in A major 71 · Ida Ibsen Holm · to play 10.2 · to read 4.1
+  left out ["voicing"], paused [], opened own-4326c43e87e6cff5
+13.00 one goes: level 6.3, 5 pieces
+  leaps: g16 · Hanna Hartwig · to play 4.7 · to read 4.6 · 
+  octaves: g171 · Ada Alder · to play 6.2 · to read 8.1 · 
+  dynamics: g93 · Dorn · to play 3.6 · to read 0.3 · 
+  chords: g4 · Erik Ekholm · to play 4.3 · to read 3.4 · 
+  to read: g134 · Ida Ibsen Holm · to play 1.3 · to read 1.4 · 
+  Learning: Harbour Nocturne in E minor 20 · Clara Castell · to play 8.5 | Harbour Elegy 156 · Dorn · to read 6.6 | Evening Aria 88 · Hanna Hartwig · to play 7.1 · to read 2.8
+  Want to play: Evening rain · Anna Corvin · to play about 5 | Morning Rag 37 · Bo Birk · to play 5.4 · to read 6.7 | Morning Ballad 173 · Clara Castell · to play 2.6 · to read 5.3 | Winter Pieces, Op. 4 · Clara Castell · to play 5.0 | Harbour Study 12 · Dorn · to play about 1 · to read 1.2 | Evening Study 32 · F. Farr · to play 8.9 · to read 0.2 | Garden Fugue in D minor 105 · Gino Gallo · to play 4.0 | By hand · Nobody · to play about 4
+  Can play: Window Song without words 54 · Ada Alder · to play 2.3 · to read 5.4 | River Study 122 · F. Farr · to play 0.9 · to read 0.2
+  Once played: Meadow Prelude in C major 139 · Erik Ekholm · to play 8.8 · to read 7.9 | Lantern Waltz in A major 71 · Ida Ibsen Holm · to play 10.2 · to read 4.1
+  left out ["voicing"], paused [], opened own-4326c43e87e6cff5
+13.00 given out: json
+13.00 given out: csv
+﻿Composer,Title,Status,Level,Added,Begun,Learned,Last played,Book,Remarks,Number in the list
+Clara Castell,Harbour Nocturne in E minor 20,Learning,8.5,2026-11-06,2026-11-06,,,,,g20
+Bo Birk,Morning Rag 37,Want to play,5.4,2026-11-06,,,,,,g37
+Ada Alder,Window Song without words 54,Can play,2.3,2026-11-06,,2026-11-06,,,,g54
+Ida Ibsen Holm,Lantern Waltz in A major 71,Once played,10.2,2026-11-06,,,,,,g71
+Hanna Hartwig,Evening Aria 88,Learning,7.1,2026-11-06,2026-11-06,,,,,g88
+Gino Gallo,Garden Fugue in D minor 105,Want to play,4.0,2026-11-06,,,,,,g105
+F. Farr,River Study 122,Can play,0.9,2026-11-06,,2026-11-06,,,,g122
+Erik Ekholm,Meadow Prelude in C major 139,Once played,8.8,2026-11-06,,,,,,g139
+Dorn,Harbour Elegy 156,Learning,,2026-11-06,2026-11-06,,,,,g156
+Clara Castell,Morning Ballad 173,Want to play,2.6,2026-11-06,,,,,,g173
+Clara Castell,"Winter Pieces, Op. 4",Want to play,5.0,2026-11-06,,,,,,set
+Dorn,Harbour Study 12,Want to play,0.9,2026-11-06,,,,,,g12
+F. Farr,Evening Study 32,Want to play,8.9,2026-11-06,,,,,,g32
+Anna Corvin,Evening rain,Want to play,5.4,2026-11-06,,,,,,own-aa40fa0c09be1431
+Nobody,By hand,Want to play,4.4,2026-11-06,,,,,,own-4326c43e87e6cff5
+
+13.00 not saved: true
+13.00 taken lines: unclear “Piece 3” - ["g109", "g97", "set"] | “Study 4, learned” - [] | “Nothing like it” - [] | “Piece” - ["set", "set-2", "set-3-fugue"] · Leave out the other 4 lines? · no word · no notice
+13.00   settled: Morning Prelude in C major 109 Once played
+13.00   as it is written: Study 4, learned Once played
+13.00   left: 0
+13.00 taken nothing: unclear  ·  · No piece was found in the file. · no notice
+13.00   left: 0
+13.00 taken table: unclear “Alder Piece 5” - [] · Leave out the other line? · no word · no notice
+13.00   settled: Alder Piece 5 Once played
+13.00   left: 0
+13.00 taken own file: unclear “ Evening rain” Want to play ["g32", "g120", "g152"] | “ By hand” Want to play [] · Leave out the other 2 lines? · no word · 13 pieces imported
+13.00   settled: Alder Piece 5 Once played
+13.00   as it is written:  By hand Want to play
+13.00   left: 0
+13.00 not opened: true
+13.00 at the end: level 6.3, 5 pieces
+  leaps: g16 · Hanna Hartwig · to play 4.7 · to read 4.6 · 
+  octaves: g171 · Ada Alder · to play 6.2 · to read 8.1 · 
+  dynamics: g93 · Dorn · to play 3.6 · to read 0.3 · 
+  chords: g4 · Erik Ekholm · to play 4.3 · to read 3.4 · 
+  to read: g134 · Ida Ibsen Holm · to play 1.3 · to read 1.4 · 
+  Learning: Harbour Nocturne in E minor 20 · Clara Castell · to play 8.5 | Harbour Elegy 156 · Dorn · to read 6.6 | Evening Aria 88 · Hanna Hartwig · to play 7.1 · to read 2.8
+  Want to play:  By hand · to play about 5 | Evening rain · Anna Corvin · to play about 5 | Morning Rag 37 · Bo Birk · to play 5.4 · to read 6.7 | Morning Ballad 173 · Clara Castell · to play 2.6 · to read 5.3 | Winter Pieces, Op. 4 · Clara Castell · to play 5.0 | Harbour Study 12 · Dorn · to play about 1 · to read 1.2 | Evening Study 32 · F. Farr · to play 8.9 · to read 0.2 | Garden Fugue in D minor 105 · Gino Gallo · to play 4.0 | By hand · Nobody · to play about 4
+  Can play: Window Song without words 54 · Ada Alder · to play 2.3 · to read 5.4 | River Study 122 · F. Farr · to play 0.9 · to read 0.2
+  Once played: Alder Piece 5 · to play about 5 | Study 4, learned · to play about 6 | Morning Prelude in C major 109 · Bo Birk · to play 7.8 · to read 4.9 | Meadow Prelude in C major 139 · Erik Ekholm · to play 8.8 · to read 7.9 | Lantern Waltz in A major 71 · Ida Ibsen Holm · to play 10.2 · to read 4.1
+  left out ["voicing"], paused [], opened own-4326c43e87e6cff5

@@ -1,0 +1,139 @@
+0.00 “2:7”
+    Sight reading | #1= Play what is written, in time. Keep going if you make mistakes.
+    On the page: #2= Music you have not seen before, so hard that you get 80 to 90% right. The easiest pieces are for one hand that stays in place: a finger for each of five notes. The upright bar shows where the music is.
+    What the app plays: Only the metronome.
+    What counts: #3= The right keys, on the beat, held as long as written. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+    How it goes on: #4= From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
+    What helps: #5= While it counts, look at signature, metre and the hardest bar. Keep your eyes ahead of your hands.
+    words Beat, Bar, Metre, Sharp ♯ and flat ♭, Key, as in C major, Signature
+0.00   waits: Sight reading | #6= No beat: play it as often as you like, then press Done. Look ahead. ¦ On the page: #7= Harder music than in time. Bars in which you left out notes come back once. ¦ What counts: #8= What you played right turns green, and nothing is wrong. Notes that you leave out stay black. ¦ What helps: #5 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   pushes: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   a piece: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   a piece that waits: Sight reading | #6 ¦ On the page: #7 ¦ Even or swung: #9= This tune is played both ways, so both are right. ¦ What counts: #8 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   a piece that is pushed: Sight reading | #1 ¦ On the page: #2 ¦ “Swing” over the music: #10= Of two eighths, or of two sixteenths where it says 16ths, play the first one longer: about 2 : 1 at slow tempos, closer to even at fast ones. ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Key, as in C major, Signature ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   a practice round: Sight reading | #1 ¦ Practice round: #11= Nothing of this round is graded or counted. After it the same music comes graded. ¦ On the page: #2 ¦ What helps: #5 ¦ words Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   a practice round that waits: Sight reading | #6 ¦ Practice round: #11 ¦ On the page: #7 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   in a check-up: Sight reading | #1 | in a check-up ¦ On the page: #2 ¦ What counts: #3 ¦ In a check-up: #12= Nothing is explained yet: what you do not know is explained when you work on it. ¦ words  ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   in a check-up that waits: Sight reading | #6 | in a check-up ¦ On the page: #7 ¦ What counts: #8 ¦ In a check-up: #12 ¦ words  ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   the answer is there: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   asked in C: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   asked in A minor: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   with its keys: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   loud: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   loud, in free tempo: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   in another key: Sight reading | #13= Play it in E♭ major, not in the written key, in time. Keep going if you make mistakes. ¦ On the page: #2 ¦ In another key: #14= All notes move by the same distance: the piece sounds the same, only higher or lower. Think in E♭ major, and of the steps between the notes. ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   swung: Sight reading | #1 ¦ On the page: #2 ¦ “Swing” over the music: #10 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Key, as in C major, Signature ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   either: Sight reading | #1 ¦ On the page: #2 ¦ Even or swung: #9 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   with numerals: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   with its notes: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   with its notes, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   in quarters: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   as a Charleston: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   broken: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   under a left hand: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   under a left hand that waits: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   everything by hand: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   each once: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #15= Each passage comes once, and then the next one, however it went. ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   bars are scored: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   the octave counts: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   no bass is played: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   numbers: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   a beat: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   no beat: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   an echo: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   the page is empty: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   one key a day: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   the tune is played by the player: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   a line alone: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   only the copy: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   other bars: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #15 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   another rule: Sight reading | #1 ¦ On the page: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ What helps: #5 ¦ without Sight reading | #1= Play what , On the page, What counts, How it goes on, What helps
+0.00   everything by hand, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   each once, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   bars are scored, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   the octave counts, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   no bass is played, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   numbers, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   a beat, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   no beat, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   an echo, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   the page is empty, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   one key a day, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   the tune is played by the player, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   a line alone, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   only the copy, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   other bars, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   another rule, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ What helps: #5 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1= Play what , On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00 “2:5”
+    Sight reading | #1
+    On the page: #2
+    What the app plays: Only the metronome.
+    What counts: #3
+    How it goes on: #4
+    What helps: #5
+    words Beat, Bar, Metre, Sharp ♯ and flat ♭, Key, as in C major, Signature
+0.00   waits: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   a piece that waits: Sight reading | #6 ¦ On the page: #7 ¦ Even or swung: #9 ¦ What counts: #8 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   a piece that is pushed: “Swing” over the music: #10 ¦ words Beat, Bar, Metre, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Key, as in C major, Signature ¦ without words Beat, Bar, Metre, Sharp 
+0.00   a practice round: Practice round: #11 ¦ words Bar, Metre, Signature ¦ without What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   a practice round that waits: Sight reading | #6 ¦ Practice round: #11 ¦ On the page: #7 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   in a check-up: Sight reading | #1 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Sight reading | #1, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   in a check-up that waits: Sight reading | #6 | in a check-up ¦ On the page: #7 ¦ What counts: #8 ¦ In a check-up: #12 ¦ words  ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00   loud, in free tempo: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   in another key: Sight reading | #13 ¦ In another key: #14 ¦ without Sight reading | #1
+0.00   swung: “Swing” over the music: #10 ¦ words Beat, Bar, Metre, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Key, as in C major, Signature ¦ without words Beat, Bar, Metre, Sharp 
+0.00   either: Even or swung: #9
+0.00   with its notes, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   under a left hand that waits: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   each once: How it goes on: #15 ¦ without How it goes on
+0.00   other bars: How it goes on: #15 ¦ without How it goes on
+0.00   everything by hand, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   each once, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   bars are scored, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   the octave counts, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   no bass is played, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   numbers, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   a beat, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   no beat, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   an echo, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   the page is empty, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   one key a day, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   the tune is played by the player, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   a line alone, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   only the copy, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   other bars, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   another rule, sought: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00 “none”
+    Sight reading | #1
+    On the page: #2
+    What the app plays: Only the metronome.
+    What counts: #3
+    How it goes on: #4
+    What helps: #5
+    words Beat, Bar, Metre, Sharp ♯ and flat ♭, Key, as in C major, Signature
+0.00   waits: Sight reading | #6 ¦ On the page: #7 ¦ What counts: #8 ¦ words Beat, Bar, Metre, Signature ¦ without Sight reading | #1, On the page, What the app plays, What counts, How it goes on, words Beat, Bar, Metre, Sharp 
+0.00   in a check-up: Sight reading | #1 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Sight reading | #1, How it goes on, What helps, words Beat, Bar, Metre, Sharp 
+0.00 about it
+    Sight reading | #16= New music, played straight away and in time.
+    What it is good for: #17= Reading as you play: seeing groups of notes, looking ahead, and keeping going after a mistake.
+    How hard: #18= So hard that you get 80 to 90% right: easier after mistakes, harder when it goes well.
+    What comes: #19= Short extracts from real pieces of many styles, in every key, and exercises with Bach’s harmony. “What to read” sets styles, composers and what the music has to contain.
+    Free tempo: #20= There is no beat. Play it as you like, stop, begin again: nothing is wrong. Press Done, or the pedal, when you are ready to go on. It is for music that is too hard to read in time.
+    By hand: #21= Switch “Automatic” off to choose everything on this page.
+    words Beat, Key, as in C major
+0.00 about it, everything by hand: Sight reading | #16 ¦ What it is good for: #17 ¦ How hard: #18 ¦ What comes: #19 ¦ Free tempo: #20 ¦ By hand: #21 ¦ words Beat, Key, as in C major
+0.00 about it, each once: Sight reading | #16 ¦ What it is good for: #17 ¦ How hard: #18 ¦ What comes: #19 ¦ Free tempo: #20 ¦ By hand: #21 ¦ words Beat, Key, as in C major
+0.00 about it, bars are scored: Sight reading | #16 ¦ What it is good for: #17 ¦ How hard: #18 ¦ What comes: #19 ¦ Free tempo: #20 ¦ By hand: #21 ¦ words Beat, Key, as in C major
+0.00 about it, the octave counts: Sight reading | #16 ¦ What it is good for: #17 ¦ How hard: #18 ¦ What comes: #19 ¦ Free tempo: #20 ¦ By hand: #21 ¦ words Beat, Key, as in C major
+0.00 about it, no bass is played: Sight reading | #16 ¦ What it is good for: #17 ¦ How hard: #18 ¦ What comes: #19 ¦ Free tempo: #20 ¦ By hand: #21 ¦ words Beat, Key, as in C major
+0.00 about it, numbers: Sight reading | #16 ¦ What it is good for: #17 ¦ How hard: #18 ¦ What comes: #19 ¦ Free tempo: #20 ¦ By hand: #21 ¦ words Beat, Key, as in C major
+0.00 about it, a beat: Sight reading | #16 ¦ What it is good for: #17 ¦ How hard: #18 ¦ What comes: #19 ¦ Free tempo: #20 ¦ By hand: #21 ¦ words Beat, Key, as in C major
+0.00 about it, no beat: Sight reading | #16 ¦ What it is good for: #17 ¦ How hard: #18 ¦ What comes: #19 ¦ Free tempo: #20 ¦ By hand: #21 ¦ words Beat, Key, as in C major
+0.00 about it, an echo: Sight reading | #16 ¦ What it is good for: #17 ¦ How hard: #18 ¦ What comes: #19 ¦ Free tempo: #20 ¦ By hand: #21 ¦ words Beat, Key, as in C major
+0.00 about it, the page is empty: Sight reading | #16 ¦ What it is good for: #17 ¦ How hard: #18 ¦ What comes: #19 ¦ Free tempo: #20 ¦ By hand: #21 ¦ words Beat, Key, as in C major
+0.00 about it, one key a day: Sight reading | #16 ¦ What it is good for: #17 ¦ How hard: #18 ¦ What comes: #19 ¦ Free tempo: #20 ¦ By hand: #21 ¦ words Beat, Key, as in C major
+0.00 about it, the tune is played by the player: Sight reading | #16 ¦ What it is good for: #17 ¦ How hard: #18 ¦ What comes: #19 ¦ Free tempo: #20 ¦ By hand: #21 ¦ words Beat, Key, as in C major
+0.00 about it, a line alone: Sight reading | #16 ¦ What it is good for: #17 ¦ How hard: #18 ¦ What comes: #19 ¦ Free tempo: #20 ¦ By hand: #21 ¦ words Beat, Key, as in C major
+0.00 about it, only the copy: Sight reading | #16 ¦ What it is good for: #17 ¦ How hard: #18 ¦ What comes: #19 ¦ Free tempo: #20 ¦ By hand: #21 ¦ words Beat, Key, as in C major
+0.00 about it, other bars: Sight reading | #16 ¦ What it is good for: #17 ¦ How hard: #22= So hard that you get 60 to 75% right: easier after mistakes, harder when it goes well. ¦ What comes: #19 ¦ Free tempo: #20 ¦ By hand: #21 ¦ words Beat, Key, as in C major
+0.00 about it, another rule: Sight reading | #16 ¦ What it is good for: #17 ¦ How hard: #18 ¦ What comes: #19 ¦ Free tempo: #20 ¦ By hand: #21 ¦ words Beat, Key, as in C major

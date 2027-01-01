@@ -1,0 +1,30 @@
+0.00 chords “Bb7”: B♭7, B♭7♭9, B♭7sus4, B♭7♯5, B♭7♯11, B♭7♯9
+0.00 chords “c#m”: C♯m, C♯m7, C♯m7♭5, C♯m6, C♯m9, C♯m7/B
+0.00 chords “B♭ 7”: B♭7, B♭7♭9, B♭7sus4, B♭7♯5, B♭7♯11, B♭7♯9
+0.00 chords “key”: 
+0.00 chords “maj”: 
+0.00 chords “zz”: 
+0.00 chords “D”: D, D7, Dm7, Dm, D♭, D♭7
+0.00 put: 2 of 2508
+0.00 moved: 7: 9:m 4:m 0: 2: 5: 9: 4:
+0.00 all of them 2508
+0.00 theory “Bb7”: 
+0.00 theory “c#m”: 
+0.00 theory “B♭ 7”: 
+0.00 theory “key”: 
+0.00 theory “maj”: Major scale, Major third below, Major third above, Major sixth above, Major sixth below, Major seventh below
+0.00 theory “zz”: 
+0.00 theory “D”: D5 on the treble staff, D3 on the bass staff, D4 on the treble staff, D4 in the bass clef, D2 in the bass clef, Diminished fifth above
+0.00 put: 3 of 731
+0.00 moved: name:D name:B name:F name:A name:G name:E name:C above:d2
+0.00 all of them 731
+0.00 notes “Bb7”: 
+0.00 notes “c#m”: 
+0.00 notes “B♭ 7”: 
+0.00 notes “key”: 
+0.00 notes “maj”: Major third up, Major chord, Major third down, Major chord, first inversion, Major sixth up, Major scale
+0.00 notes “zz”: 
+0.00 notes “D”: D4, D♯4, D3, D♯3, D5, D♯5
+0.00 put: 3 of 342
+0.00 moved: 60 side:4 62 side:12 64 side:7 67 side:2
+0.00 all of them 342

@@ -1,0 +1,118 @@
+    log 1000.000 list of pieces: 187 works, 6 bare titles, 93 with a score
+    log 1000.000 repertoire: g1 from Want to play to Want to play
+    log 1000.000 repertoire: g2 from Want to play to Learning
+    log 1000.000 repertoire: g3 from Want to play to Can play
+    log 1000.000 repertoire: g4 from Want to play to Once played
+    log 1000.000 repertoire: own-1 played in Pieces
+    log 1000.000 repertoire: own-1 played in Pieces
+    log 1000.000 repertoire: own-1 played in Pieces, from beginning to end
+    log 1000.000 repertoire: own-1 from Want to play to Can play
+    log 1000.000 repertoire: g1 from Want to play to Learning
+    log 1000.000 repertoire: g2 from Learning to Can play
+    log 1000.000 repertoire: g3 from Can play to Once played
+    log 1000.000 repertoire: g50 not wanted
+    log 1000.000 repertoire: g4 taken off the list
+    log 1000.000 repertoire: nobody taken off the list
+    log 1000.000 repertoire: g1 taken off the list
+    log 1000.000 repertoire: g1 from Want to play to Want to play
+    log 1000.000 repertoire: g2 taken off the list
+    log 1000.000 repertoire: g2 from Want to play to Want to play
+    log 1000.000 repertoire: g17 taken off the list
+    log 1000.000 repertoire: g17 from Want to play to Want to play
+    log 1000.000 repertoire: g3 from Once played to Want to play
+    log 1000.000 repertoire: own-1 from Can play to Want to play
+    log 1000.000 repertoire: nobody taken off the list
+    log 1000.000 repertoire: nobody from Want to play to Want to play
+0.00 everything, into an empty list: 6 came in, unclear 
+0.00     g3 Want to play - 2026-11-06T08:00:00Z 2 “” “” | own-1 Want to play - 2026-11-08T08:00:00Z 4 “Songs; all” “Two
+lines” | g1 Want to play - - 0 “” “” | g2 Want to play - - 0 “” “” | g17 Want to play - - 0 “” “” | nobody Want to play - - 0 “” “” · ["g50"] ["g51"] ["g1 5", "g2 1"] Much
+0.00     after a new start the same
+0.00 everything, into the list that is there: 6 came in, unclear 
+0.00     g3 Want to play - 2026-11-06T08:00:00Z 2 “” “” | own-1 Want to play - 2026-11-08T08:00:00Z 4 “Songs; all” “Two
+lines” | g1 Want to play - - 0 “” “” | g2 Want to play - - 0 “” “” | g17 Want to play - - 0 “” “” | nobody Want to play - - 0 “” “” · ["g50"] ["g51"] ["g1 5", "g2 1"] Much
+    log 1000.000 repertoire: g3 from Want to play to Want to play
+    log 1000.000 repertoire: g1 from Want to play to Want to play
+    log 1000.000 repertoire: g2 from Want to play to Want to play
+    log 1000.000 repertoire: g17 from Want to play to Want to play
+0.00 the table, into an empty list: 4 came in, unclear “Me A song of mine, with "marks"” Want to play [], “Somebody A name” Want to play []
+0.00     g3 Want to play - 2026-11-06T00:00:00Z 1 “” “” | g1 Want to play - - 0 “” “” | g2 Want to play - - 0 “” “” | g17 Want to play - - 0 “” “” · [] [] [] Normally
+0.00     after a new start the same
+0.00 the table, into the list that is there: 4 came in, unclear “Me A song of mine, with "marks"” Want to play [], “Somebody A name” Want to play []
+0.00     g3 Want to play - 2026-11-06T00:00:00Z 3 “” “” | own-1 Want to play - 2026-11-08T08:00:00Z 4 “Songs; all” “Two
+lines” | g1 Want to play - - 0 “” “” | g2 Want to play - - 0 “” “” | g17 Want to play - - 0 “” “” | nobody Want to play - - 0 “” “” · ["g50"] ["g51"] ["g1 5", "g2 1"] Much
+    log 1000.000 repertoire: set-2 from Want to play to Learning
+    log 1000.000 repertoire: set from Want to play to Once played
+0.00 with semicolons, into an empty list: 2 came in, unclear “ Evening” Can play ["g32", "g120", "g152", "g64"]
+0.00     set-2 Learning 2027-02-13T08:00:00Z - 1 “A book” “a "b"; c” | set Once played - - 0 “” “” · [] [] [] Normally
+0.00     after a new start the same
+    log 1000.000 repertoire: set-2 from Want to play to Learning
+    log 1000.000 repertoire: set from Want to play to Once played
+0.00 with semicolons, into the list that is there: 2 came in, unclear “ Evening” Can play ["g32", "g120", "g152", "g64"]
+0.00     g3 Want to play - 2026-11-06T00:00:00Z 3 “” “” | own-1 Want to play - 2026-11-08T08:00:00Z 4 “Songs; all” “Two
+lines” | g1 Want to play - - 0 “” “” | g2 Want to play - - 0 “” “” | g17 Want to play - - 0 “” “” | nobody Want to play - - 0 “” “” | set-2 Learning 2027-02-13T08:00:00Z - 1 “A book” “a "b"; c” | set Once played - - 0 “” “” · ["g50"] ["g51"] ["g1 5", "g2 1"] Much
+    log 1000.000 repertoire: set-10 from Want to play to Once played
+0.00 with tabs, into an empty list: 2 came in, unclear 
+0.00     set-10 Once played 2026-01-02T00:00:00Z 2026-02-03T00:00:00Z 0 “” “” · [] [] [] Normally
+0.00     after a new start the same
+    log 1000.000 repertoire: set-10 from Want to play to Once played
+0.00 with tabs, into the list that is there: 2 came in, unclear 
+0.00     g3 Want to play - 2026-11-06T00:00:00Z 3 “” “” | own-1 Want to play - 2026-11-08T08:00:00Z 4 “Songs; all” “Two
+lines” | g1 Want to play - - 0 “” “” | g2 Want to play - - 0 “” “” | g17 Want to play - - 0 “” “” | nobody Want to play - - 0 “” “” | set-2 Learning 2027-02-13T08:00:00Z - 1 “A book” “a "b"; c” | set Once played - - 0 “” “” | set-10 Once played 2026-01-02T00:00:00Z 2026-02-03T00:00:00Z 0 “” “” · ["g50"] ["g51"] ["g1 5", "g2 1"] Much
+    log 1000.000 repertoire: set-2 from Want to play to Once played
+    log 1000.000 repertoire: set-10 from Want to play to Once played
+    log 1000.000 repertoire: set from Want to play to Once played
+0.00 a list, into an empty list: 4 came in, unclear “Evening” - ["g32", "g120", "g152", "g64"], “Nothing that is known” - []
+0.00     set-2 Once played - - 0 “” “” | set-10 Once played - - 0 “” “” | set Once played - - 0 “” “” · [] [] [] Normally
+0.00     after a new start the same
+    log 1000.000 repertoire: set-2 from Learning to Once played
+0.00 a list, into the list that is there: 4 came in, unclear “Evening” - ["g32", "g120", "g152", "g64"], “Nothing that is known” - []
+0.00     g3 Want to play - 2026-11-06T00:00:00Z 3 “” “” | own-1 Want to play - 2026-11-08T08:00:00Z 4 “Songs; all” “Two
+lines” | g1 Want to play - - 0 “” “” | g2 Want to play - - 0 “” “” | g17 Want to play - - 0 “” “” | nobody Want to play - - 0 “” “” | set-2 Once played 2027-02-13T08:00:00Z - 1 “A book” “a "b"; c” | set Once played - - 0 “” “” | set-10 Once played 2026-01-02T00:00:00Z 2026-02-03T00:00:00Z 0 “” “” · ["g50"] ["g51"] ["g1 5", "g2 1"] Much
+    log 1000.000 repertoire: g7 from Want to play to Once played
+    log 1000.000 repertoire: g3 from Want to play to Once played
+    log 1000.000 repertoire: set-2 from Want to play to Once played
+0.00 by the number, into an empty list: 3 came in, unclear 
+0.00     g7 Once played - - 0 “” “” | g3 Once played - - 0 “” “” | set-2 Once played - - 0 “” “” · [] [] [] Normally
+0.00     after a new start the same
+    log 1000.000 repertoire: g7 from Want to play to Once played
+    log 1000.000 repertoire: g3 from Want to play to Once played
+0.00 by the number, into the list that is there: 3 came in, unclear 
+0.00     g3 Once played - 2026-11-06T00:00:00Z 3 “” “” | own-1 Want to play - 2026-11-08T08:00:00Z 4 “Songs; all” “Two
+lines” | g1 Want to play - - 0 “” “” | g2 Want to play - - 0 “” “” | g17 Want to play - - 0 “” “” | nobody Want to play - - 0 “” “” | set-2 Once played 2027-02-13T08:00:00Z - 1 “A book” “a "b"; c” | set Once played - - 0 “” “” | set-10 Once played 2026-01-02T00:00:00Z 2026-02-03T00:00:00Z 0 “” “” | g7 Once played - - 0 “” “” · ["g50"] ["g51"] ["g1 5", "g2 1"] Much
+    log 1000.000 repertoire: set-2 from Want to play to Once played
+0.00 an unfinished cell, into an empty list: 1 came in, unclear 
+0.00     set-2 Once played - - 0 “” “” · [] [] [] Normally
+0.00     after a new start the same
+0.00 an unfinished cell, into the list that is there: 1 came in, unclear 
+0.00     g3 Once played - 2026-11-06T00:00:00Z 3 “” “” | own-1 Want to play - 2026-11-08T08:00:00Z 4 “Songs; all” “Two
+lines” | g1 Want to play - - 0 “” “” | g2 Want to play - - 0 “” “” | g17 Want to play - - 0 “” “” | nobody Want to play - - 0 “” “” | set-2 Once played 2027-02-13T08:00:00Z - 1 “A book” “a "b"; c” | set Once played - - 0 “” “” | set-10 Once played 2026-01-02T00:00:00Z 2026-02-03T00:00:00Z 0 “” “” | g7 Once played - - 0 “” “” · ["g50"] ["g51"] ["g1 5", "g2 1"] Much
+0.00 nothing, into an empty list: 0 came in, unclear 
+0.00      · [] [] [] Normally
+0.00     after a new start the same
+0.00 nothing, into the list that is there: 0 came in, unclear 
+0.00     g3 Once played - 2026-11-06T00:00:00Z 3 “” “” | own-1 Want to play - 2026-11-08T08:00:00Z 4 “Songs; all” “Two
+lines” | g1 Want to play - - 0 “” “” | g2 Want to play - - 0 “” “” | g17 Want to play - - 0 “” “” | nobody Want to play - - 0 “” “” | set-2 Once played 2027-02-13T08:00:00Z - 1 “A book” “a "b"; c” | set Once played - - 0 “” “” | set-10 Once played 2026-01-02T00:00:00Z 2026-02-03T00:00:00Z 0 “” “” | g7 Once played - - 0 “” “” · ["g50"] ["g51"] ["g1 5", "g2 1"] Much
+0.00 empty lines, into an empty list: 0 came in, unclear 
+0.00      · [] [] [] Normally
+0.00     after a new start the same
+0.00 empty lines, into the list that is there: 0 came in, unclear 
+0.00     g3 Once played - 2026-11-06T00:00:00Z 3 “” “” | own-1 Want to play - 2026-11-08T08:00:00Z 4 “Songs; all” “Two
+lines” | g1 Want to play - - 0 “” “” | g2 Want to play - - 0 “” “” | g17 Want to play - - 0 “” “” | nobody Want to play - - 0 “” “” | set-2 Once played 2027-02-13T08:00:00Z - 1 “A book” “a "b"; c” | set Once played - - 0 “” “” | set-10 Once played 2026-01-02T00:00:00Z 2026-02-03T00:00:00Z 0 “” “” | g7 Once played - - 0 “” “” · ["g50"] ["g51"] ["g1 5", "g2 1"] Much
+0.00 everything, older, into an empty list: 1 came in, unclear 
+0.00     z Want to play - - 0 “” “” · ["g9"] [] [] Normally
+0.00     after a new start the same
+0.00 everything, older, into the list that is there: 1 came in, unclear 
+0.00     g3 Once played - 2026-11-06T00:00:00Z 3 “” “” | own-1 Want to play - 2026-11-08T08:00:00Z 4 “Songs; all” “Two
+lines” | g1 Want to play - - 0 “” “” | g2 Want to play - - 0 “” “” | g17 Want to play - - 0 “” “” | nobody Want to play - - 0 “” “” | set-2 Once played 2027-02-13T08:00:00Z - 1 “A book” “a "b"; c” | set Once played - - 0 “” “” | set-10 Once played 2026-01-02T00:00:00Z 2026-02-03T00:00:00Z 0 “” “” | g7 Once played - - 0 “” “” | z Want to play - - 0 “” “” · ["g50", "g9"] ["g51"] ["g1 5", "g2 1"] Much
+0.00 everything, with a taste and ratings, into an empty list: 0 came in, unclear 
+0.00      · [] ["g8"] ["g1 2", "g5 4"] A little
+0.00     after a new start the same
+0.00 everything, with a taste and ratings, into the list that is there: 0 came in, unclear 
+0.00     g3 Once played - 2026-11-06T00:00:00Z 3 “” “” | own-1 Want to play - 2026-11-08T08:00:00Z 4 “Songs; all” “Two
+lines” | g1 Want to play - - 0 “” “” | g2 Want to play - - 0 “” “” | g17 Want to play - - 0 “” “” | nobody Want to play - - 0 “” “” | set-2 Once played 2027-02-13T08:00:00Z - 1 “A book” “a "b"; c” | set Once played - - 0 “” “” | set-10 Once played 2026-01-02T00:00:00Z 2026-02-03T00:00:00Z 0 “” “” | g7 Once played - - 0 “” “” | z Want to play - - 0 “” “” · ["g50", "g9"] ["g51", "g8"] ["g1 2", "g2 1", "g5 4"] Much
+0.00 rows of "Title,Composer\na,b": [["Title", "Composer"], ["a", "b"]]
+0.00 rows of "a,b\nc": [["a,b"], ["c"]]
+0.00 rows of "\"Title\",\"x\"\n\"a\nb\",\"c\"\"d\"\r\ne,f": [["Title", "x"], ["a\nb", "c\"d"], ["e", "f"]]
+0.00 rows of "title;a,b;c\n1;2,3;4": [["title", "a,b", "c"], ["1", "2,3", "4"]]
+0.00 rows of "x": [["x"]]
+0.00 books: ["Mine"]

@@ -1,0 +1,162 @@
+    log 1000.000 practice start
+    log 1000.000 practice choice: Notes and chords by ear, Check-up: finds where to begin
+0.00 first card 1, Notes and chords by ear checkUp after 0 of 0 s, This session: 0 min
+    left -,  , no time
+    card First: Check-up: finds where to begin, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Skip the check-up, More of this, without []
+    log 1000.000 practice begin: Notes and chords by ear
+0.00 begin: training 1, Notes and chords by ear checkUp after 0 of 0 s, This session: 0 min
+    left -,  , 0 min spent · about 2 min left · 0% done · 0 min today
+    card First: Check-up: finds where to begin, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Skip the check-up, More of this, without []
+    log 1000.000 next C4: nothing else is left; 0 of 0 being learned have their turn, 0 due, 0 known, 0 on the page, pace easier, the last was none
+    log 1000.000 answer after 2.0 s, any time is quick
+    log 1000.000 course C4 right: learning 1; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1000.000 next C4: nothing else is left; 0 of 0 being learned have their turn, 0 due, 0 known, 0 on the page, pace easier, the last was 60
+    log 1000.000 answer after 2.0 s, any time is quick
+    log 1000.000 course C4 right: learning 1; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1000.000 next C4: nothing else is left; 0 of 0 being learned have their turn, 0 due, 0 known, 0 on the page, pace easier, the last was 60
+    log 1000.000 answer after 2.0 s, any time is quick
+    log 1000.000 course C4 right: learning 1; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1000.000 next C4: nothing else is left; 0 of 0 being learned have their turn, 0 due, 0 known, 0 on the page, pace easier, the last was 60
+    log 1000.000 answer after 2.0 s, any time is quick
+    log 1000.000 course C4 right: learning 1; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1000.000 next C4: nothing else is left; 0 of 0 being learned have their turn, 0 due, 0 known, 0 on the page, pace easier, the last was 60
+    log 1000.000 answer after 6.0 s, any time is quick
+    log 1000.000 course C4 wrong: learning 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1000.000 next Higher or lower, an octave apart: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course Higher or lower, an octave apart right: learning 1; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+0.00 played 6, 5 right
+0.00 over: training 1, Notes and chords by ear checkUp after 114 of 114 s, This session: 2 min
+    left -,  , 2 min spent · ends with this exercise · 2 min today, endless
+    card First: Check-up: finds where to begin, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Skip the check-up, More of this, without []
+    log 1000.000 practice end: Notes and chords by ear, its time is over, 114 s, right 0.8333333333333334
+    log 1000.000 practice learned: 0 of 342 taken as learned, each comes back on two days; next: Higher or lower, a fifth apart
+    log 1000.000 practice choice: Chord notation, Check-up: finds where to begin
+0.00 play(40, true): card 2, Chord notation checkUp after 0 of 114 s, This session: 2 min
+    left -,  , no time
+    card Next: Check-up: finds where to begin, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Skip the check-up, More of this, without []
+    log 1000.000 practice begin: Chord notation
+0.00 begin: training 2, Chord notation checkUp after 0 of 114 s, This session: 2 min
+    left -,  , 0 min spent · about 2 min left · 0% done · 0 min today
+    card Next: Check-up: finds where to begin, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Skip the check-up, More of this, without []
+    log 1000.000 next G: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was none
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 course G right: learning 1; learning ["G", "C"] known 0
+    log 1000.000 next C: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 7:
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 course C right: learning 1; learning ["G", "C"] known 0
+    log 1000.000 next G: before its turn, as nothing waits; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 0:
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 course G right: learning 1; learning ["G", "C"] known 0
+    log 1000.000 next C: before its turn, as nothing waits; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 7:
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 course C right: learning 1; learning ["G", "C"] known 0
+    log 1000.000 next G: one that is known, between the others; 1 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 0:
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 course G right: learning 2; learning ["G", "C"] known 0
+    log 1000.000 next C: one that is known, between the others; 1 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 7:
+    log 1000.000 answer after inf s, any time is quick
+    log 1000.000 course C right: learning 2; learning ["G", "C"] known 0
+0.00 played 6, 6 right
+0.00 over: training 2, Chord notation checkUp after 117 of 231 s, This session: 4 min
+    left -,  , 2 min spent · ends with this exercise · 2 min today, endless
+    card Next: Check-up: finds where to begin, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Skip the check-up, More of this, without []
+    log 1000.000 practice end: Chord notation, its time is over, 117 s, right 1.0
+    log 1000.000 practice learned: 0 of 2508 taken as learned, each comes back on two days; next: D
+    log 1000.000 practice choice: Keys, intervals, analysis, Check-up: finds where to begin
+0.00 play(40, false): card 3, Keys, intervals, analysis checkUp after 0 of 231 s, This session: 4 min
+    left -,  , no time
+    card Next: Check-up: finds where to begin, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Skip the check-up, More of this, without []
+    log 1000.000 practice begin: Keys, intervals, analysis
+0.00 begin: training 3, Keys, intervals, analysis checkUp after 0 of 231 s, This session: 4 min
+    left -,  , 0 min spent · about 2 min left · 0% done · 0 min today
+    card Next: Check-up: finds where to begin, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Skip the check-up, More of this, without []
+    log 1000.000 next The key D: new; 0 of 3 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was none
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course The key D right: learning 1; learning ["The key D", "The key A", "The key G"] known 0
+    log 1000.000 next The key A: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was name:D
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course The key A right: learning 1; learning ["The key D", "The key A", "The key G"] known 0
+    log 1000.000 next The key G: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was name:A
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course The key G right: learning 1; learning ["The key D", "The key A", "The key G"] known 0
+0.00 played 3, 3 right
+0.00 play(3, true): training 3, Keys, intervals, analysis checkUp after 69 of 300 s, This session: 5 min
+    left -,  , 1 min spent · about 1 min left · 57% done · 1 min today
+    card Next: Check-up: finds where to begin, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Skip the check-up, More of this, without []
+    log 1000.000 practice end: Keys, intervals, analysis, skipped, 69 s
+    log 1000.000 practice learned: 0 of 731 taken as learned, each comes back on two days; next: The key E
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 practice choice: Rhythm, Check-up: finds where to begin
+0.00 skip: card 4, Rhythm checkUp after 0 of 300 s, This session: 5 min
+    left -,  , no time
+    card Next: Check-up: finds where to begin, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Skip the check-up, More of this, without []
+    log 1000.000 practice begin: Rhythm
+0.00 begin: training 4, Rhythm checkUp after 0 of 300 s, This session: 5 min
+    left -,  , 0 min spent · about 2 min left · 0% done · 0 min today
+    card Next: Check-up: finds where to begin, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Skip the check-up, More of this, without []
+    log 1000.000 the settings of the session: ["keyCount", "mostKeys"]
+0.00 set: training 4, Rhythm checkUp after 0 of 300 s, This session: 5 min
+    left -,  , 0 min spent · about 2 min left · 0% done · 0 min today
+    card Next: Check-up: finds where to begin, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Skip the check-up, More of this, without []
+    log 1000.000 next Quarters and halves: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was none
+    log 1000.000 climb quarters:1 key 0, free(1, of: 1) of 120; clean before: never, mistake before: none, clean today: [], 0 s today
+    log 1000.000 put away rhythm/quarters:1: 120 of 120; on its way, 1 turns, 1 days at its goal, the last tempos [], again in 1 days
+    log 1000.000 next Quarters and halves, beat in the other hand: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:1
+    log 1000.000 climb quarters:2 key 0, free(1, of: 1) of 120; clean before: never, mistake before: none, clean today: [], 0 s today
+    log 1000.000 put away rhythm/quarters:2: 120 of 120; on its way, 1 turns, 1 days at its goal, the last tempos [], again in 1 days
+0.00 played 2, 2 right
+0.00 over: training 4, Rhythm checkUp after 120 of 420 s, This session: 7 min
+    left -,  , 2 min spent · ends with this exercise · 2 min today, endless
+    card Next: Check-up: finds where to begin, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Skip the check-up, More of this, without []
+    log 1000.000 practice end: Rhythm, its time is over, 120 s, right 1.0
+    log 1000.000 practice learned: 2 of 260 taken as learned, each comes back on two days; next: Eighths
+    log 1000.000 practice choice: Notes and chords by ear, New: not learned yet
+0.00 play(3, true): card 5, Notes and chords by ear area after 0 of 420 s, This session: 7 min
+    left -,  , no time
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 practice not today: Notes and chords by ear
+0.00 leaveOut: card 5, Notes and chords by ear area after 0 of 420 s, This session: 7 min
+    left -,  , no time
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without ["notes"]
+0.00 skip: card 5, Notes and chords by ear area after 0 of 420 s, This session: 7 min
+    left -,  , no time
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without ["notes"]
+    log 1000.000 practice begin: Notes and chords by ear
+0.00 begin: training 5, Notes and chords by ear area after 0 of 420 s, This session: 7 min
+    left 0.000 , 0% , 0 min spent · about 5 min left · 0% done · 2 min today
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without ["notes"]
+    log 1000.000 next C4: one that is known, between the others; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:12
+    log 1000.000 answer after 2.0 s, any time is quick
+    log 1000.000 course C4 right: learning 0; learning ["C4", "E4"] known 0
+    log 1000.000 next E4: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1000.000 answer after 2.0 s, any time is quick
+    log 1000.000 course E4 right: learning 1; learning ["C4", "E4"] known 0
+    log 1000.000 next C4: its turn; 1 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 64
+    log 1000.000 answer after 2.0 s, any time is quick
+    log 1000.000 course C4 right: learning 1; learning ["C4", "E4"] known 0
+    log 1000.000 next E4: before its turn, as nothing waits; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1000.000 answer after 2.0 s, any time is quick
+    log 1000.000 course E4 right: learning 1; learning ["C4", "E4"] known 0
+    log 1000.000 next C4: before its turn, as nothing waits; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 64
+    log 1000.000 answer after 2.0 s, any time is quick
+    log 1000.000 course C4 right: learning 1; learning ["C4", "E4"] known 0
+0.00 played 5, 5 right
+0.00 play(5, true): training 5, Notes and chords by ear area after 100 of 520 s, This session: 9 min
+    left 0.333 , 33% , 2 min spent · about 3 min left · 33% done · 4 min today
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without ["notes"]
+    log 1000.000 practice end: Notes and chords by ear, the session was ended, 100 s
+    log 1000.000 practice over, 520 s
+0.00 end: done 5, Notes and chords by ear area after 100 of 520 s, This session: 9 min
+    left -,  , no time
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without ["notes"]
+0.00 in the end done 5, Notes and chords by ear area after 100 of 520 s, This session: 9 min
+    left -,  , no time
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without ["notes"]
+  Line(title: "Notes and chords by ear", right: Optional("83% right"), time: "2 min", learned: Optional("Learned: 0 of 342 taken as learned, each comes back on two days; next: Higher or lower, a fifth apart"))
+  Line(title: "Chord notation", right: Optional("100% right"), time: "2 min", learned: Optional("Learned: 0 of 2508 taken as learned, each comes back on two days; next: D"))
+  Line(title: "Keys, intervals, analysis", right: nil, time: "1 min", learned: Optional("Learned: 0 of 731 taken as learned, each comes back on two days; next: The key E"))
+  Line(title: "Rhythm", right: Optional("100% right"), time: "2 min", learned: Optional("Learned: 2 of 260 taken as learned, each comes back on two days; next: Eighths"))
+  Line(title: "Notes and chords by ear", right: nil, time: "2 min", learned: nil)
+

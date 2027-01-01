@@ -1,0 +1,183 @@
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+0.00 “Album for the Garden”: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12
+0.00     under any composer: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12 · under another one: 
+0.00 “Album for the Garden, op. 39”: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12
+0.00     under any composer: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12 · under another one: 
+0.00 “Album for the Garden, selections”: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12
+0.00     under any composer:  · under another one: 
+0.00 “Gartenalbum op. 39”: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12
+0.00     under any composer: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12 · under another one: 
+0.00 “From Album for the Garden”: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12
+0.00     under any composer:  · under another one: 
+0.00 “Morning Prayer”: gard1
+0.00     under any composer: gard1 · under another one: 
+0.00 “Morning Prayer, op. 39”: gard1
+0.00     under any composer: gard1 · under another one: 
+0.00 “Morning Prayer, op. 39 no. 1”: gard1
+0.00     under any composer: gard1 · under another one: 
+0.00 “Morning Prayer (Album for the Garden, op. 39)”: gard1
+0.00     under any composer: gard1 · under another one: 
+0.00 “Morning Prayer from op. 39”: gard1
+0.00     under any composer: gard1 · under another one: 
+0.00 “Morgengebet”: gard1
+0.00     under any composer:  · under another one: 
+0.00 “Morning”: 
+0.00     under any composer:  · under another one: 
+0.00 “Evening Prayer”: 
+0.00     under any composer:  · under another one: 
+0.00 “No. 10 from Album for the Garden, op. 39”: gard10
+0.00     under any composer:  · under another one: 
+0.00 “No. 4 (Sweet Evening) from Album for the Garden, op. 39”: gard4
+0.00     under any composer: gard4 · under another one: 
+0.00 “Mazurka from Album for the Garden op. 39”: gard10
+0.00     under any composer: gard10 · under another one: 
+0.00 “March op. 39”: gard3
+0.00     under any composer: gard3 · under another one: 
+0.00 “March (Album for the Garden, op. 39)”: gard3
+0.00     under any composer: gard3 · under another one: 
+0.00 “March”: 
+0.00     under any composer:  · under another one: 
+0.00 “Four Marches op. 76”: march march1 march2
+0.00     under any composer: march march1 march2 · under another one: 
+0.00 “March op. 76”: march march1 march2
+0.00     under any composer: march march1 march2 · under another one: 
+0.00 “March in E flat, op. 76”: march2
+0.00     under any composer: march2 · under another one: 
+0.00 “Sweet evening”: gard4
+0.00     under any composer: gard4 · under another one: 
+0.00 “Süßer Abend”: gard4
+0.00     under any composer: gard4 · under another one: 
+0.00 “Old French Song”: gard5
+0.00     under any composer:  · under another one: 
+0.00 “French Song”: gard5
+0.00     under any composer:  · under another one: 
+0.00 “Polka”: gard6
+0.00     under any composer:  · under another one: 
+0.00 “The Farmer plays”: gard12
+0.00     under any composer: gard12 · under another one: 
+0.00 “The Farmer plays his song”: 
+0.00     under any composer:  · under another one: 
+0.00 “The happy Farmer”: 
+0.00     under any composer:  · under another one: 
+0.00 “Scenes from the River op. 15”: river river1 river7
+0.00     under any composer: river river1 river7 · under another one: 
+0.00 “Scenes from the River”: river river1 river7
+0.00     under any composer: river river1 river7 · under another one: 
+0.00 “Of Distant Boats”: river1
+0.00     under any composer: river1 · under another one: 
+0.00 “Reverie”: river7
+0.00     under any composer:  · under another one: 
+0.00 “Träumerei”: river7
+0.00     under any composer:  · under another one: 
+0.00 “Reverie (Scenes from the River)”: river7
+0.00     under any composer:  · under another one: 
+0.00 “Reverie / Träumerei”: river7
+0.00     under any composer:  · under another one: 
+0.00 “25 Easy Studies”: stud stud2 stud15 stud25
+0.00     under any composer:  · under another one: 
+0.00 “25 Easy Studies op. 100”: stud stud2 stud15 stud25
+0.00     under any composer: stud stud2 stud15 stud25 · under another one: 
+0.00 “Studies op. 100”: stud stud2 stud15 stud25
+0.00     under any composer: stud stud2 stud15 stud25 · under another one: 
+0.00 “Arabesque from 25 Easy Studies, op. 100 no. 2”: stud2
+0.00     under any composer: stud2 · under another one: 
+0.00 “Arabesque”: stud2
+0.00     under any composer:  · under another one: 
+0.00 “Arabesque, op. 100”: stud2
+0.00     under any composer: stud2 · under another one: 
+0.00 “Ballade”: stud15
+0.00     under any composer:  · under another one: pbal
+0.00 “The Lady on Horseback”: stud25
+0.00     under any composer: stud25 · under another one: 
+0.00 “Lady on Horse”: 
+0.00     under any composer:  · under another one: 
+0.00 “Lantern Song”: lant
+0.00     under any composer:  · under another one: ptune
+0.00 “Laternenlied”: lant
+0.00     under any composer:  · under another one: 
+0.00 “Lantern”: 
+0.00     under any composer:  · under another one: 
+0.00 “Evening Bells”: bells bells-arr-1
+0.00     under any composer:  · under another one: 
+0.00 “Evening Bells, op. 47”: bells bells-arr-1
+0.00     under any composer: bells bells-arr-1 · under another one: 
+0.00 “Evening Bells (arr.)”: bells bells-arr-1
+0.00     under any composer:  · under another one: 
+0.00 “Les vents du courrou”: 
+0.00     under any composer:  · under another one: 
+0.00 “Les vents”: 
+0.00     under any composer:  · under another one: 
+0.00 “Sonata op. 2 no. 1”: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4
+0.00     under any composer: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4 · under another one: 
+0.00 “Sonata op. 2”: cson1
+0.00     under any composer: cson1 · under another one: 
+0.00 “Adagio from the sonata op. 2 no. 1”: cson1
+0.00     under any composer: cson1 · under another one: 
+0.00 “Adagio from Sonata op. 2 no. 1”: cson1
+0.00     under any composer: cson1 · under another one: 
+0.00 “Adagio from the Sonata in F minor”: cson1-m2
+0.00     under any composer:  · under another one: 
+0.00 “Minuet from Sonata op. 2 no. 1”: cson1
+0.00     under any composer: cson1 · under another one: 
+0.00 “Sonata op. 2 no. 1, first movement”: cson1-m1
+0.00     under any composer:  · under another one: 
+0.00 “Sonata op. 2 no. 1 (IV)”: cson1-m4
+0.00     under any composer:  · under another one: 
+0.00 “Sonata op. 2 no. 1: Prestissimo”: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4
+0.00     under any composer: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4 · under another one: 
+0.00 “Sonata pathétique”: cson13 cson13-m1 cson13-m2 cson13-m3
+0.00     under any composer: cson13 cson13-m1 cson13-m2 cson13-m3 · under another one: 
+0.00 “Sonate pathétique op. 13”: cson13 cson13-m1 cson13-m2 cson13-m3
+0.00     under any composer: cson13 cson13-m1 cson13-m2 cson13-m3 · under another one: 
+0.00 “Grande Sonate”: cson13 cson13-m1 cson13-m2 cson13-m3
+0.00     under any composer: cson13 cson13-m1 cson13-m2 cson13-m3 · under another one: 
+0.00 “Adagio cantabile”: cson13-m2
+0.00     under any composer: cson13-m2 · under another one: 
+0.00 “Adagio cantabile from op. 13”: cson13-m2
+0.00     under any composer: cson13-m2 · under another one: 
+0.00 “Adagio”: cson1-m2
+0.00     under any composer:  · under another one: 
+0.00 “Theme from Adagio cantabile (Sonata op. 13)”: cson13-m2
+0.00     under any composer: cson13-m2 · under another one: 
+0.00 “Rondo”: 
+0.00     under any composer:  · under another one: 
+0.00 “Rondo from Sonata op. 13”: 
+0.00     under any composer:  · under another one: 
+0.00 “Sonata in C minor”: cson13 cson13-m1 cson13-m2 cson13-m3
+0.00     under any composer:  · under another one: 
+0.00 “Sonata in C minor op. 13 and 28”: cson13 cson13-m1 cson13-m2 cson13-m3 cson28
+0.00     under any composer: cson13 cson13-m1 cson13-m2 cson13-m3 cson28 · under another one: 
+0.00 “Sonatas”: 
+0.00     under any composer:  · under another one: 
+0.00 “Sonatas op. 2 to 28”: river river1 river7 cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4 cson13 cson13-m1 cson13-m2 cson13-m3 cson28 violin
+0.00     under any composer: river river1 river7 cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4 cson13 cson13-m1 cson13-m2 cson13-m3 cson28 violin · under another one: pbal
+0.00 “Sonatas op. 2 no. 1 - op. 28”: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4 cson28
+0.00     under any composer: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4 cson28 · under another one: 
+0.00 “Waltz”: waltz waltz2
+0.00     under any composer:  · under another one: 
+0.00 “Waltz in E minor”: waltz2
+0.00     under any composer:  · under another one: 
+0.00 “Waltz in E minor, WoO 8”: waltz2
+0.00     under any composer: waltz2 · under another one: 
+0.00 “WoO 7, 8”: waltz waltz2
+0.00     under any composer:  · under another one: 
+0.00 “WoO 7 a”: waltz
+0.00     under any composer:  · under another one: 
+0.00 “WoO 7b”: waltz
+0.00     under any composer:  · under another one: 
+0.00 “Variations”: 
+0.00     under any composer:  · under another one: 
+0.00 “Romance”: 
+0.00     under any composer:  · under another one: 
+0.00 “Romance for violin and piano op. 11”: violin
+0.00     under any composer:  · under another one: 
+0.00 “Opus 15 nr. 7”: river7
+0.00     under any composer:  · under another one: 
+0.00 “op 15 no. 99”: 
+0.00     under any composer:  · under another one: 
+0.00 “op. 999”: 
+0.00     under any composer:  · under another one: 
+0.00 “(from) op. 15”: river river1 river7
+0.00     under any composer: river river1 river7 · under another one: 
+0.00 “”: 
+0.00     under any composer:  · under another one: 

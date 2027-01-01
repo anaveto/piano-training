@@ -1,0 +1,644 @@
+0.00 Trad.: Piece a, bars 1 to 2 · a:1-2 · 4/4 · swing 0 · marks [] · levels [2.4, 1.0, 1.6, 2.4] · right (low: 60, high: 67) left (low: 127, high: 0) in 0
+0.00   a line in [0]
+0.00   a line in [0], under five fingers
+0.00   fits on 25 to 88 keys, both hands, right, left: xxx xxx xxx xxx xxx xxx
+0.00   in 0, hand 2: [["[60] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[62] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[65] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], ["[] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]] / [["[67] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[65] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[62] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], ["[] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]]
+0.00   in 2, hand 0: [["[62] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[66] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[67] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], []] / [["[69] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[67] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[66] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], []]
+0.00   in -3, hand 1: [[], ["[] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]] / [[], ["[] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]]
+0.00 Trad.: Piece a, bars 5 to 6 · a:5-2 · 4/4 · swing 0 · marks [] · levels [2.88, 1.48, 2.08, 2.88] · right (low: 60, high: 67) left (low: 48, high: 55) in 0
+0.00   a line in [0]
+0.00   a line in [0], under five fingers
+0.00   a line in [1]
+0.00   a line in [1], under five fingers
+0.00   a line in [0, 1]
+0.00   a line in [0, 1], under five fingers
+0.00   fits on 25 to 88 keys, both hands, right, left: xxx xxx xxx xxx xxx xxx
+0.00   in 0, hand 2: [["[60] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[62] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[65] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], ["[48] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[50] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[52] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[53] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]] / [["[67] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[65] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[62] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], ["[55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[53] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[52] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[50] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]]
+0.00   in 2, hand 0: [["[62] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[66] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[67] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], []] / [["[69] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[67] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[66] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], []]
+0.00   in -3, hand 1: [[], ["[51] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[53] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[56] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]] / [[], ["[58] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[56] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[53] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]]
+0.00 Trad.: Piece a, bar 9 · a:9-1 · 4/4 minor · swing 0 · marks ["accidentals"] · levels [3.4, 2.0, 2.6, 3.4] · right (low: 57, high: 64) left (low: 48, high: 55) in 0
+0.00   a line in [0]
+0.00   a line in [0], under five fingers
+0.00   a line in [1]
+0.00   a line in [1], under five fingers
+0.00   a line in [0, 1]
+0.00   a line in [0, 1], under five fingers
+0.00   fits on 25 to 88 keys, both hands, right, left: xxx xxx xxx xxx xxx xxx
+0.00   in 0, hand 2: [["[57] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[59] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[60] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[62] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], ["[48] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[50] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[52] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[53] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]] / [["[64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[62] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[60] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[59] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], ["[55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[53] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[52] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[50] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]]
+0.00   in 2, hand 0: [["[59] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[61] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[62] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], []] / [["[66] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[62] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[61] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], []]
+0.00   in -3, hand 1: [[], ["[51] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[53] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[56] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]] / [[], ["[58] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[56] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[53] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]]
+0.00 Corvin: Piece b, bars 1 to 2 · b:1-2 · 4/4 · swing 1 · marks ["chords"] · levels [4.4, 3.0, 3.6, 4.4] · right (low: 60, high: 67) left (low: 47, high: 57) in 0
+0.00   a line in [0]
+0.00   a line in [0], under five fingers
+0.00   fits on 25 to 88 keys, both hands, right, left: xxx xxx xxx xxx xxx xxx
+0.00   in 0, hand 2: [["[60] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[62] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[65] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], ["[48, 52, 55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[48, 53, 57] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[47, 50, 55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[48, 52, 55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]] / [["[67] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[65] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[62] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], ["[48, 52, 55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[48, 53, 57] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[47, 50, 55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[48, 52, 55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]]
+0.00   in 2, hand 0: [["[62] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[66] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[67] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], []] / [["[69] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[67] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[66] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], []]
+0.00   in -3, hand 1: [[], ["[51, 55, 58] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[51, 56, 60] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[50, 53, 58] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[51, 55, 58] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]] / [[], ["[51, 55, 58] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[51, 56, 60] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[50, 53, 58] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[51, 55, 58] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]]
+0.00 Corvin: Piece b, bars 5 to 6 · b:5-2 · 4/4 · swing 2 · marks ["leaps", "chords"] · levels [5.88, 4.48, 5.08, 5.88] · right (low: 55, high: 84) left (low: 47, high: 57) in 1
+0.00   a line in [0]
+0.00   fits on 25 to 88 keys, both hands, right, left: --x -xx xxx xxx xxx xxx
+0.00   in 0, hand 2: [["[65] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[77] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[69] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[84] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], ["[53, 57, 60] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[53, 58, 62] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[52, 55, 60] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[53, 57, 60] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]] / [["[89] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[77] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[65] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[60] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], ["[53, 57, 60] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[53, 58, 62] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[52, 55, 60] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[53, 57, 60] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]]
+0.00   in 2, hand 0: [["[55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[67] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[59] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[74] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], []] / [["[79] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[67] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[50] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], []]
+0.00   in -3, hand 1: [[], ["[44, 48, 51] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[44, 49, 53] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[43, 46, 51] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[44, 48, 51] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]] / [[], ["[44, 48, 51] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[44, 49, 53] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[43, 46, 51] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[44, 48, 51] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]]
+0.00 Veldmann: Piece c, bars 1 to 2 · c:1-2 · 3/4 · swing 0 · marks [] · levels [4.88, 3.48, 4.08, 4.88] · right (low: 60, high: 69) left (low: 48, high: 57) in 0
+0.00   a line in [0]
+0.00   a line in [1]
+0.00   a line in [0, 1]
+0.00   fits on 25 to 88 keys, both hands, right, left: -xx xxx xxx xxx xxx xxx
+0.00   in 0, hand 2: [["[60] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[62] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], ["[48] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[50] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[52] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]] / [["[65] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[67] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[69] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], ["[53] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[57] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]]
+0.00   in 2, hand 0: [["[62] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[66] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], []] / [["[67] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[69] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[71] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], []]
+0.00   in -3, hand 1: [[], ["[51] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[53] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]] / [[], ["[56] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[58] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[60] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]]
+0.00 Veldmann: Piece c, bars 5 to 6 · c:5-2 · 4/4 · swing 0 · marks ["ledger lines"] · levels [8.4, 7.0, 7.6, 8.4] · right (low: 96, high: 103) left (low: 24, high: 31) in 0
+0.00   a line in [0]
+0.00   a line in [0], under five fingers
+0.00   a line in [1]
+0.00   a line in [1], under five fingers
+0.00   a line in [0, 1]
+0.00   a line in [0, 1], under five fingers
+0.00   fits on 25 to 88 keys, both hands, right, left: -xx -xx -xx -xx -xx xxx
+0.00   in 0, hand 2: [["[96] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[98] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[100] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[101] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], ["[24] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[26] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[28] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[29] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]] / [["[103] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[101] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[100] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[98] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], ["[31] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[29] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[28] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[26] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]]
+0.00   in 2, hand 0: [["[98] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[100] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[102] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[103] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], []] / [["[105] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[103] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[102] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[100] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], []]
+0.00   in -3, hand 1: [[], ["[27] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[29] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[31] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[32] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]] / [[], ["[34] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[32] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[31] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[29] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]]
+0.00 Veldmann: Piece c, bar 9 · c:9-1 · 4/4 changes · swing 3 · marks [] · levels [8.88, 7.48, 8.08, 8.88] · right (low: 60, high: 67) left (low: 48, high: 55) in 0
+0.00   a line in [0]
+0.00   a line in [0], under five fingers
+0.00   a line in [1]
+0.00   a line in [1], under five fingers
+0.00   a line in [0, 1]
+0.00   a line in [0, 1], under five fingers
+0.00   fits on 25 to 88 keys, both hands, right, left: xxx xxx xxx xxx xxx xxx
+0.00   in 0, hand 2: [["[60] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[62] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[65] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], ["[48] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[50] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[52] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[53] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]] / [["[67] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[65] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[62] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], ["[55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[53] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[52] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[50] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]]
+0.00   in 2, hand 0: [["[62] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[66] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[67] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], []] / [["[69] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[67] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[66] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], []]
+0.00   in -3, hand 1: [[], ["[51] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[53] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[56] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]] / [[], ["[58] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[56] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[53] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]]
+0.00 Tal: Piece d, bars 1 to 2 · d:1-2 · 4/4 · swing 0 · marks ["chords", "two parts in one hand"] · levels [6.4, 5.0, 5.6, 6.4] · right (low: 60, high: 69) left (low: 48, high: 48) in 0
+0.00   fits on 25 to 88 keys, both hands, right, left: -xx xxx xxx xxx xxx xxx
+0.00   in 0, hand 2: [["[60, 64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[62, 65] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64, 67] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[65, 69] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], ["[48] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[48] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[48] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[48] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]]
+0.00   in 2, hand 0: [["[62, 66] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64, 67] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[66, 69] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[67, 71] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], []]
+0.00   in -3, hand 1: [[], ["[51] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[51] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[51] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[51] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]]
+0.00 Tal: Piece e, bars 1 to 2 · e:1-2 · 4/4 · swing 0 · marks ["chords"] · levels [6.88, 5.48, 6.08, 6.88] · right (low: 60, high: 67) left (low: 47, high: 55) in 0
+0.00   fits on 25 to 88 keys, both hands, right, left: xxx xxx xxx xxx xxx xxx
+0.00   in 0, hand 2: [["[60, 64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[62, 65] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64, 67] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[60, 64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], ["[48, 55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[47, 55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[48, 55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[48, 52] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]]
+0.00   in 2, hand 0: [["[62, 66] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64, 67] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[66, 69] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[62, 66] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], []]
+0.00   in -3, hand 1: [[], ["[51, 58] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[50, 58] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[51, 58] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[51, 55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]]
+0.00 Trad.: Piece f, bars 1 to 2 · f:1-2 · 4/4 · swing 0 · marks ["chords"] · levels [3.88, 2.48, 3.08, 3.88] · right (low: 60, high: 67) left (low: 47, high: 57) in 0
+0.00   fits on 25 to 88 keys, both hands, right, left: xxx xxx xxx xxx xxx xxx
+0.00   in 0, hand 2: [["[60, 64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[62, 65] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64, 67] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[60, 64] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], ["[48, 52, 55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[48, 53, 57] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[47, 50, 55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[48, 52, 55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]] / [["[] Length(type: 0, dots: 0, actual: 1, normal: 1) false 0"], ["[48, 52, 55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[48, 53, 57] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[47, 50, 55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[48, 52, 55] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]]
+0.00   in 2, hand 0: [["[62, 66] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[64, 67] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[66, 69] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[62, 66] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"], []] / [["[] Length(type: 0, dots: 0, actual: 1, normal: 1) false 0"], []]
+0.00   in -3, hand 1: [[], ["[51, 55, 58] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[51, 56, 60] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[50, 53, 58] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[51, 55, 58] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]] / [[], ["[51, 55, 58] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[51, 56, 60] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[50, 53, 58] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0", "[51, 55, 58] Length(type: 4, dots: 0, actual: 1, normal: 1) false 0"]]
+0.00 Trad.: Piece f, bars 5 to 6 · f:5-2 · 4/4 · swing 0 · marks [] · levels [10.0, 9.48, 10.0, 10.0] · right (low: 127, high: 0) left (low: 127, high: 0) in 0
+0.00   fits on 25 to 88 keys, both hands, right, left: xxx xxx xxx xxx xxx xxx
+0.00   in 0, hand 2: not read
+0.00   in 2, hand 0: not read
+0.00   in -3, hand 1: not read
+0.00 Tal: Piece e, bars 1 to 2, on three staves · e:1-2/3 · 4/4 · swing 0 · marks ["chords", "three staves"] · levels [7.88, 6.48, 7.08, 7.88] · right (low: 60, high: 67) left (low: 47, high: 55) in 0
+0.00   fits on 25 to 88 keys, both hands, right, left: xxx xxx xxx xxx xxx xxx
+0.00 Tal: Piece e, bars 1 to 2, on four staves · e:1-2/4 · 4/4 · swing 0 · marks ["chords", "four staves"] · levels [8.879999999999999, 7.48, 8.08, 8.879999999999999] · right (low: 60, high: 67) left (low: 47, high: 55) in 0
+0.00   fits on 25 to 88 keys, both hands, right, left: xxx xxx xxx xxx xxx xxx
+0.00 Tal: Piece e, bars 1 to 2, on four staves with alto and tenor clefs · e:1-2/c · 4/4 · swing 0 · marks ["chords", "alto and tenor clefs"] · levels [9.879999999999999, 8.48, 9.08, 9.879999999999999] · right (low: 60, high: 67) left (low: 47, high: 55) in 0
+0.00   fits on 25 to 88 keys, both hands, right, left: xxx xxx xxx xxx xxx xxx
+0.00 everything: “Everything” · Baroque ["c:1-2", "c:5-2", "d:1-2"] · Folk ["a:1-2", "a:5-2", "a:9-1", "b:1-2", "b:5-2"] · Four parts ["e:1-2", "e:1-2/3", "e:1-2/4", "e:1-2/c"] · Hymns ["f:1-2", "f:5-2"]
+0.00   without the book: empty false, only the book false, styles ["Baroque", "Folk", "Four parts", "Hymns"]
+0.00   4 turns: ["Baroque", "Folk", "Four parts", "Hymns"]
+0.00   4 turns: ["Baroque", "Folk", "Four parts", "Hymns"]
+0.00   with the book: empty false, only the book false, styles ["Baroque", "Exercises/BachScholar/Sight-Reading & Harmony", "Folk", "Four parts", "Hymns"]
+0.00   5 turns: ["Baroque", "Exercises/BachScholar/Sight-Reading & Harmony", "Folk", "Four parts", "Hymns"]
+0.00   5 turns: ["Baroque", "Exercises/BachScholar/Sight-Reading & Harmony", "Folk", "Four parts", "Hymns"]
+0.00 songs: “My choice” · Folk ["a:1-2", "a:5-2", "a:9-1"]
+0.00   without the book: empty false, only the book false, styles ["Folk"]
+0.00   1 turns: ["Folk"]
+0.00   1 turns: ["Folk"]
+0.00   with the book: empty false, only the book false, styles ["Folk"]
+0.00   1 turns: ["Folk"]
+0.00   1 turns: ["Folk"]
+0.00 a style: “Folk” · Folk ["a:1-2", "a:5-2", "a:9-1", "b:1-2", "b:5-2"]
+0.00   without the book: empty false, only the book false, styles ["Folk"]
+0.00   1 turns: ["Folk"]
+0.00   1 turns: ["Folk"]
+0.00   with the book: empty false, only the book false, styles ["Folk"]
+0.00   1 turns: ["Folk"]
+0.00   1 turns: ["Folk"]
+0.00 nothing: “Nothing” · 
+0.00   without the book: empty true, only the book true, styles []
+0.00   with the book: empty true, only the book true, styles []
+0.00 a book: “Bach exercises” · 
+0.00   without the book: empty true, only the book true, styles []
+0.00   with the book: empty false, only the book true, styles ["Exercises/BachScholar/Sight-Reading & Harmony"]
+0.00   1 turns: ["Exercises/BachScholar/Sight-Reading & Harmony"]
+0.00   1 turns: ["Exercises/BachScholar/Sight-Reading & Harmony"]
+0.00 dances: “Everything with Dance” · Baroque ["c:1-2", "c:5-2"]
+0.00   without the book: empty false, only the book false, styles ["Baroque"]
+0.00   1 turns: ["Baroque"]
+0.00   1 turns: ["Baroque"]
+0.00   with the book: empty false, only the book false, styles ["Baroque"]
+0.00   1 turns: ["Baroque"]
+0.00   1 turns: ["Baroque"]
+0.00 in three: “Everything with 3/4” · Baroque ["c:1-2"]
+0.00   without the book: empty false, only the book false, styles ["Baroque"]
+0.00   1 turns: ["Baroque"]
+0.00   1 turns: ["Baroque"]
+0.00   with the book: empty false, only the book false, styles ["Baroque"]
+0.00   1 turns: ["Baroque"]
+0.00   1 turns: ["Baroque"]
+0.00 with chords: “Everything with chords” · Baroque ["d:1-2"] · Folk ["b:1-2", "b:5-2"] · Four parts ["e:1-2", "e:1-2/3", "e:1-2/4", "e:1-2/c"] · Hymns ["f:1-2"]
+0.00   without the book: empty false, only the book false, styles ["Baroque", "Folk", "Four parts", "Hymns"]
+0.00   4 turns: ["Baroque", "Folk", "Four parts", "Hymns"]
+0.00   4 turns: ["Baroque", "Folk", "Four parts", "Hymns"]
+0.00   with the book: empty false, only the book false, styles ["Baroque", "Folk", "Four parts", "Hymns"]
+0.00   4 turns: ["Baroque", "Folk", "Four parts", "Hymns"]
+0.00   4 turns: ["Baroque", "Folk", "Four parts", "Hymns"]
+0.00 with leaps or ledger lines: “Everything with leaps, ledger lines” · Baroque ["c:5-2"] · Folk ["b:5-2"]
+0.00   without the book: empty false, only the book false, styles ["Baroque", "Folk"]
+0.00   2 turns: ["Baroque", "Folk"]
+0.00   2 turns: ["Baroque", "Folk"]
+0.00   with the book: empty false, only the book false, styles ["Baroque", "Folk"]
+0.00   2 turns: ["Baroque", "Folk"]
+0.00   2 turns: ["Baroque", "Folk"]
+0.00 by amount: “Everything” · Baroque ["c:1-2", "c:5-2", "d:1-2"] · Folk ["a:1-2", "a:5-2", "a:9-1", "b:1-2", "b:5-2"] · Four parts ["e:1-2", "e:1-2/3", "e:1-2/4", "e:1-2/c"] · Hymns ["f:1-2", "f:5-2"]
+0.00   without the book: empty false, only the book false, styles ["Baroque", "Folk", "Four parts", "Hymns"]
+0.00   4 turns: ["Baroque", "Folk", "Four parts", "Hymns"]
+0.00   4 turns: ["Baroque", "Folk", "Four parts", "Hymns"]
+0.00   with the book: empty false, only the book false, styles ["Baroque", "Exercises/BachScholar/Sight-Reading & Harmony", "Folk", "Four parts", "Hymns"]
+0.00   19 turns: ["Baroque", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Folk", "Four parts", "Hymns"]
+0.00   19 turns: ["Baroque", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Exercises/BachScholar/Sight-Reading & Harmony", "Folk", "Four parts", "Hymns"]
+0.00 dances in four with chords: “Everything with Dance, 4/4, chords” · 
+0.00   without the book: empty true, only the book true, styles []
+0.00   with the book: empty true, only the book true, styles []
+0.00 many places: “Veldmann, Trad., Four parts and 4 more” · Baroque ["c:1-2", "c:5-2"] · Folk ["a:1-2", "a:5-2", "a:9-1"] · Four parts ["e:1-2", "e:1-2/3", "e:1-2/4", "e:1-2/c"] · Hymns ["f:1-2", "f:5-2"]
+0.00   without the book: empty false, only the book false, styles ["Baroque", "Folk", "Four parts", "Hymns"]
+0.00   4 turns: ["Baroque", "Folk", "Four parts", "Hymns"]
+0.00   4 turns: ["Baroque", "Folk", "Four parts", "Hymns"]
+0.00   with the book: empty false, only the book false, styles ["Baroque", "Folk", "Four parts", "Hymns"]
+0.00   4 turns: ["Baroque", "Folk", "Four parts", "Hymns"]
+0.00   4 turns: ["Baroque", "Folk", "Four parts", "Hymns"]
+0.00 as they are, Baroque, new, key 7, 1.0...2.0: nothing
+0.00 as they are, Baroque, new, key 9, 3.0...5.0: d:1-2 5.40
+0.00 as they are, Baroque, new, key 22, 1.0...3.0: nothing
+0.00 as they are, Baroque, new, key 7, 9.0...10.0: nothing
+0.00 as they are, Baroque, old, key 7, 1.0...2.0: nothing
+0.00 as they are, Baroque, old, key 9, 3.0...5.0: c:1-2 3.88
+0.00 as they are, Baroque, old, key 22, 1.0...3.0: nothing
+0.00 as they are, Baroque, old, key 7, 9.0...10.0: nothing
+0.00 as they are, Baroque, far, key 7, 1.0...2.0: c:1-2 3.48
+0.00 as they are, Baroque, far, key 9, 3.0...5.0: c:1-2 3.88
+0.00 as they are, Baroque, far, key 22, 1.0...3.0: nothing
+0.00 as they are, Baroque, far, key 7, 9.0...10.0: c:5-2 7.00
+0.00 as they are, Baroque, any, key 7, 1.0...2.0: c:1-2 3.48
+0.00 as they are, Baroque, any, key 9, 3.0...5.0: c:1-2 3.88
+0.00 as they are, Baroque, any, key 22, 1.0...3.0: nothing
+0.00 as they are, Baroque, any, key 7, 9.0...10.0: c:5-2 7.00
+0.00 as they are, Baroque, all new: none twice true, none of the same piece after another true, any true
+0.00 as they are, Baroque, all far: none twice true, none of the same piece after another true, any true
+0.00 as they are, Folk, new, key 7, 1.0...2.0: a:5-2 1.48
+0.00 as they are, Folk, new, key 9, 3.0...5.0: b:1-2 3.40 or b:5-2 4.88
+0.00 as they are, Folk, new, key 22, 1.0...3.0: a:9-1 2.00
+0.00 as they are, Folk, new, key 7, 9.0...10.0: nothing
+0.00 as they are, Folk, old, key 7, 1.0...2.0: a:1-2 1.00 or a:5-2 1.48
+0.00 as they are, Folk, old, key 9, 3.0...5.0: b:1-2 3.40 or b:5-2 4.88
+0.00 as they are, Folk, old, key 22, 1.0...3.0: a:9-1 2.00
+0.00 as they are, Folk, old, key 7, 9.0...10.0: nothing
+0.00 as they are, Folk, far, key 7, 1.0...2.0: a:1-2 1.00 or a:5-2 1.48
+0.00 as they are, Folk, far, key 9, 3.0...5.0: b:1-2 3.40 or b:5-2 4.88
+0.00 as they are, Folk, far, key 22, 1.0...3.0: a:9-1 2.00
+0.00 as they are, Folk, far, key 7, 9.0...10.0: b:5-2 4.48
+0.00 as they are, Folk, any, key 7, 1.0...2.0: a:1-2 1.00 or a:5-2 1.48
+0.00 as they are, Folk, any, key 9, 3.0...5.0: b:1-2 3.40 or b:5-2 4.88
+0.00 as they are, Folk, any, key 22, 1.0...3.0: a:9-1 2.00
+0.00 as they are, Folk, any, key 7, 9.0...10.0: b:5-2 4.48
+0.00 as they are, Folk, all new: none twice true, none of the same piece after another true, any true
+0.00 as they are, Folk, all far: none twice true, none of the same piece after another true, any true
+0.00 as they are, Four parts, new, key 7, 1.0...2.0: nothing
+0.00 as they are, Four parts, new, key 9, 3.0...5.0: nothing
+0.00 as they are, Four parts, new, key 22, 1.0...3.0: nothing
+0.00 as they are, Four parts, new, key 7, 9.0...10.0: nothing
+0.00 as they are, Four parts, old, key 7, 1.0...2.0: nothing
+0.00 as they are, Four parts, old, key 9, 3.0...5.0: nothing
+0.00 as they are, Four parts, old, key 22, 1.0...3.0: nothing
+0.00 as they are, Four parts, old, key 7, 9.0...10.0: nothing
+0.00 as they are, Four parts, far, key 7, 1.0...2.0: e:1-2 5.48
+0.00 as they are, Four parts, far, key 9, 3.0...5.0: e:1-2 5.88
+0.00 as they are, Four parts, far, key 22, 1.0...3.0: nothing
+0.00 as they are, Four parts, far, key 7, 9.0...10.0: e:1-2/c 8.48
+0.00 as they are, Four parts, any, key 7, 1.0...2.0: e:1-2 5.48
+0.00 as they are, Four parts, any, key 9, 3.0...5.0: e:1-2 5.88
+0.00 as they are, Four parts, any, key 22, 1.0...3.0: nothing
+0.00 as they are, Four parts, any, key 7, 9.0...10.0: e:1-2/c 8.48
+0.00 as they are, Four parts, all new: none twice true, none of the same piece after another true, any true
+0.00 as they are, Four parts, all far: none twice true, none of the same piece after another true, any true
+0.00 as they are, Hymns, new, key 7, 1.0...2.0: f:1-2 2.48
+0.00 as they are, Hymns, new, key 9, 3.0...5.0: f:1-2 2.88
+0.00 as they are, Hymns, new, key 22, 1.0...3.0: nothing
+0.00 as they are, Hymns, new, key 7, 9.0...10.0: f:5-2 9.48
+0.00 as they are, Hymns, old, key 7, 1.0...2.0: f:1-2 2.48
+0.00 as they are, Hymns, old, key 9, 3.0...5.0: f:1-2 2.88
+0.00 as they are, Hymns, old, key 22, 1.0...3.0: nothing
+0.00 as they are, Hymns, old, key 7, 9.0...10.0: f:5-2 9.48
+0.00 as they are, Hymns, far, key 7, 1.0...2.0: f:1-2 2.48
+0.00 as they are, Hymns, far, key 9, 3.0...5.0: f:1-2 2.88
+0.00 as they are, Hymns, far, key 22, 1.0...3.0: nothing
+0.00 as they are, Hymns, far, key 7, 9.0...10.0: f:5-2 9.48
+0.00 as they are, Hymns, any, key 7, 1.0...2.0: f:1-2 2.48
+0.00 as they are, Hymns, any, key 9, 3.0...5.0: f:1-2 2.88
+0.00 as they are, Hymns, any, key 22, 1.0...3.0: nothing
+0.00 as they are, Hymns, any, key 7, 9.0...10.0: f:5-2 9.48
+0.00 as they are, Hymns, all new: none twice true, none of the same piece after another true, any true
+0.00 as they are, Hymns, all far: none twice true, none of the same piece after another true, any true
+0.00 as they are: those with leaps come oftener false
+0.00 in three, Baroque, new, key 7, 1.0...2.0: nothing
+0.00 in three, Baroque, new, key 9, 3.0...5.0: nothing
+0.00 in three, Baroque, new, key 22, 1.0...3.0: nothing
+0.00 in three, Baroque, new, key 7, 9.0...10.0: nothing
+0.00 in three, Baroque, old, key 7, 1.0...2.0: nothing
+0.00 in three, Baroque, old, key 9, 3.0...5.0: c:1-2 3.88
+0.00 in three, Baroque, old, key 22, 1.0...3.0: nothing
+0.00 in three, Baroque, old, key 7, 9.0...10.0: nothing
+0.00 in three, Baroque, far, key 7, 1.0...2.0: c:1-2 3.48
+0.00 in three, Baroque, far, key 9, 3.0...5.0: c:1-2 3.88
+0.00 in three, Baroque, far, key 22, 1.0...3.0: nothing
+0.00 in three, Baroque, far, key 7, 9.0...10.0: c:1-2 3.48
+0.00 in three, Baroque, any, key 7, 1.0...2.0: c:1-2 3.48
+0.00 in three, Baroque, any, key 9, 3.0...5.0: c:1-2 3.88
+0.00 in three, Baroque, any, key 22, 1.0...3.0: nothing
+0.00 in three, Baroque, any, key 7, 9.0...10.0: c:1-2 3.48
+0.00 in three, Baroque, all new: none twice true, none of the same piece after another true, any false
+0.00 in three, Baroque, all far: none twice true, none of the same piece after another true, any true
+0.00 in three, Folk, new, key 7, 1.0...2.0: nothing
+0.00 in three, Folk, new, key 9, 3.0...5.0: nothing
+0.00 in three, Folk, new, key 22, 1.0...3.0: nothing
+0.00 in three, Folk, new, key 7, 9.0...10.0: nothing
+0.00 in three, Folk, old, key 7, 1.0...2.0: nothing
+0.00 in three, Folk, old, key 9, 3.0...5.0: nothing
+0.00 in three, Folk, old, key 22, 1.0...3.0: nothing
+0.00 in three, Folk, old, key 7, 9.0...10.0: nothing
+0.00 in three, Folk, far, key 7, 1.0...2.0: nothing
+0.00 in three, Folk, far, key 9, 3.0...5.0: nothing
+0.00 in three, Folk, far, key 22, 1.0...3.0: nothing
+0.00 in three, Folk, far, key 7, 9.0...10.0: nothing
+0.00 in three, Folk, any, key 7, 1.0...2.0: nothing
+0.00 in three, Folk, any, key 9, 3.0...5.0: nothing
+0.00 in three, Folk, any, key 22, 1.0...3.0: nothing
+0.00 in three, Folk, any, key 7, 9.0...10.0: nothing
+0.00 in three, Folk, all new: none twice true, none of the same piece after another true, any false
+0.00 in three, Folk, all far: none twice true, none of the same piece after another true, any false
+0.00 in three, Four parts, new, key 7, 1.0...2.0: nothing
+0.00 in three, Four parts, new, key 9, 3.0...5.0: nothing
+0.00 in three, Four parts, new, key 22, 1.0...3.0: nothing
+0.00 in three, Four parts, new, key 7, 9.0...10.0: nothing
+0.00 in three, Four parts, old, key 7, 1.0...2.0: nothing
+0.00 in three, Four parts, old, key 9, 3.0...5.0: nothing
+0.00 in three, Four parts, old, key 22, 1.0...3.0: nothing
+0.00 in three, Four parts, old, key 7, 9.0...10.0: nothing
+0.00 in three, Four parts, far, key 7, 1.0...2.0: nothing
+0.00 in three, Four parts, far, key 9, 3.0...5.0: nothing
+0.00 in three, Four parts, far, key 22, 1.0...3.0: nothing
+0.00 in three, Four parts, far, key 7, 9.0...10.0: nothing
+0.00 in three, Four parts, any, key 7, 1.0...2.0: nothing
+0.00 in three, Four parts, any, key 9, 3.0...5.0: nothing
+0.00 in three, Four parts, any, key 22, 1.0...3.0: nothing
+0.00 in three, Four parts, any, key 7, 9.0...10.0: nothing
+0.00 in three, Four parts, all new: none twice true, none of the same piece after another true, any false
+0.00 in three, Four parts, all far: none twice true, none of the same piece after another true, any false
+0.00 in three, Hymns, new, key 7, 1.0...2.0: nothing
+0.00 in three, Hymns, new, key 9, 3.0...5.0: nothing
+0.00 in three, Hymns, new, key 22, 1.0...3.0: nothing
+0.00 in three, Hymns, new, key 7, 9.0...10.0: nothing
+0.00 in three, Hymns, old, key 7, 1.0...2.0: nothing
+0.00 in three, Hymns, old, key 9, 3.0...5.0: nothing
+0.00 in three, Hymns, old, key 22, 1.0...3.0: nothing
+0.00 in three, Hymns, old, key 7, 9.0...10.0: nothing
+0.00 in three, Hymns, far, key 7, 1.0...2.0: nothing
+0.00 in three, Hymns, far, key 9, 3.0...5.0: nothing
+0.00 in three, Hymns, far, key 22, 1.0...3.0: nothing
+0.00 in three, Hymns, far, key 7, 9.0...10.0: nothing
+0.00 in three, Hymns, any, key 7, 1.0...2.0: nothing
+0.00 in three, Hymns, any, key 9, 3.0...5.0: nothing
+0.00 in three, Hymns, any, key 22, 1.0...3.0: nothing
+0.00 in three, Hymns, any, key 7, 9.0...10.0: nothing
+0.00 in three, Hymns, all new: none twice true, none of the same piece after another true, any false
+0.00 in three, Hymns, all far: none twice true, none of the same piece after another true, any false
+0.00 in three: those with leaps come oftener false
+0.00 swung, Baroque, new, key 7, 1.0...2.0: nothing
+0.00 swung, Baroque, new, key 9, 3.0...5.0: nothing
+0.00 swung, Baroque, new, key 22, 1.0...3.0: nothing
+0.00 swung, Baroque, new, key 7, 9.0...10.0: nothing
+0.00 swung, Baroque, old, key 7, 1.0...2.0: nothing
+0.00 swung, Baroque, old, key 9, 3.0...5.0: nothing
+0.00 swung, Baroque, old, key 22, 1.0...3.0: nothing
+0.00 swung, Baroque, old, key 7, 9.0...10.0: nothing
+0.00 swung, Baroque, far, key 7, 1.0...2.0: nothing
+0.00 swung, Baroque, far, key 9, 3.0...5.0: nothing
+0.00 swung, Baroque, far, key 22, 1.0...3.0: nothing
+0.00 swung, Baroque, far, key 7, 9.0...10.0: nothing
+0.00 swung, Baroque, any, key 7, 1.0...2.0: nothing
+0.00 swung, Baroque, any, key 9, 3.0...5.0: nothing
+0.00 swung, Baroque, any, key 22, 1.0...3.0: nothing
+0.00 swung, Baroque, any, key 7, 9.0...10.0: nothing
+0.00 swung, Baroque, all new: none twice true, none of the same piece after another true, any false
+0.00 swung, Baroque, all far: none twice true, none of the same piece after another true, any false
+0.00 swung, Folk, new, key 7, 1.0...2.0: nothing
+0.00 swung, Folk, new, key 9, 3.0...5.0: b:1-2 3.40
+0.00 swung, Folk, new, key 22, 1.0...3.0: nothing
+0.00 swung, Folk, new, key 7, 9.0...10.0: nothing
+0.00 swung, Folk, old, key 7, 1.0...2.0: nothing
+0.00 swung, Folk, old, key 9, 3.0...5.0: b:1-2 3.40
+0.00 swung, Folk, old, key 22, 1.0...3.0: nothing
+0.00 swung, Folk, old, key 7, 9.0...10.0: nothing
+0.00 swung, Folk, far, key 7, 1.0...2.0: b:1-2 3.00
+0.00 swung, Folk, far, key 9, 3.0...5.0: b:1-2 3.40
+0.00 swung, Folk, far, key 22, 1.0...3.0: nothing
+0.00 swung, Folk, far, key 7, 9.0...10.0: b:1-2 3.00
+0.00 swung, Folk, any, key 7, 1.0...2.0: b:1-2 3.00
+0.00 swung, Folk, any, key 9, 3.0...5.0: b:1-2 3.40
+0.00 swung, Folk, any, key 22, 1.0...3.0: nothing
+0.00 swung, Folk, any, key 7, 9.0...10.0: b:1-2 3.00
+0.00 swung, Folk, all new: none twice true, none of the same piece after another true, any true
+0.00 swung, Folk, all far: none twice true, none of the same piece after another true, any true
+0.00 swung, Four parts, new, key 7, 1.0...2.0: nothing
+0.00 swung, Four parts, new, key 9, 3.0...5.0: nothing
+0.00 swung, Four parts, new, key 22, 1.0...3.0: nothing
+0.00 swung, Four parts, new, key 7, 9.0...10.0: nothing
+0.00 swung, Four parts, old, key 7, 1.0...2.0: nothing
+0.00 swung, Four parts, old, key 9, 3.0...5.0: nothing
+0.00 swung, Four parts, old, key 22, 1.0...3.0: nothing
+0.00 swung, Four parts, old, key 7, 9.0...10.0: nothing
+0.00 swung, Four parts, far, key 7, 1.0...2.0: nothing
+0.00 swung, Four parts, far, key 9, 3.0...5.0: nothing
+0.00 swung, Four parts, far, key 22, 1.0...3.0: nothing
+0.00 swung, Four parts, far, key 7, 9.0...10.0: nothing
+0.00 swung, Four parts, any, key 7, 1.0...2.0: nothing
+0.00 swung, Four parts, any, key 9, 3.0...5.0: nothing
+0.00 swung, Four parts, any, key 22, 1.0...3.0: nothing
+0.00 swung, Four parts, any, key 7, 9.0...10.0: nothing
+0.00 swung, Four parts, all new: none twice true, none of the same piece after another true, any false
+0.00 swung, Four parts, all far: none twice true, none of the same piece after another true, any false
+0.00 swung, Hymns, new, key 7, 1.0...2.0: nothing
+0.00 swung, Hymns, new, key 9, 3.0...5.0: nothing
+0.00 swung, Hymns, new, key 22, 1.0...3.0: nothing
+0.00 swung, Hymns, new, key 7, 9.0...10.0: nothing
+0.00 swung, Hymns, old, key 7, 1.0...2.0: nothing
+0.00 swung, Hymns, old, key 9, 3.0...5.0: nothing
+0.00 swung, Hymns, old, key 22, 1.0...3.0: nothing
+0.00 swung, Hymns, old, key 7, 9.0...10.0: nothing
+0.00 swung, Hymns, far, key 7, 1.0...2.0: nothing
+0.00 swung, Hymns, far, key 9, 3.0...5.0: nothing
+0.00 swung, Hymns, far, key 22, 1.0...3.0: nothing
+0.00 swung, Hymns, far, key 7, 9.0...10.0: nothing
+0.00 swung, Hymns, any, key 7, 1.0...2.0: nothing
+0.00 swung, Hymns, any, key 9, 3.0...5.0: nothing
+0.00 swung, Hymns, any, key 22, 1.0...3.0: nothing
+0.00 swung, Hymns, any, key 7, 9.0...10.0: nothing
+0.00 swung, Hymns, all new: none twice true, none of the same piece after another true, any false
+0.00 swung, Hymns, all far: none twice true, none of the same piece after another true, any false
+0.00 swung: those with leaps come oftener false
+0.00 with leaps, Baroque, new, key 7, 1.0...2.0: nothing
+0.00 with leaps, Baroque, new, key 9, 3.0...5.0: d:1-2 5.40
+0.00 with leaps, Baroque, new, key 22, 1.0...3.0: nothing
+0.00 with leaps, Baroque, new, key 7, 9.0...10.0: nothing
+0.00 with leaps, Baroque, old, key 7, 1.0...2.0: nothing
+0.00 with leaps, Baroque, old, key 9, 3.0...5.0: c:1-2 3.88
+0.00 with leaps, Baroque, old, key 22, 1.0...3.0: nothing
+0.00 with leaps, Baroque, old, key 7, 9.0...10.0: nothing
+0.00 with leaps, Baroque, far, key 7, 1.0...2.0: c:1-2 3.48
+0.00 with leaps, Baroque, far, key 9, 3.0...5.0: c:1-2 3.88
+0.00 with leaps, Baroque, far, key 22, 1.0...3.0: nothing
+0.00 with leaps, Baroque, far, key 7, 9.0...10.0: c:5-2 7.00
+0.00 with leaps, Baroque, any, key 7, 1.0...2.0: c:1-2 3.48
+0.00 with leaps, Baroque, any, key 9, 3.0...5.0: c:1-2 3.88
+0.00 with leaps, Baroque, any, key 22, 1.0...3.0: nothing
+0.00 with leaps, Baroque, any, key 7, 9.0...10.0: c:5-2 7.00
+0.00 with leaps, Baroque, all new: none twice true, none of the same piece after another true, any true
+0.00 with leaps, Baroque, all far: none twice true, none of the same piece after another true, any true
+0.00 with leaps, Folk, new, key 7, 1.0...2.0: a:5-2 1.48
+0.00 with leaps, Folk, new, key 9, 3.0...5.0: b:1-2 3.40 or b:5-2 4.88
+0.00 with leaps, Folk, new, key 22, 1.0...3.0: a:9-1 2.00
+0.00 with leaps, Folk, new, key 7, 9.0...10.0: nothing
+0.00 with leaps, Folk, old, key 7, 1.0...2.0: a:1-2 1.00 or a:5-2 1.48
+0.00 with leaps, Folk, old, key 9, 3.0...5.0: b:1-2 3.40 or b:5-2 4.88
+0.00 with leaps, Folk, old, key 22, 1.0...3.0: a:9-1 2.00
+0.00 with leaps, Folk, old, key 7, 9.0...10.0: nothing
+0.00 with leaps, Folk, far, key 7, 1.0...2.0: a:1-2 1.00 or a:5-2 1.48
+0.00 with leaps, Folk, far, key 9, 3.0...5.0: b:1-2 3.40 or b:5-2 4.88
+0.00 with leaps, Folk, far, key 22, 1.0...3.0: a:9-1 2.00
+0.00 with leaps, Folk, far, key 7, 9.0...10.0: b:5-2 4.48
+0.00 with leaps, Folk, any, key 7, 1.0...2.0: a:1-2 1.00 or a:5-2 1.48
+0.00 with leaps, Folk, any, key 9, 3.0...5.0: b:1-2 3.40 or b:5-2 4.88
+0.00 with leaps, Folk, any, key 22, 1.0...3.0: a:9-1 2.00
+0.00 with leaps, Folk, any, key 7, 9.0...10.0: b:5-2 4.48
+0.00 with leaps, Folk, all new: none twice true, none of the same piece after another true, any true
+0.00 with leaps, Folk, all far: none twice true, none of the same piece after another true, any true
+0.00 with leaps, Four parts, new, key 7, 1.0...2.0: nothing
+0.00 with leaps, Four parts, new, key 9, 3.0...5.0: nothing
+0.00 with leaps, Four parts, new, key 22, 1.0...3.0: nothing
+0.00 with leaps, Four parts, new, key 7, 9.0...10.0: nothing
+0.00 with leaps, Four parts, old, key 7, 1.0...2.0: nothing
+0.00 with leaps, Four parts, old, key 9, 3.0...5.0: nothing
+0.00 with leaps, Four parts, old, key 22, 1.0...3.0: nothing
+0.00 with leaps, Four parts, old, key 7, 9.0...10.0: nothing
+0.00 with leaps, Four parts, far, key 7, 1.0...2.0: e:1-2 5.48
+0.00 with leaps, Four parts, far, key 9, 3.0...5.0: e:1-2 5.88
+0.00 with leaps, Four parts, far, key 22, 1.0...3.0: nothing
+0.00 with leaps, Four parts, far, key 7, 9.0...10.0: e:1-2/c 8.48
+0.00 with leaps, Four parts, any, key 7, 1.0...2.0: e:1-2 5.48
+0.00 with leaps, Four parts, any, key 9, 3.0...5.0: e:1-2 5.88
+0.00 with leaps, Four parts, any, key 22, 1.0...3.0: nothing
+0.00 with leaps, Four parts, any, key 7, 9.0...10.0: e:1-2/c 8.48
+0.00 with leaps, Four parts, all new: none twice true, none of the same piece after another true, any true
+0.00 with leaps, Four parts, all far: none twice true, none of the same piece after another true, any true
+0.00 with leaps, Hymns, new, key 7, 1.0...2.0: f:1-2 2.48
+0.00 with leaps, Hymns, new, key 9, 3.0...5.0: f:1-2 2.88
+0.00 with leaps, Hymns, new, key 22, 1.0...3.0: nothing
+0.00 with leaps, Hymns, new, key 7, 9.0...10.0: f:5-2 9.48
+0.00 with leaps, Hymns, old, key 7, 1.0...2.0: f:1-2 2.48
+0.00 with leaps, Hymns, old, key 9, 3.0...5.0: f:1-2 2.88
+0.00 with leaps, Hymns, old, key 22, 1.0...3.0: nothing
+0.00 with leaps, Hymns, old, key 7, 9.0...10.0: f:5-2 9.48
+0.00 with leaps, Hymns, far, key 7, 1.0...2.0: f:1-2 2.48
+0.00 with leaps, Hymns, far, key 9, 3.0...5.0: f:1-2 2.88
+0.00 with leaps, Hymns, far, key 22, 1.0...3.0: nothing
+0.00 with leaps, Hymns, far, key 7, 9.0...10.0: f:5-2 9.48
+0.00 with leaps, Hymns, any, key 7, 1.0...2.0: f:1-2 2.48
+0.00 with leaps, Hymns, any, key 9, 3.0...5.0: f:1-2 2.88
+0.00 with leaps, Hymns, any, key 22, 1.0...3.0: nothing
+0.00 with leaps, Hymns, any, key 7, 9.0...10.0: f:5-2 9.48
+0.00 with leaps, Hymns, all new: none twice true, none of the same piece after another true, any true
+0.00 with leaps, Hymns, all far: none twice true, none of the same piece after another true, any true
+0.00 with leaps: those with leaps come oftener true
+0.00 on 49 keys, Baroque, new, key 7, 1.0...2.0: nothing
+0.00 on 49 keys, Baroque, new, key 9, 3.0...5.0: d:1-2 5.40
+0.00 on 49 keys, Baroque, new, key 22, 1.0...3.0: nothing
+0.00 on 49 keys, Baroque, new, key 7, 9.0...10.0: nothing
+0.00 on 49 keys, Baroque, old, key 7, 1.0...2.0: nothing
+0.00 on 49 keys, Baroque, old, key 9, 3.0...5.0: c:1-2 3.88
+0.00 on 49 keys, Baroque, old, key 22, 1.0...3.0: nothing
+0.00 on 49 keys, Baroque, old, key 7, 9.0...10.0: nothing
+0.00 on 49 keys, Baroque, far, key 7, 1.0...2.0: c:1-2 3.48
+0.00 on 49 keys, Baroque, far, key 9, 3.0...5.0: c:1-2 3.88
+0.00 on 49 keys, Baroque, far, key 22, 1.0...3.0: nothing
+0.00 on 49 keys, Baroque, far, key 7, 9.0...10.0: d:1-2 5.00
+0.00 on 49 keys, Baroque, any, key 7, 1.0...2.0: c:1-2 3.48
+0.00 on 49 keys, Baroque, any, key 9, 3.0...5.0: c:1-2 3.88
+0.00 on 49 keys, Baroque, any, key 22, 1.0...3.0: nothing
+0.00 on 49 keys, Baroque, any, key 7, 9.0...10.0: d:1-2 5.00
+0.00 on 49 keys, Baroque, all new: none twice true, none of the same piece after another true, any true
+0.00 on 49 keys, Baroque, all far: none twice true, none of the same piece after another true, any true
+0.00 on 49 keys, Folk, new, key 7, 1.0...2.0: a:5-2 1.48
+0.00 on 49 keys, Folk, new, key 9, 3.0...5.0: b:1-2 3.40 or b:5-2 4.88
+0.00 on 49 keys, Folk, new, key 22, 1.0...3.0: a:9-1 2.00
+0.00 on 49 keys, Folk, new, key 7, 9.0...10.0: nothing
+0.00 on 49 keys, Folk, old, key 7, 1.0...2.0: a:1-2 1.00 or a:5-2 1.48
+0.00 on 49 keys, Folk, old, key 9, 3.0...5.0: b:1-2 3.40 or b:5-2 4.88
+0.00 on 49 keys, Folk, old, key 22, 1.0...3.0: a:9-1 2.00
+0.00 on 49 keys, Folk, old, key 7, 9.0...10.0: nothing
+0.00 on 49 keys, Folk, far, key 7, 1.0...2.0: a:1-2 1.00 or a:5-2 1.48
+0.00 on 49 keys, Folk, far, key 9, 3.0...5.0: b:1-2 3.40 or b:5-2 4.88
+0.00 on 49 keys, Folk, far, key 22, 1.0...3.0: a:9-1 2.00
+0.00 on 49 keys, Folk, far, key 7, 9.0...10.0: b:5-2 4.48
+0.00 on 49 keys, Folk, any, key 7, 1.0...2.0: a:1-2 1.00 or a:5-2 1.48
+0.00 on 49 keys, Folk, any, key 9, 3.0...5.0: b:1-2 3.40 or b:5-2 4.88
+0.00 on 49 keys, Folk, any, key 22, 1.0...3.0: a:9-1 2.00
+0.00 on 49 keys, Folk, any, key 7, 9.0...10.0: b:5-2 4.48
+0.00 on 49 keys, Folk, all new: none twice true, none of the same piece after another true, any true
+0.00 on 49 keys, Folk, all far: none twice true, none of the same piece after another true, any true
+0.00 on 49 keys, Four parts, new, key 7, 1.0...2.0: nothing
+0.00 on 49 keys, Four parts, new, key 9, 3.0...5.0: nothing
+0.00 on 49 keys, Four parts, new, key 22, 1.0...3.0: nothing
+0.00 on 49 keys, Four parts, new, key 7, 9.0...10.0: nothing
+0.00 on 49 keys, Four parts, old, key 7, 1.0...2.0: nothing
+0.00 on 49 keys, Four parts, old, key 9, 3.0...5.0: nothing
+0.00 on 49 keys, Four parts, old, key 22, 1.0...3.0: nothing
+0.00 on 49 keys, Four parts, old, key 7, 9.0...10.0: nothing
+0.00 on 49 keys, Four parts, far, key 7, 1.0...2.0: e:1-2 5.48
+0.00 on 49 keys, Four parts, far, key 9, 3.0...5.0: e:1-2 5.88
+0.00 on 49 keys, Four parts, far, key 22, 1.0...3.0: nothing
+0.00 on 49 keys, Four parts, far, key 7, 9.0...10.0: e:1-2/c 8.48
+0.00 on 49 keys, Four parts, any, key 7, 1.0...2.0: e:1-2 5.48
+0.00 on 49 keys, Four parts, any, key 9, 3.0...5.0: e:1-2 5.88
+0.00 on 49 keys, Four parts, any, key 22, 1.0...3.0: nothing
+0.00 on 49 keys, Four parts, any, key 7, 9.0...10.0: e:1-2/c 8.48
+0.00 on 49 keys, Four parts, all new: none twice true, none of the same piece after another true, any true
+0.00 on 49 keys, Four parts, all far: none twice true, none of the same piece after another true, any true
+0.00 on 49 keys, Hymns, new, key 7, 1.0...2.0: f:1-2 2.48
+0.00 on 49 keys, Hymns, new, key 9, 3.0...5.0: f:1-2 2.88
+0.00 on 49 keys, Hymns, new, key 22, 1.0...3.0: nothing
+0.00 on 49 keys, Hymns, new, key 7, 9.0...10.0: f:5-2 9.48
+0.00 on 49 keys, Hymns, old, key 7, 1.0...2.0: f:1-2 2.48
+0.00 on 49 keys, Hymns, old, key 9, 3.0...5.0: f:1-2 2.88
+0.00 on 49 keys, Hymns, old, key 22, 1.0...3.0: nothing
+0.00 on 49 keys, Hymns, old, key 7, 9.0...10.0: f:5-2 9.48
+0.00 on 49 keys, Hymns, far, key 7, 1.0...2.0: f:1-2 2.48
+0.00 on 49 keys, Hymns, far, key 9, 3.0...5.0: f:1-2 2.88
+0.00 on 49 keys, Hymns, far, key 22, 1.0...3.0: nothing
+0.00 on 49 keys, Hymns, far, key 7, 9.0...10.0: f:5-2 9.48
+0.00 on 49 keys, Hymns, any, key 7, 1.0...2.0: f:1-2 2.48
+0.00 on 49 keys, Hymns, any, key 9, 3.0...5.0: f:1-2 2.88
+0.00 on 49 keys, Hymns, any, key 22, 1.0...3.0: nothing
+0.00 on 49 keys, Hymns, any, key 7, 9.0...10.0: f:5-2 9.48
+0.00 on 49 keys, Hymns, all new: none twice true, none of the same piece after another true, any true
+0.00 on 49 keys, Hymns, all far: none twice true, none of the same piece after another true, any true
+0.00 on 49 keys: those with leaps come oftener false
+0.00 harder for this reader, Baroque, new, key 7, 1.0...2.0: nothing
+0.00 harder for this reader, Baroque, new, key 9, 3.0...5.0: d:1-2 5.28
+0.00 harder for this reader, Baroque, new, key 22, 1.0...3.0: nothing
+0.00 harder for this reader, Baroque, new, key 7, 9.0...10.0: nothing
+0.00 harder for this reader, Baroque, old, key 7, 1.0...2.0: nothing
+0.00 harder for this reader, Baroque, old, key 9, 3.0...5.0: c:1-2 3.98
+0.00 harder for this reader, Baroque, old, key 22, 1.0...3.0: nothing
+0.00 harder for this reader, Baroque, old, key 7, 9.0...10.0: nothing
+0.00 harder for this reader, Baroque, far, key 7, 1.0...2.0: c:1-2 3.61
+0.00 harder for this reader, Baroque, far, key 9, 3.0...5.0: c:1-2 3.98
+0.00 harder for this reader, Baroque, far, key 22, 1.0...3.0: nothing
+0.00 harder for this reader, Baroque, far, key 7, 9.0...10.0: c:5-2 7.13
+0.00 harder for this reader, Baroque, any, key 7, 1.0...2.0: c:1-2 3.61
+0.00 harder for this reader, Baroque, any, key 9, 3.0...5.0: c:1-2 3.98
+0.00 harder for this reader, Baroque, any, key 22, 1.0...3.0: nothing
+0.00 harder for this reader, Baroque, any, key 7, 9.0...10.0: c:5-2 7.13
+0.00 harder for this reader, Baroque, all new: none twice true, none of the same piece after another true, any true
+0.00 harder for this reader, Baroque, all far: none twice true, none of the same piece after another true, any true
+0.00 harder for this reader, Folk, new, key 7, 1.0...2.0: a:5-2 1.61
+0.00 harder for this reader, Folk, new, key 9, 3.0...5.0: b:1-2 2.72 or b:5-2 4.76
+0.00 harder for this reader, Folk, new, key 22, 1.0...3.0: a:9-1 2.13
+0.00 harder for this reader, Folk, new, key 7, 9.0...10.0: nothing
+0.00 harder for this reader, Folk, old, key 7, 1.0...2.0: a:1-2 1.69 or a:5-2 1.61
+0.00 harder for this reader, Folk, old, key 9, 3.0...5.0: b:1-2 2.72 or b:5-2 4.76
+0.00 harder for this reader, Folk, old, key 22, 1.0...3.0: a:9-1 2.13
+0.00 harder for this reader, Folk, old, key 7, 9.0...10.0: nothing
+0.00 harder for this reader, Folk, far, key 7, 1.0...2.0: a:1-2 1.69 or a:5-2 1.61
+0.00 harder for this reader, Folk, far, key 9, 3.0...5.0: b:1-2 2.72 or b:5-2 4.76
+0.00 harder for this reader, Folk, far, key 22, 1.0...3.0: a:9-1 2.13
+0.00 harder for this reader, Folk, far, key 7, 9.0...10.0: b:5-2 4.39
+0.00 harder for this reader, Folk, any, key 7, 1.0...2.0: a:1-2 1.69 or a:5-2 1.61
+0.00 harder for this reader, Folk, any, key 9, 3.0...5.0: b:1-2 2.72 or b:5-2 4.76
+0.00 harder for this reader, Folk, any, key 22, 1.0...3.0: a:9-1 2.13
+0.00 harder for this reader, Folk, any, key 7, 9.0...10.0: b:5-2 4.39
+0.00 harder for this reader, Folk, all new: none twice true, none of the same piece after another true, any true
+0.00 harder for this reader, Folk, all far: none twice true, none of the same piece after another true, any true
+0.00 harder for this reader, Four parts, new, key 7, 1.0...2.0: nothing
+0.00 harder for this reader, Four parts, new, key 9, 3.0...5.0: nothing
+0.00 harder for this reader, Four parts, new, key 22, 1.0...3.0: nothing
+0.00 harder for this reader, Four parts, new, key 7, 9.0...10.0: nothing
+0.00 harder for this reader, Four parts, old, key 7, 1.0...2.0: nothing
+0.00 harder for this reader, Four parts, old, key 9, 3.0...5.0: nothing
+0.00 harder for this reader, Four parts, old, key 22, 1.0...3.0: nothing
+0.00 harder for this reader, Four parts, old, key 7, 9.0...10.0: nothing
+0.00 harder for this reader, Four parts, far, key 7, 1.0...2.0: e:1-2 5.39
+0.00 harder for this reader, Four parts, far, key 9, 3.0...5.0: e:1-2 5.76
+0.00 harder for this reader, Four parts, far, key 22, 1.0...3.0: nothing
+0.00 harder for this reader, Four parts, far, key 7, 9.0...10.0: e:1-2/c 8.39
+0.00 harder for this reader, Four parts, any, key 7, 1.0...2.0: e:1-2 5.39
+0.00 harder for this reader, Four parts, any, key 9, 3.0...5.0: e:1-2 5.76
+0.00 harder for this reader, Four parts, any, key 22, 1.0...3.0: nothing
+0.00 harder for this reader, Four parts, any, key 7, 9.0...10.0: e:1-2/c 8.39
+0.00 harder for this reader, Four parts, all new: none twice true, none of the same piece after another true, any true
+0.00 harder for this reader, Four parts, all far: none twice true, none of the same piece after another true, any true
+0.00 harder for this reader, Hymns, new, key 7, 1.0...2.0: f:1-2 2.39
+0.00 harder for this reader, Hymns, new, key 9, 3.0...5.0: f:1-2 2.76
+0.00 harder for this reader, Hymns, new, key 22, 1.0...3.0: nothing
+0.00 harder for this reader, Hymns, new, key 7, 9.0...10.0: f:5-2 9.61
+0.00 harder for this reader, Hymns, old, key 7, 1.0...2.0: f:1-2 2.39
+0.00 harder for this reader, Hymns, old, key 9, 3.0...5.0: f:1-2 2.76
+0.00 harder for this reader, Hymns, old, key 22, 1.0...3.0: nothing
+0.00 harder for this reader, Hymns, old, key 7, 9.0...10.0: f:5-2 9.61
+0.00 harder for this reader, Hymns, far, key 7, 1.0...2.0: f:1-2 2.39
+0.00 harder for this reader, Hymns, far, key 9, 3.0...5.0: f:1-2 2.76
+0.00 harder for this reader, Hymns, far, key 22, 1.0...3.0: nothing
+0.00 harder for this reader, Hymns, far, key 7, 9.0...10.0: f:5-2 9.61
+0.00 harder for this reader, Hymns, any, key 7, 1.0...2.0: f:1-2 2.39
+0.00 harder for this reader, Hymns, any, key 9, 3.0...5.0: f:1-2 2.76
+0.00 harder for this reader, Hymns, any, key 22, 1.0...3.0: nothing
+0.00 harder for this reader, Hymns, any, key 7, 9.0...10.0: f:5-2 9.61
+0.00 harder for this reader, Hymns, all new: none twice true, none of the same piece after another true, any true
+0.00 harder for this reader, Hymns, all far: none twice true, none of the same piece after another true, any true
+0.00 harder for this reader: those with leaps come oftener false
+0.00 A tune that you know, moved a whole step, a fourth or a fifth: ["a:1-2", "a:5-2", "a:9-1", "b:1-2", "c:1-2", "f:1-2"], styles ["Baroque", "Folk", "Hymns"]
+0.00 Five fingers by step, moved a whole step, a fourth or a fifth: ["a:1-2", "a:5-2", "a:9-1", "b:1-2", "b:5-2", "c:1-2", "c:5-2", "c:9-1", "d:1-2", "e:1-2", "f:1-2", "f:5-2"], styles ["Baroque", "Folk", "Four parts", "Hymns"]
+0.00 Five fingers with skips, moved a whole step, a fourth or a fifth: ["a:1-2", "a:5-2", "a:9-1", "b:1-2", "f:1-2"], styles ["Folk", "Hymns"]
+0.00 Five fingers of both hands, moved a whole step, a fourth or a fifth: ["a:1-2", "a:5-2", "a:9-1", "b:1-2", "c:1-2", "f:1-2"], styles ["Baroque", "Folk", "Hymns"]
+0.00 One line, a whole step up or down: ["a:1-2", "a:5-2"], styles ["Folk"]
+0.00 One line, a third up or down: ["a:1-2", "a:5-2", "c:1-2"], styles ["Baroque", "Folk"]
+0.00 One line, a half step up or down: ["a:1-2", "a:5-2"], styles ["Folk"]
+0.00 One line with accidentals, a half or whole step up or down: ["a:9-1"], styles ["Folk"]
+0.00 A tune over the notes I and V, a whole step up or down: [], styles []
+0.00 A tune over the chords I, ii, IV and V, a half or whole step up or down: [], styles []
+0.00 A line in each hand, a whole step up or down: ["a:1-2", "a:5-2"], styles ["Folk"]
+0.00 A line in each hand, a third up or down: ["a:1-2", "a:5-2", "c:1-2"], styles ["Baroque", "Folk"]
+0.00 A line in each hand, a half step up or down: ["a:1-2", "a:5-2"], styles ["Folk"]
+0.00 A tune over chords, a whole step up or down: [], styles []
+0.00 A tune over chords, a third up or down: [], styles []
+0.00 A tune over chords, a half step up or down: [], styles []
+0.00 A lead sheet, a whole step up or down: [], styles []
+0.00 A lead sheet, a third up or down: [], styles []
+0.00 A lead sheet, a half step up or down: [], styles []
+0.00 A hymn, a whole step up or down: ["e:1-2", "f:1-2", "f:5-2"], styles ["Four parts", "Hymns"]
+0.00 A hymn, a third up or down: ["e:1-2", "f:1-2", "f:5-2"], styles ["Four parts", "Hymns"]
+0.00 A hymn, a half step up or down: ["e:1-2", "f:1-2", "f:5-2"], styles ["Four parts", "Hymns"]
+0.00 A hymn with accidentals, up to a third up or down: [], styles []
+0.00 A song’s accompaniment, a whole step up or down: ["b:1-2", "b:5-2"], styles ["Folk"]
+0.00 A song’s accompaniment, a third up or down: ["b:1-2", "b:5-2"], styles ["Folk"]
+0.00 A song’s accompaniment, a half step up or down: ["b:1-2", "b:5-2"], styles ["Folk"]
+0.00 A part for clarinet or trumpet, a whole step or a third down: ["a:1-2", "a:5-2", "a:9-1", "c:1-2"], styles ["Baroque", "Folk"]
+0.00 A part for horn or saxophone, a fifth or a sixth down: ["a:1-2", "a:5-2", "a:9-1", "c:1-2"], styles ["Baroque", "Folk"]
+0.00 Music of all kinds, up to a fifth up or down: ["a:1-2", "a:5-2", "a:9-1", "b:1-2", "b:5-2", "c:1-2", "d:1-2", "f:1-2"], styles ["Baroque", "Folk", "Hymns"]
+0.00 a file of another kind: 0
+0.00 “”: 0 right (low: 127, high: 0) left (low: 127, high: 0)
+0.00 “<note key="60">”: 0 right (low: 60, high: 60) left (low: 127, high: 0)
+0.00 “<fifths>-3</fifths><note key="60"><staff>2</staff><note key="200"><staff>1</staff><fifths>4</fifths>”: -3 right (low: 127, high: 200) left (low: 60, high: 60)
+0.00 “<note key="5”: 0 right (low: 5, high: 5) left (low: 127, high: 0)

@@ -1,0 +1,223 @@
+    log 1000.000 list of pieces: 187 works, 6 bare titles, 93 with a score
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+0.00 “evening” is sure: g32 g120 g152 g64 g8 g96 g128 g40 g72 g160 g16 g104 | 
+0.00 “evenin” is sure: g32 g120 g152 g64 g8 g96 g128 g40 g72 g160 g16 g104 | 
+0.00 “e” is sure: g120 g20 g140 g40 g32 g76 g160 g152 g64 g60 g8 g96 | 4 Dawn, 4 Twilight for piano
+0.00 “ev” is sure: g32 g120 g152 g64 g8 g96 g128 g40 g72 g160 g16 g104 | 
+0.00 “evning”: g32 g120 g152 g64 g8 g96 g128 g40 g72 g160 g16 g104 | 
+0.00 “eveinng”: g32 g120 g152 g64 g8 g96 g128 g40 g72 g160 g16 g104 | 
+0.00 “vening”: g32 g120 g152 g64 g8 g96 g128 g40 g72 g160 g16 g104 | 
+0.00 “evenxxg”: g32 g120 g152 g64 g8 g96 g128 g40 g72 g160 g16 g104 | 
+0.00 “evenign study”: g32 g152 g72 g112 | 
+0.00 “lantern waltz alder”: g31 g63 g151 g171 g71 g81 g135 g111 | 
+0.00 “lantern waltz nobody”: g31 g151 g71 g111 | 
+0.00 “castell” is sure: g164 g20 g128 g92 g56 g65 set g119 g173 g74 g29 g83 | 2 Twilight for piano, 9 Twilight for piano
+0.00 “kastel” is sure: g164 g20 g128 g92 g56 g65 set g119 g173 g74 g29 g83 | 2 Twilight for piano
+0.00 “castel snow” is sure: set-2 | 
+0.00 “snow castell” is sure: set-2 | 
+0.00 “glace” is sure: set-10 | 
+0.00 “ice” is sure: set-10 | 
+0.00 “no 10” is sure: g10 set-10 | 
+0.00 “op 4 no 10” is sure: set-10 | 
+0.00 “op4/2” is sure: set-2 | 
+0.00 “winter pieces” is sure: set set-2 set-3-fugue set-3-prelude set-10 | 
+0.00 “wintr peices”: set set-2 set-3-fugue set-3-prelude set-10 | 
+0.00 “twilight” is sure:  | 2 Twilight for piano, 4 Twilight for piano, 9 Twilight for piano
+0.00 “twilight piano ekholm” is sure:  | 4 Twilight for piano
+0.00 “nameless birk” is sure:  | 1 Nameless
+0.00 “holm ibsen” is sure: g152 g8 g116 g80 g44 g98 g53 g107 g62 g161 g17 g71 | 
+0.00 “river fugue d minor”: g65 g175 g75 g85 g95 g105 g5 g115 g15 g125 g25 g135 | 
+0.00 “harbour 12” is sure: g12 | 
+0.00 “12” is sure: g12 | 
+0.00 “1” is sure: g43 g31 g49 g37 g1 g55 | 
+0.00 “ß”:  | 
+0.00 “”:  | 
+0.00 “the”:  | 
+0.00 “crépuscule” is sure: dusk | 
+0.00 “crepuscule op 83” is sure: dusk | 
+0.00 “garden meadow”: g43 g153 g65 g131 g97 g163 g75 g9 g107 g41 g19 g129 | 
+0.00 “xyzzy”:  | 
+0.00 “garden xyzzy”: g153 g65 g97 g9 g41 g129 g73 g161 g17 g105 g137 g49 | 
+0.00 “garden xyzzy plugh”:  | 
+0.00 “ab”:  | 
+0.00 “bo” is sure: g64 g172 g28 g136 g100 g10 g109 g163 g118 g19 g73 g127 | 1 Nameless
+0.00 “erik dawn” is sure:  | 4 Dawn
+0.00 “dawm”:  | 4 Dawn, 3 Dawn
+0.00 “studdy”: g32 g152 g52 g172 g72 g92 g112 g12 g132 g142 g42 g162 | 
+0.00 “veldmann nocturne”: v9-3 v9-2 v27-2 v9-1 v27-1
+0.00 “schostakowitsch”: 
+0.00 “feldmann”: vfan v10-8 v25-8 v28-8 v23 vwa
+0.00 “nocturne e flat”: v9-3
+0.00 “nocturne es dur”: 
+0.00 “lanternlied”: 
+0.00 “bwv 772”: inv8 inv1 inv
+0.00 “bach invention 8”: inv8
+0.00 “sonata pathétique”: cson13
+0.00 “sonate pathetique corvin”: cson13
+0.00 “haendel”: hsar hpas hbou hbou2 hbou3
+0.00 “handel sarabande”: hsar
+0.00 “funeral march”: v35
+0.00 “marche funebre”: v35-m3
+0.00 “op 28 4”: v28-4
+0.00 “op28no4”: v28-4
+0.00 “blue green”: 
+0.00 “oneil”: sean
+0.00 “o'neil light”: sean
+0.00 “träumerei”: river7
+0.00 “traumerei”: river7
+0.00 “skriabin”: sc8 sc11
+0.00 “skrjabin etude”: sc8
+0.00 “saint amand”: swan
+0.00 “brandt ungarische”: brr brw brh brhs brh1 brh6
+0.00 set is Winter Pieces, Op. 4, its parts set-2 set-3-prelude set-3-fugue set-10
+0.00 set-3 is nothing, its parts 
+0.00 g1 is Garden Waltz in A major 1, its parts 
+0.00 g3 is Meadow Ballad 3, its parts 
+0.00 old-g3 is Meadow Ballad 3, its parts 
+0.00 g4 is Harbour Song without words 4, its parts 
+0.00 gone is nothing, its parts 
+0.00 nobody is nothing, its parts 
+0.00 like g1, -1: g81 3.2 g84 3.3 g96 3.7 g176 2.7 g131 1.2
+0.00 like g1, 0: g141 5.2 g111 4.2 g126 4.7 g81 3.2 g96 3.7
+0.00 like g1, 1: g141 5.2 g31 5.2 g61 6.2 g171 6.2 g126 4.7
+0.00 like g2, -1: g82 6.9 g162 5.9 g76 6.7 g58 6.1 g64 6.3
+0.00 like g2, 0: g142 8.9 g112 7.9 g32 8.9 g100 7.5 g82 6.9
+0.00 like g2, 1: g142 8.9 g32 8.9 g172 9.9 g62 9.9 g44 9.3
+0.00 like g17, -1: g97 7.4 g177 6.4 g67 6.4 g82 6.9 g112 7.9
+0.00 like g17, 0: g127 8.4 g97 7.4 g32 8.9 g157 9.4 g47 9.4
+0.00 like g17, 1: g157 9.4 g47 9.4 g172 9.9 g32 8.9 g77 10.4
+0.00 like g34, -1: g4 4.3 g114 4.3 g84 3.3 g108 4.1 g164 2.3
+0.00 like g34, 0: g144 5.3 g64 6.3 g4 4.3 g174 6.3 g114 4.3
+0.00 like g34, 1: g64 6.3 g174 6.3 g94 7.3 g76 6.7 g168 6.1
+0.00 like g40, -1: g120 4.5 g10 4.5 g96 3.7 g90 3.5 g105 4.0
+0.00 like g40, 0: g120 4.5 g150 5.5 g138 5.1 g10 4.5 g70 6.5
+0.00 like g40, 1: g70 6.5 g82 6.9 g100 7.5 g20 8.5 g76 6.7
+0.00 like g77, -1: g157 9.4 g47 9.4 g142 8.9 g32 8.9 g172 9.9
+0.00 like g77, 0: g157 9.4 g172 9.9 g107 11.4 g175 10.0 g47 9.4
+0.00 like g77, 1: g107 11.4 g92 10.9 g98 11.1 g101 11.2 g95 11.0
+0.00 like g13, -1: 
+0.00 like g13, 0: g3 0.6 g113 0.6 g18 1.1 g116 0.7 g128 1.1
+0.00 like g13, 1: g3 0.6 g18 1.1 g27 1.4 g128 1.1 g33 1.6
+0.00 like set-2, -1: g69 2.8 g72 2.9 g60 2.5 g176 2.7 g84 3.3
+0.00 like set-2, 0: g108 4.1 g96 3.7 g120 4.5 g4 4.3 g102 3.9
+0.00 like set-2, 1: g138 5.1 g28 5.1 g46 5.7 set 5.0 g40 5.5
+0.00 like g100, -1: g40 5.5 g70 6.5 g58 6.1 g150 5.5 g174 6.3
+0.00 like g100, 0: g20 8.5 g2 7.9 g70 6.5 g160 9.5 g5 8.0
+0.00 like g100, 1: g20 8.5 g160 9.5 g142 8.9 g44 9.3 g50 9.5
+0.00 page of “Snow” by “Clara Castell”: Winter Pieces, Op. 4
+0.00 page of “Snow” by “Kastell”: Winter Pieces, Op. 4
+0.00 page of “Snow” by “C. Castell”: Winter Pieces, Op. 4
+0.00 page of “Snow” by “Anton Castell”: none
+0.00 page of “Snow” by “”: none
+0.00 page of “Snow, Op. 4 No. 2” by “Castell”: Winter Pieces, Op. 4
+0.00 page of “Glace” by “Castell”: Winter Pieces, Op. 4
+0.00 page of “Twilight for piano” by “Clara Castell”: none
+0.00 page of “Twilight for piano” by “Castell”: Twilight (Castell, Anton)
+0.00 page of “Twilight for piano” by “Anton Castell”: Twilight (Castell, Anton)
+0.00 page of “Twilight for piano” by “Erik Ekholm”: Twilight for piano (Ekholm, Erik)
+0.00 page of “Twilight” by “Ekholm”: none
+0.00 page of “Au crépuscule” by “Ekholm”: Au crépuscule
+0.00 page of “Au crepuscule, Op. 83” by “E. Ekholm”: Au crépuscule
+0.00 page of “Dawn” by “Ekholm”: Dawn and dusk
+0.00 page of “Dawn” by “Dorn”: none
+0.00 page of “Etude No. 22” by “Ekholm”: none
+0.00 page of “Etudes Etude No. 22” by “Ekholm”: none
+0.00 page of “Nameless” by “Birk”: none
+0.00 page of “Nothing like it” by “Birk”: none
+0.00 page of “” by “Birk”: none
+0.00 tschaikowsky sounds ~caikovski
+0.00 tchaikovsky sounds ~caikovski
+0.00 schostakowitsch sounds ~sostakovic
+0.00 shostakovich sounds ~sostakovic
+0.00 rachmaninow sounds ~racmaninov
+0.00 rachmaninoff sounds ~racmaninov
+0.00 khachaturian sounds ~cacaturian
+0.00 zhukov sounds ~zukov
+0.00 phillips sounds ~fillips
+0.00 becker sounds ~beker
+0.00 joplin sounds ~ioplin
+0.00 mozart sounds ~mozart
+0.00 metzler sounds ~mezler
+0.00 botsford sounds ~bozford
+0.00 wolf sounds ~volv
+0.00 yoshii sounds ~iosi
+0.00 g0 Evening Nocturne in E minor 0 ·  · typed mine-0 Page 0 “” · Kind Nocturne, Key Minor, Composer Ada Alder
+0.00 g1 Garden Waltz in A major 1 · to play 4.2 · to read 3.1 ·    · Kind Etude, What it trains Chords, Period 20th century, Length Long, Key Major, Composer Bo Birk
+0.00 g2 River Study 2 · to play 7.9 · to read 6.2 · typed    · Kind Fugue, What it trains Arpeggios, Period Classical, Composer Clara Castell
+0.00 g3 Meadow Ballad 3 · to play 0.6 · to read 0.3 ·    · Kind Mazurka, Kind Dance, What it trains Cross rhythms, Period Modern, Length Short, Composer Dorn
+0.00 g4 Harbour Song without words 4 · to play 4.3 · to read 3.4 · typed    · What it trains Pedal, Period Romantic, Length Short, Composer Erik Ekholm
+0.00 g5 Morning Fugue in D minor 5 · to play 8.0 ·    · Kind Song, Kind Romance, What it trains Syncopation, What it trains Leaps, What it trains Double notes, Period Baroque, Length Long, Key Minor, Composer F. Farr
+0.00 g6 Window Elegy 6 · to play 0.7 · to read 0.6 · typed    · Kind Rag, Kind Jazz, What it trains Cross rhythms, What it trains Runs, What it trains Double notes, Period 20th century, Composer Gino Gallo
+0.00 g7 Lantern Rag 7 · to play 4.4 · to read 3.7 ·  Page 7  · Kind Waltz, Kind Dance, What it trains Arpeggios, What it trains Repeated notes, Period Classical, Composer Hanna Hartwig
+0.00 g8 Evening Aria 8 · to play 8.1 · to read 6.8 · typed    · Kind Jazz, What it trains Repeated notes, What it trains Counterpoint, Period Modern, Length Short, Composer Ida Ibsen Holm
+0.00 g9 Garden Prelude in C major 9 · to play 0.8 · to read 0.9 ·   “https://example.org/9” · What it trains Dynamic control, Period Romantic, Length Short, Key Major, Composer Ada Alder
+0.00 g10 River Nocturne in E minor 10 · to play 4.5 · typed    · Kind Nocturne, What it trains Octaves, Period Baroque, Length Long, Key Minor, Composer Bo Birk
+0.00 g11 Meadow Waltz in A major 11 · to play 8.2 · to read 7.1 ·    · Kind Etude, What it trains Runs, What it trains Voicing, Period 20th century, Key Major, Composer Clara Castell
+0.00 g12 Harbour Study 12 · to play about 1 · to read 1.2 · typed    · Kind Fugue, What it trains Leaps, What it trains Syncopation, Period Classical, Length Short, Composer Dorn
+0.00 g13 Morning Ballad 13 · to read 4.3 ·    · Kind Mazurka, Kind Dance, What it trains Ornaments, Period Modern, Length Short, Composer Erik Ekholm
+0.00 g14 Window Song without words 14 · to play 8.3 · to read 7.4 · typed  Page 14  · What it trains Voicing, What it trains Dynamic control, Period Romantic, Length Long, Composer F. Farr
+0.00 g15 Lantern Fugue in D minor 15 · to play 1.0 ·    · Kind Song, Kind Romance, What it trains Chords, What it trains Voicing, Period Baroque, Key Minor, Composer Gino Gallo
+0.00 g16 Evening Elegy 16 · to play 4.7 · to read 4.6 · typed    · Kind Rag, Kind Jazz, What it trains Leaps, What it trains Arpeggios, Period 20th century, Composer Hanna Hartwig
+0.00 g17 Garden Rag 17 · to play 8.4 · to read 7.7 ·    · Kind Waltz, Kind Dance, Period Classical, Length Short, Composer Ida Ibsen Holm
+0.00 g18 River Aria 18 · to play 1.1 · to read 1.8 · typed   “” · Kind Jazz, What it trains Pedal, What it trains Repeated notes, Period Modern, Length Short, Composer Ada Alder
+0.00 g19 Meadow Prelude in C major 19 · to play 4.8 · to read 4.9 ·    · What it trains Syncopation, What it trains Leaps, Period Romantic, Key Major, Composer Bo Birk
+0.00 g20 Harbour Nocturne in E minor 20 · to play 8.5 · typed    · Kind Nocturne, What it trains Double notes, Period Baroque, Key Minor, Composer Clara Castell
+0.00 g21 Morning Waltz in A major 21 · to play 1.2 · to read 2.1 ·  Page 21  · Kind Etude, What it trains Repeated notes, Period 20th century, Length Short, Key Major, Composer Dorn
+0.00 g22 Window Study 22 · to play 4.9 · to read 5.2 · typed    · Kind Fugue, What it trains Counterpoint, Period Classical, Length Short, Composer Erik Ekholm
+0.00 g23 Lantern Ballad 23 · to play 8.6 · to read 8.3 ·    · Kind Mazurka, Kind Dance, What it trains Dynamic control, What it trains Syncopation, Length Long, Composer F. Farr
+0.00 g24 Evening Song without words 24 · to play 1.3 · to read 2.4 · typed    · What it trains Octaves, What it trains Cross rhythms, What it trains Dynamic control, Period Romantic, Composer Gino Gallo
+0.00 g25 Garden Fugue in D minor 25 · to play 5.0 ·    · Kind Song, Kind Romance, What it trains Runs, What it trains Voicing, What it trains Counterpoint, Period Baroque, Key Minor, Composer Hanna Hartwig
+0.00 g26 River Elegy 26 · to read 8.6 · typed    · Kind Rag, Kind Jazz, What it trains Syncopation, Period 20th century, Length Short, Composer Ida Ibsen Holm
+0.00 g27 Meadow Rag 27 · to play about 1 · to read 2.7 ·   “https://example.org/27” · Kind Waltz, Kind Dance, What it trains Ornaments, Period Classical, Length Short, Composer Ada Alder
+0.00 g28 Harbour Aria 28 · to play 5.1 · to read 5.8 · typed  Page 28  · Kind Jazz, What it trains Voicing, Period Modern, Length Long, Composer Bo Birk
+0.00 g29 Morning Prelude in C major 29 · to play 8.8 · to read 8.9 · typed mine-29   · What it trains Chords, Period Romantic, Key Major, Composer Clara Castell
+0.00 g30 Window Nocturne in E minor 30 · to play 1.5 · typed    · Kind Nocturne, What it trains Runs, What it trains Arpeggios, Period Baroque, Length Short, Key Minor, Composer Dorn
+0.00 g31 Lantern Waltz in A major 31 · to play 5.2 · to read 6.1 ·    · Kind Etude, What it trains Arpeggios, What it trains Cross rhythms, What it trains Octaves, Period 20th century, Length Short, Key Major, Composer Erik Ekholm
+0.00 g32 Evening Study 32 · to play 8.9 · to read 0.2 · typed    · Kind Fugue, What it trains Chords, What it trains Pedal, Period Classical, Length Long, Composer F. Farr
+0.00 g33 Garden Ballad 33 · to play 1.6 · to read 3.3 ·    · Kind Mazurka, Kind Dance, What it trains Double notes, What it trains Leaps, Period Modern, Composer Gino Gallo
+0.00 g34 River Song without words 34 · to play 5.3 · to read 6.4 · typed    · Period Romantic, Composer Hanna Hartwig
+0.00 g35 Meadow Fugue in D minor 35 · to play 9.0 ·  Page 35  · Kind Song, Kind Romance, What it trains Repeated notes, Period Baroque, Length Short, Key Minor, Composer Ida Ibsen Holm
+0.00 g36 Harbour Elegy 36 · to play 1.7 · to read 3.6 · typed   “” · Kind Rag, Kind Jazz, What it trains Counterpoint, What it trains Ornaments, Period 20th century, Length Short, Composer Ada Alder
+0.00 g37 Morning Rag 37 · to play 5.4 · to read 6.7 ·    · Kind Waltz, Kind Dance, What it trains Pedal, What it trains Dynamic control, Period Classical, Length Long, Composer Bo Birk
+0.00 g38 Window Aria 38 · to play 9.1 · to read 0.8 · typed    · Kind Jazz, What it trains Dynamic control, What it trains Octaves, Period Modern, Composer Clara Castell
+0.00 g39 Lantern Prelude in C major 39 · to read 3.9 ·    · What it trains Runs, Period Romantic, Length Short, Key Major, Composer Dorn
+0.00 g40 Evening Nocturne in E minor 40 · to play 5.5 · typed    · Kind Nocturne, What it trains Syncopation, What it trains Ornaments, Period Baroque, Length Short, Key Minor, Composer Erik Ekholm
+0.00 g41 Garden Waltz in A major 41 · to play 9.2 · to read 1.1 ·    · Kind Etude, What it trains Ornaments, What it trains Pedal, Period 20th century, Length Long, Key Major, Composer F. Farr
+0.00 g42 River Study 42 · to play about 2 · to read 4.2 · typed  Page 42  · Kind Fugue, What it trains Dynamic control, What it trains Voicing, Period Classical, Composer Gino Gallo
+0.00 g43 Meadow Ballad 43 · to play 5.6 · to read 7.3 ·    · Kind Mazurka, Kind Dance, What it trains Chords, What it trains Double notes, Period Modern, Composer Hanna Hartwig
+0.00 g44 Harbour Song without words 44 · to play 9.3 · to read 1.4 · typed    · What it trains Runs, What it trains Arpeggios, Period Romantic, Length Short, Composer Ida Ibsen Holm
+0.00 g45 Morning Fugue in D minor 45 · to play 2.0 ·   “https://example.org/45” · Kind Song, Kind Romance, What it trains Cross rhythms, Period Baroque, Length Short, Key Minor, Composer Ada Alder
+0.00 g46 Window Elegy 46 · to play 5.7 · to read 7.6 · typed    · Kind Rag, Kind Jazz, What it trains Pedal, Length Long, Composer Bo Birk
+0.00 g47 Lantern Rag 47 · to play 9.4 · to read 1.7 ·    · Kind Waltz, Kind Dance, What it trains Leaps, Period Classical, Composer Clara Castell
+0.00 g48 Evening Aria 48 · to play 2.1 · to read 4.8 · typed    · Kind Jazz, What it trains Double notes, What it trains Runs, Period Modern, Length Short, Composer Dorn
+0.00 g49 Garden Prelude in C major 49 · to play 5.8 · to read 7.9 ·  Page 49  · What it trains Repeated notes, What it trains Arpeggios, What it trains Counterpoint, Period Romantic, Length Short, Key Major, Composer Erik Ekholm
+0.00 g50 River Nocturne in E minor 50 · to play 9.5 · typed    · Kind Nocturne, What it trains Counterpoint, What it trains Repeated notes, What it trains Ornaments, Period Baroque, Length Long, Key Minor, Composer F. Farr
+0.00 g51 Meadow Waltz in A major 51 · to play 2.2 · to read 5.1 ·    · Kind Etude, Period 20th century, Key Major, Composer Gino Gallo
+0.00 g52 Harbour Study 52 · to read 8.2 · typed    · Kind Fugue, What it trains Octaves, Period Classical, Composer Hanna Hartwig
+0.00 g53 Morning Ballad 53 · to play 9.6 · to read 2.3 ·    · Kind Mazurka, Kind Dance, What it trains Runs, Period Modern, Length Short, Composer Ida Ibsen Holm
+0.00 g54 Window Song without words 54 · to play 2.3 · to read 5.4 · typed   “” · What it trains Syncopation, Period Romantic, Length Short, Composer Ada Alder
+0.00 g55 Lantern Fugue in D minor 55 · to play 6.0 ·    · Kind Song, Kind Romance, What it trains Ornaments, What it trains Octaves, Period Baroque, Length Long, Key Minor, Composer Bo Birk
+0.00 g56 Evening Elegy 56 · to play 9.7 · to read 2.6 · typed  Page 56  · Kind Rag, Kind Jazz, What it trains Chords, What it trains Voicing, Period 20th century, Composer Clara Castell
+0.00 g57 Garden Rag 57 · to play about 2 · to read 5.7 ·    · Kind Waltz, Kind Dance, What it trains Double notes, What it trains Chords, What it trains Voicing, Period Classical, Composer Dorn
+0.00 g58 River Aria 58 · to play 6.1 · to read 8.8 · typed mine-58   · Kind Jazz, What it trains Leaps, What it trains Arpeggios, Period Modern, Length Short, Composer Erik Ekholm
+0.00 g59 Meadow Prelude in C major 59 · to play 9.8 · to read 2.9 ·    · What it trains Octaves, What it trains Cross rhythms, Period Romantic, Length Long, Key Major, Composer F. Farr
+0.00 kinds ["dance", "etude", "fugue", "jazz", "mazurka", "nocturne", "rag", "romance", "song", "waltz"] · styles ["jazz", "rag"] · others ["dance", "etude", "fugue", "mazurka", "nocturne", "romance", "song", "waltz"] · levels [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+["Kind:dance", "Kind:etude", "Kind:fugue", "Kind:jazz", "Kind:mazurka", "Kind:nocturne", "Kind:rag", "Kind:romance", "Kind:song", "Kind:waltz", "What it trains:dynamics", "What it trains:voicing", "What it trains:leaps", "What it trains:octaves", "What it trains:chords", "What it trains:double", "What it trains:runs", "What it trains:arpeggios", "What it trains:repeated", "What it trains:syncopation", "What it trains:cross", "What it trains:counterpoint", "What it trains:ornaments", "What it trains:pedal", "Period:Baroque", "Period:Classical", "Period:Romantic", "Period:20th century", "Period:Modern", "Length:short", "Length:long", "Key:major", "Key:minor"]
+0.00 most listed, all: g32 g76 g109 g131 g142 g153 g175 g43 g87 g98 g120 g20 g119 g141 g163 g31 g42 g53 g75 g86 g9 g97 g108 g152 g8 g96 g107 g118 g129 g151 g162 g173 g19 g30 g41 g63 g85 g140 g40 g106 g139 g150 g161 g18 g29 g51 g62 g7 g73 g95 g128 g172 g28 g72 g105 g127 g138 g149 g17 g171 g50 g6 g61 g83 g116 g160 g16 g60 g115 g126 g137 g159 g170 g27 g38 g49 g5 g71 g82 g93 g148 g48 g92 g103 g125 g147 g15 g158 g37 g59 g70 g81 g136 g36 g80 g102 g113 g135 g146 g157 g179 g25 g3 g47 g58 g69 set-2 g168 g68 g101 g123 g145 g167 g178 g2 g35 g46 g57 g79 g90 g112 g12 g56 g1 g111 g122 g133 g155 g166 g177 g23 g45 g67 g89 g100
+0.00 most listed, about 5: g153 g43 g120 g141 g31 g108 g129 g162 g19 g40 g150 g7 g28 g105 g138 g16 g126 g159 g49 g147 g37 g135 g25 set-2 g123 g46 g1 g111
+0.00 most listed, of level 3: g87 g75 g96 g93 g81 g102 g90
+0.00 most listed, of level 11: g98 g107 g95 g101
+0.00 most listed, romantic and modern: g109 g153 g43 g98 g119 g163 g53 g9 g108 g8 g118 g129 g173 g19 g63 g139 g18 g29 g73 g128 g28 g149 g83 g159 g38 g49 g93 g148 g48 g103 g158 g59 g113 g179 g3 g58 g168 g68 g123 g178 g79 g133 g89
+0.00 most listed, waltzes and jazz: g76 g87 g98 g86 g97 g108 g8 g96 g107 g118 g106 g18 g7 g128 g28 g127 g138 g17 g6 g116 g16 g126 g137 g27 g38 g148 g48 g147 g158 g37 g136 g36 g146 g157 g47 g58 g168 g68 g167 g178 g46 g57 g56 g166 g177 g67
+0.00 most listed, old fugues of level 4: 
+0.00 sight, Sight reading, sight: 
+0.00 rubato, Rubato, rubato: g6 g16 g26 g36 g56 g66 g76 g86 g96 g106 g116 g126 g136 g146 g156 g166 g176
+0.00 cantabile, Cantabile, cantabile: g0 g4 g5 g8 g10 g14 g15 g18 g20 g24 g25 g28 g30 g34 g35 g38 g40 g44 g45 g48 g50 g54 g55 g58 g60 g64 g65 g68 g70 g74 g75 g78 g80 g84 g85 g88 g90 g94 g95 g98 g100 g104 g105 g108 g110 g114 g115 g118 g120 g124 g125 g128 g130 g134 g135 g138 g140 g144 g145 g148 g150 g154 g155 g158 g160 g164 g165 g168 g170 g174 g175 g178
+0.00 kind:jazz, Jazz, kind:jazz: g6 g8 g16 g18 g26 g28 g36 g38 g46 g48 g56 g58 g66 g68 g76 g78 g86 g88 g96 g98 g106 g108 g116 g118 g126 g128 g136 g138 g146 g148 g156 g158 g166 g168 g176 g178
+0.00 kind:fugue, Fugue, kind:fugue: g2 g12 g22 g32 g42 g52 g62 g72 g82 g92 g102 g112 g122 g132 g142 g152 g162 g172
+0.00 other, nothing, -: 
+    log 1000.000 list of pieces: 0 works, 0 bare titles, 0 with a score
+    log 1000.000 ERROR the list of pieces: Error Domain=NSCocoaErrorDomain Code=5377 "(null)"
+    log 1000.000 list of pieces: 0 works, 0 bare titles, 0 with a score
+0.00 no list: 0, 0, -
+0.00 no list: 0, 0, -

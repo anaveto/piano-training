@@ -1,0 +1,304 @@
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a new table of 6 books: 0 of mine renewed [], 3 given ["K4444 “”", "K-1003 “Nocturnes”", "K-1002 “Inventions”"]
+0.00 the table gives K-1002 K-1003 K4444
+0.00 added “K-1001”: Evenings
+0.00 added “k 1001”: Evenings
+0.00 added “K1002-R100”: Inventions
+0.00 added “K-1006”: Preludes
+0.00 added “9999”: nothing
+0.00 added “”: nothing
+0.00 added “978-0-7390-3687-7”: ISBN 978-0739036877
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1009 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1009 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1009 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1009 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1009 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1009 "(null)"
+    log 1000.000 book 9780739036877: no catalogue answered
+0.00 added “9999” as it is: 9999
+0.00 9999 “9999” ·  · open
+    shown:  |  | 0
+0.00 9780739036877 “ISBN 978-0739036877” ·  · open
+    shown:  |  | 0
+0.00 K-1006 “Preludes” · Friedrich Veldmann · North Press · NP 16
+    “”: v28-1 v28-2 v28-3 v28-4 v28-5 v28-6 v28-7 v28-8 v28-9 v28-10 v28-11 v28-12 v28-13 v28-14 v28-15 v28-16 v28-17 v28-18 v28-19 v28-20 v28-21 v28-22 v28-23 v28-24 v28
+    shown: v28-1 v28-2 v28-3 v28-4 v28-5 v28-6 v28-7 v28-8 v28-9 v28-10 v28-11 v28-12 v28-13 v28-14 v28-15 v28-16 v28-17 v28-18 v28-19 v28-20 v28-21 v28-22 v28-23 v28-24 |  | 24
+0.00 K-1001 “Evenings” · Anna Corvin · North Press · NP 12 · not certain: by the order of the numbers
+    “Album for the Garden op. 39”: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12
+    “Lantern Song”: lant
+    “Sonata op. 2 no. 1”: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4
+    “Evening Bells”: bells bells-arr-1
+    “Nobody knows it”: 
+    “Nobody knows it either”: 
+    shown: gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12 lant cson1 bells | Nobody knows it | Nobody knows it either | 13
+0.00 K-1002 “Inventions” · Bach · North Press · not certain: by the order of the numbers
+    “BWV 772-786”: inv1 inv8 inv
+    shown: inv1 inv8 |  | 2
+0.00 K-1003 “Nocturnes” · Friedrich Veldmann · North Press · NP 14
+    “op. 9”: v9-1 v9-2 v9-3
+    shown: v9-1 v9-2 v9-3 |  | 3
+0.00 K4444 “K4444” ·  · open
+    shown:  |  | 0
+0.00 rtoy in or out: K-1001 “Evenings” · Anna Corvin · North Press · NP 12 · not certain: by the order of the numbers
+    “Album for the Garden op. 39”: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12
+    “Lantern Song”: lant
+    “Sonata op. 2 no. 1”: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4
+    “Evening Bells”: bells bells-arr-1
+    “Nobody knows it”: 
+    “Nobody knows it either”: 
+    “”: rtoy
+    shown: gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12 lant cson1 bells rtoy | Nobody knows it | Nobody knows it either | 14
+0.00     it stands in “Evenings, NP 12”, 1 books
+0.00 gard1 in or out: K-1001 “Evenings” · Anna Corvin · North Press · NP 12 · not certain: by the order of the numbers
+    “Album for the Garden op. 39”: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12
+    “Lantern Song”: lant
+    “Sonata op. 2 no. 1”: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4
+    “Evening Bells”: bells bells-arr-1
+    “Nobody knows it”: 
+    “Nobody knows it either”: 
+    “”: rtoy gard1
+    shown: gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12 lant cson1 bells rtoy | Nobody knows it | Nobody knows it either | 14
+0.00     it stands in “Evenings, NP 12”, 1 books
+0.00 gard1 out: K-1001 “Evenings” · Anna Corvin · North Press · NP 12 · not certain: by the order of the numbers
+    “Album for the Garden op. 39”: gard gard2 gard3 gard4 gard5 gard6 gard10 gard12
+    “Lantern Song”: lant
+    “Sonata op. 2 no. 1”: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4
+    “Evening Bells”: bells bells-arr-1
+    “Nobody knows it”: 
+    “Nobody knows it either”: 
+    “”: rtoy
+    shown: gard2 gard3 gard4 gard5 gard6 gard10 gard12 lant cson1 bells rtoy | Nobody knows it | Nobody knows it either | 13
+0.00     it stands in “”, 0 books
+0.00 gard2 out: K-1001 “Evenings” · Anna Corvin · North Press · NP 12 · not certain: by the order of the numbers
+    “Album for the Garden op. 39”: gard gard3 gard4 gard5 gard6 gard10 gard12
+    “Lantern Song”: lant
+    “Sonata op. 2 no. 1”: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4
+    “Evening Bells”: bells bells-arr-1
+    “Nobody knows it”: 
+    “Nobody knows it either”: 
+    “”: rtoy
+    shown: gard3 gard4 gard5 gard6 gard10 gard12 lant cson1 bells rtoy | Nobody knows it | Nobody knows it either | 12
+0.00     it stands in “”, 0 books
+0.00 gard2 in or out: K-1001 “Evenings” · Anna Corvin · North Press · NP 12 · not certain: by the order of the numbers
+    “Album for the Garden op. 39”: gard gard3 gard4 gard5 gard6 gard10 gard12
+    “Lantern Song”: lant
+    “Sonata op. 2 no. 1”: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4
+    “Evening Bells”: bells bells-arr-1
+    “Nobody knows it”: 
+    “Nobody knows it either”: 
+    “”: rtoy gard2
+    shown: gard3 gard4 gard5 gard6 gard10 gard12 lant cson1 bells rtoy gard2 | Nobody knows it | Nobody knows it either | 13
+0.00     it stands in “Evenings, NP 12”, 1 books
+0.00 rtoy out: K-1001 “Evenings” · Anna Corvin · North Press · NP 12 · not certain: by the order of the numbers
+    “Album for the Garden op. 39”: gard gard3 gard4 gard5 gard6 gard10 gard12
+    “Lantern Song”: lant
+    “Sonata op. 2 no. 1”: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4
+    “Evening Bells”: bells bells-arr-1
+    “Nobody knows it”: 
+    “Nobody knows it either”: 
+    “”: gard2
+    shown: gard3 gard4 gard5 gard6 gard10 gard12 lant cson1 bells gard2 | Nobody knows it | Nobody knows it either | 12
+0.00     it stands in “”, 0 books
+0.00 bells out: K-1001 “Evenings” · Anna Corvin · North Press · NP 12 · not certain: by the order of the numbers
+    “Album for the Garden op. 39”: gard gard3 gard4 gard5 gard6 gard10 gard12
+    “Lantern Song”: lant
+    “Sonata op. 2 no. 1”: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4
+    “Nobody knows it”: 
+    “Nobody knows it either”: 
+    “”: gard2
+    shown: gard3 gard4 gard5 gard6 gard10 gard12 lant cson1 gard2 | Nobody knows it | Nobody knows it either | 11
+0.00     it stands in “”, 0 books
+0.00 cson1 out: K-1001 “Evenings” · Anna Corvin · North Press · NP 12 · not certain: by the order of the numbers
+    “Album for the Garden op. 39”: gard gard3 gard4 gard5 gard6 gard10 gard12
+    “Lantern Song”: lant
+    “Nobody knows it”: 
+    “Nobody knows it either”: 
+    “”: gard2
+    shown: gard3 gard4 gard5 gard6 gard10 gard12 lant gard2 | Nobody knows it | Nobody knows it either | 10
+0.00     it stands in “”, 0 books
+0.00 river7 out: K-1001 “Evenings” · Anna Corvin · North Press · NP 12 · not certain: by the order of the numbers
+    “Album for the Garden op. 39”: gard gard3 gard4 gard5 gard6 gard10 gard12
+    “Lantern Song”: lant
+    “Nobody knows it”: 
+    “Nobody knows it either”: 
+    “”: gard2
+    shown: gard3 gard4 gard5 gard6 gard10 gard12 lant gard2 | Nobody knows it | Nobody knows it either | 10
+0.00     it stands in “”, 0 books
+0.00 lant in or out: K-1001 “Evenings” · Anna Corvin · North Press · NP 12 · not certain: by the order of the numbers
+    “Album for the Garden op. 39”: gard gard3 gard4 gard5 gard6 gard10 gard12
+    “Lantern Song”: lant
+    “Nobody knows it”: 
+    “Nobody knows it either”: 
+    “”: gard2 lant
+    shown: gard3 gard4 gard5 gard6 gard10 gard12 lant gard2 | Nobody knows it | Nobody knows it either | 10
+0.00     it stands in “Evenings, NP 12”, 1 books
+0.00 lant out: K-1001 “Evenings” · Anna Corvin · North Press · NP 12 · not certain: by the order of the numbers
+    “Album for the Garden op. 39”: gard gard3 gard4 gard5 gard6 gard10 gard12
+    “Nobody knows it”: 
+    “Nobody knows it either”: 
+    “”: gard2
+    shown: gard3 gard4 gard5 gard6 gard10 gard12 gard2 | Nobody knows it | Nobody knows it either | 9
+0.00     it stands in “”, 0 books
+0.00 lant out: K-1001 “Evenings” · Anna Corvin · North Press · NP 12 · not certain: by the order of the numbers
+    “Album for the Garden op. 39”: gard gard3 gard4 gard5 gard6 gard10 gard12
+    “Nobody knows it”: 
+    “Nobody knows it either”: 
+    “”: gard2
+    shown: gard3 gard4 gard5 gard6 gard10 gard12 gard2 | Nobody knows it | Nobody knows it either | 9
+0.00     it stands in “”, 0 books
+0.00 without “Nobody knows it”: K-1001 “Evenings” · Anna Corvin · North Press · NP 12 · not certain: by the order of the numbers
+    “Album for the Garden op. 39”: gard gard3 gard4 gard5 gard6 gard10 gard12
+    “Nobody knows it either”: 
+    “”: gard2
+    shown: gard3 gard4 gard5 gard6 gard10 gard12 gard2 | Nobody knows it either | 8
+0.00 without “Lantern Song”: K-1001 “Evenings” · Anna Corvin · North Press · NP 12 · not certain: by the order of the numbers
+    “Album for the Garden op. 39”: gard gard3 gard4 gard5 gard6 gard10 gard12
+    “Nobody knows it either”: 
+    “”: gard2
+    shown: gard3 gard4 gard5 gard6 gard10 gard12 gard2 | Nobody knows it either | 8
+0.00 without “not there”: K-1001 “Evenings” · Anna Corvin · North Press · NP 12 · not certain: by the order of the numbers
+    “Album for the Garden op. 39”: gard gard3 gard4 gard5 gard6 gard10 gard12
+    “Nobody knows it either”: 
+    “”: gard2
+    shown: gard3 gard4 gard5 gard6 gard10 gard12 gard2 | Nobody knows it either | 8
+0.00 K1002 may be K-1001 “Evenings”, K-1003 “Nocturnes”, K-1006 “Preludes”
+0.00 K-1002 “Evenings” · Anna Corvin · North Press · NP 12 · chosen
+    “Album for the Garden op. 39”: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12
+    “Lantern Song”: lant
+    “Sonata op. 2 no. 1”: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4
+    “Evening Bells”: bells bells-arr-1
+    “Nobody knows it”: 
+    “Nobody knows it either”: 
+    shown: gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12 lant cson1 bells | Nobody knows it | Nobody knows it either | 13
+0.00 K1003 may be K-1001 “Evenings”, K-1002 “Inventions”
+0.00 K-1003 “Inventions” · Bach · North Press · chosen
+    “BWV 772-786”: inv1 inv8 inv
+    shown: inv1 inv8 |  | 2
+0.00 left 9999 9780739036877 K-1006 K-1001 K-1002 K4444
+0.00 file 173568DD/books-seen.json
+  {"given":["K4444","K-1003","K1003","K-1002","K1002"],"table":"396 B1sAAAAB5wLTBQAAG3j+gKgACvwCAAAAAABZWg=="}
+0.00 file 173568DD/books.json
+  [{"added":815659200,"byHand":[],"composer":"","edition":"","id":"9999","lines":[],"publisher":"","title":""},{"added":815659200,"byHand":[],"composer":"","edition":"","id":"9780739036877","lines":[],"publisher":"","title":""},{"added":815659200,"byHand":[],"composer":"Friedrich Veldmann","edition":"NP 16","id":"K-1006","isChosen":true,"lines":[],"publisher":"North Press","title":"Preludes"},{"added":815659200,"byHand":["gard2"],"composer":"Anna Corvin","edition":"NP 12","id":"K-1001","lines":["Album for the Garden op. 39","Sonata op. 2 no. 1","Evening Bells","Nobody knows it either"],"publisher":"North Press","title":"Evenings","unsure":"by the order of the numbers","without":["gard1","gard2","bells","bells-arr-1","cson1","cson1-m1","cson1-m2","cson1-m3","cson1-m4","river7","lant","lant"]},{"added":815659200,"byHand":[],"composer":"Anna Corvin","edition":"NP 12","id":"K-1002","isChosen":true,"lines":["Album for the Garden op. 39","Lantern Song","Sonata op. 2 no. 1","Evening Bells","Nobody knows it","Nobody knows it either"],"publisher":"North Press","title":"Evenings"},{"added":815659200,"byHand":[],"composer":"","edition":"","id":"K4444","lines":[],"publisher":"","title":""}]
+0.00 file 173568DD/books.json.before
+  [{"added":815659200,"byHand":[],"composer":"Bach","edition":"","id":"K-1002","lines":["BWV 772-786"],"publisher":"North Press","title":"Inventions","unsure":"by the order of the numbers"},{"added":815659200,"byHand":[],"composer":"Friedrich Veldmann","edition":"NP 14","id":"K-1003","lines":["op. 9"],"publisher":"North Press","title":"Nocturnes"},{"added":815659200,"byHand":[],"composer":"","edition":"","id":"K4444","lines":[],"publisher":"","title":""}]
+0.00 the same table: 9999 “9999” ·  · open
+    shown:  |  | 0
+9780739036877 “ISBN 978-0739036877” ·  · open
+    shown:  |  | 0
+K-1006 “Preludes” · Friedrich Veldmann · North Press · NP 16 · chosen
+    “”: v28-1 v28-2 v28-3 v28-4 v28-5 v28-6 v28-7 v28-8 v28-9 v28-10 v28-11 v28-12 v28-13 v28-14 v28-15 v28-16 v28-17 v28-18 v28-19 v28-20 v28-21 v28-22 v28-23 v28-24 v28
+    shown: v28-1 v28-2 v28-3 v28-4 v28-5 v28-6 v28-7 v28-8 v28-9 v28-10 v28-11 v28-12 v28-13 v28-14 v28-15 v28-16 v28-17 v28-18 v28-19 v28-20 v28-21 v28-22 v28-23 v28-24 |  | 24
+K-1001 “Evenings” · Anna Corvin · North Press · NP 12 · not certain: by the order of the numbers
+    “Album for the Garden op. 39”: gard gard3 gard4 gard5 gard6 gard10 gard12
+    “Nobody knows it either”: 
+    “”: gard2
+    shown: gard3 gard4 gard5 gard6 gard10 gard12 gard2 | Nobody knows it either | 8
+K-1002 “Evenings” · Anna Corvin · North Press · NP 12 · chosen
+    “Album for the Garden op. 39”: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12
+    “Lantern Song”: lant
+    “Sonata op. 2 no. 1”: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4
+    “Evening Bells”: bells bells-arr-1
+    “Nobody knows it”: 
+    “Nobody knows it either”: 
+    shown: gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12 lant cson1 bells | Nobody knows it | Nobody knows it either | 13
+K4444 “K4444” ·  · open
+    shown:  |  | 0
+    log 1000.000 a new table of 6 books: 2 of mine renewed ["K-1006 “Preludes”, 0 lines: “Preludes”, 2 lines", "K-1001 “Evenings”, 4 lines: “Evenings and Mornings”, 1 lines"], 1 given ["K-1004 “Nocturnes”"]
+0.00 a later table: K-1004 “Nocturnes” · Friedrich Veldmann · Hal Leonard
+    “op. 27”: v27-1 v27-2
+    shown: v27-1 v27-2 |  | 2
+9999 “9999” ·  · open
+    shown:  |  | 0
+9780739036877 “ISBN 978-0739036877” ·  · open
+    shown:  |  | 0
+K-1006 “Preludes” · Friedrich Veldmann · North Press · NP 16 · chosen
+    “op. 28 no. 1”: v28-1
+    “op. 28 no. 2”: v28-2
+    shown: v28-1 v28-2 |  | 2
+K-1001 “Evenings and Mornings” · Anna Corvin · North Press · NP 13
+    “Album for the Garden op. 39 no. 1-3”: gard3
+    “”: gard2
+    shown: gard3 gard2 |  | 2
+K-1002 “Evenings” · Anna Corvin · North Press · NP 12 · chosen
+    “Album for the Garden op. 39”: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12
+    “Lantern Song”: lant
+    “Sonata op. 2 no. 1”: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4
+    “Evening Bells”: bells bells-arr-1
+    “Nobody knows it”: 
+    “Nobody knows it either”: 
+    shown: gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12 lant cson1 bells | Nobody knows it | Nobody knows it either | 13
+K4444 “K4444” ·  · open
+    shown:  |  | 0
+    log 1000.000 a new table of 6 books: 1 of mine renewed ["K1001 “An old one”, 0 lines: “Evenings and Mornings”, 1 lines"], 0 given []
+0.00 out of a file: Evenings and Mornings, Songs of mine, Nocturnes, 9999, ISBN 978-0739036877, Preludes, Evenings and Mornings, Evenings, K4444
+0.00 and again: K1001 “Evenings and Mornings” · Anna Corvin · North Press · NP 13
+    “Album for the Garden op. 39 no. 1-3”: gard1 gard2 gard3
+    shown: gard1 gard2 gard3 |  | 3
+own-1 “Songs of mine” · Anna Corvin · open
+    “”: lant
+    shown: lant |  | 1
+K-1004 “Nocturnes” · Friedrich Veldmann · Hal Leonard
+    “op. 27”: v27-1 v27-2
+    shown: v27-1 v27-2 |  | 2
+9999 “9999” ·  · open
+    shown:  |  | 0
+9780739036877 “ISBN 978-0739036877” ·  · open
+    shown:  |  | 0
+K-1006 “Preludes” · Friedrich Veldmann · North Press · NP 16 · chosen
+    “op. 28 no. 1”: v28-1
+    “op. 28 no. 2”: v28-2
+    shown: v28-1 v28-2 |  | 2
+K-1001 “Evenings and Mornings” · Anna Corvin · North Press · NP 13
+    “Album for the Garden op. 39 no. 1-3”: gard3
+    “”: gard2
+    shown: gard3 gard2 |  | 2
+K-1002 “Evenings” · Anna Corvin · North Press · NP 12 · chosen
+    “Album for the Garden op. 39”: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12
+    “Lantern Song”: lant
+    “Sonata op. 2 no. 1”: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4
+    “Evening Bells”: bells bells-arr-1
+    “Nobody knows it”: 
+    “Nobody knows it either”: 
+    shown: gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12 lant cson1 bells | Nobody knows it | Nobody knows it either | 13
+K4444 “K4444” ·  · open
+    shown:  |  | 0
+    log 1000.000 a new table of 0 books: 0 of mine renewed [], 0 given []
+0.00 an empty one: K1001 “Evenings and Mornings” · Anna Corvin · North Press · NP 13
+    “Album for the Garden op. 39 no. 1-3”: gard1 gard2 gard3
+    shown: gard1 gard2 gard3 |  | 3
+own-1 “Songs of mine” · Anna Corvin · open
+    “”: lant
+    shown: lant |  | 1
+K-1004 “Nocturnes” · Friedrich Veldmann · Hal Leonard
+    “op. 27”: v27-1 v27-2
+    shown: v27-1 v27-2 |  | 2
+9999 “9999” ·  · open
+    shown:  |  | 0
+9780739036877 “ISBN 978-0739036877” ·  · open
+    shown:  |  | 0
+K-1006 “Preludes” · Friedrich Veldmann · North Press · NP 16 · chosen
+    “op. 28 no. 1”: v28-1
+    “op. 28 no. 2”: v28-2
+    shown: v28-1 v28-2 |  | 2
+K-1001 “Evenings and Mornings” · Anna Corvin · North Press · NP 13
+    “Album for the Garden op. 39 no. 1-3”: gard3
+    “”: gard2
+    shown: gard3 gard2 |  | 2
+K-1002 “Evenings” · Anna Corvin · North Press · NP 12 · chosen
+    “Album for the Garden op. 39”: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12
+    “Lantern Song”: lant
+    “Sonata op. 2 no. 1”: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4
+    “Evening Bells”: bells bells-arr-1
+    “Nobody knows it”: 
+    “Nobody knows it either”: 
+    shown: gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12 lant cson1 bells | Nobody knows it | Nobody knows it either | 13
+K4444 “K4444” ·  · open
+    shown:  |  | 0
+0.00 file 173568DD/books-seen.json
+  {"given":["K4444","K-1003","K1003","K-1002","K1002","K-1004","K1004"],"table":"128 cwU7HPNORAAAAWBSVO4ewAZynnoBAAAAAABZWg=="}
+0.00 file 173568DD/books-seen.json.before
+  {"given":["K4444","K-1003","K1003","K-1002","K1002"],"table":"396 B1sAAAAB5wLTBQAAG3j+gKgACvwCAAAAAABZWg=="}
+0.00 file 173568DD/books.json
+  [{"added":815659200,"byHand":[],"composer":"Anna Corvin","edition":"NP 13","id":"K1001","lines":["Album for the Garden op. 39 no. 1-3"],"publisher":"North Press","title":"Evenings and Mornings"},{"added":815659200,"byHand":["lant"],"composer":"Anna Corvin","edition":"","id":"own-1","lines":[],"publisher":"","title":"Songs of mine"},{"added":815659200,"byHand":[],"composer":"Friedrich Veldmann","edition":"","id":"K-1004","lines":["op. 27"],"publisher":"Hal Leonard","title":"Nocturnes"},{"added":815659200,"byHand":[],"composer":"","edition":"","id":"9999","lines":[],"publisher":"","title":""},{"added":815659200,"byHand":[],"composer":"","edition":"","id":"9780739036877","lines":[],"publisher":"","title":""},{"added":815659200,"byHand":[],"composer":"Friedrich Veldmann","edition":"NP 16","id":"K-1006","isChosen":true,"lines":["op. 28 no. 1","op. 28 no. 2"],"publisher":"North Press","title":"Preludes"},{"added":815659200,"byHand":["gard2"],"composer":"Anna Corvin","edition":"NP 13","id":"K-1001","lines":["Album for the Garden op. 39 no. 1-3"],"publisher":"North Press","title":"Evenings and Mornings","without":["gard1","gard2","bells","bells-arr-1","cson1","cson1-m1","cson1-m2","cson1-m3","cson1-m4","river7","lant","lant"]},{"added":815659200,"byHand":[],"composer":"Anna Corvin","edition":"NP 12","id":"K-1002","isChosen":true,"lines":["Album for the Garden op. 39","Lantern Song","Sonata op. 2 no. 1","Evening Bells","Nobody knows it","Nobody knows it either"],"publisher":"North Press","title":"Evenings"},{"added":815659200,"byHand":[],"composer":"","edition":"","id":"K4444","lines":[],"publisher":"","title":""}]
+0.00 file 173568DD/books.json.before
+  [{"added":815659200,"byHand":[],"composer":"Bach","edition":"","id":"K-1002","lines":["BWV 772-786"],"publisher":"North Press","title":"Inventions","unsure":"by the order of the numbers"},{"added":815659200,"byHand":[],"composer":"Friedrich Veldmann","edition":"NP 14","id":"K-1003","lines":["op. 9"],"publisher":"North Press","title":"Nocturnes"},{"added":815659200,"byHand":[],"composer":"","edition":"","id":"K4444","lines":[],"publisher":"","title":""}]

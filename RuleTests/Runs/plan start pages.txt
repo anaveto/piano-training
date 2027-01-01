@@ -1,0 +1,62 @@
+0.00 {}, 0: improvisation open -, progressions open -, rhythm open -, technique open -, fastest -
+0.00   after a turn: progressions open -, rhythm open -, technique open -, fastest -
+0.00 {}, 1: improvisation open -, progressions open -, rhythm open -, technique open -, fastest -
+0.00   after a turn: progressions open -, rhythm open -, technique open -, fastest -
+0.00 {}, 2: improvisation open -, progressions open -, rhythm open -, technique open -, fastest -
+0.00   after a turn: progressions open -, rhythm open -, technique open -, fastest -
+0.00 {"autoSolo":false,"autoHarmony":false,"autoRhythm":false,"autoTechnique":false}, 0: improvisation open -, progressions open -, rhythm open -, technique open -, fastest A♯ harmonic minor scale 263 · D♯ harmonic minor scale 256 · G♯ harmonic minor scale 249 · and 27 more
+0.00   after a turn: progressions open -, rhythm empty Everything rests until tomorrow., technique open 1 rests until tomorrow, fastest C♯ major scale 158 · F♯ major scale 151 · B major scale 144 · and 12 more
+0.00 {"autoSolo":false,"autoHarmony":false,"autoRhythm":false,"autoTechnique":false}, 1: improvisation open -, progressions open -, rhythm open -, technique open -, fastest C♯ major scale 158 · F♯ major scale 151 · B major scale 144 · and 12 more
+0.00   after a turn: progressions open -, rhythm empty Everything rests until tomorrow., technique empty Everything rests until tomorrow., fastest A♯ harmonic minor scale 263 · D♯ harmonic minor scale 256 · G♯ harmonic minor scale 249 · and 27 more
+0.00 {"autoSolo":false,"autoHarmony":false,"autoRhythm":false,"autoTechnique":false}, 2: improvisation open -, progressions open -, rhythm open -, technique open -, fastest A♯ harmonic minor scale 263 · D♯ harmonic minor scale 256 · G♯ harmonic minor scale 249 · and 27 more
+0.00   after a turn: progressions open -, rhythm empty Everything rests until tomorrow., technique empty Everything rests until tomorrow., fastest A♯ harmonic minor scale 263 · D♯ harmonic minor scale 256 · G♯ harmonic minor scale 249 · and 27 more
+0.00 {"autoSolo":false,"autoHarmony":false,"autoRhythm":false,"autoTechnique":false,"solo":{"ways":[]},"harmony":{"isFree":false},"rhythm":{"kind":"Echo"},"technique":{"materials":["major"],"forms":["Scale or arpeggio"],"keys":[7,8]}}, 0: improvisation empty -, progressions open -, rhythm open -, technique open -, fastest G major scale 116 · C major scale 109
+0.00   after a turn: progressions open -, rhythm open -, technique empty Everything rests until tomorrow., fastest G major scale 116 · C major scale 109
+0.00 {"autoSolo":false,"autoHarmony":false,"autoRhythm":false,"autoTechnique":false,"solo":{"ways":[]},"harmony":{"isFree":false},"rhythm":{"kind":"Echo"},"technique":{"materials":["major"],"forms":["Scale or arpeggio"],"keys":[7,8]}}, 1: improvisation empty -, progressions open -, rhythm open -, technique open -, fastest G major scale 116 · C major scale 109
+0.00   after a turn: progressions open -, rhythm open -, technique empty Everything rests until tomorrow., fastest G major scale 116 · C major scale 109
+0.00 {"autoSolo":false,"autoHarmony":false,"autoRhythm":false,"autoTechnique":false,"solo":{"ways":[]},"harmony":{"isFree":false},"rhythm":{"kind":"Echo"},"technique":{"materials":["major"],"forms":["Scale or arpeggio"],"keys":[7,8]}}, 2: improvisation empty -, progressions open -, rhythm open -, technique open -, fastest G major scale 116 · C major scale 109
+0.00   after a turn: progressions open -, rhythm open -, technique empty Everything rests until tomorrow., fastest G major scale 116 · C major scale 109
+0.00 {"autoSolo":false,"autoHarmony":false,"autoRhythm":false,"autoTechnique":false,"harmony":{"isFree":true},"rhythm":{"kind":"Polyrhythm"},"technique":{"isFree":true,"materials":["major"],"keys":[7]}}, 0: improvisation open -, progressions open -, rhythm open -, technique open -, fastest C major scale 109
+0.00   after a turn: progressions open -, rhythm open -, technique open -, fastest C major scale 109
+0.00 {"autoSolo":false,"autoHarmony":false,"autoRhythm":false,"autoTechnique":false,"harmony":{"isFree":true},"rhythm":{"kind":"Polyrhythm"},"technique":{"isFree":true,"materials":["major"],"keys":[7]}}, 1: improvisation open -, progressions open -, rhythm open -, technique open -, fastest C major scale 109
+0.00   after a turn: progressions open -, rhythm open -, technique open -, fastest C major scale 109
+0.00 {"autoSolo":false,"autoHarmony":false,"autoRhythm":false,"autoTechnique":false,"harmony":{"isFree":true},"rhythm":{"kind":"Polyrhythm"},"technique":{"isFree":true,"materials":["major"],"keys":[7]}}, 2: improvisation open -, progressions open -, rhythm open -, technique open -, fastest C major scale 109
+0.00   after a turn: progressions open -, rhythm open -, technique open -, fastest C major scale 109
+0.00 {"autoSolo":false,"autoHarmony":false,"autoRhythm":false,"autoTechnique":false,"harmony":{"isFree":false,"voicings":[]},"rhythm":{"skills":[]},"technique":{"materials":[]}}, 0: improvisation open -, progressions empty -, rhythm empty -, technique empty -, fastest -
+0.00   after a turn: progressions empty -, rhythm empty -, technique empty -, fastest -
+0.00 {"autoSolo":false,"autoHarmony":false,"autoRhythm":false,"autoTechnique":false,"harmony":{"isFree":false,"voicings":[]},"rhythm":{"skills":[]},"technique":{"materials":[]}}, 1: improvisation open -, progressions empty -, rhythm empty -, technique empty -, fastest -
+0.00   after a turn: progressions empty -, rhythm empty -, technique empty -, fastest -
+0.00 {"autoSolo":false,"autoHarmony":false,"autoRhythm":false,"autoTechnique":false,"harmony":{"isFree":false,"voicings":[]},"rhythm":{"skills":[]},"technique":{"materials":[]}}, 2: improvisation open -, progressions empty -, rhythm empty -, technique empty -, fastest -
+0.00   after a turn: progressions empty -, rhythm empty -, technique empty -, fastest -
+0.00 {"autoSolo":false,"autoHarmony":false,"autoRhythm":false,"autoTechnique":false,"harmony":{"isFree":true,"progressions":[]},"rhythm":{"on":"Scales","keys":[]},"technique":{"isFree":true,"keys":[]}}, 0: improvisation open -, progressions empty -, rhythm empty -, technique empty -, fastest -
+0.00   after a turn: progressions empty -, rhythm empty Everything rests until tomorrow., technique empty -, fastest -
+0.00 {"autoSolo":false,"autoHarmony":false,"autoRhythm":false,"autoTechnique":false,"harmony":{"isFree":true,"progressions":[]},"rhythm":{"on":"Scales","keys":[]},"technique":{"isFree":true,"keys":[]}}, 1: improvisation open -, progressions empty -, rhythm empty -, technique empty -, fastest -
+0.00   after a turn: progressions empty -, rhythm empty Everything rests until tomorrow., technique empty -, fastest -
+0.00 {"autoSolo":false,"autoHarmony":false,"autoRhythm":false,"autoTechnique":false,"harmony":{"isFree":true,"progressions":[]},"rhythm":{"on":"Scales","keys":[]},"technique":{"isFree":true,"keys":[]}}, 2: improvisation open -, progressions empty -, rhythm empty -, technique empty -, fastest -
+0.00   after a turn: progressions empty -, rhythm empty Everything rests until tomorrow., technique empty -, fastest -
+0.00 {"technique":{"chosen":true,"materials":["major"],"forms":["Scale or arpeggio"],"keys":[7]}}, 0: improvisation open -, progressions open -, rhythm open -, technique open -, fastest -
+0.00   after a turn: progressions open -, rhythm open -, technique open -, fastest -
+0.00 {"technique":{"chosen":true,"materials":["major"],"forms":["Scale or arpeggio"],"keys":[7]}}, 1: improvisation open -, progressions open -, rhythm open -, technique open -, fastest -
+0.00   after a turn: progressions open -, rhythm open -, technique open -, fastest -
+0.00 {"technique":{"chosen":true,"materials":["major"],"forms":["Scale or arpeggio"],"keys":[7]}}, 2: improvisation open -, progressions open -, rhythm open -, technique open -, fastest -
+0.00   after a turn: progressions open -, rhythm open -, technique open -, fastest -
+0.00 {"keyCount":25,"mostKeys":25,"technique":{"chosen":true,"materials":["major"],"forms":["Scale or arpeggio"],"keys":[9]}} technique: off true, lacks Waits for a keyboard with more keys: the one in use has 25, levels false, errors false
+0.00 {"keyCount":25,"mostKeys":25,"technique":{"chosen":true,"materials":["major"],"forms":["Scale or arpeggio"],"keys":[9]}} technique: off true, lacks Waits for a keyboard with more keys: the one in use has 25, levels false, errors false
+0.00 {"keyCount":25,"mostKeys":25,"technique":{"chosen":true,"materials":["major"],"forms":["Scale or arpeggio"],"keys":[9]}} keys: off false, lacks -, levels true, errors false
+0.00 {"keyCount":25,"mostKeys":25,"technique":{"chosen":true,"materials":["major"],"forms":["Scale or arpeggio"],"keys":[9]}} keys: off true, lacks -, levels true, errors false
+0.00 {"keyCount":25,"mostKeys":25,"technique":{"chosen":true,"materials":["major"],"forms":["Scale or arpeggio"],"keys":[9]}} theory: off false, lacks -, levels false, errors true
+0.00 {"keyCount":25,"mostKeys":25,"technique":{"chosen":true,"materials":["major"],"forms":["Scale or arpeggio"],"keys":[9]}} theory: off true, lacks -, levels false, errors true
+0.00 {} technique: off false, lacks -, levels false, errors false
+0.00 {} technique: off true, lacks -, levels false, errors false
+0.00 {} keys: off false, lacks -, levels true, errors false
+0.00 {} keys: off true, lacks -, levels true, errors false
+0.00 {} theory: off false, lacks -, levels false, errors true
+0.00 {} theory: off true, lacks -, levels false, errors true
+0.00 waits true, step 0: begun false, anyway false, waits true, covered false true
+0.00 waits true, step 1: begun true, anyway false, waits true, covered false true
+0.00 waits true, step 2: begun true, anyway false, waits false, covered false true
+0.00 waits true, step 3: begun true, anyway true, waits true, covered true true
+0.00 waits false, step 0: begun true, anyway true, waits false, covered true true
+0.00 waits false, step 1: begun true, anyway false, waits false, covered true true
+0.00 waits false, step 2: begun true, anyway false, waits false, covered true true
+0.00 waits false, step 3: begun true, anyway true, waits false, covered false true

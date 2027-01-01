@@ -1,0 +1,119 @@
+    log 1000.000 15 extracts of 6 pieces in a moment
+    log 1000.000 ERROR passages not read: Other.passages
+0.00 made:major:V7: 9
+0.00   at most 1.0: a:1-2 level 1.5 0–960, a:1-2 with 1 or a:5-2 level 2.5 0–960, a:5-2 with 1 or b:1-2 level 3.5 0–960, b:1-2 with 1 or b:5-2 level 4.5 0–960, b:5-2 with 1 or c:1-2 level 5.0 0–960, c:1-2 with 1 or c:5-2 level 6.0 0–960, c:5-2 with 1
+0.00   at most 3.5: a:1-2 level 1.5 0–960, a:1-2 with 1 or a:5-2 level 2.5 0–960, a:5-2 with 1 or b:1-2 level 3.5 0–960, b:1-2 with 1 or b:5-2 level 4.5 0–960, b:5-2 with 1 or c:1-2 level 5.0 0–960, c:1-2 with 1 or c:5-2 level 6.0 0–960, c:5-2 with 1
+0.00   at most 9.0: a:1-2 level 1.5 0–960, a:1-2 with 1 or a:5-2 level 2.5 0–960, a:5-2 with 1 or b:1-2 level 3.5 0–960, b:1-2 with 1 or b:5-2 level 4.5 0–960, b:5-2 with 1 or c:1-2 level 5.0 0–960, c:1-2 with 1 or c:5-2 level 6.0 0–960, c:5-2 with 1 or d:1-2 level 7.0 0–960, d:1-2 with 1 or e:1-2 level 8.0 0–960, e:1-2 with 1
+0.00   with few signs: a:1-2 level 1.5 0–960, a:1-2 with 4 or a:5-2 level 2.5 0–960, a:5-2 with 5 or b:1-2 level 3.5 0–960, b:1-2 with 6 or b:5-2 level 4.5 0–960, b:5-2 with 7; at the beginning: a:1-2 level 1.5 0–960, a:1-2 with 0 or a:5-2 level 2.5 0–960, a:5-2 with 0 or b:1-2 level 3.5 0–960, b:1-2 with 0 or b:5-2 level 4.5 0–960, b:5-2 with 0 or c:1-2 level 5.0 0–960, c:1-2 with 0 or c:5-2 level 6.0 0–960, c:5-2 with 0 or d:1-2 level 7.0 0–960, d:1-2 with 0 or e:1-2 level 8.0 0–960, e:1-2 with 0
+0.00 made:minor:V7: 1
+0.00   at most 1.0: a:9-1 level 2.0 minor 0–960, a:9-1 with -3
+0.00   at most 3.5: a:9-1 level 2.0 minor 0–960, a:9-1 with -3
+0.00   at most 9.0: a:9-1 level 2.0 minor 0–960, a:9-1 with -3
+0.00   with few signs: a:9-1 level 2.0 minor 0–960, a:9-1 with 5; at the beginning: a:9-1 level 2.0 minor 0–960, a:9-1 with 0
+0.00 made:major:I: 0
+0.00   at most 1.0: nothing
+0.00   at most 3.5: nothing
+0.00   at most 9.0: nothing
+0.00   with few signs: nothing; at the beginning: nothing
+0.00 leads:major:V7: 1
+0.00   at most 1.0: a:1-2 level 2.0 480–960, a:1-2 with 1
+0.00   at most 3.5: a:1-2 level 2.0 480–960, a:1-2 with 1
+0.00   at most 9.0: a:1-2 level 2.0 480–960, a:1-2 with 1
+0.00   with few signs: a:1-2 level 2.0 480–960, a:1-2 with 5; at the beginning: nothing
+0.00 leads:major:V7/V: 1
+0.00   at most 1.0: a:5-2 level 3.0 480–960, a:5-2 with 1
+0.00   at most 3.5: a:5-2 level 3.0 480–960, a:5-2 with 1
+0.00   at most 9.0: a:5-2 level 3.0 480–960, a:5-2 with 1
+0.00   with few signs: a:5-2 level 3.0 480–960, a:5-2 with 6; at the beginning: nothing
+0.00 leads:minor:vii°7: 1
+0.00   at most 1.0: a:9-1 level 2.0 minor 480–960, a:9-1 with -3
+0.00   at most 3.5: a:9-1 level 2.0 minor 480–960, a:9-1 with -3
+0.00   at most 9.0: a:9-1 level 2.0 minor 480–960, a:9-1 with -3
+0.00   with few signs: a:9-1 level 2.0 minor 480–960, a:9-1 with 5; at the beginning: nothing
+0.00 home:major: 1
+0.00   at most 1.0: a:1-2 level 1.0 0–1920, a:1-2 with 1
+0.00   at most 3.5: a:1-2 level 1.0 0–1920, a:1-2 with 1
+0.00   at most 9.0: a:1-2 level 1.0 0–1920, a:1-2 with 1
+0.00   with few signs: a:1-2 level 1.0 0–1920, a:1-2 with 4; at the beginning: a:1-2 level 1.0 0–1920, a:1-2 with 0
+0.00 home:minor: 1
+0.00   at most 1.0: a:9-1 level 2.0 minor 0–960, a:9-1 with -3
+0.00   at most 3.5: a:9-1 level 2.0 minor 0–960, a:9-1 with -3
+0.00   at most 9.0: a:9-1 level 2.0 minor 0–960, a:9-1 with -3
+0.00   with few signs: a:9-1 level 2.0 minor 0–960, a:9-1 with 5; at the beginning: a:9-1 level 2.0 minor 0–960, a:9-1 with 0
+0.00 home:major:away: 1
+0.00   at most 1.0: b:1-2 level 2.0 0–960, b:1-2 with 1
+0.00   at most 3.5: b:1-2 level 2.0 0–960, b:1-2 with 1
+0.00   at most 9.0: b:1-2 level 2.0 0–960, b:1-2 with 1
+0.00   with few signs: b:1-2 level 2.0 0–960, b:1-2 with 5; at the beginning: b:1-2 level 2.0 0–960, b:1-2 with 0
+0.00 home:minor:away: 1
+0.00   at most 1.0: b:5-2 level 3.0 minor 0–960, b:5-2 with -3
+0.00   at most 3.5: b:5-2 level 3.0 minor 0–960, b:5-2 with -3
+0.00   at most 9.0: b:5-2 level 3.0 minor 0–960, b:5-2 with -3
+0.00   with few signs: b:5-2 level 3.0 minor 0–960, b:5-2 with 6; at the beginning: b:5-2 level 3.0 minor 0–960, b:5-2 with 0
+0.00 ending:perfect: 1
+0.00   at most 1.0: a:5-2 level 1.0 960–1920, a:5-2 with 1
+0.00   at most 3.5: a:5-2 level 1.0 960–1920, a:5-2 with 1
+0.00   at most 9.0: a:5-2 level 1.0 960–1920, a:5-2 with 1
+0.00   with few signs: a:5-2 level 1.0 960–1920, a:5-2 with 4; at the beginning: nothing
+0.00 ending:imperfect: 1
+0.00   at most 1.0: a:5-2 level 2.0 960–1920, a:5-2 with 1
+0.00   at most 3.5: a:5-2 level 2.0 960–1920, a:5-2 with 1
+0.00   at most 9.0: a:5-2 level 2.0 960–1920, a:5-2 with 1
+0.00   with few signs: a:5-2 level 2.0 960–1920, a:5-2 with 5; at the beginning: nothing
+0.00 ending:half: 1
+0.00   at most 1.0: a:5-2 level 3.0 960–1920, a:5-2 with 1
+0.00   at most 3.5: a:5-2 level 3.0 960–1920, a:5-2 with 1
+0.00   at most 9.0: a:5-2 level 3.0 960–1920, a:5-2 with 1
+0.00   with few signs: a:5-2 level 3.0 960–1920, a:5-2 with 6; at the beginning: nothing
+0.00 ending:deceptive: 1
+0.00   at most 1.0: a:5-2 level 4.0 960–1920, a:5-2 with 1
+0.00   at most 3.5: a:5-2 level 4.0 960–1920, a:5-2 with 1
+0.00   at most 9.0: a:5-2 level 4.0 960–1920, a:5-2 with 1
+0.00   with few signs: a:5-2 level 4.0 960–1920, a:5-2 with 7; at the beginning: nothing
+0.00 ending:plagal: 1
+0.00   at most 1.0: a:5-2 level 5.0 960–1920, a:5-2 with 1
+0.00   at most 3.5: a:5-2 level 5.0 960–1920, a:5-2 with 1
+0.00   at most 9.0: a:5-2 level 5.0 960–1920, a:5-2 with 1
+0.00   with few signs: nothing; at the beginning: nothing
+0.00 foreign:passing: 2
+0.00   at most 1.0: a:1-2 level 1.0 480–960, a:1-2 with 1 or b:5-2 level 2.5 0–480, b:5-2 with 1
+0.00   at most 3.5: a:1-2 level 1.0 480–960, a:1-2 with 1 or b:5-2 level 2.5 0–480, b:5-2 with 1
+0.00   at most 9.0: a:1-2 level 1.0 480–960, a:1-2 with 1 or b:5-2 level 2.5 0–480, b:5-2 with 1
+0.00   with few signs: a:1-2 level 1.0 480–960, a:1-2 with 4 or b:5-2 level 2.5 0–480, b:5-2 with 5; at the beginning: b:5-2 level 2.5 0–480, b:5-2 with 0
+0.00 foreign:suspension: 1
+0.00   at most 1.0: b:1-2 level 2.0 480–960, b:1-2 with 1
+0.00   at most 3.5: b:1-2 level 2.0 480–960, b:1-2 with 1
+0.00   at most 9.0: b:1-2 level 2.0 480–960, b:1-2 with 1
+0.00   with few signs: b:1-2 level 2.0 480–960, b:1-2 with 5; at the beginning: nothing
+0.00 moved:major:V: 1
+0.00   at most 1.0: a:1-2 level 1.0 0–1920, a:1-2 with 1
+0.00   at most 3.5: a:1-2 level 1.0 0–1920, a:1-2 with 1
+0.00   at most 9.0: a:1-2 level 1.0 0–1920, a:1-2 with 1
+0.00   with few signs: a:1-2 level 1.0 0–1920, a:1-2 with 4; at the beginning: a:1-2 level 1.0 0–1920, a:1-2 with 0
+0.00 moved:major:vi: 1
+0.00   at most 1.0: a:5-2 level 2.0 0–1920, a:5-2 with 1
+0.00   at most 3.5: a:5-2 level 2.0 0–1920, a:5-2 with 1
+0.00   at most 9.0: a:5-2 level 2.0 0–1920, a:5-2 with 1
+0.00   with few signs: a:5-2 level 2.0 0–1920, a:5-2 with 5; at the beginning: a:5-2 level 2.0 0–1920, a:5-2 with 0
+0.00 moved:minor:♭III: 1
+0.00   at most 1.0: b:1-2 level 3.0 minor 0–1920, b:1-2 with -3
+0.00   at most 3.5: b:1-2 level 3.0 minor 0–1920, b:1-2 with -3
+0.00   at most 9.0: b:1-2 level 3.0 minor 0–1920, b:1-2 with -3
+0.00   with few signs: b:1-2 level 3.0 minor 0–1920, b:1-2 with 6; at the beginning: b:1-2 level 3.0 minor 0–1920, b:1-2 with 0
+0.00 moved:major:♯IV: 1
+0.00   at most 1.0: b:5-2 level 3.0 0–1920, b:5-2 with 1
+0.00   at most 3.5: b:5-2 level 3.0 0–1920, b:5-2 with 1
+0.00   at most 9.0: b:5-2 level 3.0 0–1920, b:5-2 with 1
+0.00   with few signs: b:5-2 level 3.0 0–1920, b:5-2 with 6; at the beginning: b:5-2 level 3.0 0–1920, b:5-2 with 0
+0.00 moved:major:♭II: 1
+0.00   at most 1.0: c:1-2 level 4.0 0–1920, c:1-2 with 1
+0.00   at most 3.5: c:1-2 level 4.0 0–1920, c:1-2 with 1
+0.00   at most 9.0: c:1-2 level 4.0 0–1920, c:1-2 with 1
+0.00   with few signs: c:1-2 level 4.0 0–1920, c:1-2 with 7; at the beginning: c:1-2 level 4.0 0–1920, c:1-2 with 0
+0.00 moved:minor:i: 1
+0.00   at most 1.0: c:5-2 level 4.0 minor 0–1920, c:5-2 with -3
+0.00   at most 3.5: c:5-2 level 4.0 minor 0–1920, c:5-2 with -3
+0.00   at most 9.0: c:5-2 level 4.0 minor 0–1920, c:5-2 with -3
+0.00   with few signs: c:5-2 level 4.0 minor 0–1920, c:5-2 with 7; at the beginning: c:5-2 level 4.0 minor 0–1920, c:5-2 with 0
+0.00 none:1: 0
+0.00 : 0

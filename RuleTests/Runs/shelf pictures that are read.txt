@@ -1,0 +1,26 @@
+0.00 one page: 1 bars ["20"], 1 pictures, empty [], unclear [0], names 0
+0.00 one page, empty ones stay: 1 bars ["20"], 1 pictures, empty [], unclear [0], names 0
+0.00 three pages: 4 bars ["20", "-", "100", "190"], 3 pictures, empty [], unclear [0, 2, 3], names 0
+0.00 three pages, empty ones stay: 4 bars ["20", "-", "100", "190"], 3 pictures, empty [], unclear [0, 2, 3], names 0
+0.00 one of them is empty: 2 bars ["20", "100"], 2 pictures, empty [2], unclear [0, 1], names 0
+0.00 one of them is empty, empty ones stay: 2 bars ["20", "190"], 3 pictures, empty [2], unclear [0, 1], names 0
+0.00 all are empty: nothing
+0.00 all are empty, empty ones stay: nothing
+0.00 given up at once: true
+0.00 given up in the middle of a page: true
+0.00 one picture is missing: 1 bars
+0.00 pages that are not sharp: asked [], read: 2 bars
+0.00 pages that are not sharp: asked [], not read: 2 bars
+0.00 60 x 80 at most 3000: 60 x 80
+0.00 60 x 80 at most 40: 30 x 40
+0.00 200 x 100 at most 50: 50 x 25
+0.00 1 x 1 at most 10: 1 x 1
+0.00 1 pages: each 3000 high
+0.00 5 pages: each 3000 high
+0.00 6 pages: each 2666 high
+0.00 8 pages: each 2000 high
+0.00 10 pages: each 1600 high
+0.00 20 pages: each 1600 high
+0.00 joined 1: 60 x 80, pages [], apart again ["60 x 80"]
+0.00 joined 2: 80 x 130, pages ["0+80", "80+50"], apart again ["60 x 80", "80 x 50"]
+0.00 joined 3: 80 x 330, pages ["0+80", "80+50", "130+200"], apart again ["60 x 80", "80 x 50", "10 x 200"]

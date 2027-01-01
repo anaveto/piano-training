@@ -1,0 +1,23 @@
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+0.00 “School of Patience”: cz299 cz299-1
+0.00     under any composer: cz299 cz299-1 · under another one: 
+0.00 “op. 299 no. 1”: cz299-1
+0.00     under any composer:  · under another one: 
+0.00 “op. 299”: cz299 cz299-1
+0.00     under any composer:  · under another one: 
+0.00 “Exercise no. 1”: cz299-1
+0.00     under any composer:  · under another one: 
+0.00 “Practical Exercises op. 599”: czw
+0.00     under any composer: czw · under another one: 
+0.00 “Erster Lehrmeister”: czw
+0.00     under any composer: czw · under another one: 
+0.00 “30 Studies”: 
+0.00     under any composer:  · under another one: 
+0.00 “Studies op. 299, 599, 849”: cz299 cz299-1 czw cz849
+0.00     under any composer: cz299 cz299-1 czw cz849 · under another one: 
+0.00 “op. 299 - 849”: czw cz299 cz299-1 cz849
+0.00     under any composer:  · under another one: 
+0.00 “op. 200 - 950”: 
+0.00     under any composer:  · under another one: 
+0.00 “”: 
+0.00     under any composer:  · under another one: 

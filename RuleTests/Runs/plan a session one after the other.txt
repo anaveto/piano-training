@@ -1,0 +1,195 @@
+    log 1000.000 practice start
+    log 1000.000 practice choice: Notes and chords by ear, New: not learned yet
+0.00 first card 1, Notes and chords by ear area after 0 of 0 s, This session: 0 min
+    left -,  , no time
+    card First: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 practice begin: Notes and chords by ear
+0.00 begin: training 1, Notes and chords by ear area after 0 of 0 s, This session: 0 min
+    left 0.000 , 0% , 0 min spent · about 2 min left · 0% done · 0 min today
+    card First: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 next C4: nothing else is left; 0 of 0 being learned have their turn, 0 due, 0 known, 0 on the page, pace easier, the last was none
+    log 1000.000 answer after 2.0 s, any time is quick
+    log 1000.000 course C4 right: learning 1; learning ["C4", "E4"] known 0
+    log 1000.000 next C4: nothing else is left; 0 of 0 being learned have their turn, 0 due, 0 known, 0 on the page, pace easier, the last was 60
+    log 1000.000 answer after 2.0 s, any time is quick
+    log 1000.000 course C4 right: learning 1; learning ["C4", "E4"] known 0
+    log 1000.000 next C4: nothing else is left; 0 of 0 being learned have their turn, 0 due, 0 known, 0 on the page, pace easier, the last was 60
+    log 1000.000 answer after 2.0 s, any time is quick
+    log 1000.000 course C4 right: learning 1; learning ["C4", "E4"] known 0
+    log 1000.000 next C4: nothing else is left; 0 of 0 being learned have their turn, 0 due, 0 known, 0 on the page, pace easier, the last was 60
+    log 1000.000 answer after 2.0 s, any time is quick
+    log 1000.000 course C4 right: learning 1; learning ["C4", "E4"] known 0
+0.00 played 4, 4 right
+0.00 over: training 1, Notes and chords by ear area after 74 of 74 s, This session: 1 min
+    left 0.617 , 62% , 1 min spent · about 1 min left · 61% done · 1 min today
+    card First: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 practice end: Notes and chords by ear, nothing gained for 1 minute, 74 s, right 1.0
+    log 1000.000 practice choice: Keys, intervals, analysis: Names of the keys, New: not learned yet
+0.00 play(12, true): card 2, Keys, intervals, analysis: Names of the keys area after 0 of 74 s, This session: 1 min
+    left -,  , no time
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 practice begin: Keys, intervals, analysis: Names of the keys
+0.00 pedal: training 2, Keys, intervals, analysis: Names of the keys area after 0 of 74 s, This session: 1 min
+    left 0.000 , 0% , 0 min spent · about 2 min left · 0% done · 0 min today
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits true, Next training, More of this, without []
+    log 1000.000 next The key D: new; 0 of 3 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was none
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course The key D right: learning 1; learning ["The key D", "The key A", "The key G"] known 0
+    log 1000.000 next The key A: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was name:D
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course The key A right: learning 1; learning ["The key D", "The key A", "The key G"] known 0
+    log 1000.000 next The key G: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was name:A
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course The key G right: learning 1; learning ["The key D", "The key A", "The key G"] known 0
+    log 1000.000 next The key A: one that is known, between the others; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was name:G
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course The key A right: learning 1; learning ["The key D", "The key A", "The key G"] known 0
+    log 1000.000 next The key D: its turn; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was name:A
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course The key D right: learning 2; learning ["The key D", "The key A", "The key G"] known 0
+    log 1000.000 next The key A: its turn; 2 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was name:D
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course The key A right: learning 2; learning ["The key D", "The key A", "The key G"] known 0
+0.00 played 6, 6 right
+0.00 over: training 2, Keys, intervals, analysis: Names of the keys area after 126 of 200 s, This session: 3 min
+    left 1.000 , 100% , 2 min spent · ends with this exercise · 2 min today, endless
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits true, Next training, More of this, without []
+    log 1000.000 practice end: Keys, intervals, analysis: Names of the keys, its time is over, 126 s, right 1.0
+    log 1000.000 practice choice: Rhythm: Quarters and halves, New: not learned yet
+0.00 play(12, false): card 3, Rhythm: Quarters and halves area after 0 of 200 s, This session: 3 min
+    left -,  , no time
+    card Next: New: not learned yet, sign start(sparesRight: true, hearsAgain: false), runs true, waits true, Next training, More of this, without []
+    log 1000.000 practice begin: Rhythm: Quarters and halves
+0.00 begin: training 3, Rhythm: Quarters and halves area after 0 of 200 s, This session: 3 min
+    left 0.000 , 0% , 0 min spent · ends with this exercise · 0 min today, endless
+    card Next: New: not learned yet, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+0.00 wait(20.0): training 3, Rhythm: Quarters and halves area after 20 of 220 s, This session: 4 min
+    left 0.167 , 17% , < 1 min spent · ends with this exercise · < 1 min today, endless
+    card Next: New: not learned yet, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+0.00 rest: training 3, Rhythm: Quarters and halves area after 20 of 220 s, This session: 4 min
+    left 0.167 , 17% , < 1 min spent · ends with this exercise · < 1 min today, endless
+    card Next: New: not learned yet, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+0.00 wait(90.0): training 3, Rhythm: Quarters and halves area after 20 of 220 s, This session: 4 min
+    left 0.167 , 17% , < 1 min spent · ends with this exercise · < 1 min today, endless
+    card Next: New: not learned yet, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 next Quarters and halves: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was none
+    log 1000.000 climb quarters:1 key 0, free(1, of: 1) of 120; clean before: never, mistake before: none, clean today: [], 0 s today
+    log 1000.000 put away rhythm/quarters:1: 120 of 120; on its way, 1 turns, 1 days at its goal, the last tempos [], again in 1 days
+0.00 played 1, 1 right
+0.00 over: training 3, Rhythm: Quarters and halves area after 80 of 280 s, This session: 5 min
+    left 0.667 , 67% , 1 min spent · ends with this exercise · 1 min today, endless
+    card Next: New: not learned yet, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 practice end: Rhythm: Quarters and halves, rests until another day, 80 s, right 1.0
+    log 1000.000 practice learned: Quarters and halves
+    log 1000.000 practice choice: Improvisation: Two notes, New: not learned yet
+0.00 play(4, true): card 4, Improvisation: Two notes area after 0 of 280 s, This session: 5 min
+    left -,  , no time
+    card Next: New: not learned yet, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+0.00 finish(Optional(0.7)): card 4, Improvisation: Two notes area after 0 of 280 s, This session: 5 min
+    left -,  , no time
+    card Next: New: not learned yet, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 practice begin: Improvisation: Two notes
+0.00 begin: training 4, Improvisation: Two notes area after 0 of 280 s, This session: 5 min
+    left 0.000 , 0% , 0 min spent · about 2 min left · 0% done · 0 min today
+    card Next: New: not learned yet, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 next One chord in C, two notes: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was none
+    log 1000.000 tempo of I*2:few:7 70.0 to 90.0: 0.95
+    log 1000.000 course One chord in C, two notes right: learning 1; learning ["Two chords: I V in C, two notes"] known 0
+    log 1000.000 next Two chords: I V in C, two notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2:few:7
+    log 1000.000 tempo of I*2-V*2:few:7 81.0 to 101.0: 0.95
+    log 1000.000 course Two chords: I V in C, two notes right: learning 1; learning ["One chord in G, two notes"] known 0
+    log 1000.000 next One chord in G, two notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2-V*2:few:7
+    log 1000.000 tempo of I*2:few:8 90.0 to 110.0: 0.95
+    log 1000.000 course One chord in G, two notes right: learning 1; learning ["One chord in F, two notes"] known 0
+    log 1000.000 next One chord in F, two notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2:few:8
+    log 1000.000 tempo of I*2:few:6 110.0 to 120.0: 0.95
+    log 1000.000 course One chord in F, two notes right: learning 1; learning ["One chord in D, two notes"] known 0
+    log 1000.000 next One chord in D, two notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2:few:6
+    log 1000.000 tempo of I*2:few:9 120.0 to 120.0: 0.95
+    log 1000.000 course One chord in D, two notes right: learning 1; learning ["One chord in E♭, two notes"] known 0
+    log 1000.000 next One chord in E♭, two notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2:few:9
+    log 1000.000 tempo of I*2:few:4 120.0 to 120.0: 0.95
+    log 1000.000 course One chord in E♭, two notes right: learning 1; learning ["One chord in B♭, two notes"] known 0
+0.00 played 6, 6 right
+0.00 over: training 4, Improvisation: Two notes area after 117 of 397 s, This session: 7 min
+    left 0.975 , 98% , 2 min spent · ends with this exercise · 2 min today, endless
+    card Next: New: not learned yet, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 practice end: Improvisation: Two notes, its time is over, 117 s, right 1.0
+    log 1000.000 practice choice: Improvisation, Everything had its turn today; this one never runs out
+0.00 play(30, true): card 5, Improvisation free after 0 of 397 s, This session: 7 min
+    left -,  , no time
+    card Next: Everything had its turn today; this one never runs out, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 practice begin: Improvisation
+0.00 begin: training 5, Improvisation free after 0 of 397 s, This session: 7 min
+    left 0.000 , 0% , 0 min spent · about 2 min left · 0% done · 2 min today
+    card Next: Everything had its turn today; this one never runs out, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 next One chord in B♭, two notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2:few:4
+    log 1000.000 tempo of I*2:few:5 120.0 to 120.0: 0.95
+    log 1000.000 course One chord in B♭, two notes right: learning 1; learning ["Two chords: I V in G, two notes"] known 0
+    log 1000.000 next Two chords: I V in G, two notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2:few:5
+    log 1000.000 tempo of I*2-V*2:few:8 101.0 to 120.0: 0.95
+    log 1000.000 course Two chords: I V in G, two notes right: learning 1; learning ["Two chords: I V in F, two notes"] known 0
+    log 1000.000 next Two chords: I V in F, two notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2-V*2:few:8
+    log 1000.000 tempo of I*2-V*2:few:6 120.0 to 120.0: 0.95
+    log 1000.000 course Two chords: I V in F, two notes right: learning 1; learning ["Two chords: I V in D, two notes"] known 0
+    log 1000.000 next Two chords: I V in D, two notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2-V*2:few:6
+    log 1000.000 tempo of I*2-V*2:few:9 120.0 to 120.0: 0.95
+    log 1000.000 course Two chords: I V in D, two notes right: learning 1; learning ["Two chords: I IV in C, two notes"] known 0
+    log 1000.000 next Two chords: I IV in C, two notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2-V*2:few:9
+    log 1000.000 tempo of I*2-IV*2:few:7 120.0 to 120.0: 0.95
+    log 1000.000 course Two chords: I IV in C, two notes right: learning 1; learning ["Two chords: I V in E♭, two notes"] known 0
+    log 1000.000 next Two chords: I V in E♭, two notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2-IV*2:few:7
+    log 1000.000 tempo of I*2-V*2:few:4 120.0 to 120.0: 0.95
+    log 1000.000 course Two chords: I V in E♭, two notes right: learning 1; learning ["Two chords: I V in B♭, two notes"] known 0
+0.00 played 6, 6 right
+0.00 over: training 5, Improvisation free after 120 of 517 s, This session: 9 min
+    left 1.000 , 100% , 2 min spent · ends with this exercise · 4 min today, endless
+    card Next: Everything had its turn today; this one never runs out, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 practice end: Improvisation, its time is over, 120 s, right 1.0
+    log 1000.000 practice choice: Improvisation, Everything had its turn today; this one never runs out
+0.00 play(30, true): card 6, Improvisation free after 0 of 517 s, This session: 9 min
+    left -,  , no time
+    card Next: Everything had its turn today; this one never runs out, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 practice begin: Improvisation
+0.00 begin: training 6, Improvisation free after 0 of 517 s, This session: 9 min
+    left 0.000 , 0% , 0 min spent · about 2 min left · 0% done · 4 min today
+    card Next: Everything had its turn today; this one never runs out, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 next Two chords: I V in B♭, two notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2-V*2:few:4
+    log 1000.000 tempo of I*2-V*2:few:5 120.0 to 120.0: 0.95
+    log 1000.000 course Two chords: I V in B♭, two notes right: learning 1; learning ["One chord in A, two notes"] known 0
+    log 1000.000 next One chord in A, two notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2-V*2:few:5
+    log 1000.000 tempo of I*2:few:10 120.0 to 120.0: 0.95
+    log 1000.000 course One chord in A, two notes right: learning 1; learning ["Two chords: I IV in G, two notes"] known 0
+    log 1000.000 next Two chords: I IV in G, two notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2:few:10
+    log 1000.000 tempo of I*2-IV*2:few:8 120.0 to 120.0: 0.95
+    log 1000.000 course Two chords: I IV in G, two notes right: learning 1; learning ["One chord in A♭, two notes"] known 0
+    log 1000.000 next One chord in A♭, two notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2-IV*2:few:8
+    log 1000.000 tempo of I*2:few:3 120.0 to 120.0: 0.95
+    log 1000.000 course One chord in A♭, two notes right: learning 1; learning ["Two chords: I IV in F, two notes"] known 0
+    log 1000.000 next Two chords: I IV in F, two notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2:few:3
+    log 1000.000 tempo of I*2-IV*2:few:6 120.0 to 120.0: 0.95
+    log 1000.000 course Two chords: I IV in F, two notes right: learning 1; learning ["One chord in E, two notes"] known 0
+    log 1000.000 next One chord in E, two notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2-IV*2:few:6
+    log 1000.000 tempo of I*2:few:11 120.0 to 120.0: 0.95
+    log 1000.000 course One chord in E, two notes right: learning 1; learning ["Two chords: I IV in D, two notes"] known 0
+0.00 played 6, 6 right
+0.00 over: training 6, Improvisation free after 123 of 640 s, This session: 11 min
+    left 1.000 , 100% , 2 min spent · ends with this exercise · 6 min today, endless
+    card Next: Everything had its turn today; this one never runs out, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 practice end: Improvisation, its time is over, 123 s, right 1.0
+    log 1000.000 no further block: the time is over; 640 s of 9 min, left out []
+    log 1000.000 practice end: Improvisation, the session was ended, 123 s
+    log 1000.000 practice over, 640 s
+0.00 play(30, true): done 6, Improvisation free after 123 of 640 s, This session: 11 min
+    left -,  , no time
+    card Next: Everything had its turn today; this one never runs out, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+0.00 in the end done 6, Improvisation free after 123 of 640 s, This session: 11 min
+    left -,  , no time
+    card Next: Everything had its turn today; this one never runs out, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+  Line(title: "Notes and chords by ear", right: Optional("100% right"), time: "1 min", learned: nil)
+  Line(title: "Keys, intervals, analysis: Names of the keys", right: Optional("100% right"), time: "2 min", learned: nil)
+  Line(title: "Rhythm: Quarters and halves", right: Optional("100% right"), time: "1 min", learned: Optional("Learned: Quarters and halves"))
+  Line(title: "Improvisation: Two notes", right: Optional("100% right"), time: "2 min", learned: nil)
+  Line(title: "Improvisation", right: Optional("100% right"), time: "2 min", learned: nil)
+  Line(title: "Improvisation", right: Optional("100% right"), time: "2 min", learned: nil)
+

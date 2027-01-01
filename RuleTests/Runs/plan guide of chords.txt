@@ -1,0 +1,84 @@
+0.00 “”
+    Chord notation | #1= Play the chord that the symbol names, in any octave.
+    What to do: #2= All notes of the chord, in one hand or both, in any position. A note may be doubled in another octave: C E G C is C, as C E G is, and the symbol stays the same. Only a letter after a slash, as in C/E, asks for that bass note. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+    Chord symbols: #3= The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note. m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, ø m7♭5. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number, or − or +: that note a half step lower or higher. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised.
+    From easy to hard: #4= Major and minor chords first, then sevenths, then all others, the most frequent in music first.
+    Level: #5= Of the tunes whose symbols you can read: in four of five of them you know at least nine symbols of ten.
+    words Half step, Sharp ♯ and flat ♭, Octave, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion
+0.00   waits: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   pushes: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   a piece: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   a piece that waits: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   a piece that is pushed: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   a practice round: Chord notation | #1 ¦ Practice round: #6= Nothing of this round is graded or counted. After it the same music comes graded. ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   a practice round that waits: Chord notation | #7= Play the chord that the symbol names, in any octave. No beat: play it as often as you like, then press Done. ¦ Practice round: #6 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level, words Half step, Sharp ♯ and f
+0.00   in a check-up: Chord notation | #1 | in a check-up ¦ What counts: #8= All notes of the chord, in one hand or both, in any position. ¦ In a check-up: #9= Nothing is explained yet: what you do not know is explained when you work on it. ¦ words  ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level, words Half step, Sharp ♯ and f
+0.00   in a check-up that waits: Chord notation | #1 | in a check-up ¦ What counts: #8 ¦ In a check-up: #9 ¦ words  ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level, words Half step, Sharp ♯ and f
+0.00   the answer is there: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   asked in C: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   asked in A minor: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   with its keys: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   loud: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   loud, in free tempo: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   in another key: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   swung: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   either: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   with numerals: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   with its notes: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   with its notes, sought: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   in quarters: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   as a Charleston: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   broken: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   under a left hand: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   under a left hand that waits: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   everything by hand: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   each once: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   bars are scored: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   the octave counts: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   no bass is played: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   numbers: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   a beat: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   no beat: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   an echo: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   the page is empty: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   one key a day: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   the tune is played by the player: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   a line alone: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   only the copy: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   other bars: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   another rule: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   everything by hand, sought: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   each once, sought: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   bars are scored, sought: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   the octave counts, sought: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   no bass is played, sought: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   numbers, sought: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   a beat, sought: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   no beat, sought: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   an echo, sought: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   the page is empty, sought: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   one key a day, sought: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   the tune is played by the player, sought: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   a line alone, sought: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   only the copy, sought: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   other bars, sought: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00   another rule, sought: Chord notation | #1 ¦ What to do: #2 ¦ Chord symbols: #3 ¦ From easy to hard: #4 ¦ Level: #5 ¦ without Chord notation | #1= Play the , What to do, Chord symbols, From easy to hard, Level
+0.00 about it
+    Chord notation | 
+    words 
+0.00 about it, everything by hand: Chord notation |  ¦ words 
+0.00 about it, each once: Chord notation |  ¦ words 
+0.00 about it, bars are scored: Chord notation |  ¦ words 
+0.00 about it, the octave counts: Chord notation |  ¦ words 
+0.00 about it, no bass is played: Chord notation |  ¦ words 
+0.00 about it, numbers: Chord notation |  ¦ words 
+0.00 about it, a beat: Chord notation |  ¦ words 
+0.00 about it, no beat: Chord notation |  ¦ words 
+0.00 about it, an echo: Chord notation |  ¦ words 
+0.00 about it, the page is empty: Chord notation |  ¦ words 
+0.00 about it, one key a day: Chord notation |  ¦ words 
+0.00 about it, the tune is played by the player: Chord notation |  ¦ words 
+0.00 about it, a line alone: Chord notation |  ¦ words 
+0.00 about it, only the copy: Chord notation |  ¦ words 
+0.00 about it, other bars: Chord notation |  ¦ words 
+0.00 about it, another rule: Chord notation |  ¦ words 
