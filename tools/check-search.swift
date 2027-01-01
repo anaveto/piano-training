@@ -1,4 +1,5 @@
 // Checks the search (Search.swift): what it finds first for the words of tools/search-words-*.txt, what must hold for every list, and its time.
+//   zsh tools/check-search.sh, or by hand:
 //   tools/session/build.sh OUT tools/check-search.swift -O
 //   python3 -I tools/list-findables.py > build/findables.json; cp PianoTraining/Meaning.{vectors,words} build/; OUT build/findables.json tools/search-words-*.txt
 // Better than that list is the one that the app writes of its own tree (tools/list-settings.sh): words for a setting that it does not have are left out. What must hold for every list is measured on that one.
@@ -65,17 +66,22 @@ print("    known words that do not find their setting among ten: \(lost.count) o
 expect("of the known words at most one in 200 does not find its setting among ten", lost.count * 200 <= known.count)
 
 /// What a letter typed may take, in a list as long as all settings, chords and places in orders together; an iPad of 2018 is taken as five times slower than an M4 Pro.
+// The settings stand in it once, as in the app: only names without an explanation are many.
 var many = all
 var copy = 0
-while many.count < 5000 { copy += 1; many += all.map { Findable(id: "\(copy) \($0.id)", name: $0.name, about: $0.about, place: $0.place + ["Order \(copy)"], also: $0.also) } }
+while many.count < 5000 { copy += 1; many += all.filter { $0.about == nil }.map { Findable(id: "\(copy) \($0.id)", name: $0.name, about: $0.about, place: $0.place + ["Order \(copy)"], also: $0.also) } }
 /// By the clock of the processor, which goes on only while this runs, whatever else the Mac does.
 func seconds(_ work: () -> Void) -> Double { let start = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID); work(); return Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - start) / 1e9 }
+/// A full Mac gives this one of its slow cores at times, on which all takes two to four times as long: a fixed piece of work, 0.9 ms on a fast one of an M4 Pro, tells which it was. The best of five.
+var kept = 0
+func pace() -> Double { seconds { var all: [String: Int] = [:]; for n in 0..<20_000 { all[String(n * 7919 % 10_007), default: 0] += n }; kept += all.count } }
+func best(_ work: () -> Void) -> Double { (0..<5).map { _ in let before = pace(), time = seconds(work), after = pace(); return time * 0.0009 / max(0.0009, min(before, after)) }.min()! }
 var large = finder
-let making = (0..<5).map { _ in seconds { large = Finder(many) } }.min()!
+let making = best { large = Finder(many) }
 expect("made of \(many.count) entries in \(Int(making * 1000)) ms, less than 300", making < 0.3)
 var times: [(Double, String)] = []
 for text in ["metrnome volum", "how loud is the metronome", "half diminshed sevnth chrod", "b flat minor", "colour of misstakes", "practice in b flat minor"] {
-    for count in 1...text.count { let typed = String(text.prefix(count)); times.append(((0..<5).map { _ in seconds { _ = large.find(typed) } }.min()!, typed)) }
+    for count in 1...text.count { let typed = String(text.prefix(count)); times.append((best { _ = large.find(typed) }, typed)) }
 }
 times.sort { $0.0 < $1.0 }
 func ms(_ time: Double) -> String { String(format: "%.1f", time * 1000) }
