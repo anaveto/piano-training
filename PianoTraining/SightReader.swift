@@ -1307,7 +1307,7 @@ final class SightReader {
         if isFree {
             if down {
                 passages[playing].add(press: key, at: time, as: passages[playing].follow(passages[playing].own(key, at: time), at: time, velocity: statistics.notes.velocities([key])[0]))
-                advance(to: time)
+                advance(to: time)   // no fault: the next look at the clock does the same, a moment later
             }
             return
         }
@@ -1333,7 +1333,7 @@ final class SightReader {
             return
         }
         // Two keys struck by one hand at once are one stroke, where any key counts.
-        if down, passages[playing].tapping?.split != nil {
+        if down, passages[playing].tapping?.split != nil {   // no fault: elsewhere each key is a tone of its own, and none can be struck twice in 30 ms
             let tone = passages[playing].own(key, at: time)
             if let last = struck[tone], time - last < 0.03 { return log.notice("no mistake \(key): one stroke with the key \(Int((time - last) * 1000)) ms before") }
             struck[tone] = time
@@ -1607,7 +1607,7 @@ final class SightReader {
         // Short notes are read slower than they are played: half a second for each moment.
         let moments = Set(passage.piece.notes.filter { $0.key > 0 && $0.end > $0.start }.map(\.start)).count
         let slowly = max(all, 0.5 * Double(moments))
-        if isHeard, heard?.isSought == true { return settings.countWait + all + slowly }
+        if isHeard, heard?.isSought == true { return settings.countWait + all + slowly }   // no fault: an answer is only to come while the app plays
         // Chords by their symbols: until all their keys are found.
         if passage.isSought { return settings.countWait + 2 * Double(moments) }
         return count + all + (isHeard ? settings.countWait + all : 0) + (isRead ? (settings.countsFree || settings[practice: course.subject] != .free ? count : 0) + slowly : 0)
@@ -1730,7 +1730,7 @@ final class SightReader {
                 drill = drill.fitted(in: key, settings.room)
                 guard settings.room.isWhole || settings.room.fits(drill.hands(in: key).joined().joined().map(\.key)) else { throw Lacks(room: settings.room) }
                 if variation == "part" { drill.cut = drill.around(Speeds.shared.spot(drill.group, key.rawValue)?.place ?? 0, in: key) }
-                if settings.autoTechnique ? variation == "loudness" : settings.technique.changes && (pushed?.drill.shade == nil || pace == nil) {
+                if settings.autoTechnique ? variation == "loudness" : settings.technique.changes && pushed?.drill.shade == nil {
                     if let own = course.loudness { drill.shade = own.shade } else {
                     let plain = try drill.piece(in: key, engraver), hands = drill.hands == 2 ? 2 : 1
                     if let shade = Shades.shared.next({ $0.fits(plain.ticks, notesPerBeat: Double(drill.figure), hands: hands, chords: plain.hasChords) }) { drill.shade = shade }
