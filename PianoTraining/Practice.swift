@@ -382,8 +382,10 @@ final class Practice {
         if over(isLeft, "it was switched off") { return true }
         // Whatever it is, one of it comes.
         if block.kind == .checkUp { return over(course.waitsForKeys, "it waits for a keyboard with more keys") || over(!course.awaitsPlacement, "the check-up is done") && follows(time) || asked > 0 && over(time + length(block, until: time) / 2 >= longest(block), Self.late) }
-        // What is begun is worked to its end: a rhythm, a progression, a round of questions.
-        guard asked > 0, asked % step(block) == 0, !course.isPushing || course.turnsDone > turns else { return false }
+        // What never runs out, as melodies by ear, would come again.
+        if course.isPassed { without.insert(block.home) }
+        // What is begun is worked to its end: a rhythm, a progression, a round of questions as long as there are any.
+        guard asked > 0, course.isSpent || asked % step(block) == 0, !course.isPushing || course.turnsDone > turns else { return false }
         guard let next = next(time) else { return over(true, before + time >= most / 2 ? Self.late : "nothing is left of it today") }
         guard (next.subject, next.part) != (block.subject, block.part) else { return false }
         ahead = next
