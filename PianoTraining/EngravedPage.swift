@@ -771,7 +771,7 @@ struct EngravedPage {
             marks()
             for (number, var own) in bars.enumerated() {
                 own.bar.voices = voices(own.own, own.columns.last?.end ?? 0, number)
-                let signs = pedals(own.columns, own.from, own.to, isFirst: number == 0, isLast: number == bars.count - 1)
+                let signs = pedals(own.columns, number == 0 ? 0 : bars[number - 1].to, number == bars.count - 1 ? .infinity : own.to)
                 if !signs.isEmpty { own.bar.signs = signs }
                 out.bars.append(own.bar)
                 out.edges.append((own.from, own.to))
@@ -1198,9 +1198,10 @@ struct EngravedPage {
             }
         }
 
-        private func pedals(_ columns: [Column], _ from: Double, _ to: Double, isFirst: Bool, isLast: Bool) -> [Sheet.Sign] {
+        /// `from`: where the bar before ends, so that a sign on the bar line is not lost.
+        private func pedals(_ columns: [Column], _ from: Double, _ to: Double) -> [Sheet.Sign] {
             var out: [Sheet.Sign] = []
-            for glyph in glyphs where isOwn(glyph.y) && glyph.x > (isFirst ? 0 : from) && glyph.x < (isLast ? .infinity : to) {
+            for glyph in glyphs where isOwn(glyph.y) && glyph.x >= from && glyph.x < to {
                 guard case .pedal(let isDown)? = glyph.sign else { continue }
                 let column = columns.min { abs($0.x - glyph.x) < abs($1.x - glyph.x) }
                 out.append(Sheet.Sign(name: isDown ? "pedal start" : "pedal stop", staff: 1, tick: glyph.x > (columns.last?.x ?? 0) + 2 * gap ? columns.last?.end ?? 0 : column?.tick ?? 0))

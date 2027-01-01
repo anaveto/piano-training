@@ -375,5 +375,14 @@ import Testing
         leaf.word("3", 154, leaf.y(0, 5) - 21, size: size, font: "Edwin-Italic"); leaf.word("2", 121, 76, size: 8)
         #expect(events(leaf).map(\.length.actual) == [3, 3, 3, 1] && events(leaf).map { $0.pitches[0].finger } == ["2", nil, nil, nil])
     }
+
+    /// A pedal sign that stands on a bar line, or between two strokes of one, is that of the next note; one before the line is that of the bar which ends there.
+    @Test(arguments: [(296.0, [[1920], []]), (300, [[], [0]]), (301.5, [[], [0]]), (303, [[], [0]]), (310, [[], [0]])] as [(x: Double, ticks: [[Int]])], [true, false]) func aPedalAtTheBarLine(_ place: (x: Double, ticks: [[Int]]), isDown: Bool) {
+        var leaf = PrintedLines()
+        for staff in 0...1 { for x in [120.0, 320] { leaf.note(x, staff, 4, kind: 1, up: nil) } }
+        leaf.bar(300); leaf.bar(303); leaf.sign(.pedal(isDown: isDown), place.x, 1, 16)
+        let signs = sheet(leaf).bars.map { $0.signs ?? [] }
+        #expect(signs.map { $0.map(\.tick) } == place.ticks && signs.joined().map(\.name) == [isDown ? "pedal start" : "pedal stop"])
+    }
 }
 private extension EngravedInk { init(nothing: Void) {} }
