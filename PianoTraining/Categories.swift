@@ -166,12 +166,10 @@ struct CategoryPage: OpenPage {
             Picker("Training", nil, selection: $pages.place) { ForEach(places) { Text($0.title).tag($0) } }.pickerStyle(.inline).labelsHidden()
         } label: {
             HStack(spacing: 4) {
-                Text(place.title).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+                Text(place.title).font(.headline).multilineTextAlignment(.center)
                 Image(systemName: "chevron.down").font(.footnote.bold())
             }
             .foregroundStyle(Color.primary)
-            // The bar of a narrow window gives a menu all the width that its words ask for, and lays it under the buttons on both sides.
-            .frame(idealWidth: width < 500 ? max(90, width - 240) : nil, maxWidth: width < 500 ? max(90, width - 240) : nil)
         }
     }
 

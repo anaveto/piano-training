@@ -942,13 +942,15 @@ struct CourseView: View {
 
     private var known: some View { ForEach(at.known, id: \.name) { fact($0.name, $0.value) } }
 
-    private func fact(_ name: String, _ value: String) -> some View {
-        HStack(spacing: 10) {
-            Text(name)
-            Text(value).foregroundStyle(.secondary).monospacedDigit()
+    private func fact(_ name: String, _ said: String) -> some View {
+        let value = Text(said).foregroundStyle(.secondary).monospacedDigit()
+        // Wider than a whole row: under each other, and what is still too long goes on in the next line.
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { Text(name); value }
+            VStack(alignment: .leading, spacing: 2) { Text(name); value }.lineLimit(nil).fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(name): \(value)")
+        .accessibilityLabel("\(name): \(said)")
     }
 }
 #endif

@@ -154,7 +154,8 @@ func read(_ line: String) throws {
         let time = start + shift + Double(place[1]) * tick + off
         if isSmall, !(48...72).contains(place[0]) { say("NO SUCH KEY: \(place[0])"); continue }
         at(time) { strikes[place[0], default: 0] += 1; strike = strikes[place[0]]!; send([0x20900000 | force | key], source, at: time) }
-        at(start + shift + Double(end) * tick - 0.05, up: true) { if strike == strikes[place[0]] { send([0x20900000 | key], source) } }
+        // A grace note is shorter than that: its key went up before it came down, and stayed there (1 January 2027).
+        at(start + shift + max(Double(end) * tick - 0.05, Double(place[1] + end) / 2 * tick), up: true) { if strike == strikes[place[0]] { send([0x20900000 | key], source) } }
     }
     // The pedal goes down with each moment and up before the next one, or before a note ends: held on, it fills rests, and the judge says so.
     if sings {
