@@ -144,14 +144,15 @@ class Doubles(unittest.TestCase):
         self.assertEqual(sorted(said[::-1], key=wholes.edition), said)
 
 
-    def places(self, bars, *rows):
+    def places(self, bars, *rows, sure=True):
         root = ET.fromstring(score(('Piano', ''.join(f'<measure number="{number}">{TWO if i == 0 else ""}{note(step, 5)}<backup><duration>4</duration></backup>{note("C", 3, staff=2)}</measure>' for i, (number, step) in enumerate(bars)))))
-        return wholes.places(root, [[1, 0]], [(line, bar, ET.fromstring(score(('Piano', piano(*tune, low='CCCC'))))) for line, bar, tune in rows])
+        return wholes.places(root, [[1, 0]], [(line, bar, ET.fromstring(score(('Piano', piano(*tune, low='CCCC'))))) for line, bar, tune in rows], sure)
 
     def test_where_each_movement_counts_from_1_the_notes_say_which_bar_it_is(self):
         two = [(1, 'C'), (2, 'D'), (3, 'E'), (4, 'F'), (1, 'G'), (2, 'A'), (3, 'B'), (4, 'C')]
         self.assertEqual(self.places(two, (0, 1, 'CDEF'), (1, 2, 'ABC')), {1: 5}); self.assertEqual(self.places([(i + 1, n) for i, (_, n) in enumerate(two)], (0, 2, 'ABC')), {})
     def test_the_same_music_twice_goes_by_the_order_of_the_extracts(self): self.assertEqual(self.places([(1, 'C'), (2, 'D'), (1, 'C'), (2, 'D')], (0, 1, 'CD'), (1, 2, 'D'), (2, 1, 'CD')), {2: 2})
+    def test_a_score_with_other_numbers_than_the_file_of_the_extracts_is_searched_whole(self): bars = [(i + 1, n) for i, n in enumerate('CDEFGAB')]; self.assertEqual(self.places(bars, (0, 2, 'FGA'), sure=False), {0: 3}); self.assertEqual(self.places(bars, (0, 4, 'FGA'), sure=False), {})
     def test_a_bar_without_a_number_is_found_by_its_notes(self): self.assertEqual(self.places([(1, 'C'), ('X1', 'D'), (2, 'E'), (3, 'F')], (0, 3, 'DEF')), {0: 1})
 
 

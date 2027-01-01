@@ -327,16 +327,20 @@ def alike(whole, k, cut):
     need, end = notes(cut[:2]); have, _ = notes(whole[k:k + 12], end); return len(need & have) / max(1, len(need | have))
 
 
-def places(root, numbers, rows):
-    """{line: index} of the extracts that `numbers` does not lead to their bar, by the notes: where a file counts from 1 again in each movement, or gives a bar no number. `rows`: [(line, bar, root of the extract)], by the line."""
+def places(root, numbers, rows, sure=True):
+    """{line: index} of the extracts that `numbers` does not lead to their bar, by the notes: where a file counts from 1 again in each movement, or gives a bar no number. `rows`: [(line, bar, root of the extract)], by the line.
+    `sure`: the extracts were cut from this very file; else its bars may have other numbers."""
     names = [m.get('number') or '' for m in root.find('part').findall('measure')]; plain = [n for n in names if n.isdigit()]
-    if len(plain) == len(names) == len(set(plain)): return {}
+    if sure and len(plain) == len(names) == len(set(plain)): return {}
     whole, free, out, before = features.bars(root), [i for i, n in enumerate(names) if not n.isdigit()], {}, 0
     for line, bar, cut in rows:
         usual = found_by(numbers, bar); cut = features.bars(cut); own = {k: round(alike(whole, k, cut), 2) for k in {usual, *free, *(i for i, n in enumerate(names) if n == str(bar))} if k is not None and 0 <= k < len(whole)}
+        if max(own.values(), default=0) < .8:
+            far = {k: round(alike(whole, k, cut), 2) for k in range(len(whole))}
+            if max(far.values()) >= .8: own = far
         if not own: continue
         # The same music at several places: the extracts stand in the order of the piece.
-        best = max(own, key=lambda k: (own[k], k >= before, k == usual, -k)); before = best
+        best = max(own, key=lambda k: (own[k], k >= before, k == usual, -abs(k - (usual or 0)))); before = best
         if best != usual and own[best] >= .5: out[line] = best
     return out
 
@@ -465,7 +469,7 @@ def played_at(root, tempos):
 
 def finish(job):
     """A piece at its full tempo: its text, if it changed, the seconds of each movement, {first bar: (with repeats, without)}, the tempos that the app gets beside the text, how many it does not take, and `places`."""
-    index, piece, own, begins, cut = job; path = f'{tempfile.gettempdir()}/whole-{os.getpid()}.musicxml'; text = text_of(piece) if 'shelf' in piece else lzma.decompress(own['text']); root = ET.fromstring(text); part = root.find('part'); tempos = {}; other = places(root, own['numbers'], extracts_of(cut)) if cut else {}
+    index, piece, own, begins, cut = job; path = f'{tempfile.gettempdir()}/whole-{os.getpid()}.musicxml'; text = text_of(piece) if 'shelf' in piece else lzma.decompress(own['text']); root = ET.fromstring(text); part = root.find('part'); tempos = {}; other = places(root, own['numbers'], extracts_of(cut), 'shelf' not in piece) if cut else {}
     for m in own['movements']:
         begin = begins[m['first']]
         if abs(m['tempo'] - begin) > .5 + .01 * begin: tempos[m['first']] = round(begin)
