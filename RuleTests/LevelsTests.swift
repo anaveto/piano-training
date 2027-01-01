@@ -376,19 +376,21 @@ import Testing
         #expect(all.count > 10 && Set(all).count == all.count, "\(all)")
     }
 
-    /// The first exercise of all is too hard: slower and slower, at the slowest tempo it rests until tomorrow.
+    /// All is too hard: what is easier comes, and the easiest of all slower and slower, down to the slowest tempo that there is; there it rests until tomorrow.
     @Test func slowerAndSlower() throws {
-        let own = course(.technique, .byGroups), first = own.exercises(in: "Scales")[0], key = first.keys[0]
-        var tempos: [Int] = [], said = Said(level: .hard, item: "", isAgain: true), climbs: [String] = []
-        while said.isAgain, tempos.count < 40 {
+        let own = course(.technique, .byGroups)
+        var id = "", key = 0, tempos: [Int] = [], said = Said(level: .hard, item: "", isAgain: true), all: [String] = []
+        while said.isAgain || said.next != nil, all.count < 60 {
             guard case .climb(let exercise, let climb) = own.nextTurn(own.settings.push) else { break }
+            if exercise.id != id { (id, tempos) = (exercise.id, []) }
+            key = climb.key; tempos.append(climb.tempo); all.append("\(id) \(key) at \(climb.tempo)")
             // As its page leaves it.
-            climbs.append("\(exercise.id) \(climb.key) \(climb.account) \(climb.per)")
-            if exercise.id == first.id { tempos.append(climb.tempo); _ = Speeds.shared.keep(climb, of: first.id, clean: nil) }
-            said = own.say(.hard, of: first, key)
+            _ = Speeds.shared.keep(climb, of: id, clean: nil)
+            said = own.say(.hard, of: exercise, key)
         }
-        #expect(tempos.count > 1 && zip(tempos, tempos.dropFirst()).allSatisfy { $0 > $1 }, "\(tempos), \(own.per(first)) notes to a beat, no slower than \(own.least): \(climbs.prefix(5))")
-        #expect(Speeds.shared.rests(first.id, key), "\(said)")
+        #expect(tempos.count > 1 && zip(tempos, tempos.dropFirst()).allSatisfy { $0 > $1 }, "\(all)")
+        #expect(tempos.first == 60 && tempos.last == 20, "\(all)")
+        #expect(!said.isAgain && said.next == nil && Speeds.shared.rests(id, key), "\(all), then \(said)")
     }
 }
 

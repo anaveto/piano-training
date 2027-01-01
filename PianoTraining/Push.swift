@@ -86,7 +86,7 @@ struct Climb: Codable, Equatable {
         let most = Self.end(most, limit, per), floor = min(most, Self.floor(least, per))
         (first, tempo) = (min(most, max(floor, start)), 0)
         if let before { tempo = min(most, max(floor, Int((Double(max(before, old ?? 0) * push.begins) / 100).rounded()))) } else {
-            tempo = tried.map { last in steps.first { $0 < last } ?? max(floor, min(last, first)) } ?? first
+            tempo = tried.map { last in steps.first { $0 < last } ?? floor } ?? first
         }
         if reads || before == nil && tried != nil { (frees, begins) = (1, true) }
     }
