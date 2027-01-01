@@ -35,7 +35,7 @@ struct TagMark: View {
         .padding(.horizontal, 10).padding(.vertical, 5)
         .background((likes == nil ? Color.track : likes! ? .good : .bad).opacity(likes == nil ? 0.5 : 0.2), in: .capsule)
         .accessibilityElement()
-        .accessibilityLabel(name + (likes.map { $0 ? ", liked" : ", not liked" } ?? ""))
+        .accessibilityLabel(TasteDesk.spoken(name, likes))
     }
 }
 
@@ -51,7 +51,7 @@ struct RatingSection: View {
                 Text("Your rating")
                 Spacer()
                 ForEach(1...5, id: \.self) { star in
-                    Button { rate(star) } label: { Image(systemName: star <= rating?.stars ?? 0 ? "star.fill" : "star").font(.title2).foregroundStyle(star <= rating?.stars ?? 0 ? Color.fair : .secondary).frame(width: 40, height: 40).contentShape(.rect) }
+                    Button { mine.rate(work, stars: star) } label: { Image(systemName: star <= rating?.stars ?? 0 ? "star.fill" : "star").font(.title2).foregroundStyle(star <= rating?.stars ?? 0 ? Color.fair : .secondary).frame(width: 40, height: 40).contentShape(.rect) }
                         .buttonStyle(.plain)
                         .accessibilityLabel("\(star) star\(star == 1 ? "" : "s")").accessibilityAddTraits(star == rating?.stars ? .isSelected : [])
                 }
@@ -60,7 +60,7 @@ struct RatingSection: View {
                 Flow {
                     ForEach(mine.list.tags(of: work)) { tag in
                         let sign = rating.reasons[tag.id]
-                        Button { turn(tag, rating) } label: { TagMark(name: tag.name, likes: sign.map { $0 > 0 }) }.buttonStyle(.plain)
+                        Button { mine.turn(tag, of: work) } label: { TagMark(name: tag.name, likes: sign.map { $0 > 0 }) }.buttonStyle(.plain)
                     }
                 }
                 .padding(.vertical, 6)
@@ -69,49 +69,31 @@ struct RatingSection: View {
             if rating != nil { Text("Tap what it was about: once for the one, twice for the other, a third time takes it away. Next pieces follows it.") }
         }
     }
-
-    /// The same star again takes the rating away.
-    private func rate(_ stars: Int) {
-        guard var rating = mine.ratings[work.id] else { return mine.rate(work.id, Rating(stars: stars)) }
-        guard rating.stars != stars else { return mine.rate(work.id, nil) }
-        (rating.stars, rating.day) = (stars, .now)
-        mine.rate(work.id, rating)
-    }
-
-    /// The first tap goes with the stars: below three it is what was not liked.
-    private func turn(_ tag: PieceTag, _ rating: Rating) {
-        var rating = rating
-        let first = rating.stars < 3 ? -1 : 1
-        rating.reasons[tag.id] = rating.reasons[tag.id] == nil ? first : rating.reasons[tag.id] == first ? -first : nil
-        rating.day = .now
-        mine.rate(work.id, rating)
-    }
 }
 #endif
 
 /// What the suggestions make of the ratings: on or off, how much, and each tag by hand.
 struct TasteView: View {
-    @State private var mine = Repertoire.shared
-    @State private var learned: [PieceTag: Double] = [:]
+    @State private var desk = TasteDesk()
     @State private var adds = false
 
     #if !RULES
     var body: some View {
-        let known = Set(learned.filter { abs($0.value) >= Taste.clear }.keys).union(mine.taste.choices.keys.compactMap(PieceTag.init(id:)))
+        let known = desk.words, rated = desk.rated
         PaperList {
             Section {
                 TasteRows()
             } footer: { Text("Next pieces stays with what needs work. What you rate badly still comes when it is needed, with its reason in red.") }
             Section {
-                ForEach(known.sorted { ($0.group.rawValue, $0.name) < ($1.group.rawValue, $1.name) }) { tag in row(tag) }
+                ForEach(known) { tag in TagMenu(tag: tag) { TagMark(name: tag.name, likes: desk.likes(tag)) } }
                 if known.isEmpty { Text("No ratings yet. Rate a piece on its page, or set a word by hand.").foregroundStyle(.secondary) }
                 Button("Set another word", systemImage: "plus.circle") { adds = true }
             } header: { Text("Likes and dislikes") } footer: { Text("“By your ratings” follows what you rated. “Never” and “Not for now” leave such pieces out of Next pieces, also when the ratings are switched off.") }
-            if !mine.ratings.isEmpty {
+            if !rated.isEmpty {
                 Section("Rated pieces") {
-                    ForEach(mine.ratings.sorted { $0.value.day > $1.value.day }, id: \.key) { id, rating in
-                        LabeledContent(mine.list[id]?.title ?? mine[id]?.title ?? id) { Text(String(repeating: "★", count: rating.stars)).foregroundStyle(Color.fair).accessibilityLabel("\(rating.stars) stars") }
-                            .swipeActions { Button("Take the rating away", role: .destructive) { mine.rate(id, nil); learn() } }
+                    ForEach(rated, id: \.id) { id, title, stars in
+                        LabeledContent(title) { Text(String(repeating: "★", count: stars)).foregroundStyle(Color.fair).accessibilityLabel("\(stars) stars") }
+                            .swipeActions { Button("Take the rating away", role: .destructive) { desk.forget(id) } }
                     }
                 }
             }
@@ -120,19 +102,8 @@ struct TasteView: View {
         .onPaper()
         .navigationTitle("Your taste")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { learn() }
+        .onAppear { desk.learn() }
         .sheet(isPresented: $adds) { AllTags() }
-    }
-    #endif
-
-    private func learn() { learned = Taste.learned(mine.ratings, mine.list) }
-
-    #if !RULES
-    private func row(_ tag: PieceTag) -> some View {
-        TagMenu(tag: tag) {
-            let choice = mine.taste.choices[tag.id], likes: Bool? = choice == .like ? true : choice == .dislike ? false : choice?.hides ?? false ? nil : learned[tag].flatMap { abs($0) >= Taste.clear ? $0 > 0 : nil }
-            TagMark(name: tag.name, likes: likes)
-        }
     }
     #endif
 }
@@ -150,35 +121,29 @@ struct TasteRows: Rowed {
 private struct TagMenu<Name: View>: View {
     let tag: PieceTag
     @ViewBuilder let name: Name
-    @State private var mine = Repertoire.shared
+    @State private var desk = TasteDesk()
 
     var body: some View {
         Menu {
-            Button("By your ratings") { mine.taste.choices[tag.id] = nil }
-            ForEach([Taste.Choice.like, .dislike, .paused], id: \.self) { choice in Button(choice.rawValue) { mine.taste.choices[tag.id] = choice } }
-            Button(Taste.Choice.never.rawValue, role: .destructive) { mine.taste.choices[tag.id] = .never }
+            Button("By your ratings") { desk.set(tag, nil) }
+            ForEach([Taste.Choice.like, .dislike, .paused], id: \.self) { choice in Button(choice.rawValue) { desk.set(tag, choice) } }
+            Button(Taste.Choice.never.rawValue, role: .destructive) { desk.set(tag, .never) }
         } label: {
-            HStack { name.foregroundStyle(Color.primary); Spacer(); Text(said) }.contentShape(.rect)
+            HStack { name.foregroundStyle(Color.primary); Spacer(); Text(desk.said(tag)) }.contentShape(.rect)
         }
-        .accessibilityLabel("\(tag.name): \(said)")
+        .accessibilityLabel("\(tag.name): \(desk.said(tag))")
     }
-
-    private var said: String { mine.taste.choices[tag.id]?.rawValue ?? "By your ratings" }
 }
 
 /// Every tag, and the composers of the user's pieces.
 private struct AllTags: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var mine = Repertoire.shared
+    @State private var desk = TasteDesk()
 
     var body: some View {
-        let all = Dictionary(grouping: mine.list.allTags, by: \.group), composers = Set(mine.all.map(\.composer) + mine.ratings.keys.compactMap { mine.list[$0].map(mine.list.composer) }).filter { !$0.isEmpty }.sorted().map { PieceTag(.composer, $0) }
         NavigationStack {
             PaperList {
-                ForEach(PieceTag.Group.allCases, id: \.self) { group in
-                    let tags = group == .composer ? composers : all[group] ?? []
-                    if !tags.isEmpty { Section(group.rawValue) { ForEach(tags) { tag in TagMenu(tag: tag) { Text(tag.name) } } } }
-                }
+                ForEach(desk.all, id: \.group) { group, tags in Section(group.rawValue) { ForEach(tags) { tag in TagMenu(tag: tag) { Text(tag.name) } } } }
             }
             .font(.title3)
             .onPaper()
