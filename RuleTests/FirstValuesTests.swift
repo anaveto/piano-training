@@ -28,7 +28,7 @@ import Testing
         Own(.performing, "performRule performOrder performing"),
         Own(.others, "othersRule othersOrder others.tries others.close others.loud others.steps others.slowest harmony.drums harmony.drumming"),
         Own(.fingers, "fingerRule fingerOrder fingering.count fingering.opens fingering.share fingering.most fingering.slowest fingering.rounds fingering.first fingering.ahead fingering.loose fingering.groups fingering.hides fingering.look fingering.wait"),
-        Own(.passages, "passageRule passageOrder playing.practice playing.slowest playing.made playing.varied playing.apart playing.within playing.heart"),
+        Own(.passages, "passageRule passageOrder playing.practice playing.slowest playing.made playing.varied pieces.over pieces.days pieces.growth pieces.rest pieces.restGrowth pieces.slowest pieces.right pieces.section pieces.overlap pieces.start pieces.bars pieces.longer pieces.step pieces.above pieces.apart playing.within playing.heart"),
         Own(.keys, "keyRule keyOrder tempoStep slowest weakHand easyFirst autoGrades gradeSigns autoKeysChosen fitsLevels firstSteps"),
     ]
 
@@ -83,7 +83,7 @@ import Testing
         let own: Set = Set("""
             hidden homeOpen motion practiceLow practiceHigh practiceBlock practiceLength practiceWithout practiceCheckUp practiceWithoutAreas practiceNew practiceBreak practiceCard practiceBack placeShare \
             clean tries goalDays partTurns stuckTurns stuckDays otherBreak breakLength noticeHolds noticeSeconds verdictEverywhere verdictIn verdictNear \
-            plan.between plan.round plan.technique plan.pieces plan.reading plan.improvising plan.ear plan.theory plan.rhythm
+            plan.between plan.round plan.others plan.together plan.technique plan.pieces plan.reading plan.improvising plan.ear plan.theory plan.rhythm
             """.split(separator: " ").map(String.init))
         let before = try Settings.others(), menu = OpenMenu { $0 = before }
         try menu.reset(Self.practice, "")

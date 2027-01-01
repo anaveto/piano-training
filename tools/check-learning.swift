@@ -1,6 +1,7 @@
-// Checks the way in which a piece is learned: its sections, how firm they are, and what comes next.
-//   tools/session/build.sh OUT tools/check-learning.swift
-//   check-learning REPERTOIRE.pieces     or MusicXML files
+// Checks how pieces are learned in cycles (PieceTurns.swift) on all scores and over long times: their sections, that no note is cut, and which piece comes when. What a single case shows stands in
+// RuleTests/PieceTurnsTests.swift. Then the scores as they are printed: repeats, jumps and movements.
+//   tools/session/build.sh OUT tools/check-learning.swift -O
+//   check-learning REPERTOIRE.pieces [LIST]     LIST: Repertoire.list; with it also 60 days of three hours
 import Foundation
 
 var failed = 0
@@ -11,15 +12,15 @@ func check(_ right: Bool, _ what: String) {
 }
 
 struct Entry: Decodable { let id: String, title: String, composer: String, offset: Int, length: Int }
-func scores(_ file: String) throws -> [(String, Sheet)] {
+func scores(_ file: String) throws -> [(String, Sheet, String)] {
     let data = try Data(contentsOf: URL(fileURLWithPath: file), options: .mappedIfSafe)
     guard data.count > 8 else { throw CocoaError(.fileReadCorruptFile) }
     let length = Int(UInt32(littleEndian: data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) }))
     guard length <= data.count - 8 else { throw CocoaError(.fileReadCorruptFile) }
     var bad: [String] = []
-    let out = try JSONDecoder().decode([Entry].self, from: data[8..<8 + length]).compactMap { entry -> (String, Sheet)? in
+    let out = try JSONDecoder().decode([Entry].self, from: data[8..<8 + length]).compactMap { entry -> (String, Sheet, String)? in
         guard entry.offset >= 0, entry.length >= 0, entry.offset + entry.length <= data.count else { bad.append("\(entry.id) is cut off"); return nil }
-        do { return ("\(entry.composer): \(entry.title)", try Sheet(file: (Data(data[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data)) } catch { bad.append("\(entry.id): \(error)"); return nil }
+        do { return ("\(entry.composer): \(entry.title)", try Sheet(file: (Data(data[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data), entry.id) } catch { bad.append("\(entry.id): \(error)"); return nil }
     }
     check(bad.isEmpty, "\(out.count) scores open, \(bad.count) do not: \(bad.prefix(8))")
     return out
@@ -31,16 +32,45 @@ if let file = Bundle.main.url(forResource: "Levels", withExtension: "list"), let
     let none = all.filter { LevelNotes.counts($0.1) != nil && notes.level($0.1) == nil }, short = all.count { LevelNotes.counts($0.1) == nil }
     check(none.isEmpty, "a level from the notes: \(none.count) scores without one, as \(none.prefix(3).map(\.0)); \(short) are too short")
 }
-var lengths: [Int: Int] = [:]
-for (name, sheet) in all {
-    let work = Work(id: "x", sheet: sheet, source: .own), sections = work.sections
+var lengths: [Int: Int] = [:], edges: [String: Int] = [:]
+for (name, sheet, _) in all {
+    let sections = Work(id: "x", sheet: sheet, source: .own).sections(of: 4), parts = sheet.movements
     check(sections.first?.lowerBound == 0 && sections.last?.upperBound == sheet.bars.count && zip(sections, sections.dropFirst()).allSatisfy { $0.upperBound == $1.lowerBound } && sections.allSatisfy { !$0.isEmpty }, "· \(name): \(sections)")
-    for section in sections { lengths[section.count, default: 0] += 1 }
+    check(parts.allSatisfy { part in
+        let own = sections.filter { part.contains($0.lowerBound) }, lead = part.count > 1 && sheet.ticks(of: part.lowerBound) < sheet.time(at: part.lowerBound).ticks ? 1 : 0
+        return own.first?.lowerBound == part.lowerBound && own.last?.upperBound == part.upperBound && own.enumerated().allSatisfy { number, one in let bars = one.count - (number == 0 ? lead : 0); return bars == 4 || number == own.count - 1 && (bars == 5 || bars < 4 && (bars > 1 || own.count == 1)) }
+    }, "· \(name): four bars each, one left over with the last four: \(sections)")
+    for section in sections {
+        lengths[section.count, default: 0] += 1
+        let edge = sheet.overlap(section, 50), own = sheet.excerpt(section, from: edge.from, to: edge.to), first = edge.from == nil ? 0 : 1, bars = own.bars.indices
+        let part = parts.first { $0.contains(section.lowerBound) }!
+        for (side, isThere, hasMusic) in [("before", edge.from != nil, section.lowerBound > part.lowerBound), ("after", edge.to != nil, section.upperBound < part.upperBound)] { edges[side + (isThere ? "" : hasMusic ? ": nothing begins there" : ": no music"), default: 0] += 1 }
+        /// Notes by their beginning in the piece, each with its keys and its length: those that begin there, with the ones that they are tied to.
+        func notes(_ sheet: Sheet, _ bar: Int, plus shift: Int = 0) -> [String] {
+            sheet.bars[bar].voices.enumerated().flatMap { voice, own -> [String] in
+                let starts = Sheet.starts(own.events, bar: sheet.ticks(of: bar))
+                return own.events.indices.filter { !own.events[$0].pitches.isEmpty }.map { "\(voice) \(starts[$0] + shift) \(own.events[$0].isGrace) \(own.events[$0].pitches.map(\.key).sorted()) \(own.events[$0].length)" }
+            }
+        }
+        check(section.allSatisfy { bar in own.bars[first + bar - section.lowerBound].notes == sheet.bars[bar].notes && own.ticks(of: first + bar - section.lowerBound) == sheet.ticks(of: bar) }, "· \(name), \(section): its own bars stay")
+        check(section.lowerBound == part.lowerBound || own.sharps(at: 0) == sheet.sharps(at: section.lowerBound - first) && own.time(at: 0).ticks == sheet.time(at: section.lowerBound - first).ticks, "· \(name), \(section): key and metre")
+        if let from = edge.from {
+            let bar = section.lowerBound - 1, there = notes(sheet, bar), here = notes(own, 0, plus: from)
+            // One of a chord may have begun before, and is left out of it.
+            let whole = here.filter { there.contains($0) }.count
+            check(!here.isEmpty && here.allSatisfy { Int($0.split(separator: " ")[1])! >= from } && own.ticks(of: 0) == sheet.ticks(of: bar) - from && (whole == here.count || sheet.bars[bar].voices.contains { $0.events.contains { $0.pitches.contains(where: \.isTied) } } || bar > 0 && sheet.bars[bar - 1].voices.contains { $0.events.last?.pitches.contains(where: \.isTied) == true }),
+                  "· \(name), \(section): from tick \(from) of the bar before: \(here) of \(there)")
+        }
+        if let to = edge.to {
+            let bar = section.upperBound, there = notes(sheet, bar), here = notes(own, bars.last!), begun = there.filter { Int($0.split(separator: " ")[1])! < to }
+            check(begun.allSatisfy(here.contains) && here.count >= begun.count && own.ticks(of: bars.last!) <= sheet.ticks(of: bar), "· \(name), \(section): up to tick \(to) of the bar after: \(here) of \(there)")
+        }
+        for bar in [bars.first!, bars.last!] where own.excess(bar) > 0 { check(sheet.excess(bar == 0 ? section.lowerBound - first : section.upperBound) > 0, "· \(name), \(section): bar \(bar) is too long by \(own.excess(bar))") }
+        check(own.slurs.allSatisfy { slur in [slur.from, slur.to].allSatisfy { !own.bars[$0.bar].voices[$0.voice].events[$0.event].pitches.isEmpty } }, "· \(name), \(section): each slur from note to note")
+    }
 }
 print("sections by their length:", lengths.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: ", "))
-for part in ["Prelude in E minor, Op. 28 No. 4", "Für Elise", "K. 545, mvt 1", "Nocturne in E-flat major, Op. 9 No. 2", "Clair de lune", "Invention in C major", "Op. 68 No. 10", "The Entertainer"] {
-    if let (name, sheet) = all.first(where: { $0.0.contains(part) }) { print(name, "|", sheet.bars.count, "bars |", Work(id: "x", sheet: sheet, source: .own).sections.map { "\($0.lowerBound + 1)–\($0.upperBound)" }.joined(separator: " ")) }
-}
+print("half a bar more:", edges.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", "))
 
 // Whole pieces as they are printed: written out bar by bar with their repeats, and at the tempos of the page.
 do {
@@ -72,7 +102,7 @@ do {
     check(["Fine", "Fine.", "FINE.", "Fin.", "Fine o | da Capo"].allSatisfy(Sheet.Sign.isFine) && !["al Fine", "D.C. al Fine", "rit. al fine", "morendo jusqu'à la fin", "Final", "Finale"].contains(where: Sheet.Sign.isFine), "Fine in every spelling, and what is none")
 }
 var several: [String] = [], repeated = 0, bent = 0, longest = (0.0, "")
-for (name, sheet) in all {
+for (name, sheet, _) in all {
     let (written, order, ways) = sheet.writtenOut, bends = sheet.bends(order), parts = sheet.movements
     repeated += sheet.hasRepeats ? 1 : 0
     bent += bends.isEmpty ? 0 : 1
@@ -141,58 +171,125 @@ do {
     }
 }
 
-// A piece of twelve bars, learned over three days.
-var piece = Work(id: "y", sheet: all.first { $0.1.bars.count == 12 }?.1 ?? all[0].1, source: .own)
-let bars = 0..<piece.sheet.bars.count
-func play(_ own: Range<Int>, _ share: Double, day: Int) { for bar in own { piece.plays[bar] = (piece.plays[bar] ?? []) + [Work.Play(share: share, day: day)] } }
-check(piece.next == .firstReading, "begins with the first reading")
-piece.way = Way(readings: [.init(day: 1, share: 0.6, slow: 3)])
-check(piece.next == .secondReading, "then the second one")
-piece.way!.readings.append(.init(day: 1, share: 0.8, slow: 1))
-let first = piece.sections[0]
-check(piece.next == .section(first) && piece.hold(first) == .new, "then the first section, not begun")
-play(first, 0.8, day: 1)
-check(piece.hold(first) == .begun, "one try: begun")
-for _ in 0..<3 { play(first, 1, day: 1) }
-check(piece.hold(first) == .firm, "three right times in a row: firm, on the same day not done")
-play(first, 0.7, day: 2)
-check(piece.hold(first) == .begun, "a wrong first try on the next day: not firm any more")
-for _ in 0..<3 { play(first, 1, day: 2) }
-play(first, 1, day: 4)
-check(piece.hold(first) == .done, "right at the first try on a later day: done")
-if piece.sections.count > 1 {
-    let second = piece.sections[1]
-    check(piece.next == .section(second), "then the second section")
-    for _ in 0..<3 { play(second, 1, day: 4) }
-    check(piece.next == .join(piece.joins[0]) || piece.hold(piece.joins[0]) >= .firm, "then the two are joined")
+// MARK: - Which piece comes, over many days
+
+/// A made-up player: pieces by days, each session of about five minutes as automatic practice has them.
+@MainActor final class Learner {
+    let turns = PieceTurns(isKept: false), settings = Settings()
+    var day = 100, practised = 0.0, returned = 0.0, level = 2.2, cycles: [(day: Int, id: String, cycle: Int)] = [], ended: [String: [Int]] = [:], news: [Int] = [], came: [String: [Int]] = [:], bad: [String] = [], idle = 0
+    /// By the piece, its cycle and its sections: the part that is right with the metronome, the bars with errors, and the tempo in free tempo.
+    var brings: (_ id: String, _ cycle: Int, _ sections: [Range<Int>]) -> (share: Double, errors: Set<Int>, pace: Double) = { _, cycle, sections in
+        (cycle > 2 ? 0.97 : 0.9, Set((cycle > 2 ? Array(sections.prefix(1)) : stride(from: 0, to: sections.count, by: 2).map { sections[$0] }).map(\.lowerBound)), min(0.9, 0.35 + 0.15 * Double(cycle)))
+    }
+
+    init(_ offers: @escaping () -> [PieceTurns.Offer]) {
+        settle()
+        (PieceTurns.shared, Returning.shared) = (turns, Returning(isKept: false))
+        turns.offers = offers
+        turns.rules = { PieceRules() }
+        turns.today = { [unowned self] in day }; Speeds.shared.today = turns.today
+    }
+
+    private func play(_ step: PieceTurns.Step) {
+        let isNew = turns.turns[step.id] == nil, part = turns.part(of: step, settings), work = Pieces.shared[step.id]
+        guard let part, let work else { return bad.append("\(step.id) does not open") }
+        if part.hand != nil || part.sharps != nil { bad.append("a step for one hand") }
+        let was = turns.turn(work), sections = work.sections(of: 4), own = brings(step.id, step.cycle, sections), tempo = Int(work.sheet.speed(at: 0).rounded())
+        if isNew { news.append(day) }
+        if !was.isBegun {
+            if cycles.last?.id == step.id { bad.append("two cycles of \(step.id) in a row on day \(day)") }
+            if was.due.map({ $0 > day }) ?? false { bad.append("\(step.id) comes back too early") }
+            cycles.append((day, step.id, step.cycle))
+        }
+        if step.kind == .metronome, 2 * step.tempo < tempo - 1 || step.tempo > tempo || abs(Double(step.tempo) / Double(tempo) - min(1, max(0.5, was.pace ?? 0))) > 0.02 { bad.append("with the metronome at \(step.tempo) of \(tempo), free at \(was.pace ?? 0)") }
+        if step.seconds < 1 || step.seconds > 7200 { bad.append("\(step.id) \(step.kind) takes \(step.seconds) s") }
+        let name = "\(step.id) \(step.kind.bars.map { "\($0)" } ?? "\(step.kind)")"
+        if came[name]?.last == day { bad.append("\(name) twice on day \(day)") }
+        if step.kind.bars != nil, came[name]?.last == day - 1 { bad.append("\(name) on two days in a row") }
+        came[name, default: []].append(day)
+        turns.count(step, .init(share: step.kind == .metronome ? own.share : 1, errors: step.kind == .metronome ? own.errors : [], tempos: step.kind == .free ? work.sheet.bars.indices.map { own.pace * work.sheet.speed(at: $0) } : [], clean: step.kind.bars == nil ? nil : own.share > 0.95 ? step.tempo : step.tempo * 4 / 5))
+        if turns.turns[step.id]!.cycle > step.cycle, step.cycle > 1 || !turns.turns[step.id]!.isBegun { ended[step.id, default: []].append(day) }
+        spend(step.seconds, isBack: was.returns > 0)
+    }
+
+    private func spend(_ seconds: Double, isBack: Bool) {
+        practised += seconds
+        if isBack { returned += seconds }
+        Returning.shared.practised(seconds, day: "\(day)")
+        Returning.shared.count(isBack: isBack)
+    }
+
+    /// A session goes on while the next step brings it nearer to five minutes; other areas take the rest of the time.
+    func session(others: Double) {
+        var steps: [PieceTurns.Step] = [], spent = 0.0
+        while let step = turns.next(after: steps, level: level, settings), steps.isEmpty || abs(spent + step.seconds - 300) < abs(spent - 300) {
+            play(step)
+            steps.append(step); spent += step.seconds
+        }
+        if steps.isEmpty { idle += 1 }
+        spend(others, isBack: false)
+    }
 }
-for _ in 0..<3 { play(bars, 1, day: 5) }
-check(piece.next(on: 5) == .whole, "all firm: the whole piece with the beat")
-piece.way!.wholes = [.init(day: 5, share: 0.97, slow: 0)]
-check(piece.next(on: 6) == .free, "at last freely")
-// It comes back.
-check(!piece.isBack(on: 11) && piece.isBack(on: 12), "a week without it: it is back")
-let hard = piece.spots
-check(!hard.isEmpty && hard.count <= 3 && hard.allSatisfy { $0.count <= 4 } && hard.contains { $0.lowerBound == first.lowerBound }, "its hard spots are where it went wrong: \(hard)")
-var back = piece
-for spot in hard {
-    check(back.next(on: 12) == .spot(spot), "first the hard spot \(spot)")
-    for bar in spot { back.plays[bar]! += [Work.Play(share: 1, day: 12)] }
+
+/// Quarter notes in both hands.
+@MainActor func made(_ id: String, _ bars: Int, _ time: (Int, Int) = (4, 4), upbeat: Bool = false) -> Work {
+    func all(_ key: String) -> String { ((upbeat ? ["\(key):\(time.1)"] : []) + Array(repeating: Array(repeating: "\(key):\(time.1)", count: time.0).joined(separator: " "), count: bars)).joined(separator: " | ") }
+    return Work(id: id, sheet: sheet([(0, all("C4")), (1, all("C3"))], time: time, pickup: upbeat ? 1920 / time.1 : nil, title: id), source: .own)
 }
-check(back.next(on: 12) == .whole, "then the whole piece")
-for bar in bars { back.plays[bar]! += [Work.Play(share: 0.9, day: 12)] }
-check(!back.isBack(on: 12) && !back.isBack(on: 18) && back.isBack(on: 19), "played as a whole: it rests for a week, however it went")
-var stuck = piece
-for _ in 0..<3 { for bar in hard[0] { stuck.plays[bar]! += [Work.Play(share: 0.5, day: 12)] } }
-check(stuck.next(on: 12) != .spot(hard[0]), "three wrong tries are enough for a day")
-var smooth = piece
-smooth.plays = Dictionary(uniqueKeysWithValues: bars.map { ($0, [Work.Play(share: 1, day: 1)]) })
-check(smooth.spots.isEmpty && smooth.next(on: 12) == .whole, "without a hard spot the whole piece comes at once")
-piece.way!.begins = [0, 3, 3, 99]
-check(piece.sections == [0..<3, 3..<piece.sheet.bars.count], "sections as the user sets them, wrong places left out")
-var one = piece
-one.sheet.bars = Array(one.sheet.bars.prefix(1))
-one.way = nil
-check(one.sections == [0..<1] && one.joins.isEmpty, "a piece of one bar")
+@MainActor func offer(_ work: Work, _ level: Double, isOwn: Bool = false) -> PieceTurns.Offer { .init(id: work.id, isOwn: isOwn, read: level, play: level, bars: work.sheet.bars.count, work: { work }, open: { Pieces.shared.save(work) }) }
+
+@MainActor func turns() {
+    // Pieces of all lengths and metres, with none, some and all sections failing, for a player who gets each over 95 % and one who gets none.
+    let shapes = [3, 5, 16, 17, 18, 40].flatMap { bars in [(2, 4), (3, 4), (4, 4), (6, 8)].flatMap { time in [false, true].map { (bars: bars, time: time, upbeat: $0) } } }
+    let works = shapes.enumerated().map { made("m\($0)", $1.bars, $1.time, upbeat: $1.upbeat) }
+    for (what, failing) in [("no section", 0), ("every third section", 3), ("every section", 1)] {
+        for isStuck in [false, true] {
+            let own = Learner { works.enumerated().map { offer($1, 1 + Double($0) / 100) } }
+            own.brings = { _, cycle, sections in (isStuck || cycle < 3 ? 0.95 : 0.96, Set(failing == 0 ? [] : stride(from: 0, to: sections.count, by: failing).map { sections[$0].lowerBound }), 0.4 + 0.1 * Double(cycle)) }
+            for _ in 0..<120 { for _ in 0..<3 { own.session(others: 1200) }; own.day += 1 }
+            let away = own.turns.turns.values.filter { $0.returns > 0 }.count, begun = own.turns.turns.count
+            check(own.bad.isEmpty && begun == works.count && (isStuck ? away == 0 : away > begun / 2), "\(what) failing, \(isStuck ? "95" : "96") % at last: \(begun) of \(works.count) pieces begun in 120 days, \(away) put away, \(own.cycles.count) cycles; broken: \(Set(own.bad).sorted().prefix(5))")
+        }
+    }
+    // One that never gets over 95 % among new ones: how many cycles of others come between, and new ones go on coming.
+    do {
+        let hard = made("hard", 16), others = (0..<400).map { made("n\($0)", 8) }, own = Learner { [offer(hard, 2.2)] + others.enumerated().map { offer($1, 2 - Double($0) / 1000) } }
+        own.brings = { id, _, sections in (id == "hard" ? 0.9 : 0.97, [], 0.7) }
+        for _ in 0..<200 { for _ in 0..<2 { own.session(others: 1200) }; own.day += 1 }
+        let at = own.cycles.indices.filter { own.cycles[$0].id == "hard" }, between = zip(at, at.dropFirst()).map { $1 - $0 - 1 }
+        check(own.bad.isEmpty && between.count >= 5 && zip(between, [1, 2, 4, 8, 16]).allSatisfy { $0 >= $1 } && between.prefix(3).elementsEqual([1, 2, 4]) { $0 <= $1 + 2 }, "never over 95 %: \(between) cycles of others between; broken: \(Set(own.bad).sorted().prefix(5))")
+        let gaps = zip([100] + own.news, own.news + [own.day]).map { $1 - $0 }.max()!
+        check(gaps <= 14, "\(own.news.count) new pieces in 200 days beside it, \(gaps) days between two at most")
+        let back = own.ended["n0"] ?? []
+        check(own.turns.turns["n0"]!.returns > 3, "put away it comes back again and again: cycles over on days \(back)")
+    }
+    // The first reading at 40, 50 and 100 % of the tempo.
+    for (pace, isBack) in [(0.4, true), (0.5, false), (1, false)] {
+        for isOwn in [false, true] {
+            let own = Learner { (0..<40).map { offer(made("f\($0)", 16), 1 + Double($0) / 20, isOwn: isOwn && $0 == 30) } }
+            own.brings = { _, cycle, _ in (0.97, [], cycle == 1 ? pace : 0.8) }
+            for _ in 0..<10 { own.session(others: 600); own.day += 1 }
+            let read = own.turns.turns.filter { $0.value.read != nil }, back = read.filter(\.value.isBack)
+            check(own.bad.isEmpty && (isBack ? back.count == read.count - (isOwn ? 1 : 0) : back.isEmpty) && (!isOwn || own.cycles[0].id == "f30" && own.turns.turns["f30"]?.isBack == false),
+                  "first readings at \(Int(100 * pace)) %\(isOwn ? ", one chosen by the player" : ""): \(back.count) of \(read.count) put back; broken: \(Set(own.bad).sorted().prefix(5))")
+        }
+    }
+}
+
+@MainActor func list(_ file: String) {
+    // Three hours a day for 60 days on the app's own list, for a player who reads at 2.2; then with every piece of up to 40 bars at this level read before.
+    let list = PieceList(URL(fileURLWithPath: file)), scores = Dictionary(all.map { ($0.2, $0.1) }) { a, _ in a }, typed = list.works.filter { $0.isTyped && $0.read != nil && $0.bars != nil && scores[$0.id] != nil }
+    check(typed.count > 100, "\(typed.count) pieces of the list have a score and a level")
+    for (what, isRead) in [("60 days of three hours", { (_: ListedPiece) in false }), ("the same, with all of up to 40 bars at the level read", { $0.read! <= 2.2 && $0.bars! <= 40 })] {
+        let own = Learner { typed.filter { !isRead($0) }.map { work in .init(id: work.id, isOwn: false, read: work.read!, play: work.play ?? work.read!, bars: work.bars!, work: { Work(id: work.id, sheet: scores[work.id]!, source: .own) }, open: { Pieces.shared.save(Work(id: work.id, sheet: scores[work.id]!, source: .own)) }) } }
+        for _ in 0..<60 { for _ in 0..<10 { own.session(others: 780) }; own.day += 1 }
+        let read = own.turns.turns.keys.compactMap { list[$0] }, open = own.turns.turns.values.filter { $0.due == nil && !$0.isBack }.count
+        check(own.bad.isEmpty && own.idle == 0 && 100 * own.returned <= 15 * own.practised + 60_000, "\(what): \(own.news.count) new pieces, to read \(read.compactMap(\.read).min() ?? 0) to \(read.compactMap(\.read).max() ?? 0), up to \(read.compactMap(\.bars).max() ?? 0) bars; \(open) not put away, \(own.cycles.count) cycles, \(Int(100 * own.returned / own.practised)) % of the time for what came back, \(own.idle) sessions without a step; broken: \(Set(own.bad).sorted().prefix(5))")
+    }
+}
+MainActor.assumeIsolated {
+    turns()
+    if CommandLine.arguments.count > 2 { list(CommandLine.arguments[2]) }
+}
 print(failed == 0 ? "all right" : "\(failed) BAD")
 exit(failed == 0 ? 0 : 1)

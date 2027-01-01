@@ -15,6 +15,7 @@ import Testing
         Speeds.shared = Speeds(isKept: false)
         Takes.shared = Takes(folder.appending(path: "performing"))
         Recordings.shared = Recordings(folder.appending(path: "recordings"))
+        PieceTurns.shared = PieceTurns(isKept: false)
         Wishes.shared.wish = .init()
         Draft.forget()
         for key in ["printPaper", "printSize", "printCleans"] { UserDefaults.standard.removeObject(forKey: key) }

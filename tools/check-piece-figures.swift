@@ -65,7 +65,7 @@ func expect(_ name: String, _ isRight: Bool, _ more: String = "") { print(isRigh
             case .piece(let group): out.append((group, true)); course.played(piece: group, share: share)
             case .climb(let own, var climb):
                 while !climb.isOver {
-                    let tempo = climb.tempo, turn: Climb.Turn = Double(tempo) <= clean * Double(own.goal) ? .clean : .mistake
+                    let tempo = climb.tempo, turn: Climb.Turn = Double(tempo) <= clean * Double(course.goal(own.group)) ? .clean : .mistake
                     _ = climb.count(turn, push); _ = Speeds.shared.keep(climb, of: own.id, clean: turn == .clean ? tempo : nil)
                 }
                 course.climbed(own, climb); climbs += 1; out.append((own.group, false))
@@ -73,7 +73,7 @@ func expect(_ name: String, _ isRight: Bool, _ more: String = "") { print(isRigh
         }
         return out
     }
-    let slow = course(), first = turns(slow, 6, clean: 0.25)
+    let slow = course(), first = turns(slow, 6, clean: 0.2)
     expect("not while an exercise is still slow", first.count == 6 && !first.contains { $0.isPiece }, "\(first.map(\.name))")
     day += 1
     let fast = turns(slow, 6, clean: 0.6)

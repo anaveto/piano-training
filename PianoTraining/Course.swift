@@ -105,6 +105,11 @@ final class Course {
         var phrased: Bool?
         /// The check-up waits for a keyboard with more keys.
         var postponed: Bool?
+        /// The keys at work in Technique (KeyOfTheDay.swift), and the last days on which one had a turn.
+        var visits: [KeyVisit]?
+        var keyDays: [Int]?
+        /// By the key the day of its last turn.
+        var keyTurns: [Int: Int]?
         /// "Too easy" and "Too hard" (Levels.swift): what comes next, and what waits until another one is known.
         var wanted: String?
         var held: [String: String]?
@@ -133,6 +138,9 @@ final class Course {
     private(set) var members: [String: [String]] = [:]
     private(set) var patterns: [String: [String]] = [:]
     private(set) var keysOf: [String: [Int]] = [:]
+    /// Of Technique what each pattern is measured by, next to the others (NoteValues.swift).
+    @ObservationIgnored private(set) var peers: [String: Peer] = [:]
+    @ObservationIgnored var gathered: Others?
     /// The items of a progression and a way in all keys, or of a way of playing lead sheets.
     private var inKeys: [String: [String]] = [:]
     /// What one press on "Too easy" or "Too hard" speaks of, from the easiest to the hardest, and the items of each (Levels.swift).
@@ -337,14 +345,18 @@ final class Course {
     }
 
     private func divide(wanted: Set<String>) {
-        (parts, members, patterns, keysOf) = ([], [:], [:], [:])
+        (parts, members, patterns, keysOf, peers, gathered) = ([], [:], [:], [:], [:], nil)
         inKeys = [.harmony, .solo, .leads].contains(subject) ? Dictionary(grouping: path, by: group) : [:]
         if subject == .technique {
             // All keys of a pattern stand in one part; those of a passage that is practised come first.
             for item in path { if let (group, key) = Drill.split(item) { keysOf[group, default: []].append(key.rawValue) } }
             let ranks = Dictionary(uniqueKeysWithValues: keysOf.keys.map { ($0, Self.rank($0) - (wanted.contains($0) ? 100 : 0)) })
-            for group in keysOf.keys.sorted(by: { (ranks[$0]!, $0) < (ranks[$1]!, $1) }) { patterns[Drill(group)!.family.rawValue, default: []].append(group) }
-            parts = Drill.Family.allCases.map(\.rawValue).filter { patterns[$0] != nil } + [Area.dynamics]
+            for group in keysOf.keys.sorted(by: { (ranks[$0]!, $0) < (ranks[$1]!, $1) }) {
+                peers[group] = peer(group)
+                patterns[peers[group]!.family.rawValue, default: []].append(group)
+            }
+            // The technical tests have their place where nothing is chosen by hand.
+            parts = (settings.technique.chosen ? [] : [Area.keys]) + Drill.Family.allCases.map(\.rawValue).filter { patterns[$0] != nil } + [Area.dynamics]
         } else {
             for item in path {
                 let part = part(of: item)
@@ -378,8 +390,8 @@ final class Course {
     /// On which the first area had its turn.
     var firstDay: Int? { saved.began?.values.min() }
     /// The last day on which an area was begun.
-    var lastNew: Int { saved.began?.filter { !isOwn($0.key) }.values.max() ?? 0 }
-    var begunToday: Int { (saved.began ?? [:]).filter { $0.value == today() && !isOwn($0.key) }.count }
+    var lastNew: Int { saved.began?.filter { !isOwn($0.key) && $0.key != Area.keys }.values.max() ?? 0 }
+    var begunToday: Int { (saved.began ?? [:]).filter { $0.value == today() && !isOwn($0.key) && $0.key != Area.keys }.count }
     func isOwn(_ part: String) -> Bool { subject == .passages && Pieces.shared.isOwn(part) }
     /// The last day on which an area of it was at work.
     var lastDay: Int? { trained.merging(saved.broken ?? [:]) { max($0, $1) }.filter { !isOwn($0.key) }.values.max() }
@@ -398,6 +410,29 @@ final class Course {
     }
     /// The last day on which it was at work.
     func last(_ part: String) -> Int? { [trained[part], saved.broken?[part]].compactMap { $0 }.max() }
+
+    /// The keys at work, each until nothing of it is left and its day is over.
+    var visits: [KeyVisit] { saved.visits ?? [] }
+    /// The days of practice that an area waited for its turn.
+    func waited(_ part: String) -> Int { (saved.keyDays ?? []).count { $0 > last(part) ?? -1 } }
+    func lastTurn(ofKey key: Int) -> Int? { saved.keyTurns?[key] }
+    func begin(_ visit: KeyVisit) {
+        saved.visits = visits + [visit]
+        save()
+    }
+    /// A line had its turn in a key.
+    func putAway(_ line: Syllabus.Line, ofKey key: Int) {
+        saved.visits = visits.map { visit in
+            var own = visit
+            if own.key == key { own.left.removeAll { $0 == line.rawValue } }
+            return own
+        }.filter { !$0.left.isEmpty || $0.day == today() }
+        saved.keyTurns = (saved.keyTurns ?? [:]).merging([key: today()]) { $1 }
+        if saved.keyDays?.last != today() { saved.keyDays = ((saved.keyDays ?? []) + [today()]).suffix(200) }
+        train(Area.keys)
+    }
+    /// What a check-up found of the scale in all keys, notes a minute.
+    var scale: Double { saved.levels?["major:run"] ?? 0 }
 
     private var day: Day { saved.day.flatMap { $0.day == today() ? $0 : nil } ?? Day(day: today()) }
 
@@ -1623,14 +1658,17 @@ extension Course {
 
     /// Notes or chords a minute at which an exercise of Technique was clean in all keys, "major:run"; of one that was not played yet, somewhat less than those
     /// that were let expect.
-    func speed(_ group: String) -> Double {
+    func speed(_ group: String) -> Double { speed(group, by: saved.levels ?? [:]) }
+    /// The check-up said it of these groups, which were not played since.
+    func placed(without clean: [String: Int]) -> [String: Double] { (saved.levels ?? [:]).filter { clean[$0.key] == nil } }
+    func speed(_ group: String, by levels: [String: Double]) -> Double {
         // How fast the fingers run says little about leaps that have to be read, and the other way round.
         func isLeap(_ group: String) -> Bool { Drill(group)?.form == .reach }
-        let own = settings.technique, levels = (saved.levels ?? [:]), near = levels.filter { isLeap($0.key) == isLeap(group) }, isFar = near.isEmpty && !levels.isEmpty
+        let own = settings.technique, near = levels.filter { isLeap($0.key) == isLeap(group) }, isFar = near.isEmpty && !levels.isEmpty
         // Chords go as other chords do, and only without any as all else does.
         let family = Drill(group)?.family, same = near.filter { Drill($0.key)?.family == family }
         let others = (isFar ? levels : same.isEmpty ? near : same).map { $1 / Self.ease($0) }.sorted()
-        let speed = saved.levels?[group] ?? Self.ease(group) * (others.isEmpty ? Double(own.first) : (isFar ? 0.5 : 0.9) * others[others.count / 2])
+        let speed = levels[group] ?? Self.ease(group) * (others.isEmpty ? Double(own.first) : (isFar ? 0.5 : 0.9) * others[others.count / 2])
         return min(Double(max(own.first, own.most)), max(slowest(group), speed))
     }
 
@@ -1913,8 +1951,10 @@ extension Course {
     }
 
     /// The keys in which an exercise goes well enough for a real piece with its pattern: one is enough, and the piece stands in one of them where there is such a piece.
+    /// What rests at 120 in quarter notes, before that share of its goal, has them from there on.
     func fast(_ group: String) -> Set<MusicKey> {
-        Set((keysOf[group] ?? []).filter { 100 * (Speeds.shared.last["\(group):\($0)"]?.tempo ?? 0) >= settings.technique.piecesFrom * goal(group) }.map { MusicKey(rawValue: $0) })
+        let share = settings.technique.piecesFrom * goal(group), ends = peer(group).map { 100 * end($0, $0.values[0]) } ?? share
+        return Set((keysOf[group] ?? []).filter { 100 * (Speeds.shared.last["\(group):\($0)"]?.tempo ?? 0) >= min(share, ends) }.map { MusicKey(rawValue: $0) })
     }
     /// After an exercise that goes well enough one real piece with its pattern comes.
     func owe(_ exercise: Exercise) {

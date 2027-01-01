@@ -166,7 +166,7 @@ struct Life { var found: Int?, turn: Int?, wall: Wall?, isRight = false, plays =
         return out
     }
     /// Each group by itself; a step belongs to the group in which the note is that it goes to.
-    let line = shared.walled(group, Wall(key: key, tempo: goal / 2, place: 0, hand: 0, day: 0))!, ticks = line.line.moments[0].map(\.tick), steps = ticks.count, parts = Wall.groups(line.line.moments, beat: 480)
+    let line = shared.walled(group, Wall(key: key, tempo: goal * 6 / 10, place: 0, hand: 0, day: 0))!, ticks = line.line.moments[0].map(\.tick), steps = ticks.count, parts = Wall.groups(line.line.moments, beat: 480)
     print("     \(group): \(steps) notes, goal \(goal) notes a minute, \(parts.count) groups")
     func trial(_ p: Learner, _ limits: [Double], _ today: Double, _ wall: Wall) -> (Wall.Trial, Int?, Int) {
         var trial = Wall.Trial(parts, both: Set(parts.indices)), plays = 0

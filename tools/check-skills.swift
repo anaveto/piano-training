@@ -323,14 +323,14 @@ let root = CommandLine.folder(1)
     func new(_ course: Course) -> [String] { course.areas(new: 1).filter(\.isNew).map(\.area.part) }
     for (name, leaps, chords, first) in [("no leap", 0, 1, "Leaps"), ("the first six leaps", 6, 1, "Leaps"), ("all leaps, slow chords", 1000, 0.4, "Chords"), ("no leap, slow chords", 0, 0.4, "Leaps")] {
         anew()
-        let course = Course(.technique, Settings(), folder.appending(path: name))
+        let course = Course(.technique, .byGroups, folder.appending(path: name))
         _ = play(course, leaps: leaps, chords: chords)
         let all = course.parts.filter { $0 != Area.dynamics }.map { "\($0) \(Int((100 * course.strength($0)).rounded())) %" }
         // Leaps stand at a quarter at the most: how fast they go was not asked. Chords that went less than half as fast as all else come next to them.
         let near = first == "Chords" ? [first, "Leaps"] : [first], isNext = new(course) == [Area.dynamics] || new(course).allSatisfy(near.contains)
         expect("\(name): \(first) first (\(all.joined(separator: ", ")))", isNext && (first == "Leaps" || course.parts.filter { $0 != Area.dynamics && $0 != "Leaps" }.min { course.strength($0) < course.strength($1) } == first))
         // The loudness is an area of its own, of which nothing is known.
-        course.adopt({ var own = Settings(); own.practiceWithoutAreas = ["technique." + Area.dynamics]; return own }())
+        course.adopt({ var own = Settings.byGroups; own.practiceWithoutAreas.insert("technique." + Area.dynamics); return own }())
         expect("\(name), without the loudness: \(new(course))", new(course).count == 1 && near.contains(new(course)[0]))
     }
     // Saved by older versions: what they asked, and what comes now.

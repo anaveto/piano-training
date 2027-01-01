@@ -311,16 +311,46 @@ extension Sheet {
 }
 
 extension Work {
-    /// The bars that are known, from the beginning up to the end of a section. Of a piece that is learned step by step what is firm, of another one what was played; all of it where nothing says so.
-    var known: Range<Int> {
+    /// The sections in which it is learned.
+    @MainActor var sections: [Range<Int>] { sections(of: PieceTurns.shared.rules().section) }
+
+    /// The bars that are known, from the beginning up to the end of a section. Of a piece in its first cycle the sections that had their turn, of another one what was played; all of it where nothing says so.
+    @MainActor var known: Range<Int> {
         let whole = 0..<sheet.bars.count, sections = sections
         guard !plays.isEmpty, way.map({ $0.wholes.isEmpty && $0.frees.isEmpty }) ?? true, let first = sections.first else { return whole }
-        if way?.readings.isEmpty == false || way?.begins != nil { return 0..<(sections.prefix { hold($0) >= .firm }.last ?? first).upperBound }
-        return 0..<(sections.prefix { hold($0) > .new }.last?.upperBound ?? sheet.bars.count)
+        if way?.readings.isEmpty == false || way?.begins != nil {
+            let turn = PieceTurns.shared.turn(self)
+            return turn.cycle > 1 ? whole : 0..<(sections.prefix { !turn.left.contains(.section($0)) }.last ?? first).upperBound
+        }
+        return 0..<(sections.prefix { $0.contains { plays[$0]?.isEmpty == false } }.last?.upperBound ?? sheet.bars.count)
+    }
+
+    /// Where a phrase seems to end after a bar, as points: slurs that close, a rest or a long note at its end, a double bar, a change of key or metre, and the usual four and eight bars.
+    func ends(after bar: Int) -> Double {
+        let bars = sheet.bars
+        guard bars.indices.contains(bar), bar + 1 < bars.count else { return 100 }
+        var points = 0.0
+        let own = bars[bar], next = bars[bar + 1]
+        if next.sharps != nil || next.time != nil { points += 2 }
+        let place = sheet.number(bar)
+        if place > 0, place % 4 == 0 { points += 1.5 }
+        if place > 0, place % 8 == 0 { points += 1 }
+        let ticks = sheet.ticks(of: bar)
+        for staff in 0...1 {
+            let voices = own.voices.filter { $0.staff == staff && $0.events.contains { !$0.pitches.isEmpty } }
+            guard let voice = voices.first else { points += 0.5; continue }
+            let events = voice.events.filter { !$0.isGrace }, weight = staff == 0 ? 1.0 : 0.5
+            guard let last = events.last else { continue }
+            if last.pitches.isEmpty { points += 1.2 * weight } else if last.pitches.contains(where: \.isTied) { points -= 2 * weight } else if last.length.ticks * 3 >= Double(ticks) { points += 1 * weight }
+            // Slurs that are still open go over the bar line.
+            let open = voice.events.reduce(0) { $0 + $1.slurBegins - $1.slurEnds + ($1.slurs ?? []).reduce(0) { $0 + ($1.begins ? 1 : -1) } }
+            if open > 0 { points -= 1.5 * weight } else if last.slurEnds > 0 || last.slurs?.contains(where: { !$0.begins }) == true { points += 1.2 * weight }
+        }
+        return points
     }
 
     /// The best places to begin at, about so many and never closer than four bars: the beginning, then what the page shows most clearly.
-    func starts(_ most: Int) -> [Int] {
+    @MainActor func starts(_ most: Int) -> [Int] {
         let count = sheet.bars.count, marks = Marks(sheet), begins = Set(sections.map(\.lowerBound))
         var points: [(bar: Int, points: Double)] = []
         for bar in 1..<max(2, count - 1) where bar < count - 1 {

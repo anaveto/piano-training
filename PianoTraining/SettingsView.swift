@@ -115,7 +115,7 @@ extension Settings {
             fingering = own
         case .passages:
             (passageRule, passageOrder) = (first.passageRule, first.passageOrder)
-            (playing.practice, playing.slowest, playing.made, playing.varied, playing.apart, playing.within, playing.heart) = (first.playing.practice, first.playing.slowest, first.playing.made, first.playing.varied, first.playing.apart, first.playing.within, first.playing.heart)
+            (playing.practice, playing.slowest, playing.made, playing.varied, pieces, playing.within, playing.heart) = (first.playing.practice, first.playing.slowest, first.playing.made, first.playing.varied, first.pieces, first.playing.within, first.playing.heart)
         case .keys:
             (keyRule, tempoStep, slowest, weakHand, easyFirst) = (first.keyRule, first.tempoStep, first.slowest, first.weakHand, first.easyFirst)
             (autoGrades, gradeSigns, autoKeysChosen) = (first.autoGrades, first.gradeSigns, first.autoKeysChosen)
@@ -587,7 +587,25 @@ struct TrainingRows: Rowed {
             Toggle("Repeats as printed", "What the page repeats is played twice, with its first and second endings, D.C., D.S., Fine and coda. Off: each bar once.", isOn: $settings.playing.asPrinted)
         } header: { Text("A piece or chosen bars by themselves") } footer: { Text("The same for all pieces, and on the page of each of them.") }
         Section {
-            Toggle("Hands apart at first", "A new passage is played by each hand alone on the first day, before both play it.", isOn: $settings.playing.apart)
+            Number("Put away above", "With more of the notes right than this, in the run with the metronome, a piece is put away for the time being.", usual: first.pieces.over, $settings.pieces.over, 50...99) { "\($0)%" }
+            Number("Put away for", "After this time it comes back, in free tempo first.", usual: first.pieces.days, $settings.pieces.days, 1...90) { counted($0, "day") }
+            Number("Each further time longer by", "So many times as long as the time before.", usual: first.pieces.growth, $settings.pieces.growth, 1...5) { "\($0)×" }
+            Number("Other pieces between two cycles", "A piece that is not put away waits until so many others had a cycle.", usual: first.pieces.rest, $settings.pieces.rest, 0...10) { "\($0)" }
+            Number("After each cycle more by", "A hard piece comes less and less often, and leaves room for new ones.", usual: first.pieces.restGrowth, $settings.pieces.restGrowth, 1...5) { "\($0)×" }
+            Number("Bars of a section", "Where you have not set the sections yourself.", usual: first.pieces.section, $settings.pieces.section, 1...16) { counted($0, "bar") }
+            Number("More before and after a section", "So much of a bar on either side, for the way from one section into the next.", usual: first.pieces.overlap, $settings.pieces.overlap, 0...100, step: 25) { "\($0)% of a bar" }
+            Number("A section begins at", "In per cent of the tempo of the piece, on its first day.", usual: first.pieces.start, $settings.pieces.start, 20...100, step: 5) { "\($0)%" }
+            Number("The whole with the metronome, slowest", "It comes at the tempo that you just played in free tempo, and no slower than this, in per cent of the tempo of the piece.", usual: first.pieces.slowest, $settings.pieces.slowest, 20...100, step: 5) { "\($0)%" }
+        } header: { Text("Learned in cycles") } footer: { Text("First the whole piece in free tempo, then each section with the metronome. In every later cycle the whole in free tempo, once with the metronome, and the sections that had a mistake. Then another piece has its turn.") }
+        Section {
+            Number("Right in the first reading, at least", "With fewer notes right, or slower than the slowest tempo with the metronome, the piece is put back and an easier one comes. A piece that you chose stays.", usual: first.pieces.right, $settings.pieces.right, 0...100, step: 5) { "\($0)%" }
+            Number("Easier after one that was too hard, by", "By so much of a level. After one that went well the next is harder by as much again.", usual: first.pieces.step, $settings.pieces.step, 1...20) { "\(Double($0) / 10)" }
+            Number("Harder to play than to read, at most by", "So many levels may a new piece be harder to play at its tempo than it is to read.", usual: first.pieces.above, $settings.pieces.above, 0...60, step: 5) { "\(Double($0) / 10)" }
+            Number("Bars of a new piece, at most", "Short pieces come first.", usual: first.pieces.bars, $settings.pieces.bars, 8...first.pieces.longer) { "\($0)" }
+            Number("When no short one is left", "So many bars at most has a new piece then; after that come harder ones.", usual: first.pieces.longer, $settings.pieces.longer, settings.pieces.bars...400, step: 10) { "\($0)" }
+        } header: { Text("New pieces in Automatic practice") }
+        Section {
+            Toggle("Hands apart at first", "Off: both hands play a new passage from the beginning. On: on the first day each hand plays it alone.", isOn: $settings.pieces.apart)
             Number("New from Sight reading, a day", "Bars in which you leave out notes twice in Sight reading, in free tempo, become exercises here. This many a day; 0: none.", usual: first.playing.made, $settings.playing.made, 0...10) { "\($0)" }
             Number("Done passages in another rhythm", "How often a passage that is done comes back in long and short notes, or in staccato.", usual: first.playing.varied, $settings.playing.varied, 0...100, step: 5) { "\($0)%" }
             Toggle("By heart", "When a passage is done in all keys, its notes are hidden, more of them each day, until none is left.", isOn: $settings.playing.heart)
@@ -779,7 +797,7 @@ struct TrainingRows: Rowed {
             Slowest(subject: .technique)
             Number("Wider leaps come when these are clean at", "When the present leaps are perfect at this share of their goal tempo, wider ones come in. Lower: sooner.", usual: first.technique.opens, $settings.technique.opens, 20...100, step: 5) { "\($0)% of the goal tempo" }
             Toggle("Real pieces after an exercise", "When an exercise goes well enough, some bars of a real piece with the same pattern come after it: easy ones first, harder ones as they go well.", isOn: $settings.technique.pieces)
-            When(own.pieces, "Real pieces after an exercise") { Number("Real pieces come from", "How fast an exercise has to be clean in one key before real pieces with its pattern come.", usual: first.technique.piecesFrom, $settings.technique.piecesFrom, 10...100, step: 5) { "\($0)% of the goal tempo" } }
+            When(own.pieces, "Real pieces after an exercise") { Number("Real pieces come from", "How fast an exercise has to be clean in one key before real pieces with its pattern come. What rests at 120 in quarter notes before that has them, too.", usual: first.technique.piecesFrom, $settings.technique.piecesFrom, 10...100, step: 5) { "\($0)% of the goal tempo" } }
             Number("Done ones that come back in another way", "How often an exercise that is done comes back with another touch, with accents, in triplets or in contrary motion.", usual: first.technique.varied, $settings.technique.varied, 0...100, step: 5) { "\($0)%" }
         } header: {
             Text("Automatic mode")
@@ -971,7 +989,7 @@ struct TempoRows: Rowed {
         Section("A new exercise") {
             Tempo("First tempo", "The tempo of the first graded round. Slow pieces begin at their own tempo. Used in “Progressions”, “Scales and exercises”, “Rhythm” and “Learn a piece”. In 6/8, 9/8 and 12/8: dotted quarter notes.",
                    usual: Settings.first.push.firstTempo, $settings.push.firstTempo, 20...min(settings.rhythm.most, settings.harmony.most)) { "\($0) quarter notes a minute" }
-            Number("A new progression after slower ones", "If your progressions were perfect only below the first tempo, a new one begins at this share of their tempo.", usual: Settings.first.push.known, $settings.push.known, 40...100, step: 5) { "\($0)% of their tempo" }
+            Number("A new exercise after slower ones", "If your progressions were perfect only below the first tempo, a new one begins at this share of their tempo. So does an exercise of “Key of the day” after the same one in another key.", usual: Settings.first.push.known, $settings.push.known, 40...100, step: 5) { "\($0)% of their tempo" }
         }
         Section { Pushing(push: $settings.push) } header: { Text(Words.pushes.name) } footer: { Text(Pushing.about) }
     }

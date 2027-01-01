@@ -20,18 +20,42 @@ struct Bend: Codable, Hashable {
 // A metre is in Metre.swift, shared by Rhythm and the metronome.
 
 /// A figure as it is written: "8. 16", "4r 8t 8t 8t~". r a rest, ~ tied to the next note; t a triplet's note, q of five in the time of four, x of six, s of
-/// seven, d of two in the time of three, u of four in the time of three.
+/// seven, d of two in the time of three, u of four in the time of three; > with an accent.
 struct Figure: Hashable {
-    struct Sign: Hashable { var length: Sheet.Length, isRest = false, isTied = false }
+    struct Sign: Hashable { var length: Sheet.Length, isRest = false, isTied = false, isAccented = false }
     let signs: [Sign], ticks: Int
 
     init(_ text: String) {
         signs = text.split(separator: " ").map { word in
             let kinds: [Character: (Int, Int)] = ["t": (3, 2), "q": (5, 4), "x": (6, 4), "s": (7, 4), "d": (2, 3), "u": (4, 3)]
             let (actual, normal) = word.compactMap { kinds[$0] }.first ?? (1, 1)
-            return Sign(length: Sheet.Length(type: Int(word.prefix { $0.isNumber })!, dots: word.contains(".") ? 1 : 0, actual: actual, normal: normal), isRest: word.contains("r"), isTied: word.contains("~"))
+            return Sign(length: Sheet.Length(type: Int(word.prefix { $0.isNumber })!, dots: word.contains(".") ? 1 : 0, actual: actual, normal: normal), isRest: word.contains("r"), isTied: word.contains("~"), isAccented: word.contains(">"))
         }
         ticks = Int(signs.reduce(0) { $0 + $1.length.ticks }.rounded())
+    }
+
+    /// Whether it can begin at one of these beats: it fills beats of its kind, up to the end of the bar at most. What lasts two beats and hides the second one begins on the first or third one.
+    func fits(at beat: Int, of parts: [Int]) -> Bool {
+        let part = parts[beat], count = ticks / part
+        guard Skill.isThree(self) == (part == 720), ticks % part == 0, beat + count <= parts.count, parts[beat..<beat + count].allSatisfy({ $0 == part }) else { return false }
+        let starts = signs.indices.map { index in Int(signs[..<index].reduce(0) { $0 + $1.length.ticks }.rounded()) }
+        return beat % count == 0 || parts.count % 2 != 0 || (1..<count).allSatisfy { starts.contains($0 * part) }
+    }
+}
+
+extension Rhythm {
+    /// How a figure goes through its bars while it is learned, one after the other.
+    enum Step: Hashable {
+        /// On one beat of each bar, by its number from 0; on two of them; wherever it fits, from the first beat on.
+        case beat(Int), two, all
+        /// Among other figures; the same bars once more, swung.
+        case mixed, swung
+
+        /// The figure has its place in each bar, and the plain beat stands around it.
+        var isPlaced: Bool { self != .mixed && self != .swung }
+        var name: String {
+            switch self { case .beat(let beat): "on beat \(beat + 1)"; case .two: "on two beats"; case .all: "all through the bar"; case .mixed: "mixed with others"; case .swung: "the same bars with swing" }
+        }
     }
 }
 
@@ -44,9 +68,15 @@ struct Skill: Identifiable, Hashable {
     let metres: [Metre]
     /// A pattern of whole bars.
     var bars: [Figure] = []
+    /// What goes through the bar step by step: its figures without the single note of a beat, each once.
+    private(set) var moving: [Figure] = []
+    /// The even notes that stand around it there; nothing for one note to a beat.
+    private var even: Figure?
 
-    private init(_ id: String, _ name: String, _ group: Group, _ level: Double, _ figures: [String], _ metres: [Metre] = [Metre([4], 4), Metre([3], 4), Metre([2], 4)], bars: [String] = []) {
+    private init(_ id: String, _ name: String, _ group: Group, _ level: Double, _ figures: [String], _ metres: [Metre] = [Metre([4], 4), Metre([3], 4), Metre([2], 4)], bars: [String] = [], moving: [String]? = nil, even: String? = nil) {
         (self.id, self.name, self.group, self.level, self.figures, self.metres, self.bars) = (id, name, group, level, figures.map(Figure.init), metres, bars.map(Figure.init))
+        var met: Set = ["4", "4."]
+        (self.moving, self.even) = ((moving ?? figures.filter { met.insert($0).inserted }).map(Figure.init), even.map(Figure.init))
     }
 
     static let twos = [Metre([4], 4), Metre([2], 4)], threes = [Metre([3, 3], 8), Metre([3, 3, 3], 8), Metre([3, 3, 3, 3], 8)]
@@ -57,12 +87,15 @@ struct Skill: Identifiable, Hashable {
         Skill("sixteenths", "Sixteenths", .plain, 4, ["16 16 16 16"]),
         Skill("mixed", "Eighths and sixteenths", .plain, 4.5, ["8 16 16", "16 16 8"]),
         Skill("thirtyseconds", "Thirty-seconds", .plain, 7, ["32 32 32 32 32 32 32 32", "16 16 32 32 32 32", "32 32 32 32 16 16", "8 32 32 32 32"]),
+        Skill("accents", "Accents in eighths", .plain, 3, ["8> 8", "8 8>"], even: "8 8"),
+        Skill("accents16", "Accents in sixteenths", .plain, 5.5, ["16> 16 16 16", "16 16 16> 16", "16 16> 16 16", "16 16 16 16>"], even: "16 16 16 16"),
+        Skill("accents32", "Accents in thirty-seconds", .plain, 8, ["32> 32 32 32 32> 32 32 32", "32> 32 32 32> 32 32 32> 32"], even: "32 32 32 32 32 32 32 32"),
         Skill("dotted", "Dotted quarters", .dotted, 3, ["4. 8"], twos + [Metre([3], 4)]),
         Skill("offbeats", "Eighths off the beat", .dotted, 3.5, ["8r 8", "8r 8", "8 8r"]),
-        Skill("ties", "Ties over the beat", .dotted, 3.5, ["8 8", "8 8", "4"]),
+        Skill("ties", "Ties over the beat", .dotted, 3.5, ["8 8", "8 8", "4"], moving: ["8 8~ 8 8", "8 8~ 4"]),
         Skill("syncopes", "Syncopated eighths", .dotted, 4, ["8 4 8", "8 4 4 8", "8 4."], twos + [Metre([3], 4)]),
         Skill("swing", "Swing eighths", .dotted, 4.2, ["8 8", "8 8", "4"], twos + [Metre([3], 4)]),
-        Skill("swingoff", "Swing eighths off the beat", .dotted, 5.5, ["8r 8", "8 4 8", "8 8", "8 8r", "4. 8"], twos),
+        Skill("swingoff", "Swing eighths off the beat", .dotted, 5.5, ["8r 8", "8 4 8", "8 8", "8 8r", "4. 8"], twos, moving: ["8r 8", "8 4 8", "8 8r", "4. 8"]),
         Skill("dotted8", "Dotted eighths", .dotted, 5, ["8. 16", "8. 16", "16 8."]),
         Skill("syncopes16", "Syncopated sixteenths", .dotted, 6, ["16 8 16", "16 8 8 8 16", "16 8."], twos),
         Skill("rests16", "Sixteenth rests", .dotted, 6, ["16r 16 16 16", "16 16r 16 16", "16 16 16r 16", "8r 16 16", "16r 16 8", "8r 16r 16"]),
@@ -70,6 +103,7 @@ struct Skill: Identifiable, Hashable {
         Skill("compoundrests", "Three to a beat, with rests", .threes, 4.5, ["8 8r 8", "8r 8 8", "8 4", "4r 8", "8 8 8r"], threes),
         Skill("siciliano", "Three to a beat, dotted", .threes, 5, ["8. 16 8", "8. 16 8", "4 16 16"], threes),
         Skill("compound16", "Three to a beat, sixteenths", .threes, 5.5, ["16 16 16 16 16 16", "8 16 16 8", "16 16 8 8", "8 8 16 16", "4 16 16"], threes),
+        Skill("compoundaccents", "Three to a beat, with accents", .threes, 4.5, ["8> 8 8", "8 8 8>", "8 8> 8"], threes, even: "8 8 8"),
         Skill("duplets", "Two and four against three eighths", .threes, 7, ["8d 8d", "8d 8d", "8u 8u 8u 8u"], threes),
         Skill("triplets", "Triplets", .groups, 4, ["8t 8t 8t"]),
         Skill("tripletmixed", "Triplets with long notes and rests", .groups, 5.5, ["4t 8t", "8t 4t", "8rt 8t 8t", "8t 8rt 8t", "8t 8t 8rt"]),
@@ -77,6 +111,10 @@ struct Skill: Identifiable, Hashable {
         Skill("sixes", "Six to a beat", .groups, 6, ["16x 16x 16x 16x 16x 16x"]),
         Skill("fives", "Five to a beat", .groups, 7.5, ["16q 16q 16q 16q 16q"]),
         Skill("sevens", "Seven to a beat", .groups, 8.5, ["16s 16s 16s 16s 16s 16s 16s"]),
+        Skill("accents3", "Accents in triplets", .groups, 5.5, ["8t> 8t 8t", "8t 8t 8t>", "8t 8t> 8t"], even: "8t 8t 8t"),
+        Skill("accents6", "Accents in sixes", .groups, 7, ["16x> 16x 16x 16x> 16x 16x", "16x> 16x 16x> 16x 16x> 16x"], even: "16x 16x 16x 16x 16x 16x"),
+        Skill("accents5", "Accents in fives", .groups, 8.5, ["16q> 16q 16q 16q> 16q", "16q> 16q 16q> 16q 16q"], even: "16q 16q 16q 16q 16q"),
+        Skill("accents7", "Accents in sevens", .groups, 9.5, ["16s> 16s 16s 16s> 16s 16s> 16s", "16s> 16s 16s> 16s 16s> 16s 16s"], even: "16s 16s 16s 16s 16s 16s 16s"),
         Skill("five4", "Five quarters", .metres, 4, ["4", "8 8", "2"], [Metre([3, 2], 4), Metre([2, 3], 4)]),
         Skill("uneven", "Eighths in twos and threes", .metres, 6, ["8 8", "4", "8 8 8", "4 8", "4."], Array(common(8))),
         Skill("changing", "Changing metres", .metres, 7, ["8 8", "4", "8 8 8", "4 8", "4."], [Metre([2], 4), Metre([3], 4), Metre([4], 4), Metre([3], 8), Metre([3, 3], 8), Metre([2, 3], 8), Metre([2, 2, 3], 8)]),
@@ -101,12 +139,52 @@ struct Skill: Identifiable, Hashable {
     }
     static let named = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
 
-    private init(_ other: Skill, metres: [Metre]) { (id, name, group, level, figures, bars, self.metres) = (other.id, other.name, other.group, other.level, other.figures, other.bars, metres) }
+    private init(_ other: Skill, metres: [Metre]) { (id, name, group, level, figures, bars, moving, even, self.metres) = (other.id, other.name, other.group, other.level, other.figures, other.bars, other.moving, other.even, metres) }
 
     private static func common(_ unit: Int) -> [Metre] { Metre.common.filter { $0.unit == unit && $0.beats < 10 && Set($0.groups).count > 1 } }
 
     /// Whether something of it fits into the metre.
     func fits(_ metre: Metre) -> Bool { bars.isEmpty ? figures.contains { figure in metre.plain.parts.contains { $0 <= figure.ticks && (figure.ticks % $0 == 0) && ($0 == 720) == Self.isThree(figure) } } : metres.contains(metre) }
+
+    /// The metre in which it goes from beat to beat: each way of playing it has another one, so that the three together meet them.
+    func metre(_ way: Int) -> Metre { metres[max(0, way - 1) % metres.count] }
+    /// What stands around it on a beat.
+    func plain(_ part: Int) -> Figure { even ?? Figure(part == 720 ? "4." : "4") }
+
+    /// The steps in which it is learned: on each beat where it can begin, on two, wherever it fits, then mixed. Where only two fit into the bar these are all of them, and rests alone make no bar.
+    /// None for a pattern of whole bars, a change of the tempo or of the metre: they come as they are from the beginning.
+    func steps(in metre: Metre) -> [Rhythm.Step] {
+        guard bars.isEmpty, group != .tempo, id != "changing" else { return [] }
+        let parts = metre.plain.parts, places = parts.indices.filter { beat in moving.contains { $0.fits(at: beat, of: parts) } }, most = bar(.all, 0, in: metre).filter(\.isOwn).count
+        return places.map(Rhythm.Step.beat) + (most > 2 ? [.two] : []) + (most > 1 && moving.contains { $0.signs.contains { !$0.isRest } } ? [.all] : []) + [.mixed] + (isAlsoSwung ? [.swung] : [])
+    }
+    /// Eighths off the beat, which jazz has straight and swung. Swing eighths themselves have the bars of the plain ones.
+    private var isAlsoSwung: Bool { ["accents", "dotted", "offbeats", "ties", "syncopes"].contains(id) }
+
+    /// A bar of a step: its own figures in their places, the plain beat elsewhere. Several of them take turns by the `number` of the bar, and so do two places.
+    func bar(_ step: Rhythm.Step, _ number: Int, in metre: Metre) -> [(figure: Figure, isOwn: Bool)] {
+        let parts = metre.plain.parts
+        func own(_ beat: Int, to end: Int) -> [Figure] { moving.filter { $0.fits(at: beat, of: parts) && beat + $0.ticks / parts[beat] <= end } }
+        /// The shortest ones, so that there is room for more.
+        func short(_ beat: Int, to end: Int) -> [Figure] { let all = own(beat, to: end), least = all.map(\.ticks).min(); return all.filter { $0.ticks == least } }
+        var bar: [(figure: Figure, isOwn: Bool)] = [], places: [Int: [Figure]] = [:]
+        switch step {
+        case .beat(let beat): places[beat] = own(beat, to: parts.count)
+        case .two:
+            let pairs = parts.indices.flatMap { first in parts.indices.filter { $0 > first && !short(first, to: $0).isEmpty && !short($0, to: parts.count).isEmpty }.map { (first, $0) } }
+            // Those with a beat between them first.
+            let sorted = pairs.filter { $0.1 - $0.0 > 1 } + pairs.filter { $0.1 - $0.0 == 1 }
+            if let (first, second) = sorted.isEmpty ? nil : sorted[number % sorted.count] { (places[first], places[second]) = (short(first, to: second), short(second, to: parts.count)) }
+        default: for beat in parts.indices { places[beat] = short(beat, to: parts.count) }
+        }
+        var at = 0
+        while at < parts.count {
+            let all = places[at] ?? [], next = all.isEmpty ? plain(parts[at]) : all[number % all.count]
+            bar.append((next, !all.isEmpty))
+            at += next.ticks / parts[at]
+        }
+        return bar
+    }
 
     /// How the tempo changes over so many bars of so many ticks, and the words for it; nothing where it stays.
     func bends(_ bars: Int, of bar: Int, _ bending: Bending = Bending(), by dice: inout Leap.Dice) -> (bends: [Bend], words: [(tick: Int, name: String, part: Double?)]) {
@@ -130,12 +208,12 @@ struct Skill: Identifiable, Hashable {
 
     /// What is played, in plain words.
     var about: String {
-        ["quarters": "notes of one beat and of two", "eighths": "two notes to a beat", "rests": "silences of a whole beat", "sixteenths": "four notes to a beat", "mixed": "one longer and two short notes in a beat", "thirtyseconds": "up to eight notes to a beat",
+        ["quarters": "notes of one beat and of two", "eighths": "two notes to a beat", "rests": "silences of a whole beat", "accents": "even eighths, some of them louder", "accents16": "four even notes to a beat, some of them louder", "accents32": "eight even notes to a beat, some of them louder", "sixteenths": "four notes to a beat", "mixed": "one longer and two short notes in a beat", "thirtyseconds": "up to eight notes to a beat",
          "dotted": "a note of a beat and a half, then a short one", "offbeats": "a rest on the beat, or a note on it and a rest after it", "ties": "a note held into the next beat, which is not struck again", "syncopes": "longer notes that begin between the beats",
          "swing": "long and short in turn instead of two equal notes, as in jazz", "swingoff": "long and short in turn, with notes that begin between the beats", "dotted8": "a long and a very short note in one beat, or the other way round",
          "syncopes16": "longer notes that begin a quarter of a beat after the beat", "rests16": "silences of a quarter of a beat",
-         "compound": "as in 6/8: beats of three eighths", "compoundrests": "as in 6/8, with silences in the beat", "siciliano": "as in 6/8: long, short, middle, the rhythm of a siciliano", "compound16": "as in 6/8, with up to six notes to a beat",
-         "duplets": "as in 6/8, with two or four equal notes in the time of three", "triplets": "three equal notes to a beat", "tripletmixed": "a beat in three parts, with a note of two parts or a silence", "bigtriplets": "three equal notes over two beats",
+         "compound": "as in 6/8: beats of three eighths", "compoundrests": "as in 6/8, with silences in the beat", "compoundaccents": "as in 6/8: three even notes to a beat, some of them louder", "siciliano": "as in 6/8: long, short, middle, the rhythm of a siciliano", "compound16": "as in 6/8, with up to six notes to a beat",
+         "duplets": "as in 6/8, with two or four equal notes in the time of three", "triplets": "three equal notes to a beat", "accents3": "three equal notes to a beat, some of them louder", "accents6": "six equal notes to a beat, with accents in twos or threes", "accents5": "five equal notes to a beat, some of them louder", "accents7": "seven equal notes to a beat, some of them louder", "tripletmixed": "a beat in three parts, with a note of two parts or a silence", "bigtriplets": "three equal notes over two beats",
          "sixes": "sextuplets: six equal notes in one beat", "fives": "quintuplets: five equal notes in one beat", "sevens": "septuplets: seven equal notes in one beat",
          "five4": "bars of five beats: three and two, or two and three", "uneven": "as in 5/8 or 7/8: short and long beats in one bar", "changing": "each bar can have another metre",
          "slower": "the beat gets slower towards the end", "faster": "the beat gets faster towards the end", "atempo": "the beat gets slower, then goes on as at the beginning", "waves": "the beat gets faster, then slower again",
@@ -299,6 +377,8 @@ struct Rhythm: Codable, Equatable {
         return skill == nil && ratio == nil ? nil : (skill, ratio, way)
     }
 
+    /// The steps in which an item is learned: a rhythm on any key. None of two rhythms against each other, on simple notes and in real pieces.
+    static func steps(_ item: String) -> [Rhythm.Step] { split(item).flatMap { own in (1...3).contains(own.way) ? own.skill.map { $0.steps(in: $0.metre(own.way)) } : nil } ?? [] }
     /// How far its way to play is on the way from the written rhythm alone to real pieces.
     static func step(_ item: String) -> Int {
         guard let (_, ratio, way) = split(item) else { return 0 }

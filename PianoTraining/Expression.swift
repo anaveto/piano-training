@@ -155,6 +155,24 @@ struct Expression {
 
     // MARK: Accents
 
+    /// The notes with an accent, by staff and tick: each is louder by so much than the four nearest ones without one in the same hand, by the middle of these.
+    static func accents(_ strokes: [Stroke], at accents: [Set<Int>], least: Double) -> Result {
+        var result = Result()
+        for (staff, ticks) in accents.enumerated() {
+            let own = strokes.filter { $0.staff == staff }, plain = own.filter { !ticks.contains($0.tick) }
+            for stroke in own.sorted(by: { $0.tick < $1.tick }) where ticks.contains(stroke.tick) {
+                let near = plain.sorted { (abs($0.tick - stroke.tick), $0.tick) < (abs($1.tick - stroke.tick), $1.tick) }.prefix(4)
+                if near.isEmpty { continue }
+                result.count += 1
+                if Double(stroke.velocity) - Evenness.median(near.map { Double($0.velocity) }) >= least { result.right += 1 } else {
+                    result.missed.append(Miss(tick: stroke.tick, staff: staff, kind: .soft, text: "accent no louder than the notes around it"))
+                }
+            }
+        }
+        result.text = "accents \(result.right) of \(result.count)"
+        return result
+    }
+
     /// Those with an accent against the others beside them in the same hand, two before and two after. It is told and not judged: pianists strike one in
     /// four of them no harder.
     static func accents(_ strokes: [Stroke]) -> String? {

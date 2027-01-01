@@ -25,7 +25,30 @@ struct RhythmExercise: Codable, Equatable {
     var piece: Extract?, single: Int?
     /// How many bars were asked for; a pattern may need more. Over how many beats a round of one rhythm against another goes, where that is not one.
     var asked: Int?, beats: Int?
-    var swings: Bool { Rhythm.split(item)?.skill?.swings ?? false }
+    /// Which step of its figure it is, by the number in `Rhythm.steps`; nothing for bars of all kinds.
+    var step: Int?
+    /// Straight eighths that are played with swing.
+    var isSwung: Bool?
+    var swings: Bool { isSwung == true || Rhythm.split(item)?.skill?.swings ?? false }
+
+    /// The same bars, now swung.
+    func swung(_ step: Int) -> RhythmExercise {
+        var own = self
+        (own.step, own.isSwung, own.details) = (step, true, details.map { $0 == Rhythm.Step.mixed.name ? Rhythm.Step.swung.name : $0 })
+        return own
+    }
+
+    /// The ticks at which each hand has an accent; nothing where there is none.
+    var accents: [Set<Int>] {
+        if piece != nil { return [] }
+        let begins = sheet.begins, all = (0...1).map { staff in
+            Set(sheet.bars.indices.flatMap { bar in
+                let events = sheet.bars[bar].voices[staff].events
+                return zip(events, Sheet.starts(events, bar: sheet.ticks(of: bar))).filter { $0.0.marks.contains("accent") }.map { begins[bar] + $0.1 }
+            })
+        }
+        return all.allSatisfy(\.isEmpty) ? [] : all
+    }
 
     /// Where the same rhythm begins anew: its beats, of a pattern or two rhythms against each other each time that they come, and its bars where nothing is struck between the beats.
     /// The bars are others each time; a place counted from there comes again in all of them.
@@ -111,8 +134,8 @@ extension Rhythm {
 }
 
 extension Rhythm {
-    /// A rhythm of the skill, mixed with others, the same each time for the same `seed`. `tempo`: beats a minute, in 6/8 dotted quarters.
-    static func exercise(_ skill: Skill, with others: [Skill], in chosen: [Metre], bars count: Int, _ hands: Hands, on: On, key: MusicKey, tempo: Double, seed: Int, bending: Bending = Bending()) -> RhythmExercise {
+    /// A rhythm of the skill, mixed with others, the same each time for the same `seed`. `tempo`: beats a minute, in 6/8 dotted quarters. `step`: the skill's figures have their places in the bar.
+    static func exercise(_ skill: Skill, with others: [Skill], in chosen: [Metre], bars count: Int, _ hands: Hands, on: On, key: MusicKey, tempo: Double, step: Rhythm.Step? = nil, seed: Int, bending: Bending = Bending()) -> RhythmExercise {
         // What is chosen comes in no order.
         var dice = Leap.Dice(state: UInt64(bitPattern: Int64(seed)))
         let open = chosen.filter(skill.fits).sorted { ($0.unit, $0.beats, "\($0.groups)") < ($1.unit, $1.beats, "\($1.groups)") }, others = others.sorted { $0.id < $1.id }
@@ -134,15 +157,29 @@ extension Rhythm {
             let all = tied(zip(bars, own).map { bar, metre in bar.map { events($0, halved: metre.unit == 16) } }, ties, &dice)
             return skill.bars.isEmpty ? zip(all, own).map { parted($0, $1) } : all
         }
+        /// `hand`: with both hands the figure goes from one to the other, and the one that has it not plays the plain beat.
+        func placed(_ step: Rhythm.Step, _ hand: Int?) -> [[Sheet.Event]] {
+            let first = if case .beat(let beat) = step { beat * number } else { 0 }
+            return own.enumerated().map { index, metre in
+                var turn = index
+                return parted(skill.bar(step, first + index, in: metre).flatMap { figure, isOwn -> [Sheet.Event] in
+                    if isOwn { turn += 1 }
+                    guard isOwn, let hand, turn % 2 == hand else { return events(figure, halved: metre.unit == 16) }
+                    let part = Skill.isThree(figure) ? 720 : 480
+                    return (0..<figure.ticks / part).flatMap { _ in events(skill.plain(part), halved: metre.unit == 16) }
+                }, metre)
+            }
+        }
+        func voice(_ hand: Int?) -> [[Sheet.Event]] { step.flatMap { $0.isPlaced ? placed($0, hand) : nil } ?? voice() }
         func beat() -> [[Sheet.Event]] {
             own.map { metre in metre.plain.parts.flatMap { events(Figure($0 == 720 ? "4." : "4"), halved: metre.unit == 16) } }
         }
         let staves: [[[Sheet.Event]]?] = switch hands {
-        case .right: [voice(), nil]
-        case .left: [nil, voice()]
-        case .beatLeft: [voice(), beat()]
-        case .beatRight: [beat(), voice()]
-        case .both: skill.bars.isEmpty ? [voice(), voice()] : [voice(), beat()]
+        case .right: [voice(nil), nil]
+        case .left: [nil, voice(nil)]
+        case .beatLeft: [voice(nil), beat()]
+        case .beatRight: [beat(), voice(nil)]
+        case .both: skill.bars.isEmpty ? [voice(0), voice(1)] : [voice(nil), beat()]
         }
         var sheet = Sheet()
         for (index, metre) in own.enumerated() {
@@ -156,8 +193,8 @@ extension Rhythm {
         put(&sheet, on, key)
         let way = hands.alone != nil ? 1 : hands == .both && skill.bars.isEmpty ? 3 : 2, item = "\(skill.id):\(way)"
         let (bends, words) = skill.bends(number, of: first.ticks, bending, by: &dice)
-        var out = RhythmExercise(item: item, title: name(item)!, details: [skill.id == "changing" ? "" : first.name, metre.tempo(sheet.tempo)].filter { !$0.isEmpty },
-                                 sheet: sheet, hand: hands.alone, on: on, level: skill.level, metre: metre, bends: bends, words: words.map { .init(tick: $0.tick, name: $0.name, part: $0.part) }, share: isThree ? 1.5 : 1)
+        var out = RhythmExercise(item: item, title: name(item)!, details: [step?.name ?? "", skill.id == "changing" ? "" : first.name, metre.tempo(sheet.tempo)].filter { !$0.isEmpty },
+                                 sheet: sheet, hand: hands.alone, on: on, level: skill.level, metre: metre, bends: bends, words: words.map { .init(tick: $0.tick, name: $0.name, part: $0.part) }, share: isThree ? 1.5 : 1, isSwung: step == .swung ? true : nil)
         var starts: [Int] = [], strong: [Int] = [], tick = 0
         // A pattern may have begun with its second bar.
         if turn > 0 { starts.append(-turn * first.ticks) }
@@ -209,7 +246,7 @@ extension Rhythm {
             var pitch = any, length = sign.length
             pitch.isTied = sign.isTied
             if halved { length.type *= 2 }
-            return Sheet.Event(pitches: sign.isRest ? [] : [pitch], length: length)
+            return Sheet.Event(pitches: sign.isRest ? [] : [pitch], length: length, marks: sign.isAccented ? ["accent"] : [])
         }
     }
 
@@ -221,13 +258,7 @@ extension Rhythm {
             var bar: [Figure] = [], at = 0, isGood = false
             while at < parts.count {
                 let part = parts[at], long = Figure(part == 720 ? "4." : "4")
-                func fits(_ figure: Figure) -> Bool {
-                    let count = figure.ticks / part
-                    guard Skill.isThree(figure) == (part == 720), figure.ticks % part == 0, at + count <= parts.count, parts[at..<at + count].allSatisfy({ $0 == part }) else { return false }
-                    // What lasts two beats begins on the first or third one.
-                    return at % count == 0 || parts.count % 2 != 0
-                }
-                let own = main.filter(fits), rest = others.filter(fits)
+                let own = main.filter { $0.fits(at: at, of: parts) }, rest = others.filter { $0.fits(at: at, of: parts) }
                 let isMain = !own.isEmpty && (rest.isEmpty || Int.random(in: 0..<10, using: &dice) < 7)
                 let next = ends && at == parts.count - 1 && at > 0 ? long : isMain ? own.randomElement(using: &dice)! : rest.randomElement(using: &dice) ?? long
                 if isMain, next != long || main.contains(long) { isGood = true }

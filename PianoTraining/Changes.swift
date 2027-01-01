@@ -16,7 +16,8 @@ enum Effect: Int, Comparable {
         (.made, "options.hands options.transposes options.shift options.into keyCount keyRange"),
         (.next, "once replayDone replayMost gap gapSame countsFree push clean tries goalDays stuckTurns partTurns stuckDays options.shaded"),
         (.none, "options.hidesPlayed options.hideBeats countWait ahead autoAhead weakBeat betweenBeat showsBar cursor scroll showsTask scoresBars saysWhy rightColor offColor wrongColor noteColors lineSize staffSize waitForPedal pedal firstWait motion hidden homeOpen correctsScans"),
-        (.none, "practiceLow practiceHigh practiceBlock practiceCheckUp practiceLength practiceWithout practiceWithoutAreas leavesAreas practiceNew practiceBreak practiceCard placeShare mostKeys plan.between plan.round plan.technique plan.pieces plan.reading plan.improvising plan.ear plan.theory plan.rhythm"),
+        (.none, "practiceLow practiceHigh practiceBlock practiceCheckUp practiceLength practiceWithout practiceWithoutAreas leavesAreas practiceNew practiceBreak practiceCard placeShare mostKeys plan.between plan.round plan.others plan.together plan.technique plan.pieces plan.reading plan.improvising plan.ear plan.theory plan.rhythm"),
+        (.none, "pieces.over pieces.days pieces.growth pieces.rest pieces.restGrowth pieces.slowest pieces.right pieces.section pieces.overlap pieces.start pieces.bars pieces.longer pieces.step pieces.above"),
         (.none, "practiceBack errors readings leftButton rightButton alsoPedal alsoLeft alsoRight verdictNear otherBreak breakLength noticeSeconds noticeHolds"),
         // Without a part where nothing is played by chord symbols or heard first; the trainings that have it name it below.
         (.none, "exact playsBass listens showsNew"),
@@ -65,7 +66,7 @@ enum Effect: Int, Comparable {
         .spare: words([(.made, "autoSpare spare.step spare.listens spare.isFree tempo"), (.choice, "spare.music spare.levelLow spare.levelHigh spare.reading spare.keys"),
                        (.next, "spare.beats spare.wrong spare.easier handReach spareOrder spareRule"), (.none, "strict fermatas")]),
         // The options of Pieces come as those of the exercise; tempo, hands and the way of a piece by itself are chosen where it is opened.
-        .passages: words([(.made, "playing.shade"), (.choice, "playing.apart playing.within playing.heart"), (.rules, "playing.isStrict"), (.next, "playing.practice playing.slowest playing.made playing.varied passageOrder passageRule"),
+        .passages: words([(.made, "playing.shade"), (.choice, "pieces.apart playing.within playing.heart"), (.rules, "playing.isStrict"), (.next, "playing.practice playing.slowest playing.made playing.varied passageOrder passageRule"),
                           (.none, "playing.options playing.tempo playing.isFree playing.repeats playing.asPrinted playing.pushes playing.numbers")]),
         // Improvisation makes the key that stands open again by the new settings (Soloist.swift).
         .solo: words([(.made, "autoSolo solo.tempo"), (.choice, "solo.progressions solo.ways solo.keys solo.songs solo.songKeys chordSource solo.chosen"),
@@ -84,7 +85,7 @@ extension Settings {
     var values: [(path: String, value: any Equatable)] {
         Mirror(reflecting: self).children.flatMap { child -> [(String, any Equatable)] in
             let name = child.label!
-            guard ["options", "reading", "technique", "rhythm", "harmony", "leads", "transposing", "playing", "solo", "heard", "byEar", "shifted", "theory", "spare", "plan", "others", "fingering"].contains(name) else { return [(name, child.value as! any Equatable)] }
+            guard ["options", "reading", "technique", "rhythm", "harmony", "leads", "transposing", "playing", "solo", "heard", "byEar", "shifted", "theory", "spare", "plan", "pieces", "others", "fingering"].contains(name) else { return [(name, child.value as! any Equatable)] }
             return Mirror(reflecting: child.value).children.map { ("\(name).\($0.label!)", $0.value as! any Equatable) }
         }
     }

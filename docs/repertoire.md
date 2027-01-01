@@ -38,13 +38,14 @@ Its lists, its scores and its notes for the search are files that are not in thi
 
 ## Step by step
 
-"Step by step" at the top of a piece leads through learning it.
+"Step by step" at the top of a piece leads through learning it, in cycles and with both hands together. Every step can be taken at any time.
 
-1. Two readings in the player's own tempo.
-2. Sections with the metronome, faster when they are clean. The app proposes them by the phrases, and they can be changed. A section is firm after three right times in a row, and done when the first try on a later day is right as well.
-3. The joins from one section into the next.
-4. The whole piece with the metronome.
-5. The whole piece, free. After it a curve shows the tempo bar by bar.
+1. The first cycle: the whole piece in the player's own tempo, then each section.
+2. Each later cycle: the whole piece in the player's own tempo, then once with the metronome at the tempo just played, at least half and at most that of the piece. Then come the sections that had a mistake in that run.
+3. With more than 95 % of the notes right with the metronome the piece is put away. It comes back after 7 days, then after 14, 28 and so on, for one more cycle each time.
+4. Otherwise other pieces have their turn first: one cycle of another piece, then two, then four.
+
+A section has four bars; one bar left over at the end joins the last four. It is played with about half a bar more before and after it, so that the way into the next one is practised, too. No note is cut. A section goes as every exercise does: first in free tempo, then with the metronome, faster when it is clean, up to the tempo of the piece. The sections can be changed. A curve shows the tempo of the last run in free tempo, bar by bar.
 
 Bars are numbered as in print: an upbeat has no number. The number stands at the beginning of each line, on the page and in print; Options has every bar, or none. Fingerings stand above the right hand and below the left one, unless the file places them. Repeats, endings and changes of tempo are not played yet.
 

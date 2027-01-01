@@ -252,7 +252,7 @@ extension Sheet {
 
 extension Work {
     /// What can be played of it without choosing each bar: up to the end of each section, and what is played now.
-    func parts(_ now: Range<Int>) -> [Range<Int>] { Set(sections.map { 0..<$0.upperBound } + [now]).sorted { ($0.lowerBound, $0.upperBound) < ($1.lowerBound, $1.upperBound) } }
+    @MainActor func parts(_ now: Range<Int>) -> [Range<Int>] { Set(sections.map { 0..<$0.upperBound } + [now]).sorted { ($0.lowerBound, $0.upperBound) < ($1.lowerBound, $1.upperBound) } }
 }
 
 /// How a piece is performed: how far, and by heart or not.
