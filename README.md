@@ -1,10 +1,10 @@
 # Piano Training
 
-Piano Training is an iPad app for people who learn or play the piano. The app shows or plays something, you play it on a connected digital piano, and the app shows which notes were right and what was wrong with the others.
+Piano Training is an iPad app for people who learn or play the piano. The app shows or plays something, you play it on a digital piano connected to the iPad, and it shows which notes were right and what was wrong with the others.
 
-Its fourteen trainings go from the names of the keys to difficult bars of your own pieces. The Repertoire page helps you find, learn and print pieces.
+Its fourteen trainings go from key names to difficult bars of your pieces. The Repertoire page helps you find, learn and print pieces.
 
-![The home page: a large button "Automatic practice", below it the fourteen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
+![The home page: a large button "Automatic practice", below it the fourteen trainings, Free play and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
 This page describes version 36.7 (January 2027). The results in the pictures are made up.
 
@@ -12,7 +12,7 @@ This page describes version 36.7 (January 2027). The results in the pictures are
 
 - An iPad with iPadOS 18 or later.
 - A digital piano or keyboard with MIDI, connected by Bluetooth or cable. 25 keys are enough: what needs more [waits for a larger keyboard](docs/trainings.md#keyboards). An acoustic piano alone does not work. Without one you can only practise questions answered by tapping.
-- A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account you repeat this every 7 days; your progress stays.
+- A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account you must repeat this every 7 days; your progress stays.
 - For Sight reading, Leaving notes out, Lead sheets and Repertoire, files that are not here, because part of the music is under copyright. You can [make them](docs/music-files.md), except those of Repertoire.
 
 ## The trainings
@@ -34,7 +34,7 @@ This page describes version 36.7 (January 2027). The results in the pictures are
 
 - **Chord notation.** You play the chord of a symbol such as Cm7: 80 kinds, the most frequent first.
 - **Progressions.** Chord sequences from songs, blues and jazz, in every key.
-- **Keys, intervals, analysis.** Written questions, answered on the piano, from the names of keys to chords in real pieces.
+- **Keys, intervals, analysis.** Written questions, answered on the piano, from key names to chords and keys in real pieces.
 
 **Technique**
 
@@ -44,7 +44,7 @@ This page describes version 36.7 (January 2027). The results in the pictures are
 **Making music**
 
 - **Improvisation.** You copy short ideas, change them, then play your own, at last over whole songs.
-- **Free play.** You hear whatever you play from the iPad, and see its notes and chords.
+- **Free play.** You hear what you play from the iPad, and see its notes and chords.
 
 **Pieces**
 
@@ -60,8 +60,8 @@ This page describes version 36.7 (January 2027). The results in the pictures are
 
 One tap, and the app leads you through the trainings.
 
-- At first each training checks what you know.
-- Each training has a few minutes a day, on its weakest area. Then come the bars you added, and sight reading, playing by ear and improvisation for as long as you like.
+- The first time, a training begins with a check-up of what you know.
+- Each training has a few minutes a day, on your weakest area. Then come the bars you added, and sight reading, playing by ear and improvisation for as long as you like.
 - Each exercise begins with an ungraded practice round.
 - Scales and exercises, rhythms and your pieces must be perfect before they get faster. Elsewhere the difficulty changes so that you get 80 to 90% right.
 
@@ -73,7 +73,7 @@ One tap, and the app leads you through the trainings.
 
 ## Repertoire
 
-Without its files, which are not here, you can still learn and print your own pieces.
+Without [its files](#what-you-need) you can still learn and print your own pieces.
 
 - **Find.** 43,700 piano pieces with their level. The app suggests short ones for your weakest areas.
 - **Learn and print.** 2,270 have a score in the app.

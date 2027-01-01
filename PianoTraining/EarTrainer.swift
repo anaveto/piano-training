@@ -72,7 +72,8 @@ final class EarTrainer: Asking {
     var awaitsKey: Bool { part == .rows && rows.awaitsKey }
     func done() { rows.done() }
     var asksAgain: Bool { part == .rows && rows.asksAgain }
-    var willAskAgain: Bool? { part == .rows ? rows.willAskAgain : nil }
+    /// A whole tune, and what is played in one's own way, is heard again after a mistake, and not when the pedal asks for it.
+    var willAskAgain: Bool? { switch part { case .notes: nil; case .short: short.question == nil ? nil : false; case .rows: rows.willAskAgain } }
     func replay() { rows.replay() }
     var strays: Int { notes.strays + short.strays + rows.strays }
     /// In a pause, unless the question that waits there was missed.

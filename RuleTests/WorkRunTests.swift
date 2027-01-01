@@ -118,6 +118,19 @@ import Testing
     }
     nonisolated static let easiest = #"{"options":{},"autoByEar":false,"byEar":{"isFree":false,"kinds":["melody"],"chosen":["melody:1"]}}"#
 
+    /// A whole tune is heard again after a mistake, not when the pedal asks for it: there the pedal pauses, and the pause says so.
+    @Test(.enabled(if: LeadBook.isThere, "this copy of the app has no tunes")) func inAWholeTuneByEarThePedalPauses() async throws {
+        let tune = try #require(WholeTunes.all.first).id, desk = try Bench(.byEar, #"{"options":{},"autoByEar":false,"byEar":{"kinds":["whole"],"chosen":["whole:\#(tune)"]}}"#)
+        desk.pedal()
+        await desk.go(1)
+        desk.button()
+        #expect(desk.sign == .start(sparesRight: false, hearsAgain: false))
+        desk.button()
+        await desk.go(1)
+        desk.pedal()
+        #expect(!desk.run.running)
+    }
+
     @Test(arguments: [Act.left, .right], asked + played) func theOtherTwoPedalsDoNothingWithoutAVerdict(_ act: Act, _ subject: Subject) throws {
         let desk = try Bench(subject)
         #expect(!desk.run.act(act, pressed: 66, desk.around))
