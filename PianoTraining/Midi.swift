@@ -85,7 +85,7 @@ final class Midi: NSObject {
             Store.shared.settings.adopt(used, most: most)
             let now = Store.shared.settings
             // The first page tells what comes next. What is still being set up at the start is waited for.
-            if (now.keyCount, now.mostKeys, now.practiceWithout, now.practiceWithoutAreas) != (before.keyCount, before.mostKeys, before.practiceWithout, before.practiceWithoutAreas) {
+            if (now.room, now.mostKeys, now.practiceWithout, now.practiceWithoutAreas) != (before.room, before.mostKeys, before.practiceWithout, before.practiceWithoutAreas) {
                 Task { @MainActor in Courses.shared.adopt(Store.shared.settings) }
             }
             if !now.room.isWhole { Task { @MainActor in Library.shared.measure() } }

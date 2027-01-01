@@ -104,6 +104,29 @@ import Testing
         try await end(app)
     }
 
+    /// A lowest and a highest key are set by hand beside the number of keys, and hold at once; without them all keys count again.
+    @Test func aPartOfTheKeysIsSet() async throws {
+        let app = try await bare()
+        Drawn.step("add S")
+        try await app.see("New keyboard: SMK25Mini", within: long)
+        try await app.tap("Pair")
+        try await app.see("SMK25Mini, Connected", within: long)
+        try await app.tap("Settings")
+        try await app.tap("Sound and keyboard")
+        try await app.turn("Only a part of the keys")
+        #expect(Store.shared.settings.room == Room(keys: 25))
+        try await app.choose("D3", from: "Lowest key")
+        try await app.wait(5, "the lowest key is not taken") { Store.shared.settings.room.range == 50...72 }
+        try await app.choose("A4", from: "Highest key")
+        try await app.wait(5, "the highest key is not taken") { Store.shared.settings.room.range == 50...69 }
+        picture(app, "a part of the keys")
+        try await app.turn("Only a part of the keys")
+        #expect(Store.shared.settings.room == Room(keys: 25) && Keyboards.shared.book.current?.only == nil)
+        try await app.tap("Done")
+        try await app.wait(5, "the menu does not close") { app.drawn.window.rootViewController?.presentedViewController == nil }
+        try await end(app)
+    }
+
     /// Where the app sounds and what Automatic practice takes are set for each, and come with it.
     @Test func eachHasItsSettings() async throws {
         let app = try await bare()
