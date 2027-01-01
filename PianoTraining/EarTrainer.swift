@@ -120,6 +120,7 @@ final class EarTrainer: Asking {
     }
 
     var gone: String? { notes.gone ?? short.gone }
+    var isOut: Bool { short.isOut }
     func stop() {
         halt()
         // Left before the player's verdict: a row counts all the same, as the others do.
@@ -130,7 +131,7 @@ final class EarTrainer: Asking {
         next = nil
     }
     func key(_ note: Int, _ down: Bool) {
-        if down, gone != nil, turn != .listen { (notes.gone, short.gone) = (nil, nil) }
+        if down, gone != nil, !isOut, turn != .listen { (notes.gone, short.gone) = (nil, nil) }
         // A key may go up when another one asks already.
         if !down, part != .short { short.key(note, false) }
         switch part { case .notes: notes.key(note, down); case .short: short.key(note, down); case .rows: break }

@@ -19,8 +19,15 @@ for (( n = 1; n <= $#wanted; n++ )); do
   own=$(python3 -I - "${wanted[n]#*/}" "$here"/../RuleTests/*.swift <<'END'
 import re, sys
 for name in sys.argv[2:]:
-    found = re.search(r"func " + re.escape(sys.argv[1]) + r"\(([^)]*)\)", open(name).read())
-    if found: print("(" + "".join((part.split(":")[0].split() + ["_"])[0] + ":" for part in found[1].split(",") if ":" in part) + ")"); break
+    text = open(name).read(); found = re.search(r"func " + re.escape(sys.argv[1]) + r"\(", text)
+    if not found: continue
+    # An argument may be a pair with names of its own: those are not asked for.
+    depth, own = 0, ""
+    for sign in text[found.end():]:
+        if sign == ")" and depth == 0: break
+        depth += (sign in "([") - (sign in ")]")
+        if depth == 0: own += sign
+    print("(" + "".join((part.split(":")[0].split() + ["_"])[0] + ":" for part in own.split(",") if ":" in part) + ")"); break
 END
 )
   [[ -n $own ]] || { print "NO SUCH TEST: $wanted[n]"; exit 1 }
@@ -62,4 +69,6 @@ ended=(${(f)"$(for l in $logs; do awk '/^Failing tests:/ { on = 1; next } !NF { 
 (( ! $#ended )) || { print "ENDED THE PROGRAM: $ended"; bad=1 }
 print "$(cat $logs | grep '✔ Test ' | grep -vc '✔ Test run with') passed, $(( $#ended + $(cat $logs $hangs | sed -nE 's/.*✘ Test ([^ (]+\([^)]*\)).*/\1/p' | sort -u | wc -l | tr -d ' ') )) failed; built in $(( built - began )) s, run in $(( $(date +%s) - built )) s"
 grep -q '✔ Test \|✘ Test ' $logs || { print "NO TEST WAS RUN"; bad=1 }
+# Beside others that ran, one whose name xcodebuild does not know would be missed by nobody.
+for one in ${(M)wanted:#*/*\(*}; do cat $logs | grep -qF "Test ${one#*/}" || { print "NOT RUN: $one"; bad=1 }; done
 exit $bad

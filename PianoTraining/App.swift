@@ -886,6 +886,7 @@ extension View {
 /// Whether it was right, what to do now, "Skip" and "I don't know". They give their place to the sign of the pedal.
 struct Prompt: View {
     @Environment(\.sign) private var sign
+    @Environment(\.gone) private var gone
     let text: String
     let correct: Bool?
     /// In a check-up "I don't know" is the way on.
@@ -903,6 +904,7 @@ struct Prompt: View {
     private func button(_ name: String, _ isThere: Bool, _ action: @escaping () -> Void) -> some View {
         Button(name, action: action).buttonStyle(.tall).font(.title3).fixedSize().opacity(isThere ? 1 : 0).disabled(!isThere).accessibilityHidden(!isThere)
     }
+    private var said: String { gone.map { text == " " ? $0 : "\($0) \(text)" } ?? text }
     private var unknown: some View { button("I don’t know", isOpen, pass) }
     private var next: some View { button("Skip", !isCheckUp, skip) }
 
@@ -922,7 +924,7 @@ struct Prompt: View {
             }
             HStack(spacing: 8) {
                 if let replay { AgainButton(action: replay) }
-                Text(text).font(.title2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6)
+                Text(said).font(.title2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(gone == nil ? 2 : 3).minimumScaleFactor(0.6)
             }
         }
         // As high as the panel for the player's own verdict with a line above it, so that it covers no notes.
