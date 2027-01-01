@@ -206,7 +206,7 @@ struct EngravedPage {
             /// Of a triplet or the like: so many in the time of so many, and how long this one is, so that all of them come out even.
             var actual = 1, normal = 1, own: Int?
             var ticks: Int { own ?? plain }
-            var plain: Int { isBar ? 0 : 1920 / max(1, type) * ((2 << dots) - 1) / (1 << dots) / (type == 0 ? 1 : 1) * (type == 0 ? 2 : 1) }
+            var plain: Int { isBar ? 0 : 1920 / max(1, type) * ((2 << dots) - 1) / (1 << dots) * (type == 0 ? 2 : 1) }
         }
         let ink: EngravedInk, staves: [Staff], before: System?, metre: Sheet.Time?
         let gap: Double
@@ -456,7 +456,7 @@ struct EngravedPage {
                     items.append(Item(heads: stack, rest: nil, staff: own.staff, x: own.glyph.x, isUp: nil, type: own.kind, dots: dots(right + 1.3 * gap, places, staves[own.staff]), place: places.reduce(0, +) / Double(places.count), isGrace: false))
                     continue
                 }
-                items.append(Item(heads: [index], rest: nil, staff: own.staff, x: own.glyph.x, isUp: nil, type: own.kind > 1 ? own.kind : own.kind, dots: dots(own.glyph.x + 1.3 * gap, [Double(own.place)], staves[own.staff]), place: Double(own.place), isGrace: false))
+                items.append(Item(heads: [index], rest: nil, staff: own.staff, x: own.glyph.x, isUp: nil, type: own.kind, dots: dots(own.glyph.x + 1.3 * gap, [Double(own.place)], staves[own.staff]), place: Double(own.place), isGrace: false))
                 if own.kind > 1 { say(own.glyph.x, "a head without a stem") }
             }
             for glyph in glyphs {
@@ -745,7 +745,7 @@ struct EngravedPage {
                 if !signs.isEmpty { own.bar.signs = signs }
                 out.bars.append(own.bar)
                 out.edges.append((own.from, own.to))
-                out.columns.append(own.columns.map { ($0.x, $0.tick) })
+                out.columns.append(own.columns.map { ($0.x, $0.tick) })   // no fault: only tools/engraved.swift reads them
             }
             for (x, text) in said { out.doubts.append((out.edges.firstIndex { x < $0.to } ?? max(0, out.edges.count - 1), text)) }
             return out

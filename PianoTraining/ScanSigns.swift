@@ -362,7 +362,7 @@ struct ScanSigns {
 
     /// Two lines that meet at one end.
     private mutating func hairpins() {
-        let strokes = joined(chains(isOutside: true), gap: 2.5, isStraight: true).filter { stroke in stroke.length >= 1.2 * u && abs(stroke.to.y - stroke.from.y) < 0.35 * stroke.length && abs(stroke.bulge.high) < 0.2 * u + 0.006 * stroke.length && !boxes.contains { $0.minX < stroke.from.x + 0.3 * stroke.length && stroke.to.x - 0.3 * stroke.length < $0.maxX && $0.minY < stroke.from.y && stroke.from.y < $0.maxY } }
+        let strokes = joined(chains(isOutside: true), gap: 2.5, isStraight: true).filter { stroke in abs(stroke.to.y - stroke.from.y) < 0.35 * stroke.length && abs(stroke.bulge.high) < 0.2 * u + 0.006 * stroke.length && !boxes.contains { $0.minX < stroke.from.x + 0.3 * stroke.length && stroke.to.x - 0.3 * stroke.length < $0.maxX && $0.minY < stroke.from.y && stroke.from.y < $0.maxY } }
         for (i, a) in strokes.enumerated() {
             for (j, b) in strokes.enumerated() where i != j {
                 let from = max(a.from.x, b.from.x), to = min(a.to.x, b.to.x)
