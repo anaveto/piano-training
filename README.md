@@ -1,10 +1,10 @@
 # Piano Training
 
-Piano Training is an iPad app for people who learn or play the piano. The app shows or plays something, you play it on a digital piano connected to the iPad, and the app shows which notes were right and what was wrong with the others.
+Piano Training is an iPad app for people who learn or play the piano. The app shows or plays something, you play it on a digital piano connected to the iPad, and it shows which notes were right and what was wrong with the others.
 
 Its twelve trainings go from the names of the keys to difficult bars of your own pieces. The Repertoire page helps you find, learn and print pieces.
 
-![The home page: a large button "Automatic practice", below it the twelve trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
+![The home page: a large button "Automatic practice", below it the twelve trainings, Free play and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
 This page describes version 36.7 (January 2027). The results in the pictures are made up.
 
@@ -12,7 +12,7 @@ This page describes version 36.7 (January 2027). The results in the pictures are
 
 - An iPad with iPadOS 18 or later.
 - A digital piano or keyboard with MIDI, connected by Bluetooth or cable. 25 keys are enough: what needs more [waits for a larger keyboard](docs/trainings.md#keyboards). An acoustic piano alone does not work. Without one you can only practise questions answered by tapping.
-- A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account you have to repeat this every 7 days; your progress stays.
+- A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account you must repeat this every 7 days; your progress stays.
 - For Sight reading, Lead sheets and Repertoire, files that are not here, because part of the music is under copyright. You can [make those for the first two](docs/music-files.md).
 
 ## The trainings
@@ -32,7 +32,7 @@ This page describes version 36.7 (January 2027). The results in the pictures are
 
 - **Chord notation.** You play the chord that a symbol, such as Cm7, stands for. There are 80 kinds, the most frequent first.
 - **Progressions.** Chord sequences from songs, blues and jazz, in every key.
-- **Keys, intervals, analysis.** Written questions, answered on the piano, from the names of the keys to chords and keys in real pieces.
+- **Keys, intervals, analysis.** Written questions, answered on the piano, from key names to chords and keys in real pieces.
 
 **Technique**
 
@@ -42,7 +42,7 @@ This page describes version 36.7 (January 2027). The results in the pictures are
 **Making music**
 
 - **Improvisation.** The app plays bass and chords, and you make up a line over them, first with two notes, later with scales.
-- **Free play.** You hear whatever you play from the iPad, and see its notes and chords.
+- **Free play.** You hear what you play from the iPad, and see its notes and chords.
 
 **Pieces**
 
@@ -58,11 +58,11 @@ This page describes version 36.7 (January 2027). The results in the pictures are
 
 One tap, and the app leads you through the trainings.
 
-- The first time, a training begins with a check-up of what you know.
-- Each training has a few minutes a day, on your weakest area in it. Then come the bars that you added, and sight reading, playing by ear and improvisation for as long as you like.
+- At first, each training checks what you know.
+- Each training has a few minutes a day, on your weakest area. Then come the bars you added, and sight reading, playing by ear and improvisation for as long as you like.
 - Each exercise begins with an ungraded practice round.
-- "Too easy" and "Too hard" stand beside everything: one press, and the next harder step or the one before comes.
-- Scales and exercises, rhythms and your pieces have to be perfect before they get faster. Elsewhere the difficulty changes so that you get 80 to 90% right.
+- "Too easy" and "Too hard" beside each exercise change what comes next.
+- Scales and exercises, rhythms and pieces must be perfect before they get faster. Elsewhere 80 to 90% should be right.
 
 | ![Notes and chords by ear: the staff with the keys that were struck, all green, and below it the four chords, D, A, Bm, G, and 100% right](docs/pictures/question.png) | ![Statistics: a bar chart of the practice time of seven days in the colors of the trainings, and below it the total time, the days with practice and the days in a row](docs/pictures/statistics.png) |
 | --- | --- |
@@ -72,7 +72,7 @@ One tap, and the app leads you through the trainings.
 
 ## Repertoire
 
-This page needs files that are not here. Without them you can still learn and print your own pieces.
+Without [its files](#what-you-need) you can still learn and print your own pieces.
 
 - **Find.** 43,700 piano pieces with their level. The app suggests short ones for your weakest areas.
 - **Learn and print.** 2,270 of them have a score in the app.

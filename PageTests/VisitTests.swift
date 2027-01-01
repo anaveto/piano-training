@@ -32,4 +32,33 @@ import Testing
         await withKnownIssue { try await app.wait(1, "what the app did after its work") { isDone } }
         try await app.close()
     }
+
+    /// A page that comes stands there at once and nothing on it moves, but it is not through yet: until then a touch goes to the page that is left, and is lost. It is not at rest before.
+    @Test func aPageThatStillComes() async throws {
+        let drawn = Drawn(Text("The page before"), Drawn.upright), slow = Slow(), next = UIHostingController(rootView: Button("Next") {})
+        (next.modalPresentationStyle, next.transitioningDelegate) = (.custom, slow)
+        UIView.setAnimationsEnabled(true)
+        defer { UIView.setAnimationsEnabled(false) }
+        drawn.window.rootViewController!.present(next, animated: true)
+        try await drawn.settle()
+        #expect(slow.isThrough)
+        #expect(drawn.controls.map(\.name) == ["Next"])
+        drawn.close()
+    }
+
+    /// Puts the next page there at once, and says a second later that it has come.
+    private final class Slow: NSObject, UIViewControllerTransitioningDelegate, UIViewControllerAnimatedTransitioning {
+        private(set) var isThrough = false
+        func animationController(forPresented presented: UIViewController, presenting: UIViewController, source: UIViewController) -> (any UIViewControllerAnimatedTransitioning)? { self }
+        func transitionDuration(using context: (any UIViewControllerContextTransitioning)?) -> TimeInterval { 1 }
+        func animateTransition(using context: any UIViewControllerContextTransitioning) {
+            let page = context.view(forKey: .to)!
+            page.frame = context.containerView.bounds
+            context.containerView.addSubview(page)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {   // fixed wait: it is the slow change of page
+                self.isThrough = true
+                context.completeTransition(true)
+            }
+        }
+    }
 }
