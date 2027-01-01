@@ -39,9 +39,35 @@ The author's copy of the app holds about 72,000 extracts from 10,000 pieces for 
 
 ## Whole pieces for Sight reading: NAME.wholes
 
-- The whole scores of the pieces that the extracts come from, each once, as MusicXML. `tools/sight-reading/make-wholes.py` makes it from the same files as the extracts. A ready score of a `.pieces` file is only named there.
-- One record of 36 bytes for each movement that may come: its bars, its length at full tempo with the repeats and with each bar once, metre, difficulties, how far each hand goes, and its level in each of the 15 keys. That level is the mean over its windows of four bars.
-- Scores of any length are in it. "Longest whole piece" only decides what comes.
+- Whole scores of the pieces that the extracts come from, and a record of each movement that Sight reading may ask for: where it stands, how long it takes at the full tempo with its repeats and with each bar once, its level in every key, its metre, and which keys each hand needs. A ready score (`.pieces`) is named there and not stored again.
+- `tools/sight-reading/make-wholes.py` makes the file from the same MusicXML files as the extracts, and with the same model for the levels. `tools/sight-reading/movements.swift` is the app's own reading of a score: the tool asks it for the movements, their order and their length.
+- A record gets each movement that is whole and for two hands. Titles such as “excerpt” or “theme from”, scores that break off, technical exercises and a second edition of the same piece get none; their scores are there to be looked up all the same.
+- The full tempo is the one on the page. Without one it comes from the tempo word, by the table of MuseScore, or else from the marked pieces of the same style and metre. Programs write 120 or 80 by themselves where nobody gave a tempo; such a number counts as none.
+- Scores of any length are in it. “Longest whole piece” only decides what comes.
+- `tools/test_wholes.py` tests these rules with made-up scores.
+
+Little-endian: "SRW1", UInt32 number of movements, UInt32 offset of the names, UInt32 their length. Then 36 bytes for each movement:
+
+| At | Type | What |
+| --- | --- | --- |
+| 0, 2, 4 | UInt16 | the work's place in the names, the movement's first bar from 0, its bars |
+| 6 | UInt16 | as in NAME.scores: 0 to 9 difficulties, 13 and 14 swing, 15 the metre changes inside |
+| 8, 10 | UInt16 | tenths of a second at the full tempo, with the repeats and with each bar once; 65535: that or more |
+| 12, 13 | UInt8 | beats, beat type; 0: no metre |
+| 14 | UInt8 | bit 0 minor; the other bits the widest chord of one hand in half steps |
+| 15 | UInt8 | signature of the first bar, sharps + 7 |
+| 16 to 19 | UInt8 | lowest and highest key of the right hand, of the left hand; 127 and 0 without notes |
+| 20 | UInt8 | 25 x (the level that nine of ten stretches of four bars do not pass, less the mean), in the movement's own key |
+| 21 to 35 | UInt8 | 25 x the level in each of the 15 keys, from seven flats to seven sharps, the mean over its stretches of four bars; 255: the movement does not lie on the keyboard there |
+
+Then the scores as in a `.pieces` file, each LZMA (xz); of a song the piano's part, with the singers' notes as “key:start:end” in the attribute `sung`, 480 to a quarter. Then the names, JSON, xz: a list of {id, title, composer, style, collection, kind, source, licence, offset, length}, and where a work needs them:
+
+- `shelf` and `entry`, with offset and length 0: the score stands in that `.pieces` file;
+- `tempos`, {bar from 0: quarters a minute}: a tempo from this bar on that the app does not find in the score;
+- `numbers`, [[number, index], …]: from each bar number of an extract on, the place of that bar in the score, from 0. Without it the place is the number less one;
+- `places`, {line: index}: the same for single extracts, by their place in the text of their piece, where the number leads elsewhere: in a file that counts from 1 again in each movement, or gives a bar no number.
+
+A file above 95 MB goes on in `NAME-2.wholes`, with names of its own.
 
 ## Exercises for Sight reading: Bach-2.bank to Bach-10.bank
 

@@ -7,6 +7,8 @@ OUT.pieces: "PCS1", the length of the list, the list as JSON (id, title, compose
 without line breaks, packed with LZMA (xz) for iOS's own unpacker."""
 import json, lzma, pathlib, re, struct, sys
 import xml.etree.ElementTree as ET
+sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
+import lean
 
 names, folder, out = json.load(open(sys.argv[1])), pathlib.Path(sys.argv[2]), sys.argv[3]
 found, seen = [], {}
@@ -14,17 +16,7 @@ for i, name in enumerate(names):
     file = folder / f"{i:04}.musicxml"
     if not file.exists():
         continue
-    root = ET.parse(file).getroot()
-    # What the app does not read: places on the page, sounds, breaks.
-    for parent in root.iter():
-        for child in list(parent):
-            if child.tag in ("print", "defaults", "credit", "lyric", "harmony", "encoding", "supports", "stem"):
-                parent.remove(child)
-        for key in [k for k in parent.attrib if k.startswith(("default-", "relative-", "font-")) or k in ("width", "color", "placement", "bracket")]:
-            del parent.attrib[key]
-        if parent.text and not parent.text.strip():
-            parent.text = None
-        parent.tail = None
+    root = lean.lean(ET.parse(file).getroot())
     if isinstance(name, dict):
         found.append((name["id"], name["title"], name["composer"], lzma.compress(ET.tostring(root, encoding="utf-8"), format=lzma.FORMAT_XZ, preset=6), {k: name[k] for k in ("group", "whole") if k in name}))
         continue
