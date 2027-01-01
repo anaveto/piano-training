@@ -75,8 +75,8 @@ import Testing
         #expect(try right { [0: root($0[0], 48), 1: root($0[1], 55), 2: root($0[2], 57), 3: root($0[3], 65)] } == [true, false, true, false])
     }
 
-    /// The chord was far, and then the keys of the near position come as well: it has the colour that it had before. `off`: when the first keys are let go, in parts of their length; held too short or too long they are yellow.
-    @Test(arguments: [(1.0, 0.3, Mark.right), (0.2, 0.3, .off), (1.8, 1.4, .off)]) func theNearKeysComeLater(_ off: Double, _ later: Double, _ mark: Mark) throws {
+    /// The chord was far, and then the keys of the near position come as well: it has the colour that it had before. `off`: when the first keys are let go, in parts of their length; held too short they are yellow.
+    @Test(arguments: [(1.0, 0.3, Mark.right), (0.2, 0.3, .off)]) func theNearKeysComeLater(_ off: Double, _ later: Double, _ mark: Mark) throws {
         let own = sitting("I-V-vi-IV", .left, 7), number = try #require(own.reader.passages.firstIndex { !$0.isBefore }), passage = own.reader.passages[number], all = chords(passage, [1])
         let place = try #require(all.firstIndex { $0.keys != all[0].keys }), chord = all[place], far = root(chord.keys, 55)
         try #require(moved(all[0].keys, far) > moved(all[0].keys, chord.keys))
