@@ -63,13 +63,13 @@ import Testing
                 Clock.now += 0.7
             }
         }
-        #expect(own.chords.count < 2)
+        #expect(own.isEmpty && !own.isExercise && own.told == "Play two or more chords, one after the other, as fast as they should go.")
         play([[48, 64, 67, 70], [41, 63, 69, 72], [46, 62, 65, 69]])
         #expect(own.names == ["C7", "F7", "B♭maj7"])
         own.removeLast(); own.removeLast()
-        #expect(own.names == ["C7"])
+        #expect(own.names == ["C7"] && own.told == "C7" && !own.isEmpty && !own.isExercise)
         play([[41, 63, 69, 72], [46, 62, 65, 69]])
-        #expect(own.names == ["C7", "F7", "B♭maj7"])
+        #expect(own.names == ["C7", "F7", "B♭maj7"] && own.told == "C7   F7   B♭maj7" && own.isExercise)
         let work = own.work(every: true)
         Pieces.shared.save(work)
         #expect(work.excerpts.map(\.name) == ["as played", "1st position on", "2nd position on"])

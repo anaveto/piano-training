@@ -132,4 +132,18 @@ import Testing
         settings.fitsLevels = false
         #expect(try reader(#""levels":{"~reader":4.1},"# + results(), settings).differences.isEmpty)
     }
+
+    // MARK: The days on a line
+
+    private func day(_ text: String) throws -> Date { try #require(ISO8601DateFormatter().date(from: text + "T12:00:00Z")).addingTimeInterval(-Double(TimeZone.current.secondsFromGMT())) }
+    private func start(_ text: String) throws -> Date { Calendar.current.startOfDay(for: try day(text)) }
+
+    /// From six days ago to noon of today, where the last point stands; further back with what is older.
+    @Test(arguments: [([], "2026-12-26"), (["2026-12-31"], "2026-12-26"), (["2026-12-01", "2026-12-31"], "2026-12-01")] as [([String], String)]) func theLineShowsAWeekAtLeast(_ days: [String], _ first: String) throws {
+        let range = DayRange(points: try days.map { (try start($0), 0.5) }, now: try day("2027-01-01"))
+        #expect(try range.days == start(first)...start("2027-01-01").addingTimeInterval(12 * 3600))
+    }
+    @Test(arguments: [(1, true), (10, true), (11, false)]) func onlyAFewDaysHaveTheirNumberBesideThem(_ count: Int, _ isNumbered: Bool) {
+        #expect(DayRange(points: (0..<count).map { (Date(timeIntervalSince1970: 86400 * Double($0)), 1) }).isNumbered == isNumbered)
+    }
 }

@@ -143,14 +143,14 @@ private struct DayLine: View {
     let text: (_ value: Double, _ isLine: Bool) -> String
 
     var body: some View {
-        let now = Calendar.current.startOfDay(for: .practice), week = Calendar.current.date(byAdding: .day, value: -6, to: now)!
+        let range = DayRange(points: points)
         Chart(points, id: \.day) { point in
             LineMark(x: .value("Day", point.day), y: .value(name, point.value))
             PointMark(x: .value("Day", point.day), y: .value(name, point.value))
-                .annotation(position: .top) { if points.count <= 10 { Text(text(point.value, false)).font(.footnote) } }
+                .annotation(position: .top) { if range.isNumbered { Text(text(point.value, false)).font(.footnote) } }
         }
-        .chartXScale(domain: min(points.first?.day ?? week, week)...now.addingTimeInterval(43200), range: .plotDimension(startPadding: 24, endPadding: 40))
-        .chartYScale(domain: range, range: .plotDimension(padding: 12))
+        .chartXScale(domain: range.days, range: .plotDimension(startPadding: 24, endPadding: 40))
+        .chartYScale(domain: self.range, range: .plotDimension(padding: 12))
         .chartYAxis { AxisMarks(values: .stride(by: step)) { mark in AxisGridLine(); AxisValueLabel { if let value = mark.as(Double.self) { Text(text(value, true)).font(.footnote) } } } }
         .chartXAxis { AxisMarks(values: .automatic(desiredCount: 7)) { AxisGridLine(); AxisValueLabel(format: .dateTime.day().month()).font(.footnote) } }
     }

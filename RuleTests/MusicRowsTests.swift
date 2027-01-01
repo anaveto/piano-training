@@ -462,4 +462,9 @@ import Testing
         #expect(zip(presses, presses.dropFirst()).allSatisfy { $0.x < $1.x })
         reader.stop()
     }
+
+    /// Read from the piano, and read out: with the beats that are left.
+    @Test(arguments: [(Turn.listen, "Listen", "Listen", "ear"), (.soon(3), "Your turn in", "Your turn in 3", "metronome"), (.play, "Play", "Play", "pianokeys")]) func theSignSaysWhoseTurnItIs(_ turn: Turn, _ words: String, _ spoken: String, _ picture: String) {
+        #expect(turn.words == words && turn.spoken == spoken && turn.picture == picture)
+    }
 }

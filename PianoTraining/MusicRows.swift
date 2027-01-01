@@ -191,3 +191,22 @@ extension SightReader.Row {
         }
     }
 }
+
+/// Whose turn it is, as the sign of it says (TurnSign.swift).
+extension Turn {
+    var words: String {
+        switch self {
+        case .listen: "Listen"
+        case .soon: "Your turn in"
+        case .play: "Play"
+        }
+    }
+    var spoken: String { if case .soon(let left) = self { "\(words) \(left)" } else { words } }
+    var picture: String {
+        switch self {
+        case .listen: "ear"
+        case .soon: "metronome"
+        case .play: "pianokeys"
+        }
+    }
+}
