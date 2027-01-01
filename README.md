@@ -1,12 +1,12 @@
 # Piano Training
 
-Piano Training is an iPad app for people who learn or play the piano. The app shows or plays something, you play it on a digital piano connected to the iPad, and it shows which notes were right and what was wrong with the others.
+Piano Training is an iPad app for people who learn or play the piano. It shows or plays something, you play it on a digital piano connected to the iPad, and it shows which notes were right and what was wrong with the others.
 
 Its eighteen trainings go from key names to a recital. Repertoire helps you find and print pieces.
 
 ![The home page: a large button "Automatic practice", below it the eighteen trainings, Free play and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
-This page describes version 37 (January 2027). The results in the pictures are made up.
+This page describes version 39 (January 2027). The results in the pictures are made up.
 
 ## What you need
 
@@ -30,18 +30,18 @@ This page describes version 37 (January 2027). The results in the pictures are m
 - **Notes and chords by ear.** The app plays notes, intervals, chords, scales, bass lines, progressions or bars of real pieces, and you find them.
 - **Playing by ear.** The app plays a phrase of a tune, and you find it, at your own pace or in time. Later come whole tunes, with your own bass and chords.
 - **Transposing by ear.** You hear something in one key and play it in another.
-- **Finding mistakes.** You hear a passage twice and find the mistake in one.
+- **Finding mistakes.** You find the mistake in what you hear.
 
 **Theory**
 
 - **Chord notation.** You play the chord of a symbol such as Cm7: 80 kinds, the most frequent first.
-- **Progressions.** Chord sequences from songs, blues and jazz, in every key.
+- **Progressions.** From songs, blues and jazz, in every key.
 - **Keys, intervals, analysis.** Written questions, answered on the piano, up to chords in real pieces.
 
 **Technique**
 
-- **Scales and exercises.** Scales, arpeggios, chords, octaves, trills, leaps, finger patterns and pedal, in every key.
-- **Fingering.** You find fingers for real passages, then see another way.
+- **Scales and exercises.** Scales, arpeggios, chords, octaves, trills, leaps, patterns and pedal, in every key, then in real pieces.
+- **Fingering.** You find fingers for real passages, then see others.
 - **Rhythm.** Rhythms for one hand or two, up to 7 against 5.
 
 **Making music**
@@ -54,7 +54,7 @@ This page describes version 37 (January 2027). The results in the pictures are m
 
 - **Great performances** (needs music files). Play after pianists on YouTube or your own recordings; see and hear where you differ.
 - **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes you enter. Step by step, and bars that go wrong become exercises.
-- **Performing.** A piece once, to the end, as before listeners.
+- **Performing.** A piece once, as before listeners.
 
 | ![Sight reading: the piano part of a song, green up to where it is played, the next songs below, and at the bottom the result of the one before, 100% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in D major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 82% right, with what was uneven](docs/pictures/technique.png) |
 | --- | --- |
