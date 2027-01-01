@@ -14,6 +14,8 @@ from concurrent.futures import ThreadPoolExecutor
 source, output = sys.argv[1:]
 RATE = 44100
 RELEASE = 0.25  # seconds
+# The recording of C8 is 100 cents sharp, a C♯8; the other high ones rise from 8 to 38 cents above equal temperament, as a piano is tuned.
+CENTS = {108: -60}
 
 
 def sample(number):
@@ -48,7 +50,7 @@ for index, (number, data) in enumerate(zip(numbers, samples)):
     start = len(sound) // 2
     sound += data.tobytes() + b"\0" * 92
     headers += text(str(number)) + struct.pack("<IIIIIBbHH", start, start + len(data), start, start + len(data),
-                                                        RATE, number, 0, 0, 1)
+                                                        RATE, number, CENTS.get(number, 0), 0, 1)
     bags += struct.pack("<HH", index * 3, 0)
     # The lowest and the highest one also sound what the octave buttons of a small keyboard move beyond a piano.
     generators += struct.pack("<HBB", 43, number - 1 if index else 0, number + 1 if index + 1 < len(numbers) else 127)

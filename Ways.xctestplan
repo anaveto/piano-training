@@ -7,6 +7,7 @@
     }
   ],
   "defaultOptions" : {
+    "codeCoverage" : false,
     "targetForVariableExpansion" : {
       "containerPath" : "container:PianoTraining.xcodeproj",
       "identifier" : "B1000000000000000000000B",

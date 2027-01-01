@@ -52,10 +52,10 @@ private struct Acts: ViewModifier {
         for _ in 0..<100 { if Drawn.midi.onKey == nil { break }; try await Task.sleep(for: .milliseconds(20)) }
     }
 
-    /// A page alone, with its data given. Across it hears a keyboard, but feels no touch.
-    init(on page: some View, _ size: CGSize = Drawn.upright, _ settings: Settings = Settings()) async throws {
+    /// A page alone, with its data given. Across it hears a keyboard, but feels no touch. `kept`: as for `Drawn`.
+    init(on page: some View, _ size: CGSize = Drawn.upright, _ settings: Settings = Settings(), kept: Bool = false) async throws {
         Store.shared.settings = settings
-        drawn = Drawn(page.environment(\.scenePhase, .active), size)
+        drawn = Drawn(page.environment(\.scenePhase, .active), size, kept: kept)
         drawn.window.makeKey()
         hand = try await EventGenerator(window: drawn.window)
         try await drawn.settle()

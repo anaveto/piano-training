@@ -31,7 +31,7 @@ struct LearningView: OpenPage {
                     ForEach(steps.sections, id: \.kind) { row($0) }
                     Button("Change the sections") { changes = true }
                 } header: { Text(whole.isEmpty ? steps.standing : "Section by section") } footer: {
-                    Text("Hands together: in free tempo first, then with the metronome, faster when it is clean, up to the tempo of the piece. Each section has some beats more before and after it, so that you practise the way into the next one, too.")
+                    Text("Hands together: in free tempo first, then with the metronome, faster after each right time, up to the tempo of the piece. Right means 95% of the notes and no stop. Each section has some beats more before and after it, so that you practise the way into the next one, too.")
                 }
                 if !hard.isEmpty {
                     Section { ForEach(hard, id: \.kind) { row($0) } } header: { Text("Hard spots") }

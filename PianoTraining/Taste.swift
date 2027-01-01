@@ -21,8 +21,9 @@ extension PieceList {
         out += Trained.allCases.filter { work.strength($0) >= 75 }.sorted { work.strength($0) > work.strength($1) }.prefix(5).map { PieceTag(.trains, $0.rawValue) }
         if let era = work.era { out.append(PieceTag(.era, era.name)) }
         if let bars = work.bars { if bars <= 40 { out.append(PieceTag(.length, "short")) } else if bars >= 150 { out.append(PieceTag(.length, "long")) } }
-        let title = work.title + " " + (work.of ?? "")
-        if title.contains(" minor") { out.append(PieceTag(.mode, "minor")) } else if title.contains(" major") { out.append(PieceTag(.mode, "major")) }
+        // Only from its own title: the slow movement of a sonata in C minor is in another key.
+        let modes = ["minor", "major"].filter { work.title.contains(" " + $0) }
+        if modes.count == 1 { out.append(PieceTag(.mode, modes[0])) }
         return out + [PieceTag(.composer, composer(work))]
     }
 
@@ -123,15 +124,15 @@ enum PieceAim: Hashable, Identifiable {
 
     /// Rubato and a singing tone stand in no score. They go by the kinds of piece that live from them, and by words of the title.
     func holds(_ work: ListedPiece) -> Bool {
-        let kinds = Set(work.tags ?? []), title = (work.title + " " + (work.of ?? "")).lowercased()
+        let kinds = Set(work.tags ?? []), title = (work.title + " " + (work.of ?? "")).lowercased(), words = Set(PieceList.split(title))
         switch self {
         case .sight: return false
         case .kind(let word): return kinds.contains(word)
         case .rubato:
             guard work.era == .romantic || work.era == .twentieth else { return false }
-            return !kinds.isDisjoint(with: ["nocturne", "mazurka", "ballade", "romance", "impromptu", "intermezzo", "barcarolle", "rhapsody", "fantasy", "waltz"]) || ["rubato", "elegy", "élégie", "elegie", "lyric"].contains(where: title.contains)
+            return !kinds.isDisjoint(with: ["nocturne", "mazurka", "ballade", "romance", "impromptu", "intermezzo", "barcarolle", "rhapsody", "fantasy", "waltz"]) || !words.isDisjoint(with: ["rubato", "elegy", "elegie"])
         case .cantabile:
-            return !kinds.isDisjoint(with: ["nocturne", "song", "romance", "barcarolle", "lullaby"]) || ["cantabile", "aria", "arietta", "melody", "melodie", "mélodie", "cantilena", "arioso", "sostenuto", "without words", "ohne worte"].contains(where: title.contains)
+            return !kinds.isDisjoint(with: ["nocturne", "song", "romance", "barcarolle", "lullaby"]) || !words.isDisjoint(with: ["cantabile", "aria", "arias", "arietta", "melody", "melodies", "melodie", "melodien", "cantilena", "arioso", "sostenuto"]) || ["without words", "ohne worte"].contains(where: title.contains)
         }
     }
 }

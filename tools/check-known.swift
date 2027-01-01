@@ -62,7 +62,7 @@ for line in CommandLine.rows(1, 3) {
         found.fixes.add(doubts: own.doubts)
     }
     if let typed, !unclear.isEmpty {
-        let new = KnownPiece.strokes(sheet, unclear, known: typed, tops: [0], isBaroque: false), usual = [false, true].map { KnownPiece.strokes(sheet, unclear, known: Sheet(), tops: [0], isBaroque: $0) }
+        let new = KnownPiece.strokes(sheet, unclear, known: typed, tops: [0], isBaroque: false).sheet, usual = [false, true].map { KnownPiece.strokes(sheet, unclear, known: Sheet(), tops: [0], isBaroque: $0).sheet }
         func has(_ sheet: Sheet) -> String { unclear.map { sheet.bars[$0.bar].voices[$0.voice].events[$0.event].marks.contains("slash") ? "1" : "0" }.joined() }
         print("      strokes not clear in bars \(unclear.map { $0.bar + 1 }): read \(has(sheet)), by the score \(has(new)), without a score \(has(usual[0])), Baroque \(has(usual[1]))")
     }

@@ -65,7 +65,7 @@ extension Sheet {
                 // Only the longest voice has to fill it.
                 guard let voice = bars[bar].voices.indices.filter({ bars[bar].voices[$0].staff == staff }).max(by: { Self.starts(bars[bar].voices[$0].events, bar: whole).last! < Self.starts(bars[bar].voices[$1].events, bar: whole).last! }) else { continue }
                 let left = whole - Self.starts(bars[bar].voices[voice].events, bar: whole).last!
-                if left > 2 { bars[bar].voices[voice].events += Self.lengths(left).map { Event(length: $0) } }
+                if left > 2 { bars[bar].voices[voice].events += rests(left, upTo: whole, in: bar) }
                 while Self.starts(bars[bar].voices[voice].events, bar: whole).last! > whole, let last = bars[bar].voices[voice].events.last, last.pitches.isEmpty, bars[bar].voices[voice].events.count > 1 { bars[bar].voices[voice].events.removeLast() }
             }
         }

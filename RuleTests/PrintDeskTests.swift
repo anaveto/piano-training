@@ -89,7 +89,7 @@ import Testing
         #expect(pages > 2 && desk.note == "\(pages) pages on \(sheets) sheet\(sheets == 1 ? "" : "s") of A3: print on both sides, turn on the short edge, fold in the middle")
     }
 
-    @Test(arguments: [([], nil), ([0], "Not all notes could be drawn in bar 1."), ([2, 11], "Not all notes could be drawn in bars 3, 12.")] as [([Int], String?)]) func barsThatAreNotWholeAreSaid(_ bars: [Int], _ text: String?) { #expect(PrintDesk.missing(bars) == text) }
+    @Test(arguments: [([], nil), ([1], "Not all notes could be drawn in bar 1."), ([3, 12], "Not all notes could be drawn in bars 3, 12.")] as [([Int], String?)]) func barsThatAreNotWholeAreSaid(_ bars: [Int], _ text: String?) { #expect(PrintDesk.missing(bars) == text) }
 
     /// One side needs no turning; a booklet lies across and turns on its short edge. A printer names every paper upright.
     @Test(arguments: [(.a4, 1, false, .none), (.a4, 2, false, .long), (.booklet, 1, true, .none), (.booklet, 2, true, .short), (.henle, 3, false, .long)] as [(PrintedScore.Paper, Int, Bool, PrintSetup.Turn)])
