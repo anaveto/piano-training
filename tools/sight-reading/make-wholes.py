@@ -261,10 +261,12 @@ def again(root, first, last):
 
 
 def is_minor(root, first, last, sharps, by_notes):
-    """A movement ends on its keynote, in minor too where the last chord is a major one; one that ends on neither keynote of its signature goes by the notes that sound longest."""
+    """A movement ends on its keynote, in minor too where the last chord is a major one, or on the minor chord over its third; one that ends on neither keynote of its signature goes by the notes that sound longest."""
     for i in range(last - 1, first - 1, -1):
         keys = [extracts.midi(n) for p in root.findall('part') for bar in p.findall('measure')[i:i + 1] for n in bar.findall('note') if n.find('pitch') is not None]
-        if keys: return {(7 * sharps + 9) % 12: True, 7 * sharps % 12: False}.get(min(keys) % 12, by_notes)
+        if not keys: continue
+        home, bass, chord = 7 * sharps % 12, min(keys) % 12, {k % 12 for k in keys}; low = (home + 9) % 12
+        return True if bass == low or bass == home and low in chord and (home + 7) % 12 not in chord else False if bass == home else by_notes
     return by_notes
 
 

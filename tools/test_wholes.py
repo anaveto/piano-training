@@ -253,6 +253,8 @@ class Mode(unittest.TestCase):
     def test_a_piece_ends_on_its_keynote(self):
         for name, low, sharps, by_notes, minor in (('A minor', 'CCEA', 0, False, True), ('C major', 'AAEC', 0, True, False), ('E minor', 'GGBE', 1, False, True), ('D minor', 'FFAD', -1, False, True), ('F major', 'DDAF', -1, True, False)):
             with self.subTest(name): self.assertIs(self.mode(low, by_notes, sharps), minor)
+    def test_a_last_chord_with_another_bass_is_still_that_of_its_keynote(self):
+        self.assertIs(self.mode('AAEC', False, high='EEEA'), True); self.assertIs(self.mode('AAEC', True, high='EEEG'), False)
     def test_one_that_ends_on_another_note_goes_by_all_its_notes(self): self.assertEqual([self.mode('CCEG', True), self.mode('CCEG', False)], [True, False])
     def test_it_is_the_end_of_the_movement_and_not_of_the_score(self): self.assertIs(self.mode('CACC', False, last=2), True)
     def test_bars_of_rest_behind_the_end_say_nothing(self):
