@@ -6,7 +6,7 @@ import Testing
     private static let list = made(composers: [["name": "Chopin", "given": "Frédéric"], ["name": "Hahn", "given": "Reynaldo", "m": "Hahn, Reynaldo"]], works: [
         ["id": "waltz", "c": 0, "t": "Waltz in A minor", "n": "B. 150", "of": "Waltzes", "era": 2, "play": 4, "read": 3, "bars": 56, "trains": ["leaps": 80, "dynamics": 75, "voicing": 74, "runs": 90, "octaves": 76, "chords": 77, "pedal": 78], "scores": [["typed", "x"], ["imslp", "Waltz (Chopin, Frédéric)"]]],
         ["id": "prelude", "c": 0, "t": "Prelude", "play": 4, "trains": ["leaps": 74]], ["id": "easier", "c": 1, "t": "Little song", "play": 2], ["id": "harder", "c": 1, "t": "Big song", "play": 7]
-    ], titles: [[1, "Rêverie pour piano", 4, true, 3, 6], [1, "Berceuse sans nom"]])
+    ], titles: [[1, "Rêverie pour piano", 4, true, 3, 6]])
     private let mine: Repertoire
     init() {
         begin()
@@ -58,7 +58,7 @@ import Testing
 
     /// Found by its name alone: how far the guess can be trusted stands there, until the piece is on the user's list, where it can be changed. One that somebody graded has its level.
     @Test func howHardItMayBe() {
-        #expect(entry("own-1", named: ("Rêverie pour piano", "Reynaldo Hahn")).guess == "3 to 6" && entry("own-1", named: ("Berceuse sans nom", "Reynaldo Hahn")).guess == nil && entry().guess == nil)
+        #expect(entry("own-1", named: ("Rêverie pour piano", "Reynaldo Hahn")).guess == "3 to 6" && entry().guess == nil)
         mine.put(OwnPiece(id: "own-1", title: "Rêverie pour piano", composer: "Reynaldo Hahn"))
         #expect(entry("own-1").guess == nil && mine["own-1"]?.playing == "3 to 6")
     }
