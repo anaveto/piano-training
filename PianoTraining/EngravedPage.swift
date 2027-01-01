@@ -320,8 +320,8 @@ struct EngravedPage {
             for glyph in glyphs {
                 guard case .head(let kind)? = glyph.sign else { continue }
                 let own = place(glyph), staff = staves[own.staff]
-                // One of the system above or below.
-                guard glyph.y > staff.top - 8 * gap, glyph.y < staff.bottom + 8 * gap, !others.contains(where: { cost(glyph, $0) < cost(glyph, staff) }) else { continue }
+                // One of the system above or below. Far from the staff it is a note only if all ledger lines lead to it.
+                guard glyph.y > staff.top - 8 * gap && glyph.y < staff.bottom + 8 * gap || cost(glyph, staff) < 10, !others.contains(where: { cost(glyph, $0) < cost(glyph, staff) }) else { continue }
                 heads.append(Head(glyph: glyph, staff: own.staff, place: own.place, kind: kind))
             }
             heads.sort { ($0.glyph.x, $0.glyph.y) < ($1.glyph.x, $1.glyph.y) }

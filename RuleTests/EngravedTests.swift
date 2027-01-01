@@ -294,5 +294,20 @@ import Testing
         for staff in 0...1 { for x in [120.0, 300] { leaf.sign(.rest(1), x, staff, 2) } }
         #expect(sheet(leaf).bars[0].voices.map { $0.events.map(\.length.type) } == [[1, 1], [1, 1]])
     }
+
+    /// The highest notes of a piano stand up to nine ledger lines over the staff: each is read.
+    @Test(arguments: [(-15, 103), (-16, 105), (-17, 107), (-18, 108)]) func aNoteFarAboveItsStaff(_ place: Int, _ key: Int) {
+        var leaf = PrintedLines()
+        leaf.note(120, 0, place, kind: 1, up: nil); leaf.note(120, 1, 4, kind: 1, up: nil)
+        #expect(keys(events(leaf)) == [[key]] && doubts(leaf).isEmpty)
+    }
+
+    /// The note of a tempo mark high over the staff has no ledger lines: it is none of the music.
+    @Test func theNoteOfATempoFarAbove() {
+        var leaf = PrintedLines()
+        for staff in 0...1 { leaf.note(120, staff, 4, kind: 1, up: nil) }
+        leaf.sign(.head(4), 120, 0, -18, size: 0.7); leaf.stroke(124, leaf.y(0, -18), 124, leaf.y(0, -18) - 12)
+        #expect(keys(events(leaf)) == [[71]] && doubts(leaf).isEmpty)
+    }
 }
 private extension EngravedInk { init(nothing: Void) {} }
