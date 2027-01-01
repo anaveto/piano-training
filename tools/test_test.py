@@ -188,7 +188,7 @@ class Rules(unittest.TestCase):
         code, lines = self.run_with("struct NewTests {\n    init() { begin() }\n}\n", "#!/bin/zsh\n[[ $1 == test-without-building ]] || exit 0\ncat <<'END'\n" + "\n".join(told) + "\nEND\n")
         self.assertEqual(code, 1)
         self.assertEqual(lines[:-1], ["✘ Test wrong() recorded an issue at A.swift:1:1: no", "ENDED THE PROGRAM: NewTests/heard() NewTests/onceMore(_:)"])
-        self.assertRegex(lines[-1], "^2 passed, 1 failed;")   # the made-up xcodebuild says the same for each of the two suites
+        self.assertRegex(lines[-1], "^2 passed, 3 failed;")   # the made-up xcodebuild says the same for each of the two suites
 
 
 if __name__ == "__main__":

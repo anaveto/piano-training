@@ -1195,13 +1195,16 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         guard own.isCheckUp else { continue }
         Clock.now = 2000
         var settings = Settings(); own.set(&settings)
+        // Of two progressions one answer ends the check-up.
+        settings.harmony.chosen = false
         let (reader, _, _, hand) = session(own.subject, settings); reader.start(settings, waiting: false)
         let first = reader.passages.first { !$0.isBefore }!
         hand.change = { _, _, _, _ in [] }
         hand.go(Clock.now + 600) { first.isScheduled }
-        // In free tempo it has no end while nobody plays.
+        // In free tempo nobody plays either, and then it has no end.
+        hand.due = .infinity
         hand.go(first.end < .infinity ? first.end + 0.3 : Clock.now + 20); reader.pass()
-        expect("\(own.name): \"I can't play this\" just after the end of one that was left alone counts once, for that one", reader.course.placement?.questions == 1 && reader.course.placement?.missed.isEmpty != true || own.subject == .technique && reader.course.placement?.questions == 1)
+        expect("\(own.name): \"I can't play this\" just after the end of one that was left alone counts once, for that one: \(reader.course.placement?.questions ?? -1) asked, missed \(reader.course.placement?.missed.count ?? -1)", reader.course.placement?.questions == 1 && reader.course.placement?.missed.isEmpty != true || own.subject == .technique && reader.course.placement?.questions == 1)
         reader.stop()
     }
     UserDefaults.standard.register(defaults: ["checkUp": false])
@@ -2989,7 +2992,8 @@ MainActor.assumeIsolated {
                                                   ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("startsRead", startsRead), ("ladder", ladder), ("whatever", whatever), ("perfect", perfect), ("skips", skips), ("clocks", clocks), ("questions", questions), ("tapped", tapped), ("skipped", skipped), ("changed", changed), ("breaks", breaks), ("soloBreaks", soloBreaks), ("anyway", anyway), ("areaSkips", areaSkips), ("numbers", numbers), ("solos", solos), ("turns", turns), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
-    needs(lookedAt)
+    // `saved` looks at nothing without a settings file, and its name is right all the same.
+    if CommandLine.arguments.dropFirst().first != "saved" { needs(lookedAt) }
     // Of all of them: the next row is at the top of the page from the first beat of its count-off on.
     let turns = Hand.turns.sorted { $0.key < $1.key }
     expect("\(turns.reduce(0) { $0 + $1.value }) times the next row came to the top, \(Hand.odd.count) not as the one before was over \(Hand.odd.prefix(3)): \(turns.map { "\($0.key) \($0.value)" }.joined(separator: "; "))", Hand.odd.isEmpty)
