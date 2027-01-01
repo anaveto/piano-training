@@ -309,5 +309,15 @@ import Testing
         leaf.sign(.head(4), 120, 0, -18, size: 0.7); leaf.stroke(124, leaf.y(0, -18), 124, leaf.y(0, -18) - 12)
         #expect(keys(events(leaf)) == [[71]] && doubts(leaf).isEmpty)
     }
+
+    /// Small notes are small beside the others, however many they are; `em`: in some files the signs of the font are not as large as the staff is high.
+    @Test(arguments: [(1, 1), (3, 1), (9, 1), (1, 0.6)]) func moreSmallNotesThanOthers(_ count: Int, em: Double) {
+        var leaf = PrintedLines()
+        for number in 0..<count { leaf.note(110 + 11 * Double(number), 0, 5, size: 0.6, flags: 1) }
+        leaf.note(220, 0, 4, kind: 1, up: nil); leaf.note(220, 1, 4, kind: 1, up: nil)
+        for index in leaf.ink.glyphs.indices { leaf.ink.glyphs[index].size *= em }
+        #expect(events(leaf).map(\.isGrace) == Array(repeating: true, count: count) + [false])
+        #expect(events(leaf).last?.length.type == 1 && sheet(leaf).bars[0].ticks == nil && doubts(leaf).isEmpty)
+    }
 }
 private extension EngravedInk { init(nothing: Void) {} }
