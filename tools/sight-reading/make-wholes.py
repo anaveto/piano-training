@@ -236,18 +236,16 @@ def inside(part, own, begin):
 
 # Which are whole
 
-# A title that names a part: in one word, by its bars, in brackets or alone. A theme "from" something is taken out of it; the theme of a film or a game without that word is a piece.
+# A title that says that the score is a part: in one word, by its bars, in brackets or alone. A "theme from" something is mostly the whole arrangement.
 PART = re.compile(r"\b(?:excerpts?|extracts?|snippets?|preview|teaser|unfinished|inach\w+|incomplete|abridged|shortened|wip|work in progress|draft|practice sheet)\b|\bshort ver(?:sion\b|\.)|\bvar(?:iation|\.) ?\d+\b|\b(?:bars?|measures?|mm?\.|takte?) ?\d+ ?(?:-|–|to|bis) ?\d+|"
                   r"\b(?:intro(?:duction)?|opening|beginning|ending|verse|bridge|section|first page|first part) (?:from|of|to)\b(?! act\b)|\bchorus from\b|\((?:[^()]* )?intro\)|\((?:chorus|refrain|verse|opening|ending|beginning|first part|part (?:\d|i{1,3}))\)|"
-                  r"\b(?:intro|theme|opening|ending|chorus|refrain|verse|beginning|melody) only\b|\bpart (?:\d|i{1,3})$|\bthemes? from\b", re.I)
-THEME = re.compile(r"\bth(?:eme|ema)\)?$|\bthemes? and melody\b", re.I)
-SCREEN = {'Games', 'Film and TV', 'Pop and rock', 'Electronic', 'Musicals', 'New age', 'Jazz and blues', 'Soul and funk', 'Minimalist and new music', 'Folk'}
+                  r"\b(?:intro|theme|opening|ending|chorus|refrain|verse|beginning|melody) only\b|\bpart (?:\d|i{1,3})$", re.I)
 
 
-def is_part(title, style=''):
+def is_part(title):
     """Whether its title says that it is a part of a piece and no whole: also one variation of a set, which is no movement."""
     if re.search(r'\b(?:variations|fantas\w+|paraphrase|rondo|capriccio) (?:\w+ )?(?:on|sur|über) ', title, re.I): return bool(re.search(r'\bvar(?:iation|\.) ?\d+\b', title, re.I))
-    return bool(PART.search(title) or style not in SCREEN and THEME.search(title))
+    return bool(PART.search(title))
 
 
 def breaks_off(bars, empty, sung):
@@ -552,17 +550,16 @@ def doubles(movements):
     return gone
 
 
-ALIKE_PART, UNREAD_PART, LEAST_BARS, AGAIN = .5, .5, 4, 32
+ALIKE_PART, UNREAD_PART, AGAIN = .5, .5, 32
 
 
 def unfit(piece, own, m):
     """Why a movement does not come in Sight reading; nothing where it does."""
     if piece.get('exercise'): return 'an exercise'
-    if is_part(piece['title'], piece['style']): return 'a part by its title'
+    if is_part(piece['title']): return 'a part by its title'
     if own['whole']: return 'not for two hands: ' + own['whole']
     if m['two']: return 'not for two hands: both hands in one place'
     if own['low'] and any(s in piece['source'] for s in hands.SENT): return 'not for two hands: a low left hand under a treble clef'
-    if m['bars'] < LEAST_BARS or m['notes'] < 8: return 'fewer than four bars'
     if breaks_off(m['bars'], m['empty'], m['sung']): return 'breaks off'
     if m['again'] >= AGAIN: return 'the same bars without end'
     if sum(m['unread'].values()) > UNREAD_PART * m['windows']: return 'bars that do not read: ' + m['unread'].most_common(1)[0][0]

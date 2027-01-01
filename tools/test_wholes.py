@@ -24,16 +24,13 @@ def score(*parts): return '<score-partwise version="4.0"><part-list>' + ''.join(
 
 class Titles(unittest.TestCase):
     def test_a_title_that_names_a_part_is_no_whole(self):
-        for title in ('Symphony No. 5 (4th Movement Excerpt)', "Theme From Schindler's List", 'Für Elise, bars 1-16', 'Nocturne mm. 1–20', 'CHAUTAUQUA (Chorus only)', 'I am so glad (Chorus)', 'The Tom Bombadil Song (Part 3)', 'Suite, HWV 430: 4. Air: Variation 2',
+        for title in ('Symphony No. 5 (4th Movement Excerpt)', 'Für Elise, bars 1-16', 'Nocturne mm. 1–20', 'CHAUTAUQUA (Chorus only)', 'I am so glad (Chorus)', 'The Tom Bombadil Song (Part 3)', 'Suite, HWV 430: 4. Air: Variation 2',
                       'A Hornepype (shortened)', 'Opening of the Moonlight Sonata', 'A Faust Symphony (inachieved transcription for piano)', 'Chorus from Hey Jude', 'Variations on a Theme of Corelli, op. 42: 3. Variation 2'):
-            with self.subTest(title): self.assertTrue(wholes.is_part(title, 'Romantic'))
+            with self.subTest(title): self.assertTrue(wholes.is_part(title))
 
     def test_the_name_of_a_whole_piece_is_none_of_a_part(self):
-        for title in ('Bridal Chorus', 'Hallelujah Chorus', 'Die Zauberflöte: Chorus of the Priests', 'The Balkan Princess: 8. Introduction to Act 2', 'Variations on a Theme of Corelli, Op. 42', "Fantasy on Themes from Mozart's Opera The Marriage of Figaro", 'Sonata no. 5: 1. Allegro', 'Introduction et Rondo', 'Partita No. 1', 'Waltz in A minor', 'Fragments in A-flat major'):
-            with self.subTest(title): self.assertFalse(wholes.is_part(title, 'Romantic'))
-
-    def test_the_theme_of_a_game_is_a_piece_and_that_of_a_ballet_a_part_of_it(self):
-        self.assertFalse(wholes.is_part('Mystery Incorporated Theme', 'Games')); self.assertTrue(wholes.is_part('Swan Lake Theme', 'Romantic'))
+        for title in ('Bridal Chorus', 'Hallelujah Chorus', "Theme From Schindler's List", 'Married Life (Theme from UP)', 'Swan Lake Theme', 'Mystery Incorporated Theme', 'Die Zauberflöte: Chorus of the Priests', 'The Balkan Princess: 8. Introduction to Act 2', 'Variations on a Theme of Corelli, Op. 42', "Fantasy on Themes from Mozart's Opera The Marriage of Figaro", 'Sonata no. 5: 1. Allegro', 'Introduction et Rondo', 'Partita No. 1', 'Waltz in A minor', 'Fragments in A-flat major'):
+            with self.subTest(title): self.assertFalse(wholes.is_part(title))
 
 
 class Tempo(unittest.TestCase):
@@ -152,15 +149,18 @@ class Whole(unittest.TestCase):
 
 class Damaged(unittest.TestCase):
     """Movements that a broken conversion wrote again and again."""
-    def why(self, *bars, unread=None):
+    def why(self, *bars, unread=None, levels=[[3.]] * 15):
         rest = '<note><rest/><duration>4</duration><voice>1</voice><staff>1</staff></note>'; whole = ''.join(f'<measure number="{i + 1}">{TWO if i == 0 else ""}{note(b, 5) if b != "-" else rest}</measure>' for i, b in enumerate(bars))
-        own = dict(two=False, bars=len(bars), notes=20, empty=0, sung=False, unread=unread or {}, windows=10, sharps=0, levels=[[3.]] * 15, again=wholes.again(ET.fromstring(score(('Piano', whole))), 0, len(bars)))
+        own = dict(two=False, bars=len(bars), notes=4, empty=0, sung=False, unread=unread or {}, windows=10, sharps=0, levels=levels, again=wholes.again(ET.fromstring(score(('Piano', whole))), 0, len(bars)))
         return wholes.unfit(dict(title='Minuet', style='Classical'), dict(whole='', low=False), own)
 
     def test_rests_of_many_bars_inside_a_piece_keep_nothing_out(self): self.assertIsNone(self.why(*'CDEF' + '-' * 30 + 'CDEC'))
 
     def test_a_few_bars_that_no_level_can_be_read_from_keep_a_movement_not_out(self):
         self.assertIsNone(self.why(*'CDEF', unread=collections.Counter({'note over the end': 4}))); self.assertEqual(self.why(*'CDEF', unread=collections.Counter({'note over the end': 6})), 'bars that do not read: note over the end')
+
+    def test_a_piece_of_two_bars_is_whole_and_one_without_a_level_stays_out(self):
+        self.assertIsNone(self.why(*'CD')); self.assertEqual(self.why(*'CD', levels=[[]] * 15), 'too few notes')
 
     def test_a_few_bars_that_come_again_without_end_are_a_damaged_file(self):
         self.assertEqual(self.why(*'GAB' + 'CDEFC' * 40), 'the same bars without end'); self.assertEqual(self.why(*'C' * 40), 'the same bars without end')
