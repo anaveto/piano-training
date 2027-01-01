@@ -68,6 +68,28 @@ import Testing
         let (sheet, changes, _) = ScanRepair.plain(page.sheet, file: file(page.sheet, seen: []), picture: page.picture()), first = try #require(changes.first { $0.kind == .octaveLine })
         #expect(first.undone(in: sheet).bars.map { $0.voices[0].events.flatMap { $0.pitches.map(\.key) } } == [Self.plain[0], Self.high[1]])
     }
+
+    /// Clefs that are printed and that the reader did not see, the second of them the one that it reads in: by staff, and by bar and tick, or at the end of the line.
+    struct Clefs: Sendable, CustomTestStringConvertible { let testDescription: String, staff: Int, from: (bar: Int, tick: Int), to: (bar: Int, tick: Int)?, words: [String], clefs: [[String]], moved: [[Int]] }
+    nonisolated static let missed = [
+        Clefs(testDescription: "a bass clef in the right hand", staff: 0, from: (0, 960), to: (1, 960), words: ["Bass clef from bar 1 on, right hand.", "Treble clef from bar 2 on, right hand."], clefs: [["F 960"], ["G 960"], [], []], moved: [[2, 3], [0, 1], [], []]),
+        Clefs(testDescription: "a treble clef in the left hand", staff: 1, from: (2, 480), to: (3, 480), words: ["Treble clef from bar 3 on, left hand.", "Bass clef from bar 4 on, left hand."], clefs: [[], [], ["G 480"], ["F 480"]], moved: [[], [], [1, 2, 3], [0]]),
+        Clefs(testDescription: "up to the end of the line", staff: 0, from: (0, 960), to: nil, words: ["Bass clef from bar 1 on, right hand.", "Treble clef from bar 3 on, right hand."], clefs: [["F 960"], [], ["G 0"], []], moved: [[2, 3], [0, 1, 2, 3], [], []]),
+    ]
+
+    /// The notes between the two stand twelve steps off and are moved. Those after them are right as they are, and have their own clef again.
+    @Test(arguments: missed) func aClefThatWasMissedAndTheOneAfterIt(_ own: Clefs) throws {
+        let page = PrintedPage(right: [[5, 6, 7, 6], [7, 6, 5, 6], [5, 6, 7, 6], [7, 6, 5, 6]], left: [[2, 3, 2, 1], [1, 2, 3, 2], [2, 3, 2, 1], [1, 2, 3, 2]]), other = own.staff == 0 ? "F" : "G"
+        func draw(_ sign: String, _ x: Double, _ line: Int) { page.sign(sign == "F" ? 0xE062 : 0xE050, x, PrintedPage.top(line, own.staff) + (sign == "F" ? 1 : 3) * PrintedPage.u, size: 0.8) }
+        draw(other, PrintedPage.x(own.from.bar, own.from.tick) - 38, own.from.bar / 2)
+        draw(other == "F" ? "G" : "F", own.to.map { PrintedPage.x($0.bar, $0.tick) - 38 } ?? PrintedPage.right - 26, (own.to?.bar ?? own.from.bar) / 2)
+        let (sheet, changes, _) = ScanRepair.plain(page.sheet, file: file(page.sheet, seen: []), picture: page.picture())
+        #expect(changes.map(\.words) == own.words)
+        #expect(sheet.bars.map { $0.clefs.filter { $0.staff == own.staff }.map { "\($0.sign) \($0.tick)" } } == own.clefs)
+        let steps = zip(sheet.bars, page.sheet.bars).map { now, was in zip(now.voices[own.staff].events, was.voices[own.staff].events).map { $0.pitches[0].step - $1.pitches[0].step } }
+        #expect(steps == own.moved.map { moved in (0..<4).map { moved.contains($0) ? (other == "F" ? -12 : 12) : 0 } })
+    }
+
     /// Notes under an octave line that are deleted before the line is taken back: by bar and place.
     struct Gone: Sendable, CustomTestStringConvertible { let testDescription: String, notes: [(bar: Int, event: Int)] }
     nonisolated static let gone = [
