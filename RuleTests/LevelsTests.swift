@@ -212,6 +212,26 @@ import Testing
         #expect(own.say(.hard, of: came).next.map(own.thing) == back)
     }
 
+    /// The same progression is known in that way, too: the next one there is no easier. What is easier there comes once nothing else is left.
+    @Test func noEasierInAHarderWay() throws {
+        let own = course(.harmony), item = try #require(own.things["ii7-V7-Imaj7*2:position"]?[0]), undo = own.wayBack()
+        for other in own.path where own.thing(other) != own.thing(item) && (own.part(of: other) == own.part(of: item) || other.hasPrefix("ii7-V7-Imaj7*2:close:")) { put(other, .known, in: own) }
+        let next = try #require(own.say(.easy, of: item).next)
+        #expect(own.part(of: next) == own.part(of: "ii7-V7-Imaj7*2:close:7") && size(own, next) >= size(own, item), "\(next)")
+        undo()
+        for other in own.path where ![own.thing(item), "I*2:close"].contains(own.thing(other)) { put(other, .known, in: own) }
+        #expect(own.say(.easy, of: item).next.map(own.thing) == "I*2:close")
+    }
+
+    /// Of its own group only easier rhythms are left, played in another way: the harder ones of other groups come first.
+    @Test func aHarderRhythmBeforeAnEasierWay() throws {
+        func skill(_ item: String) -> (group: Skill.Group, level: Double)? { Rhythm.split(item)?.skill.map { ($0.group, $0.level) } }
+        let own = course(.rhythm), item = "syncopes:1", (group, level) = try #require(skill(item))
+        for other in own.path where other != item { if let it = skill(other), it.group == group, it.level >= level { put(other, .known, in: own) } }
+        let next = try #require(own.say(.easy, of: item).next), came = try #require(skill(next))
+        #expect(own["offbeats:2"].stage == .waiting && came.group != group && came.level > level, "\(next)")
+    }
+
     /// From one in so many of everything there is, with nothing known.
     @Test(arguments: paths) func neverTheWrongWay(_ subject: Subject) {
         let own = course(subject)

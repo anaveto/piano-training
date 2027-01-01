@@ -924,11 +924,11 @@ final class SightReader {
     /// A piece by itself: its next step up or down begins at once (PieceLevels.swift), or, after the last one, the next movement or step of "Learn it step by step". Without one it ends.
     /// `isLoose`: the player plays it in free tempo instead.
     private func step(_ level: Level, _ waits: Bool, _ isLoose: Bool) {
-        guard var part, let top, movements.indices.contains(movement), var piece = Pieces.shared[part.id] else { return }
+        guard var part, let top, var piece = Pieces.shared[part.id] else { return }
         func real(_ part: Part) -> Int { max(10, Int(piece.sheet.speed(at: part.bars.lowerBound).rounded())) }
         // The tempo of the movement at hand, as it would be at the beginning.
-        let here = movements[movement], begun = part.movements(of: piece.sheet)[movement].tempo, climb = pace == nil ? nil : runs.last?.climb
-        let now = Int((Double(climb?.tempo ?? here.tempo) * Double(part.tempo) / Double(max(1, begun))).rounded()), title = part.stage.map(piece.name) ?? parts[playing]?.name ?? piece.title
+        let here = movements[movement], climb = pace == nil ? nil : runs.last?.climb
+        let now = Int((Double(climb?.tempo ?? here.tempo) * Double(part.tempo) / Double(max(1, here.tempo))).rounded()), title = part.stage.map(piece.name) ?? parts[playing]?.name ?? piece.title
         isBetween = false
         let undo = course.wayBack(), old = (part: part, top: top, movement: movement, way: piece.way, stepped: Pieces.shared.stepped), said: Said
         part.isFree = part.isFree || isLoose
@@ -989,9 +989,8 @@ final class SightReader {
         if let part {
             (self.part, self.movement) = (part, movement)
             movements = Pieces.shared[part.id].map { part.movements(of: $0.sheet) } ?? [part]
-            for own in movements.indices { movements[own].tempo = max(1, Int((Double(tempo) * Double(movements[own].tempo) / Double(max(1, part.tempo))).rounded())) }
             loosen()
-            climbs(from: movements[movement].tempo)
+            climbs(from: Int((Double(tempo) * Double(movements[movement].tempo) / Double(max(1, part.tempo))).rounded()))
         } else { isLast = true }
         ask()
         goOn(with: next, waits)
@@ -1247,7 +1246,10 @@ final class SightReader {
         case .technique:
             if let group = played[number]?.drill.group { handSpeeds[group] = own }
             questions[number]?.speed = own
-        case .passages: movements.indices.forEach { movements[$0].tempo = max(1, movements[$0].tempo * tempo / max(1, passages[number].tempo)) }
+        case .passages:
+            func changed(_ old: Int) -> Int { max(1, old * tempo / max(1, passages[number].tempo)) }
+            movements.indices.forEach { movements[$0].tempo = changed(movements[$0].tempo) }
+            part.map { part!.tempo = changed($0.tempo) }
         // The Bach exercises have a tempo of their own up to the one that is set.
         case .keys: if settings.autoKeys, passages[number].grade != nil, tempo <= settings.tempo { course.set(tempo: Double(tempo), for: "") } else {
             set { $0.tempo = tempo }

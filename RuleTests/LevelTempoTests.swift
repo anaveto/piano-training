@@ -77,6 +77,28 @@ import Testing
         }
     }
 
+    /// Only after a mistake of today: on the next day, and where it was clean today and is taken up again, the first steps are the large ones.
+    @Test func inLargeStepsOnTheNextDay() throws {
+        let speeds = Speeds(isKept: false), push = Settings().push
+        speeds.today = { 100 }
+        func stepUp() throws -> Int {
+            var climb = try #require(speeds.climb("a", [0], start: 60, push))
+            climb.beginBeat()
+            let from = climb.tempo
+            _ = climb.count(.clean, push)
+            _ = speeds.keep(climb, of: "a", clean: from)
+            return climb.tempo - from
+        }
+        #expect(try stepUp() == 20)
+        speeds.rework("a", [0])
+        #expect(try stepUp() == 20)
+        speeds.slow("a", 0, from: 60)
+        #expect(try stepUp() == 10)
+        speeds.slow("a", 0, from: 60)
+        speeds.today = { 101 }
+        #expect(try stepUp() == 20)
+    }
+
     // MARK: A piece
 
     /// Eight bars at 100 quarter notes a minute.
@@ -175,6 +197,7 @@ import Testing
         // In quarter notes, as it is set: what comes may have another metre.
         let own = Sitting(subject, with: settings), reader = own.reader
         var tempo: Int { reader.passages[reader.playing].tempo }
+        #expect(tempo == 90)
         for _ in 0..<12 where tempo == 90 { reader.skip(.hard); own.hand.skipped() }
         #expect(tempo == 60, "\(Notices.shared.open?.text ?? "")")
         reader.set(tempo: try #require(reader.timing).tempo + 15); own.hand.again()
