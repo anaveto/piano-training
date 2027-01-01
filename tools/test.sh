@@ -118,32 +118,8 @@ run() {
       print -r -- "error: the test piano has ended, and the run with it: $(tail -2 "$out/$test.piano.log" | head -1)" >> "$out/$test.log"
       kill $build; command xcrun simctl terminate "$sim" "$bundle" 2>/dev/null; break
     }
+    # The steps of the test piano go to it with the app's log. By way of this shell "leave" came 1.4 s late once, after the next question, and the piano left that one (31 December 2026).
     case "$line" in
-      "STEP add A"*) print "add Piano-A 7001" >&3;;
-      "STEP add B"*) print "add Piano-B 7002" >&3;;
-      "STEP add S"*) print "add SMK25Mini 7003" >&3;;
-      "STEP remove S"*) print "remove SMK25Mini" >&3;;
-      "STEP add C"*) print "add SINCO-SMK25Mini 7004" >&3;;
-      "STEP remove C"*) print "remove SINCO-SMK25Mini" >&3;;
-      "STEP stands"*) print "stands" >&3;;
-      "STEP goes"*) print "goes" >&3;;
-      "STEP remove A"*) print "remove Piano-A" >&3;;
-      "STEP remove B"*) print "remove Piano-B" >&3;;
-      "STEP perfect"*) print "perfect" >&3;;
-      "STEP eager"*) print "eager" >&3;;
-      "STEP leave"*) print "leave" >&3;;
-      "STEP again"*) print "again" >&3;;
-      "STEP pedal left"*) print "pedal 67" >&3;;
-      "STEP pedal right"*) print "pedal 64" >&3;;
-      "STEP pedal"*) print "pedal" >&3;;
-      "STEP upper"*) print "upper" >&3;;
-      "STEP exact"*) print "exact" >&3;;
-      "STEP sings"*) print "sings" >&3;;
-      "STEP uneven"*) print "uneven" >&3;;
-      "STEP even"*) print "even" >&3;;
-      "STEP flat"*) print "flat" >&3;;
-      "STEP shaded"*) print "shaded" >&3;;
-      "STEP keys"*) print -r -- "${line#STEP }" >&3;;
       # A picture for the photo library: that of the test in the file $PICTURES (lines "TEST PATH"; of several the one numbered $TURN), else $PICTURE, or what is on the screen now.
       "STEP picture"*) rm -f "$out/$test.photo.png"  # A file written over keeps the date of its first making, and the library sorts by it.
                        own="$(awk -v t="$test" -v n="${TURN:-1}" '$1 == t && ++k == n {sub(/^[^ ]+ /, ""); print}' "${PICTURES:-/dev/null}")"; own="${own:-${PICTURE:-}}"
@@ -154,9 +130,6 @@ run() {
       # What iPadOS made of a print, saved from its dialogue in Files: the newest PDF there, as TEST.NAME.pdf.
       "STEP printed"*) made="$(ls -t "$HOME/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup/"*"/File Provider Storage/"*.pdf 2>/dev/null | head -1)"
                        print "PRINTED ${line#STEP printed }: ${made:t}, $(stat -f %z "$made" 2>/dev/null) bytes" >> "$out/$test.log"; [[ -n "$made" ]] && mv "$made" "$out/$test.${line#STEP printed }.pdf";;
-      "STEP silent"*) print "silent" >&3;;
-      "STEP loud"*) print "loud" >&3;;
-      "STEP turned"*) print "turned" >&3;;
       # Practice in nearly every training on the days before, as automatic practice leads through them.
       "STEP all history"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
 import datetime, json, os, sys
