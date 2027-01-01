@@ -386,6 +386,8 @@ enum ScanRepair {
             }
             for i in left {
                 let isSeen = staves[notes[i].bar] == nil
+                // An inverted one is what the reader says.
+                if ink.invertedTurns.contains(where: { $0.staff == staves[notes[i].bar]?[notes[i].staff].middle && -0.8 * u...14 * u ~= $0.x - notes[i].spot.x }) { continue }
                 var new = change(.turn, [(notes[i], 0, notes[i].alter)], isSeen ? "Turn in @." : "No turn in @. It was a finger number.")
                 new.mark = ("inverted-turn", isSeen ? "turn" : nil)
                 changes.append(new)

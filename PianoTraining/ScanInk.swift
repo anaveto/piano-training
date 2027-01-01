@@ -466,9 +466,13 @@ final class ScanInk {
 
     // MARK: Turns
 
-    /// The turns above the staves: they look like the font's, more than like the inverted one. A clear one stays the same when it is turned round.
-    private(set) lazy var turns: [(x: Double, y: Double, staff: Double, isClear: Bool)] = {
-        let u = space, drawn = [UInt16(0xE567), 0xE568].compactMap { Self.sign($0, space: 40, edge: 0).map { Self.figure($0, 24, 16) } }
+    typealias Turn = (x: Double, y: Double, staff: Double, isClear: Bool)
+    private(set) lazy var turns = turns(isInverted: false)
+    private(set) lazy var invertedTurns = turns(isInverted: true)
+
+    /// Those above the staves: they look like the font's, more than like the other one of the two. A clear one stays the same when it is turned round.
+    private func turns(isInverted: Bool) -> [Turn] {
+        let u = space, drawn = [UInt16(isInverted ? 0xE568 : 0xE567), isInverted ? 0xE567 : 0xE568].compactMap { Self.sign($0, space: 40, edge: 0).map { Self.figure($0, 24, 16) } }
         guard drawn.count == 2 else { return [] }
         return spots.indices.compactMap { i in
             let s = spots[i], (w, h) = (Double(s.width), Double(s.height)), x = Double(s.left) + w / 2, y = Double(s.top) + h / 2
@@ -481,7 +485,7 @@ final class ScanInk {
             guard like(drawn[0]) > 0.35, like(drawn[0]) > like(drawn[1]) else { return nil }
             return (x, y, staff.middle, like(drawn[0]) > like(drawn[1]) + 0.15 && like(own.reversed()) > 0.8 && Double(s.area) < 0.62 * w * h)
         }
-    }()
+    }
 
     // MARK: Clefs
 

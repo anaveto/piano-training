@@ -90,6 +90,18 @@ import Testing
         #expect(steps == own.moved.map { moved in (0..<4).map { moved.contains($0) ? (other == "F" ? -12 : 12) : 0 } })
     }
 
+    /// The reader writes "inverted-turn" for every turn, and for some fingers: the picture says which of them it is.
+    @Test func whatTheReaderTookForAnInvertedTurn() throws {
+        let page = PrintedPage(), u = PrintedPage.u
+        page.sign(0xE568, PrintedPage.x(0, 480) - 1.1 * u, PrintedPage.over(0, 1.4))
+        page.sign(0xE567, PrintedPage.x(1, 0) - 1.1 * u, PrintedPage.over(1, 1.4))
+        page.text("2", PrintedPage.x(1, 1440), PrintedPage.over(1, 1))
+        page.change { for (bar, event) in [(0, 1), (1, 0), (1, 3)] { $0.bars[bar].voices[0].events[event].marks = ["inverted-turn"] } }
+        let (sheet, changes, _) = ScanRepair.plain(page.sheet, file: file(page.sheet, seen: []), picture: page.picture())
+        #expect(changes.map(\.words) == ["Turn in bar 2, right hand.", "No turn in bar 2, right hand. It was a finger number."])
+        #expect(sheet.marksInWords == ["right 1.2: inverted-turn", "right 2.1: turn"])
+    }
+
     /// Notes under an octave line that are deleted before the line is taken back: by bar and place.
     struct Gone: Sendable, CustomTestStringConvertible { let testDescription: String, notes: [(bar: Int, event: Int)] }
     nonisolated static let gone = [
