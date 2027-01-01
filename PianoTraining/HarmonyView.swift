@@ -71,9 +71,7 @@ struct ProgressionPicker: View {
             ForEach(Progression.Group.allCases, id: \.self) { group in
                 let row = ProgressionRow(group, source)
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text(group.rawValue).foregroundStyle(.secondary)
-                        Spacer()
+                    Beside { Text(group.rawValue).foregroundStyle(.secondary) } content: {
                         Button(row.button(chosen)) { chosen = row.turned(chosen) }
                         .buttonStyle(.borderless).accessibilityLabel("\(row.button(chosen)) of \(group.rawValue)")
                     }

@@ -1038,11 +1038,7 @@ struct ChordSettings: View {
             .frame(maxHeight: 110)
             .fixedSize(horizontal: false, vertical: true)
         } else {
-            HStack {
-                Text(Self.count(settings))
-                Spacer()
-                Button("Choose chords") { chooses = true }
-            }
+            Beside { Text(Self.count(settings)) } content: { Button("Choose chords") { chooses = true } }
         }
     }
     #endif
@@ -1154,9 +1150,7 @@ struct ChordPicker: View {
                     }
                     .padding(.vertical, 4)
                 } header: {
-                    HStack {
-                        Text(group.name)
-                        Spacer()
+                    Beside { Text(group.name) } content: {
                         let title = Self.title(group.types, settings)
                         Button(title) { Self.turn(group.types, &settings) }
                             .accessibilityLabel("\(group.name), \(title)")
@@ -1173,8 +1167,6 @@ struct ChordPicker: View {
 }
 
 struct KeyPicker: View {
-    /// The least width for the name and what it says, with the sets beside them.
-    @ScaledMetric(relativeTo: .title3) private var least = 130.0
     let words: Words
     @Binding var keys: Set<Int>
     static let sets: [(String, Set<Int>)] = [("All", Set(0..<12)), ("White", Set(0..<12).subtracting(blackKeys)), ("Black", blackKeys), ("None", Set())]
@@ -1183,27 +1175,16 @@ struct KeyPicker: View {
 
     #if !RULES
     var body: some View {
-        // Beside the name where that keeps its words whole, else below it, in as many lines as they need.
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 20) {
-                Named(words, stacked: true).frame(minWidth: 0, idealWidth: least, maxWidth: .infinity, alignment: .leading)
-                sets
+        Beside { Named(words, stacked: true) } content: {
+            Flow(gap: 20, lines: 8) {
+                ForEach(Self.sets, id: \.0) { name, some in Button(name) { keys = some }.fixedSize().accessibilityLabel("\(words.name), \(name)") }
             }
-            VStack(alignment: .leading, spacing: 8) {
-                Named(words, stacked: true)
-                Flow(gap: 20, lines: 8) { sets }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
         HStack(spacing: 6) {
             ForEach(0..<12, id: \.self) { key in
                 Chip(title: keyNames[key], on: keys.contains(key)) { keys.formSymmetricDifference([key]) }.spot("\(words.name) \(keyNames[key])")
             }
         }
-    }
-
-    private var sets: some View {
-        ForEach(Self.sets, id: \.0) { name, some in Button(name) { keys = some }.fixedSize().accessibilityLabel("\(words.name), \(name)") }
     }
     #endif
 }

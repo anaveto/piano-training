@@ -100,17 +100,16 @@ struct RepertoireView: View {
             if let without = desk.without { Text(without).foregroundStyle(.secondary) }
             // What needs work is said also where the user left it out.
             ForEach(desk.leftOut, id: \.self) { area in
-                HStack {
-                    Text("\(area.name) needs work, but you left it out.").foregroundStyle(.secondary)
-                    Spacer()
+                Beside { Text("\(area.name) needs work, but you left it out.").foregroundStyle(.secondary) } content: {
                     Button("Bring it back") { desk.bringBack(area) }.buttonStyle(.borderless)
                 }
             }
             let paused = desk.paused
             if !paused.isEmpty {
+                // No Label: in a list its words keep to the width that the list gives them, here one letter.
                 Flow {
                     Text("Not for now:").foregroundStyle(.secondary).padding(.vertical, 4)
-                    ForEach(paused) { tag in Button { desk.bringBack(tag) } label: { Label(tag.name, systemImage: "xmark").font(.callout).padding(.horizontal, 10).padding(.vertical, 5).background(Color.track.opacity(0.5), in: .capsule) }.buttonStyle(.plain).accessibilityLabel("Bring back \(tag.name)") }
+                    ForEach(paused) { tag in Button { desk.bringBack(tag) } label: { HStack(spacing: 6) { Image(systemName: "xmark").imageScale(.small); Text(tag.name) }.font(.callout).padding(.horizontal, 10).padding(.vertical, 5).background(Color.track.opacity(0.5), in: .capsule) }.buttonStyle(.plain).accessibilityLabel("Bring back \(tag.name)") }
                 }
             }
             WishRows()

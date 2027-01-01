@@ -137,9 +137,7 @@ struct BookPage: OpenPage {
                     if desk.isMissing(book) { missing(book) }
                     if desk.isNew {
                         Section {
-                            HStack {
-                                Text("These pieces were read from the page. Take away what is not in the book.").foregroundStyle(.secondary)
-                                Spacer()
+                            Beside { Text("These pieces were read from the page. Take away what is not in the book.").foregroundStyle(.secondary) } content: {
                                 Button("Done") { desk.isNew = false }.buttonStyle(.main)
                             }
                         }

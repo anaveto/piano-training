@@ -66,6 +66,31 @@ import Testing
         #expect(cut.isEmpty, "\(cut.sorted())")
     }
 
+    /// A name of one long word, a sentence and the sets of keys, each with something to tap beside it.
+    private func rows(_ width: Double, _ type: DynamicTypeSize) -> Drawn {
+        let drawn = Drawn(PaperList {
+            Beside { Text("Improvisation") } content: { Button("Choose chords") {} }
+            Beside { Text("These pieces were read from the page. Take away what is not in the book.") } content: { Button("Done") {}.buttonStyle(.main) }
+            KeyPicker("Notes asked", "Which of the 12 notes come, in every octave of the range.", keys: .constant([]))
+        }.font(.title3).buttonStyle(.borderless), CGSize(width: width, height: 1180))
+        drawn.window.traitOverrides.preferredContentSizeCategory = UIContentSizeCategory(type)
+        if width < 600 { drawn.window.traitOverrides.horizontalSizeClass = .compact }
+        return drawn
+    }
+    /// Neither the words nor the button break or leave the window: where there is no room for both it stands below them.
+    @Test(arguments: [375.0, 585, 820], [DynamicTypeSize.xSmall, .large, .xxxLarge, .accessibility5]) func wordsBesideAButton(_ width: Double, _ type: DynamicTypeSize) async throws {
+        let drawn = rows(width, type); defer { drawn.close() }
+        let cut = try await drawn.cutWords { screen in #expect(drawn.faults.isEmpty, "screen \(screen)") }
+        #expect(cut.isEmpty, "\(cut.sorted())")
+    }
+    /// With room for both the button stands at the end of the row.
+    @Test func aButtonBesideItsWords() async throws {
+        let drawn = rows(820, .large); defer { drawn.close() }
+        try await drawn.settle()
+        let found = drawn.controls.filter { ["Choose chords", "Done", "Notes asked, None"].contains($0.name) }
+        #expect(found.count == 3 && found.allSatisfy { $0.frame.maxX > 740 }, "\(found)")
+    }
+
     /// The look for cut words sees them: a guard that finds nothing anywhere would tell nothing.
     @Test func cutWordsAreSeen() async throws {
         let drawn = Drawn(VStack {
