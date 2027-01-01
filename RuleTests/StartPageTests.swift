@@ -41,6 +41,26 @@ import Testing
         #expect(try settings(#"{"autoLeads":false,"leads":{"ways":["\#(way)"],"tunes":["\#(tune)"]}}"#).leadsStart().isEmpty == isEmpty)
     }
 
+    /// A style stands in the place of a way, over a tune that has its metre.
+    @Test(arguments: [("country", false), ("waltz", true)], [true, false]) func aStyleNeedsATuneOfItsMetre(_ style: (id: String, isEmpty: Bool), _ isAutomatic: Bool) throws {
+        let tune = try #require(LeadBook.shared.tunes.first { $0.extracts.allSatisfy { $0.time == [4, 4] } }).id
+        #expect(try settings(#"{"autoLeads":\#(isAutomatic),"leads":{"chosen":true,"ways":[],"rhythms":["\#(style.id)"],"tunes":["\#(tune)"]}}"#).leadsStart().isEmpty == style.isEmpty)
+    }
+
+    @Test(arguments: [("{}", false), (#"{"fingering":{"stages":[]}}"#, false), (#"{"autoFingers":false}"#, false), (#"{"autoFingers":false,"fingering":{"stages":[]}}"#, true)])
+    func fingeringNeedsAStage(_ saved: String, _ isEmpty: Bool) throws {
+        #expect(try settings(saved).fingersStart == StartState(isEmpty: isEmpty))
+    }
+
+    /// Of a choice for which there is no music only the band is left, which has tunes of its own.
+    @Test(arguments: [("{}", false), (#"{"others":{"steps":[]}}"#, true), (#"{"others":{"pieces":["none"]}}"#, false), (#"{"others":{"pieces":["none"],"steps":["strict","free"]}}"#, true),
+                      (#"{"autoOthers":false}"#, false), (#"{"autoOthers":false,"others":{"pieces":["none"]}}"#, true), (#"{"autoOthers":false,"others":{"pieces":["none"],"step":"band"}}"#, false)])
+    func aPartnerNeedsMusic(_ saved: String, _ isEmpty: Bool) throws {
+        Others.found = { Duets.shared.has($0, $1, $2) }
+        defer { Others.found = { _, _, _ in true } }
+        #expect(try settings(saved).othersStart == StartState(isEmpty: isEmpty))
+    }
+
     @Test func leavingNotesOutNeedsKeysAndMusic() {
         var own = Settings()
         #expect(own.spareStart == StartState(isEmpty: false))
@@ -98,6 +118,14 @@ import Testing
         rest(all.prefix(count).map { ($0.id, $0.keys.map(\.rawValue)) })
         let state = own.techniqueStart(course(.technique, own))
         #expect(state.note == note && state.isEmpty == isEmpty)
+    }
+
+    /// In place of the exercises come bars of real pieces, another one each time: nothing of them rests, and without a pattern there is nothing to look for.
+    @Test(arguments: [#"["Scale or arpeggio"]"#, "[]"]) func realPiecesDoNotRest(_ forms: String) throws {
+        let exercises = try settings(#"{"autoTechnique":false,"technique":{"materials":["major"],"forms":\#(forms)}}"#), pieces = try settings(#"{"autoTechnique":false,"technique":{"materials":["major"],"forms":\#(forms),"inPieces":true}}"#)
+        rest(exercises.technique.exercises.map { ($0.id, $0.keys.map(\.rawValue)) })
+        let state = pieces.techniqueStart(course(.technique, pieces))
+        #expect(state.note == nil && (forms != "[]" || state.isEmpty))
     }
 
     /// An echo is new each time, and in free tempo nothing gets faster: there nothing rests.

@@ -261,7 +261,10 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     let start = day
     anew()
     Speeds.shared.today = { day }; Shades.shared.today = { day }
-    let drills = course(.technique), push = Push()
+    // Nothing waits for the others here: NoteValuesTests has that.
+    var groups = Settings.byGroups
+    groups.plan.together = 0
+    let drills = course(.technique, groups), push = Push()
     // As in Automatic practice.
     drills.hasOneKey = true
     drills.reach("major:run", 300)
@@ -789,6 +792,13 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         own.flush()
         let again = Course(.leads, Settings(), root.appending(path: "\(number)")); again.today = { day }
         expect("the same after a restart", again.tuneByHeart(3, among: all) == "B" && again.hidden(tune: "A", 3) == 1)
+
+        // Number charts: one key until one went well, then another one each time, and only keys whose chords are known.
+        let charts = course(.leads); var signs: [Int] = []
+        for share in [0.3, 0.3, 1] + Array(repeating: 0.9, count: 15) { signs.append(charts.chartKey { _ in true }); charts.played(harmony: "chart:0", share: share) }
+        expect("number charts: one item, one key until it went well, then the others, the most frequent first \(signs)", charts.path.filter { way($0) == .chart } == ["chart:0"] && signs.prefix(3) == [0, 0, 0] && Set(signs[2..<17]).count == 15
+               && zip(signs[2..<17], signs[3..<17]).allSatisfy { MusicKey.place(signs: $0) < MusicKey.place(signs: $1) } && signs[17] == 0)
+        expect("only keys whose chords are known, and none known: the first one", (0..<5).allSatisfy { _ in charts.played(harmony: "chart:0", share: 1); return [-1, 0, 1].contains(charts.chartKey { abs($0) < 2 }) } && charts.chartKey { _ in false } == 0)
 
         // A check-up asks for no whole tune, and takes none as known.
         UserDefaults.standard.register(defaults: ["checkUp": true])

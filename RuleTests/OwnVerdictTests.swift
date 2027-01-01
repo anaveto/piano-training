@@ -224,9 +224,9 @@ import Testing
         var settings = Settings()
         settings.askVerdicts(true)
         settings.askVerdict(false, in: .solo)
-        #expect(Subject.allCases.filter { !settings.asksVerdict($0) } == [.solo] && !settings.verdictEverywhere)
+        #expect(Subject.allCases.filter { $0.hasVerdict && !settings.asksVerdict($0) } == [.solo] && !settings.verdictEverywhere)
         settings.askVerdict(true, in: .solo)
-        #expect(Subject.allCases.allSatisfy(settings.asksVerdict) && settings.verdictEverywhere)
+        #expect(Subject.allCases.filter(\.hasVerdict).allSatisfy(settings.asksVerdict) && settings.verdictEverywhere)
     }
     @Test func oneAloneIsSwitchedOn() {
         var settings = Settings()

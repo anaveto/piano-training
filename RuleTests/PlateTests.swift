@@ -192,6 +192,57 @@ import Testing
         #expect(below.cursor(6 * bar, .beats) == nil)
     }
 
+    // MARK: Fingers, and another one's part
+
+    private func numbers(_ line: Piece.Line) -> [Piece.Glyph] { line.glyphs.filter { (0xED11...0xED15).contains($0.code) } }
+    /// What is drawn in a line beside what stood there without it.
+    private func more(_ own: Plate, than plain: Plate, _ line: Int) -> [Piece.Stroke] { Array(own.engraving.piece.lines[line].strokes.dropFirst(plain.engraving.piece.lines[line].strokes.count)) }
+    private static let bar = 1920
+
+    /// Above the right hand's notes and below the left hand's, each over its note; the sheet itself stays as it is.
+    @Test func fingersStandOutsideTheStaves() throws {
+        let own = plate.numbered([(0, 480, [2]), (0, Self.bar, [1, 3, 5]), (1, 0, [4])]), line = own.engraving.piece.lines[0], signs = numbers(line)
+        func at(_ tick: Int) -> [Int] { signs.filter { $0.y < line.staves[0] && abs(Double($0.x) - line.x(Double(tick))) < Self.space }.sorted { $0.y > $1.y }.map(\.code) }
+        #expect(at(480) == [0xED12] && at(Self.bar) == [0xED11, 0xED13, 0xED15] && signs.count == 5, "the lowest finger is the nearest to the staff")
+        #expect(signs.filter { $0.y > line.staves[1] + 4 * Int(Self.space) }.map(\.code) == [0xED14])
+        #expect(own.begins == plate.begins && own.engraving.lines == plate.engraving.lines && own.engraving.spots.count == plate.engraving.spots.count)
+        #expect(PlateLine(plate: own, number: 0).span(1) == top.span(1))
+    }
+
+    /// Over the notes of a group lies a bracket, outside their fingers: above for the right hand, below for the left one.
+    @Test(arguments: [0, 1]) func aGroupHasABracketOutsideItsFingers(_ hand: Int) throws {
+        let fingers = [(staff: hand, tick: 0, fingers: [1]), (staff: hand, tick: 480, fingers: [2])], own = plate.numbered(fingers, groups: [.init(staff: hand, from: 0, to: 480)])
+        let line = own.engraving.piece.lines[0], bracket = more(own, than: plate.numbered(fingers), 0), flat = try #require(bracket.first { $0.y1 == $0.y2 })
+        #expect(bracket.count == 3 && more(own, than: plate.numbered(fingers), 1).isEmpty)
+        #expect(Double(flat.x1) == line.x(0).rounded(.down) && Double(flat.x2) > line.x(480) && Double(flat.x2) < line.x(960))
+        for sign in numbers(line) { #expect(hand == 0 ? flat.y1 < sign.y - Int(Self.space) : flat.y1 > sign.y) }
+        #expect((0...line.height).contains(flat.y1))
+        #expect(bracket.filter { $0.x1 == $0.x2 }.allSatisfy { hand == 0 ? $0.y2 > $0.y1 : $0.y2 < $0.y1 }, "its ends point to the notes")
+    }
+
+    /// A group that goes over the end of a line has its part of the bracket on each.
+    @Test func aGroupOverTwoLinesGoesOnBelow() throws {
+        let own = plate.numbered([], groups: [.init(staff: 0, from: 3 * Self.bar + 960, to: 4 * Self.bar)]), lines = own.engraving.piece.lines
+        let flat = try (0...1).map { line in try #require(more(own, than: plate, line).first { $0.y1 == $0.y2 }) }
+        #expect(Double(flat[0].x1) == lines[0].x(Double(3 * Self.bar + 960)).rounded(.down) && Double(flat[1].x1) == lines[1].x(Double(4 * Self.bar)).rounded(.down))
+    }
+
+    /// An arrow points to one note, from above in the right hand and from below in the left, on its line alone.
+    @Test(arguments: [0, 1]) func anArrowPointsToItsNote(_ hand: Int) throws {
+        let own = plate.numbered([], arrows: [.init(staff: hand, tick: 4 * Self.bar)]), line = own.engraving.piece.lines[1], arrow = more(own, than: plate, 1), shaft = try #require(arrow.first { $0.x1 == $0.x2 })
+        #expect(arrow.count == 3 && more(own, than: plate, 0).isEmpty)
+        #expect(hand == 0 ? shaft.y1 < shaft.y2 && shaft.y2 < line.staves[0] : shaft.y1 > shaft.y2 && shaft.y2 > line.staves[1] + 4 * Int(Self.space))
+        #expect(abs(Double(shaft.x1) - line.x(Double(4 * Self.bar))) < Self.space)
+        #expect(arrow.allSatisfy { $0.x2 == shaft.x2 && $0.y2 == shaft.y2 }, "its strokes meet at the tip")
+    }
+
+    /// The singer's staff stands over the two of the piano.
+    @Test func anotherOnesPartStandsAbove() throws {
+        let piano = sheet([(0, "C4:4 D4:4 E4:4 F4:4"), (1, "C3:1")]), own = try Plate(piano, above: sheet([(0, "G5:1")]))
+        let staves = own.engraving.piece.lines[0].staves
+        #expect(staves.count == 3 && staves == staves.sorted() && own.begins == [0, Self.bar])
+    }
+
     // MARK: Bars that cannot be drawn
 
     /// The page is made anew with each change: the log tells it once, with the sheet, until other bars are broken.

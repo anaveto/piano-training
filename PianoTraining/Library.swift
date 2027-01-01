@@ -6,13 +6,19 @@ final class Library {
     struct Work: Decodable {
         let id: String, title: String, composer: String, style: String, collection: String, kind: String, source: String, licence: String
         let offset: Int, length: Int
+        /// Of a song or an opera: the piano has the singers' tune, too.
+        var tune: Bool?
         /// Where it stands under "What to read".
         var place: String { "\(style)/\(composer)/\(collection)" }
         /// A singer has a line of its own above the piano, whose tune is often not in the piano.
         var isSong: Bool { kind == "Accompaniment" }
+        /// From an opera or a musical: by its style, or by the title of a piece for piano alone.
+        var isTheatre: Bool {
+            ["Opera", "Musicals"].contains(style) || title.range(of: "\\bopera\\b|carmen|lohengrin|tannhäuser|parsifal|tristan and|don giovanni|prince igor|zauberfl", options: [.regularExpression, .caseInsensitive]) != nil
+        }
         /// Written for an orchestra or the stage, by its title.
         var isStage: Bool {
-            style == "Musicals" || title.range(of: "symphon|sinfoni|concerto|ouvert|overture|\\bopera\\b|ballet|oratori", options: [.regularExpression, .caseInsensitive]) != nil && title.range(of: "[eé]tude", options: [.regularExpression, .caseInsensitive]) == nil
+            isTheatre || title.range(of: "symphon|sinfoni|concerto|ouvert|overture|ballet|oratori", options: [.regularExpression, .caseInsensitive]) != nil && title.range(of: "[eé]tude", options: [.regularExpression, .caseInsensitive]) == nil
         }
     }
 
@@ -170,10 +176,17 @@ final class Library {
         return own.filter { !several.contains($0.key) }
     }
 
-    /// What it is from, to be found again.
-    func title(_ index: Int) -> String {
-        let extract = extracts[index], work = works[extract.work]
-        return "\(work.composer): \(work.title), " + (extract.bars == 1 ? "bar \(extract.bar)" : "bars \(extract.bar) to \(extract.bar + extract.bars - 1)")
+    /// The extract of this name, if this version has it.
+    func index(of id: String) -> Int? {
+        guard let end = id.lastIndex(of: ":") else { return nil }
+        let work = id[..<end]
+        return extracts.indices.first { works[extracts[$0].work].id == work && self.id($0) == id }
+    }
+
+    /// What it is from, to be found again. `most`: only so many of its bars are there.
+    func title(_ index: Int, most: Int = .max) -> String {
+        let extract = extracts[index], work = works[extract.work], bars = min(most, extract.bars)
+        return "\(work.composer): \(work.title), " + (bars == 1 ? "bar \(extract.bar)" : "bars \(extract.bar) to \(extract.bar + bars - 1)")
             + ["", ", on three staves", ", on four staves", ", on four staves with alto and tenor clefs"][extract.layout.rawValue]
     }
 
@@ -253,6 +266,9 @@ final class Library {
                 put()
             }
         }
+
+        /// Of both hands, as it is written.
+        var keys: ClosedRange<Int>? { let low = Int(min(right.low, left.low)), high = Int(max(right.high, left.high)); return low <= high ? low...high : nil }
 
         /// Both hands, or one of them, in the key with so many sharps, `by` half steps above it.
         func fits(_ room: Room, sharps other: Int, by: Int = 0, hand: Int? = nil) -> Bool {
@@ -430,19 +446,22 @@ struct Shelf {
         self.shares = shares
     }
 
-    /// For a step of Leaving notes out, which has beats of one length: piano music that has the tune, songs with a singer, voices on four staves, or music for an orchestra and the stage.
-    /// Of what is chosen, in the modes of the chosen keys; where that has nothing for the step, of everything.
-    init(_ step: SpareStep, _ library: Library, _ reading: Reading = Reading(), _ keys: Set<MusicKey> = [], seen: Set<String>) {
+    /// For a step of Leaving notes out: piano music that has the tune, songs with a singer, voices on four staves, or music for an orchestra and the stage. Of what is chosen,
+    /// in the modes of the chosen keys; where that has nothing for the step, of everything.
+    init(_ step: SpareStep, _ library: Library, _ reading: Reading = Reading(), _ keys: Set<MusicKey> = [], _ music: SpareMusic = .all, seen: Set<String>) {
         (self.library, self.seen) = (library, seen)
-        let works = library.works.map { step == .singer ? $0.isSong : step == .choir || (step == .stage ? $0.isStage : !$0.isSong) }
+        let works = library.works.map { step == .singer ? $0.isSong : step == .choir || (step == .stage ? $0.isStage : !$0.isSong || $0.tune == true) }, theatre = library.works.map(\.isTheatre)
         let bits = step == .octaves ? 1 << Library.difficulties.firstIndex(of: "octaves")! : 0
         let modes = keys.isEmpty ? [true, false] : Set(keys.map(\.isMinor))
         func fits(_ index: Int) -> Bool {
             let own = library.extracts[index]
             return works[own.work] && !own.changes && own.layout == (step == .choir ? .four : .two) && (bits == 0 || own.marks & bits != 0) && modes.contains(own.isMinor)
         }
-        let chosen = reading == Reading() ? [:] : reading.extracts(of: library).mapValues { $0.filter(fits) }.filter { !$0.value.isEmpty }
-        extracts = chosen.isEmpty ? library.known.mapValues { $0.filter(fits) }.filter { !$0.value.isEmpty } : chosen
+        func takes(_ all: [String: [Int]], _ music: SpareMusic) -> [String: [Int]] {
+            all.mapValues { $0.filter { fits($0) && (music == .all || theatre[library.extracts[$0].work]) } }.filter { !$0.value.isEmpty }
+        }
+        let chosen = reading == Reading() ? library.known : reading.extracts(of: library), own = takes(chosen, music)
+        extracts = own.isEmpty ? takes(library.known, .all) : own
         shares = extracts.mapValues { reading.byAmount ? max(1, $0.count / 50) : 1 }
     }
 

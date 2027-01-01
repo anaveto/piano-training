@@ -50,6 +50,8 @@ enum Turn: Equatable { case listen, soon(Int), play }
     func stop()
     func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int)
     func sustain(_ down: Bool, _ time: Double)
+    /// A pedal, or the key that stands for one, while it runs. `false`: it has no use for it now, and the middle one pauses.
+    func act(_ act: Act) -> Bool
 }
 
 extension Engine {
@@ -71,6 +73,7 @@ extension Engine {
     var strays: Int { 0 }
     func hold() { stop() }
     func sustain(_ down: Bool, _ time: Double) {}
+    func act(_ act: Act) -> Bool { false }
 }
 
 let nothingToAsk = "Nothing of what is chosen can be asked here. Choose something else in the settings."
@@ -110,6 +113,24 @@ extension Asker: Asking {
     var takesTurns: Bool { course.subject != .theory || turn != nil }
 }
 
+extension MistakeFinder: Asking {}
+
+/// Plays round after round, each with a share of its own.
+@MainActor protocol Graded: AnyObject {
+    var accuracy: Double? { get }
+    var isOver: (() -> Bool)? { get set }
+    /// Nothing that it trains can be played.
+    var onEmpty: (() -> Void)? { get set }
+}
+
+extension Soloist: Graded {}
+extension Duettist: Graded {}
+extension Fingerer: Graded {}
+
+extension Duettist: HasTiming {}
+extension Fingerer: HasTiming {}
+extension Waller: HasTiming {}
+
 extension Soloist: Engine, HasTiming {
     var usesRightPedal: Bool { true }
     func guide(_ settings: Settings) -> Guide? { guide }
@@ -128,9 +149,10 @@ extension SightReader: Engine, HasTiming {
 extension Act {
     /// What stands before the start and in every pause, in the user's words.
     /// `own`: the pedals and keys that start.
-    static func sign(_ own: [Int], button: String? = nil, hasKeyboard: Bool, sparesRight: Bool = false, hearsAgain: Bool = false) -> String {
+    static func sign(_ own: [Int], button: String? = nil, hasKeyboard: Bool, sparesRight: Bool = false, hearsAgain: Bool = false, pauses: Bool = true) -> String {
         let pausing = own.filter { !sparesRight || $0 != 64 }
         let start = "Press \(button ?? "the play button in the top right")\(hasKeyboard ? " (or \(Act.names(own)))" : "") to start. "
+        if !pauses { return start + "There is no pause." }
         // Where another button starts, the one that pauses is not there yet.
         let pause = button == nil ? "Press the button again" : "The pause button in the top right"
         if !hasKeyboard { return start + (button == nil ? "Press it again to pause." : pause + " pauses.") }
@@ -322,6 +344,7 @@ struct PedalSign: View {
     var hearsAgain = false
     /// Where another button starts than the one in the bar: its name.
     var button: String?
+    var pauses = true
     var verdict: (own: OwnVerdict, subject: Subject)?
 
     var body: some View {
@@ -329,7 +352,7 @@ struct PedalSign: View {
     }
 
     private var words: some View {
-        let text = Act.sign(settings[act: .confirm], button: button, hasKeyboard: midi.connected != nil, sparesRight: sparesRight, hearsAgain: hearsAgain)
+        let text = Act.sign(settings[act: .confirm], button: button, hasKeyboard: midi.connected != nil, sparesRight: sparesRight, hearsAgain: hearsAgain, pauses: pauses)
         return ViewThatFits(in: .horizontal) {
             Text(text).font(.title2).lineLimit(1)
             // As many lines as it takes: cut off it would not say how to pause.
@@ -419,7 +442,7 @@ struct StartButton: View {
                 .disabled(isOff)
             ZStack {
                 if case let .start(sparesRight, hearsAgain) = WorkRun.Sign.before(subject, settings) {
-                    PedalSign(settings: settings, sparesRight: sparesRight, hearsAgain: hearsAgain, button: "“Start”").opacity(isOff ? 0 : 1).accessibilityHidden(isOff)
+                    PedalSign(settings: settings, sparesRight: sparesRight, hearsAgain: hearsAgain, button: "“Start”", pauses: subject.pauses).opacity(isOff ? 0 : 1).accessibilityHidden(isOff)
                 }
                 // Why it cannot begin; what else keeps it stands on the page.
                 if midi.connected == nil { Text("Keyboard disconnected").font(.title3).foregroundStyle(.secondary) }

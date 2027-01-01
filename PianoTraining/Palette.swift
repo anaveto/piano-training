@@ -86,9 +86,13 @@ extension Subject {
         case .transposing: 0xD9C77E
         case .rhythm: 0xE49690
         case .technique: 0x8FC8BF
+        case .fingers: 0xC9B8A8
         case .passages: 0x778CB7
         case .solo: 0x7EA87F
+        case .performing: 0xD8A79B
         case .spare: 0xE8CE8F
+        case .mistakes: 0xE3D491
+        case .others: 0xA9CBB4
         }
         return Color(hex: hex)
     }

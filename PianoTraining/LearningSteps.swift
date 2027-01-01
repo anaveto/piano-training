@@ -1,73 +1,55 @@
 import Foundation
 
-/// The page on which a piece is learned step by step: its rows, what each of them says, and which comes next.
+/// The page on which a piece is learned in cycles (PieceTurns.swift): its rows, what each of them says, and which comes next.
 @MainActor struct LearningSteps {
-    struct Row { let title: String, text: String, isNext: Bool, hold: Work.Hold?, stage: Work.Stage }
+    /// `isNext`: the cycle goes on with it; `isDone`: in this cycle it was played, or too easy.
+    struct Row { let title: String, text: String, isNext: Bool, isDone: Bool, kind: PieceTurns.Kind }
 
-    let piece: Work, today: Int
+    let piece: Work, turns: PieceTurns
     /// Worked out once: each row asks for it, and a long piece has many.
-    private let next: Work.Stage
+    let turn: PieceTurns.Turn
+    private let parts: [Range<Int>]
     private var way: Way { piece.way ?? Way() }
 
-    init(piece: Work, today: Int = Date.days(since: 2026)) { (self.piece, self.today, next) = (piece, today, piece.next(on: today)) }
-
-    private func row(_ title: String, _ text: String, _ stage: Work.Stage, hold: Work.Hold? = nil) -> Row { Row(title: title, text: text, isNext: next == stage, hold: hold, stage: stage) }
-
-    /// Those of a piece that comes back today: first the bars that were the hardest. Without one, nothing.
-    var back: [Row] {
-        guard piece.isBack(on: today) else { return [] }
-        return piece.spots.map { spot in
-            let isOver = piece.isOver(spot, on: today)
-            return row(piece.sheet.name(spot), isOver ? "Played today" : "Once right, or three tries", .spot(spot), hold: isOver ? .firm : nil)
-        } + [row("The whole piece with the metronome", way.wholes.last.map { "The last time \(words($0))" } ?? "", .whole)]
+    init(piece: Work, turns: PieceTurns? = nil) {
+        let turns = turns ?? .shared
+        (self.piece, self.turns, turn, parts) = (piece, turns, turns.turn(piece), piece.sections(of: turns.rules().section))
     }
 
-    var readings: [Row] {
-        [row("First reading", way.readings.first.map(words) ?? "Your own tempo, as you like: you say when you are done", .firstReading, hold: way.readings.isEmpty ? known(.firstReading) : .done),
-         row("Second reading", way.readings.count > 1 ? compared(way.readings) : "Once more, to compare with the first", .secondReading, hold: way.readings.count > 1 ? .done : known(.secondReading))]
+    private func row(_ kind: PieceTurns.Kind, _ text: String) -> Row {
+        Row(title: piece.name(kind), text: text, isNext: turn.left.first == kind, isDone: turn.isBegun && !turn.left.contains(kind) && (turn.cycle > 1 || kind != .metronome), kind: kind)
     }
 
-    /// Each with the bars that lead from it into the next one.
-    var sections: [Row] {
-        let joins = piece.joins
-        return piece.sections.flatMap { section in
-            [row(piece.sheet.name(section), said(piece.hold(section)) + rest(section), .section(section), hold: piece.hold(section))]
-                + joins.filter { $0.lowerBound == section.upperBound - 1 }.map { join in row("Into the next section, \(piece.sheet.name(join))", said(piece.hold(join)) + rest(join), .join(join), hold: piece.hold(join)) }
-        }
+    /// Where the piece stands among the others.
+    var standing: String {
+        func counted(_ number: Int, _ word: String) -> String { "\(number) \(word)\(number == 1 ? "" : "s")" }
+        if let due = turn.due, !turn.isBegun { return "Put away for now, " + (due > turns.today() ? "back in " + counted(due - turns.today(), "day") : "back today") }
+        let waits = turns.waits(turn)
+        return "Cycle \(turn.cycle)" + (waits > 0 ? ", after \(counted(waits, "cycle")) of other pieces" : "")
     }
+
+    /// A piece that is no longer than a section has only that one.
+    var whole: [Row] {
+        parts.count < 2 ? [] : [row(.free, (way.frees.last ?? way.readings.last).map(words) ?? "Your own tempo, as you like: you say when you are done"),
+                                row(.metronome, way.wholes.last.map(words) ?? "Once, at the tempo that you played in free tempo")]
+    }
+
+    var sections: [Row] { parts.map { row(.section($0), said($0)) } }
 
     var hard: [Row] {
         piece.weak.map { bars in
-            Row(title: piece.sheet.name(bars), text: bars.allSatisfy { (piece.plays[$0] ?? []).suffix(3).allSatisfy { $0.share >= 0.9 } } ? "The notes are right, but you stop there" : "Goes wrong again and again", isNext: false, hold: nil, stage: .section(bars))
+            Row(title: piece.sheet.name(bars).capitalizedFirst, text: bars.allSatisfy { (piece.plays[$0] ?? []).suffix(3).allSatisfy { $0.share >= 0.9 } } ? "The notes are right, but you stop there" : "Goes wrong again and again", isNext: false, isDone: false, kind: .section(bars))
         }
     }
 
-    var whole: [Row] {
-        [row("The whole piece with the metronome", way.wholes.last.map(words) ?? "When the sections are secure", .whole, hold: way.wholes.contains { $0.share >= 0.95 } ? .done : known(.whole)),
-         row("The whole piece, free", way.frees.last.map(words) ?? "Without a beat: the music follows you", .free, hold: way.frees.isEmpty ? known(.free) : .done)]
+    private func said(_ section: Range<Int>) -> String {
+        let clean = turns.clean(section, of: piece).map { $0 < 1 ? "clean at \(Int(100 * $0))% of the piece's tempo" : "clean at the piece's tempo" }
+        let now = turn.faulty.contains(section) ? turn.left.contains(.section(section)) ? "Mistakes with the metronome" : "Practised after the mistakes" : nil
+        // Its speed is put away until tomorrow.
+        let rests = Speeds.shared.rests(turns.part(section, of: piece).speed, 0) ? "; it had its turn today and comes at a steady tempo" : ""
+        return (now == nil && clean == nil ? "Not practised yet" : [now, clean].compactMap(\.self).joined(separator: ", ").capitalizedFirst) + rests
     }
-
-    /// It was too easy: no result, and yet reached.
-    private func known(_ stage: Work.Stage) -> Work.Hold? { piece.isKnown(stage, on: today) ? .firm : nil }
-    private func said(_ hold: Work.Hold) -> String { switch hold { case .new: "Not begun"; case .begun: "Begun"; case .firm: "Secure; play it again another day"; case .done: "Done" } }
-    /// Its speed is put away until tomorrow.
-    private func rest(_ bars: Range<Int>) -> String { Speeds.shared.rests(section(bars).speed, 0) ? "; it had its turn today and comes at a steady tempo" : "" }
     private func words(_ one: Way.Reading) -> String { "\(SkillReport.percent(one.share)) of the notes right" + (one.slow == 0 ? "" : ", stopped in \(one.slow) bar\(one.slow == 1 ? "" : "s")") }
-    private func compared(_ all: [Way.Reading]) -> String { words(all.last!) + "; the first time \(words(all[0]))" }
-
-    /// What is played for a step.
-    func part(_ stage: Work.Stage) -> SightReader.Part {
-        var own = switch stage {
-        case .section(let bars), .join(let bars): SightReader.Part.steady(section(bars))
-        case .spot(let bars): SightReader.Part(id: piece.id, bars: bars, tempo: max(10, Int(piece.sheet.speed(at: bars.lowerBound))))
-        case .firstReading, .secondReading, .free, .whole: SightReader.Part(id: piece.id, bars: 0..<piece.sheet.bars.count, tempo: max(10, Int(piece.sheet.speed(at: 0))), isFree: stage != .whole, asPrinted: stage == .whole || stage == .free)
-        }
-        own.stage = stage
-        return own
-    }
-
-    /// A section begins well below the piece's tempo.
-    private func section(_ bars: Range<Int>) -> SightReader.Part { SightReader.Part(id: piece.id, bars: bars, tempo: max(10, Int(piece.sheet.speed(at: bars.lowerBound)) * 60 / 100), pushes: true) }
 
     /// Where time was given and taken: the tempo of each bar beside the usual one.
     struct Tempos { let usual: Double, points: [(bar: Int, tempo: Double)] }
@@ -79,12 +61,12 @@ import Foundation
     }
 
     /// The first bars of the sections, after a tap on a bar: it sets or removes a beginning.
-    func begins(turning bar: Int) -> [Int] { Set(piece.sections.map(\.lowerBound)).symmetricDifference([bar]).sorted() }
+    func begins(turning bar: Int) -> [Int] { Set(parts.map(\.lowerBound)).symmetricDifference([bar]).sorted() }
 
     /// The bars among which the sections are set. The first one always begins one.
     struct Bar: Equatable { let name: String, spoken: String, begins: Bool, isFirst: Bool }
     var bars: [Bar] {
-        let begins = Set(piece.sections.map(\.lowerBound))
+        let begins = Set(parts.map(\.lowerBound))
         return piece.sheet.bars.indices.map { bar in
             Bar(name: piece.sheet.number(bar) == 0 ? "Upbeat" : "\(piece.sheet.number(bar))", spoken: piece.sheet.name(bar..<bar + 1) + (begins.contains(bar) ? ", a section begins" : ""), begins: begins.contains(bar), isFirst: bar == 0)
         }
@@ -93,32 +75,25 @@ import Foundation
 }
 
 extension LearningSteps.Row {
-    /// What was reached; else which one comes next.
-    var isReached: Bool { hold ?? .new >= .firm }
-    var image: String { hold == .done ? "checkmark.circle.fill" : hold == .firm ? "checkmark.circle" : isNext ? "play.circle.fill" : "circle" }
+    var image: String { isDone ? "checkmark.circle.fill" : isNext ? "play.circle.fill" : "circle" }
 }
 
 /// The step whose page is open, and each bar's results before it.
 @MainActor struct LearningTurn {
     var part: SightReader.Part?
-    private var running: (stage: Work.Stage, before: [Int: [Work.Play]])?
+    private var running: (step: PieceTurns.Step, before: [Int: [Work.Play]])?
 
-    mutating func begin(_ stage: Work.Stage, of piece: Work) {
+    mutating func begin(_ kind: PieceTurns.Kind, of piece: Work, _ settings: Settings) {
+        let step = PieceTurns.shared.step(kind, of: piece, settings)
         Pieces.shared.stepped = nil
-        (part, running) = (LearningSteps(piece: piece).part(stage), (stage, piece.plays))
+        (part, running) = (PieceTurns.shared.part(of: step, settings), (step, piece.plays))
     }
 
     /// What the last step brought is kept once its page is closed.
-    mutating func finish(_ id: String) {
-        guard part == nil, var running else { return }
+    mutating func finish(_ settings: Settings) {
+        guard part == nil, let running else { return }
         self.running = nil
-        // "Too easy" and "Too hard" went on to another step; what is slower than the step, or only one hand, is none.
-        if let own = Pieces.shared.stepped {
-            Pieces.shared.stepped = nil
-            guard let stage = own.stage else { return }
-            running = (stage, own.before)
-        }
-        Pieces.shared.finish(id, running.stage, running.before)
+        PieceTurns.shared.finish(running.step, since: running.before, settings)
     }
 }
 
@@ -128,35 +103,6 @@ extension Pieces {
         guard var piece = self[id] else { return }
         var way = piece.way ?? Way()
         way.begins = begins
-        piece.way = way
-        save(piece)
-    }
-
-    /// What a step brought, once its page is closed. `before`: each bar's results until then.
-    func finish(_ id: String, _ stage: Work.Stage, _ before: [Int: [Work.Play]]) {
-        guard var piece = self[id] else { return }
-        // The bars that were reached now. When it was played more than once, a first reading is the first time, everything else the last.
-        let new = piece.plays.filter { $0.value != before[$0.key] ?? [] }
-        guard !new.isEmpty else { return log.notice("step by step \(id, privacy: .public): \(String(describing: stage), privacy: .public) left without a note") }
-        guard new.count * 2 > piece.sheet.bars.count else { return }
-        let results = new.compactMap { bar, plays -> (play: Work.Play, notes: Double)? in
-            let before = before[bar]?.count ?? 0
-            guard let play = stage == .firstReading && before < plays.count ? plays[before] : plays.last else { return nil }
-            return (play, Double(max(1, piece.sheet.bars[bar].voices.reduce(0) { $0 + $1.events.reduce(0) { $0 + $1.pitches.count } })))
-        }
-        let notes = results.reduce(0) { $0 + $1.notes }
-        let reading = Way.Reading(day: Date.days(since: 2026), share: results.reduce(0) { $0 + $1.play.share * $1.notes } / notes, slow: results.filter(\.play.isSlow).count)
-        log.notice("step by step \(id, privacy: .public): \(String(describing: stage), privacy: .public) over, \(new.count) of \(piece.sheet.bars.count) bars, \(Int(1000 * reading.share)) of 1000 right, stood still in \(reading.slow)")
-        var way = piece.way ?? Way()
-        switch stage {
-        case .firstReading: way.readings = way.readings + [reading]
-        case .secondReading: way.readings = way.readings.isEmpty ? [reading] : [way.readings[0], reading]
-        case .whole: way.wholes = (way.wholes + [reading]).suffix(10)
-        case .free:
-            way.frees = (way.frees + [reading]).suffix(10)
-            if let own = freely, own.id == id, own.first == 0 { way.curve = own.tempos }
-        case .section, .join, .spot: return
-        }
         piece.way = way
         save(piece)
     }

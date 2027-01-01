@@ -597,9 +597,10 @@ struct MetronomeButton: View {
 /// The tempo where the app chooses: as it goes, kept as 0, or one that stays.
 struct SetTempo: Rowed {
     @Binding var tempo: Int
+    var words = Words.setTempo
 
     var rows: some Part {
-        Number(.setTempo, usual: nil, Binding { max(15, tempo) } set: { tempo = $0 < 20 ? 0 : $0 }, 15...240, step: 5) { $0 < 20 ? "as it goes" : "\($0) quarter notes a minute" }.padding(.vertical, 6)
+        Number(words, usual: nil, Binding { max(15, tempo) } set: { tempo = $0 < 20 ? 0 : $0 }, 15...240, step: 5) { $0 < 20 ? "as it goes" : "\($0) quarter notes a minute" }.padding(.vertical, 6)
     }
 }
 
@@ -853,6 +854,7 @@ extension Words {
     static let goalRhythms = Words("Goal tempo for rhythms", "A rhythm gets faster up to here and is done when it is perfect at this tempo. Fast figures, and rhythms that get faster by themselves, are done at less. In 6/8, 9/8 and 12/8: dotted quarter notes.")
 
     static let tempo = Words("Tempo", "How fast it goes, in beats a minute.")
+    static let partnersTempo = Words("Tempo", "As it goes: 80, 90 or 100% of the usual tempo, by the stage. A tempo that you set stays, with the band and with one player. The music still gets harder and the steps go on, but no step is known at a slower tempo than it has as it goes.")
     static let setTempo = Words("Tempo", "As it goes: the app makes it faster or slower by how much is right. A tempo that you set stays as it is.")
     static let metronome = Words("Metronome", "Ticks while you play, on the beats of the metre: quarters in 4/4, halves in 2/2, dotted quarters in 6/8. Off: only the count before the start ticks.")
     static let pianoClicks = Words("Metronome from the piano", "The piano plays the chosen keyboard beat and subdivision sounds as its own drum clicks, also in its headphones. Off, or where the piano does not answer: the iPad plays the chosen iPad sounds.")
@@ -862,10 +864,12 @@ extension Words {
     static let listen = Words("Listen first", "The app plays the exercise, or the line to copy, once before you play it. The sign at the top says when to listen and when to play.")
     static let tune = Words("App plays the tune", "Where you only accompany, the app plays the tune. Off: you play the chords with the metronome alone.")
     static let bass = Words("App plays the bass", "Where the hands leave out the lowest note of a chord, the app plays it. You do not play that note.")
+    static let drums = Words("App plays the drums", "Drums play with you in the styles, such as rock or bossa nova, and with the band of “Playing with others”. Off: the metronome ticks. The style “ballad” has none.")
+    static let drumming = Words("Loudness of the drums", nil)
     static let otherHand = Words("App plays the other hand", "If you play with one hand, the app plays the part of the other one.")
     static let free = Words("Free tempo", "No beat: you play each exercise as you like, as often as you like, and say when you are done. Otherwise it goes on in time, whatever you play.")
     static let seeks = Words("Free tempo", "The app plays, and you find the keys, as slowly as you like. There is no count-off and no metronome, and once you have found them all, the next one comes. Off: after a count-off you play it back in time.")
-    static let chordsFree = Words("Free tempo", "No beat and no count-off: each chord waits until you have found its keys, and after the last one the next progression comes. Off: they come with the metronome and get faster. With the left hand of a piece they always do.")
+    static let chordsFree = Words("Free tempo", "No beat and no count-off: each chord waits until you have found its keys, and after the last one the next progression comes. Off: they come with the metronome and get faster. In a style and with the left hand of a piece they always do.")
     static let pushes = Words("Get faster when perfect", "After each perfect time it gets faster, beyond the tempo that you set, until the first mistake. Off: an exercise is done when it is perfect at the tempo that you set.")
     static let swung = Words("Swing", "On where the score says so. Tap it to have the piece played and graded the other way.")
     static let swing = Words("Swing", "The first of two eighths gets this share of the beat, the second the rest. 67 : 33 is triplet swing; fast swing is nearer to 50 : 50.")

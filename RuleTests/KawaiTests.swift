@@ -38,11 +38,11 @@ import Testing
     /// Who gives the next click, once it is known.
     private func theNextClickIsThePianos() async -> Bool { await withCheckedContinuation { known in app.whenKnown { known.resume(returning: $0) } } }
     /// Between two exercises the app signs out and at once in again.
-    private func outAndInAgain() { app.end(); app.begin(voice: false) }
+    private func outAndInAgain() { app.end(); app.begin() }
 
     /// The app has signed in, and the piano has answered.
     @Test func aPianoThatAnswersClicks() async {
-        app.begin(voice: false)
+        app.begin()
         #expect(piano.got == [Piano.signIn])
         hear()
         #expect(await theNextClickIsThePianos())
@@ -50,7 +50,7 @@ import Testing
 
     /// After a sign-out and a new sign-in the clicks moved to the iPad: the piano's word on the sign-out came late, and was taken for its end. The piano goes on clicking, whenever that word comes.
     @Test(arguments: [0, 1]) func aLateWordOnTheSignOutLeavesTheClicksWithThePiano(_ answersBefore: Int) async {
-        app.begin(voice: false); hear()
+        app.begin(); hear()
         outAndInAgain()
         piano.says.insert(Piano.farewell, at: answersBefore)
         hear()
@@ -59,7 +59,7 @@ import Testing
 
     /// The same each time: exercise after exercise.
     @Test func soItIsAfterEachExercise() async {
-        app.begin(voice: false); hear()
+        app.begin(); hear()
         for exercise in 1...5 {
             outAndInAgain()
             piano.says.append(Piano.farewell)
@@ -70,7 +70,7 @@ import Testing
 
     /// Where the piano's own screen takes the sounds back, the iPad clicks from then on, and the app does not fight for them.
     @Test(arguments: [[0x01, 0x00], [0x00, 0x00]] as [[UInt8]]) func theIPadClicksWhereThePianoTakesItsSoundsBack(_ word: [UInt8]) async {
-        app.begin(voice: false); hear()
+        app.begin(); hear()
         app.receive([0x40, 0x7F, 0x7E, 0x04, 0x1E] + word)
         #expect(await theNextClickIsThePianos() == false)
         #expect(piano.got == [Piano.signIn])
@@ -78,7 +78,7 @@ import Testing
 
     /// For the next exercise the piano is asked again, and clicks.
     @Test func afterThatThePianoIsAskedAgain() async {
-        app.begin(voice: false); hear()
+        app.begin(); hear()
         app.receive(Piano.farewell)
         outAndInAgain()
         hear()
@@ -87,14 +87,14 @@ import Testing
 
     /// A piano of another make does not answer: the click that waits is given by the iPad, and nothing but the question was sent.
     @Test func theIPadClicksWhereNoAnswerComes() async {
-        app.begin(voice: false)
+        app.begin()
         #expect(await theNextClickIsThePianos() == false)
         #expect(piano.got == [Piano.signIn])
     }
 
     /// An answer that comes after the first clicks gives the next ones to the piano.
     @Test func aLateAnswerGivesTheClicksToThePiano() async {
-        app.begin(voice: false)
+        app.begin()
         #expect(await theNextClickIsThePianos() == false)
         hear()
         #expect(await theNextClickIsThePianos())
@@ -102,7 +102,7 @@ import Testing
 
     /// Without a link the iPad clicks, and with a new one the piano is asked again.
     @Test func aNewLinkAsksAgain() async {
-        app.begin(voice: false); hear()
+        app.begin(); hear()
         app.relink(false)
         #expect(await theNextClickIsThePianos() == false)
         app.relink(true); hear()
@@ -111,21 +111,30 @@ import Testing
 
     /// After the music the app signs out, and the piano's screen has the piano again.
     @Test func afterTheMusicItSignsOut() {
-        app.begin(voice: false); hear()
+        app.begin(); hear()
         app.end()
         #expect(piano.got.last == Piano.signOut)
     }
 
     /// The singer has a sound of the piano beside that of the player, who keeps the one that was chosen.
     @Test func theSingerLeavesThePlayersSound() {
-        app.begin(voice: true); hear()
+        app.begin(voice: Kawai.voice); hear()
         #expect(app.sings && piano.voice == Kawai.voice && piano.player == [0x5F, 0x70, 0x00])
     }
 
     /// Where the voice would take the place of the player's sound, that one is put back and nobody sings on the piano.
     @Test func aVoiceThatChangesThePlayersSoundIsTakenBack() {
         piano.hasOneSound = true
-        app.begin(voice: true); hear()
+        app.begin(voice: Kawai.voice); hear()
         #expect(!app.sings && piano.player == [0x5F, 0x70, 0x00])
+    }
+
+    /// After the singer a violin plays with the piano: until its sound stands there nobody takes the singer's for it.
+    @Test func anotherSecondSoundTakesThePlaceOfTheFirst() {
+        app.begin(voice: Kawai.voice); hear()
+        app.begin(voice: Kawai.violin)
+        #expect(!app.sings(Kawai.violin) && !app.sings(Kawai.voice))
+        hear()
+        #expect(app.sings(Kawai.violin) && !app.sings(Kawai.voice) && piano.voice == Kawai.violin && piano.player == [0x5F, 0x70, 0x00])
     }
 }

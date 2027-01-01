@@ -13,11 +13,12 @@ struct Find: Hashable, Identifiable {
 }
 
 extension Sheet {
-    func finds(_ range: Range<Int>) -> [Find] {
+    /// `staves`: of one hand only; without what both do together.
+    func finds(_ range: Range<Int>, staves: ClosedRange<Int> = 0...1) -> [Find] {
         var out: [Find] = []
         func add(_ find: Find) { if !out.contains(where: { $0.name == find.name && $0.material == find.material && $0.form == find.form && $0.repeats == find.repeats }) { out.append(find) } }
         let minor = isMinor
-        for staff in 0...1 {
+        for staff in staves {
             // What one hand plays, moment by moment.
             var moments: [(tick: Int, keys: [Int], steps: [Int])] = [], begun = 0, lasting: [(key: Int, from: Int, to: Int)] = []
             for bar in range {
@@ -124,6 +125,7 @@ extension Sheet {
             }
             if !brokenOctaves, zip(moments, moments.dropFirst()).contains(where: { a, b in b.tick - a.tick <= 960 && min(abs(b.keys.first! - a.keys.first!), abs(b.keys.last! - a.keys.last!)) > 12 }) { add(Find(name: "Leaps", material: "major", form: .leaps)) }
         }
+        guard staves.count == 2 else { return out }
         // Two hands, or voices, that divide a beat differently.
         for bar in range {
             let whole = ticks(of: bar)

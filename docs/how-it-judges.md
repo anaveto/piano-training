@@ -56,6 +56,7 @@ How much louder the notes with an accent were than those beside them is told aft
 
 - Louder or softer than the signs ask for is told after the exercise and is no mistake.
 - "Dynamics: Counts" in the options makes it one, in Sight reading, Learn a piece, and Scales and exercises. The melody above the rest and the pedal have the same choice in Sight reading and Learn a piece.
+- An accent in Rhythm is right when it is louder than the four nearest notes without one in the same hand, by a third of what "Single notes too loud or too soft" in Scales and exercises allows: 5 of 127 steps. The switch is the one of Sight reading, "Dynamics".
 - In Learn a piece a single note that is louder or softer than its neighbors counts only with "Dynamics: Counts", or in a passage whose speed is pushed by hand.
 
 ## Ornaments
@@ -98,7 +99,7 @@ At first they are in free tempo: no beat, no count-off, no practice round, and n
 - A chord that stays over several bars is struck once.
 - It is known by its chords, right on several days, at no tempo. Then it rests until its day.
 - Where the app plays it first, it plays it without the metronome.
-- With the left hand of a piece it has a beat, and goes by the metronome. With “Free tempo” off, all of them do.
+- In a style, or with the left hand of a piece, it has a beat, and goes by the metronome. With “Free tempo” off, all of them do.
 
 ## Swing
 
@@ -122,7 +123,7 @@ Each stroke is judged by its exact moment and against those around it. The app s
 
 "Get faster when perfect" finds the fastest tempo at which an exercise is clean, and moves it.
 
-1. One exercise in one key is worked until it is done for the day, always with the same notes. Whenever it begins, the first round is in free tempo and not graded. A new one then comes at 60 beats a minute. Clean, it gets faster by 20 beats a minute, as long as nothing went wrong in it that day, up to 120 beats a minute or its lower goal. There it is done, and the next one comes: what is easy takes four rounds. Only a real piece whose own tempo is faster goes on, up to that tempo.
+1. One exercise in one key is worked until it is done for the day, always with the same notes. Whenever it begins, the first round is in free tempo and not graded. A new one then comes at 60 beats a minute. Clean, it gets faster by 20 beats a minute, as long as nothing went wrong in it that day, up to 120 beats a minute or its lower goal. There it is done, and the next one comes: what is easy takes four rounds. An exercise of Scales and exercises comes back in [shorter notes](automatic-practice.md#shorter-notes) later. Only a real piece whose own tempo is faster goes on, up to that tempo.
 2. After a mistake come four rounds in free tempo. Then a new exercise comes at 40, and after another mistake at 20. One that was clean before goes back to the fastest tempo that was clean, and from there on by 10 beats a minute, after a second mistake by 5. Clean at the fastest tempo below the mistake, it rests until the next day; how many clean rounds it takes there can be set, one at first.
 3. After three failed rounds in a row come four last rounds in free tempo. Then it rests until the next day. A longest time can be set: then the first failed round after it is the last.
 4. Below a slowest tempo the app does not go by itself: at first 60 in Rhythm, none in the other trainings. Each training has its own. At it an exercise that goes wrong is tried once more, and then rests.
@@ -134,7 +135,35 @@ A mistake at a tempo that was clean on the day before ends the climb of the day,
 
 Above the music stand the tempo with − and +, and beside it “Metronome” and “Free tempo”. A tempo set there holds at once: the round begins again with a count-off, what was played of it counts for nothing, and the app goes on from the new tempo. It may be slower than the slowest tempo and faster than 120. In free tempo the exercise is played without a beat until the player is done with it. With 80% of its notes, the lower end of the range that is aimed at, or after three times, the next exercise comes, and this one rests until the next day without a failure. “Metronome” brings the beat back at once, at the tempo that it had.
 
+In Playing with others the tempo holds for the music at hand and, in Automatic practice, for what comes after it in the same stage. Slower than the app would have it, a stage is not learned by it. In free tempo the partner waits for each note of the player, nothing is counted, and then the next music comes. Where two ways are compared, in Fingering and where a tempo stops, both are played at the new tempo; without a beat they are not compared, and the player's own way stays. The trial that looks for the place where a tempo stops goes at one tempo.
+
 The app keeps the fastest clean tempo.
+
+### Where a tempo stops
+
+A tempo is a limit, not too little practice, when four things hold:
+
+- in the last 7 turns the fastest clean tempo rose by less than 3%. A turn is a day on which it was played; how many days lie between two turns does not matter;
+- in 5 of these turns it went wrong at the same place;
+- up to 85% of that tempo at least 85 of 100 times were clean;
+- it is below 97% of the goal.
+
+A rhythm comes in other bars each time. Its place is one in the beat, such as "a quarter of a beat after the beat", or one stroke of a pattern. It has to be there in more of the failed tries than chance gives: with two places in 3 of 4, with four in 5 of 8. In a progression the place is the way from one chord to the next, and a try is clean when the share that was right lets the tempo rise. Leaps are others each time, too: their place is how far the hand goes, and distances a half step apart count as one. Of four notes in every order it is the step between two of the five places under the hand, there or back, such as from the third to the fourth; the turns in which that step came count. Both count in all keys together.
+
+Then the app plays no guess, but tries it out:
+
+1. Each group of notes comes by itself, up to the first note of the next one, at 115% of the limit, twice at most. Where one or two groups fail, it is that place; if both hands play there, each comes alone, too. Where none fails, it is the way from one group to the next. Where more fail, no place is slower than the rest: then one thing is changed in all of it. The groups of a rhythm go to the next strong beat; many have the same place in them, and it stops there when two of three faults are at it. The same holds for leaps, each by itself, and for four notes, which have another order in each group. Of a progression each change of chords is one group.
+2. The app names what stands there, such as a leap or the thumb going under, and shows another movement or other fingers for it.
+3. Both ways are played in turns at 60, 100 and 115% of the limit, three times each. The new way stays when it was clean at least three times more.
+4. On the next days the place comes by itself, until it was clean at 115% on two days. The whole stays at 85% of the limit meanwhile. After that it gets faster again.
+
+After two changes that did not help it is left out for 14 turns: 14 days for a player who has it every day, 42 days for one who has it every third day. If it still stops there, the next change comes, and a rest after each one, until none is left: what else stands at the place, groups that go to the beat, the arm behind the finger, fingers without stretching. After that it comes once in seven turns, and when it stops again, a new trial looks for the place. What is changed in all of it goes the same way, with a rest after each change. The app hears the result, not the movement: it never says why something stops.
+
+## Fingering
+
+- The fingers that are told do not count, whatever they are. What counts is how the passage sounds: the right keys, in time, held for their length, as in Scales and exercises.
+- One way is better than the other when it was clean twice more. When it is close, both come once more.
+- In a check-up fingers that nobody would choose make a passage half right at most.
 
 ## Leaving notes out
 
@@ -148,6 +177,19 @@ These cost nothing: a gray note, played or not; a bass note or a note of the cho
 
 In free tempo there is no beat to keep. The app says what share of the notes that count was there, and which keys were wrong, but no page is good or bad.
 
+## Playing with others
+
+A try is good when all of this holds.
+
+- **Together:** two notes that belong together are not far apart. This is the average distance over the whole piece, early or late alike. In strict tempo it may be 80 thousandths of a second in the first stage, 50 in the second and 30 in the third. Where the tempo is free it may be 100, 70 and 50. The setting "Distance allowed" makes this wider or closer.
+- **Own notes in time:** 70% of the player's notes in the first stage, 80% in the second and 85% in the third.
+- **Back in the next bar:** after a bar in which less than half was played, the next bar is there again. Stopping, repeating a note or going back costs more than a wrong note.
+- **What the step asks for:** the entry on its beat, the softer sound under the singer, the slower bar where the player leads.
+
+Two players are usually [30 to 50 thousandths of a second](https://www.frontiersin.org/articles/10.3389/fnhum.2013.00253) apart. A single wrong note costs nothing.
+
+When the app follows, it takes up 70% of the distance at once and changes its tempo by a part of it, as the program [ACCompanion](https://github.com/CPJKU/accompanion) does. It also goes back a little to its own tempo, as a singer would. When the player stops, it waits up to six seconds and goes on from the place where the player goes on.
+
 ## Questions
 
 In Notes and chords by ear, Chord notation and Keys, intervals, analysis an answer is right or not. A single note by ear has to be found in its own octave. In the other questions by ear and in Keys, intervals, analysis any octave is right, unless the setting asks for the right one; a note that is read from the staff has to be played where it is written. On the circle of fifths any octave is right whatever is set, as a key is asked for and no note. In Chord notation a chord can be played with one hand or with both, in any position, unless the symbol names the lowest note. The app shows which kinds go wrong most often.
@@ -158,12 +200,25 @@ With “Free tempo” off they are played in time and judged by the rules and se
 
 A whole tune by ear counts as right when it can be recognised and no part of it is missing. A changed note, another rhythm, another tempo or another way to play the chords is no mistake.
 
+## Performing
+
+A take is compared with the page as a whole after it is over. There is no beat. What is said of it comes in this order:
+
+1. **Whether the end was reached,** or the end of the bars that were chosen.
+2. **Stops:** more than 2 seconds longer than the music asks for. At a fermata, a rest and the end of a section it is 5 seconds.
+3. **What came after a slip:** on with the next note, farther on, or back. From three chords on that come again or are left out it counts as going back or leaving out. A repeat may be played or not.
+4. **How many of the notes came.** 90 of 100 are good.
+5. **Whether the tempo held.** Playing slower is no mistake.
+
+The app says it in words, without a grade, and it changes nothing in the other trainings. How well this works was measured with made-up playings of real pieces (`tools/check-perform.swift`).
+
 ## Your own verdict first
 
-The player's own verdict can come before the app's, in every training or in some; it is off at first.
+The player's own verdict can come before the app's, in every training or in some; it is off at first. Finding mistakes does not have it, as it asks for nothing else, nor has the trial of where a tempo stops.
 
-- An exercise or answer then ends without a color or a word. The player says whether it was right, and if not, marks where: with a tap on the note, in Improvisation on the chord, or with its key on the piano.
+- An exercise or answer then ends without a color or a word. The player says whether it was right, and if not, marks where: with a tap on the note, in Improvisation on the chord, in Playing with others on the bar, or with its key on the piano.
 - Then the app shows its own verdict beside it, with its reasons and how many of the mistakes were found.
+- In Playing with others a bar turns red if less than half of it was played, and yellow if a note was missing or the two were too far apart.
 - Levels, tempo and Automatic practice go by the app's verdict. Where the two differ, the player can say “Mine is right”: the exercise or answer then counts as the player says, wrong where the marks are or right as a whole.
 - In practice rounds nothing is judged, and of what is looked for in free tempo, by ear or by chord symbols, each key says at once whether it was right: there the player is not asked. “Skip” goes on without the player's verdict; the app's counts all the same.
 - “Too easy” and “Too hard” stand there, too, up to the app's verdict and beside it. Pressed before it, they take the place of both verdicts: what was just played or answered counts by the button alone.

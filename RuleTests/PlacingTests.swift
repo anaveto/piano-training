@@ -254,6 +254,7 @@ import Testing
             answer(course, item, true)
         }
         #expect(asked == ["close", "left"], "\(plan)")
-        #expect(firm(course) == ["root", "position", "close", "left", "open"])
+        // A style between them, which version 35.11 did not ask, goes with those beside it.
+        #expect(Set(firm(course).filter { !$0.hasPrefix("style-") }) == ["root", "position", "close", "left", "open"])
     }
 }

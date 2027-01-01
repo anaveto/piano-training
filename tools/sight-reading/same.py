@@ -2,7 +2,7 @@
 """Takes out of the extracts what is there twice apart from its key.   same.py OUT_FOLDER FILE.scores... [FILE.leads...] [FILE.pieces...]
 
 Extracts: the same keys at the same beats in the same metre, moved by any interval, also where all bars of a shorter one stand in a longer one. The
-longer one stays; of two alike the one that is there already (in the environment: OLD, a folder with the files of before), that also comes on more staves, that has a
+longer one stays; of two alike the one that is there already (in the environment: OLD, a folder with the files of before), the one with a singer, that also comes on more staves, that has a
 composer, whose style has fewer extracts. Those with quarter tones, which a piano does not have, go, too, and those with a bar that is longer than its metre: the metronome
 would count another bar than the printed one.
 NEW=NAME.scores,... : only these lose extracts, also one of which all bars but one stand in another file; the rest stays as it is, with the lists that count its
@@ -48,13 +48,13 @@ def form(bars):
 
 
 def forms(job):
-    """Of each extract of a piece the forms of all its runs of bars, {(first, bars): form}, and by how many quarters a bar is longer than its metre; None where it has quarter tones."""
+    """Of each extract of a piece the forms of all its runs of bars, {(first, bars): form}, by how many quarters a bar is longer than its metre, and whether somebody sings; None where it has quarter tones."""
     out = []
     for line in lzma.decompress(job).decode().split('\n'):
         root = ET.fromstring(line)
         if any(float(e.text or 0) % 1 for e in root.iter('alter')): out.append(None); continue
         read = bars(root); own = [notes for notes, *_ in read]
-        out.append(({(a, b - a): form(own[a:b]) for a in range(len(own)) for b in range(a + 1, len(own) + 1)}, max((long - full for _, long, full in read), default=0)))
+        out.append(({(a, b - a): form(own[a:b]) for a in range(len(own)) for b in range(a + 1, len(own) + 1)}, max((long - full for _, long, full in read), default=0), 'sung' in root.attrib))
     return out
 
 
@@ -69,12 +69,12 @@ def scores(paths, out):
         for i, row in enumerate(rows):
             work, bar, _, line = struct.unpack('<HHHH', row[:8])
             if own[work][line] is None: quarter[f].add(i); continue
-            runs, longest = own[work][line]
+            runs, longest, sings = own[work][line]
             if longest > 0.01:
                 long[f].add(i)
                 if os.environ.get('LIST'): print('  ', os.path.basename(files[f][0]), works[work]['id'], bar, f'a bar {longest:g} quarters longer than its metre')
                 continue
-            every.append((f, i, works[work], bar, (row[11], row[12]), runs))
+            every.append((f, i, works[work], bar, (row[11], row[12]), runs, sings))
     gone = collections.defaultdict(set, {f: quarter[f] | long[f] for f in range(len(files))})
     there = set()
     for path in paths if os.environ.get('OLD') else ():
@@ -85,11 +85,11 @@ def scores(paths, out):
     size = collections.Counter(x[2]['style'] for x in every); length = [max(n for _, n in x[5]) for x in every]
     new = {f for f, (path, *_) in enumerate(files) if os.path.basename(path) in os.environ.get('NEW', '').split(',')}
     def rank(k):
-        f, i, work, *_ = every[k]
-        return f in new, -length[k], (os.path.basename(files[f][0]), work['id'], every[k][3], length[k]) not in there, work['style'] != 'Four parts', work['composer'] in ('Various', 'Traditional', ''), size[work['style']], os.path.basename(files[f][0]), i
+        f, i, work, *_, sings = every[k]
+        return f in new, -length[k], (os.path.basename(files[f][0]), work['id'], every[k][3], length[k]) not in there, not sings, work['style'] != 'Four parts', work['composer'] in ('Various', 'Traditional', ''), size[work['style']], os.path.basename(files[f][0]), i
     kept, kinds = {}, collections.Counter()
     for k in sorted(range(len(every)), key=rank):
-        f, i, work, bar, metre, runs = every[k]; whole = runs[0, length[k]]
+        f, i, work, bar, metre, runs, _ = every[k]; whole = runs[0, length[k]]
         if new and f not in new:
             for own in runs.values():
                 if own: kept.setdefault((metre, own), k)

@@ -65,6 +65,7 @@ struct Drawing {
         sounded.append(notes.map(\.key))
         return time ?? Clock.now
     }
+    func ahead(for all: Set<Sheet.Instrument>) -> Double { 0.07 }
     /// The questions of Ear and the chords.
     var played: [[Int]] = []
     /// The keys of all that it played, in order.
@@ -72,9 +73,12 @@ struct Drawing {
     func play(_ moments: [[Int]], duration: Double, spacing: Double) throws { played.append(moments.flatMap { $0 }); sounded.append(moments.flatMap { $0 }) }
     func times(_ count: Int, duration: Double, spacing: Double) -> (lastStart: Double, end: Double) { let s = Double(count - 1) * (duration + spacing); return (s, s + duration) }
     func stop() { stops += 1 }
+    /// Applause and coughs.
+    var sounds: [String] = []
+    func play(sound name: String, _ level: Float) throws { sounds.append(name) }
     /// The ticks between the beats.
     var between: [Double] = []
-    func startClicks(_ settings: Settings, sings: Bool = false) {}
+    func startClicks(_ settings: Settings, with second: Sheet.Instrument? = nil) {}
     func click(at time: Double, strong: Bool, between isBetween: Bool = false) { if isBetween { between.append(time) } else { clicks.append((time, strong)) } }
     func stopClicks() {}
 }

@@ -75,6 +75,19 @@ import Testing
             The octave has to be right | on | theory.exact
             Show the notes after | 3 | theory.help
             """),
+        Change.on("Finding mistakes", lines: """
+            Automatic | off | autoFinding
+            Tempo | 120 | finding
+            Pause between questions | 2.5 | finding
+            Known after | 6 | findingRule
+            Show something new first | off | finding
+            Time to play it right | 6 | finding
+            Sight reading | off | finding
+            Learn a piece | on | finding
+            Performing | on | finding
+            Days | 3 | finding
+            Mistakes at most | 5 | finding
+            """),
         Change.on("Sight reading", lines: """
             Automatic | off | autoKeys
             Free tempo | Free tempo | readsFree
@@ -110,6 +123,43 @@ import Testing
         Change.on("Sight reading", after: "Bars without the metronome = 2", lines: "Bars with the metronome | 4 | options.clickBars"),
         Change.on("Sight reading", after: "Transpose at sight = on", lines: "Transpose by | -3 | options.shift"),
         Change.on("Sight reading", after: "Melody louder = Shown", lines: "Louder by at least | 9 | options.melodyLeast"),
+        Change.on("Performing", lines: """
+            On the home screen | off | performing
+            Automatic practice begins with it | on | performing
+            A piece is in work for | 30 | performing
+            A weak bar becomes a place to begin after | 5 | performing
+            A stop is longer than | 3 | performing
+            At a fermata, a rest or the end of a section | 8 | performing
+            Going back or leaving out: from | 5 | performing
+            Most of the notes: from | 80 | performing
+            The tempo held up to | 30 | performing
+            The take is over after | 5 | performing
+            A step is done after | 5 | performRule
+            It opens the next one after | 2 | performRule
+            Back after | 7 | performRule
+            Longer each time | 3 | performRule
+            In Automatic practice the result stands for | 20 | performing
+            Easier than what you read by | 1 | performing
+            Bars, at least | 4 | performing
+            Bars, at most | 24 | performing
+            Something happens | 3 | performing
+            The page goes dark | off | performing
+            Somebody coughs | off | performing
+            The page is dark for | 10 | performing
+            The next bar has to come within | 1 | performing
+            Places in a piece, about | 10 | performing
+            Places in one turn | 6 | performing
+            Of them have to go well | 2 | performing
+            Begun within | 8 | performing
+            Then without a stop | 4 | performing
+            Pieces at first | 3 | performing
+            Pieces later | 6 | performing
+            Minutes at first, at least | 10 | performing
+            Minutes later, at least | 40 | performing
+            A recital, at least | 30 | performing
+            In a hall somebody coughs about every | 60 | performing
+            Loudness of the hall | 30 | performing
+            """),
         Change.on("Learn a piece", lines: """
             Fix clear reading errors automatically | off | correctsScans
             Beat | Free tempo | playing.isFree
@@ -117,7 +167,21 @@ import Testing
             How often | Again and again | playing.repeats
             How often | Get faster when perfect | playing.pushes
             Repeats as printed | off | playing.asPrinted
-            Hands apart at first | off | playing.apart
+            Put away above | 90 | pieces.over
+            Put away for | 14 | pieces.days
+            Each further time longer by | 3 | pieces.growth
+            Other pieces between two cycles | 2 | pieces.rest
+            After each cycle more by | 1 | pieces.restGrowth
+            Bars of a section | 8 | pieces.section
+            More before and after a section | 100 | pieces.overlap
+            A section begins at | 80 | pieces.start
+            The whole with the metronome, slowest | 70 | pieces.slowest
+            Right in the first reading, at least | 60 | pieces.right
+            Easier after one that was too hard, by | 10 | pieces.step
+            Harder to play than to read, at most by | 10 | pieces.above
+            Bars of a new piece, at most | 24 | pieces.bars
+            When no short one is left | 200 | pieces.longer
+            Hands apart at first | on | pieces.apart
             New from Sight reading, a day | 3 | playing.made
             Done passages in another rhythm | 20 | playing.varied
             By heart | off | playing.heart
@@ -145,6 +209,8 @@ import Testing
             """),
         Change.on("Progressions", after: "Free tempo = off", lines: """
             App plays the bass | off | playsBass
+            App plays the drums | off | harmony.drums
+            Loudness of the drums | 40 | harmony.drumming
             Fastest | 180 | harmony.most
             Slowest tempo | 40 | harmony.slowest
             Tempo change | 10 | harmony.step
@@ -182,6 +248,8 @@ import Testing
             Tempo | 100 | solo.tempo
             """),
         Change.on("Lead sheets", lines: """
+            App plays the drums | off | harmony.drums
+            Loudness of the drums | 40 | harmony.drumming
             Automatic | off | autoLeads
             Only what is chosen | on | leads.chosen
             App plays the tune | off | leads.tune
@@ -260,6 +328,52 @@ import Testing
             Its right hand | 5 | rhythm.other
             Its left hand | 5 | rhythm.other
             """),
+        Change.on("Fingering", lines: """
+            Automatic | off | autoFingers
+            Passages of each stage | 10 | fingering.count
+            The next stage opens after | 5 | fingering.opens
+            Done at | 80 | fingering.share
+            But no faster than | 120 | fingering.most
+            Slowest tempo | 40 | fingering.slowest
+            A passage comes back without numbers | off | fingering.hides
+            Tempos at which both ways are played | 5 | fingering.rounds
+            The slowest of them | 40 | fingering.first
+            One way is better when it was clean | 3 | fingering.ahead
+            Also a way without stretching | off | fingering.loose
+            Time to look before each round | 4 | fingering.look
+            Runs in groups from | 20 | fingering.groups
+            Wait before the next passage | 5 | fingering.wait
+            Known after | 6 | fingerRule
+            """),
+        Change.on("Fingering", after: "Automatic = off", lines: """
+            Hands | Right | fingering.hands
+            Tempo | 100 | fingering.beats
+            """),
+        Change.on("Playing with others", lines: """
+            Automatic | off | autoOthers
+            Style of the band | Rock | others.style
+            Length | 8 bars | others.bars
+            Your part | The tune | others.part
+            The other part on the page | off | others.voice
+            Sign for the breath | off | others.breath
+            Mark the place | on | others.cursor
+            Metronome while you play | on | others.clicks
+            App plays the drums | off | harmony.drums
+            Loudness of the drums | 40 | harmony.drumming
+            Tempo | 90 | others.fixed
+            Slowest tempo | 40 | others.slowest
+            The same music again, at most | 5 | others.tries
+            Distance allowed | 120 | others.close
+            Loudness of the other part | 80 | others.loud
+            Balance | off | others.steps
+            Known after | 6 | othersRule
+            """),
+        Change.on("Playing with others", after: "Automatic = off", lines: """
+            What you practise | With a band | others.step
+            Stage | 2 | others.stage
+            How hard the music is | Level 4 | others.level
+            Tempo | 100 | others.share
+            """),
         Change.on("Scales and exercises", lines: """
             Automatic | off | autoTechnique
             Only what is chosen | on | technique.chosen
@@ -271,6 +385,8 @@ import Testing
             Slowest tempo | 40 | technique.slowest
             Wider leaps come when these are clean at | 70 | technique.opens
             Done ones that come back in another way | 30 | technique.varied
+            Real pieces after an exercise | off | technique.pieces
+            Real pieces come from | 80 | technique.piecesFrom
             Back after | 5 | techniqueRule
             Longer each time | 3 | techniqueRule
             """),
@@ -338,7 +454,7 @@ import Testing
             """),
         Change.on("Tempo and practice round", lines: """
             First tempo | 50 | push
-            A new progression after slower ones | 60 | push
+            A new exercise after slower ones | 60 | push
             The next day begins at | 70 | push
             Faster until the first mistake by | 30 | push
             After one mistake by | 15 | push
@@ -379,6 +495,22 @@ import Testing
             A mistake counts as found when you mark | The bar | verdictNear
             """),
         Change.on("Home screen and daily targets", lines: "Rhythm | off | hidden"),
+        Change.on("Automatic practice › Where a tempo stops", lines: """
+            Look for the place where it stops | off | wall
+            Turns without a gain | 10 | wall
+            A gain is at least | 5 | wall
+            At the same place on | 3 | wall
+            Only mistakes near the limit | 80 | wall
+            Clean below the limit | 90 | wall
+            Below the limit means | 75 | wall
+            Not when it is nearly done | 90 | wall
+            How fast the short groups are | 125 | wall
+            Your way and the new way begin at | 70 | wall
+            Each way at each of three tempos | 5 | wall
+            The whole exercise meanwhile | 75 | wall
+            The place has to be clean on | 3 | wall
+            Rest after changes that did not help | 7 | wall
+            """),
         Change.on("Automatic practice", lines: """
             Rhythm | off | practiceWithout
             Easier below | 75 | practiceLow
@@ -393,6 +525,8 @@ import Testing
             A session takes about | 10 | practiceBlock
             Other fields between two sessions of one | 1 | plan.between
             Questions in a row | 20 | plan.round
+            Octaves, leaps and the like come after | 10 | plan.others
+            Shorter notes once the rest is as fast | 90 | plan.together
             New areas a day in each training | 0 | practiceNew
             What you know comes back for at most | 30 | practiceBack
             What comes next is announced for | 8 | practiceCard

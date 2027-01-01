@@ -643,7 +643,7 @@ import Testing
     @Test func aSingerWithoutThePianosClicks() async {
         pianoIsOn()
         player.clicksOnKeyboard = false
-        player.startClicks(Settings(), sings: true)
+        player.startClicks(Settings(), with: .singer)
         await cables.answer()
         #expect(player.midi.kawai.sings)
         threeClicks()
@@ -654,7 +654,7 @@ import Testing
     @Test func afterASong() async {
         pianoIsOn()
         player.clicksOnKeyboard = false
-        player.startClicks(Settings(), sings: true)
+        player.startClicks(Settings(), with: .singer)
         await cables.answer()
         player.stopClicks()
         cables.clear()

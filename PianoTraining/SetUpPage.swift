@@ -60,7 +60,15 @@ struct SetUpPage<Rows: View, More: View>: View {
         .sheet(isPresented: $opens.showsProgress) { ProgressSheet(subject: subject, color: settings.color(.wrong), course: page.levels) }
         .navigationDestination(isPresented: $opens.isBegun) {
             let waiting = opens.waits(settings)
-            if subject == .solo { Same(SoloPage(player, statistics, course, settings, waiting: waiting)) } else { Same(SightReadingView(player, statistics, course, settings, waiting: waiting, anyway: opens.anyway)) }
+            switch subject {
+            case .solo: Same(SoloPage(player, statistics, course, settings, waiting: waiting))
+            case .others: Same(OthersPage(player, statistics, course, settings, waiting: waiting))
+            // Where a tempo is raised a wall in it can be looked at.
+            case .fingers: Same(Walls(player, statistics, course, settings, waiting: waiting) { waits, ask in FingerPage(player, statistics, course, settings, waiting: waits, ask: ask) })
+            case .technique, .passages, .rhythm, .harmony:
+                Same(Walls(player, statistics, course, settings, waiting: waiting) { waits, ask in SightReadingView(player, statistics, course, settings, waiting: waits, anyway: opens.anyway, ask: ask) })
+            default: Same(SightReadingView(player, statistics, course, settings, waiting: waiting, anyway: opens.anyway))
+            }
         }
         .onChange(of: settings) { course.adopt(settings) }
         .onChange(of: calls) { opens.start(byPedal: false) }

@@ -12,7 +12,7 @@ import bisect, collections, json, lzma, re, sys, xml.etree.ElementTree as ET, zi
 KINDS = {"major": "", "minor": "m", "augmented": "aug", "diminished": "dim", "dominant": "7", "major-seventh": "maj7", "minor-seventh": "m7", "diminished-seventh": "dim7",
          "augmented-seventh": "7♯5", "half-diminished": "m7♭5", "major-minor": "m(maj7)", "minor-major": "m(maj7)", "major-sixth": "6", "minor-sixth": "m6", "dominant-ninth": "9",
          "major-ninth": "maj9", "minor-ninth": "m9", "dominant-11th": "11", "minor-11th": "m11", "major-11th": "maj11", "dominant-13th": "13", "major-13th": "maj13", "minor-13th": "m13",
-         "suspended-fourth": "sus4", "suspended-second": "sus2", "augmented-ninth": "9♯5", "maj69": "6/9"}
+         "suspended-fourth": "sus4", "suspended-second": "sus2", "augmented-ninth": "9♯5", "maj69": "6/9", "power": "5"}
 DEGREES = {("7", "add-1/9"): "7♭9", ("7", "add1/9"): "7♯9", ("7", "alt-1/5"): "7♭5", ("7", "alt1/5"): "7♯5", ("7", "add1/11"): "7♯11", ("7", "add-1/9 alt1/5"): "7♭9♯5", ("sus4", "add0/7"): "7sus4",
            ("sus4", "add0/7 add0/9"): "9sus4", ("m7", "alt-1/5"): "m7♭5", ("9", "add1/11"): "9♯11", ("9", "alt1/5"): "9♯5", ("9", "alt-1/5"): "9♭5", ("13", "alt-1/9"): "13♭9",
            ("m6", "add0/9"): "m6/9", ("m", "alt1/5"): "m(♯5)", ("m9", "alt-1/5"): "m9♭5",

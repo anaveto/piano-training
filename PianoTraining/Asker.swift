@@ -320,6 +320,7 @@ final class Asker {
             say(old.question, settings)
             (kept, question) = (nil, nil)
         }
+        if settings[quiz: course.subject].begins != own.begins { walk = nil }
         self.settings = settings
         kept?.question.slow(by: Double(tempo) / Double(own.tempo))
         if own.list != before { deck = [] }
@@ -413,7 +414,8 @@ final class Asker {
     private func stays(_ question: Question, _ settings: Settings) -> Bool {
         let old = own, new = settings[quiz: course.subject], automatic = settings[autoQuiz: course.subject]
         return automatic == isAutomatic && settings.room == self.settings.room && (new.first, new.bassLevel, new.chordLevel) == (old.first, old.bassLevel, old.chordLevel) && (!isTapped || question.isTapped)
-            && (automatic ? course.asks(question.item) : new.list.contains(question.item)) && new.keys(for: question.item, all: automatic && !new.limited).contains(question.key)
+            && (automatic ? course.asks(question.item) : new.list.contains(question.item) && new.begin(question.item) == old.begin(question.item)) && new.keys(for: question.item, all: automatic && !new.limited).contains(question.key)
+            && (question.heardIn == nil || course.keeps(question.key, question.item, heard: question.heardIn))
     }
 
     /// Not in a check-up, which asks all kinds.
@@ -605,7 +607,7 @@ final class Asker {
 
     /// Once more, after a wrong answer; what is moved to another key from where it was heard.
     private func again() {
-        if !isNew, let first = question?.back.first { (question, incorrect) = (first, false) }
+        if !isNew, own.goesBack, let first = question?.back.first { (question, incorrect) = (first, false) }
         begin()
         if course.subject == .theory { question.map { say($0, 0) } } else { sound() }
     }
@@ -700,29 +702,42 @@ final class Asker {
             walk.extra = part.phrases.count == 1 && heard.off.isEmpty ? [] : lost.map { walk.tune.again(kind, $0, isChord: false) } + off.map { walk.tune.again(kind, $0, isChord: true) }
         } else { (walk.at, walk.extra, walk.misses) = (walk.at + 1, [], 0) }
         self.walk = walk
-        course.walk(walk.item, .init(key: walk.tune.key.rawValue, step: walk.at))
+        keepWalk(walk.item, walk.tune.key, walk.at)
+    }
+
+    /// Where a tune goes on the next time. What was begun at a step of one's own choice leaves that as it was.
+    private func keepWalk(_ item: String, _ key: MusicKey, _ step: Int) {
+        if isAutomatic || own.begin(item) == .left { course.walk(item, .init(key: key.rawValue, step: step)) }
+    }
+
+    /// With which step a tune begins.
+    private func first(_ steps: [WholeTune.Step], _ item: String, isBuilt: Bool) -> Int {
+        let last = steps.count - 1
+        guard isAutomatic || own.begin(item) == .left else { return steps.firstIndex { own.begin(item).fits($0) } ?? last }
+        return isBuilt ? last : min(course.walk(item)?.step ?? 0, last)
     }
 
     /// The step is done.
     private func advance() {
         guard var walk, question?.part != nil else { return }
         if walk.extra.isEmpty { (walk.at, walk.misses) = (walk.at + 1, 0) } else { walk.extra.removeFirst() }
-        course.walk(walk.item, .init(key: walk.tune.key.rawValue, step: walk.at))
+        keepWalk(walk.item, walk.tune.key, walk.at)
         self.walk = walk.at < walk.steps.count ? walk : nil
     }
 
     /// What is asked next of a whole tune: the next step of building it up, or all of it from memory.
     private func part(_ item: String, _ keys: [MusicKey], _ shifted: (key: MusicKey, heard: MusicKey)?) -> Question? {
         guard let kind = Quiz.kind(item), let tune = kind.isShift ? Shift.tune(item) : LeadBook.shared.named[Quiz.rest(item)] else { return nil }
+        if let walk, walk.item == item, !course.keeps(walk.tune.key, item, heard: heardIn?.key) { self.walk = nil }
         if walk?.item != item, let shifted {
             guard begin(item, kind, tune, in: shifted.key, heard: shifted.heard) else { return nil }
         } else if walk?.item != item {
             // Its bass and its chords come in the key in which the tune was learned.
-            let saved = course.walk(item), key = (saved ?? course.walk("\(Quiz.Kind.whole.rawValue):\(tune.id)")).map { MusicKey(rawValue: $0.key) }
+            let saved = course.walk(item), key = (saved ?? course.walk("\(Quiz.Kind.whole.rawValue):\(tune.id)")).map { MusicKey(rawValue: $0.key) }.flatMap { course.keeps($0, item) ? $0 : nil }
             let own = tune.song.map { MusicKey(rawValue: $0.sharps + (tune.minor ? 22 : 7)) }
             guard let whole = WholeTune(tune, in: key ?? own.flatMap { keys.contains($0) ? $0 : nil } ?? self.keys.next(kind.rawValue, from: keys), swings: settings.leads.swings[tune.id]) else { return nil }
             let steps = whole.walk(kind), isBuilt = course.isBuilt(item) || saved?.step ?? 0 >= steps.count
-            (walk, heardIn) = ((item, whole, steps, isBuilt ? steps.count - 1 : min(saved?.step ?? 0, steps.count - 1), [], 0), nil)
+            (walk, heardIn) = ((item, whole, steps, first(steps, item, isBuilt: isBuilt), [], 0), nil)
         }
         guard let walk else { return nil }
         let isLast = walk.extra.isEmpty && walk.at == walk.steps.count - 1, step = walk.extra.first ?? walk.steps[walk.at]
@@ -744,7 +759,7 @@ final class Asker {
         let turn = kind == .song && course[item].stage == .known && plain.parts.count > 1 ? (phrase: plain.parts.count / 2, key: Shift.moved(key, by: [1, 1, 2].randomElement()!)) : nil
         guard let whole = turn == nil ? plain : WholeTune(tune, song, in: key, turn: turn, isNumbered: true, swings: settings.leads.swings[tune.id]) else { return false }
         let saved = course.walk(item), steps = whole.walk(kind), isKnown = kind == .memory && saved == nil && course.learned[tune.id] != nil, isBuilt = course.isBuilt(item) || isKnown || saved?.step ?? 0 >= steps.count
-        (walk, heardIn) = ((item, whole, steps, isBuilt ? steps.count - 1 : min(saved?.step ?? 0, steps.count - 1), [], 0), (heard, plain, isKnown))
+        (walk, heardIn) = ((item, whole, steps, first(steps, item, isBuilt: isBuilt), [], 0), (heard, plain, isKnown))
         return true
     }
 
@@ -848,7 +863,7 @@ final class Asker {
             // Not into the next try: all keys are up for a while.
             repeat { try await pause(max(0.05, self.struck + rest - now)) } while !self.down.isEmpty || now < self.struck + rest || self.done > before
             self.searches = false
-            if !self.isNew, let first = question.back.first {
+            if !self.isNew, self.own.goesBack, let first = question.back.first {
                 (self.question, self.incorrect) = (first, false)
                 self.begin()
                 return self.sound()

@@ -159,7 +159,7 @@ import Testing
         try await app.see("Line 1, ", begins: true, within: 20)
         #expect(Repertoire.shared.all.map(\.state) == [.learning])
         try await app.tap("Step by step")
-        try await app.see("First reading", begins: true)
+        try await app.see("The whole piece in free tempo", begins: true)
         #expect(has(app, "Bars 1 to"))
         try await app.back()
         try await app.see("Step by step")

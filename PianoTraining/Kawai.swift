@@ -1,6 +1,6 @@
 import Foundation
 
-/// What a Kawai piano plays beside its keys: the clicks of its metronome on MIDI channel 10 and a sound of its own on channel 2. It keeps them apart
+/// What a Kawai piano plays beside its keys: the clicks of its metronome and its drums on MIDI channel 10 and a second sound on channel 2. It keeps them apart
 /// from the player's sound only for a program that has signed in as Kawai's own app does; before that both channels play what the player has chosen.
 /// So nothing is sent there without the piano's answer. After the last note the app signs out, and the piano's screen has the piano again.
 /// The messages: github.com/int11/opengrand, REMOTE_PROTOCOL.md, and github.com/owulveryck/kawai-ca99.
@@ -9,12 +9,13 @@ final class Kawai {
     /// `refused`: no answer came, or the piano has taken its sounds back.
     enum State { case out, asked, signedIn, refused }
     private(set) var state = State.out { didSet { if state != oldValue { log.notice("the piano's own metronome and voice: \(String(describing: self.state), privacy: .public)") } } }
-    /// The voice stands on its channel, and the player's sound is the same as before.
+    /// The second sound stands on its channel, and the player's sound is the same as before.
     private(set) var sings = false
+    func sings(_ sound: [UInt8]?) -> Bool { sings && wanted.voice == sound }
 
     private let send: ([UInt8]) -> Void
-    /// Whether they are wanted, and a voice too.
-    private var wanted: (on: Bool, voice: Bool) = (false, false)
+    /// Whether they are wanted, and with which second sound.
+    private var wanted: (on: Bool, voice: [UInt8]?) = (false, nil)
     /// What waits for the answer; it gets to know whether the piano plays it.
     private var waiting: [(Bool) -> Void] = []
     private var deadline: Task<Void, Never>?
@@ -25,19 +26,20 @@ final class Kawai {
     /// The player's sound as the piano gave it before the voice was set.
     private var sound: [UInt8]?
     private var asks = false
-    /// "Pop Aah": bank and program.
-    static let voice: [UInt8] = [0x5F, 0x28, 0x35]
+    /// Bank and program of its sounds (MIDI Settings Manual of the CA901 and CA701, "Program change number list"): "Pop Aah", "Wood Bass", "Violin", "Cello" and "Flute".
+    static let voice: [UInt8] = [0x5F, 0x28, 0x35], bass: [UInt8] = [0x5F, 0x01, 0x20], violin: [UInt8] = [0x79, 0x00, 0x28], cello: [UInt8] = [0x79, 0x00, 0x2A], flute: [UInt8] = [0x79, 0x00, 0x49]
     private static let players: [UInt8] = [0x55, 0x00, 0x00], singers: [UInt8] = [0x55, 0x00, 0x31]
 
     init(send: @escaping ([UInt8]) -> Void) { self.send = send }
 
-    func begin(voice: Bool) {
+    func begin(voice: [UInt8]? = nil) {
+        if let voice, voice != wanted.voice { sings = false }
         wanted = (true, voice)
-        if state == .out || state == .refused && answers { ask() } else if state == .signedIn, voice, !sings { compare() }
+        if state == .out || state == .refused && answers { ask() } else if state == .signedIn, voice != nil, !sings { compare() }
     }
 
     func end() {
-        wanted = (false, false)
+        wanted = (false, nil)
         if state == .signedIn || state == .asked {
             tell(0x7E, [0x01, 0x00])
             left = .now
@@ -67,7 +69,7 @@ final class Kawai {
             answers = true
             state = .signedIn
             settle()
-            if wanted.voice { compare() }
+            if wanted.voice != nil { compare() }
         case 0x7E where what.starts(with: [0x01, 0x00]) || what.starts(with: [0x00, 0x00]):
             guard state != .out else { left = nil; break }
             // After the app has just signed out and in again this may be the end of the time before: once 80 ms late, after the answer to the new sign-in (30 December 2026).
@@ -119,7 +121,7 @@ final class Kawai {
     private func heard(_ now: [UInt8]) {
         guard let before = sound else {
             sound = now
-            tell(0x10, Self.singers + Self.voice)
+            tell(0x10, Self.singers + (wanted.voice ?? Self.voice))
             tell(0x02, Self.players)
             return
         }

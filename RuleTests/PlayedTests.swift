@@ -18,8 +18,8 @@ import Testing
     private struct Sent: Equatable { let at: Double, message: [UInt8] }
     /// What the piano gets, and when it sounds there.
     private var sent: [Sent] { cables.sent.map { Sent(at: Speaker.round($0.at), message: $0.message) } }
-    private func down(_ key: Int, _ at: Double, _ force: Int = 49, isSung: Bool = false) -> Key { Key(key: key, down: true, at: at, force: force, isSung: isSung) }
-    private func up(_ key: Int, _ at: Double, isSung: Bool = false) -> Key { Key(key: key, down: false, at: at, isSung: isSung) }
+    private func down(_ key: Int, _ at: Double, _ force: Int = 49, by: Sheet.Instrument = .piano) -> Key { Key(key: key, down: true, at: at, force: force, by: by) }
+    private func up(_ key: Int, _ at: Double, by: Sheet.Instrument = .piano) -> Key { Key(key: key, down: false, at: at, by: by) }
     /// Everything sounds from the piano.
     private func fromThePiano() {
         player.output = .keyboard
@@ -42,6 +42,17 @@ import Testing
         Clock.now = 1000.5
         await cables.play([0x90, 60, 0])
         #expect(player.keys == [down(60, 1000, 93), up(60, 1000.5)] && player.pedals == [64: 127])
+    }
+
+    /// While the microphone listens the iPad is still and the piano has its own sound; afterwards it is as before.
+    @Test(arguments: [true, false]) func whileItRecordsTheIPadIsStill(_ playsKeys: Bool) async {
+        if playsKeys { player.playKeys(true) }
+        cables.clear()
+        player.rest(true)
+        #expect(!player.isOn && sent.map(\.message) == (playsKeys ? [[0xB0, 122, 127]] : []))
+        cables.clear()
+        player.rest(false)
+        #expect(player.isOn == playsKeys && sent.map(\.message) == (playsKeys ? [[0xB0, 122, 0]] : []))
     }
 
     /// Back to the piano's own sound: the iPad is still, also what is held at that moment.
@@ -472,14 +483,14 @@ import Testing
     @Test func thePianoSings() async throws {
         cables.kawai = .init()
         fromThePiano()
-        player.startClicks(Settings(), sings: true)
+        player.startClicks(Settings(), with: .singer)
         await cables.answer()
         cables.clear()
-        try player.perform([.init(key: 60, on: 0, off: 1), .init(key: 60, on: 0.5, off: 1.5, isSung: true)], at: 1005)
+        try player.perform([.init(key: 60, on: 0, off: 1), .init(key: 60, on: 0.5, off: 1.5, by: .singer)], at: 1005)
         #expect(sent == [.init(at: 1005, message: [0x90, 60, 49]), .init(at: 1006, message: [0x80, 60, 64]), .init(at: 1005.5, message: [0x91, 60, 49]), .init(at: 1006.5, message: [0x81, 60, 64])])
         #expect(player.keys.isEmpty)
         cables.clear()
-        try player.perform([.init(key: 72, on: 0, off: 1, isSung: true)], at: 1007, follows: true)
+        try player.perform([.init(key: 72, on: 0, off: 1, by: .singer)], at: 1007, follows: true)
         cables.clear()
         player.stop()
         #expect(cables.dropped == [111] && Set(sent.map(\.message)) == [[0x80, 60, 64], [0x81, 60, 64], [0x81, 72, 64]])
@@ -489,9 +500,9 @@ import Testing
     @Test func theIPadSingsToThePiano() async throws {
         fromThePiano()
         player.late = 0.2
-        try player.perform([.init(key: 60, on: 0, off: 1), .init(key: 72, on: 0, off: 1, isSung: true)], at: 1005)
+        try player.perform([.init(key: 60, on: 0, off: 1), .init(key: 72, on: 0, off: 1, by: .singer)], at: 1005)
         await player.ends()
-        #expect(player.keys == [down(72, 1005, isSung: true), up(72, 1006, isSung: true)])
+        #expect(player.keys == [down(72, 1005, by: .singer), up(72, 1006, by: .singer)])
         #expect(sent == [.init(at: 1005, message: [0x90, 60, 49]), .init(at: 1006, message: [0x80, 60, 64])])
     }
 
@@ -499,7 +510,7 @@ import Testing
     @Test func theFirstSongIsInTime() async throws {
         fromThePiano()
         player.isSlow = true
-        let start = try player.perform([.init(key: 60, on: 0, off: 1), .init(key: 72, on: 0, off: 1, isSung: true)])
+        let start = try player.perform([.init(key: 60, on: 0, off: 1), .init(key: 72, on: 0, off: 1, by: .singer)])
         await player.ends()
         #expect(sent.map(\.at) == [Speaker.round(start), Speaker.round(start + 1)] && player.keys.map(\.at) == sent.map(\.at))
     }
@@ -508,16 +519,16 @@ import Testing
     @Test func aSongDuringACall() {
         fromThePiano()
         player.isBusy = true
-        #expect(throws: (any Error).self) { try player.perform([.init(key: 60, on: 0, off: 1), .init(key: 72, on: 0, off: 1, isSung: true)], at: 1005) }
+        #expect(throws: (any Error).self) { try player.perform([.init(key: 60, on: 0, off: 1), .init(key: 72, on: 0, off: 1, by: .singer)], at: 1005) }
         #expect(sent == [.init(at: 1005, message: [0x90, 60, 49]), .init(at: 1006, message: [0x80, 60, 64])])
     }
 
     /// Without the piano's keys the iPad plays both, each from its own voice, and both end together with a stop.
     @Test func theIPadPlaysAndSings() async throws {
         player.plays(to: 1005.2)
-        try player.perform([.init(key: 60, on: 0, off: 1), .init(key: 60, on: 0.1, off: 1.1, isSung: true)], at: 1005)
+        try player.perform([.init(key: 60, on: 0, off: 1), .init(key: 60, on: 0.1, off: 1.1, by: .singer)], at: 1005)
         await player.wait { player.held.count == 2 }
-        #expect(player.keys == [down(60, 1005), down(60, 1005.1, isSung: true)])
+        #expect(player.keys == [down(60, 1005), down(60, 1005.1, by: .singer)])
         Clock.now = 1005.2
         player.stop()
         await player.wait { player.held.isEmpty }
@@ -527,8 +538,83 @@ import Testing
 
     /// A song alone.
     @Test func theIPadSingsAlone() async throws {
-        try player.perform([.init(key: 72, on: 0, off: 1, isSung: true)], at: 1005)
+        try player.perform([.init(key: 72, on: 0, off: 1, by: .singer)], at: 1005)
         await player.ends()
-        #expect(player.keys == [down(72, 1005, isSung: true), up(72, 1006, isSung: true)])
+        #expect(player.keys == [down(72, 1005, by: .singer), up(72, 1006, by: .singer)])
+    }
+
+    // MARK: The band
+
+    /// What the piano gets, each message with its time.
+    private var times: [[UInt8]: Double] { Dictionary(sent.map { ($0.message, $0.at) }) { first, _ in first } }
+
+    /// A Kawai has all of it: the drums among its drum sounds, on the channel of its metronome, and the bass as its second sound. The iPad is still.
+    @Test func theBandOfThePiano() async throws {
+        cables.kawai = .init()
+        player.clicksOnKeyboard = true
+        fromThePiano()
+        player.startClicks(Settings(), with: .bass)
+        await cables.answer()
+        #expect(cables.kawai?.voice == [0x5F, 0x01, 0x20], "Wood Bass")
+        cables.clear()
+        try player.perform([.init(key: 60, on: 0, off: 1), .init(key: 36, on: 0.5, off: 0.75, by: .drums), .init(key: 40, on: 0.25, off: 1.5, by: .bass)], at: 1005)
+        #expect(times == [[0x90, 60, 49]: 1005, [0x80, 60, 64]: 1006, [0x99, 36, 49]: 1005.5, [0x89, 36, 64]: 1005.75, [0x91, 40, 49]: 1005.25, [0x81, 40, 64]: 1006.5])
+        #expect(player.keys.isEmpty)
+    }
+
+    /// The piano has one second sound at a time: where a violin plays with it, a cello beside that one has the violin's.
+    @Test(arguments: [(Sheet.Instrument.violin, [UInt8](arrayLiteral: 0x79, 0x00, 0x28)), (.cello, [0x79, 0x00, 0x2A]), (.flute, [0x79, 0x00, 0x49])]) func twoPlayersShareThePianosSecondSound(_ first: Sheet.Instrument, _ sound: [UInt8]) async throws {
+        cables.kawai = .init()
+        fromThePiano()
+        player.startClicks(Settings(), with: first)
+        await cables.answer()
+        #expect(cables.kawai?.voice == sound)
+        cables.clear()
+        try player.perform([.init(key: 76, on: 0, off: 1, by: first), .init(key: 48, on: 0, off: 1, by: .singer)], at: 1005)
+        #expect(times == [[0x91, 76, 49]: 1005, [0x81, 76, 64]: 1006, [0x91, 48, 49]: 1005, [0x81, 48, 64]: 1006] && player.keys.isEmpty)
+    }
+
+    /// Where the iPad clicks it also plays the drums, and a piano without a second sound plays the bass with its own.
+    @Test func theBandBesideAPianoWithoutSounds() async throws {
+        player.clicksOnKeyboard = false
+        fromThePiano()
+        try player.perform([.init(key: 36, on: 0, off: 0.5, by: .drums), .init(key: 40, on: 0, off: 1, by: .bass), .init(key: 76, on: 0, off: 1, by: .violin)], at: 1005)
+        await player.ends()
+        #expect(times == [[0x90, 40, 49]: 1005, [0x80, 40, 64]: 1006])
+        #expect(Set(player.keys.map { "\($0.by) \($0.key) \($0.down) \($0.at)" }) == ["drums 36 true 1005.0", "drums 36 false 1005.5", "violin 76 true 1005.0", "violin 76 false 1006.0"])
+    }
+
+    /// Each has its own sound on the iPad, and is heard on its beat though some of them sound later after the stroke.
+    @Test(arguments: Sheet.Instrument.allCases) func eachOfTheBandIsHeardOnItsBeat(_ one: Sheet.Instrument) async throws {
+        player.late = 0.2
+        try player.perform([.init(key: 60, on: 0, off: 1, by: one)], at: 1005)
+        await player.ends()
+        #expect(player.keys == [down(60, 1005, by: one), up(60, 1006, by: one)])
+    }
+
+    /// Without the file of the band the piano plays the bass, and the singer what the strings and the flute have.
+    @Test(arguments: [(Sheet.Instrument.bass, Sheet.Instrument.piano), (.violin, .singer), (.cello, .singer), (.flute, .singer), (.drums, .drums)]) func anIPadWithoutTheBand(_ one: Sheet.Instrument, _ other: Sheet.Instrument) async throws {
+        player.withBand = false
+        try player.perform([.init(key: 60, on: 0, off: 1, by: one)], at: 1005)
+        await player.ends()
+        #expect(player.keys == [down(60, 1005, by: other), up(60, 1006, by: other)])
+    }
+
+    /// Two of them on the same key do not cut each other short; the same one lets go of it a moment before it strikes again.
+    @Test(arguments: [(Sheet.Instrument.cello, 1006.0), (.violin, 1005.46)]) func theSameKeyOfTwoPlayers(_ second: Sheet.Instrument, _ end: Double) async throws {
+        try player.perform([.init(key: 60, on: 0, off: 1, by: .violin), .init(key: 60, on: 0.5, off: 1.5, by: second)], at: 1005)
+        await player.ends()
+        #expect(player.keys.first { !$0.down } == up(60, end, by: .violin))
+    }
+
+    /// How long before its time a note has to go out that nobody can foresee: 0.07 s, and from the iPad as much as the headphones and the slowest sound need.
+    @Test(arguments: [([Sheet.Instrument.piano], 0.27), ([.drums, .bass], 0.275), ([.violin, .cello], 0.345), ([.piano, .singer], 0.34)] as [(Set<Sheet.Instrument>, Double)]) func howEarlyThePartnersNoteGoesOut(_ all: Set<Sheet.Instrument>, _ seconds: Double) {
+        player.late = 0.2
+        #expect(Speaker.round(player.ahead(for: all)) == seconds)
+    }
+    @Test func thePianosOwnNotesNeedNoHeadStart() {
+        player.late = 0.2
+        fromThePiano()
+        #expect(Speaker.round(player.ahead(for: [.piano])) == 0.07)
     }
 }

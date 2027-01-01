@@ -199,7 +199,8 @@ import Testing
             counts.append(all.count)
             reader.stop()
         }
-        #expect(zip(counts, counts.dropFirst()).allSatisfy { $0 < $1 }, "\(counts)")
+        // The files have hardly anything wider than a tenth.
+        #expect(counts[0] < counts[1] && counts[1] < counts[2] && counts[2] <= counts[3], "\(counts)")
     }
 
     /// Pieces whose metre changes, counted off and one after the other without a gap: played as written they are right to their end.

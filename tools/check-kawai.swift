@@ -50,7 +50,7 @@ func check(_ name: String, _ isRight: Bool, _ more: String = "") { if !isRight {
         return (piano, app)
     }
     var (piano, app) = pair(), clicks: [Bool] = []
-    app.begin(voice: true)
+    app.begin(voice: Kawai.voice)
     check("the first message is the sign-in", piano.got == [[0x40, 0x7F, 0x7E, 0x08, 0x02, 0x01, 0x01]])
     app.whenKnown { clicks.append($0) }
     check("a click waits for the answer", clicks.isEmpty)
@@ -60,10 +60,14 @@ func check(_ name: String, _ isRight: Bool, _ more: String = "") { if !isRight {
     check("each message of the piano is confirmed", piano.open == 0)
     app.end()
     check("the end signs out", piano.got.last == [0x40, 0x7F, 0x7E, 0x08, 0x02, 0x01, 0x00] && app.state == .out && !app.sings && !piano.signedIn)
-    app.begin(voice: false)
+    app.begin()
     await wait(50)
-    let count = piano.got.count
     check("without a singer no sound is touched", app.state == .signedIn && !app.sings && piano.got.last?[2] == 0x7E)
+    app.begin(voice: Kawai.violin)
+    await wait(50)
+    check("then a violin: its sound on the second channel, and nobody takes it for the singer", piano.part == Kawai.violin && app.sings(Kawai.violin) && !app.sings(Kawai.voice) && piano.player == [0x5F, 0x70, 0x00])
+    app.begin()
+    let count = piano.got.count
     app.relink(false)
     check("without a link there is no metronome", app.state == .out)
     app.relink(true)
@@ -123,20 +127,20 @@ func check(_ name: String, _ isRight: Bool, _ more: String = "") { if !isRight {
     (piano, app) = pair()
     piano.answers = false
     clicks = []
-    app.begin(voice: true)
+    app.begin(voice: Kawai.voice)
     app.whenKnown { clicks.append($0) }
     await until { !clicks.isEmpty }
     check("no answer: the iPad clicks", clicks == [false] && app.state == .refused && !app.sings)
     check("and nothing but the sign-in was sent", piano.got.count == 1)
     app.end()
-    app.begin(voice: true)
+    app.begin(voice: Kawai.voice)
     check("it is not asked again on this link", piano.got.count == 1)
     app.relink(true)
     check("but on the next", piano.got.count == 2)
 
     (piano, app) = pair()
     piano.isMixed = true
-    app.begin(voice: true)
+    app.begin(voice: Kawai.voice)
     await wait(80)
     check("a voice that changes the player's sound is not used, and the sound is put back", !app.sings && piano.player == [0x5F, 0x70, 0x00] && app.state == .signedIn)
     var rest: [UInt8] = []

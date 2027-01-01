@@ -244,6 +244,20 @@ extension Visit {
         ("sign:8va", "Play the coloured note in the octave in which it sounds", "8va: an octave higher than it stands"),
         ("word:rit.", "What does “.*” ask for\\?", ".*: gradually slower")]
 
+    /// On whole pieces: how the harmony goes on over a longer stretch, where it leads, and how a movement is built.
+    nonisolated static let pieces: [(item: String, asks: String, says: String)] = [
+        ("chain:fifths", "How do the roots of the coloured chords move\\?", ".* – .*: down by fifths"),
+        ("carry:fifths", "The roots of the coloured chords move down by fifths, in the key of the signature. Play the root of the next chord", ".* – .*"),
+        ("carry:down1", "The coloured bars come again a step lower. Go on: play the next (three|four) notes at the top", "[A-G].*"),
+        ("moved:major:♭VI", "It begins in .* major. In which key does it end\\? Play the tonic", ".* major, the key of ♭VI"),
+        ("modal:dorian", "Which scale does the passage keep to\\? Its tonic is .*", ".* dorian"),
+        ("swap:tritone", "What does the coloured chord do here\\?", ".* before .*: in place of the dominant, a tritone away"),
+        ("long:sonata:recapitulation", "The first line is how the movement begins. What begins below it, from later on\\?", "The first theme again, in its own key, from bar .*"),
+        ("long:varied:minor", "The first line is the theme, and below it a variation begins. What has changed most\\?", "It is in minor, from bar .*"),
+        ("modern:wholetone", "What are the coloured notes made of\\?", "The whole-tone scale"),
+        ("subject:fifth-up", "With the coloured note a second voice brings the tune of the first one. Where does it begin\\?", "A fifth higher")]
+
+    @Test(.enabled(if: ExampleBook.isThere, "this copy of the app has no passages"), arguments: pieces, [Drawn.upright, Drawn.across]) func aPiece(_ own: (item: String, asks: String, says: String), _ size: CGSize) async throws { try await passage(own, size) }
     @Test(.enabled(if: ExampleBook.isThere, "this copy of the app has no passages"), arguments: passages, [Drawn.upright, Drawn.across]) func aPassage(_ own: (item: String, asks: String, says: String), _ size: CGSize) async throws { try await passage(own, size) }
     @Test(.enabled(if: ExampleBook.hasSongs, "this copy of the app has no passages of songs"), arguments: songs, [Drawn.upright, Drawn.across]) func aSong(_ own: (item: String, asks: String, says: String), _ size: CGSize) async throws { try await passage(own, size) }
 

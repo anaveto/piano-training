@@ -6,6 +6,10 @@
 *.ideas
 *.passages
 *.rhythms
+*.figures
+*.fingers
+*.fingering
+*.duets
 # Made by tools/verovio/make.sh.
 /Verovio/
 build/
@@ -19,6 +23,8 @@ target/
 *.pieces
 *.list
 *.notes
+# The drums, the bass and the strings (tools/cut-band.py), out of a file of its own.
+Band.sf2
 # Two clicks for the metronome that are not free (README.md).
 /PianoTraining/Click*.wav
 # Made by tools/note-writer/make.sh.

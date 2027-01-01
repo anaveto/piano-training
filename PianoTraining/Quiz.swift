@@ -21,6 +21,8 @@ struct Quiz: Codable, Equatable {
         case goes, ornament, sign, word, repeats
         // Several chords in a tune (SongExamples.swift).
         case onward, between
+        // Several bars, and whole pieces (PieceExamples.swift).
+        case chain, carry, pattern, swap, modal, modern, subject, long
         static let theory = Array(allCases.dropFirst(21))
         static func all(in place: Place) -> [Kind] { allCases.filter { $0.place == place } }
         var id: String { rawValue }
@@ -31,8 +33,8 @@ struct Quiz: Codable, Equatable {
         /// How it goes: what is played in another key goes as in its own one.
         var base: Kind { Self.bases[self] ?? self }
         private static let bases: [Kind: Kind] = [.familiar: .melody, .phrase: .melody, .memory: .whole, .bassed: .roots, .chorded: .backed, .row: .progression, .both: .hands, .song: .backed]
-        var isExample: Bool { [.made, .leads, .home, .ending, .foreign, .moved, .goes, .ornament, .sign, .word].contains(self) || isSong }
-        var isSong: Bool { [.chart, .aims, .suits, .returns, .built, .section, .repeats, .onward, .between].contains(self) }
+        var isExample: Bool { [.made, .leads, .home, .ending, .foreign, .moved, .goes, .ornament, .sign, .word, .chain, .carry, .pattern, .modal, .modern, .subject, .long].contains(self) || isSong }
+        var isSong: Bool { [.chart, .aims, .suits, .returns, .built, .section, .repeats, .onward, .between, .swap].contains(self) }
         /// The answers stand there in words, to be tapped.
         var isTapped: Bool { [.made, .ending, .foreign].contains(self) }
         /// It has a tempo and lengths, and is judged as Sight reading is; what is played in one's own way, or in another key than it was heard in, is not.
@@ -41,7 +43,7 @@ struct Quiz: Codable, Equatable {
         var place: Place { isTheory ? .theory : isShift ? .shift : [.melody, .whole, .roots, .backed, .hands].contains(self) ? .byEar : .notes }
         /// The three things that Theory asks, which are learned and judged apart.
         enum Part: String, CaseIterable { case play = "Play what is named", find = "Find it in real pieces", lead = "Lead it on" }
-        var part: Part? { !isTheory ? nil : [.made, .home, .ending, .foreign, .moved, .chart, .returns, .built, .section, .sign, .word].contains(self) ? .find : [.leads, .tune, .aims, .goes, .repeats, .onward, .between].contains(self) ? .lead : .play }
+        var part: Part? { !isTheory ? nil : [.made, .home, .ending, .foreign, .moved, .chart, .returns, .built, .section, .sign, .word, .chain, .pattern, .swap, .modal, .modern, .subject, .long].contains(self) ? .find : [.leads, .tune, .aims, .goes, .repeats, .onward, .between, .carry].contains(self) ? .lead : .play }
         var title: String { ["side": "Higher or lower", "voices": "Two voices at once", "mode": "Scales and modes", "name": "Names of the keys", "staff": "Notes on the staff", "interval": "Intervals", "degree": "Scale degrees", "chord": "Chords", "melody": "Melodies", "bass": "Bass lines", "progression": "Progressions",
                                     "whole": "Whole tunes", "roots": "Whole tunes with their bass", "backed": "Whole tunes with chords", "hands": "Real pieces with both hands",
                                     "familiar": "Known tunes in another key", "phrase": "New phrases in another key", "memory": "Whole tunes in every key", "bassed": "Tunes with bass in another key", "chorded": "Tunes with chords in another key",
@@ -52,7 +54,9 @@ struct Quiz: Codable, Equatable {
                                     "made": "Chords in real pieces", "leads": "Where chords lead", "home": "Keys of real pieces", "ending": "Phrase endings", "foreign": "Notes outside the chord", "moved": "Changes of key",
                                     "chart": "Chords in songs", "aims": "Where ii–V leads", "suits": "Scales for chords outside the key", "returns": "Where a part begins", "built": "The form of a tune", "section": "Which part it is",
                                     "goes": "Notes that want to go on", "ornament": "Ornaments", "sign": "Signs", "word": "Words on the page", "repeats": "Repeats and jumps",
-                                    "onward": "Going on with several chords", "between": "A dominant in between"][rawValue]! }
+                                    "onward": "Going on with several chords", "between": "A dominant in between",
+                                    "chain": "Chains of chords", "carry": "Carrying a chain or a pattern on", "pattern": "Patterns higher or lower", "swap": "Chords with a task", "modal": "Scales of whole passages",
+                                    "modern": "New harmony", "subject": "Fugues, inventions, canons", "long": "Long forms"][rawValue]! }
         var details: String {
             ["side": "two notes: is the second one higher, lower or the same", "voices": "two lines together, first side by side, then each its own way", "mode": "one after the other up to the octave, from major to the blues scale", "name": "as F♯ or B♭, in any octave",
              "staff": "one written note on the lines and between them, treble and bass clef", "interval": "two notes, up, down or together", "degree": "one note after a cadence that gives the key", "chord": "the kind and which note is the lowest",
@@ -68,7 +72,9 @@ struct Quiz: Codable, Equatable {
              "chart": "the place of a chord symbol in the key", "aims": "the chord that both prepare", "suits": "what goes with a chord that the key does not have", "returns": "the first part again, the bridge, the chorus", "built": "as A A B A, over the whole tune",
              "section": "the bridge, or the first part again",
              "goes": "the leading note and the seventh, played on", "ornament": "trills, turns, rolled chords and small notes, played", "sign": "what a sign asks of the hand", "word": "what rit. or dolce asks for", "repeats": "the bar that comes next",
-             "onward": "a tune that stops, and its next two or three chords", "between": "two chords of a tune, and the dominant that leads from one to the other"][rawValue]!
+             "onward": "a tune that stops, and its next two or three chords", "between": "two chords of a tune, and the dominant that leads from one to the other",
+             "chain": "roots that all move in the same way", "carry": "the next root, or the next notes", "pattern": "bars that come again on other notes", "swap": "substitutes, borrowed and passing chords", "modal": "major, minor, Dorian, Mixolydian and others",
+             "modern": "fourths, clusters, whole tones", "subject": "where the second voice begins", "long": "sonatas, dances, rondos and variations"][rawValue]!
         }
     }
 
@@ -95,6 +101,20 @@ struct Quiz: Codable, Equatable {
     var repeats = false
     var shows = false
     var help = 2
+    /// With which step a whole tune of each kind begins, without the automatic mode.
+    enum Begin: String, Codable, CaseIterable {
+        case left = "Where it was left", listen = "Listening", phrase = "One phrase", more = "Several phrases", all = "All of it"
+        func fits(_ step: WholeTune.Step) -> Bool {
+            switch self { case .left, .all: false; case .listen: step.form == .listen; case .phrase: step.form != .listen && step.phrases.count == 1; case .more: step.form == .free && step.phrases.count > 1 }
+        }
+    }
+    var begins: [String: Begin] = [:]
+    func begin(_ item: String) -> Begin { begins[String(item.prefix { $0 != ":" })] ?? .left }
+    /// Transposing by ear: the keys in which it is heard, and how many half steps from there to the key in which it is played; any where none is chosen.
+    var heardKeys: Set<MusicKey> = []
+    var far: Set<Int> = []
+    /// After a mistake it is asked where it was heard, then in the new key again.
+    var goesBack = true
     /// The automatic mode: something new is named and shown the first time; only the chosen kinds and keys.
     var showNew = true
     var limited = false

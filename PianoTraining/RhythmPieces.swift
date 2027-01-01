@@ -6,7 +6,11 @@ struct RhythmBook {
     /// `hands`: which have it, 1 the right one, 2 the left one, 3 both.
     /// `density`: how many notes one hand has in a beat at most. `isUneven`: 9/8 with beats of two and of three eighths; `changes`: where the tempo changes, "rit.", "accel."
     /// or "a tempo", and at last the end of the extract.
-    struct Row { let id: String, extract: Int, level: Double, hands: Int, isPlain: Bool, key: MusicKey, metre: String, reach: Int, density: Int, isUneven: Bool, changes: [(tick: Int, name: String)] }
+    /// Of Fingering `hands` are those that play; besides the bars of the extract that come, and the fingers printed there (`Fingering.numbers`).
+    struct Row {
+        let id: String, extract: Int, level: Double, hands: Int, isPlain: Bool, key: MusicKey, metre: String, reach: Int, density: Int
+        var isUneven = false, changes: [(tick: Int, name: String)] = [], from = 0, bars = 0, printed = ""
+    }
 
     private static let files = Bundle.main.urls(forResourcesWithExtension: "rhythms", subdirectory: nil) ?? []
     /// What there are extracts for, by the name of the rhythm or of the ratio.
@@ -25,9 +29,12 @@ struct RhythmBook {
         for (thing, all) in read {
             rows[thing] = all.compactMap { row in
                 guard row.count > 5, let id = row[0] as? String, let number = numbers[id], let level = (row[1] as? NSNumber)?.doubleValue, let hands = row[2] as? Int, let sharps = row[4] as? Int, let density = row[5] as? Int else { return nil }
-                let changes = (row.count > 7 ? row[7] as? [[Any]] : nil)?.compactMap { own in (own.first as? Int).map { (tick: $0, name: own.count > 1 ? own[1] as? String ?? "" : "") } }
-                return Row(id: id, extract: number, level: level, hands: hands, isPlain: row[3] as? Int == 1, key: MusicKey(rawValue: sharps + (library.extracts[number].isMinor ? 22 : 7)), metre: library.extracts[number].metre, reach: library.extracts[number].reach, density: density,
-                           isUneven: row.count > 6 && row[6] as? Int == 240, changes: changes ?? [])
+                var out = Row(id: id, extract: number, level: level, hands: hands, isPlain: row[3] as? Int == 1, key: MusicKey(rawValue: sharps + (library.extracts[number].isMinor ? 22 : 7)), metre: library.extracts[number].metre, reach: library.extracts[number].reach, density: density)
+                if row.count > 8, let from = row[6] as? Int, let bars = row[7] as? Int, let printed = row[8] as? String { (out.from, out.bars, out.printed) = (from, bars, printed) } else {
+                    out.isUneven = row.count > 6 && row[6] as? Int == 240
+                    out.changes = (row.count > 7 ? row[7] as? [[Any]] : nil)?.compactMap { own in (own.first as? Int).map { (tick: $0, name: own.count > 1 ? own[1] as? String ?? "" : "") } } ?? []
+                }
+                return out
             }.sorted { $0.level < $1.level }
         }
     }
@@ -110,7 +117,7 @@ extension RhythmExercise {
         guard let own = piece else { return (self, try sheet.engraved(engraver, flows: true).piece) }
         let page = try library.piece(own.extract, in: own.key)
         var next = self
-        next.metre = page.pulse
+        next.metre = page.countedAs
         next.details.append(next.metre.tempo(sheet.tempo))
         return (next, page)
     }

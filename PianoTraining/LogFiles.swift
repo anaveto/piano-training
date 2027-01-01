@@ -103,7 +103,7 @@ final class LogFile: @unchecked Sendable {
 /// What the watch over the app says of its settings (Log.swift).
 enum LoggedSettings {
     /// The speeds of the exercises are no settings, grow for months, and are in the log by themselves.
-    private static let grown: Set = ["speeds", "lastSpeeds", "climbs", "numbers", "bars", "hands", "records", "spots", "shades"]
+    private static let grown: Set = ["speeds", "lastSpeeds", "climbs", "numbers", "bars", "hands", "records", "spots", "shades", "turns", "stops", "fingers"]
 
     /// Everything that the app keeps in its settings, each value by its path.
     static func flat(_ kept: [String: Any]) -> [String: String] {

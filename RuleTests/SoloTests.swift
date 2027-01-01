@@ -93,7 +93,7 @@ import Testing
     @Test(arguments: [true, false]) func theNotesThatFit(_ isAsked: Bool) throws {
         let own = try Soloing("scale", "I7*4-IV7*2-I7*2-V7-IV7-I7-V7", isAsked ? "" : #","shows":false"#)
         #expect(own.solo.shows == isAsked)
-        #expect(own.solo.guide?.task == Guide.of(.solo, "I7*4-IV7*2-I7*2-V7-IV7-I7-V7:scale", own.settings, .init(shown: isAsked ? .notes : .symbols, isCheckUp: false))?.task)
+        #expect(own.solo.guide?.task == Guide.of(.solo, "I7*4-IV7*2-I7*2-V7-IV7-I7-V7:scale", own.settings, .init(shown: isAsked ? .notes : .symbols, step: .own, isCheckUp: false))?.task)
         own.solo.stop()
     }
 
@@ -167,7 +167,7 @@ import Testing
     }
 
     convenience init(_ way: String, _ progression: String, _ more: String = "", keys: Int = 88) throws {
-        try self.init(saved: #"{"autoSolo":false,"gap":4,"gapSame":4,"solo":{"progressions":["\#(progression)"],"ways":["\#(way)"],"tempo":180\#(more)}}"#, keys: keys)
+        try self.init(saved: #"{"autoSolo":false,"gap":4,"gapSame":4,"solo":{"progressions":["\#(progression)"],"ways":["\#(way)"],"goal":"own","tempo":180\#(more)}}"#, keys: keys)
     }
 
     var stage: SoloExercise.Stage? { solo.phase == .playing ? solo.exercise?.stage(at: solo.beat) : nil }
@@ -189,7 +189,7 @@ import Testing
     private func plan() {
         played = player.performed.count
         guard let exercise = solo.exercise, let from = player.performed.last?.at else { return }
-        let swing = settings.solo.swing, tempo = Double(solo.tempo), begin = from + exercise.lead * 60 / tempo
+        let swing = settings.solo.swing, tempo = Double(solo.tempo), begin = from - exercise.first * 60 / tempo
         func time(_ beat: Double) -> Double { begin + (exercise.isSwung ? SoloExercise.swung(beat, swing) : beat) * 60 / tempo }
         var notes = exercise.line + exercise.line.map { .init(key: $0.key, on: $0.on + exercise.copied, off: $0.off + exercise.copied, force: $0.force) }
         if notes.isEmpty || exercise.way == .fours {

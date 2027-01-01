@@ -198,10 +198,12 @@ struct SightReadingView: OpenPage {
     private let anyway: Bool
     /// Of Lead sheets: the progressions that are looked for in tunes.
     private let sequences: [String]
+    /// Begins the trial for the exercise at hand (WallView.swift).
+    private let ask: StopButton.Ask?
 
-    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, part: SightReader.Part? = nil, anyway: Bool = false, for sequences: [Together.Sequence] = []) {
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, part: SightReader.Part? = nil, anyway: Bool = false, for sequences: [Together.Sequence] = [], ask: StopButton.Ask? = nil) {
         _reader = State(initialValue: SightReader(player, statistics, course, for: sequences))
-        (self.settings, self.waiting, self.practice, self.part, self.anyway, self.sequences, subject) = (settings, waiting, practice, part, anyway, sequences.map(\.id), course.subject)
+        (self.settings, self.waiting, self.practice, self.part, self.anyway, self.ask, self.sequences, subject) = (settings, waiting, practice, part, anyway, ask, sequences.map(\.id), course.subject)
     }
 
     /// The settings may change while it is open.
@@ -222,6 +224,7 @@ struct SightReadingView: OpenPage {
         .onPaper()
         .navigationTitle(SightReader.title(subject, home: home, settings, isPractice: practice != nil))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar { StopButton(stands: reader.stands, ask: ask) }
         .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(share: reader.accuracy) } }
     }
 
@@ -272,12 +275,14 @@ struct MusicPage: View {
         VStack(alignment: .leading, spacing: 4) {
             counting(page.countOff(over: row, in: rows))
             if page.hasHeading(row) { heading(row.passage) }
-            SwingMarks(row.passage.piece, row.line, width: reader.width)
-            WayMarks(row, width: reader.width)
-            if case let own = row.passage.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
             let ending = reader.ending(of: row)
-            LineView(row: row, reader: reader, settings: settings, isEnd: ending != .goesOn)
-                .overlay(alignment: .trailing) { if ending == .goesOn { GoesOn() } }
+            if page.isChart(row) { ChartView(row: row, reader: reader, settings: settings) } else {
+                SwingMarks(row.passage.piece, row.line, width: reader.width)
+                WayMarks(row, width: reader.width)
+                if case let own = row.passage.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
+                LineView(row: row, reader: reader, settings: settings, isEnd: ending != .goesOn)
+                    .overlay(alignment: .trailing) { if ending == .goesOn { GoesOn() } }
+            }
             if page.showsMoved(under: row), let engraver = Library.shared.engraver, let own = row.passage.moved(with: engraver) {
                 Text("The same in \(own.piece.key.name), as it was to be played").font(.title3).foregroundStyle(.secondary).padding(.top, 12)
                 // Why each is wrong stands above.
@@ -290,7 +295,7 @@ struct MusicPage: View {
             counting(page.countOff(under: row))
         }
         .frame(width: width)
-        .padding(.vertical, 10)
+        .padding(.vertical, page.isChart(row) ? 0 : 10)
     }
 
     @ViewBuilder private func counting(_ own: MusicRows.Counted?) -> some View {
@@ -302,6 +307,7 @@ struct MusicPage: View {
     /// The height of a row while it is played.
     private func high(_ row: SightReader.Row, _ width: Double) -> Double {
         let words = row.line.start > 0 || row.passage.goesOn ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32) + (row.passage.octaves == nil ? 0 : 32) + (row.passage.isPractice ? 32 : 0), symbols = row.passage.tapping?.symbols ?? []
+        if page.isChart(row) { return Double(words) + ChartView.height(row) + (reader.ending(of: row).map { $0 == .goesOn } == false ? CountOff.height(type) + 4 : 0) }
         var height = Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words)
         if !symbols.isEmpty { height += SymbolsView.height(symbols, type) + 4 }
         if SwingMarks(row.passage.piece, row.line, width: reader.width) != nil { height += SwingMarks.height(type) + 4 }

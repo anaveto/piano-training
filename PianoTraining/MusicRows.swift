@@ -41,11 +41,16 @@ extension Drawing {
         }
     }
 
+    /// Numbers stand in place of the staves.
+    func isChart(_ row: SightReader.Row) -> Bool { row.passage.tapping?.chart.isEmpty == false }
+
     /// The rows on the page, the present one at its top; at its lower edge the music goes on, and one more stands below it.
     func open(_ height: Double, _ high: (SightReader.Row) -> Double) -> ArraySlice<SightReader.Row> {
         let rows = reader.rows
         guard rows.indices.contains(reader.current) else { return rows[...] }
-        let first = reader.current
+        // A page of numbers stands still, as long as all of it has room.
+        let now = reader.current, own = isChart(rows[now]) ? rows.indices.filter { rows[$0].passage === rows[now].passage } : []
+        let first = !own.isEmpty && rows[own.first!...own.last!].reduce(0, { $0 + high($1) }) <= height ? own.first! : now
         var last = first, room = height
         while last < rows.count, room > 0 { (room, last) = (room - high(rows[last]), last + 1) }
         return rows[first..<min(last + 1, rows.count)]

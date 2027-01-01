@@ -39,9 +39,11 @@ import Testing
         #expect(groups.count > 50)
         var wrong: [String] = []
         for group in groups {
-            for variation in [nil] + Drill.variations(group).map(Optional.some) {
+            let own = course.peer(group)!
+            for value in own.values where course.end(own, value) > 120 * Drill(group, speed: 0, value: value, hand: nil, variation: nil).figure { wrong.append("\(group) with \(value) notes to a beat") }
+            for variation in Drill.variations(group) {
                 let goal = course.goal(group, variation)
-                for speed in Array(stride(from: 20, to: goal, by: 10)) + [goal] where speed > 120 * Drill(group, speed: Double(speed), hand: nil, variation: variation).figure { wrong.append("\(group) \(variation ?? "") at \(speed) of \(goal)") }
+                for speed in Array(stride(from: 20, to: goal, by: 10)) + [goal] where speed > 120 * Drill(group, speed: Double(speed), hand: nil, variation: variation).figure { wrong.append("\(group) \(variation) at \(speed) of \(goal)") }
             }
         }
         #expect(wrong.isEmpty, "\(wrong.count): \(wrong.prefix(5))")

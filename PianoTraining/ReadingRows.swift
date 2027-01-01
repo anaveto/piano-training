@@ -83,7 +83,7 @@ struct ReadingRows {
         }
         if hasBook, !isSpare { found["Exercises"] = Row(path: ["Exercises"], title: "Bach: BachScholar’s “Sight-Reading & Harmony”", places: [Reading.book]) }
         let order = ["Exercises", "Renaissance", "Baroque", "Classical", "Romantic", "Early modern", "Minimalist and new music", "Ragtime", "Jazz and blues", "Latin", "Gospel", "Soul and funk",
-                     "Country", "Pop and rock", "Musicals", "Film and TV", "Games", "Electronic", "New age", "Hymns", "Four parts", "Folk"]
+                     "Country", "Pop and rock", "Opera", "Musicals", "Film and TV", "Games", "Electronic", "New age", "Hymns", "Four parts", "Folk"]
         func place(_ row: Row) -> Int { order.firstIndex(of: row.path[0]) ?? order.count }
         all = found.values.sorted { place($0) == place($1) ? $0.path.lexicographicallyPrecedes($1.path) : place($0) < place($1) }
     }

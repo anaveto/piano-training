@@ -10,8 +10,10 @@ struct PianoTrainingApp: App {
 
     init() {
         Watch.shared.begin()
+        Others.found = { Duets.shared.has($0, $1, $2) }
         let midi = Midi.shared
         midi.acts = Settings.load().acts
+        midi.onStruck = { Takes.shared.struck() }
         _midi = State(initialValue: midi)
         _player = State(initialValue: Player(midi))
         // White otherwise, or almost.
@@ -51,7 +53,15 @@ struct PianoTrainingApp: App {
 }
 #endif
 
-extension Courses { static let shared = Courses(.load()) }
+extension Courses {
+    static let shared = {
+        let all = Courses(.load())
+        all.performing.isThere = { Takes.shared.isThere($0, $1) }
+        Takes.room = { Store.shared.settings.room }
+        OwnPlaying.performed = OwnTakes.of
+        return all
+    }()
+}
 
 #if !RULES
 struct HomeView: View {
@@ -73,6 +83,7 @@ struct HomeView: View {
                 ScrollView {
                     VStack(spacing: isLow ? 14 : 20) {
                         KeyboardCard()
+                        ColdStart(courses: courses, settings: settings)
                         practice
                         notices
                         CategoryCards(courses: courses, settings: settings, width: width - 48)
@@ -90,6 +101,7 @@ struct HomeView: View {
             .onAppear {
                 midi.open(true)
                 SkillMap.shared.refresh()
+                Speeds.shared.readTurns(.load())
                 Inbox.shared.isOpen = false
             }
             .onDisappear { midi.open(false) }
@@ -417,9 +429,10 @@ struct AreaRows: Rowed {
 
     private func state(_ course: Course, _ part: String) -> String {
         if Practice.waits(course.subject, courses.all(settings)) {
-            return course.subject == .shift ? "after Playing by ear" : course.subject == .spare ? "after the first steps of Sight reading" : part == SoloWay.few.rawValue ? "when all else had its turn" : "after Chord notation"
+            return course.subject == .shift ? "after Playing by ear" : [.spare, .others].contains(course.subject) ? "after the first steps of Sight reading" : part == SoloWay.few.rawValue ? "when all else had its turn" : "after Chord notation"
         }
         if course.awaitsPlacement { return "check-up first" }
+        if course.isInKeys(part) { return "in “\(Area.keys)”" }
         guard course.isAtWork(part) else { return "not begun" }
         return SkillReport.percent(course.strength(part)) + (course.isTrained(part) ? ", trained today" : "")
     }
@@ -464,8 +477,9 @@ struct PracticeRows: Rowed {
                     Goal(subject: .technique)
                     Goal(subject: .rhythm)
                 }
-                Number("Done when perfect on", "On this many days an exercise of “Scales and exercises” or “Rhythm”, or a passage of “Learn a piece”, has to be perfect at its goal tempo. Then it is done and comes back seldom.", usual: first.goalDays, $settings.goalDays, 1...30) { counted($0, "day") }
+                Number("Done when perfect on", "On this many days an exercise of “Scales and exercises”, “Fingering” or “Rhythm”, or a passage of “Learn a piece”, has to be perfect at its goal tempo. Then it is done and comes back seldom.", usual: first.goalDays, $settings.goalDays, 1...30) { counted($0, "day") }
                 Number("The hard spot alone after", "When an exercise of “Scales and exercises” or a passage gets no faster for this long, only the notes that go wrong come for a while.", usual: first.partTurns, $settings.partTurns, 0...30) { $0 == 0 ? "never" : counted($0, "day") + " without a gain" }
+                Page(WallRules.words) { WallRules() }
                 Number("Put aside after", "When an exercise gets no faster for this many days, it is left out for a while.", usual: first.stuckTurns, $settings.stuckTurns, 0...30) { $0 == 0 ? "never" : counted($0, "day") + " without a gain" }
                 Number("Put aside for", "How long such an exercise is left out. “No day”: it goes on as always.", usual: first.stuckDays, $settings.stuckDays, 1...60) { $0 == 1 ? "no day" : counted($0 - 1, "day") }
             } header: {
@@ -477,6 +491,8 @@ struct PracticeRows: Rowed {
                 Number("A session takes about", "What is begun is finished with all its tries, also after this time. Something else of the same field follows only if the session then ends nearer to it, by how long such a thing takes you.", usual: first.practiceBlock, $settings.practiceBlock, 1...60) { "\($0) min" }
                 Number("Other fields between two sessions of one", "So many come before technique, listening or any other field has its turn again. With fewer fields switched on it is as many as there are.", usual: first.plan.between, $settings.plan.between, 0...6) { "\($0)" }
                 Number("Questions in a row", "So many questions of one kind come in “Notes and chords by ear”, “Chord notation” and “Keys, intervals, analysis”, and so many melodies and progressions in free tempo in “Playing by ear”, “Transposing by ear” and “Progressions”. Then something else has its turn.", usual: first.plan.round, $settings.plan.round, 3...60) { "\($0)" }
+                Number("Octaves, leaps and the like come after", "While the key of the day has something left, one of the other groups of “Scales and exercises” comes after so many days of practice: octaves, double notes, fingers, left hand, leaps, pedal, dynamics. One that goes wrong in music comes earlier.", usual: first.plan.others, $settings.plan.others, 1...60) { counted($0, "day") }
+                Number("Shorter notes once the rest is as fast", "An exercise of “Scales and exercises” that is perfect at 120 in quarter notes rests. It comes back in eighth notes, and later in sixteenth notes, each time once this much of everything else that is about as hard is as fast. Scales and chords of the key of the day wait the same way for the other keys and exercises of their level.", usual: first.plan.together, $settings.plan.together, 50...100, step: 5) { "\($0)% of it" }
                 Number("New areas a day in each training", "Something new comes when all that was begun before had its turn. 0: nothing new.", usual: first.practiceNew, $settings.practiceNew, 0...5) { "\($0)" }
                 Number("What you know comes back for at most", "How much of a day’s practice goes to what you have learned and what comes back so that you keep it, in all trainings and with your pieces together. What does not fit waits for the next days, the longest overdue first.", usual: first.practiceBack, $settings.practiceBack, 5...100, step: 5) { $0 == 100 ? "no limit" : "\($0)% of the day" }
                 Number("What comes next is announced for", "How long the name of the next area is shown before it opens.", usual: first.practiceCard, $settings.practiceCard, 1...30) { "\($0) s" }
@@ -486,7 +502,7 @@ struct PracticeRows: Rowed {
             } header: {
                 Text("Turns")
             } footer: {
-                Text("One thing is worked from beginning to end, then another one: another exercise, other questions, other music. Technique comes first each day. After it comes the field that you have not had for the longest time, and when each had its turn, the one that is farthest behind its share. No exercise comes twice on a day, and none on two days in a row while there are others. Progressions and Lead sheets wait until you can read the chords of their first exercise; until then Improvisation has only two notes, the same over all chords. Leaving notes out waits until you are past the first steps of Sight reading, and Transposing by ear until Playing by ear has begun. Only the time in which an exercise or a question is open counts: no count-off, no wait, no pause.")
+                Text("One thing is worked from beginning to end, then another one: another exercise, other questions, other music. Technique comes first each day. After it comes the field that you have not had for the longest time, and when each had its turn, the one that is farthest behind its share. No exercise comes twice on a day, and none on two days in a row while there are others. Progressions and Lead sheets wait until you can read the chords of their first exercise; until then Improvisation has only two notes, the same over all chords. Leaving notes out and Playing with others wait until you are past the first steps of Sight reading, and Transposing by ear until Playing by ear has begun. Only the time in which an exercise or a question is open counts: no count-off, no wait, no pause.")
             }
             Section {
                 Each(Field.allCases) { field in
@@ -696,6 +712,8 @@ struct TrainingView<Question: View, Controls: View>: View {
     var isEmpty = false
     /// The most of the page's height that the settings take.
     var share = 0.38
+    /// The question needs the whole width: the rows of errors stand beside the settings.
+    var isBroad = false
     @ViewBuilder let question: Question
     @ViewBuilder let controls: Controls
     @Environment(Statistics.self) private var statistics
@@ -711,7 +729,7 @@ struct TrainingView<Question: View, Controls: View>: View {
     var body: some View {
         GeometryReader { area in
             let wide = AskedPage.isAcross(area.size)
-            QuestionLayout(isAcross: wide, needs: subject == .chords ? 450 * type...450 * type : 420 * type...500 * type, most: share * area.size.height) {
+            QuestionLayout(isAcross: wide, isBroad: isBroad, needs: subject == .chords ? 450 * type...450 * type : 420 * type...500 * type, most: share * area.size.height) {
                 question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
                     .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress, isEmpty: isEmpty, isTitled: true) { if !$0 { trainer.start(settings) } }
                 // As many rows as there is height for.
@@ -753,6 +771,8 @@ struct TrainingView<Question: View, Controls: View>: View {
 /// of the text; then as many of the chosen rows of errors as leave the settings, which scroll, their least height; what is left is for the settings.
 struct QuestionLayout: Layout {
     let isAcross: Bool
+    /// Across, the question has the whole width, and the rows of errors stand beside the settings.
+    var isBroad = false
     /// The height that a staff or a symbol needs with the words and buttons around it, the same for every question, so that nothing moves from one to the next: at least, and
     /// where there is more than that and the rows take, before the settings have any of it.
     let needs: ClosedRange<Double>
@@ -766,6 +786,13 @@ struct QuestionLayout: Layout {
         let wide = isAcross ? bounds.width - Self.beside - Self.space : bounds.width, errorsWide = isAcross ? Self.beside : bounds.width
         func height(_ index: Int, _ width: Double, _ height: Double?) -> Double { subviews[index].sizeThatFits(ProposedViewSize(width: width, height: height.map { max(0, $0) })).height }
         func put(_ index: Int, _ x: Double, _ y: Double, _ width: Double, _ height: Double) { subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(width: width, height: max(0, height))) }
+        if isAcross, isBroad {
+            let settings = min(most, height(2, wide, nil)), errors = height(1, errorsWide, most), under = max(settings, errors)
+            put(0, bounds.minX, bounds.minY, bounds.width, bounds.height - under - Self.space)
+            put(1, bounds.maxX - errorsWide, bounds.maxY - under, errorsWide, errors)
+            put(2, bounds.minX, bounds.maxY - under, wide, settings)
+            return
+        }
         let usual = min(most, height(2, bounds.width, nil)), least = min(usual, Self.leastSettings), room = bounds.height - needs.lowerBound - Self.space
         let under = isAcross ? 0 : height(1, errorsWide, room - least - Self.space)
         let settings = min(usual, max(least, bounds.height - needs.upperBound - Self.space - (under > 0 ? under + Self.space : 0))), above = bounds.height - settings - Self.space
@@ -1030,6 +1057,7 @@ struct SoundSettings: View {
 
     @ViewBuilder private var material: some View {
         Pair { NoteMaterial() }
+        RowMaterial()
         KeyPicker(Self.asked.name, Self.asked.about, keys: $settings.keys)
     }
 }
@@ -1107,6 +1135,29 @@ struct NoteMaterial: Rowed {
             }
             Number("Notes in a row", "How many notes each question has, one after the other. More is harder.", usual: nil, $settings.count, 1...Int.max) { "\($0)" }
         
+    }
+}
+
+/// What the notes of a question are, where there are several.
+struct RowMaterial: Rowed {
+    @Stored var settings
+    private static let kinds: [(id: String, name: String)] = [(id: EarRow.single, name: "One note after the other")] + ["p", "m", "b", "r"].map { (id: $0, name: EarRow.together[$0]!) }
+    private static let words = Words("Together or one by one", "What the notes of a question are; several take turns.")
+
+    var rows: some Part {
+        Setting(Self.words, also: Self.kinds.map(\.name)) {
+            let items = settings.rowItems, without = Self.kinds.dropFirst().filter { kind in settings.rowKinds.contains(kind.id) && !items.contains { $0.hasPrefix(kind.id) } }
+            VStack(alignment: .leading, spacing: 6) {
+                Named(Self.words)
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 8)], spacing: 8) {
+                    ForEach(Self.kinds, id: \.id) { kind in Chip(title: kind.name, on: settings.rowKinds.contains(kind.id)) { settings.rowKinds.formSymmetricDifference([kind.id]) } }
+                }
+                if !without.isEmpty { Explanation(about: "The range is too small for: \(without.map(\.name).joined(separator: ", ")). Both hands need an octave, bars of pieces two.") }
+            }
+        }
+        When(settings.rowKinds.contains("r"), Self.words.name, "bars of pieces") {
+            Number("Bars of a piece at once", "85% of their notes are enough. They need a range of two octaves.", usual: Settings.first.rowBars, $settings.rowBars, 1...8) { "\($0)" }
+        }
     }
 }
 

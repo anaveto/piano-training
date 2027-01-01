@@ -64,6 +64,28 @@ import Testing
     private static var isAway = false
     static let player = Player(midi), statistics = Statistics()
 
+    /// The keyboard with 25 keys, from C3 to C5, is in use while something is done; then the piano again.
+    static func onFewKeys(_ work: () async throws -> Void) async throws {
+        func use(_ name: String) async throws {
+            for _ in 0..<200 where !midi.keyboards.contains(where: { $0.name == name && $0.online }) { try await Task.sleep(for: .milliseconds(50)) }
+            midi.select(try #require(midi.keyboards.first { $0.name == name && $0.online }, "no \(name)"))
+            for _ in 0..<200 where midi.connected?.name != name { try await Task.sleep(for: .milliseconds(50)) }
+            #expect(midi.connected?.name == name)
+        }
+        step("add S")
+        Room.moved = 0
+        let done: Result<Void, any Error>
+        do {
+            try await use("SMK25Mini")
+            #expect(Store.shared.settings.keyCount == 25)
+            done = .success(try await work())
+        } catch { done = .failure(error) }
+        if let own = midi.keyboards.first(where: { $0.name == "SMK25Mini" }) { midi.forget(own.id) }
+        step("remove S")
+        try await use("Piano-A")
+        try done.get()
+    }
+
     var picture: UIImage { UIGraphicsImageRenderer(size: size).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) } }
 
     /// What lies on top: a sheet, else the page.

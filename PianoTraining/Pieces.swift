@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import os
 
 /// A passage of a piece that is practised in every key.
 struct Excerpt: Codable, Equatable, Identifiable {
@@ -19,8 +20,8 @@ struct Excerpt: Codable, Equatable, Identifiable {
 struct Work: Codable, Equatable, Identifiable {
     enum Source: String, Codable { case file, picture, hand, own }
     /// One time through a bar: the share that was right, and whether it went much slower than the rest.
-    /// `day`: since 2026; the ones from before it was kept have none.
-    struct Play: Codable, Equatable { var share: Double, isSlow = false, day: Int? = nil }
+    /// `day`: since 2026; the ones from before it was kept have none. `isWrong`: a note was missed or wrong, or another key was pressed; the same.
+    struct Play: Codable, Equatable { var share: Double, isSlow = false, day: Int? = nil, isWrong: Bool? = nil }
 
     var id: String
     var sheet: Sheet
@@ -410,13 +411,13 @@ final class Pieces {
     /// The tempo of each bar, from the first one on, when a piece was last played freely.
     @ObservationIgnored var freely: (id: String, first: Int, tempos: [Double?])?
     /// Where "Too easy" and "Too hard" led on the page of a step of "Learn it step by step", with each bar's results before that; no step: slower, or easier, than it asks.
-    @ObservationIgnored var stepped: (stage: Work.Stage?, before: [Int: [Work.Play]])?
+    @ObservationIgnored var stepped: (stage: PieceTurns.Kind?, before: [Int: [Work.Play]])?
 
     /// How each bar went; the last forty times are kept.
     func played(_ id: String, _ plays: [Int: Work.Play]) {
         guard var piece = self[id], !plays.isEmpty else { return }
         let day = Date.days(since: 2026)
-        for (bar, play) in plays { piece.plays[bar] = ((piece.plays[bar] ?? []) + [Work.Play(share: play.share, isSlow: play.isSlow, day: day)]).suffix(40) }
+        for (bar, play) in plays { piece.plays[bar] = ((piece.plays[bar] ?? []) + [Work.Play(share: play.share, isSlow: play.isSlow, day: day, isWrong: play.isWrong)]).suffix(40) }
         save(piece)
     }
 }
@@ -503,5 +504,33 @@ extension OwnChords {
         let id = Pieces.newID(), sheet = sheet(every: every), bars = (chords.count + 1) / 2
         let names = ["as played", "1st position on", "2nd position on", "3rd position on", "4th position on"]
         return Work(id: id, sheet: sheet, source: .own, excerpts: (0..<sheet.bars.count / bars).map { Excerpt(id: "\(id)/\($0 + 1)", bars: $0 * bars..<($0 + 1) * bars, after: false, name: names[min($0, 4)]) })
+    }
+}
+
+/// The ready scores for questions on passages of them: "Repertoire/mozart-k280-m1", whatever stands behind a #.
+enum ReadyScores {
+    private static let all: [String: (shelf: Pieces.Shelf, entry: Pieces.Shelf.Entry)] = {
+        let rows = ["Repertoire", "Own", "Studies"].compactMap { Pieces.Shelf($0, $0) }.flatMap { shelf in shelf.entries.map { (shelf.id + "/" + $0.id, (shelf: shelf, entry: $0)) } }
+        return Dictionary(rows) { first, _ in first }
+    }()
+    /// The last one, which often is asked about again.
+    private static let last = OSAllocatedUnfairLock<(id: String, sheet: Sheet)?>(initialState: nil)
+
+    private static func name(_ id: String) -> String { String(id.prefix { $0 != "#" }) }
+    static func isThere(_ id: String) -> Bool { id.contains("#") && all[name(id)] != nil }
+    static func title(_ id: String) -> String? { all[name(id)].map { $0.entry.composer.isEmpty ? $0.entry.title : "\($0.entry.title), \($0.entry.composer)" } }
+
+    static func sheet(_ id: String) -> Sheet? {
+        let name = name(id)
+        if let last = last.withLock({ $0 }), last.id == name { return last.sheet }
+        guard let (shelf, entry) = all[name] else { return nil }
+        do {
+            let sheet = try Sheet(file: shelf.text(entry))
+            last.withLock { $0 = (name, sheet) }
+            return sheet
+        } catch {
+            log.error("score \(name, privacy: .public) not read: \(error, privacy: .public)")
+            return nil
+        }
     }
 }

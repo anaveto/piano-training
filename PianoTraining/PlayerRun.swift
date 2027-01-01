@@ -15,14 +15,15 @@ class PlayerRun {
 
     @ObservationIgnored let midi: Midi
     @ObservationIgnored private(set) var clicks = false
-    /// How loud the clicks are beside each other: the first of a bar, the others, those between; and a singer comes with them.
+    /// Who plays with the piano now, beside the drums.
+    @ObservationIgnored private var second: Sheet.Instrument?
+    /// How loud the clicks are beside each other: the first of a bar, the others, those between.
     @ObservationIgnored private var shares: [Float] = MetronomeClick.allCases.map { $0.share(weak: 0.6, between: 0.6) }
-    @ObservationIgnored private var clicksSing = false
     @ObservationIgnored private var playsKeys = false
     /// The last question on the sampler.
     @ObservationIgnored private(set) var striking: Task<Void, Never>?
     /// The last question sent to the keyboard, and when it ends.
-    @ObservationIgnored private var sent: (notes: [Int], sung: [Int], end: Double) = ([], [], 0)
+    @ObservationIgnored private var sent: (notes: [Int], second: [Int], end: Double) = ([], [], 0)
     @ObservationIgnored let format = AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1)!
     /// Milliseconds in which a note of the recordings fades out.
     var fading = UserDefaults.standard.object(forKey: "fading") as? Int ?? 20 {
@@ -38,6 +39,42 @@ class PlayerRun {
     private var softer: Float { pow(Float(strength) / 80, 2) }
 
     private var onKeyboard: Bool { output == .keyboard && midi.receives }
+    /// How long before a note sounds it has to go out where one plays along that nobody can foresee: a slice of the music, and from the iPad what headphones
+    /// and the slowest of its sounds need.
+    func ahead(for all: Set<Sheet.Instrument>) -> Double {
+        0.07 + (all.map(sound).filter { !isThere($0) }.map { latency + (Self.measured[$0]?.late ?? 0) }.max() ?? 0)
+    }
+    /// The iPad's sounds against its piano, as tools/measure-band.swift finds them: how many seconds later each is heard after the stroke, and what it takes
+    /// in dB to be as loud. The singer stays below the piano.
+    static let measured: [Sheet.Instrument: (late: Double, gain: Float)] = [
+        .singer: (0.07, 0), .violin: (0.04, 3.9), .cello: (0.075, 3.5), .flute: (0.035, -4), .bass: (0.005, 1.5)
+    ]
+
+    /// Whose sound it has when the iPad plays it.
+    private func own(_ instrument: Sheet.Instrument) -> Sheet.Instrument {
+        guard !hasBand else { return instrument }
+        return switch instrument { case .bass: .piano; case .violin, .cello, .flute: .singer; default: instrument }
+    }
+
+    /// A second sound comes from the piano if that has one to spare, else from the iPad. So do the drums from its drum sounds, on the channel of the metronome.
+    private func isThere(_ instrument: Sheet.Instrument) -> Bool {
+        guard onKeyboard else { return false }
+        return switch instrument {
+        case .piano: true
+        case .drums: clicksOnKeyboard && midi.kawai.state == .signedIn
+        default: midi.kawai.sings(Self.second(instrument))
+        }
+    }
+    /// Whose sound it has. The bass is the piano's own if it has no other; and it has one second sound at a time: where several play with the piano, they all have that.
+    private func sound(_ instrument: Sheet.Instrument) -> Sheet.Instrument {
+        if isThere(instrument) || instrument == .drums { return instrument }
+        if onKeyboard, instrument == .bass { return .piano }
+        return second.flatMap { isThere($0) ? $0 : nil } ?? own(instrument)
+    }
+    /// The sound of a Kawai piano for each that plays on its second channel.
+    private static func second(_ instrument: Sheet.Instrument) -> [UInt8]? {
+        switch instrument { case .piano, .drums: nil; case .singer: Kawai.voice; case .bass: Kawai.bass; case .violin: Kawai.violin; case .cello: Kawai.cello; case .flute: Kawai.flute }
+    }
     /// When everything sounds from the keyboard, the metronome too: a Kawai plays the chosen sound as its GM2 drum voice on channel 10,
     /// also in its headphones. Off, or where the piano does not answer: the iPad plays the chosen sound.
     var clicksOnKeyboard = MetronomeSound.pianoClicks(stored: UserDefaults.standard.object(forKey: "clicksOnKeyboard") as? Bool) {
@@ -239,18 +276,21 @@ class PlayerRun {
     var latency: Double { 0 }
     func startEngine() throws {}
     func stopEngine() {}
-    func loadPiano() throws {}
-    func loadSinger() throws {}
+    /// Whether it has the sounds of the bass and the strings (Band.sf2).
+    var hasBand: Bool { false }
+    func load(_ instrument: Sheet.Instrument) throws {}
     func resetPiano() {}
     /// After the sound service began again.
     func renew() {}
-    /// Plays a note or a pedal at once on the sampler, or on the singer's, on any thread.
-    var strike: @Sendable (_ status: UInt8, _ first: UInt8, _ second: UInt8, _ isSung: Bool) -> Void { { _, _, _, _ in } }
+    /// Plays a note or a pedal at once on somebody's sampler, on any thread.
+    var strike: @Sendable (_ status: UInt8, _ first: UInt8, _ second: UInt8, _ by: Sheet.Instrument) -> Void { { _, _, _, _ in } }
     /// Waits until a time of the host clock, on any thread.
     var until: @Sendable (_ time: Double) async throws -> Void { { _ in } }
     /// A question from the recordings.
     func sound(_ recording: AVAudioPCMBuffer) {}
     func stopRecording() {}
+    /// A sound of a hall (tools/make-hall.py), always from the iPad. `level`: 1 for as loud as it was recorded.
+    func play(sound name: String, _ level: Float) throws {}
     /// The clicks of the metronome: how loud the beats and what is between them are, and one of them at a time of the host clock.
     func setVolumes(beat: Float, between: Float) {}
     func startTicks() {}
@@ -288,7 +328,7 @@ class PlayerRun {
         guard on != playsKeys else { return }
         do {
             if on {
-                try loadPiano()
+                try load(.piano)
                 try startEngine()
             }
         } catch {
@@ -297,7 +337,7 @@ class PlayerRun {
         }
         playsKeys = on
         let strike = strike
-        @Sendable func key(_ status: UInt8, _ first: UInt8, _ second: UInt8) { strike(status, first, second, false) }
+        @Sendable func key(_ status: UInt8, _ first: UInt8, _ second: UInt8) { strike(status, first, second, .piano) }
         midi.listener.withLock { $0 = on ? key : nil }
         midi.silent = on
         if !on {
@@ -340,13 +380,13 @@ class PlayerRun {
             before?.cancel()
             striking = Task.detached(priority: .high) {
                 await before?.value
-                defer { Set(notes).forEach { strike(0x80, UInt8($0), 0, false) } }
+                defer { Set(notes).forEach { strike(0x80, UInt8($0), 0, .piano) } }
                 for (index, moment) in moments.enumerated() {
                     let from = start + Double(index) * (duration + spacing)
                     guard (try? await until(from)) != nil else { return }
-                    moment.forEach { strike(0x90, UInt8($0), velocity, false) }
+                    moment.forEach { strike(0x90, UInt8($0), velocity, .piano) }
                     guard (try? await until(from + duration)) != nil else { return }
-                    moment.forEach { strike(0x80, UInt8($0), 0, false) }
+                    moment.forEach { strike(0x80, UInt8($0), 0, .piano) }
                 }
             }
             return
@@ -365,22 +405,20 @@ class PlayerRun {
             log.notice("the app plays nothing: no notes")
             return 0
         }
-        // The same key again needs a moment between; the singer's is another one.
-        var next: [Int: Double] = [:]
+        let sounds = Dictionary(uniqueKeysWithValues: Set(notes.map(\.by)).map { ($0, sound($0)) })
+        // The same key again needs a moment between; that of another instrument is another one.
+        var next: [Sheet.Instrument: [Int: Double]] = [:]
         let notes = notes.sorted { $0.on > $1.on }.map { note in
-            let own = note.isSung ? -note.key : note.key   // no fault: it is enough that they differ
-            defer { next[own] = note.on }
-            return Sheet.Sounding(key: note.key, on: note.on, off: max(note.on + 0.03, min(note.off, (next[own] ?? .infinity) - 0.04)), velocity: note.velocity, isSung: note.isSung)
+            let by = sounds[note.by]!
+            defer { next[by, default: [:]][note.key] = note.on }
+            return Sheet.Sounding(key: note.key, on: note.on, off: max(note.on + 0.03, min(note.off, (next[by]?[note.key] ?? .infinity) - 0.04)), velocity: note.velocity, by: by)
         }
         func force(_ note: Sheet.Sounding) -> UInt8 { note.velocity.map { UInt8(min(127, max(1, $0))) } ?? strength }
-        // The singer sounds from the piano if that has a voice to spare, else from the iPad.
-        let there = onKeyboard ? notes.filter { !$0.isSung || midi.kawai.sings } : [], here = onKeyboard ? notes.filter { $0.isSung && !midi.kawai.sings } : notes
-        let isSung = here.contains(where: \.isSung)
+        let there = notes.filter { isThere($0.by) }, here = notes.filter { !isThere($0.by) }
         // The time is taken once the iPad can play: until then a tenth of a second goes by at the first piece, and all of it sounded later than it was said to.
         let isReady = Result {
             #if !targetEnvironment(simulator)
-            if here.contains(where: { !$0.isSung }) { try loadPiano() }
-            if isSung { try loadSinger() }
+            try Set(here.map(\.by)).forEach(load)
             if !here.isEmpty { try startEngine() }
             #endif
         }
@@ -388,27 +426,33 @@ class PlayerRun {
         let begin = time.map { max(0.02, $0 - now - late) } ?? 0.15
         if onKeyboard {
             for note in there.reversed() {
-                let channel: UInt8? = note.isSung ? 1 : nil
+                let channel: UInt8? = note.by == .piano ? nil : note.by == .drums ? 9 : 1
                 midi.send([0x90, UInt8(note.key), force(note)], after: begin + note.on, channel: channel)
                 midi.send([0x80, UInt8(note.key), 64], after: begin + note.off, channel: channel)
             }
-            sent = ((follows ? sent.notes : []) + there.filter { !$0.isSung }.map(\.key), (follows ? sent.sung : []) + there.filter(\.isSung).map(\.key), max(follows ? sent.end : 0, now + begin + last))
+            sent = ((follows ? sent.notes : []) + there.filter { $0.by == .piano }.map(\.key), (follows ? sent.second : []) + there.filter { $0.by != .piano && $0.by != .drums }.map(\.key), max(follows ? sent.end : 0, now + begin + last))
         }
-        if notes.contains(where: \.isSung) { log.notice("the singer sounds from \(isSung ? "the iPad" : "the piano", privacy: .public)") }   // no fault: for the log
+        if !follows {   // no fault: for the log
+            func names(_ notes: [Sheet.Sounding]) -> String { Sheet.Instrument.allCases.filter { one in notes.contains { $0.by == one } }.map { "\($0)" }.joined(separator: ", ") }   // no fault: for the log
+            log.notice("from the piano: \(names(there), privacy: .public); from the iPad: \(names(here), privacy: .public)")
+        }
         guard !here.isEmpty else { return now + begin }
         try isReady.get()
         let earlier = onKeyboard ? latency : 0
-        var events: [(time: Double, status: UInt8, key: UInt8, force: UInt8, isSung: Bool)] = []
-        for note in here { events += [(note.on - earlier, 0x90, UInt8(note.key), force(note), note.isSung), (note.off - earlier, 0x80, UInt8(note.key), 0, note.isSung)] }
+        var events: [(time: Double, status: UInt8, key: UInt8, force: UInt8, by: Sheet.Instrument)] = []
+        for note in here {
+            let sooner = earlier + (Self.measured[note.by]?.late ?? 0)
+            events += [(note.on - sooner, 0x90, UInt8(note.key), force(note), note.by), (note.off - sooner, 0x80, UInt8(note.key), 0, note.by)]
+        }
         events.sort { ($0.time, $0.status) < ($1.time, $1.status) }
         let strike = strike, until = until, before = striking, all = events
         striking = Task.detached(priority: .high) {
             if !follows { await before?.value }
             await withTaskCancellationHandler {
-                defer { for isSung in [false, true] { Set(all.filter { $0.isSung == isSung }.map(\.key)).forEach { strike(0x80, $0, 0, isSung) } } }
+                defer { for one in Sheet.Instrument.allCases { Set(all.filter { $0.by == one }.map(\.key)).forEach { strike(0x80, $0, 0, one) } } }
                 for event in all {
                     guard (try? await until(now + begin + event.time)) != nil else { return }
-                    strike(event.status, event.key, event.force, event.isSung)
+                    strike(event.status, event.key, event.force, event.by)
                 }
             } onCancel: { if follows { before?.cancel() } }
         }
@@ -422,11 +466,11 @@ class PlayerRun {
         if !playsKeys && !clicks && !isListening { stopEngine() }
     }
 
-    /// How much softer the beats after the first of a bar and the ticks between beats are, the settings say. `sings`: a singer comes too.
-    func startClicks(_ settings: Settings, sings: Bool = false) {
+    /// How much softer the beats after the first of a bar and the ticks between beats are, the settings say. `with`: who plays with the piano, beside the drums.
+    func startClicks(_ settings: Settings, with second: Sheet.Instrument? = nil) {
         let weak = Float(settings.weakBeat) / 100, between = Float(settings.betweenBeat) / 100
         endListening()
-        (clicks, clicksSing, shares) = (true, sings, MetronomeClick.allCases.map { $0.share(weak: weak, between: between) })
+        (clicks, self.second, shares) = (true, second, MetronomeClick.allCases.map { $0.share(weak: weak, between: between) })
         loadTicks()
         setLevel()
         askPiano()
@@ -440,7 +484,7 @@ class PlayerRun {
 
     private func askPiano() {
         let wanted = (clicks || isListening) && onKeyboard
-        if wanted, clicksOnKeyboard || clicksSing { midi.kawai.begin(voice: clicksSing) }
+        if wanted, clicksOnKeyboard || second != nil { midi.kawai.begin(voice: second.flatMap(Self.second)) }
         else if wanted ||   // no fault: where the piano was not asked, nothing ends
                 midi.kawai.state != .out { midi.kawai.end() }
     }
@@ -487,7 +531,7 @@ class PlayerRun {
 
     func stopClicks() {
         endListening()
-        (clicks, clicksSing) = (false, false)
+        (clicks, second) = (false, nil)
         stopTicks()
         if midi.kawai.state == .signedIn {
             // The clicks sent ahead do not come any more.
@@ -526,7 +570,7 @@ class PlayerRun {
         guard sent.end > Clock.now else { return }
         midi.cancel()
         Set(sent.notes).forEach { midi.send([0x80, UInt8($0), 64]) }
-        Set(sent.sung).forEach { midi.send([0x80, UInt8($0), 64], channel: 1) }
+        Set(sent.second).forEach { midi.send([0x80, UInt8($0), 64], channel: 1) }
         sent = ([], [], 0)
     }
 

@@ -5,7 +5,7 @@ import Testing
 
 /// Music, lists and books that are made up here, given to the app as it reads its own, and nothing kept from the case before.
 @MainActor enum Made {
-    /// Pieces, scores, repertoire and books are empty; the list of pieces and the table of books are those that are given.
+    /// Pieces, scores, repertoire, takes and books are empty; the list of pieces and the table of books are those that are given.
     static func begin(_ list: PieceList = .init(nil), _ table: BookTable = .init(nil)) {
         let folder = folder
         Pieces.shared = Pieces(folder.appending(path: "pieces"))
@@ -13,7 +13,9 @@ import Testing
         Books.shared = Books(folder, list, table, Catalogues { _ in Data("<x/>".utf8) })
         Repertoire.shared = Repertoire(folder, list)
         Speeds.shared = Speeds(isKept: false)
+        Takes.shared = Takes(folder.appending(path: "performing"))
         Recordings.shared = Recordings(folder.appending(path: "recordings"))
+        PieceTurns.shared = PieceTurns(isKept: false)
         Wishes.shared.wish = .init()
         Draft.forget()
         for key in ["printPaper", "printSize", "printCleans"] { UserDefaults.standard.removeObject(forKey: key) }

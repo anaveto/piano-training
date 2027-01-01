@@ -207,6 +207,11 @@ struct PieceView: OpenPage {
                     VStack(alignment: .leading, spacing: 20) {
                         if !desk.changes.isEmpty { later(piece) } else if desk.isOld { older }
                         if let plate {
+                            let takes = Takes.shared.of(id)
+                            if !takes.isEmpty {
+                                NavigationLink { Same(TakesPage(work: id, player: player)) } label: { TakeDots(entries: takes).padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Color.card, in: .rect(cornerRadius: 16)).contentShape(.rect) }
+                                    .buttonStyle(.plain)
+                            }
                             if let missing = PieceDesk.missing(plate.engraving.missing, of: piece) { Text(missing).foregroundStyle(.secondary) }
                             LazyVStack(spacing: 16) {
                                 ForEach(plate.engraving.lines.indices, id: \.self) { number in
@@ -389,7 +394,15 @@ struct PieceView: OpenPage {
                     Text(piece.sheet.name(desk.bars).capitalizedFirst).bold()
                     Button("All bars") { desk.chosen = nil }.buttonStyle(.tall)
                     ForEach(piece.sheet.finds(desk.bars).prefix(3)) { find in
-                        if let material = find.material, let form = find.form { Button(find.name, systemImage: "figure.strengthtraining.traditional") { desk.train(material, form, find.repeats) }.buttonStyle(.tall) } else if let ratio = find.ratio {
+                        if let material = find.material, let form = find.form {
+                            if find.repeats == 1, Figures.name("\(material):\(form.short)") != nil {
+                                Menu(find.name, systemImage: "figure.strengthtraining.traditional") {
+                                    Button("As an exercise") { desk.train(material, form, 1) }
+                                    Button("In easier music") { desk.train(material, form, 1, inPieces: true) }
+                                }
+                                .buttonStyle(.tall)
+                            } else { Button(find.name, systemImage: "figure.strengthtraining.traditional") { desk.train(material, form, find.repeats) }.buttonStyle(.tall) }
+                        } else if let ratio = find.ratio {
                             Button(find.name, systemImage: "metronome") { desk.train(ratio) }.buttonStyle(.tall)
                         } else { Text(find.name).foregroundStyle(.secondary) }
                     }

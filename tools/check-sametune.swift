@@ -25,7 +25,10 @@ for place in 1..<max(2, CommandLine.arguments.count) {
 }
 
 // A tune of eight bars in four, and what becomes of it.
-let tune = [60, 62, 64, 67, 65, 64, 62, 64, 60, 57, 60, 62, 64, 65, 67, 69, 67, 64, 62, 60, 59, 62, 60].enumerated().map { Note(beat: Double($0.offset) + ($0.offset % 3 == 2 ? 0.5 : 0), key: $0.element, length: 0.5) }
+let tune = [60, 62, 64, 67, 65, 64, 62, 64, 60, 57, 60, 62, 64, 65, 67, 69, 67, 64, 62, 60, 59, 62, 60].enumerated().map { place, key -> Note in
+    let beat = Double(place) + (place % 3 == 2 ? 0.5 : 0)
+    return Note(beat: beat, key: key, length: 0.5)
+}
 let other = [72, 72, 71, 69, 65, 65, 67, 74, 71, 67, 66, 71, 76, 72, 66, 60, 61, 70, 58].enumerated().map { Note(beat: Double($0.offset) * 1.5, key: $0.element, length: 1.5) }
 func known(_ played: [Note]) -> [Bool] { SameTune.recognised(played, tune, bars: 8, beats: 4) }
 expect("the tune itself", known(tune) == [true])

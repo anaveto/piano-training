@@ -195,7 +195,7 @@ struct LoggedSettingsTests {
         #expect(flat == ["volume": "3", "keyboard.name": "Own", "keyboard.keys.first": "21", "practice.hand": "both", "practice.tempo.from": "60", "photo": "3 bytes", "list": "2: a b"])
     }
 
-    @Test(arguments: ["speeds", "lastSpeeds", "climbs", "numbers", "bars", "hands", "records", "spots", "shades"]) func whatGrowsIsNoSetting(_ name: String) {
+    @Test(arguments: ["speeds", "lastSpeeds", "climbs", "numbers", "bars", "hands", "records", "spots", "shades", "turns", "stops", "fingers"]) func whatGrowsIsNoSetting(_ name: String) {
         #expect(LoggedSettings.flat([name: 1, "tempo": 60]) == ["tempo": "60"])
     }
 

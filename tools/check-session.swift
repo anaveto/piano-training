@@ -1,6 +1,6 @@
 // Drives whole sessions with a clock and a keyboard of their own, through the same entry points as the app: what a slip costs, chords struck
 // one after the other, the metronome before a pickup, a pause at the end, exercises without a gap, legato at speed, evenness in Rhythm,
-// music in another key than written, pauses at any moment in every training, the right answer after a wrong one, the time of a block.
+// music in another key than written, pauses at any moment in every training, the right answer after a wrong one, what can be chosen freely, the time of a block.
 //   tools/session/build.sh OUT tools/check-session.swift; HOMEDIR=(an empty folder) OUT, beside it the .scores and a folder `data`, see Engraver.swift
 import Foundation
 
@@ -3085,11 +3085,11 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
     reader.start(settings, waiting: false)
     while reader.answered < 20 { let next = reader.answered + 1; hand.go(Clock.now + 900) { reader.answered >= next }; if reader.answered < next { break } }
     let played = reader.passages.prefix(reader.answered), names = all.map { $0.name(numbers: false) }
-    let own = played.enumerated().compactMap { number, passage in names.first { passage.caption!.contains("\n" + $0 + " · ") }.map { (number: number, name: $0, passage: passage) } }
-    let bars = own.map { $0.passage.piece.ticks / ($0.passage.piece.beats * 1920 / $0.passage.piece.unit) }
-    expect("in real songs, \(played.count) exercises: \(zip(own, bars).map { "number \($0.number) \($0.passage.caption!.replacingOccurrences(of: "\n", with: " | ")), \($1) bars, \(percent($0.passage)) %" })",
-           own.map(\.name) == names.flatMap { [$0, $0] } && zip(own, own.dropFirst()).allSatisfy { (2...3).contains($1.number - $0.number) } && own.allSatisfy { percent($0.passage) == 100 && $0.passage.extras.isEmpty && $0.passage.tapping!.plays == "the tune" }
-           && stride(from: 0, to: 6, by: 2).allSatisfy { bars[$0] <= 9 && bars[$0 + 1] > bars[$0] && own[$0].passage.caption!.prefix { $0 != "\n" } == own[$0 + 1].passage.caption!.prefix { $0 != "\n" } })
+    let found = played.enumerated().compactMap { number, passage in names.first { passage.caption!.contains("\n" + $0 + " · ") }.map { (number: number, name: $0, passage: passage) } }
+    let bars = found.map { $0.passage.piece.ticks / ($0.passage.piece.beats * 1920 / $0.passage.piece.unit) }
+    expect("in real songs, \(played.count) exercises: \(zip(found, bars).map { "number \($0.number) \($0.passage.caption!.replacingOccurrences(of: "\n", with: " | ")), \($1) bars, \(percent($0.passage)) %" })",
+           found.map(\.name) == names.flatMap { [$0, $0] } && zip(found, found.dropFirst()).allSatisfy { (2...3).contains($1.number - $0.number) } && found.allSatisfy { percent($0.passage) == 100 && $0.passage.extras.isEmpty && $0.passage.tapping!.plays == "the tune" }
+           && stride(from: 0, to: 6, by: 2).allSatisfy { bars[$0] <= 9 && bars[$0 + 1] > bars[$0] && found[$0].passage.caption!.prefix { $0 != "\n" } == found[$0 + 1].passage.caption!.prefix { $0 != "\n" } })
     expect("each had its song", all.allSatisfy { reader.course.sung($0.id)?.isDone == true })
     reader.stop()
     // "In a song" on the page of Progressions: nothing but these, each with its eight bars and all of its tune, then others.
@@ -3294,6 +3294,28 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
     says("settings that cannot be written", lost, "ERROR settings not written, the old value stays")
     expect("the settings of before stay: \(Kept.defaults(Settings.self, "settings", "")?.tempo ?? 0)", Kept.defaults(Settings.self, "settings", "")?.tempo == 77)
     ["check", "settings"].forEach { UserDefaults.standard.removeObject(forKey: $0) }
+}
+
+/// Playing with others: the next piece at once, and in the pause the one that is just over once more. Nobody is at the keys.
+@MainActor func onceMore() {
+    var settings = Settings()
+    (settings.autoOthers, settings.others.step, settings.others.bars, settings.others.share) = (false, .strict, 4, 120)
+    let (reader, player, statistics, _) = session(.others, settings), trainer = Duettist(player, statistics, reader.course)
+    trainer.start(settings, waiting: true)
+    guard let first = trainer.exercise else { return expect("music to play with others, beside the check", false) }
+    trainer.next()
+    let second = trainer.exercise
+    expect("“Next” before the first note: \(first.mark), then \(second?.mark ?? "none")", trainer.phase == .playing && second != nil && second!.mark != first.mark)
+    trainer.again()
+    expect("“Once more” while it is played begins it again", trainer.phase == .playing && trainer.exercise?.mark == second?.mark)
+    wait(90) { trainer.phase != .playing }
+    let third = trainer.exercise
+    expect("in the pause another one is there: \(third?.mark ?? "none")", trainer.phase == .said && third?.mark != second?.mark)
+    trainer.again()
+    expect("“Once more” in the pause brings back the last one", trainer.phase == .playing && trainer.exercise?.mark == second?.mark)
+    trainer.stop()
+    trainer.again()
+    expect("neither of them after the end", trainer.phase == .stopped && !trainer.isOpen)
 }
 
 /// Leaving notes out as it is set: the keys, the music and the hand; heard first, without a beat, in another key than written; and what comes after a stop.
@@ -3537,7 +3559,7 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
 MainActor.assumeIsolated {
     settle()
     let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("strays", strays), ("struckAgain", struckAgain), ("ornaments", ornaments), ("elsewhere", elsewhere), ("pedalled", pedalled), ("marks", marks), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("movements", movements), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("countOffsByEar", countOffsByEar), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("metronomeRule", metronomeRule), ("legato", legato), ("evenness", evenness),
-                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("startsRead", startsRead), ("ladder", ladder), ("whatever", whatever), ("perfect", perfect), ("skips", skips), ("clocks", clocks), ("questions", questions), ("tapped", tapped), ("skipped", skipped), ("changed", changed), ("breaks", breaks), ("soloBreaks", soloBreaks), ("anyway", anyway), ("areaSkips", areaSkips), ("numbers", numbers), ("solos", solos), ("turns", turns), ("leavingOut", leavingOut), ("shifted", shifted), ("imitated", imitated), ("yours", yours), ("sequences", sequences), ("moved", moved), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone)]
+                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("startsRead", startsRead), ("ladder", ladder), ("whatever", whatever), ("perfect", perfect), ("skips", skips), ("clocks", clocks), ("questions", questions), ("tapped", tapped), ("skipped", skipped), ("changed", changed), ("breaks", breaks), ("soloBreaks", soloBreaks), ("anyway", anyway), ("areaSkips", areaSkips), ("numbers", numbers), ("solos", solos), ("turns", turns), ("leavingOut", leavingOut), ("shifted", shifted), ("imitated", imitated), ("yours", yours), ("sequences", sequences), ("moved", moved), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone), ("onceMore", onceMore)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { anew(); own.run() }
     // `saved` looks at nothing without a settings file, and its name is right all the same.

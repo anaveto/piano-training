@@ -2,9 +2,9 @@ import Foundation
 import Testing
 
 /// What starts, pauses, holds and ends the work of a training: "One press starts, the next one pauses. In free tempo it says that you are done with the round; by ear it plays you the same once more." (Settings, Pedals.)
-/// Every training with its own engine, as its page has it; time goes by on the clock of the tests.
+/// Every training with its own engine, as its page has it; time goes by on the clock of the tests. A take of Performing is no work that is paused.
 @MainActor struct WorkRunTests {
-    nonisolated static let asked: [Subject] = [.notes, .byEar, .shift, .chords, .theory], played = Subject.there.filter { !asked.contains($0) }
+    nonisolated static let asked: [Subject] = [.notes, .byEar, .shift, .chords, .theory, .mistakes], played = Subject.there.filter { !asked.contains($0) && $0 != .performing }
     /// Those that have a practice round: it is in free tempo, and the pedal says when it is done with.
     nonisolated static let free: [Subject] = [.technique, .rhythm, .harmony, .passages]
     /// Progressions have one only where they have a beat.
@@ -136,6 +136,15 @@ import Testing
         #expect(!desk.run.act(act, pressed: 66, desk.around))
         desk.pedal()
         #expect(!desk.run.act(act, pressed: 66, desk.around) && desk.run.running)
+    }
+
+    /// Once the two passages sound, the outer pedals are the two answers there, and the work goes on.
+    @Test(arguments: [(Act.left, 0), (.right, 1)]) func inFindingMistakesTheOuterPedalsAreTheAnswers(_ act: Act, _ version: Int) async throws {
+        let desk = try Bench(.mistakes, #"{"autoFinding":false,"finding":{"chosen":["which"],"kinds":["missed"]}}"#), finder = try #require(desk.engine as? MistakeFinder)
+        desk.pedal()
+        await desk.go(30) { finder.question != nil }
+        #expect(desk.run.act(act, pressed: nil, desk.around))
+        #expect(finder.version == version && desk.run.running)
     }
 
     @Test(arguments: asked + played) func withoutWaitingItBeginsByItself(_ subject: Subject) throws {
@@ -310,12 +319,21 @@ import Testing
         (self.player, self.statistics) = (player, statistics)
         let start: (Bool, Settings) -> Void
         switch subject {
-        case .notes, .byEar, .shift, .chords, .theory:
-            let own: any Asking = switch subject { case .chords: ChordTrainer(player, statistics, course); case .theory, .shift: Asker(player, statistics, course); default: EarTrainer(player, statistics, course) }
+        case .notes, .byEar, .shift, .chords, .theory, .mistakes:
+            let own: any Asking = switch subject { case .mistakes: MistakeFinder(player, statistics, course); case .chords: ChordTrainer(player, statistics, course); case .theory, .shift: Asker(player, statistics, course); default: EarTrainer(player, statistics, course) }
             own.enter()
             (engine, start) = (own, { if !$0 { own.start($1) } })
         case .solo:
             let own = Soloist(player, statistics, course)
+            own.enter()
+            (engine, start) = (own, { own.start($1, waiting: $0) })
+        case .others:
+            let own = Duettist(player, statistics, course)
+            own.enter()
+            (engine, start) = (own, { own.start($1, waiting: $0) })
+        case .fingers:
+            Fingering.Shelf.shared = .init(isKept: false)
+            let own = Fingerer(player, statistics, course)
             own.enter()
             (engine, start) = (own, { own.start($1, waiting: $0) })
         default:

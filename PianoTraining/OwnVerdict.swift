@@ -209,7 +209,7 @@ final class OwnVerdict {
     }
 
     /// How many of the mistakes have a mark on them, or near enough in the same staff. Of a key too many the staff is only guessed, by its height.
-    static func found(_ marks: Set<Place>, _ judged: Judged, _ near: Nearness) -> Int {
+    nonisolated static func found(_ marks: Set<Place>, _ judged: Judged, _ near: Nearness) -> Int {
         judged.mistakes.filter { wrong in
             marks.contains { mark in
                 if mark.note != nil, mark.note == wrong.note { return true }
@@ -228,20 +228,21 @@ final class OwnVerdict {
 
 extension Settings {
     /// Whether the player's own verdict comes first in a training.
-    func asksVerdict(_ subject: Subject) -> Bool { verdictEverywhere || verdictIn.contains(subject.rawValue) }
+    func asksVerdict(_ subject: Subject) -> Bool { subject.hasVerdict && (verdictEverywhere || verdictIn.contains(subject.rawValue)) }
 
     /// In all trainings, also those of a later version, or in none.
     mutating func askVerdicts(_ asks: Bool) { (verdictEverywhere, verdictIn) = (asks, []) }
     /// What is looked for in free tempo is not judged as a whole.
     func isJudged(_ subject: Subject) -> Bool {
-        switch subject { case .byEar: !byEar.isFree; case .harmony: !harmony.isFree; default: true }
+        switch subject { case .byEar: !byEar.isFree; case .harmony: harmony.hasBeat(autoHarmony); default: true }
     }
 
     mutating func askVerdict(_ asks: Bool, in subject: Subject) {
-        if verdictEverywhere { (verdictEverywhere, verdictIn) = (false, Set(Subject.allCases.map(\.rawValue))) }
+        guard subject.hasVerdict else { return }
+        if verdictEverywhere { (verdictEverywhere, verdictIn) = (false, Set(Subject.allCases.filter(\.hasVerdict).map(\.rawValue))) }
         if asks { verdictIn.insert(subject.rawValue) } else { verdictIn.remove(subject.rawValue) }
         // All of them: then also what a later version brings.
-        if verdictIn.count == Subject.allCases.count { (verdictEverywhere, verdictIn) = (true, []) }
+        if verdictIn.count == Subject.allCases.filter(\.hasVerdict).count { (verdictEverywhere, verdictIn) = (true, []) }
     }
 }
 

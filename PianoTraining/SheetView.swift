@@ -10,7 +10,7 @@ struct SheetLine: View {
     let number: Int
     /// The colour behind a bar, and the notes that are chosen.
     var tint: (Int) -> Color? = { _ in nil }
-    var chosen: Set<Int> = [], hidden: Set<Int> = []
+    var chosen: Set<Int> = [], hidden: Set<Int> = [], colors: [Int: Color] = [:]
     /// Where the bar that moves stands, in ticks, at a time.
     var position: ((Date) -> Double?)?
     var cursor = Cursor.notes
@@ -33,7 +33,7 @@ struct SheetLine: View {
                     guard let color = tint(bar) else { continue }
                     context.fill(Path(roundedRect: own.box(bar), cornerRadius: Drawing.space / 2), with: .color(color))
                 }
-                plate.drawings[number].draw(in: context) { hidden.contains($0) ? nil : chosen.contains($0) ? .color(.accentColor) : .foreground }
+                plate.drawings[number].draw(in: context) { hidden.contains($0) ? nil : chosen.contains($0) ? .color(.accentColor) : colors[$0].map { .color($0) } ?? .foreground }
             }
             .contentShape(.rect)
             .gesture(SpatialTapGesture().onEnded { value in

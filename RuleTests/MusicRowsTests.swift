@@ -81,6 +81,16 @@ import Testing
         own.reader.stop()
     }
 
+    /// A song as a page of numbers stands still while all of it has room; else the line that is played goes to the top, as everywhere.
+    @Test(.enabled(if: LeadBook.shared.tunes.contains { $0.id == "ewld-1110" }, "this copy of the app has no songs"), arguments: [true, false]) func aPageOfNumbersStandsStill(_ hasRoom: Bool) throws {
+        let own = try Sitting(.leads, #"{"once":true,"gap":2,"gapSame":2,"autoLeads":false,"leads":{"ways":["chart"],"keys":[-3],"tunes":["ewld-1110"],"tempo":180,"listens":false}}"#), reader = own.reader
+        own.hand.go(Clock.now + 120) { reader.current > 0 }
+        try #require(reader.current == 1 && page(reader).isChart(reader.rows[1]))
+        let lines = Double(reader.rows.count { $0.passage === reader.rows[1].passage })
+        #expect(page(reader).open(hasRoom ? 40 * lines : 40 * lines - 1) { _ in 40 }.first?.id == (hasRoom ? 0 : 1))
+        own.reader.stop()
+    }
+
     @Test func beforeItBeginsNothingStandsThere() {
         let reader = session(.technique, Settings()).r
         #expect(page(reader).open(500) { _ in 40 }.isEmpty)

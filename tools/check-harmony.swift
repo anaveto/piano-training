@@ -117,7 +117,8 @@ MainActor.assumeIsolated {
     let engraver = Engraver.own
     var settings = Settings(), played = 0, added = 0
     settings.judgeRests = false
-    let all = Harmony().items().enumerated().filter { $0.offset % parts == part }.map(\.element)
+    // The styles have a check of their own (check-styles.swift).
+    let all = Harmony().items().filter { Harmony.style($0) == nil }.enumerated().filter { $0.offset % parts == part }.map(\.element)
     for (index, item) in all.enumerated() {
         let (progression, voicing) = Harmony.split(item)!, pattern = Harmony.Pattern.allCases[index % 4]
         do {

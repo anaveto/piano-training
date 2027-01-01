@@ -8,14 +8,14 @@ import AVFoundation
 final class Player: PlayerRun {
     private var engine = AVAudioEngine()
     private var node = AVAudioPlayerNode()
-    private var piano = AVAudioUnitSampler()
-    /// The singer (tools/make-voice.py).
-    private var singer = AVAudioUnitSampler()
+    /// One for each that plays. Files: Piano.sf2, Voice.sf2 (tools/make-voice.py), and Band.sf2 (tools/cut-band.py) for the drums, the bass and the strings.
+    /// Without that file the drums are those of Drums.sf2 (tools/make-drums.py), the bass is the piano's and the strings are the singer's.
+    private var samplers = [Sheet.Instrument: AVAudioUnitSampler](uniqueKeysWithValues: Sheet.Instrument.allCases.map { ($0, AVAudioUnitSampler()) })
+    private var loaded: Set<Sheet.Instrument> = []
+    private let band = Bundle.main.url(forResource: "Band", withExtension: "sf2")
     /// The metronome: beats on one node, subdivisions on the other, each with its own volume.
     private var clicker = AVAudioPlayerNode()
     private var subClicker = AVAudioPlayerNode()
-    private var pianoLoaded = false
-    private var singerLoaded = false
 
     override init(_ midi: Midi) {
         super.init(midi)
@@ -39,37 +39,46 @@ final class Player: PlayerRun {
     }
 
     override func renew() {
-        (engine, node, piano, singer, clicker, subClicker, pianoLoaded, singerLoaded) = (.init(), .init(), .init(), .init(), .init(), .init(), false, false)
+        (engine, node, clicker, subClicker, loaded) = (.init(), .init(), .init(), .init(), [])
+        samplers = samplers.mapValues { _ in .init() }
         connect()
     }
 
     private func connect() {
         engine.attach(node)
-        engine.attach(piano)
-        engine.attach(singer)
         engine.attach(clicker)
         engine.attach(subClicker)
         engine.connect(node, to: engine.mainMixerNode, format: format)
-        engine.connect(piano, to: engine.mainMixerNode, format: nil)
-        engine.connect(singer, to: engine.mainMixerNode, format: nil)
         engine.connect(clicker, to: engine.mainMixerNode, format: format)
         engine.connect(subClicker, to: engine.mainMixerNode, format: format)
+        for sampler in samplers.values {
+            engine.attach(sampler)
+            engine.connect(sampler, to: engine.mainMixerNode, format: nil)
+        }
     }
 
-    override func loadPiano() throws {
-        guard !pianoLoaded else { return }
+    override var hasBand: Bool { band != nil }
+    override func load(_ instrument: Sheet.Instrument) throws {
+        guard loaded.insert(instrument).inserted else { return }
         let start = Date()
-        try piano.loadSoundBankInstrument(at: Bundle.main.url(forResource: "Piano", withExtension: "sf2")!, program: 0,
-                                          bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB), bankLSB: 0)
-        pianoLoaded = true
-        log.notice("piano loaded in \(Date().timeIntervalSince(start)) s")
-    }
-
-    override func loadSinger() throws {
-        guard !singerLoaded else { return }
-        try singer.loadSoundBankInstrument(at: Bundle.main.url(forResource: "Voice", withExtension: "sf2")!, program: 0,
-                                           bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB), bankLSB: 0)
-        singerLoaded = true
+        func file(_ name: String) -> URL { Bundle.main.url(forResource: name, withExtension: "sf2")! }
+        let (url, program): (URL, UInt8) = switch instrument {
+        case .piano: (file("Piano"), 0)
+        case .singer: (file("Voice"), 0)
+        case .drums: (band ?? file("Drums"), 0)
+        case .bass: (band!, 32)
+        case .violin: (band!, 40)
+        case .cello: (band!, 42)
+        case .flute: (band!, 73)
+        }
+        do {
+            try samplers[instrument]!.loadSoundBankInstrument(at: url, program: program, bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB), bankLSB: 0)
+        } catch {
+            loaded.remove(instrument)
+            throw error
+        }
+        samplers[instrument]!.overallGain = Self.measured[instrument]?.gain ?? 0
+        log.notice("\(String(describing: instrument), privacy: .public) loaded in \(Date().timeIntervalSince(start)) s")
     }
 
     /// For the record: what the app has on, and what the iPad says of its outputs.
@@ -84,13 +93,24 @@ final class Player: PlayerRun {
 
     override var latency: Double { AVAudioSession.sharedInstance().outputLatency }
     override func stopEngine() { engine.stop() }
-    override func resetPiano() { piano.reset() }
+    override func resetPiano() { samplers[.piano]!.reset() }
 
     override func sound(_ recording: AVAudioPCMBuffer) {
         node.scheduleBuffer(recording)
         node.play()
     }
     override func stopRecording() { node.stop() }
+    override func play(sound name: String, _ level: Float) throws {
+        log.debug("sound of the hall: \(name, privacy: .public)")
+        #if !targetEnvironment(simulator)
+        let file = try AVAudioFile(forReading: Bundle.main.url(forResource: name, withExtension: "m4a")!), buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length))!
+        try file.read(into: buffer)
+        for frame in 0..<Int(buffer.frameLength) { buffer.floatChannelData![0][frame] *= level }
+        try startEngine()
+        stopRecording()
+        sound(buffer)
+        #endif
+    }
 
     override func setVolumes(beat: Float, between: Float) { (clicker.volume, subClicker.volume) = (beat, between) }
     override func startTicks() {
@@ -108,10 +128,10 @@ final class Player: PlayerRun {
     }
 
     override var until: @Sendable (_ time: Double) async throws -> Void { { try await Task.sleep(until: .now + .seconds($0 - Clock.now), tolerance: .zero) } }
-    /// Plays a note or a pedal on the sampler, or on the singer's. Audio units take MIDI on any thread.
-    override var strike: @Sendable (_ status: UInt8, _ first: UInt8, _ second: UInt8, _ isSung: Bool) -> Void {
-        nonisolated(unsafe) let unit = piano.audioUnit, voice = singer.audioUnit
-        return { status, first, second, isSung in MusicDeviceMIDIEvent(isSung ? voice : unit, UInt32(status), UInt32(first), UInt32(second), 0) }
+    /// Plays a note or a pedal on somebody's sampler. Audio units take MIDI on any thread.
+    override var strike: @Sendable (_ status: UInt8, _ first: UInt8, _ second: UInt8, _ by: Sheet.Instrument) -> Void {
+        nonisolated(unsafe) let units = samplers.mapValues(\.audioUnit)
+        return { status, first, second, by in MusicDeviceMIDIEvent(units[by]!, UInt32(status), UInt32(first), UInt32(second), 0) }
     }
 
     override func startEngine() throws {

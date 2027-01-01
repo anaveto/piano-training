@@ -97,16 +97,24 @@ import Testing
         var own = Settings()
         own.askVerdict(true, in: .rhythm)
         own.askVerdicts(true)
-        #expect(Subject.allCases.allSatisfy(own.asksVerdict) && own.verdictIn.isEmpty)
+        #expect(Subject.allCases.filter { !own.asksVerdict($0) } == [.mistakes, .performing] && own.verdictIn.isEmpty, "where mistakes are what is asked for, and in a performance, nobody is asked")
         own.askVerdicts(false)
         #expect(!Subject.allCases.contains(where: own.asksVerdict))
         own.askVerdict(true, in: .rhythm)
         own.askVerdicts(false)
         #expect(!Subject.allCases.contains(where: own.asksVerdict))
     }
-    @Test(arguments: [(Subject.byEar, true, false), (.byEar, false, true), (.harmony, true, false), (.harmony, false, true), (.rhythm, true, true)]) func whatIsLookedForInFreeTempoIsNotJudged(_ subject: Subject, _ isFree: Bool, _ isJudged: Bool) {
+    @Test(arguments: [(Subject.byEar, true, false), (.byEar, false, true), (.harmony, true, false), (.harmony, false, true), (.others, true, true), (.rhythm, true, true)]) func whatIsLookedForInFreeTempoIsNotJudged(_ subject: Subject, _ isFree: Bool, _ isJudged: Bool) {
         var own = Settings()
-        (own.byEar.isFree, own.harmony.isFree) = (isFree, isFree)
+        (own.byEar.isFree, own.harmony.isFree, own.autoHarmony) = (isFree, isFree, false)
         #expect(own.isJudged(subject) == isJudged)
+    }
+    /// The styles among the progressions keep their beat also in free tempo.
+    @Test(arguments: [true, false]) func aStyleIsJudgedAlsoInFreeTempo(_ isAutomatic: Bool) {
+        var own = Settings()
+        (own.harmony.isFree, own.autoHarmony, own.harmony.chosen, own.harmony.rhythms) = (true, isAutomatic, true, ["country"])
+        #expect(own.isJudged(.harmony))
+        own.harmony.rhythms = []
+        #expect(!own.isJudged(.harmony))
     }
 }

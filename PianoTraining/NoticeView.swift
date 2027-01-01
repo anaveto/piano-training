@@ -183,8 +183,11 @@ struct VerdictRows: Rowed {
     var rows: some Part {
         if let subject {
             Section {
-                When(settings.isJudged(subject), "Free tempo", "off") { Toggle("Your own verdict first", Self.about, isOn: asks(subject)) }
-                Aside { if settings.asksVerdict(subject), settings.isJudged(subject) { nearness } }
+                // What is looked for in free tempo is not judged as a whole.
+                Only(subject.hasVerdict) {
+                    When(settings.isJudged(subject), "Free tempo", "off") { Toggle("Your own verdict first", Self.about + (subject == .others ? " In a check-up it does not ask." : ""), isOn: asks(subject)) }
+                }
+                Aside { if !subject.hasVerdict || settings.asksVerdict(subject) && settings.isJudged(subject) { nearness } }
             }
         } else {
             Section {
@@ -195,7 +198,7 @@ struct VerdictRows: Rowed {
                     }
                     .buttonStyle(.borderless)
                 }
-                Each(Subject.there) { Toggle($0.title, "The app asks for your verdict in this training.", isOn: asks($0)) }
+                Each(Subject.there.filter(\.hasVerdict)) { Toggle($0.title, "The app asks for your verdict in this training.", isOn: asks($0)) }
                 nearness
             } footer: { Text(Self.about) }
         }

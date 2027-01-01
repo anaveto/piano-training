@@ -471,6 +471,7 @@ struct QuizPicker: View {
     /// What a search finds here: the kinds, the keys, and the single items of the chosen kinds.
     static func nodes(_ own: Quiz, limits: Bool = true) -> [Leaf] {
         Quiz.Kind.all(in: own.place).map { Leaf(Words($0.title, $0.details)) } + SightKeyPicker(keys: .constant([])).nodes
+            + (own.place == .shift ? [Leaf("Keys to hear it in"), Leaf("How far", also: (1...6).map { Options.distances[$0] })] : []) + (limits || !own.kinds.contains(where: \.isWhole) ? [] : [Leaf("Begin with", also: Quiz.Begin.allCases.map(\.rawValue))])
             + (limits ? [] : own.all.filter { Quiz.kind($0).map(own.kinds.contains) == true }.map { Leaf(Quiz.name($0) ?? $0) })
     }
 
@@ -482,7 +483,8 @@ struct QuizPicker: View {
                     Toggle(kind.title, kind.details, isOn: Binding { own.kinds.contains(kind) } set: { _ in own.turn(kind) }).spot(kind.title)
                 }
             } header: { Text("Kinds") } footer: { if !limits { Text("Everything of each kind is asked, or only what you choose below.") } }
-            Section("Keys") { SightKeyPicker(keys: $own.keys) }
+            Section(own.place == .shift ? "Keys to play in" : "Keys") { SightKeyPicker(keys: $own.keys) }
+            if own.place == .shift { heard }
             if own.place == .theory { Section { NavigationLink("The signs of a score and what they mean") { Same(SignsPage()) } } }
             if !limits { ForEach(kinds.filter(own.kinds.contains)) { kind in items(kind) } }
         }
@@ -493,8 +495,29 @@ struct QuizPicker: View {
     @ViewBuilder private func items(_ kind: Quiz.Kind) -> some View {
         if kind.isWhole {
             // Hundreds: a list by itself, with a search.
-            Section(kind.title) { NavigationLink { Same(WholeTunesPage(own: $own, kind: kind)) } label: { LabeledContent("Tunes", value: own.chosenTunes(kind)) } }
+            Section(kind.title) {
+                NavigationLink { Same(WholeTunesPage(own: $own, kind: kind)) } label: { LabeledContent("Tunes", value: own.chosenTunes(kind)) }
+                Choice("Begin with", "With which step a tune begins; the others follow. “Where it was left”: it is built up from its first phrase to all of it, over several days.",
+                       Quiz.Begin.allCases.filter { $0 != .listen || [.whole, .memory, .bassed, .song].contains(kind) }, Binding { own.begin(kind.rawValue) } set: { own.begins[kind.rawValue] = $0 }, \.rawValue).spot("Begin with")
+            }
         } else { single(kind) }
+    }
+
+    /// Transposing by ear: where it sounds first.
+    @ViewBuilder private var heard: some View {
+        Section {
+            SightKeyPicker(keys: $own.heardKeys).spot("Keys to hear it in")
+        } header: { Text("Keys to hear it in") } footer: { Text("With none ticked the app chooses. A tune that you know by ear is heard in the key in which you learned it.") }
+        Section {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 8)], spacing: 8) {
+                ForEach(1...6, id: \.self) { far in
+                    let name = Options.distances[far]
+                    Chip(title: name.prefix(1).uppercased() + name.dropFirst(), on: own.far.contains(far)) { own.far.formSymmetricDifference([far]) }
+                }
+            }
+            .padding(.vertical, 6).spot("How far")
+        } header: { Text("How far") } footer: { Text("Up or down, the nearer way. With none ticked: any distance. Where no two of the keys that you ticked are so far apart, the keys count.") }
+        .buttonStyle(.borderless)
     }
 
     private func single(_ kind: Quiz.Kind) -> some View {

@@ -58,13 +58,15 @@ import Testing
         session.reader.stop()
     }
 
-    /// A passage with notes for two hands begins with the right one by itself.
-    @Test func rightHandAloneAtFirst() throws {
+    /// A passage with notes for two hands begins with both; with the right one by itself only where the player wants the hands apart.
+    @Test(arguments: [false, true]) func handsTogetherAtFirst(isApart: Bool) throws {
+        var settings = Settings()
+        settings.pieces.apart = isApart
         let own = piece("E4:4 F4:4 G4:4 E4:4 | D4:4 E4:4 F4:4 D4:4 | C4:4 E4:4 G4:4 E4:4 | D4:4 F4:4 C4:2", "C3:2 E3:2 | G2:2 B2:2 | C3:2 E3:2 | G2:2 C3:2")
         try #require(Pieces.shared.add(1..<4, of: own.id))
-        let session = Sitting(.passages, with: Settings()), first = try #require(session.reader.passages.first)
-        #expect(first.caption?.contains("right hand alone") == true, "\(first.caption ?? "")")
-        #expect(first.piece.notes.indices.filter { first.isPlayed($0) && first.piece.notes[$0].key > 0 }.allSatisfy { first.piece.notes[$0].staff == 0 })
+        let session = Sitting(.passages, with: settings), first = try #require(session.reader.passages.first)
+        #expect(first.caption?.contains("right hand alone") == isApart && first.hand == (isApart ? 0 : nil), "\(first.caption ?? "")")
+        #expect(Set(first.piece.notes.indices.filter { first.isPlayed($0) && first.piece.notes[$0].key > 0 }.map { first.piece.notes[$0].staff }) == (isApart ? [0] : [0, 1]))
         session.hand.go(Clock.now + 30)
         #expect(try #require(session.reader.accuracy) > 0.8)
         session.reader.stop()

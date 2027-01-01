@@ -1,7 +1,7 @@
 """make-extracts.py SOURCES.json LEVELS.pkl CHECK DATA OUT.scores [parts]: extracts of real pieces, as one file for the app, which engraves them in any key.
 
 Needs scikit-learn and pandas (pip). SOURCES.json: a list of pieces, {path, id, title, composer, style, collection, kind,
-source, licence}, `most` where harder extracts are not wanted, `least` where easier ones are not, `sings` for a song: the singer's notes go along,
+source, licence}, `most` where harder extracts are not wanted, `least` where easier ones are not, `sings` for a song or an opera: the singers' notes go along, `tune`: the piano has the singers' tune, too; it goes into the file.
 `piano`: of several pianos the number of the one that is taken, from 0; `shared`: four voices, which the hands share as they can; `free`: music without a metre, as chant. `bars`: only extracts around these bars, {thing: a bar
 from 0 for each time that it comes}, with one of the things twice; `had`: the extracts of the piece that are there, [first bar, bars] (tools/make-rhythm.py). `original`: the MuseScore file that `path` was made from, for the clefs that its export leaves out (clefs.py); `keyboard`: true for a collection of keyboard music, whose pieces are never for two players;
 `written`: "piano", "arranged" or "hymn", or what else it is, where that is known; else the score says it (hands.py). Only what was written or set for the piano goes in, and in what

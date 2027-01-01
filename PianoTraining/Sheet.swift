@@ -3,13 +3,14 @@ import Foundation
 /// A piece or passage for both hands that can be changed note by note: read from MusicXML, a picture or the keyboard, and
 /// engraved line by line in any key. Times are ticks, 480 to a quarter.
 struct Sheet: Codable, Equatable {
-    /// One key, in seconds.
+    /// Who plays a note.
+    enum Instrument: String, CaseIterable, Decodable { case piano, singer, drums, bass, violin, cello, flute }
+    /// One key, in seconds; of the drums by its number in General MIDI.
     /// `velocity`: nothing where it is as loud as all that the app plays.
-    /// `isSung`: the singer's, by a voice.
     struct Sounding {
         let key: Int, on: Double, off: Double
-        var velocity: Int?, isSung = false
-        func at(_ key: Int) -> Sounding { Sounding(key: key, on: on, off: off, velocity: velocity, isSung: isSung) }
+        var velocity: Int?, by = Instrument.piano
+        func at(_ key: Int) -> Sounding { Sounding(key: key, on: on, off: off, velocity: velocity, by: by) }
     }
 
     /// `step`: letters from C0, 7 to an octave. `isTied`: held into the next note. `isAcross`: on the other hand's staff.

@@ -73,6 +73,8 @@ final class Midi {
     private(set) var linked: String?
     /// `time`: when the key moved, in seconds of the clock that Core MIDI uses.
     @ObservationIgnored var onKey: ((_ note: Int, _ down: Bool, _ time: Double, _ velocity: Int) -> Void)?
+    /// A key went down on whatever page, after `onKey`; not one that did an act.
+    @ObservationIgnored var onStruck: (() -> Void)?
     /// What the pedals and keys with an act do on the pages that stand open; the one on top has them. `false`: it has no use for this one.
     @ObservationIgnored var pedalActions: [(id: ObjectIdentifier, action: (Act) -> Bool)] = []
     /// The same for the record of the sound.
@@ -188,7 +190,10 @@ final class Midi {
         }
         if !down, keysTaken.remove(note) != nil { return }
         onKey?(note, down, time, velocity)
-        if down { Notices.shared.played() }
+        if down {
+            Notices.shared.played()
+            onStruck?()
+        }
     }
 
     private func learns(_ number: Int) -> Bool {

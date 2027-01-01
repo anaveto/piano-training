@@ -69,13 +69,18 @@ func beats() {
     return settings
 }
 
-/// For each step and for players of several levels: pages are found, near the level that is wanted, with something to leave out, and in no time.
-@MainActor func pages() {
-    var slow = Duration.zero
+/// For each step and for players of several levels: pages are found, near the level that is wanted, with something to leave out, and in no time. Of the chosen music,
+/// but for the step that has none of it.
+@MainActor func pages(_ music: SpareMusic) {
+    var slow = Duration.zero, works: Set<String> = [], operas = (pages: 0, sung: 0)
+    let library = Library.shared
+    print("    \(music.rawValue): \(library.works.filter { music == .all || $0.isTheatre }.count) pieces, \(library.extracts.filter { music == .all || library.works[$0.work].isTheatre }.count) extracts")
     for step in SpareStep.allCases {
         var rows: [String] = [], odd: [String] = []
         for own in [2.0, 3, 4, 5, 6, 8] {
-            let level = min(SpareStep.hardest(for: own), own + step.above(3)), settings = chosen(step, level)
+            let level = min(SpareStep.hardest(for: own), own + step.above(3))
+            var settings = chosen(step, level)
+            settings.spare.music = music
             Clock.now = 2000
             let (reader, _, _, _) = session(.spare, settings)
             reader.start(settings, waiting: false)
@@ -88,6 +93,13 @@ func beats() {
                 guard let next, let spare = next.spare else { odd.append("none at \(one(level))"); continue }
                 shares.append(step.kind.map(spare.share) ?? spare.share); levels.append(next.level ?? 0); lines.append(1 + reader.following.count)
                 if step == .singer, next.sung.isEmpty { odd.append("nobody sings") }
+                if let index = library.index(of: String(next.id.drop { $0 != ":" }.dropFirst())) {
+                    let work = library.work(index)
+                    works.insert(work.id)
+                    if music == .theatre, step != .choir, !work.isTheatre { odd.append("not from an opera: \(work.title)") }
+                    if step == .stage, work.isSong { operas = (operas.pages + 1, operas.sung + (next.sung.isEmpty ? 0 : 1)) }
+                    if !step.sings, !next.sung.isEmpty { odd.append("somebody sings") }
+                } else { odd.append("no extract \(next.id)") }
                 if step != .stage, spare.kinds.isEmpty { odd.append("nothing to leave out") }
                 if next.piece.key.name.isEmpty || next.source == nil { odd.append("no source") }
             }
@@ -99,7 +111,8 @@ func beats() {
         }
         expect("\(step.name): \(rows.joined(separator: "; "))\(odd.isEmpty ? "" : " \(odd)")", odd.isEmpty)
     }
-    expect("the slowest page took \(Int(slow / .milliseconds(1))) ms", slow < .seconds(4))
+    print("    pages from \(works.count) pieces; on \(operas.sung) of \(operas.pages) pages from operas somebody sings")
+    expect("\(music.rawValue): the slowest page took \(Int(slow / .milliseconds(1))) ms", slow < .seconds(4))
 }
 
 /// Whoever plays only what counts passes, also with the bass and the chord in other octaves; whoever loses the beat, the bass or the keys does not.
@@ -236,7 +249,7 @@ MainActor.assumeIsolated {
     if let what { needs(["rule", "course", "pages", "players"].contains(what) ? 1 : 0) }
     if what == nil || what == "rule" { beats(); rule(CommandLine.arguments.count > 2 ? CommandLine.count(2) : 40) }
     if what == nil || what == "course" { weeks() }
-    if what == nil || what == "pages" { pages() }
+    if what == nil || what == "pages" { for music in SpareMusic.allCases { pages(music) } }
     if what == nil || what == "players" { shown(); players() }
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")
 }

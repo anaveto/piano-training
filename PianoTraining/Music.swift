@@ -148,8 +148,7 @@ struct Playing: Codable, Equatable {
     var made = 1
     /// Per cent of the firm passages that come in another rhythm.
     var varied = 10
-    /// Each hand alone at first; at the end within the piece; from memory once it is known in its key.
-    var apart = true
+    /// At the end within the piece; from memory once it is known in its key.
     var within = true
     var heart = true
     func takes(_ item: String) -> Bool { (within || !item.hasSuffix(":in")) && (heart || !item.hasSuffix(":heart")) }
@@ -268,6 +267,7 @@ struct Settings: Codable, Equatable {
     var autoByEar = true
     var autoShift = true
     var autoTheory = true
+    var autoFinding = true
     var autoSolo = true
     var autoChords = true
     var autoKeys = true
@@ -275,8 +275,10 @@ struct Settings: Codable, Equatable {
     var autoRhythm = true
     var autoHarmony = true
     var autoLeads = true
+    var autoFingers = true
     var autoSpare = true
     var autoTransposing = true
+    var autoOthers = true
     var duration = 0.2
     /// Time between two notes: in a sequence, from an answer to its replay, and from there to the next question.
     var spacing = 0.2
@@ -284,6 +286,9 @@ struct Settings: Codable, Equatable {
     var high = 71
     var keys = Set(0..<12)
     var count = 1
+    /// The kinds of rows that are asked by hand (EarRow.together), and how many bars of a piece at once.
+    var rowKinds: Set = ["x"]
+    var rowBars = 1
     var repeatCorrect = true
     /// After a wrong answer the question is shown and played, and the next one follows; otherwise it is asked again.
     var showAnswer = false
@@ -337,6 +342,8 @@ struct Settings: Codable, Equatable {
     /// Of what Notes and chords by ear asks besides single notes.
     var heardRule = Rule(known: 5, judgeSlow: false, firm: 3, most: 5, start: 3, days: 2)
     var theoryRule = Rule(known: 5, judgeSlow: false, firm: 3, most: 5, start: 3, days: 2)
+    /// Nobody finds version, place and kind by chance: fewer are enough.
+    var findingRule = Rule(known: 4, judgeSlow: false, firm: 2, most: 4, start: 2, days: 2)
     var keyRule = Rule(known: 4, distance: 0, nextDay: false, slips: 2, firm: 4, most: 4, start: 2, days: 1)
     var techniqueRule = Rule(known: 4, slips: 2, firm: 2, most: 6, start: 4, days: 2)
     var soloRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
@@ -345,8 +352,13 @@ struct Settings: Codable, Equatable {
     /// Three good pages in a row are firm, and one step is at work at a time.
     var spareRule = Rule(known: 4, distance: 0, slips: 2, firm: 3, few: 1, most: 2, start: 1, days: 2)
     var transposingRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
+    /// Two good ones in a row are firm; two or three steps are at work at a time.
+    var othersRule = Rule(known: 4, slips: 2, firm: 2, most: 3, start: 1, days: 2)
     var rhythmRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
+    var fingerRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var passageRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 1, days: 2)
+    /// A step is a day on which it went well.
+    var performRule = Rule(known: 3, distance: 0, loss: 1, slips: 2, judgeSlow: false, firm: 1, few: 1, most: 1, start: 1, days: 3)
     /// The notes that the automatic mode brings in, and the most in a row.
     var autoLow = 48
     var autoHigh = 83
@@ -362,6 +374,7 @@ struct Settings: Codable, Equatable {
     var byEarOrder: [String] = []
     var shiftOrder: [String] = []
     var theoryOrder: [String] = []
+    var findingOrder: [String] = []
     var chordOrder: [String] = []
     var keyOrder: [String] = []
     var techniqueOrder: [String] = []
@@ -370,8 +383,11 @@ struct Settings: Codable, Equatable {
     var leadsOrder: [String] = []
     var spareOrder: [String] = []
     var transposingOrder: [String] = []
+    var othersOrder: [String] = []
     var rhythmOrder: [String] = []
+    var fingerOrder: [String] = []
     var passageOrder: [String] = []
+    var performOrder: [String] = []
     /// Seconds before the first question, and before the count of sight reading.
     var firstWait = 0.5
     var countWait = 0.5
@@ -384,6 +400,7 @@ struct Settings: Codable, Equatable {
     /// Notes and chords by ear without the automatic mode: single notes, or the other questions.
     var asksNotes = true
     var theory = Quiz(.theory)
+    var finding = Finding()
     /// Per cent of the size that the staff has by itself, and of the page's width for sight reading.
     var staffSize = 100
     var lineSize = 100
@@ -418,7 +435,9 @@ struct Settings: Codable, Equatable {
     var leads = Leads()
     var spare = Sparing()
     var transposing = Transposing()
+    var others = Others()
     var rhythm = Rhythm()
+    var fingering = Fingering()
     /// Where chords are played by their symbols: only the right octave counts, something new has its notes written out until it was right once, and the app
     /// plays the bass note that the hands leave out.
     var exact = false
@@ -428,6 +447,7 @@ struct Settings: Codable, Equatable {
     var listens = false
     /// And for passages.
     var playing = Playing()
+    var performing = Performing()
     /// Plain errors of a page that was read are corrected by the app itself (ScanRepair.swift).
     var correctsScans = true
     var tempoStep = 5
@@ -466,6 +486,8 @@ struct Settings: Codable, Equatable {
     /// Automatic practice: about so many minutes a session of one field is long, minutes of all of it (0: no end), and the trainings that it leaves out.
     var practiceBlock = 5
     var plan = Plan()
+    /// How pieces are learned in cycles.
+    var pieces = PieceRules()
     /// Minutes that a check-up takes at most, alone, too.
     var practiceCheckUp = 5
     var practiceLength = 0
@@ -498,6 +520,8 @@ struct Settings: Codable, Equatable {
     /// After so many turns without a gain a smaller part of it comes; 0: never.
     var partTurns = 2
     var stuckDays = 1
+    /// When a tempo is a wall, and what comes then.
+    var wall = Wall.Rule()
     /// Trainings that the home screen does not show.
     var hidden: Set<String> = []
     /// The cards of the home screen that stand open, and the seconds in which parts of a page open, close and move.
@@ -758,6 +782,14 @@ struct Settings: Codable, Equatable {
         let near = groups[3].map(String.init)
         return groups[0].map(String.init) + rows(2...3) + groups[1].map(String.init) + rows(4...4) + groups[2].map(String.init) + rows(5...5) + near.prefix(13) + rows(6...6) + pairs
             + near.dropFirst(13) + rows(7...7) + mixed + hands + rows(8...8) + some(35, [("r:1", 4), ("r:2", 4), ("r:4", 4)]) + groups[4].map(String.init) + rows(9...99)
+    }
+
+    /// By hand: what there is of the chosen kinds with several notes at once, inside of the range.
+    var rowItems: [String] {
+        let width = (notes.last ?? 0) - (notes.first ?? 0)
+        func some(_ kind: String, _ least: Int, _ items: [String]) -> [String] { rowKinds.contains(kind) && width >= least ? items : [] }
+        return some("p", 4, ["p:third:\(count)"]) + some("p", 9, ["p:sixth:\(count)"]) + some("p", 12, ["p:octave:\(count)"] + (count > 1 ? ["p:mixed:\(count)"] : []))
+            + some("m", 7, ["m:pair:\(count)", "m:chord:\(count)"]) + some("b", 12, ["12", "13", "22", "23", "33"].map { "b:\($0):\(count)" }) + some("r", 24, ["r:\(rowBars)"])
     }
 
     /// One of the one and one of the other in turns, until one of them ends.

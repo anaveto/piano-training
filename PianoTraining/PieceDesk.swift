@@ -98,9 +98,7 @@ import SwiftUI
         let up = sharps.map { 7 * ($0 - piece.sheet.sharps(at: first)) } ?? 0
         return settings.room.lacks(piece.sheet.bars[bars].flatMap { $0.voices.filter { hand == 2 || $0.staff == hand }.flatMap { $0.events.flatMap { $0.pitches.map { $0.key + up } } } })
     }
-    func lacksWords(_ piece: Work) -> String? {
-        lacks(piece).map { "These bars need \($0) keys, and \(settings.room.isPart ? "\(settings.room.keys) are set for the keyboard in use" : "the keyboard in use has \(settings.keyCount)")." }
-    }
+    func lacksWords(_ piece: Work) -> String? { lacks(piece).map(settings.room.needs) }
     /// What the button says that plays it, and whether it does.
     func playWord(_ isConnected: Bool) -> String { !isConnected ? "Keyboard disconnected" : rests ? "Play it anyway" : "Play" }
     func canPlay(_ piece: Work, _ isConnected: Bool) -> Bool { lacks(piece) == nil && isConnected }
@@ -192,11 +190,12 @@ import SwiftUI
         part = own
     }
 
-    func train(_ material: String, _ form: Drill.Form, _ repeats: Int) {
+    func train(_ material: String, _ form: Drill.Form, _ repeats: Int, inPieces: Bool = false) {
         hush()
         var own = settings
         own.autoTechnique = false
         (own.technique.materials, own.technique.forms, own.technique.drill.repeats) = ([material], [form], repeats)
+        own.technique.inPieces = inPieces
         drill = Exercise(settings: own)
     }
 

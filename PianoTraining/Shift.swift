@@ -94,6 +94,11 @@ enum Shift {
         return all.first { place -= MusicKey.uses[$0.rawValue]; return place < 0 } ?? all[0]
     }
 
+    /// Each of these keys with those in which it may be heard, so many half steps away; any distance where none is given.
+    static func pairs(_ heard: [MusicKey], _ keys: [MusicKey], _ far: Set<Int>) -> [(key: MusicKey, heard: MusicKey)] {
+        keys.flatMap { key in heard.filter { $0.isMinor == key.isMinor && !isSame($0, key) && (far.isEmpty || far.contains(abs(distance($0, key)))) }.map { (key, $0) } }
+    }
+
     /// "a whole step lower"; the nearer way.
     static func way(from: MusicKey, to: MusicKey) -> String {
         let off = distance(from, to), name = Quiz.sizes[abs(off)]

@@ -5,7 +5,8 @@ import Vision
 
 /// The pages of the trainings: the pedal that starts and pauses them, what is chosen on them, and how they look.
 @MainActor @Suite(.serialized) struct TrainingTests {
-    nonisolated static let asked: [Subject] = [.notes, .byEar, .chords, .theory], played = Subject.there.filter { $0 != .passages && !asked.contains($0) }
+    /// No pedal starts a take of Performing: PerformingTests.
+    nonisolated static let asked: [Subject] = [.notes, .byEar, .chords, .theory], played = Subject.there.filter { ![.passages, .performing].contains($0) && !asked.contains($0) }
     private let sign = "Press the play button in the top right (or the middle pedal) to start. Press it again to pause.", left = "Press the play button in the top right (or the left pedal) to start. Press it again to pause."
 
     init() { Drawn.step("silent") }

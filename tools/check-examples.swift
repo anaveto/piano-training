@@ -113,6 +113,43 @@ func strange(_ own: Question, _ example: Example, _ piece: Piece) -> [String] {
     return odd
 }
 
+/// What is not so in a question on several bars or on a whole piece: by the notes that are drawn.
+func strange(_ own: Question, _ example: Example, _ piece: Piece, _ sheet: Sheet) -> [String] {
+    var odd: [String] = []
+    func note(_ text: String) { odd.append("\(own.item) \(example.id): \(text)") }
+    let id = String(own.item.split(separator: ":").last!), all = piece.notes.filter { $0.key > 0 }, marked = example.marked ?? 0..<piece.ticks, coloured = example.chosen.map { piece.notes[$0].key }
+    if own.kind == .carry {
+        if piece.notes.indices.contains(where: { piece.notes[$0].start >= example.stop! && !example.hidden.contains($0) }) { note("the answer is seen") }
+        if coloured.isEmpty || !example.chosen.isDisjoint(with: example.hidden) { note("nothing is coloured before it") }
+        // The notes that are asked for stand there, one after the other.
+        if own.answer.count > 1 { var left = own.answer.map { $0[0].key }[...]; for next in all.filter({ $0.start >= example.stop! && $0.staff == 0 }).sorted(by: { ($0.start, $0.key) < ($1.start, $1.key) }) where next.key == left.first { left.removeFirst() }; if !left.isEmpty { note("\(own.says) does not stand there") } }
+        return odd
+    }
+    if own.choices.count < min(5, Quiz.sort(own.item)!.sort.all.count) || Set(own.choices).count != own.choices.count || own.choices[Question.keys.firstIndex(of: own.answer[0][0].key)!] != Quiz.sort(own.item)!.sort.all.first(where: { $0.id == id })!.name { note("choices \(own.choices)") }
+    if own.kind != .modal, coloured.isEmpty { note("nothing is coloured") }
+    func classes(_ ticks: Range<Int>) -> Set<[Int]> { Set(all.filter { ticks.contains($0.start) }.map { [$0.start - ticks.lowerBound, $0.key % 12] }) }
+    switch own.kind {
+    case .pattern:
+        // The highest notes, one after the other; one that is held over from the bar before may differ.
+        let ticks = Set(all.filter { $0.staff == 0 && marked.contains($0.start) }.map(\.start)), wanted = (id.hasPrefix("up") ? 1 : -1) * Int(id.suffix(1))!
+        let steps = ticks.compactMap { tick in sheet.struck(at: tick, staff: 0).last.flatMap { a in sheet.struck(at: tick + marked.count, staff: 0).last.map { $0.pitch.step - a.pitch.step } } }
+        if steps.filter({ $0 == wanted }).count * 5 < 4 * ticks.count { note("moved by \(Set(steps))") }
+    case .modal:
+        let scale = Set(all.map { $0.key % 12 }), wanted: [String: [Int]] = ["major": [0, 2, 4, 5, 7, 9, 11], "minor": [0, 2, 3, 5, 7, 8, 10], "harmonic": [0, 2, 3, 5, 7, 8, 11], "mixolydian": [0, 2, 4, 5, 7, 9, 10], "dorian": [0, 2, 3, 5, 7, 9, 10], "lydian": [0, 2, 4, 6, 7, 9, 11], "phrygian": [0, 1, 3, 5, 7, 8, 10]]
+        let last = all.map(\.start).max()!, home = all.filter { $0.end > last }.map(\.key).min()!
+        if scale != Set(wanted[id]!.map { (home + $0) % 12 }) { note("\(scale.sorted()) over \(home % 12)") }
+    case .subject:
+        let first = all.min { $0.start < $1.start }!.key
+        if coloured.count != 1 || ["octave-down": -12...(-12), "octave-up": 12...12, "fifth-up": 6...8, "fourth-down": -6...(-4), "fourth-up": 4...6, "fifth-down": -8...(-6), "same": 0...0][id]?.contains(coloured[0] - first) != true { note("from \(first) to \(coloured)") }
+    case .long where ["recapitulation", "return", "refrain"].contains(id):
+        let a = classes(0..<marked.lowerBound), b = classes(marked.lowerBound..<2 * marked.lowerBound)
+        if a.intersection(b).count * 10 < 6 * max(a.count, b.count) { note("\(a.intersection(b).count) of \(max(a.count, b.count)) notes are the same") }
+    case .modern where id == "wholetone": if Set(coloured.map { $0 % 2 }).count != 1 { note("no whole tones") }
+    default: break
+    }
+    return odd
+}
+
 let items = Quiz.theory.filter { Quiz.kind($0)!.isExample }, quiz = Quiz(.theory)
 // The app chooses among six.
 expect("there are passages for each of \(items.count) questions", items.count > 100 && items.allSatisfy { ExampleBook.shared.count($0) >= 6 }, "\(items.filter { ExampleBook.shared.count($0) < 6 })")
@@ -121,14 +158,16 @@ for (number, item) in items.enumerated() where number % parts == part {
     // A chord also as it is met for the first time.
     for key in quiz.keys(for: item, all: true) { for round in 0..<(Quiz.kind(item) == .made ? 2 : 1) * times {
         let isMet = Quiz.kind(item) == .made && round % 2 == 1
+        let from = Date()
         guard var own = Question.example(item, in: key, met: isMet, most: isMet ? 3 : most) else { none.append("\(item) in \(key.name)"); continue }
         asked += 1
-        let from = Date(), isDrawn = own.engrave(tempo: 90)
+        let isDrawn = own.engrave(tempo: 90)
         seconds.append(Date().timeIntervalSince(from))
         guard isDrawn, let example = own.example, let piece = example.piece else { undrawn.append("\(item) \(own.example?.id ?? "")"); continue }
         if let extract = example.extract { levels.append(Library.shared.level(extract, sharps: example.key.sharps)) }
-        if let song = example.song, own.kind != .leads { odd += strange(own, example, piece, song) }
+        if let song = example.song, ![.leads, .chain, .carry, .pattern].contains(own.kind) { odd += strange(own, example, piece, song) }
         if [.goes, .ornament, .sign, .word].contains(own.kind) { odd += strange(own, example, piece) }
+        if [.chain, .carry, .pattern, .swap, .modal, .modern, .subject, .long].contains(own.kind), let sheet = try? example.sheet ?? example.song?.sheet(in: example.key) { odd += strange(own, example, piece, sheet) }
         if own.sounds.isEmpty { odd.append("\(item) \(example.id): silent") }
         // The answer is right when it is played, and the tonic, the chord and the note fit what is coloured.
         var attempt = Attempt(own, exact: false), last = Attempt.Verdict.open

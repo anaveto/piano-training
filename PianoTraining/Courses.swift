@@ -3,19 +3,20 @@ import Foundation
 /// The trainings' automatic modes.
 @MainActor
 struct Courses {
-    let notes: Course, byEar: Course, chords: Course, harmony: Course, leads: Course, transposing: Course, theory: Course, keys: Course, rhythm: Course, technique: Course, passages: Course, solo: Course, shift: Course, spare: Course
+    let notes: Course, byEar: Course, chords: Course, harmony: Course, leads: Course, transposing: Course, theory: Course, keys: Course, rhythm: Course, technique: Course, passages: Course, solo: Course, shift: Course, spare: Course, mistakes: Course, performing: Course, fingers: Course, others: Course
 
     /// `folder`: where the progress is kept.
     init(_ settings: Settings, _ folder: URL = .applicationSupportDirectory.appending(path: "course")) {
         func course(_ subject: Subject) -> Course { Course(subject, settings, folder) }
         (notes, chords, keys, technique, harmony, byEar) = (course(.notes), course(.chords), course(.keys), course(.technique), course(.harmony), course(.byEar))
         (theory, leads, transposing, solo, rhythm, passages) = (course(.theory), course(.leads), course(.transposing), course(.solo), course(.rhythm), course(.passages))
-        (shift, spare) = (course(.shift), course(.spare))
+        (shift, spare, mistakes, performing) = (course(.shift), course(.spare), course(.mistakes), course(.performing))
+        (fingers, others) = (course(.fingers), course(.others))
         // How hard its pages are hangs on what is read in Sight reading.
-        spare.reading = keys
+        (spare.reading, others.reading) = (keys, keys)
     }
 
-    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .shift: shift; case .chords: chords; case .harmony: harmony; case .leads: leads; case .transposing: transposing; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages; case .solo: solo; case .spare: spare } }
+    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .shift: shift; case .chords: chords; case .harmony: harmony; case .leads: leads; case .transposing: transposing; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages; case .solo: solo; case .spare: spare; case .mistakes: mistakes; case .performing: performing; case .fingers: fingers; case .others: others } }
 
     /// Every training goes on by these settings.
     func adopt(_ settings: Settings) { for subject in Subject.allCases { self[subject].adopt(settings) } }
@@ -23,7 +24,7 @@ struct Courses {
     /// Those whose selection holds nothing that could be played: they would show an empty page.
     func empty(_ settings: Settings) -> [Subject] {
         Subject.there.filter { subject in
-            guard subject != .passages, !settings.practiceWithout.contains(subject.rawValue) else { return false }
+            guard ![.passages, .performing].contains(subject), !settings.practiceWithout.contains(subject.rawValue) else { return false }
             return subject == .keys && settings.reading.isEmpty || self[subject].isEmpty
         }
     }
@@ -32,6 +33,10 @@ struct Courses {
     func all(_ settings: Settings, hasTunes: Bool? = nil, hasMusic: Bool? = nil) -> [Subject: Course] {
         var all: [Subject: Course] = [.notes: notes, .byEar: byEar, .shift: shift, .chords: chords, .harmony: harmony, .theory: theory, .rhythm: rhythm, .technique: technique, .solo: solo, .transposing: transposing]
         if hasTunes ?? LeadBook.isThere { all[.leads] = leads }
+        if hasMusic ?? Fingering.isThere { all[.fingers] = fingers }
+        if hasMusic ?? Others.isThere { all[.others] = others }
+        if hasMusic ?? Finding.isThere { all[.mistakes] = mistakes }
+        if hasMusic ?? !performing.path.isEmpty { all[.performing] = performing }
         if hasMusic ?? (Bank.isThere || !Library.shared.extracts.isEmpty) { all[.keys] = keys }
         if hasMusic ?? !Library.shared.extracts.isEmpty { all[.spare] = spare }
         let empty = empty(settings)

@@ -77,6 +77,13 @@ struct Shading: Rowed {
 struct TechniqueStart: Rowed {
     let course: Course
     @Stored var settings
+    private var own: Technique { settings.technique }
+    /// What is chosen and stands in no piece of the app.
+    private var missing: [String] {
+        var out: [String] = []
+        for group in own.groups where Figures.name(group) == nil { if let name = Drill(group)?.name, !out.contains(name) { out.append(name) } }
+        return out
+    }
 
     var rows: some Part {
                 Section {
@@ -87,6 +94,14 @@ struct TechniqueStart: Rowed {
                         }
                     }
                 }
+        // The data of the pieces may be missing.
+        Only(!figuresInPieces.isEmpty) {
+            When(!settings.autoTechnique, "Automatic", "off") {
+                Section {
+                    Toggle("In real pieces", "In place of the exercises, bars of real pieces that have them. Easy ones first, harder ones as they go well.", isOn: $settings.technique.inPieces).padding(.vertical, 6)
+                } footer: { if own.inPieces, !missing.isEmpty { Text("No pieces with: \(missing.joined(separator: ", ")).") } }
+            }
+        }
     }
 }
 

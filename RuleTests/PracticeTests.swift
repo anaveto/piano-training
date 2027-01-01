@@ -197,7 +197,7 @@ import Testing
 
     /// Scales are worked in one key, then another training comes. While it goes on the page says how long it takes about, and after that with what it ends.
     @Test func aScaleIsNotPlayedInKeyAfterKey() async throws {
-        let day = Rounds([.technique, .theory]), practice = day.practice
+        let day = Rounds([.technique, .theory], .byGroups), practice = day.practice
         practice.start()
         try #require(practice.block?.subject == .technique)
         day.begin()
@@ -292,6 +292,26 @@ import Testing
         #expect(zip(whole, whole.dropFirst()).allSatisfy { $0[0].field != $1[0].field })
         // Chord symbols and questions of theory take turns in one session.
         #expect(whole.contains { Set($0.map(\.subject)).isSuperset(of: [.chords, .theory]) }, "\(whole.map { $0.map(\.title) })")
+    }
+
+    /// The bars of a real piece come right after the exercise that has their pattern, before anything else of the field; after the five minutes nothing new begins.
+    @Test(.enabled(if: !figuresInPieces.isEmpty && Fingering.isThere, "this copy of the app has no pieces for the exercises"), arguments: [(60.0, false), (400, true)]) func aRealPieceComesRightAfter(_ seconds: Double, _ isOver: Bool) throws {
+        let day = Rounds([.technique, .fingers]), practice = day.practice, course = try #require(day.courses[.technique])
+        practice.start()
+        try #require(practice.block?.part == Area.keys)
+        practice.begin()
+        #expect(!practice.isOver())
+        guard case .climb(let own, var climb)? = course.nextTurn(practice.settings.push) else { Issue.record("nothing comes"); return }
+        while !climb.isOver {
+            let tempo = climb.tempo, isGraded = if case .graded = climb.round { true } else { false }
+            _ = climb.count(isGraded ? .clean : .free, practice.settings.push)
+            _ = Speeds.shared.keep(climb, of: own.id, clean: isGraded ? tempo : nil)
+        }
+        course.climbed(own, climb)
+        for _ in 0..<Int(seconds / 5) { Clock.now += 5; practice.practise() }
+        #expect(course.owedPiece(in: Area.keys) == own.id && practice.isOver() == isOver)
+        #expect(course.takePiece() == own.id && course.owedPiece(in: Area.keys) == nil)
+        #expect(practice.isOver(), "Fingering is the next thing of the field")
     }
 
     /// So many melodies in free tempo are one thing, as questions are, before something else of the field follows; in time each is one. In another key they never have a beat.
@@ -523,13 +543,37 @@ import Testing
     }
 
     /// "Automatic practice stands still in Theory passages when a key has no piece of the level": a training that finds nothing in any key is over at once, and does not come again in the session.
-    @Test(arguments: [Subject.theory, .shift, .solo]) func nothingCanBeAsked(_ subject: Subject) async {
+    @Test(arguments: [Subject.theory, .shift, .solo, .mistakes]) func nothingCanBeAsked(_ subject: Subject) async {
         let day = Rounds([subject])
         day.lacks = [subject]
         day.practice.start(); day.begin()
         #expect(day.practice.block?.subject == subject)
         await go(30) { day.practice.stage != .training }
         #expect(day.practice.stage == .done && day.practice.blocks.count == 1, "\(day.practice.stage), \(day.open ?? "nothing stands there")")
+    }
+    /// The same with a partner and in Fingering.
+    @Test(.enabled(if: Others.isThere && Fingering.isThere, "this copy of the app has no music for them"), arguments: [Subject.others, .fingers]) func nothingCanBePlayed(_ subject: Subject) async {
+        let day = Rounds([subject])
+        day.lacks = [subject]
+        day.practice.start(); day.begin()
+        #expect(day.practice.block?.subject == subject)
+        await go(30) { day.practice.stage != .training }
+        #expect(day.practice.stage == .done && day.practice.blocks.count == 1, "\(day.practice.stage), \(day.open ?? "nothing stands there")")
+    }
+
+    /// A training says that it has nothing, and is skipped in the same moment: the one after it stays.
+    @Test func onlyItselfIsEnded() async throws {
+        let day = Rounds([.solo, .shift])
+        day.practice.start(); day.begin()
+        let first = try #require(day.practice.block?.id), engine = day.engine
+        let says = try #require((engine as? Soloist)?.onEmpty ?? (engine as? Asker)?.onEmpty)
+        says()
+        day.practice.finish(share: nil)
+        engine.stop()
+        day.begin()
+        let next = try #require(day.practice.block?.id)
+        await go(5)
+        #expect(next != first && day.practice.block?.id == next && day.practice.stage == .training)
     }
 }
 
@@ -586,6 +630,20 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
             if alone == nil { practice.attend(own) }
             if lacks.contains(subject) { own.lacks = { _ in true } }
             own.start(settings, waiting: waits)
+        case .others:
+            let own = Duettist(player, statistics, course)
+            if lacks.contains(subject) { own.lacks = { _ in true } }
+            own.enter()
+            round(own) { own.start(settings, waiting: $0) }
+        case .fingers:
+            let own = Fingerer(player, statistics, course)
+            if lacks.contains(subject) { own.lacks = { _ in true } }
+            own.enter()
+            round(own) { own.start(settings, waiting: $0) }
+        case .mistakes:
+            let own = MistakeFinder(player, statistics, course)
+            if lacks.contains(subject) { own.lacks = { _ in true } }
+            ask(own)
         default:
             let own = SightReader(player, statistics, course)
             engine = own
@@ -593,6 +651,12 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
             if alone == nil { practice.lead(own) }
             own.start(settings, waiting: waits)
         }
+    }
+
+    private func round(_ own: some Engine & Graded, _ start: (Bool) -> Void) {
+        engine = own
+        if alone == nil { practice.attend(own) }
+        start(alone == nil && practice.waits)
     }
 
     /// The block is worked to its end with nobody at the piano, each thing of it in so many seconds. There is a sign every 20 seconds, for a longer gap than `idle` counts as a pause.

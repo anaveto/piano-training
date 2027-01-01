@@ -300,6 +300,13 @@ import Testing
         #expect(desk.listening == nil)
     }
 
+    /// The same pattern in bars of easier pieces.
+    @Test func itCanBePractisedInEasierMusic() throws {
+        let desk = try open(Scores.twoBars)
+        desk.train("major", Drill.Form.allCases[1], 1, inPieces: true)
+        #expect(desk.drill?.subject == .technique && desk.drill?.settings.technique.inPieces == true)
+    }
+
     /// Three notes against two come from no exercise of Technique: both hands play them on broken chords, each with the part that it has in the piece.
     @Test(arguments: [Ratio(right: 3, left: 2), Ratio(right: 4, left: 3)]) func handsThatDivideTheBeatDifferentlyOpenInRhythm(_ ratio: Ratio) throws {
         let desk = try open(Scores.twoBars)

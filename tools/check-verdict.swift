@@ -338,7 +338,7 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
         r.verdict.act(isMine ? .left : .confirm)
         if r.verdict.isOpen || !counted(isFirst, counts) { wrong("\(trainer.score) after \(before)") }
         // A row comes again until it is right, three times at the most; all else until as much of it is right as Sight reading asks for.
-        let score = asked.score, isAgain = kind == nil ? !counts && own.time < 3 : AtSight.percent(score.points / Double(max(1, score.count))) < (isFirst ? r.settings.bars.first : r.settings.bars.done)
+        let score = asked.score, isAgain = kind == nil ? !counts && own.time < 3 : own.time < settings.bars.most && AtSight.percent(score.points / Double(max(1, score.count))) < (own.time == 1 ? settings.bars.first : settings.bars.done)
         wait(20) { r.phase == .playing }
         if (r.asked[r.playing].map { $0.time > 1 } == true) != isAgain { wrong("\(score): \(isAgain ? "it does not come again" : "it comes again")") }
     }
@@ -494,7 +494,7 @@ func acts() {
     Subject.allCases.forEach { own.askVerdict(true, in: $0) }
     expect("in all, also those that come later", own.verdictEverywhere)
     own.askVerdict(false, in: .keys)
-    expect("in all but one", Subject.allCases.filter { !own.asksVerdict($0) } == [.keys])
+    expect("in all but one", Subject.allCases.filter { $0.hasVerdict && !own.asksVerdict($0) } == [.keys])
     expect("off at first, and no break but in automatic practice", !Subject.allCases.contains(where: Settings().asksVerdict) && Settings().otherBreak == 0 && Settings().practiceBreak == 30)
 }
 

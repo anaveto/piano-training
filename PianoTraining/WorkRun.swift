@@ -82,6 +82,7 @@ final class WorkRun {
             engine.verdict.act(act)
             return true
         }
+        if running, engine.act(act) { return true }
         guard act == .confirm else { return false }
         // While it is played with, the right pedal says nothing.
         if isOn, pressed == 64, engine.usesRightPedal { return true }

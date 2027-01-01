@@ -74,6 +74,8 @@ extension Quiz {
         case .sign, .word: return meanings.first { $0.ids.contains(rest) }.map { "\(theoryName(item)!): \($0.text.prefix(1).lowercased() + $0.text.dropFirst())." }
         case .onward: return "Each chord by its place in the key, one after the other in time. Between ii, V and I each root lies a fifth below the one before."
         case .between: return "Any chord can have its own dominant in front of it: the seventh chord whose root lies a fifth above. \(parts.last.map { "Before \($0) that is \($0.lowercased() == "i" ? "V7" : "V7/" + $0)." } ?? "")"
+        case .chain, .pattern, .swap, .modal, .modern, .subject, .long: return sort(item).flatMap { sort, id in sort.all.first { $0.id == id }?.why }
+        case .carry: return ["chain", "pattern"].compactMap { sort("\($0):\(rest)") }.first.flatMap { sort, id in sort.all.first { $0.id == id }?.why }
         case .repeats: return ["back": "At the bar line with two dots on its left the music goes back to the one with the dots on its right, or to the beginning, once.", "ending": "The bars under 1. come the first time only; the second time those under 2. come in their place.",
                                "capo": "Da capo: once more from the beginning, to the word Fine or to the coda, without the repeats.", "segno": "Dal segno: once more from the sign, an S with a stroke and two dots.", "coda": "After D.C. or D.S.: from “To Coda” to the sign of the coda, a circle with a cross."][rest]
         case .side, .voices, .melody, .whole, .roots, .backed, .hands, .familiar, .phrase, .memory, .bassed, .chorded, .row, .both, .song, .staff, .far, .tune, nil: return nil

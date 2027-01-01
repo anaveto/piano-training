@@ -46,9 +46,9 @@ import Testing
 
     /// The same for the first exercise of Technique, whose tempo is one of its notes.
     @Test func inTechniqueToo() throws {
-        var settings = Settings()
+        var settings = Settings.byGroups
         settings.technique.slowest = 50
-        let own = course(.technique, settings), first = own.exercises(in: own.parts[0])[0], key = first.keys[0]
+        let own = course(.technique, settings), first = own.exercises(in: "Scales")[0], key = first.keys[0]
         var row: [Int] = []
         while row.count < 40, case .climb(let exercise, let climb) = own.nextTurn(settings.push), exercise.id == first.id {
             row.append(climb.say(climb.tempo))

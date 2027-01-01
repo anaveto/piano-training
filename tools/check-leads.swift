@@ -158,7 +158,7 @@ for index in book.all.indices where index % parts == part {
                     }
                 }
             }
-            if way.group != .yours, (index / parts + sharps + 7 + LeadWay.allCases.firstIndex(of: way)! * 4) % 29 == 0 { some.append((tune, extract, way, sharps)) }
+            if !way.isFree, (index / parts + sharps + 7 + LeadWay.allCases.firstIndex(of: way)! * 4) % 29 == 0 { some.append((tune, extract, way, sharps)) }
         }
     }
 }

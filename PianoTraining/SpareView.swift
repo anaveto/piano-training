@@ -35,6 +35,7 @@ struct SpareStart: Rowed {
     var rows: some Part {
         Section {
             Toggle(.automatic, isOn: $settings.autoSpare).padding(.vertical, 6)
+            Menued(Words("Music", settings.spare.music.about), SpareMusic.allCases, $settings.spare.music, \.rawValue)
             Page("What to read", "The books, pieces and kinds of music that come.", detail: settings.spare.reading.name(settings.readings), entries: { ReadingView.nodes }) { ReadingView(settings: $settings, course: course) }
             When(settings.autoSpare, "Automatic") { OnStart { CourseView(course: course).padding(.vertical, 6) } }
             When(!settings.autoSpare, "Automatic", "off") {

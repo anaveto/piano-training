@@ -179,7 +179,7 @@ final class Trainer {
     private func stays(_ row: EarRow, _ settings: Settings) -> Bool {
         guard settings.room == self.settings.room else { return false }
         let question = row.notes
-        if EarRow.isTogether(row.item) { return settings.autoNotes && course.asks(row.item) }
+        if EarRow.isTogether(row.item) { return settings.autoNotes == self.settings.autoNotes && (settings.autoNotes ? course.asks(row.item) : settings.rowItems.contains(row.item)) }
         return settings.autoNotes == self.settings.autoNotes && (settings.autoNotes ? question.allSatisfy { course.asks("\($0)") } && (question.count == 1 || course.asks("x\(question.count)")) : question.count == settings.count && question.allSatisfy(settings.notes.contains))
     }
 
@@ -452,8 +452,8 @@ final class Trainer {
         }
         let item = item ?? (again == nil && settings.autoNotes ? course.next(not: question.last.map { "\($0)" }) : nil)
         if let item, isOther?(item) == true { return stop() }
-        if again == nil, settings.autoNotes { try await course.readAhead() }
-        let next = again?.row ?? (settings.autoNotes ? course.question(item, after: question) : EarRow(nextQuestion(from: course.swaps.of(settings.notes), count: course.swaps.count(settings.count), after: question)))
+        if again == nil { try await course.readAhead() }
+        let next = again?.row ?? (settings.autoNotes ? course.question(item, after: question) : course.row(after: question))
         // What is heard at once, in both hands or out of a piece has no beat of the page.
         if next.isLine, next.notes.count > 1, !EarRow.isTogether(next.item), onRow?(Question(row: next.notes), false) == true {
             (phase, row) = (.stopped, next)
@@ -469,7 +469,7 @@ final class Trainer {
         isAsked = true
         asked = again?.isCounted == true ? nil : now
         sound()
-        if settings.autoNotes, course.wantsPieces { EarMusic.shared.prepare(pieces: true); course.lookAhead() }
+        if course.wantsPieces { EarMusic.shared.prepare(pieces: true); course.lookAhead() }
         try await pause(times.lastStart)
         if asked != nil { asked = now }
         phase = .answering

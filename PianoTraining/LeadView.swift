@@ -18,7 +18,10 @@ struct LeadView: View {
         SetUpPage(player, statistics, course, $settings, errorsBy: "way of playing", isEmpty: settings.leadsStart().isEmpty) {
             LeadStart(course: course)
             LeadTunes()
-            if !settings.autoLeads || own.chosen { LeadMaterial() }
+            if !settings.autoLeads || own.chosen {
+                LeadMaterial()
+                StyleRows(chosen: $settings.leads.rhythms, about: LeadMaterial.styles)
+            }
             LeadWays()
         } more: { LeadBeat() }
     }
@@ -133,6 +136,7 @@ struct LeadBeat: Rowed {
                     OnStart { MetronomeListenRow().padding(.vertical, 6) }
                     Toggle(.tune, isOn: $settings.leads.tune).padding(.vertical, 6)
                     Toggle(.bass, isOn: $settings.playsBass).padding(.vertical, 6)
+                    Drums(settings: $settings)
                     Toggle(.listen, isOn: $settings.listens).padding(.vertical, 6)
                     OnStart { OnceEach(settings: $settings) }
                     OnStart { Waits(settings: $settings) }
@@ -148,7 +152,7 @@ struct LeadTunes: Rowed {
 
     var rows: some Part {
         let takes = LeadBook.shared.takes(own), count = takes.count, tunes = Set(takes.map(\.tune)).count
-        let ways = settings.autoLeads && (!own.chosen || own.ways.isEmpty) ? Set(LeadWay.allCases) : own.ways, wholes = ways.filter { own.isWhole($0, automatic: settings.autoLeads) }.count
+        let ways = settings.autoLeads && (!own.chosen || own.ways.isEmpty && own.rhythms.isEmpty) ? Set(LeadWay.allCases) : own.ways, wholes = ways.filter { own.isWhole($0, automatic: settings.autoLeads) }.count
         let whole = wholes == 0 ? 0 : LeadBook.shared.takes(own, whole: true).count, parts = "\(count) exercise\(count == 1 ? "" : "s") from \(tunes) tune\(tunes == 1 ? "" : "s")", songs = "\(whole) whole tune\(whole == 1 ? "" : "s")"
         Section {
             Page("Tunes", "Which styles and tunes come, and which of them swing.", detail: own.tunes.isEmpty ? own.styles.isEmpty ? "All" : own.styles.sorted().joined(separator: ", ") : "\(own.tunes.count) chosen", searches: true, entries: { TunesPage.nodes }) { TunesPage(settings: $settings) }
@@ -172,13 +176,14 @@ struct LeadWays: Rowed {
             OwnAccompaniments(chosen: $settings.leads.accompaniment, all: settings.harmony.own, way: LeadWay.left.name) { settings.remove($0) }
             Menued(.order, Technique.Order.allCases, $settings.leads.order, \.rawValue)
         }
-    
+
         }
     }
 }
 
 /// What is played of a tune, and in which keys.
 struct LeadMaterial: View {
+    static let styles = "The app plays the tune and the drums, you accompany in the rhythm of the style. Each style has songs of its own; tunes that you choose under “Tunes” come instead, each in the styles of its metre. “One song, three styles” takes the styles that are on here first, and adds others where you chose fewer than three. A tune in 3/4 has two styles for it, one in 6/8 has one."
     @Stored var settings
     private var own: Leads { settings.leads }
 
