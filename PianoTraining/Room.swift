@@ -165,6 +165,8 @@ extension Room {
         case .leads: return (Leads.style(item)?.least ?? LeadWay(rawValue: Leads.group(item))?.least).map { $0 <= keys } ?? true
         case .transposing: return Transposing.least(item) <= keys
         case .chords: return Chord.lies(item, on: self)
+        // The chords that tell the key before a note need each of the twelve.
+        case .notes where Quiz.kind(item) == .degree && keys < 12: return false
         case .notes, .theory: return !isPart || Question.lies(item, on: self)   // no fault: on a whole keyboard, 25 keys and more, all of it lies, and nothing is looked for
         case .byEar, .shift: return max(Self.least(tune: item, subject), Self.least(hands: item)) <= keys && (!isPart || Question.lies(item, on: self))
         case .solo: return Self.least(tune: item, subject) <= keys && (!isPart || SoloExercise.lies(on: self))

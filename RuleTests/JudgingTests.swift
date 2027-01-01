@@ -16,6 +16,15 @@ import Testing
 
     @Test func playedAsWritten() throws { #expect(try percent { [$0] } == 100) }
 
+    /// Someone who leaves off before the end may have been called away. One chord that is missing is a mistake, also where there are only two.
+    @Test(arguments: [(2, 1, false), (4, 1, false), (4, 2, true), (8, 1, false), (8, 2, true), (16, 3, false), (16, 4, true)]) func calledAway(_ chords: Int, _ missing: Int, _ isBrokenOff: Bool) throws {
+        func line(_ bar: String) -> String { Array(repeating: bar, count: chords / 2).joined(separator: " | ") }
+        let own = Passage(try sheet([(0, line("C5+E5:2 D5+F5:2")), (1, line("C3:2 G3:2"))]).engraved(theEngraver, tolerant: true).piece, Settings(), tempo: 60, extract: ("x", "", 1))
+        own.schedule(start: 100, tick: own.pace)
+        play(own, exact(own).filter { $0.on < 99 + 2 * Double(chords - missing) })
+        #expect(own.isBrokenOff == isBrokenOff && !own.isClean)
+    }
+
     /// A wrong key costs no more than the note left out, whenever the right one follows.
     @Test(arguments: [0.08, 0.12, 0.15, 0.2, 0.28, 0.35, 0.5]) func wrongKeyThenTheRightOne(after: Double) throws {
         let without = try percent { _ in [] }
