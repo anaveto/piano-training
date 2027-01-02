@@ -26,6 +26,7 @@ struct PerformancesView: OpenPage {
     @State private var adds = false
     @State private var recordings = Recordings.shared
     @State private var leaving: String?
+    @State private var showsSettings = false
     private let store = Performances.shared
 
     var body: some View {
@@ -54,6 +55,9 @@ struct PerformancesView: OpenPage {
         .sheet(isPresented: $adds) { RecordingView(piece: nil, title: "", ground: nil, player: player) { solo = $0.performance } }
         .navigationTitle("Great performances")
         .navigationBarTitleDisplayMode(.inline)
+        // It has nothing of its own to set: the whole menu opens, as from the first page.
+        .toolbar { SettingsButton(shows: $showsSettings) }
+        .sheet(isPresented: $showsSettings) { SettingsMenu() }
         .navigationDestination(item: $piece) { Same(BesidePage(piece: $0, player: player)) }
         .navigationDestination(item: $solo) { Same(BesidePage(solo: $0, player: player)) }
     }
