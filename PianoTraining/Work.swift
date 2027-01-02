@@ -139,7 +139,7 @@ extension Soloist: Engine, HasTiming {
 }
 
 extension SightReader: Engine, HasTiming {
-    var isAtEnd: Bool { phase == .stopped }
+    var isAtEnd: Bool { phase == .stopped && !isOpening }
     var usesRightPedal: Bool { true }
     func guide(_ settings: Settings) -> Guide? { guide }
     func hold() { pause() }
