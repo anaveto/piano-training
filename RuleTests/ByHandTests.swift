@@ -146,14 +146,15 @@ import Testing
     @Test(arguments: [Kind.scales, .scalesChosen, .rhythms, .rhythmsChosen, .progressions, .progressionsChosen, .pieceFaster, .passage]) func putAwayAfterTheFailure(_ kind: Kind) throws {
         let own = try sitting(kind), reader = own.reader
         var first: Int?
-        own.hand.change = { number, _, key, hit in
-            let now = reader.passages[number], tempo = now.beatsAMinute
-            guard !now.isBefore, !now.isFree, !now.isPractice else { return [hit] }
-            if first == nil { first = tempo }
-            return tempo > first! ? [Hit(key: key + 1, on: hit.on + 30 / Double(tempo), off: hit.off + 30 / Double(tempo), vel: 80)] : [hit]
+        own.hand.change = { number, tick, _, hit in
+            let now = reader.passages[number]
+            guard !now.isBefore, !now.isFree else { return [hit] }
+            if first == nil { first = now.beatsAMinute }
+            // One moment in three is left out.
+            return now.beatsAMinute > first! && Set(now.piece.notes.filter { $0.key > 0 }.map(\.start)).sorted().firstIndex(of: tick).map { $0 % 3 == 1 } == true ? [] : [hit]
         }
         try own.until { _ in Speeds.shared.climbs.values.contains(where: \.isOver) || reader.phase == .stopped }
-        let rounds = reader.passages.prefix(reader.answered).filter { !$0.isBefore }.map { $0.isPractice || $0.isFree ? "free" : "\($0.beatsAMinute)" }.drop { $0 == "free" }, slow = "\(first ?? 0)"
+        let rounds = reader.passages.prefix(reader.answered).filter { $0.tapping?.isHeard != true }.map { $0.isPractice || $0.isFree ? "free" : "\($0.beatsAMinute)" }.drop { $0 == "free" }, slow = "\(first ?? 0)"
         #expect(rounds.count == 7 && Int(rounds.dropFirst().first ?? "") ?? 0 > first ?? 0, "\(Array(rounds))")
         #expect(rounds.first == slow && Array(rounds.dropFirst(2)) == ["free", "free", "free", "free", slow], "\(Array(rounds))")
         reader.stop()
