@@ -31,6 +31,17 @@ import Testing
         #expect(Courses(Settings(), folder)[subject].subject == subject)
     }
 
+    /// On the page "Areas": what waits for another training says for which one, and everything else what it has reached itself.
+    @Test func eachAreaSaysWhereItStands() {
+        UserDefaults.standard.register(defaults: ["checkUp": true])
+        let settings = Settings(), courses = Courses(settings, folder), states = AreaStates(courses, settings)
+        func said(_ subject: Subject) -> Set<String> { Set(courses[subject].parts.map { states[Area(subject: subject, part: $0)] }) }
+        #expect(said(.notes) == ["check-up first"] && said(.chords) == ["check-up first"])
+        #expect(said(.shift) == ["after Playing by ear"] && said(.harmony) == ["after Chord notation"])
+        #expect(states[Area(subject: .solo, part: SoloWay.few.rawValue)] == "when all else had its turn")
+        #expect(said(.rhythm).isSubset(of: ["check-up first", "not begun"]))
+    }
+
     @Test(arguments: Subject.allCases) func aChangeReachesEveryTraining(_ subject: Subject) {
         let courses = Courses(Settings(), folder)
         var other = Settings()

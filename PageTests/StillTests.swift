@@ -67,6 +67,16 @@ import Testing
         try await still(what ?? name, app, calm: seconds) { try await app.hand.fingerTap(at: CGPoint(x: frame.midX, y: frame.midY)) }
     }
 
+    /// The first switch of the page that is open, and the same one back: what stands on the page is reckoned anew with each. On "Areas" that took 2 to 3 seconds on the iPad (2 January 2027).
+    private func turnSwitch(_ app: Visit, on page: String) async throws {
+        let inside = app.drawn.window.bounds.insetBy(dx: 0, dy: 60)
+        let places = app.drawn.views(UISwitch.self).map { $0.convert($0.bounds, to: app.drawn.window) }.filter(inside.contains)
+        guard let place = places.min(by: { $0.minY < $1.minY }) else { return }
+        for turn in ["a switch", "the switch back"] {
+            try await still("\(page): \(turn)", app, calm: 0.5) { try await app.hand.fingerTap(at: CGPoint(x: place.midX, y: place.midY)) }
+        }
+    }
+
     private func back(_ app: Visit, as what: String) async throws {
         let frame = try #require(app.wayBack).frame
         try await still(what, app) { try await app.hand.fingerTap(at: CGPoint(x: frame.midX, y: frame.midY)) }
@@ -173,9 +183,11 @@ import Testing
         for page in pages([]) {
             try await app.scroll(to: page.last!, .button)
             try await tap(page.last!, app, as: "Settings › " + page.joined(separator: " › "))
+            try await turnSwitch(app, on: page.last!)
             for inner in pages(page) {
                 try await app.scroll(to: inner.last!, .button)
                 try await tap(inner.last!, app, as: "Settings › " + inner.joined(separator: " › "))
+                try await turnSwitch(app, on: inner.last!)
                 try await app.back()
             }
             try await app.back()

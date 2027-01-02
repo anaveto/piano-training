@@ -208,3 +208,24 @@ extension Course {
     /// Below this an area at work is weak.
     static let weak = 0.25
 }
+
+/// What stands beside each area on the page "Areas". What a whole training still waits for is looked up once for all its areas: for each of the 269 anew it held the iPad for 2 to 3 seconds at every switch (2 January 2027).
+@MainActor struct AreaStates {
+    private let courses: Courses, waiting: Set<Subject>
+
+    init(_ courses: Courses, _ settings: Settings) {
+        let all = courses.all(settings)
+        (self.courses, waiting) = (courses, Set(Subject.allCases.filter { Practice.waits($0, all) }))
+    }
+
+    subscript(_ area: Area) -> String {
+        let course = courses[area.subject], part = area.part
+        if waiting.contains(area.subject) {
+            return course.subject == .shift ? "after Playing by ear" : [.spare, .others].contains(course.subject) ? "after the first steps of Sight reading" : part == SoloWay.few.rawValue ? "when all else had its turn" : "after Chord notation"
+        }
+        if course.awaitsPlacement { return "check-up first" }
+        if course.isInKeys(part) { return "in “\(Area.keys)”" }
+        guard course.isAtWork(part) else { return "not begun" }
+        return SkillReport.percent(course.strength(part)) + (course.isTrained(part) ? ", trained today" : "")
+    }
+}

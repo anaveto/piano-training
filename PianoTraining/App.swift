@@ -416,6 +416,7 @@ struct AreaRows: Rowed {
     @Stored var settings
 
     var rows: some Part {
+            let states = AreaStates(courses, settings)
             Section { Aside { EmptyView() } } footer: { Text("An area is one skill, such as 3 against 2. One that is off does not come. The number says how well it is learned, from 0 to 100%; what comes most often in music counts most. It falls a little on each day without practice. Of Sight reading it is your level: 100% is level 10. The lowest number comes first.") }
             Each(Subject.there.filter { !settings.practiceWithout.contains($0.rawValue) }) { subject in
                 let areas = ([subject] + (subject == .technique ? [.passages] : [])).flatMap { own in courses[own].parts.map { Area(subject: own, part: $0) } }.filter { $0.home == subject }
@@ -430,7 +431,7 @@ struct AreaRows: Rowed {
                                 HStack {
                                     Named(words, stacked: true)
                                     Spacer()
-                                    Text(state(courses[area.subject], area.part)).foregroundStyle(.secondary).monospacedDigit()
+                                    Text(states[area]).foregroundStyle(.secondary).monospacedDigit()
                                 }
                             }
                         }
@@ -443,16 +444,6 @@ struct AreaRows: Rowed {
                     }
                 }
             }
-    }
-
-    private func state(_ course: Course, _ part: String) -> String {
-        if Practice.waits(course.subject, courses.all(settings)) {
-            return course.subject == .shift ? "after Playing by ear" : [.spare, .others].contains(course.subject) ? "after the first steps of Sight reading" : part == SoloWay.few.rawValue ? "when all else had its turn" : "after Chord notation"
-        }
-        if course.awaitsPlacement { return "check-up first" }
-        if course.isInKeys(part) { return "in “\(Area.keys)”" }
-        guard course.isAtWork(part) else { return "not begun" }
-        return SkillReport.percent(course.strength(part)) + (course.isTrained(part) ? ", trained today" : "")
     }
 }
 
