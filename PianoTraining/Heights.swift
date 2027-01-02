@@ -2,7 +2,7 @@ import Foundation
 
 /// How hard each thing of a training is, on one scale through all of its kinds, from single notes to whole progressions. A whole number is a level: by these "Too easy" and "Too hard" go up and down (Levels.swift).
 extension Course {
-    /// Nobody presses more often than this to come from one end of a training to the other.
+    /// The hardest level; the easiest one is -1. So 14 presses at most lead from one end of a training to the other, the last of them to the easiest thing of the lowest level.
     static let topLevel = 12
 
     /// The level of each thing.
@@ -22,7 +22,7 @@ extension Course {
         case .notes: Self.height(heard: thing)
         case .byEar: Quiz.heights[thing]
         case .shift: Shift.heights[thing]
-        case .theory: Quiz.kind(thing).flatMap { Quiz.taught[$0] }.map { $0.lowerBound + share * ($0.upperBound - $0.lowerBound) }
+        case .theory: scale(thing) ?? Quiz.kind(thing).flatMap { Quiz.taught[$0] }.map { $0.lowerBound + share * ($0.upperBound - $0.lowerBound) }
         case .chords: Self.height(chord: thing)
         // The way in which the chords are played, and how many different ones there are.
         case .harmony: (Harmony.style(thing)?.level ?? Harmony.split(thing)?.voicing.level).map { 0.75 * ($0 + 2) + size(thing) }
@@ -36,6 +36,9 @@ extension Course {
         default: nil
         }
     }
+
+    /// A scale that is built note by note, where the books place it; the path begins with the frequent ones.
+    private func scale(_ thing: String) -> Double? { Material.all.first { "scale:\($0.id)" == thing }.map { min(9, max(3, $0.level)) } }
 
     private func size(_ thing: String) -> Double { 0.6 * Double(min(10, Progression.sizes[String(thing.prefix { $0 != ":" })] ?? 1) - 1) }
 

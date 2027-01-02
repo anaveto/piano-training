@@ -85,7 +85,7 @@ import Testing
         try #require(own.line != nil)
         return own
     }
-    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces")) func aPassageOfFingering() throws {
+    @Test(.enabled(if: Fingering.isThere, "this copy of the app has no passages")) func aPassageOfFingering() throws {
         let own = try fingerer(), first = own.line?.source, before = own.course["five:2"].stage
         own.skip(.easy)
         // All passages of that stage: the next stage comes.
@@ -97,7 +97,7 @@ import Testing
         own.stop()
     }
     /// A step that is chosen by hand gives its place to the next one, and that one to the step before.
-    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces")) func stepsOfFingeringByHand() throws {
+    @Test(.enabled(if: Fingering.isThere, "this copy of the app has no passages")) func stepsOfFingeringByHand() throws {
         let own = try fingerer { ($0.autoFingers, $0.fingering.stages) = (false, [.turn]) }, music = own.line?.source
         own.skip(.easy)
         for _ in 0..<5 {

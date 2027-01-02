@@ -424,7 +424,8 @@ import Testing
     /// A press by mistake: the key stands as it stood.
     @Test(arguments: Level.allCases) func undone(_ level: Level) throws {
         let learner = Learner(), course = learner.course
-        if level == .hard { _ = learner.work(upTo: 200) }
+        // From the second level there is something easier.
+        if level == .hard { let first = try #require(now(learner)); _ = course.say(.easy, of: first.exercise, first.climb.key) }
         func all() -> String { "\(course.visits) \(course.held) \(course.wanted ?? "") \(Syllabus.Line.allCases.map { course.step($0, Syllabus.keys[0]) }) \(Speeds.shared.last.sorted { $0.key < $1.key })" }
         let own = try #require(now(learner)), old = all(), back = course.wayBack()
         _ = course.say(level, of: own.exercise, own.climb.key)

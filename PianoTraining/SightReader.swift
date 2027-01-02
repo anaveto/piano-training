@@ -1142,11 +1142,18 @@ final class SightReader {
             return
         }
         let next = course.swaps.put(said, course)
+        // What comes had its turn today, perhaps.
+        func open(_ id: String, _ keys: [Int], _ climb: Climb?) { if climb == nil { Speeds.shared.rework(id, keys) } }
+        // Nothing is easier: it begins anew, and may be all that there is.
+        if next == nil, said.level == .hard, let run = turns[number].map({ runs[$0] }) { Speeds.shared.rework(run.id, [run.climb.key]) }
         switch course.subject {
         case .harmony:
             let own = next ?? course.group(said.item)
             chords = worked.reversed()
-            if next != nil || said.level == .hard, let index = chords.firstIndex(where: { "\($0.progression.id):\($0.style?.id ?? $0.voicing.rawValue)" == own }) { chords.append(chords.remove(at: index)) }
+            if next != nil || said.level == .hard, let index = chords.firstIndex(where: { "\($0.progression.id):\($0.style?.id ?? $0.voicing.rawValue)" == own }) {
+                chords.append(chords.remove(at: index))
+                open(chords.last!.id, chords.last!.keys, chords.last!.climb(settings.harmony.tempo, settings.push))
+            }
         case .technique:
             guard let (group, key) = Drill.split(said.item), said.level == .easy || next != nil else { return }
             // In the other keys it goes on, after that.
@@ -1156,10 +1163,14 @@ final class SightReader {
             }
             drills.removeAll { $0.drill.group == group && $0.key == key }
             guard let next = next.flatMap(settings.technique.exercise) else { return }
-            if worksTechnique { exercises.append(next) } else { drills.append((next.drill, next.keys[0])) }
+            if worksTechnique {
+                exercises.append(next)
+                open(next.id, next.keys.map(\.rawValue), next.climb(settings.technique, settings.push))
+            } else { drills.append((next.drill, next.keys[0])) }
         case .rhythm:
             let own = next ?? (said.level == .hard ? String(said.item.prefix { $0 != ":" }) : nil)
             (skills, things) = (course.swaps.of(settings.rhythm).works.filter { $0.skill?.id == own }, own.map { [$0] } ?? [])
+            skills.forEach { open($0.id, $0.keys, $0.climb(settings.rhythm.tempo, settings.push)) }
         case .leads: sheets = next.flatMap { name in Leads.split("\(name):0").map { [($0.way, Leads.style(name), Leads.split(said.next ?? said.item)?.sharps ?? 0, nil, nil)] } } ?? []
         case .transposing: settings.transposing.music = Set(course.swaps.of(settings.transposing.list).compactMap(Transposing.kind))
         case .byEar, .notes: deck = next.map { [$0] } ?? []

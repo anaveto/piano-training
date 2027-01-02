@@ -221,8 +221,7 @@ extension Course {
     /// again. What is the same exercise, only faster or slower, is no step.
     func say(_ level: Level, inKeys exercise: Exercise, _ key: Int) -> Said? {
         let item = "\(exercise.id):\(key)", speeds = Speeds.shared
-        guard exercise.level != nil, let (line, home) = place(item) else { return nil }
-        let own = steps(line, home), at = step(line, home), now = (own.indices.contains(at) && own[at].item == item ? own[at] : own.last { $0.item == item }!).target.level.rawValue
+        guard let now = Syllabus.Level.allCases.first(where: { $0.name == exercise.level })?.rawValue, let (line, home) = place(item) else { return nil }
         var said = Said(level: level, item: item)
         // Its own line goes on before the others.
         let all = ([line] + Syllabus.Line.allCases.filter { $0 != line && $0.suits(home) }).enumerated().flatMap { place, line in
@@ -251,9 +250,10 @@ extension Course {
         return said
     }
 
-    /// What the player asked for by a press, at the step where its line stands.
+    /// What the player asked for by a press: that step of its line, also where the same exercise as before, only faster, would stand before it.
     func turn(inKeys name: String, _ push: Push) -> Turn? {
-        guard goesByKeys, focus == nil || focus == Area.keys, let (line, key) = place(name), case let all = open(line, key, isAsked: true), !all.isEmpty, case let own = exercise(all, nil),
+        guard goesByKeys, focus == nil || focus == Area.keys, let (line, key) = place(name), case let there = open(line, key, isAsked: true), !there.isEmpty,
+              case let own = exercise(there.firstIndex { $0.name == name }.map { Array(there[$0...]) } ?? there, nil),
               let climb = Speeds.shared.climb(own.id, own.keys, start: start(own), most: own.goal, least: least, per: own.drill!.perBeat, reads: settings[practice: subject] != .off, push.once) else { return nil }
         return .climb(own, climb)
     }

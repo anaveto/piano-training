@@ -41,27 +41,27 @@ extension Course {
     private func isBegun(_ thing: String) -> Bool { things[thing]!.contains { self[$0].stage != .waiting } }
 
     /// In this session the player went past all that there is, in every area.
-    var isPassed: Bool { !climbs && !skipped.isEmpty && path.allSatisfy { skipped.contains($0) || isPast($0) } }
+    var isPassed: Bool { !climbs && !skipped.isEmpty && path.allSatisfy { skipped.contains($0) || isPast($0) || $0 == Finding.own && isPutAway($0) } }
 
     /// Its level was too easy: it does not come any more.
     func isPast(_ item: String) -> Bool { !passed.isEmpty && passed.contains(thing(item)) }
     /// It waits until something easier is known: what was too hard, and all that is as hard or harder and not known.
     func isHeld(_ item: String) -> Bool {
-        guard let wall, self[item].stage != .known, let level = levelOf[thing(item)] else { return false }
-        return level >= wall
+        guard let wall, self[item].stage != .known, case let own = thing(item), let level = levelOf[own] else { return false }
+        return level >= wall || held[own] != nil
     }
 
     /// What still waits: that for which it waited may be known by now, or gone with the settings.
     func look() {
         guard !climbs else { return }
         if !held.isEmpty { held = held.filter { place[$0.value] != nil && !isThere($0.value) } }
-        wall = held.keys.compactMap { levelOf[$0] }.min()
+        // Within the lowest level what is easier may stand beside it: then it waits by itself, with all that is above.
+        wall = held.compactMap { own, next in levelOf[own].map { $0 == levelOf[thing(next)] ? $0 + 1 : $0 } }.min()
     }
 
     /// The next level up or down from a thing, as its things with the best one first. Its own kind goes on as long as it has a step there, and the nearest other kind follows; a level that only another kind has is not passed over.
     private func steps(_ level: Level, from own: String) -> [String] {
-        let isUp = level == .easy, at = levelOf[own]!, kind = home(own), area = Set([kind])
-        let waited = isUp ? Set(held.filter { thing($0.value) == own }.keys) : []
+        let isUp = level == .easy, at = levelOf[own]!, kind = home(own), area = Set([kind]), waited = isUp ? waited(for: own) : []
         func isLike(_ thing: String) -> Bool {
             switch subject {
             // The book has each grade in every key; rows of single notes get longer.
@@ -70,13 +70,18 @@ extension Course {
             default: true
             }
         }
-        let all = ladder.filter { (isUp ? levelOf[$0]! > at : levelOf[$0]! < at) && !isElsewhere(home($0)) }
+        let all = ladder.filter { (isUp ? levelOf[$0]! > at || waited.contains($0) : levelOf[$0]! < at) && !isElsewhere(home($0)) }
         return all.map { thing -> (thing: String, turn: [Int]) in
             let far = abs(levelOf[thing]! - at), isSame = area.contains(home(thing)), by = isUp ? rank(thing) : -rank(thing)
             // One level farther in its own kind is as near as the next one in another.
             return (thing, [waited.contains(thing) ? 0 : 1, isSame ? max(1, far - 1) : far, isSame ? 0 : 1, far, isLike(thing) ? 0 : 1, passed.contains(thing) ? 1 : 0, isUp || isBegun(thing) ? 0 : 1, by])
         }.sorted { $0.turn.lexicographicallyPrecedes($1.turn) }.map(\.thing)
     }
+
+    /// Where no level is below, its own has easier things, too: the easiest one first.
+    private func easier(than own: String) -> [String] { ladder.filter { levelOf[$0] == levelOf[own] && rank($0) < rank(own) && !isElsewhere(home($0)) } }
+    /// What waits until this is known.
+    private func waited(for own: String) -> Set<String> { Set(held.filter { thing($0.value) == own }.keys) }
 
     /// The first of these things that can come. Automatic practice trains one area: where the next step stands in another one, it goes on there, if that is trained.
     private func step(_ level: Level, from item: String, _ all: [String]) -> String? {
@@ -114,7 +119,9 @@ extension Course {
         guard !climbs, !isPlacing, let all = things[own], let at = levelOf[own] else { return Said(level: level, item: item) }
         var said = Said(level: level, item: item)
         if level == .easy {
-            let next = steps(.easy, from: own), level = ladder.filter { levelOf[$0]! <= at && !isElsewhere(home($0)) }
+            // In the lowest level what was too hard after it is next: that, and what is harder than that, is not too easy.
+            let next = steps(.easy, from: own), end = waited(for: own).filter { levelOf[$0] == at }.map(rank).min() ?? .max
+            let level = ladder.filter { (levelOf[$0]! < at || levelOf[$0]! == at && rank($0) < end) && !isElsewhere(home($0)) }
             held = held.filter { levelOf[$0.key].map { $0 > at } == true }
             said.easier = pass(level) - 1
             look()
@@ -126,7 +133,7 @@ extension Course {
                 work(on: item)
             }
         } else {
-            said.next = step(.hard, from: item, steps(.hard, from: own))
+            said.next = step(.hard, from: item, steps(.hard, from: own)) ?? step(.hard, from: item, easier(than: own))
             if let next = said.next {
                 giveBack(item, all)
                 held[own] = next
@@ -148,8 +155,10 @@ extension Course {
     private func pass(_ all: [String]) -> Int {
         let new = all.filter { !passed.contains($0) && !things[$0]!.allSatisfy { self[$0].stage == .known } }.count
         for item in all.lazy.filter({ !self.passed.contains($0) }).flatMap({ self.things[$0]! }) {
+            // What was never played is only taken as known: should it come after all, then as something new, at the tempo at which it would have come.
             var state = self[item]
-            (state.stage, state.steps, state.misses, state.shown, state.isTaken) = (.known, max(state.steps, needed(item)), 0, true, nil)
+            (state.stage, state.steps, state.misses, state.isTaken) = (.known, max(state.steps, needed(item)), 0, isMet(state) ? nil : true)
+            state.shown = true
             (state.gap, state.due) = (max(state.gap, rule(item).days), Self.never)
             set(item, state)
         }
@@ -157,6 +166,8 @@ extension Course {
         skipped.formUnion(all.flatMap { things[$0]! })
         return new
     }
+    /// It was played or asked, and not only taken as learned.
+    func isMet(_ state: Item) -> Bool { state.shown && state.isTaken != true }
     /// A day that does not come.
     static let never = 1_000_000
 
@@ -287,7 +298,7 @@ extension Course {
     func isPast(_ exercise: Exercise) -> Bool { !passed.isEmpty && passed.contains(subject == .technique ? exercise.group : exercise.id) }
 
     /// How hard an exercise of Technique is, in whatever key: its scale, and what is done with it. In the path the frequent ones come first, whether they are harder or not.
-    private func height(ofGroup group: String) -> Double { Drill(group).map { max(0, $0.source.level + $0.level) } ?? 0 }
+    func height(ofGroup group: String) -> Double { Drill(group).map { max(0, $0.source.level + $0.level) } ?? 0 }
     func level(ofGroup group: String) -> Int { Int(min(Double(Self.topLevel), height(ofGroup: group))) }
 
     /// The next level of Technique up or down, in its own group as long as that has a step there; a passage goes its way one by one.
@@ -301,12 +312,15 @@ extension Course {
             return isUp ? all[(at + 1)...].first { $0.exercise.id != id && isOpen($0.exercise, $0.key) } : all[..<at].last { $0.exercise.id != id }
         }
         let at = self.level(ofGroup: own.exercise.group), family = Drill(own.exercise.group)?.family.rawValue, other = MusicKey(rawValue: own.key).relative.rawValue
-        let all = Drill.Family.allCases.map(\.rawValue).filter { focus == nil || $0 == focus || turnTo != nil }.enumerated().flatMap { place, part in exercises(in: part).enumerated().compactMap { rank, exercise -> (rung: Rung, turn: [Int], part: String)? in
+        let here = height(ofGroup: own.exercise.group)
+        // Where no level is below, its own has easier exercises, too: the easiest one comes.
+        func all(_ isLowest: Bool) -> [(rung: Rung, turn: [Int], part: String)] { Drill.Family.allCases.map(\.rawValue).filter { focus == nil || $0 == focus || turnTo != nil }.enumerated().flatMap { place, part in exercises(in: part).enumerated().compactMap { rank, exercise -> (rung: Rung, turn: [Int], part: String)? in
             let there = self.level(ofGroup: exercise.group), far = abs(there - at), isSame = part == family
-            guard isUp ? there > at : there < at, let key = exercise.keys.first(where: { $0 == own.key }) ?? exercise.keys.first(where: { $0 == other }) ?? exercise.keys.first, isUp ? isOpen(exercise, key) : held["\(exercise.id):\(key)"] == nil else { return nil }
+            guard isUp ? there > at : isLowest ? there == at && height(ofGroup: exercise.group) < here : there < at, let key = exercise.keys.first(where: { $0 == own.key }) ?? exercise.keys.first(where: { $0 == other }) ?? exercise.keys.first, isUp ? isOpen(exercise, key) : held["\(exercise.id):\(key)"] == nil else { return nil }
+            if isLowest { return (Rung(exercise: exercise, key: key), [Int(100 * height(ofGroup: exercise.group)), place, rank], part) }
             return (Rung(exercise: exercise, key: key), [isSame ? max(1, far - 1) : far, isSame ? 0 : 1, far, isUp || isBegun(exercise) ? 0 : 1, place, isUp ? rank : -rank], part)
-        } }.sorted { $0.turn.lexicographicallyPrecedes($1.turn) }
-        for next in all { if focus == nil || next.part == focus || turnTo?(next.part) == true { return next.rung } }
+        } }.sorted { $0.turn.lexicographicallyPrecedes($1.turn) } }
+        for next in isUp ? all(false) : all(false) + all(true) { if focus == nil || next.part == focus || turnTo?(next.part) == true { return next.rung } }
         return nil
     }
 
@@ -316,7 +330,10 @@ extension Course {
         let own = exercise.variation == "part" ? exercise.group : exercise.id
         return held.contains { name, other in
             guard let wall = rung(name), let first = rung(other), !isThere(first), first.exercise.id != own else { return false }
-            if subject == .technique { return level(ofGroup: exercise.group) >= level(ofGroup: wall.exercise.group) }
+            if subject == .technique {
+                let here = level(ofGroup: exercise.group), top = level(ofGroup: wall.exercise.group)
+                return here > top || here == top && (level(ofGroup: first.exercise.group) < top || height(ofGroup: exercise.group) >= height(ofGroup: wall.exercise.group))
+            }
             let all = passage(exercise.group).map(\.id)
             guard wall.exercise.group == exercise.group, let at = all.firstIndex(of: wall.exercise.id), let here = all.firstIndex(of: own) else { return false }
             return here >= at
@@ -336,10 +353,12 @@ extension Course {
             next = (subject == .technique ? exercises(in: part(of: "\(exercise.group):\(key)")) : passage(exercise.group)).first { $0.id == exercise.group }.map { Rung(exercise: $0, key: key) }
             next.map { speeds.rework($0.exercise.id, [$0.key]) }
         } else if level == .easy {
-            let at = self.level(ofGroup: exercise.group), all = subject == .technique ? Set(patterns.values.joined().filter { self.level(ofGroup: $0) <= at }) : [exercise.id]
+            let at = self.level(ofGroup: exercise.group), waited = held.filter { $0.value == own.name }.keys.sorted().compactMap(rung).first
+            // In the lowest level what was too hard after it is next: that, and what is harder than that, is not too easy.
+            let end = waited.flatMap { self.level(ofGroup: $0.exercise.group) == at ? height(ofGroup: $0.exercise.group) : nil } ?? .infinity
+            let all = subject == .technique ? Set(patterns.values.joined().filter { self.level(ofGroup: $0) < at || self.level(ofGroup: $0) == at && height(ofGroup: $0) < end }) : [exercise.id]
             said.easier = all.subtracting(passed).count - 1
             held = held.filter { rung($0.key).map { wall in subject == .technique ? self.level(ofGroup: wall.exercise.group) > at : wall.exercise.id != exercise.id } == true }
-            let waited = held.filter { $0.value == own.name }.keys.sorted().compactMap(rung).first
             passed.formUnion(all)
             next = waited.flatMap { isThere($0) || speeds.rests($0.exercise.id, $0.key) || isHeld($0.exercise, $0.key) ? nil : $0 } ?? step(.easy, from: own)
         } else {
@@ -441,7 +460,8 @@ extension Course {
     func words(_ said: Said, goesOn: Bool = false) -> String {
         let isEasy = said.level == .easy, next = said.next.map { "Next: \(title($0))" }, beside = said.beside.map { ". \(goesOn ? "Next" : isEasy ? "Harder" : "Easier"): \($0.title)" } ?? ""
         if subject == .keys, said.next == nil { return said.isAgain ? isEasy ? "Harder music from now on" : "Easier music from now on" : (isEasy ? "This is the hardest music there is" : "This is the easiest music there is") + beside }
-        let own = "“\(title(said.item))”"
+        // A song has its quotation marks.
+        let name = title(said.item), own = name.contains("“") ? name : "“\(name)”"
         guard let next else {
             return said.isAgain ? "\(own): \(isEasy ? "harder" : "easier") music comes" : isEasy ? "\(own) counts as known: it was the hardest here\(beside)" : "\(own) \(goesOn ? "waits" : isAtRest(said.item) ? "comes again tomorrow" : "begins anew"): nothing is easier here\(beside)"
         }
@@ -515,7 +535,9 @@ struct Swaps {
     /// All of its level goes with it: what is no harder than what was too easy, and what is no easier than what was too hard.
     @MainActor private mutating func leave(_ said: Said, _ course: Course, _ next: String?) {
         guard next != nil || said.level == .easy, let at = course.levelOf[course.thing(said.item)] else { return }
-        let all = course.ladder.filter { said.level == .easy ? course.levelOf[$0]! <= at : course.levelOf[$0]! >= at }
+        // Within the lowest level only the thing itself was too hard.
+        let isSame = said.next.map { course.levelOf[course.thing($0)] == at } ?? false
+        let all = course.ladder.filter { said.level == .easy ? course.levelOf[$0]! <= at : isSame ? course.levelOf[$0]! > at || $0 == course.thing(said.item) : course.levelOf[$0]! >= at }
         let names: [String] = switch course.subject {
         case .harmony, .solo, .leads, .chords, .mistakes, .byEar, .shift, .theory, .others: all
         case .notes: all.filter { !$0.hasPrefix("x") }

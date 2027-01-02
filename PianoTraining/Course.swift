@@ -709,6 +709,7 @@ final class Course {
     func begin(_ gaps: [Ability] = []) {
         (back, loudness, isBrought, swaps, skipped, self.gaps) = ([:], nil, false, Swaps(), [], gaps)
         putAwayLeft(until: today() - 1)
+        look()
         if subject == .shift {
             let now = Self.learned(file.deletingLastPathComponent())
             if now != learned {
@@ -1110,7 +1111,7 @@ final class Course {
     func work(on item: String) {
         guard place[item] != nil else { return }
         var state = self[item]
-        if state.stage != .waiting { state = Item(); state.shown = true }
+        if state.stage != .waiting { let isMet = isMet(state); state = Item(); state.shown = isMet }
         (state.stage, state.since, state.when, state.due) = (.learning, saved.asked, saved.asked, today())
         saved.items[item] = state
     }
@@ -1834,7 +1835,7 @@ extension Course {
     /// It was never played but in a check-up. What one took as learned without asking for it was not played either.
     func isUnplayed(_ id: String) -> Bool {
         let whole = String(id.prefix { $0 != "~" })
-        return !Speeds.shared.knows(pushed(id) ?? id) && !saved.items.contains { $0.value.shown && $0.value.isTaken != true && unit($0.key) == whole }
+        return !Speeds.shared.knows(pushed(id) ?? id) && !saved.items.contains { isMet($0.value) && unit($0.key) == whole }
     }
 
     /// Where an item stands whose speed is pushed.

@@ -44,7 +44,7 @@ import Testing
 
     /// The easiest exercise of Technique is too hard, again and again: it comes at its tempo each time, and does not rest.
     @Test func inTechniqueToo() throws {
-        let own = course(.technique, .byGroups), all = own.parts.flatMap(own.exercises), first = try #require(all.min { own.level(ofGroup: $0.group) < own.level(ofGroup: $1.group) }), key = first.keys[0]
+        let own = course(.technique, .byGroups), all = own.parts.flatMap(own.exercises), first = try #require(all.min { own.height(ofGroup: $0.group) < own.height(ofGroup: $1.group) }), key = first.keys[0]
         func tempo() throws -> Int { try #require(Speeds.shared.climb(first.id, [key], start: Int(own.start(first).rounded()), most: first.goal, limit: own.limit(first), least: own.least, per: own.per(first), reads: false, own.settings.push.once)).tempo }
         let before = try tempo()
         for _ in 0..<5 {
@@ -180,11 +180,11 @@ import Testing
         reader.stop()
     }
 
-    /// Chosen by hand there may be nothing easier: it comes again at the same tempo.
-    @Test(arguments: [(Subject.rhythm, #"{"autoRhythm":false}"#), (.harmony, #"{"autoHarmony":false,"harmony":{"isFree":false}}"#)]) func chosenByHand(_ subject: Subject, _ saved: String) throws {
+    /// Chosen by hand there may be nothing easier: it comes again at the same tempo. Up from there comes what was too hard, although it had its turn today.
+    @Test(arguments: [(Subject.rhythm, #"{"autoRhythm":false}"#), (.technique, #"{"autoTechnique":false}"#), (.harmony, #"{"autoHarmony":false,"harmony":{"isFree":false}}"#)]) func chosenByHand(_ subject: Subject, _ saved: String) throws {
         let own = try Sitting(subject, saved), reader = own.reader, first = try #require(reader.timing).tempo
-        for number in 1...12 {
-            reader.skip(.hard); own.hand.skipped()
+        for number in 1...15 {
+            reader.skip(number <= 12 ? .hard : .easy); own.hand.skipped()
             try #require(reader.phase == .playing, "nothing comes after \(number)")
             #expect(reader.timing?.tempo == first, "after \(number)")
         }

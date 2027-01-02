@@ -145,6 +145,15 @@ import Testing
         #expect(!own.isHeld(item))
     }
 
+    /// The lowest level has its easiest thing: one chord before two in turn. What was too hard is next after that, and does not count as known with it.
+    @Test(arguments: [(Subject.harmony, "I*2-V*2:root", "I*2:"), (.solo, "I*2-V*2:few", "I*2:"), (.rhythm, "quarters:2", "quarters:1")]) func withinTheLowestLevel(_ subject: Subject, _ thing: String, _ easiest: String) throws {
+        let own = course(subject), item = try #require(own.things[thing]?[0]), down = try #require(own.say(.hard, of: item).next)
+        #expect(own.thing(down).hasPrefix(easiest) && own.next() == down && own.isHeld(item), "\(down)")
+        #expect((0..<60).allSatisfy { _ in own.thing(own.next()) != thing })
+        let up = own.say(.easy, of: down)
+        #expect(up.next.map(own.thing) == thing && own.next() == up.next && own[item].stage != .known && own.isPast(down), "\(up)")
+    }
+
     /// Nothing is easier than the first level: it comes again in easier music, or begins anew, and nothing waits for good. The message names the training that is easier.
     @Test(arguments: paths) func nothingIsEasier(_ subject: Subject) {
         let own = course(subject), item = item(own, .first)
@@ -183,9 +192,11 @@ import Testing
             item = next
             row.append(self.level(own, item))
         }
-        #expect(zip(row, row.dropFirst()).allSatisfy { level == .easy ? $0 < $1 : $0 > $1 }, "\(row)")
-        #expect(row.count > 1 && row.count - 1 <= Course.topLevel + 1, "\(row)")
-        #expect(row.last == (level == .easy ? own.levelOf.values.max() : own.levelOf.values.min()), "\(row)")
+        // The last press of all may lead to the easiest thing within the lowest level.
+        let steps = level == .hard && row.count > 1 && row[row.count - 2] == row.last ? row.dropLast() : row
+        #expect(zip(steps, steps.dropFirst()).allSatisfy { level == .easy ? $0 < $1 : $0 > $1 }, "\(row)")
+        #expect(row.count > 1 && row.count - 1 <= Course.topLevel + 2, "\(row)")
+        #expect(level == .easy ? row.last == own.levelOf.values.max() : own.thing(item) == own.thing(self.item(own, .first)), "\(row), at last \(item)")
         #expect(level == .hard || own.path.allSatisfy { isKnown(own, $0) || $0 == Finding.own || [.leads, .transposing, .others, .spare].contains(subject) }, "something was left out")
     }
 
@@ -242,10 +253,17 @@ import Testing
         (.harmony, ["I*2:close", "I*2-IV*2:close", "I-V-vi-IV:close"]), (.harmony, ["I*2:position", "I-V-vi-IV:close", "iii7-VI7-ii7-V7:close"]),
         (.solo, ["I*2:tones", "I-V-vi-IV:tones", "iii7-VI7-ii7-V7:tones"]),
         (.rhythm, ["quarters:1", "eighths:1", "offbeats:1", "syncopes:1", "syncopes16:1"]), (.rhythm, ["dotted:1", "triplets:1", "duplets:1"]),
-        (.transposing, ["five:1", "five:2"]), (.leads, ["roots", "left"]), (.fingers, ["five:1", "turn:1"]), (.others, ["strict:1", "goesOn:1"]), (.mistakes, ["which", "place", "what"])]
+        (.theory, ["scale:major", "scale:dorian", "scale:altered"]), (.theory, ["scale:major", "scale:sixthDiminished"]), (.transposing, ["five:1", "five:2"]), (.leads, ["roots", "left"]), (.fingers, ["five:1", "turn:1"]), (.others, ["strict:1", "goesOn:1"]), (.mistakes, ["which", "place", "what"])]
     @Test(arguments: order) func fromEasyToHard(_ subject: Subject, _ things: [String]) {
         let own = course(subject), row = things.map { own.levelOf[$0] ?? unknown($0) }
         #expect(zip(row, row.dropFirst()).allSatisfy { $0 <= $1 } && row.first! < row.last!, "\(zip(things, row).map { "\($0) \($1)" })")
+    }
+
+    /// In the message a name stands in quotation marks, and a song, which has its own, not in two.
+    @Test func quotationMarksOnce() {
+        let own = course(.solo), all = own.ladder.map { own.words(Said(level: .easy, item: own.things[$0]![0])) }
+        #expect(!all.isEmpty && all.allSatisfy { $0.contains("“") && !$0.contains("““") && !$0.contains("””") }, "\(all.first { $0.contains("““") || $0.contains("””") } ?? "")")
+        #expect(own.ladder.contains { own.title(own.things[$0]![0]).contains("“") })
     }
 
     /// Three notes in a row were too hard: two; too easy: four.
@@ -267,11 +285,12 @@ import Testing
     @Test(arguments: paths) func neverTheWrongWay(_ subject: Subject) {
         let own = course(subject)
         for at in stride(from: 0, to: own.ladder.count, by: max(1, own.ladder.count / 25)) {
-            let item = own.things[own.ladder[at]]![0], here = level(own, item)
+            let item = own.things[own.ladder[at]]![0], here = level(own, item), easier = own.ladder[..<at].filter { own.levelOf[$0] == here }
             for level in Level.allCases {
                 let undo = own.wayBack(), next = own.say(level, of: item).next
-                if let next { #expect(level == .easy ? self.level(own, next) > here : self.level(own, next) < here, "\(level.rawValue): \(item), then \(next)") } else {
-                    #expect(!own.levelOf.values.contains { level == .easy ? $0 > here : $0 < here }, "\(level.rawValue): nothing after \(item)")
+                let isLast = !own.levelOf.values.contains { level == .easy ? $0 > here : $0 < here }
+                if let next { #expect(level == .easy ? self.level(own, next) > here : isLast ? own.thing(next) == easier.first : self.level(own, next) < here, "\(level.rawValue): \(item), then \(next)") } else {
+                    #expect(isLast && (level == .easy || easier.isEmpty), "\(level.rawValue): nothing after \(item)")
                 }
                 undo()
             }
@@ -322,14 +341,14 @@ import Testing
 
     /// From every exercise: always to another level, in the way that was asked for. The most frequent ones come first on the path, whether they are harder or not.
     @Test func techniqueNeverGoesTheWrongWay() {
-        let own = course(.technique), all = own.parts.flatMap(own.exercises), levels = Set(all.map { own.level(ofGroup: $0.group) })
+        let own = course(.technique), all = own.parts.flatMap(own.exercises), levels = Set(all.map { own.level(ofGroup: $0.group) }), lowest = all.map { own.height(ofGroup: $0.group) }.min()!
         func at(_ name: String) -> Int { own.level(ofGroup: name.split(separator: ":").dropLast().joined(separator: ":")) }
         for exercise in all {
             let here = own.level(ofGroup: exercise.group)
             for level in Level.allCases {
                 let undo = own.wayBack()
-                if let next = own.say(level, of: exercise, exercise.keys[0]).next { #expect(level == .easy ? at(next) > here : at(next) < here, "\(level.rawValue): \(exercise.id) \(here), then \(next) \(at(next))") } else {
-                    #expect(!levels.contains { level == .easy ? $0 > here : $0 < here }, "\(level.rawValue): nothing after \(exercise.id)")
+                if let next = own.say(level, of: exercise, exercise.keys[0]).next { #expect(level == .easy ? at(next) > here : at(next) < here || here == levels.min() && own.height(ofGroup: String(next[..<next.lastIndex(of: ":")!])) == lowest, "\(level.rawValue): \(exercise.id) \(here), then \(next) \(at(next))") } else {
+                    #expect(!levels.contains { level == .easy ? $0 > here : $0 < here } && (level == .easy || own.height(ofGroup: exercise.group) == lowest), "\(level.rawValue): nothing after \(exercise.id)")
                 }
                 undo()
             }
@@ -346,7 +365,7 @@ import Testing
             (exercise, key) = (other, climb.key)
             row.append(own.level(ofGroup: exercise.group))
         }
-        #expect(row.count > 2 && row.count - 1 <= Course.topLevel && row.last == own.level(ofGroup: (level == .easy ? all.last! : all.first!).group), "\(row)")
+        #expect(row.count > 2 && row.count - 1 <= Course.topLevel + 1 && row.last == own.level(ofGroup: (level == .easy ? all.last! : all.first!).group), "\(row)")
         guard level == .easy else { return }
         day(130, own)
         #expect(all.allSatisfy { !own.isOpen($0) })
