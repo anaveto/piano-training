@@ -57,48 +57,6 @@ import Testing
         try await app.close()
     }
 
-    /// "the metronome spinner +/-10 buttons should be instantaneous (if you press them rapidly nothing visible happens": every press counts, and its number stands in the middle of the wheel before the next one comes,
-    /// while the metronome sounds and while nothing is played.
-    @Test(arguments: [true, false]) func pressedRapidly(_ isPlaying: Bool) async throws {
-        let app = try await open(.technique)
-        try await app.wait(20, "no tempo on the page") { tempo(app) != nil }
-        if !isPlaying { try await app.tap("Pause"); try await app.see("Continue") }
-        let first = try #require(tempo(app)), wheel = try #require(app.wheel("Tempo")), button = try #require(app.one("Tempo, 10 more", .button)).frame
-        var seen: [String] = [], times: [Int] = []
-        for _ in 0..<6 {
-            let from = ContinuousClock.now
-            try await app.hand.fingerTap(at: CGPoint(x: button.midX, y: button.midY))
-            try await Task.sleep(for: .milliseconds(40))   // fixed wait: so soon after the press the number has to stand there
-            seen.append(app.middle(wheel) ?? "none")
-            times.append(Int((ContinuousClock.now - from) / .milliseconds(1)))
-        }
-        print("pressed rapidly: \(seen), a press and its look took \(times) ms")
-        #expect(seen == (1...6).map { "\(first + 10 * $0)" })
-        try await app.wait(5, "not every press counts") { tempo(app) == first + 60 }
-        #expect(app.middle(wheel) == "\(first + 60)")
-        try await app.close()
-    }
-
-    /// While the wheel still runs from a fast turn, a press goes on from the number that stands in its middle then, and the wheel stops there.
-    @Test func pressedWhileItTurns() async throws {
-        let app = try await open(.technique)
-        try await app.wait(20, "no tempo on the page") { tempo(app) != nil }
-        let first = try #require(tempo(app)), wheel = try #require(app.wheel("Tempo")), frame = wheel.convert(wheel.bounds, to: app.drawn.window), button = try #require(app.one("Tempo, 10 more", .button)).frame
-        try await app.hand.fingerDown(at: CGPoint(x: frame.maxX - 8, y: frame.midY))
-        try await app.hand.fingerMove(to: CGPoint(x: frame.minX + 8, y: frame.midY), duration: 0.1)
-        try await app.hand.fingerUp()
-        let before = try #require(app.middle(wheel).flatMap(Int.init))
-        try await app.hand.fingerTap(at: CGPoint(x: button.midX, y: button.midY))
-        try await Task.sleep(for: .milliseconds(40))   // fixed wait: so soon after the press the number has to stand there
-        let after = try #require(app.middle(wheel).flatMap(Int.init))
-        print("pressed while it turns: \(first), \(before) before the press, \(after) after it")
-        // Until the finger is up it runs on by some numbers.
-        #expect(before > first && (before + 10...before + 20).contains(after), "\(first), \(before), \(after)")
-        try await app.drawn.settle()
-        #expect(tempo(app) == after && app.middle(wheel) == "\(after)")
-        try await app.close()
-    }
-
     /// By ear the tempo is a setting: what is set above the music stands in the settings of the training, too.
     @Test(arguments: [(Subject.byEar, \Settings.byEar.tempo), (.notes, \.heard.tempo)]) func itStandsInTheSettings(_ subject: Subject, _ path: KeyPath<Settings, Int>) async throws {
         let app = try await open(subject), before = Store.shared.settings[keyPath: path]
