@@ -1,7 +1,9 @@
 import Testing
 
 /// "if you haven't actually played all of the notes in a free tempo section in order (potentially with incorrect notes in between)": when a round in free tempo was played through.
-struct InOrderTests {
+@MainActor struct InOrderTests {
+    init() { begin() }
+
     /// Notes that are numbered with their keys; those from 100 on are the left hand's.
     private func isThrough(_ steps: [[Int]], _ struck: [Int]) -> Bool {
         var order = InOrder(steps)
