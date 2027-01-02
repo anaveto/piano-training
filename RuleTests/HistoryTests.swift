@@ -362,6 +362,11 @@ import Testing
     @Test(arguments: [("reading", "gone:1-2"), ("passage", "a1c89365/1")]) func aPieceThatIsGoneIsNotCalledByItsNumber(_ kind: String, _ exercise: String) throws {
         #expect(HistoryThing(try only(reading(exercise, share: 1, kind: kind))).title == "A piece that is no longer in the app")
     }
+    /// Exercises of the book have a grade and a number there, and no piece.
+    @Test func anExerciseOfTheBookSaysWhichOneItWas() throws {
+        let thing = HistoryThing(try only(reading("2-36", key: 15, share: 1)))
+        #expect(thing.title == "Sight-Reading & Harmony" && thing.details.hasPrefix("Bach · grade 2, exercise 36"), "\(thing.title), \(thing.details)")
+    }
     /// Playing with others: the same piece again, with the same partner, and all of it.
     @Test(.enabled(if: Others.isThere, "this copy of the app has no music with a partner")) func aPieceWithAPartnerIsPlayedAgainAndInFull() throws {
         let piece = try #require(Duets.shared.pieces.first), desk = HistoryDesk(try only(reading("strict:1 w:\(piece.id):0", share: 0.5, kind: "others", #","title":"Somebody: A duet""#)), Player())
