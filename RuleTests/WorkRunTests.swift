@@ -78,9 +78,9 @@ import Testing
     /// "i got a sight reading free tempo session, pressed the middle pedal to unpause out of habit, and it skipped the entire session": at first, after one note and before the last one it pauses and goes on. Wrong keys between do not count against it.
     /// Once all was played it ends the round.
     @Test(arguments: freely) func thePedalEndsAFreeRoundOnlyOnceAllWasPlayed(_ own: Free) async throws {
-        let desk = try await opened(own), reader = try #require(desk.reader), round = reader.playing, count = try desk.moments
-        try #require(count > 1)
-        for played in [0, 1, count - 1] {
+        let desk = try await opened(own), reader = try #require(desk.reader), round = reader.playing, count = try desk.moments, last = try #require(desk.needed.last)
+        try #require(last > 0)
+        for played in [0, 1, last] {
             await desk.plays(played, slips: !own.isTapped)
             #expect(reader.asksDone && reader.awaitsNotes, "after \(played) of \(count)")
             desk.pedal()
@@ -97,8 +97,8 @@ import Testing
 
     /// "you haven't actually played all of the notes": one that was left out keeps it open, until it is played with all that come after it.
     @Test(arguments: freely.filter { !$0.isTapped }) func aNoteThatWasLeftOutKeepsItOpen(_ own: Free) async throws {
-        let desk = try await opened(own), reader = try #require(desk.reader), round = reader.playing, count = try desk.moments
-        await desk.plays(count, without: count / 2)
+        let desk = try await opened(own), reader = try #require(desk.reader), round = reader.playing, count = try desk.moments, needed = try desk.needed
+        await desk.plays(count, without: needed[needed.count / 2])
         #expect(reader.awaitsNotes)
         desk.pedal()
         #expect(!desk.run.running && !reader.passages[round].isDone)
@@ -422,10 +422,16 @@ import Testing
     }
 
     /// How many moments the round that stands there has, one after the other.
-    var moments: Int { get throws {
-        let own = try passage(), notes = own.piece.notes
-        return Set(notes.indices.filter { own.isPlayed($0) && notes[$0].key > 0 && notes[$0].end > notes[$0].start }.map { notes[$0].start }).count
+    var moments: Int { get throws { starts(of: try passage()) { _ in true }.count } }
+    /// Those of them that have a note that may not be left out, by their numbers.
+    var needed: [Int] { get throws {
+        let own = try passage(), all = starts(of: own) { _ in true }.sorted(), counted = starts(of: own) { own.spare?.counts($0) ?? true }
+        return all.indices.filter { counted.contains(all[$0]) }
     } }
+    private func starts(of own: Passage, _ isMeant: (Int) -> Bool) -> Set<Int> {
+        let notes = own.piece.notes
+        return Set(notes.indices.filter { own.isPlayed($0) && notes[$0].key > 0 && notes[$0].end > notes[$0].start && isMeant($0) }.map { notes[$0].start })
+    }
     /// Plays what comes in time with every third moment left out, until something is so; in free tempo nothing.
     func fails(until isSo: () -> Bool) async {
         hand?.change = { [unowned self] number, tick, _, hit in
@@ -437,10 +443,12 @@ import Testing
     /// Goes on with the round in free tempo until so many of its moments were played, and does not say that it is done. `slips`: a wrong key before each; `without`: this one is left out.
     func plays(_ count: Int, slips: Bool = false, without: Int? = nil) async {
         guard let hand, let reader, count > 0 else { return }
-        let round = reader.playing
+        let round = reader.playing, own = reader.passages[round], notes = own.piece.notes
         (hand.due, hand.ends, hand.slips) = (Clock.now, false, true)
-        hand.change = { _, _, _, hit in
+        hand.change = { _, tick, key, hit in
             if hand.free.next - 1 == without { return [] }
+            // What may be left out is left out: a bass note counts in any octave, and one of those could stand for it.
+            if let spare = own.spare, !notes.indices.contains(where: { notes[$0].start == tick && notes[$0].key + own.shift + own.lift == key && spare.counts($0) }) { return [] }
             return slips ? [Hit(key: hand.stranger(round), on: hit.on, off: hit.off), hit] : [hit]
         }
         await go(300) { hand.free.number == round && hand.free.next >= count }

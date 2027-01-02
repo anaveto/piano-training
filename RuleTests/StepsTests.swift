@@ -187,8 +187,8 @@ import Testing
     }
 
     /// The bars of a rhythm in real pieces have no climb of their own: no faster again on the day on which one was too fast.
-    @Test func rhythmsWithoutAClimb() {
-        let course = Course(.rhythm, Settings(), scratch.appending(path: UUID().uuidString)), item = "eighths:3"
+    @Test func rhythmsWithoutAClimb() throws {
+        let course = Course(.rhythm, Settings(), scratch.appending(path: UUID().uuidString)), item = try #require(course.path.first { $0.hasSuffix(":\(Rhythm.piece)") || $0.hasSuffix(":3") })
         func tempos(on day: Int, _ shares: [Double]) -> [Double] { course.today = { day }; return shares.map { course.played(rhythm: item, share: $0, staves: [$0, $0], alone: false); return course.tempo(rhythm: item) } }
         let first = tempos(on: 1, [1, 0.3, 1]), next = tempos(on: 2, [1])
         #expect(first[1] < first[0] && first[2] == first[1] && next[0] > first[2], "\(first) \(next)")

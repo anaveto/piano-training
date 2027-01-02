@@ -578,8 +578,8 @@ import Testing
         #expect(course.strength(part) > 0)
     }
 
-    /// Where the progressions before went below the first tempo, a new one begins below what was clean there: failed at 60 they were put away clean at 20 or at 40. None has its turn in two keys on a day.
-    @Test(arguments: [(30, 16), (50, 32), (100, 60)]) func aNewProgressionBeginsWhereOthersWereClean(_ clean: Int, _ wanted: Int) throws {
+    /// Where the progressions before went below the first tempo, a new one begins below what was clean there: failed at 60 they were put away clean at 20 or at 40. 20 is the slowest that there is. None has its turn in two keys on a day.
+    @Test(arguments: [(30, 20), (50, 32), (100, 60)]) func aNewProgressionBeginsWhereOthersWereClean(_ clean: Int, _ wanted: Int) throws {
         begin()
         var settings = Settings(); settings.harmony.isFree = false
         let course = Course(.harmony, settings, scratch.appending(path: UUID().uuidString)), push = settings.push
@@ -597,7 +597,7 @@ import Testing
         course.climbed(harmony: groups[0], climb)
         #expect(course.climb(harmony: groups[0]) == nil)
         let reached = Double(try #require(climb.fastest))
-        #expect(abs(course.tempo(harmony: groups[1]) - min(60, 0.8 * reached)) < 0.01 && abs(course.tempo(harmony: groups[1]) - Double(wanted)) < 5, "\(reached)")
+        #expect(abs(course.tempo(harmony: groups[1]) - max(20, min(60, 0.8 * reached))) < 0.01 && abs(course.tempo(harmony: groups[1]) - Double(wanted)) < 5, "\(reached)")
     }
 
     /// In free tempo there is nothing to put away: so many progressions come in a row as are set, as questions do. What was right counts for their skill, and then the session is over.

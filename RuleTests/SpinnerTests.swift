@@ -89,7 +89,7 @@ import Testing
                 seen.insert(line.name)
                 let ways = line.row is Tempo ? [1, 2, 4] : (line.row as? Number)?.stops?.ways ?? (line.row as? Limit).flatMap { $0.spins ? $0.spinner.stops.ways : nil }
                 // By how much a tempo changes is none itself: of 50 at the most, two presses of 40 do not fit.
-                if ways != (line.name.hasSuffix("tempo change") ? [1, 2] : [1, 2, 4]) { wrong.append("\(change.page): \(line.name) \(ways ?? [])") }
+                if ways != (line.name.hasSuffix("tempo change") || line.name.hasSuffix(" by") ? [1, 2] : [1, 2, 4]) { wrong.append("\(change.page): \(line.name) \(ways ?? [])") }
             }
         }
         #expect(seen.isSuperset(of: ["Tempo", "Slowest tempo", "Goal tempo for rhythms"]), "\(seen.sorted())")
