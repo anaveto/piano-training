@@ -6,11 +6,12 @@ import Testing
 @MainActor @Suite(.serialized) struct ScrollingTests {
     init() { Drawn.step("silent") }
 
-    /// Lines of three heights with the music at one of them, as all pages of music have them; `taps`: what reached the page under the finger.
+    /// Lines of three heights with the music at one of them, as all pages of music have them; `taps`: what reached the page under the finger; `tops`: where the layout has put each line. Of a line that is half over the upper edge the snapshot told 0 where it was drawn at 26.
     @Observable final class Music {
         var now = 5
         var count = 40
         var taps = 0
+        @ObservationIgnored var tops: [Int: CGFloat] = [:]
     }
     private struct Page: View {
         static let heights = [90.0, 140, 110]
@@ -19,6 +20,8 @@ import Testing
         var body: some View {
             Lines(top: music.now, end: min(music.count, music.now + 9), now: music.now, count: music.count, seconds: 0.2, high: { Self.heights[$0 % 3] }) { line in
                 Text("Line \(line)").frame(maxWidth: .infinity).frame(height: Self.heights[line % 3], alignment: .top).background(line % 2 == 0 ? Color.card : Color.paper)
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { music.tops[line] = $0 }
+                    .onDisappear { music.tops[line] = nil }
             }
             .frame(width: size.width, height: size.height).clipped().contentShape(.rect)
             .onTapGesture { music.taps += 1 }
@@ -38,9 +41,12 @@ import Testing
     }
     private func place(_ app: Visit, _ line: Int) -> CGFloat? { app.everything.first { $0.label == "Line \(line)" }?.frame.minY }
     /// Each line stands right under the one before, whichever are seen.
-    private func isWhole(_ app: Visit) -> Bool {
-        let all = app.all.compactMap { own in own.label.flatMap { $0.hasPrefix("Line ") ? Int($0.dropFirst(5)) : nil }.map { (line: $0, y: own.frame.minY) } }.sorted { $0.line < $1.line }
-        return all.count > 1 && zip(all, all.dropFirst()).allSatisfy { $1.line == $0.line + 1 && abs($1.y - $0.y - Page.heights[$0.line % 3]) < 1 }
+    private func isWhole(_ app: Visit, _ music: Music) -> Bool {
+        let all = app.all.compactMap { own in own.label.flatMap { $0.hasPrefix("Line ") ? Int($0.dropFirst(5)) : nil } }.sorted()
+        return all.count > 1 && zip(all, all.dropFirst()).allSatisfy { one, next in
+            guard let y = music.tops[one], let under = music.tops[next] else { return false }
+            return next == one + 1 && abs(under - y - Page.heights[one % 3]) < 1
+        }
     }
 
     /// The lines go with the finger, back and ahead, and the next line that is played stands at the top as ever.
@@ -50,28 +56,30 @@ import Testing
         let now = try #require(place(app, 6)) - Page.heights[2] - top
         // The first few points say whether it is a tap.
         #expect(now * points > 0 && abs(now) <= 151 && abs(now) > 120, "drawn by \(points), the lines went by \(now)")
-        #expect(isWhole(app), "\(app.all.compactMap(\.label))")
+        #expect(isWhole(app, music), "\(app.all.compactMap(\.label))")
         #expect(music.taps == 0)
         try await Task.sleep(for: .seconds(1))   // fixed wait: long enough for the page to go back by itself, which it may not
         #expect(try #require(place(app, 6)) - Page.heights[2] - top == now)
         music.now = 6
         try await app.wait(3, "the music takes the page back") { place(app, 6).map { abs($0 - top) < 0.5 } == true }
-        #expect(isWhole(app))
+        #expect(isWhole(app, music))
         try await app.close()
     }
 
     /// Back to the first line and ahead to the last one, far more than a page away, and from there back to the music.
-    @Test(arguments: sizes) func toBothEnds(_ size: CGSize) async throws {
-        let music = Music(), (app, top) = try await open(music, size), bottom = top + size.height
-        music.now = 20
-        try await app.wait(3, "line 20") { place(app, 20).map { abs($0 - top) < 0.5 } == true }
-        for (points, line, isThere) in [(900.0, 0, { abs(place(app, 0)! - top) < 1 }), (-900, 39, { abs(place(app, 39)! + Page.heights[0] - bottom) < 1 })] as [(Double, Int, () -> Bool)] {
-            for _ in 0..<40 { if app.one("Line \(line)") != nil, isThere() { break }; try await draw(app, points, size) }
-            #expect(app.one("Line \(line)") != nil && isThere() && isWhole(app), "\(app.all.compactMap(\.label))")
+    @Test(arguments: zip(sizes, [40, 26, 14])) func toBothEnds(_ size: CGSize, _ count: Int) async throws {
+        let music = Music(), (app, top) = try await open(music, size), bottom = top + size.height, middle = count / 2, last = count - 1
+        (music.now, music.count) = (middle, count)
+        try await app.wait(3, "line \(middle)") { place(app, middle).map { abs($0 - top) < 0.5 } == true }
+        for (points, line, isThere) in [(900.0, 0, { place(app, 0).map { abs($0 - top) < 1 } == true }), (-900, last, { place(app, last).map { abs($0 + Page.heights[last % 3] - bottom) < 1 } == true })] as [(Double, Int, () -> Bool)] {
+            for _ in 0..<12 { if isThere() { break }; try await draw(app, points, size) }
+            // After so quick a finger it glides past its end and comes back.
+            try await app.wait(3, "the page rests with line \(line) at its edge") { isThere() && isWhole(app, music) }
+            #expect(isWhole(app, music), "line \(line) at \(place(app, line) ?? .nan), the page from \(top) to \(bottom): \(app.all.map { "\($0.label ?? "") at \($0.frame.minY)" }), laid out at \(music.tops.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" })")
         }
-        music.now = 21
-        try await app.wait(3, "the music takes the page back") { place(app, 21).map { abs($0 - top) < 0.5 } == true }
-        #expect(isWhole(app))
+        music.now = middle + 1
+        try await app.wait(3, "the music takes the page back") { place(app, middle + 1).map { abs($0 - top) < 0.5 } == true }
+        #expect(isWhole(app, music))
         try await app.close()
     }
 
@@ -108,12 +116,13 @@ import Testing
     /// Lines that are taken off the page while it is drawn to them leave no empty page.
     @Test func linesThatGo() async throws {
         let size = Self.sizes[0], music = Music(), (app, top) = try await open(music, size)
-        // By 21 lines.
+        // So quick a finger lets the page glide: how far is the system's own.
         for _ in 0..<3 { try await draw(app, -800, size) }
-        #expect(app.one("Line 28") != nil && app.one("Line 9") == nil, "\(app.all.compactMap(\.label))")
+        let seen = app.all.compactMap(\.label).filter { $0.hasPrefix("Line ") }.compactMap { Int($0.dropFirst(5)) }
+        #expect(seen.min().map { $0 > 9 } == true, "\(seen)")
         music.count = 9
         try await app.wait(3, "the line that is played") { place(app, 5).map { abs($0 - top) < 0.5 } == true }
-        #expect(isWhole(app))
+        #expect(isWhole(app, music))
         try await app.close()
     }
 
