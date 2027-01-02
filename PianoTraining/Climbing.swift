@@ -372,12 +372,12 @@ extension Course {
     /// It was put away for today.
     func climbed(rhythm item: String, _ climb: Climb) {
         let steps = Rhythm.steps(item), step = step(rhythm: item), next = step.map { $0 + (climb.isLearned ? 1 : 0) }
-        putAway(item, Self.id(rhythm: item), goal(rhythm: item), among: Rhythm.places(Self.split(form: item).item), steps: step.flatMap { step in next.map { (step, $0, steps) } })
+        putAway(item, Self.id(rhythm: item), goal(rhythm: item), among: Rhythm.places(Self.split(form: item).item), steps: step.flatMap { step in next.map { (step, $0, steps) } }, isLearned: climb.isLearned)
         // After the last step mixed bars come until they were perfect once at the full tempo, and then others.
         if step == nil, !steps.isEmpty, climb.isLearned { Speeds.shared.learned(bars: item) }
     }
-    /// How far it is by its speed. `among`: so many places of it can go wrong, where its notes are others each time. `steps`: the step of a rhythm that was played, the one that comes next, and all of them.
-    private func putAway(_ item: String, _ id: String, _ goal: Int, among: Int? = nil, steps: (step: Int, next: Int, all: [Rhythm.Step])? = nil) {
+    /// How far it is by its speed. `isLearned`: today it was clean at the tempo that is wanted; a day of few slips leaves that tempo to it, and its bars stay. `among`: so many places of it can go wrong, where its notes are others each time. `steps`: the step of a rhythm that was played, the one that comes next, and all of them.
+    private func putAway(_ item: String, _ id: String, _ goal: Int, among: Int? = nil, steps: (step: Int, next: Int, all: [Rhythm.Step])? = nil, isLearned: Bool = true) {
         let rule = rule, speeds = Speeds.shared, hasMore = steps.map { $0.next < $0.all.count } ?? false
         // It is not done before its last step is learned.
         speeds.settle(id, [0], goal: Int((0.99 * Double(goal)).rounded(.down)), days: hasMore ? nil : settings.goalDays, gaps: (rule.days, rule.gap), stuck: (settings.stuckTurns, settings.stuckDays))
@@ -393,7 +393,7 @@ extension Course {
         if let steps, steps.next > steps.step {
             if hasMore, steps.all[steps.next] == .swung, let own = speeds.bars[item] { speeds.keep(own.swung(steps.next), of: item) } else { speeds.learned(bars: item) }
             speeds.learned(step: steps.step, of: id, isLast: !hasMore)
-        } else if steps == nil, record.isDone { speeds.learned(bars: item) }
+        } else if steps == nil, record.isDone, isLearned { speeds.learned(bars: item) }
         turnsDone += 1
         log.notice("put away \(id, privacy: .public): \(tempo) of \(goal)\(steps.map { ", step \($0.step + 1) of \($0.all.count)\($0.next == $0.step ? "" : " learned")" } ?? "", privacy: .public); \(record.account(self.today()), privacy: .public)")
     }
