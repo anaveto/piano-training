@@ -7,6 +7,11 @@ HERE = pathlib.Path(__file__).resolve().parent
 MAIN = '''import Foundation
 steady()
 let kept = UserDefaults.standard
+if CommandLine.arguments.last == "leave" {
+    atexit { print("taken apart") }
+    print(NSHomeDirectory())
+    leave(3)
+}
 print("kept before:", kept.stringArray(forKey: "tunes") ?? [])
 kept.set((kept.stringArray(forKey: "tunes") ?? []) + ["a tune"], forKey: "tunes")
 print("draws:", (0..<3).map { _ in Int.random(in: 0..<1000) }, "order:", Array(Set(["c", "d", "e", "f", "g", "a", "b"])))
@@ -57,6 +62,13 @@ class Steady(unittest.TestCase):
             (pathlib.Path(home) / "mine").write_text("mine")
             self.told(CFFIXED_USER_HOME=home)
             self.assertEqual((pathlib.Path(home) / "mine").read_text(), "mine")
+
+    def test_it_ends_before_anything_is_taken_apart(self):
+        done = subprocess.run([self.program, "leave"], capture_output=True, text=True)
+        self.assertEqual((done.returncode, done.stderr), (3, ""))
+        home, = done.stdout.splitlines()
+        self.assertIn("steady-home-", home)
+        self.assertFalse(os.path.exists(home))
 
     def test_other_draws_on_wish(self):
         self.assertNotEqual(self.told(DRAW="2")[1], self.told()[1])

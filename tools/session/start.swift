@@ -4,7 +4,7 @@ import Foundation
 /// `CommandLine` and `Bundle` go before those of Swift and of Foundation, so `CommandLine.arguments[1]` is written as ever. tools/start_test.py starts every program in each wrong way.
 func stop(_ why: String) -> Never {
     print("BAD  wrong start: \(why). How it is started: the first lines of its file in tools/")
-    exit(2)
+    leave(2)
 }
 /// `cases`: how many were looked at. Where a word chooses the part, one that names none would run nothing, and pass.
 func needs(_ cases: Int) { if cases == 0 { stop("no part is named “\(CommandLine.arguments.dropFirst().joined(separator: " "))”") } }
@@ -121,7 +121,7 @@ enum Bundle {
         try? files.removeItem(at: folder)
         guard let all = try? files.contentsOfDirectory(at: app, includingPropertiesForKeys: nil), (try? files.createDirectory(at: folder, withIntermediateDirectories: true)) != nil else { stop("the tree that it was built in is gone: \(tree.path)") }
         for one in all.filter({ $0.pathExtension != "swift" }) + [tree.appending(path: "Verovio/data")] { try? files.createSymbolicLink(at: folder.appending(path: one.lastPathComponent), withDestinationURL: one) }
-        atexit { try? FileManager.default.removeItem(at: FileManager.default.temporaryDirectory.appending(path: "steady-files-\(getpid())")) }
+        leaving.append { try? FileManager.default.removeItem(at: FileManager.default.temporaryDirectory.appending(path: "steady-files-\(getpid())")) }
         let own = Foundation.Bundle(url: folder)!
         guard own.url(forResource: "Bravura", withExtension: "otf") != nil else { stop("the app's files are not in \(app.path)") }
         // The music is not in the public repository: without it the first look at an exercise would end in a crash.
