@@ -50,7 +50,7 @@ import Testing
     }
 
     /// What is read or measured beside everything else says so whenever it is done: before or after a page's own lines, by chance.
-    private static let beside = #/ log [\d.]+ (list of pieces: |how far \d+ extracts go: |phrases of \d+ tunes ready |\d+ tunes read in |\d+ extracts of \d+ pieces in |\d+ of \d+ .* lie on .*, found in )/#
+    private static let beside = #/ log [\d.]+ (list of pieces: |how far \d+ extracts go: |phrases of \d+ tunes ready |\d+ tunes read in |\d+ extracts of \d+ pieces in |\d+ of \d+ .* lie on .*, found in |a new table of \d{4,} books: )/#
 
     /// Without what differs from run to run or from Mac to Mac: names that are drawn, the time that the Mac took, how much music the app has.
     private func plain() -> [String] {

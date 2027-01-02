@@ -5,6 +5,20 @@ import Testing
 @MainActor struct NoticesTests {
     init() { begin() }
 
+    /// What one test leaves of the messages that the whole app shares, one that holds the work and one that waits behind it, is gone in the next: a kept text had it in one run and not in the other (2 January 2027).
+    @Test func nothingIsLeftOfTheTestBefore() throws {
+        let all = Notices.shared
+        (all.settings.noticeHolds, all.breakAfter, all.isAtWork) = (true, 25, true)
+        all.practised(3600, now: .now)
+        for id in ["first", "second"] { all.add(.init(id: id, text: "Something is due")) }
+        all.gap(breakAfter: 0)
+        try #require(all.open?.id == "first" && all.holds)
+        begin()
+        #expect(all.open == nil && !all.holds && !all.settings.noticeHolds && all.breakAfter == 0 && !all.isAtWork)
+        for _ in 1...3 { all.gap(breakAfter: 1) }
+        #expect(all.open == nil, "\(all.open?.text ?? "")")
+    }
+
     /// One notice that stands there, as a pop-up that waits or at the upper edge.
     private func notices(_ button: String?, waits: Bool, _ action: @escaping () -> Void = {}) -> Notices {
         let notices = Notices()

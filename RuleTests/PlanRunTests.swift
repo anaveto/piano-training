@@ -15,7 +15,6 @@ import Testing
         Speeds.shared = Speeds(isKept: false)
         Returning.shared = Returning(isKept: false)
         Shades.shared = Shades(isKept: false)
-        Notices.shared.dismiss()
     }
 
     /// Long words stand there once, and after that by their number.
@@ -634,7 +633,7 @@ import Testing
         try run.compare("plan home screen")
     }
 
-    @Test func theStartPages() throws {
+    @Test func theStartPages() async throws {
         var run = WholeRun()
         func state(_ own: StartState) -> String { "\(own.isEmpty ? "empty" : "open") \(own.note ?? "-")" }
         let hand = #""autoSolo":false,"autoHarmony":false,"autoRhythm":false,"autoTechnique":false"#
@@ -642,6 +641,7 @@ import Testing
                    #"{\#(hand),"harmony":{"isFree":false,"voicings":[]},"rhythm":{"skills":[]},"technique":{"materials":[]}}"#, #"{\#(hand),"harmony":{"isFree":true,"progressions":[]},"rhythm":{"on":"Scales","keys":[]},"technique":{"isFree":true,"keys":[]}}"#, #"{"technique":{"chosen":true,"materials":["major"],"forms":["Scale or arpeggio"],"keys":[7]}}"#]
         for saved in all {
             let settings = try Settings(saved: Data(saved.utf8)), course = Course(.technique, settings, scratch.appending(path: UUID().uuidString))
+            await known(settings)
             for day in 0..<3 {
                 Today.held = Self.noon + Double(day) * 86400
                 run.say("\(saved), \(day): improvisation \(state(settings.soloStart)), progressions \(state(settings.harmonyStart)), rhythm \(state(settings.rhythmStart)), technique \(state(settings.techniqueStart(course))), fastest \(settings.fastest ?? "-")")
@@ -660,6 +660,7 @@ import Testing
         let statistics = Statistics(scratch.appending(path: UUID().uuidString))
         for saved in [#"{"keyCount":25,"mostKeys":25,"technique":{"chosen":true,"materials":["major"],"forms":["Scale or arpeggio"],"keys":[9]}}"#, "{}"] { for subject in [Subject.technique, .keys, .theory] {
             let settings = try Settings(saved: Data(saved.utf8)), course = Course(subject, settings, scratch.appending(path: UUID().uuidString))
+            await known(settings)
             for isEmpty in [false, true] { let page = StartPage(course: course, settings: settings, statistics: statistics, isEmpty: isEmpty); run.say("\(saved) \(subject.rawValue): off \(page.isOff), lacks \(page.lacks ?? "-"), levels \(page.levels != nil), errors \(page.hasErrors)") }
             statistics.begin(.theory); statistics.add(.theory, [("above:u4", false)])
         } }

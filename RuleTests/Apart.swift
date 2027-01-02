@@ -68,6 +68,19 @@ extension Date {
     (EarMusic.shared, EarMusic.readsBeside) = (EarMusic(), false)
     PageDrawing.runs = { $0() }
     Library.given = nil
+    noNotices()
+}
+
+/// No message stands or waits of the test before, and none of its practice counts towards a break.
+@MainActor func noNotices() {
+    let all = Notices.shared
+    repeat {
+        all.dismiss()
+        // The first place after one that held the work brings none.
+        all.gap(breakAfter: 0, now: .distantFuture)
+        all.gap(breakAfter: 0, now: .distantFuture)
+    } while all.open != nil
+    (all.settings, all.breakAfter, all.isAtWork) = (Settings(), 0, false)
 }
 
 /// What the bundle of the tests lacks. Without it every sheet is empty, and the first test that takes its first row would end the program without a word (31 December 2026).

@@ -396,13 +396,8 @@ import Testing
     var around: WorkRun.Around
 
     init(_ settings: Settings, _ practice: Practice? = nil, _ first: (inout WorkRun.Around, Stand) -> Void = { _, _ in }) {
-        // Nothing is left of the test before.
-        repeat {
-            Notices.shared.dismiss()
-            Notices.shared.gap(breakAfter: 0)
-            Notices.shared.gap(breakAfter: 0)
-        } while Notices.shared.open != nil
-        (Notices.shared.settings, Notices.shared.breakAfter, Notices.shared.isAtWork) = (settings, 0, false)
+        noNotices()
+        Notices.shared.settings = settings
         let stand = Stand(Course(.technique, settings, scratch.appending(path: UUID().uuidString)))
         self.stand = stand
         run = WorkRun(waiting: settings.waitForPedal)
