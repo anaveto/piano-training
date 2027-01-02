@@ -247,7 +247,7 @@ final class RapidTrainer {
         book()
         run {
             try await pause(self.own.nextAfter)
-            self.early = isPlayed ? -.infinity : now + Hands.reaction
+            self.early = isPlayed ? -.infinity : now + KeysDown.reaction
             self.ask()
         }
     }

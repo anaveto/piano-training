@@ -259,7 +259,7 @@ final class Asker {
     @ObservationIgnored private var sounds: Task<Void, Never>?
     /// When the keyboard's turn began; nothing once the first answer was given. And when a key came down or went up last.
     @ObservationIgnored private var asked: Double?
-    @ObservationIgnored private var hands = Hands()
+    @ObservationIgnored private var hands = KeysDown()
     @ObservationIgnored private let counts = AfterPicture()
     /// An answer stood there and was not played: until then a key belongs to it, and not to the question that came.
     @ObservationIgnored private var early = -Double.infinity
@@ -355,7 +355,7 @@ final class Asker {
         take(settings)
         log.notice("\(self.course.subject.rawValue) starts")
         course.skipped.subtract(missing)
-        (hands, missing) = (Hands(), [])
+        (hands, missing) = (KeysDown(), [])
         (phase, incorrect, isTurned, isNew, helps, question, attempt, done) = (.playing, false, false, false, false, kept?.question, nil, 0)
         (taken, given, isFound, tried) = (nil, nil, false, [])
         // The settings may still be changing.
@@ -1060,7 +1060,7 @@ final class Asker {
 
     private func ask(_ again: (question: Question, isNew: Bool, helps: Bool, misses: Int, isCounted: Bool)? = nil, item given: String? = nil) async throws {
         counts.settle()
-        early = phase == .told || phase == .shown && (incorrect || isPassed) ? now + Hands.reaction : -.infinity
+        early = phase == .told || phase == .shown && (incorrect || isPassed) ? now + KeysDown.reaction : -.infinity
         (kept, wasHeard, isFound, tried, wasTold) = (nil, false, false, [], false)
         if let again {
             log.notice("the open question once more")

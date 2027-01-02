@@ -11,7 +11,7 @@ final class EarTrainer: Asking {
     private(set) var part = Part.notes
     @ObservationIgnored private var drew = Part.notes
     @ObservationIgnored private var row: Question?
-    @ObservationIgnored private var hands = Hands()
+    @ObservationIgnored private var hands = KeysDown()
     /// A row was played: what it brought stands there until the next question.
     @ObservationIgnored private var next: Task<Void, Never>?
     var isNotes: Bool { part == .notes }

@@ -65,7 +65,7 @@ final class Trainer {
     @ObservationIgnored private var misses = 0
     /// From a wrong answer until the question is heard again: what is right counts at once, and what is wrong is no further mistake.
     @ObservationIgnored private var searches = false
-    @ObservationIgnored private var hands = Hands()
+    @ObservationIgnored private var hands = KeysDown()
     @ObservationIgnored private let counts = AfterPicture()
     /// Until then a key belongs to the answer that stood there before.
     @ObservationIgnored private var early = -Double.infinity
@@ -556,12 +556,12 @@ final class Trainer {
             return stop()
         }
         kept = nil
-        early = phase == .told || phase == .shown && tries.isEmpty ? now + Hands.reaction : -.infinity
+        early = phase == .told || phase == .shown && tries.isEmpty ? now + KeysDown.reaction : -.infinity
         phase = .playing
         (strokes, given) = ([], nil)
         (incorrect, isShifted, isApart, isNamed, tries) = (false, false, false, false, [])
         // One that comes once more had a wrong answer before: this is its second try.
-        (misses, searches, hands) = (again?.isCounted == true ? 1 : 0, false, Hands())
+        (misses, searches, hands) = (again?.isCounted == true ? 1 : 0, false, KeysDown())
         row = next
         all = []
         log.notice("question \(self.question, privacy: .public)\(self.isNew ? " new" : "", privacy: .public) \(self.row.item, privacy: .public)")
@@ -1036,7 +1036,7 @@ final class ChordTrainer {
             brought = nil
             write(other: true)
         }
-        early = correct != true && !answer.isEmpty ? now + Hands.reaction : -.infinity
+        early = correct != true && !answer.isEmpty ? now + KeysDown.reaction : -.infinity
         (correct, isTurned) = (nil, false)
         (answer, given) = ([], nil)
         pressed = false
@@ -1119,7 +1119,7 @@ var now: Double { Clock.now }
 }
 
 /// The keys that are down, and when one of them moved last.
-struct Hands {
+struct KeysDown {
     /// Nobody answers a question sooner than this after it came: the fastest right answers took 0.36 s. A key within it, after an answer that stood there and was not played, belongs to that one.
     static let reaction = 0.25
     private(set) var down: Set<Int> = [], moved = -Double.infinity
@@ -1130,7 +1130,7 @@ struct Hands {
 }
 
 /// Until so many seconds have gone by since the last key was let go, or since `time`.
-@MainActor func restAfterKeys(_ seconds: Double, from time: Double = -.infinity, _ hands: () -> Hands) async throws {
+@MainActor func restAfterKeys(_ seconds: Double, from time: Double = -.infinity, _ hands: () -> KeysDown) async throws {
     while case let own = hands(), case let left = max(own.moved, time) + seconds - now, !own.down.isEmpty || left > 0.001 { try await pause(max(0.02, left)) }
 }
 
