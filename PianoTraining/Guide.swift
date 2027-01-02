@@ -300,7 +300,8 @@ struct Guide: Equatable {
                     "“Swing” over the music": facts.isSwung ? swing : nil,
                     "What counts": facts.waits ? "Right notes. " + colours : "The right keys, on the beat, held as long as written, and played evenly: each note is compared with its neighbours in time, as in an exercise. " + colours,
                     "How fast": facts.waits && !facts.isPractice ? nil : "It begins at the tempo of the piece. The goal is a fifth more: from 120 beats a minute it goes up to \(Figures.goal(120)).",
-                    "How it goes on": (facts.waits && !facts.isPractice ? "" : climb(settings) + " The next time it is the turn of this pattern, the same bars come again, until they are done. ") + "Then other bars come; as they go well, the next ones are harder."])
+                    "How it goes on": facts.waits && !facts.isPractice ? "Each piece has other bars with this pattern; as they go well, the next ones are harder."
+                        : climb(settings) + " The next time it is the turn of this pattern, the same bars come again, until they are done. Then other bars come; as they go well, the next ones are harder."])
             }
             let page: String? = !facts.isNamed && (settings.autoTechnique || settings.technique.page == .notes) ? nil
                 : "The exercise named above the staves. Its notes are hidden and appear bar by bar once you have played them" + (!settings.autoTechnique && settings.technique.page == .nothing ? "; the next key comes by itself, in the chosen order." : ".")
