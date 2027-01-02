@@ -28,6 +28,8 @@ import Testing
         Made.begin()
         Made.piece(60)
         let app = try await Visit("{}", isLow ? CGSize(width: 800, height: 820) : Drawn.upright)
+        // On a low page the card lies under the lower edge.
+        try await app.scroll(to: "Learn a piece")
         try await app.tap("Learn a piece")
         try await app.scroll(to: "Little tune", begins: true)
         try await app.tap("Little tune", [], begins: true)

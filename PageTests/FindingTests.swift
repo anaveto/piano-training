@@ -125,8 +125,8 @@ import Testing
     @Test func whatToFind() async throws {
         let app = try await Visit(#"{"autoFinding":false,"finding":{"chosen":["which"]}}"#)
         try await app.tap(Subject.mistakes.title)
-        try await app.see(Finding.Step.which.name)
         try await app.scroll(to: "Choose", .button)
+        try await app.see(Finding.Step.which.name)
         try await app.tap("Choose")
         try await app.wait(5, "What to find") { app.bar == "What to find" }
         for name in [Finding.Step.which.name, Finding.Step.heart.name, Finding.Kind.loud.name] { try await app.tap(name) }
@@ -171,7 +171,8 @@ import Testing
         app.isClear()
         for step in ["perfect", "loud"] { Drawn.step(step) }
         try await app.wait(90, "it does not go on") { app.says("Score 2 of 2") }
-        #expect(app.says("Check-up, question "))
+        // Its number changes together with the score, each in a movement of its own.
+        try await app.wait(5, "the check-up is over") { app.says("Check-up, question 3") }
         app.isClear()
         try await app.close()
     }
