@@ -70,8 +70,9 @@ struct NextPieces {
         let aims = (wish.aims ?? []).compactMap(PieceAim.init(id:)), reading = aims.contains(.sight), others = aims.filter { $0 != .sight }.sorted { $0.name < $1.name }
         // Reading at sight alone: several pieces for it, each by another composer.
         if reading, wish.focus.isEmpty, others.isEmpty {
-            var out: [Pick] = [], left = known.union(seen)
-            for _ in 0..<5 { guard let next = sight(wish, left, Set(out.map(\.work.c))) else { break }; out.append(next); left.insert(next.id) }
+            var out: [Pick] = []
+            let known = known.union(seen)
+            for _ in 0..<5 { guard let next = sight(wish, known, Set(out.map(\.work.c))) else { break }; out.append(next) }
             return out
         }
         let isFree = wish.focus.isEmpty && others.isEmpty
