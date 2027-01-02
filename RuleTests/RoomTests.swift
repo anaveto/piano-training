@@ -586,6 +586,12 @@ import Testing
         reader.stop()
     }
 
+    /// Tapped, a rhythm goes on any key: on few keys it is the same page as on the piano, and does not wait for more of them.
+    @Test(arguments: [25, 37, 49], Rhythm.Hands.allCases) func aTappedRhythmStaysAsItIs(_ keys: Int, _ hands: Rhythm.Hands) throws {
+        let skill = try #require(Skill.named["eighths"]), own = Rhythm.exercise(skill, with: [], in: skill.metres, bars: 2, hands, on: .tap, key: MusicKey(rawValue: 7), tempo: 60, seed: 1)
+        #expect(own.lying(on: Room(keys: keys))?.sheet == own.sheet)
+    }
+
     /// Before all extracts are measured, a rhythm in real pieces unpacks only some of them for a keyboard with few keys.
     @Test func aRealPieceComesAtOnce() throws {
         let library = Library(), things = Skill.all.map(\.id).filter(RhythmBook.things.contains)
