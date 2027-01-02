@@ -416,9 +416,17 @@ extension Course {
     /// At the upper edge for some seconds: what came of it, and "Undo".
     func tell(_ said: Said, _ undo: @escaping () -> Void) {
         if said.next != nil || said.isAgain { call(.next) }
-        Notices.shared.tell(.init(id: "level", text: words(said), icon: said.level.icon, button: "Undo") {
+        var said = said
+        // Automatic practice goes on in the easier or harder training; one that does not come today is not named there.
+        let back = said.beside.flatMap { passTo?($0, said.level) }
+        if passTo != nil, back == nil { said.beside = nil }
+        Notices.shared.tell(.init(id: "level", text: words(said, goesOn: back != nil), icon: said.level.icon, button: "Undo") { [self, said] in
             log.notice("undone: \(said.level.rawValue, privacy: .public)")
             undo()
+            guard let back else { return }
+            // Its page may be gone by now.
+            if subject != .keys, wanted == nil { wanted = said.item }
+            back()
         })
     }
 
@@ -429,12 +437,13 @@ extension Course {
         return Speeds.shared.rests(id, subject == .harmony ? Harmony.key(item)?.rawValue ?? 0 : 0)
     }
 
-    func words(_ said: Said) -> String {
-        let isEasy = said.level == .easy, next = said.next.map { "Next: \(title($0))" }, beside = said.beside.map { ". \(isEasy ? "Harder" : "Easier"): \($0.title)" } ?? ""
+    /// `goesOn`: Automatic practice goes on in the training that is easier or harder.
+    func words(_ said: Said, goesOn: Bool = false) -> String {
+        let isEasy = said.level == .easy, next = said.next.map { "Next: \(title($0))" }, beside = said.beside.map { ". \(goesOn ? "Next" : isEasy ? "Harder" : "Easier"): \($0.title)" } ?? ""
         if subject == .keys, said.next == nil { return said.isAgain ? isEasy ? "Harder music from now on" : "Easier music from now on" : (isEasy ? "This is the hardest music there is" : "This is the easiest music there is") + beside }
         let own = "“\(title(said.item))”"
         guard let next else {
-            return said.isAgain ? "\(own): \(isEasy ? "harder" : "easier") music comes" : isEasy ? "\(own) counts as known: it was the hardest here\(beside)" : "\(own) \(isAtRest(said.item) ? "comes again tomorrow" : "begins anew"): nothing is easier here\(beside)"
+            return said.isAgain ? "\(own): \(isEasy ? "harder" : "easier") music comes" : isEasy ? "\(own) counts as known: it was the hardest here\(beside)" : "\(own) \(goesOn ? "waits" : isAtRest(said.item) ? "comes again tomorrow" : "begins anew"): nothing is easier here\(beside)"
         }
         return isEasy ? "\(own) counts as known\(said.easier < 1 ? "" : ", with all of its level: \(said.easier) more"). \(next)" : "\(own) waits. \(next)"
     }

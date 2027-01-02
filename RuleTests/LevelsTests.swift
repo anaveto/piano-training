@@ -574,6 +574,32 @@ import Testing
         day.engine.stop()
     }
 
+    /// At its easiest or hardest level a training has nothing more: the session goes on in the one that has it, and the message names it. "Undo": what was left comes again. One that is left out today is not named.
+    @Test(arguments: [(Subject.byEar, Subject.notes, Level.hard), (.notes, .byEar, .easy)], [true, false]) func onInAnotherTraining(_ pair: (from: Subject, to: Subject, level: Level), _ isThere: Bool) throws {
+        var settings = Settings()
+        if !isThere { settings.practiceWithout = [pair.to.rawValue] }
+        let day = Rounds([pair.from, pair.to], settings), practice = day.practice, other = day.courses[pair.to]!, own = day.courses[pair.from]!
+        // It had its turn: the one that is left comes first.
+        other.parts.forEach(other.train)
+        practice.start()
+        practice.begin()
+        try #require(practice.block?.subject == pair.from)
+        let levels = own.levelOf.values, last = try #require(own.ladder.last { own.levelOf[$0] == (pair.level == .hard ? levels.min() : levels.max()) }), item = own.things[last]![0], undo = own.wayBack()
+        own.tell(own.say(pair.level, of: item), undo)
+        let text = try #require(Notices.shared.open?.text)
+        guard isThere else {
+            #expect(!text.contains(pair.to.title) && !text.contains("Next: "), "\(text)")
+            return
+        }
+        #expect(text.hasSuffix(" here. Next: " + pair.to.title), "\(text)")
+        #expect(practice.isOver())
+        practice.finish(share: nil)
+        #expect(practice.block?.subject == pair.to)
+        practice.begin()
+        Notices.shared.accept()
+        #expect(practice.block?.subject == pair.from && own.wanted == item)
+    }
+
     /// In a check-up "Too easy" counts as right and "Too hard" as not known: all of the one leads far, all of the other ends it at the beginning.
     @Test(arguments: trainings.filter { $0 != .keys }) func inACheckUp(_ subject: Subject) async throws {
         guard there(subject) else { return }
