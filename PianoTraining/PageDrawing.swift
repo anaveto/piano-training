@@ -7,7 +7,8 @@ final class PageDrawing: @unchecked Sendable {
     @MainActor static var runs: (@escaping @Sendable () -> Void) -> Void = aside
     static let aside: (@escaping @Sendable () -> Void) -> Void = { DispatchQueue.global(qos: .userInitiated).async(execute: $0) }
 
-    private let sheet: Sheet, began = ProcessInfo.processInfo.systemUptime, turn = NSLock()
+    let sheet: Sheet
+    private let began = ProcessInfo.processInfo.systemUptime, turn = NSLock()
     private let made = OSAllocatedUnfairLock<Result<Piece, Error>?>(uncheckedState: nil)
     /// Somebody waits for it.
     @MainActor private var isBeside = false
@@ -17,14 +18,16 @@ final class PageDrawing: @unchecked Sendable {
         self.sheet = sheet
         Self.runs { [self] in
             _ = piece
-            DispatchQueue.main.async { MainActor.assumeIsolated { if isBeside { then(self) } } }
+            let tell: @Sendable () -> Void = { MainActor.assumeIsolated { if self.isBeside { then(self) } } }
+            // A test has it drawn on the main thread.
+            if Thread.isMainThread { tell() } else { DispatchQueue.main.async(execute: tell) }
         }
         isBeside = !isDone
     }
 
     var isDone: Bool { made.withLockUnchecked { $0 != nil } }
 
-    /// Whoever cannot wait draws it himself, or waits for the rest of it.
+    /// Whoever cannot wait draws it there and then, or waits for the rest of it.
     var piece: Result<Piece, Error> {
         turn.lock()
         defer { turn.unlock() }
