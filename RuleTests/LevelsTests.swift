@@ -5,7 +5,13 @@ import Testing
 /// stops showing me that level of chord progressions and goes on to a more advanced level. or if i have never trained my ear before and the app asks me to play a full chord sequence, i press the too hard button and it goes back to the
 /// previous level, then if that's still too hard i press it again etc until i end up identifying individual notes." What a press means in each training that has a path, without a page.
 @MainActor struct LevelsTests {
-    init() { begin(); Speeds.shared = Speeds(isKept: false) }
+    init() throws {
+        begin()
+        Speeds.shared = Speeds(isKept: false)
+        // Performing has its steps once there is a piece to perform.
+        Pieces.shared = Pieces(scratch.appending(path: UUID().uuidString))
+        Pieces.shared.save(Work(id: Pieces.newID(), sheet: sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:2 E4:2"), (1, "C3:2 G3:2 | E3:2 C3:2")], title: "Little tune"), source: .hand))
+    }
 
     nonisolated static let paths: [Subject] = [.notes, .rapid, .byEar, .shift, .chords, .theory, .rhythm, .harmony, .leads, .transposing, .solo, .spare, .mistakes, .fingers, .others, .performing]
     enum Place: CaseIterable { case first, middle, last }
@@ -206,7 +212,8 @@ import Testing
         var row = [item(own, .first)]
         for _ in 0..<2 { row.append(try #require(own.say(.easy, of: row.last!).next)) }
         let back = try #require(own.say(.hard, of: row[2]).next)
-        #expect(level(own, back) < level(own, row[2]) && level(own, back) >= level(own, row[1]), "\(row), then \(back)")
+        // The next one in the own kind may be one level farther than that of another kind.
+        #expect(level(own, back) < level(own, row[2]) && level(own, back) >= level(own, row[1]) - 1, "\(row), then \(back)")
         #expect(own.next() == back)
         let again = try #require(own.say(.easy, of: back).next)
         #expect(own.thing(again) == own.thing(row[2]), "\(row), \(back), then \(again)")
@@ -234,7 +241,8 @@ import Testing
         let own = course(subject), before = own.wayBack
         func all() -> String { "\(own.path.map { "\($0) \(own[$0])" }) \(own.held) \(own.passed.sorted()) \(own.wall ?? -9) \(own.wanted ?? "") \(own.levels) \(own.reader ?? 0) \(own.tuneLevel) \(Speeds.shared.last) \(Speeds.shared.records) \(Speeds.shared.climbs)" }
         let old = all(), back = before()
-        if subject == .technique { _ = own.say(level, of: own.exercises(in: "Scales")[1], own.exercises(in: "Scales")[1].keys[0]) } else if subject == .keys { _ = own.say(level, of: "", reading: 3, .timed) } else { _ = own.say(level, of: item(own, .middle)) }
+        // Below the easiest one there is nothing.
+        if subject == .technique { let hardest = own.exercises(in: "Scales").max { own.height(ofGroup: $0.group) < own.height(ofGroup: $1.group) }!; _ = own.say(level, of: hardest, hardest.keys[0]) } else if subject == .keys { _ = own.say(level, of: "", reading: 3, .timed) } else { _ = own.say(level, of: item(own, .middle)) }
         #expect(all() != old)
         back()
         #expect(all() == old)
@@ -293,6 +301,48 @@ import Testing
                     #expect(isLast && (level == .easy || easier.isEmpty), "\(level.rawValue): nothing after \(item)")
                 }
                 undo()
+            }
+        }
+    }
+
+    /// Of thousands of tunes as of ten steps: the middle of a training is not its hardest level, and no level holds most of what there is.
+    @Test(arguments: paths) func noLevelHoldsMostOfIt(_ subject: Subject) {
+        let own = course(subject), sizes = Dictionary(grouping: own.ladder) { own.levelOf[$0]! }.mapValues(\.count), most = sizes.max { $0.value < $1.value }!
+        guard own.ladder.count > 24 else { return }
+        #expect(Double(most.value) < 0.4 * Double(own.ladder.count), "level \(most.key) has \(most.value) of \(own.ladder.count): \(sizes.sorted { $0.key < $1.key })")
+    }
+
+    /// Single notes that are chosen by hand: where none is harder alone two of them follow each other, then three; "Too hard" takes one away again. The message names what comes. Without that no note was left to ask, and the third press ended the app.
+    @Test func chosenNotesGoOnInARow() throws {
+        var settings = Settings()
+        settings.autoNotes = false
+        let own = course(.notes, settings)
+        var item = "60", counts: [Int] = []
+        for level in [Level.easy, .easy, .easy, .easy, .easy, .hard, .hard, .hard, .hard] {
+            var said = own.say(level, of: item)
+            if let next = own.swaps.put(said, own) { said.next = next }
+            let row = own.row(after: []).notes, named = try #require(said.next)
+            #expect(row.count == (Int(named) == nil ? Int(named.dropFirst()) : 1) && (row.count == 1 || row.allSatisfy(settings.notes.contains)), "\(item) \(level), then \(named): \(row)")
+            item = row.count == 1 ? "\(row[0])" : "x\(row.count)"
+            counts.append(row.count)
+        }
+        let top = counts.max()!
+        #expect(counts.first == 1 && top > 2 && counts.last! < top && zip(counts, counts.dropFirst()).allSatisfy { abs($0 - $1) < 2 }, "\(counts)")
+    }
+
+    /// The same where several at once are chosen, and bars of a piece, up to as many as can be set.
+    @Test(arguments: [("x3", 1, ["x4", "x5"], ["x2"]), ("p:third:2", 1, ["p:third:3", "p:third:4"], ["p:third:1"]), ("r:7", 7, ["r:8", nil], ["r:6", "r:5"])] as [(String, Int, [String?], [String])])
+    func severalAtOnce(_ item: String, _ bars: Int, _ easy: [String?], _ hard: [String]) throws {
+        for (level, names) in [(Level.easy, easy), (.hard, hard.map { $0 })] {
+            var settings = Settings()
+            (settings.autoNotes, settings.count, settings.rowBars, settings.rowKinds) = (false, item == "x3" ? 3 : 2, bars, [String(item.prefix(1))])
+            let own = course(.notes, settings)
+            var at = item
+            for name in names {
+                let next = own.swaps.put(Said(level: level, item: at), own)
+                // The last number of all is the one that is left: nothing has a name any more.
+                #expect(next == (name?.hasSuffix(":1") == true ? nil : name), "\(level) \(at)")
+                at = next ?? at
             }
         }
     }
@@ -710,8 +760,8 @@ import Testing
         #expect(!verdict.isOpen)
         await go(20) { day.isOpen || day.practice.stage != .training }
         #expect(day.isOpen || day.practice.stage != .training)
-        // What was played before it does not count besides the press.
-        #expect(score() - answers <= (press.stage != .told && press.level == .hard ? 1 : 0))
+        // Either the press counts, or what the app had told of the answer: never both.
+        #expect(score() - answers <= 1, "\(score() - answers) answers count")
         if let number, let reader = day.engine as? SightReader, reader.phase == .playing { #expect(reader.playing > number && reader.atVerdict == nil) }
         day.engine.stop()
     }

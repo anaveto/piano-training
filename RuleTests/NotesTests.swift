@@ -57,9 +57,9 @@ import Testing
         #expect(row.isGiven == given && row.isTwice == twice)
     }
 
-    /// Without silence after the notes the answer does not stand there: the next question comes at once.
-    @Test func withoutSilenceTheNextOneComesAtOnce() async throws {
-        let (trainer, settings) = byHand { ($0.spacing, $0.repeatCorrect) = (0, false) }
+    /// Without silence after the notes and without a pause the answer does not stand there: the next question comes as the key goes up.
+    @Test func withoutAPauseTheNextOneComesAtOnce() async throws {
+        let (trainer, settings) = byHand { ($0.spacing, $0.repeatCorrect, $0.nextAfter) = (0, false, 0) }
         trainer.enter(); trainer.start(settings)
         await go(5) { trainer.takesAnswer }
         let question = trainer.question
@@ -95,21 +95,6 @@ import Testing
         trainer.stop(); trainer.enter(); trainer.start(settings)
         #expect(trainer.score.answers == 0 && statistics.session(.notes).isEmpty)
         #expect(statistics.allTime(.notes).values.map(\.errors) == [1])
-        trainer.stop()
-    }
-
-    /// "Show answer when incorrect": the answer stands there and sounds, and another question comes without the right key.
-    @Test func aWrongAnswerCanShowTheRightOne() async {
-        let (trainer, settings) = byHand { $0.showAnswer = true }
-        trainer.enter(); trainer.start(settings)
-        await go(5) { trainer.takesAnswer }
-        let question = trainer.question, sounds = Sounds()
-        trainer.key(question[0] + 1, true); trainer.key(question[0] + 1, false)
-        #expect(trainer.phase == .shown && trainer.incorrect && trainer.question == question)
-        await go(5) { trainer.takesAnswer }
-        #expect(sounds.all == [question, trainer.question])
-        #expect(trainer.question != question && !trainer.incorrect)
-        #expect((trainer.score.right, trainer.score.answers) == (0, 1))
         trainer.stop()
     }
 

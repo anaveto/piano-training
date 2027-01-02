@@ -71,6 +71,11 @@ struct Guide: Equatable {
         if isFree { return "There is no count-off, no beat and no hurry. The last note found, the next one sounds. If you played on to the end with a wrong key on the way, you hear the same once more. You can also ask for that yourself, as often as you like, with the pedal or with “Hear it again”. Skip leaves it." }
         return settings.once || bars.most == 1 ? "Each passage comes once, and then the next one, however it went." : "From \(bars.first)% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is \(bars.enough) in time. After \(bars.most) rounds in time the next one comes in any case. Only the first time counts for your level." + (isHeard ? " It sounds before each round." : "") + " Skip leaves it."
     }
+    private static func soon(_ seconds: Double) -> String { seconds == 0 ? "As soon as you let go of the right keys," : "\(seconds.formatted()) seconds after you let go of the right keys" }
+    /// Notes and chords by ear: what comes after a wrong answer, and when the next question does.
+    private static func tries(_ settings: Settings) -> String {
+        "You hear the same question again and have a second try. If that goes wrong, too, the right notes stand on the staff and sound, and you have \(Trainer.answer.formatted()) seconds to play them. \(soon(settings.nextAfter)) the next question sounds."
+    }
     private static func climb(_ settings: Settings) -> String { "You work on it until it is done for the day. Perfect, with nothing red and at most \(settings.strict.offs)% yellow, it gets faster, in large steps until the first mistake. After a mistake you play it without a beat some times, so that your hands learn it right. Then it goes on from a slower tempo in smaller steps. At the fastest tempo below the mistake, at \(Climb.fastest) beats a minute, or when it had its time, it rests until tomorrow. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself." }
 
     /// Ways to transpose.
@@ -347,7 +352,7 @@ struct Guide: Equatable {
         case .rapid:
             let own = settings.rapid, time = "\(own.answer.formatted()) seconds"
             return Guide(subject.title, "A note sounds for a moment. Play it at once.", [
-                "What to do": "Play what you hear, without thinking about it. As soon as you lift the right keys, the next question sounds. After a mistake you hear the question once more and have another \(time). If that goes wrong, too, the answer stands on the staff and sounds, and you play it, with no time limit.",
+                "What to do": "Play what you hear, without thinking about it. \(Self.soon(own.nextAfter)) the next question sounds. After a mistake you hear the question once more and have another \(time). If that goes wrong, too, the answer stands on the staff and sounds, and you have \(time) to play it.",
                 "What counts": "The very notes that sounded, all of a chord down together, within \(time) after the sound. Only the first answer counts for your score.",
                 "How it goes on": "First C4 to G4. What you know makes room for new notes: the other white keys, the black ones, more octaves, then two notes at once, three, and more. It is so hard that you get \(settings.practiceLow) to \(settings.practiceHigh)% right: easier after mistakes, harder when it goes well. After \(counted(own.minutes, "minute")) the round is over."])
         case .keys:
@@ -417,6 +422,7 @@ struct Guide: Equatable {
         case .notes where Quiz.kind(item) == nil:
             return Guide(Subject.notes.title, "Listen, then play the same notes.", [
                 "What to do": "Listen. When the sign at the top says “Play”, find the note on the piano and play it\(settings.room.isWhole ? " in the same octave" : settings.room.hasOctaves([]) ? " in the same octave; one that lies beyond your keys in any octave" : ". On this keyboard any octave is right, because its buttons move the keys"). Play together what sounds together. In bars of a piece most of the notes are enough, in any rhythm. Only your first answer counts, for the score at the top and for how soon the note comes again. The speaker button plays the question again." + unknown + (facts.isCheckUp ? "" : skip),
+                "After a mistake": Self.tries(settings),
                 "What helps": "Sing the note before you play it. New notes come one by one, among the ones you know.",
                 "From easy to hard": "One note at a time, then two or more in a row, with the steps that tunes use most. Then pairs, notes and chords in one hand, both hands, and bars of real pieces. What is new sounds twice at first, and the first time its first note is shown."])
         case .chords:
@@ -447,7 +453,7 @@ struct Guide: Equatable {
                 "The level": [.melody, .voices, .tune].contains(kind) ? "5 is about as hard as grade 5 of ABRSM, the British exam board. By ear that is the app's own estimate." : nil,
                 "How it goes on": kind.hasBeat ? stays(settings, isHeard: true, isFree: isFree) : nil,
                 "How often it sounds": kind.isShift && !kind.isWhole ? "Twice until you got it right once, then once. You can answer before the second time." : nil,
-                "After a mistake": kind.isShift && !kind.isWhole && kind.base != .hands ? "Play it in the key you heard, then in the new one. That is help and does not count." : nil])
+                "After a mistake": kind.isShift && !kind.isWhole && kind.base != .hands ? "Play it in the key you heard, then in the new one. That is help and does not count." : subject == .notes && !kind.hasBeat ? Self.tries(settings) : nil])
             if subject != .theory, kind.hasBeat, !isExact, let place = own.rows.firstIndex(where: { $0.head == "What counts" }) {
                 own.rows[place] = Row(head: "What counts", text: own.rows[place].text + " A key far above or below the staff is drawn in the nearest octave that has room.")
             }

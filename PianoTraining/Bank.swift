@@ -217,15 +217,15 @@ struct Piece {
             return Double(a.x) + Double(b.x - a.x) * (tick - Double(a.tick)) / Double(b.tick - a.tick)
         }
 
-        /// The bar lines without the first one: they belong to no note and cross the whole upper staff; two close together are one.
+        /// The bar lines without the first one: they belong to no note and cross the whole upper staff, as the stem of a chord may, which has a number below -1; two close together are one.
         var edges: [Double] {
-            let through = strokes.filter { $0.note < 0 && $0.x1 == $0.x2 && min($0.y1, $0.y2) <= staves[0] && max($0.y1, $0.y2) >= staves[0] + 4 * Engraver.space }.map { Double($0.x1) }.sorted()
+            let through = strokes.filter { $0.note == -1 && $0.x1 == $0.x2 && min($0.y1, $0.y2) <= staves[0] && max($0.y1, $0.y2) >= staves[0] + 4 * Engraver.space }.map { Double($0.x1) }.sorted()
             return through.dropFirst().reduce(into: []) { out, x in if x - (out.last ?? through[0]) > Double(Engraver.space) { out.append(x) } else if !out.isEmpty { out[out.count - 1] = x } }
         }
 
         /// The line as it stands where the music goes on in the next exercise: the book's double bar line at the end becomes a plain one.
         var goingOn: Line {
-            let isBar = { (stroke: Stroke) in stroke.note < 0 && stroke.x1 == stroke.x2 }
+            let isBar = { (stroke: Stroke) in stroke.note == -1 && stroke.x1 == stroke.x2 }
             guard let thick = strokes.last(where: { isBar($0) && $0.width > Engraver.space / 3 && Double($0.x1) == edges.last }) else { return self }
             let plain = strokes.compactMap { stroke -> Stroke? in
                 guard isBar(stroke), abs(stroke.x1 - thick.x1) < Engraver.space else { return stroke }

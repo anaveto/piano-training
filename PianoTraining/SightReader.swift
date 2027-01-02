@@ -2709,8 +2709,10 @@ final class SightReader {
         func lies(_ place: LeadBook.Place, _ way: LeadWay, _ sharps: Int, _ style: Style? = nil) -> Bool {
             if room.isWhole { return true }
             let up = move == nil ? 0 : settings.options.shift
-            guard let own = LeadExercise(book.tunes[place.tune], style == nil ? book.music(place) : book.music(place).counted, way, sharps: sharps, tempo: 80, on: room, style: style) else { return false }
-            return room.fits(own.sheet.bars.lazy.flatMap(\.voices).flatMap(\.events).flatMap(\.pitches).map { $0.key + up })
+            return book.lies(.init(place: place, way: way, sharps: sharps, style: style?.id, up: up, room: room, moved: Room.moved)) {
+                guard let own = LeadExercise(book.tunes[place.tune], style == nil ? book.music(place) : book.music(place).counted, way, sharps: sharps, tempo: 80, on: room, style: style) else { return false }
+                return room.fits(own.sheet.bars.lazy.flatMap(\.voices).flatMap(\.events).flatMap(\.pitches).map { $0.key + up })
+            }
         }
         for attempt in 0..<(room.isWhole ? 8 : 40) {
             let way: LeadWay, sharps: Int, item: String, tempo: Int, place: LeadBook.Place, listens: Bool, showsNotes: Bool, style: Style?, turn: Together.Turn?

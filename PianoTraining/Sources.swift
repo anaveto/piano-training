@@ -494,7 +494,7 @@ enum Sources {
     guide others, How to lead | 72a105b5 | Natalya Plays Piano, with a singer; Wikipedia tempo
     guide others, Pushes and stops | 422c9d88 | Tissimo, syncopation; Wikipedia stop-time
     guide others, The breath | 157cf331 | Frontiers, breath of singers and pianists; Pract, accompanying a singer
-    guide others, What costs nothing | e097e89d | none: a rule of the app on what it judges
+    guide others, What costs nothing | 2c3cfd6d | none: a rule of the app on what it judges
     guide others, Your own four bars | 51093dd7 | Rapp on Jazz, trading fours
     guide others, “Swing” over the music | ab7ec368 | OMT swing
     guide passages, Even or swung | 4dea7686 | OMT swing

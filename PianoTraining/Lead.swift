@@ -65,6 +65,18 @@ final class LeadBook {
         func id(tonic: Int) -> String { "\((tonic + semitones) % 12):\(type.rawValue)" + (bass.map { "|\($0)" } ?? "") }
     }
 
+    /// A tune in one way and key on the keys that there are, moved by so many.
+    struct Lying: Hashable { let place: Place, way: LeadWay, sharps: Int, style: String?, up: Int, room: Room, moved: Int }
+    /// On few keys hundreds of tunes are looked through for each exercise, the same ones again and again, and the page of each has to be made for it: what was found stays.
+    @MainActor private var lying: [Lying: Bool] = [:]
+    @MainActor func lies(_ own: Lying, _ look: () -> Bool) -> Bool {
+        if let known = lying[own] { return known }
+        let found = look()
+        if lying.count > 100_000 { lying = [:] }
+        lying[own] = found
+        return found
+    }
+
     static let shared = LeadBook()
     /// The public repository has none.
     static let isThere = Bundle.main.url(forResource: nil, withExtension: "leads") != nil

@@ -11,6 +11,7 @@ final class EarTrainer: Asking {
     private(set) var part = Part.notes
     @ObservationIgnored private var drew = Part.notes
     @ObservationIgnored private var row: Question?
+    @ObservationIgnored private var hands = KeysDown()
     /// A row was played: what it brought stands there until the next question.
     @ObservationIgnored private var next: Task<Void, Never>?
     var isNotes: Bool { part == .notes }
@@ -46,7 +47,9 @@ final class EarTrainer: Asking {
             next?.cancel()
             next = Task { [weak self] in
                 guard let self else { return }
-                if !self.rows.isLeft { try? await pause(self.settings[quiz: self.course.subject].spacing) }
+                if !self.rows.isLeft {
+                    if self.hasNotes { try? await restAfterKeys(self.settings.nextAfter) { self.hands } } else { try? await pause(self.settings[quiz: self.course.subject].spacing) }
+                }
                 guard !Task.isCancelled else { return }
                 self.next = nil
                 self.part = self.drew
@@ -144,6 +147,7 @@ final class EarTrainer: Asking {
         next = nil
     }
     func key(_ note: Int, _ down: Bool) {
+        hands.key(note, down)
         if down, gone != nil, !isOut, turn != .listen { (notes.gone, short.gone) = (nil, nil) }
         // A key may go up when another one asks already.
         if !down, part != .short { short.key(note, false) }
