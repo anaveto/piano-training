@@ -31,6 +31,20 @@ import Testing
         #expect(items.prefix(2).allSatisfy { own[$0].steps > 0 && again[$0] == own[$0] })
     }
 
+    /// A passage whose fingers were found, played without its beat: nothing of it counts, and it comes tomorrow as it would have today, also when the app was closed.
+    @Test func aPassageWithoutItsBeatComesTomorrow() throws {
+        let folder = scratch.appending(path: UUID().uuidString), own = Course(.fingers, Settings(), folder), item = try #require(own.path.first)
+        own.today = { 10 }
+        own.found(item, tempo: 50, goal: 100)
+        own.today = { 11 }
+        let before = own[item]
+        try #require(before.due == 11 && before.steps > 0)
+        own.left(fingers: item)
+        #expect(own[item].due == 12 && own[item].steps == before.steps && own[item].stage == before.stage)
+        own.flush()
+        #expect(Course(.fingers, Settings(), folder)[item] == own[item])
+    }
+
     /// The first steps count at any tempo. The last two need about the tempo with which everything begins, and the very last one another day.
     @Test(arguments: [Subject.solo, .rhythm]) func slowlyItIsNotLearnedToTheEnd(_ subject: Subject) throws {
         var settings = Settings()
