@@ -42,7 +42,7 @@ func masked(_ text: String) -> String { text.replacingOccurrences(of: "-?[0-9]+\
         for shows in [false, true] {
             var settings = quick()
             (settings.autoNotes, settings.autoChords, settings.autoByEar, settings.autoTheory) = (isAutomatic, isAutomatic, isAutomatic, isAutomatic)
-            (settings.showAnswer, settings.repeatCorrect, settings.chordShowAnswer, settings.chordRepeat) = (shows, shows, shows, shows)
+            (settings.repeatCorrect, settings.chordShowAnswer, settings.chordRepeat) = (shows, shows, shows)
             for subject in [Subject.byEar, .theory] { (settings[quiz: subject].shows, settings[quiz: subject].repeats) = (shows, shows) }
             settings.count = 3
             for subject in [Subject.notes, .chords, .byEar, .theory] {
@@ -655,7 +655,7 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
     for shows in [true, false] {
         var settings = quick()
         settings.verdictEverywhere = true
-        (settings.showAnswer, settings.repeatCorrect, settings.chordShowAnswer, settings.chordRepeat, settings.chordHelp) = (shows, shows, shows, shows, shows)
+        (settings.repeatCorrect, settings.chordShowAnswer, settings.chordRepeat, settings.chordHelp) = (shows, shows, shows, shows)
         for subject in [Subject.notes, .byEar, .theory] { (settings[quiz: subject].shows, settings[quiz: subject].repeats, settings[quiz: subject].help, settings[quiz: subject].tempo) = (shows, shows, 1, 3000) }
         func run(_ name: String, _ subject: Subject, _ settings: Settings, _ ways: [String]) { asking("\(name)\(shows ? ", shows the answer" : "")", Rig(subject, settings), ways, shows: shows); count += ways.count }
         UserDefaults.standard.register(defaults: ["checkUp": false])
@@ -778,7 +778,7 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
 @MainActor func together() {
     UserDefaults.standard.register(defaults: ["checkUp": false])
     var settings = quick()
-    (settings.verdictIn, settings.autoNotes, settings.asksNotes, settings.count, settings.showAnswer) = (["notes"], false, true, 1, true)
+    (settings.verdictIn, settings.autoNotes, settings.asksNotes, settings.count) = (["notes"], false, true, 1)
     let rig = Rig(.notes, settings), trainer = (rig.trainer as! EarTrainer).notes
     let rows = [("p:third:2", [[60, 64], [62, 65]]), ("m:chord:3", [[72], [60, 64, 67], [71]]), ("b:12:2", [[48, 64, 67], [50, 65, 69]]), ("r:1", [[48, 64], [67], [50, 65], [69], [52, 67]])]
     for (item, moments) in rows {
@@ -826,7 +826,7 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
 @MainActor func fewKeys() {
     UserDefaults.standard.register(defaults: ["checkUp": false])
     var settings = quick()
-    (settings.verdictIn, settings.autoNotes, settings.count, settings.showAnswer, settings.keyCount, settings.mostKeys) = ([], false, 1, true, 25, 25)
+    (settings.verdictIn, settings.autoNotes, settings.count, settings.keyCount, settings.mostKeys) = ([], false, 1, 25, 25)
     let rig = Rig(.notes, settings), trainer = (rig.trainer as! EarTrainer).notes
     for (item, moments) in [("p:octave:2", [[48, 60], [50, 62]]), ("p:third:2", [[60, 64], [62, 65]]), ("b:12:2", [[48, 64, 67], [50, 65, 69]])] {
         let row = EarRow(moments.map { $0.map { Written(key: $0) } }, item: item)

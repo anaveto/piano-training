@@ -66,6 +66,7 @@ extension Date {
     Clock.now = 1000
     Clock.wait = { try await Waiting.shared.wait($0) }
     (EarMusic.shared, EarMusic.readsBeside) = (EarMusic(), false)
+    PageDrawing.runs = { $0() }
     Library.given = nil
 }
 
