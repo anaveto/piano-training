@@ -462,7 +462,8 @@ import Testing
         practice.begin()
         let from = try #require(practice.block), to = try #require(both.first { $0 != from.subject }), pass = try #require(day.courses[from.subject]?.passTo)
         #expect(!practice.isOver())
-        try #require(pass(to, level))()
+        let undo = try #require(pass(to, level))
+        undo()
         #expect(!practice.isOver(), "taken back before it came")
         func goOn() throws -> () -> Void {
             let back = try #require(day.courses[from.subject]?.passTo?(to, level))
