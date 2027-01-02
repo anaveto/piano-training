@@ -10,11 +10,11 @@
       --most N                        the N quickest tests first (20), the others only where none of these finds it
 
 With --all --some N the share goes into docs/faults-found.tsv, a line for each time, with the lines of the app that no fault can reach; when it has fallen by more than the draw explains, the last line says so, and it ends with 3.
-All faults stand in one build, asleep; a run wakes one of them (Planted.swift) and runs only the tests that came by its place. OUT/faults.tsv: number, file, line, kind, code, what became of it: found by a TEST,
+All faults stand in one build, asleep; a run wakes one of them (Planted.swift) and runs only the tests that came by its place. OUT/faults.tsv, a line as soon as it is known: number, file, line, kind, code, what became of it: found by a TEST,
 "found by none", or "no test comes here". Ends with 1 when a fault is not found, with 2 when the tests fail without one. A line that says why it needs none, "// no fault: REASON", has none.
 Before: Muter, whose faults leave out what stands between commas (plant.swift).
 """
-import argparse, collections, concurrent.futures, glob, hashlib, json, os, random, re, subprocess, sys, tempfile, time
+import argparse, collections, concurrent.futures, glob, hashlib, json, os, random, re, subprocess, sys, tempfile, threading, time
 
 HERE = os.path.dirname(os.path.abspath(__file__)); TREE = os.path.dirname(HERE); sys.path.insert(0, HERE)
 import unit
@@ -188,6 +188,16 @@ def tried(run, number, tests, seconds, most):
     return "found by none" if tests else "no test comes here"
 
 
+def each(path, faults, work, at_once):
+    """What becomes of each fault, in their order. Each is written down as it comes: a run that was ended after about 95 of 120 left nothing (1 January 2027)."""
+    open(path, "w").close(); one_by_one = threading.Lock()
+    def told(fault):
+        what = work(fault)
+        with one_by_one, open(path, "a") as f: f.write("\t".join([*fault, what]) + "\n")
+        return fault, what
+    with concurrent.futures.ThreadPoolExecutor(at_once) as pool: return list(pool.map(told, faults))
+
+
 TITLES = "time\tcommit\tdraw\tplaces\tdrawn\tfound\tfound by none\tno test comes\tlines outside\tlines\n"
 
 
@@ -247,8 +257,7 @@ def main():
     if bad and own is not None: return 2
     looked = time.time(); print(f"{sum(any(t in seconds for t in came[f[0]]) for f in faults)} of {len(faults)} places are reached by a test")
 
-    def told(fault): return fault, tried(run, fault[0], sorted((t for t in came[fault[0]] if t in seconds), key=seconds.get), seconds, a.most)
-    with concurrent.futures.ThreadPoolExecutor(a.at_once) as pool: results = list(pool.map(told, faults))
+    results = each(out + "/faults.tsv", faults, lambda fault: tried(run, fault[0], sorted((t for t in came[fault[0]] if t in seconds), key=seconds.get), seconds, a.most), a.at_once)
     with open(out + "/faults.tsv", "w") as f: f.writelines("\t".join([*fault, what]) + "\n" for fault, what in results)
     kinds = collections.Counter("found" if w.startswith("found") and w != "found by none" else w for _, w in results)
     for fault, what in [r for r in results if r[1] in ("found by none", "no test comes here")]: print(f"{fault[1]}:{fault[2]}: {what}: {fault[3]}: {fault[4][:150]}")
