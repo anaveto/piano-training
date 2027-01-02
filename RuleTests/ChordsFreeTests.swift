@@ -238,6 +238,16 @@ import Testing
         reader.stop()
     }
 
+    /// Chosen beside a style, which has a beat: chords in free tempo that were not right come once more before the style begins.
+    @Test func onceMoreBeforeTheStyle() throws {
+        let own = chosen(["I-V-vi-IV"]) { $0.harmony.rhythms = ["country"] }, reader = own.reader
+        own.hand.tries = { [hand = own.hand] number, _ in number == 0 ? [hand.stranger(number)] : [] }
+        try own.until { $0.reader.answered >= 3 }
+        let items = reader.passages.prefix(3).map { $0.item! }
+        #expect(items[0] == items[1] && reader.passages[1].isSought && items.map { Harmony.style($0) != nil } == [false, false, true], "\(items)")
+        reader.stop()
+    }
+
     /// Only the position nearest to the chord before is right, in any octave of the hand; it is found all the same, and counts as not found at once.
     @Test func onlyTheNearestPosition() throws {
         let own = chosen(["I-V-vi-IV"]), reader = own.reader, passage = reader.passages[0], first = moments(passage)

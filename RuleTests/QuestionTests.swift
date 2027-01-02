@@ -5,6 +5,10 @@ import Testing
 @MainActor struct QuestionTests {
     init() { begin() }
 
+    /// A phrase can be written where each note begins and ends on a 64th note, or on a triplet of 32nds; 480 ticks are a quarter note.
+    @Test(arguments: [(0, 480, true), (0, 30, true), (30, 60, true), (0, 160, true), (160, 160, true), (40, 40, true), (0, 96, false), (480, 96, false), (96, 480, false), (30, 40, false), (0, 0, false), (480, 0, false)])
+    func whatCanBeWritten(_ start: Int, _ length: Int, _ isWritten: Bool) { #expect(Phrase.Note(letters: 0, semitones: 0, start: start, length: length).isWritten == isWritten) }
+
     /// Only the first answer counts; after a wrong one the question sounds again and stays, after the right one another follows.
     @Test func onlyTheFirstAnswerCounts() async throws {
         var settings = Settings(); settings.autoNotes = false; settings.keys = [0, 4]

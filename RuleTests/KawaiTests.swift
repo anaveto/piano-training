@@ -109,6 +109,32 @@ import Testing
         #expect(await theNextClickIsThePianos())
     }
 
+    /// Another instrument takes the piano's place, one that does not answer: it is asked once, and not before each exercise again, which would hold every first click back.
+    @Test func whatDoesNotAnswerIsAskedOnceAlsoAfterAPianoThatDid() async {
+        app.begin(); hear()
+        app.end()
+        app.relink(true)
+        piano.says = []
+        app.begin()
+        #expect(await theNextClickIsThePianos() == false)
+        let asked = piano.got.count
+        outAndInAgain()
+        #expect(await theNextClickIsThePianos() == false)
+        #expect(piano.got.count == asked)
+    }
+
+    /// The sign-out belonged to the link before: what the new one says of its end is its own, and the app does not fight for its sounds.
+    @Test func aSignOutIsForgottenWithItsLink() async {
+        app.begin(); hear()
+        app.end()
+        app.relink(true)
+        app.begin(); hear()
+        let asked = piano.got.count
+        app.receive(Piano.farewell)
+        #expect(await theNextClickIsThePianos() == false)
+        #expect(piano.got.count == asked)
+    }
+
     /// After the music the app signs out, and the piano's screen has the piano again.
     @Test func afterTheMusicItSignsOut() {
         app.begin(); hear()

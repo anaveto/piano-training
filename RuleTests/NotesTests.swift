@@ -138,6 +138,35 @@ import Testing
         trainer.stop()
     }
 
+    /// Found by ear it sounds once more with its name, to its end: the next question waits for that.
+    @Test(arguments: [0.5, 2]) func aNewNoteSoundsToItsEndWithItsName(_ duration: Double) async throws {
+        let settings = try Settings(saved: Data(#"{"heard":{"limited":true,"kinds":[]},"spacing":0.5,"nextAfter":0,"duration":\#(duration)}"#.utf8)), trainer = EarTrainer(player, statistics, Course(.notes, settings, folder)), own = trainer.notes
+        trainer.enter(); trainer.start(settings)
+        await go(10) { trainer.takesAnswer }
+        let note = try #require(own.question.first), sounds = Sounds()
+        try #require(own.isNew)
+        trainer.key(note, true); trainer.key(note, false)
+        await go(0.5 + duration)
+        #expect(own.question == [note] && own.isNamed && sounds.all == [[note]])
+        await go(10) { trainer.takesAnswer }
+        #expect(own.question != [note])
+        trainer.stop()
+    }
+
+    /// Two notes an octave apart sound together. On 25 keys they are right in every octave, whichever of the two comes first.
+    @Test(arguments: [[0, 12], [12, 0]], [-12, 0, 12]) func anOctaveInAnotherOctaveOnFewKeys(_ order: [Int], _ by: Int) async throws {
+        var settings = Settings(); (settings.keyCount, settings.mostKeys) = (25, 88)
+        let trainer = Trainer(player, statistics, Course(.notes, settings, folder))
+        trainer.enter(); trainer.ask("p:octave:1", settings)
+        await go(20) { trainer.takesAnswer }
+        let low = try #require(trainer.question.min()), keys = order.map { low + $0 + by }
+        try #require(trainer.question.sorted() == [low, low + 12])
+        keys.forEach { trainer.key($0, true) }
+        keys.forEach { trainer.key($0, false) }
+        #expect(trainer.phase == .shown && !trainer.incorrect, "\(trainer.question), played \(trainer.played)")
+        trainer.stop()
+    }
+
     /// However many answers are right, no note is known on the first day; new ones come in all the time. On the next day one more right answer is enough.
     @Test func knownOnlyOnAnotherDay() async throws {
         let settings = try Settings(saved: Data(#"{"heard":{"limited":true,"kinds":[]}}"#.utf8)), course = Course(.notes, settings, folder), trainer = EarTrainer(player, statistics, course)

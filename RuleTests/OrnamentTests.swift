@@ -159,6 +159,25 @@ import Testing
         #expect(isRight(own, trill + notes), "\(row(own)), wrong keys \(own.extras.map(\.key))")
     }
 
+    /// A trill goes on as long as its note is written, in free tempo, too, over the notes of another voice of its hand: no stroke of it is wrong.
+    @Test(arguments: [false, true]) func aTrillOverAnotherVoice(_ isLeft: Bool) throws {
+        var music = isLeft ? sheet([(1, "D4:1 | C4:1"), (1, "F3:4 G3:4 A3:4 B3:4 | C3:1")]) : sheet([(0, "D5:1 | C5:1"), (0, "F4:4 G4:4 A4:4 B4:4 | C4:1")])
+        music.bars[0].voices[0].events[0].marks.insert("trill-mark")
+        let own = Passage(try music.engraved(theEngraver, tolerant: true).piece, Settings(), tempo: 60, extract: ("x", "", 1)), note = isLeft ? 62 : 74
+        own.bars = music.begins
+        own.free()
+        let trill = (0..<16).map { (key: note + 2 * ($0 % 2), on: 100 + 0.25 * Double($0)) }
+        let notes = own.piece.notes.filter { $0.key > 0 && $0.key != note }.map { (key: $0.key, on: 100.005 + Double($0.start) / Double(Piece.quarter)) }
+        #expect(isRight(own, trill + notes), "\(row(own)), wrong keys \(own.extras.map(\.key))")
+    }
+
+    /// The E after the trill is taken for a stroke of it, as it may be one. Once the line has gone on past it, an E is wrong as any other key.
+    @Test func theNoteAfterATrillIsNotOwedForever() throws {
+        let own = try free("D5:2 E5:4 G5:4 | B5:4 A5:4 G5:4 F5:4", nil, sign: "trill-mark")
+        for (place, key) in [74, 76, 79, 83].enumerated() { #expect(own.follow(key, at: 100 + Double(place), velocity: 60) != .wrong, "\(key)") }
+        #expect(own.follow(76, at: 104, velocity: 60) == .wrong)
+    }
+
     /// A grace note in free tempo, struck a moment before its note: with the key of the note after it, while the left hand is there first; on a swung beat; and where the left hand's swung beat sounds with it.
     @Test(arguments: [("A4:8g G4:4 A4:4 B4:4 C5:4 | D5:1", "C3:4 D3:4 E3:4 F3:4 | G3:1", 0.5), ("C5:8 A4:8g B4:8 D5:4 E5:2 | C5:1", nil, 0.67), ("C5:8t D5:8t F5:8g E5:8t D5:4 C5:2 | C5:1", "C3:8 E3:8 G3:4 C3:2 | C3:1", 0.67)] as [(String, String?, Double)])
     func aGraceNoteIsNoNoteThatComes(_ line: String, _ left: String?, _ swing: Double) throws {

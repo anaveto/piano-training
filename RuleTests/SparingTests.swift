@@ -22,6 +22,25 @@ import Testing
         }
     }
 
+    /// "The first beat of each bar": in time, whether something that counts was struck there, on time or nearly; a wrong key there or none keeps no beat.
+    @Test(arguments: [([0, 0, 0, 0], [true, true, true, true]), ([0, nil, 0, 0], [true, false, true, true]), ([nil, 0, 0.12, nil], [false, true, true, false]), ([nil, nil, nil, nil], [false, false, false, false])] as [([Double?], [Bool])])
+    func theBeatIsKeptWhereItsNoteIsStruck(_ late: [Double?], _ kept: [Bool]) throws {
+        let piece = try sheet([(0, "C5:1 | C5:1 | C5:1 | C5:1"), (1, "F3:1 | C3:1 | F3:1 | C3:1")]).engraved(theEngraver, tolerant: true).piece
+        let own = Passage(piece, Settings(), tempo: 60, extract: ("first:x", "", 1), spare: Spare(piece, .first))
+        own.schedule(start: 100, tick: own.pace)
+        play(own, zip([53, 48, 53, 48], late).enumerated().compactMap { bar, note in note.1.map { Hit(key: note.0, on: 100 + 4 * Double(bar) + $0, off: 103 + 4 * Double(bar)) } })
+        #expect(own.spared?.beats == kept)
+    }
+
+    /// With the beat the app plays what is left out. A rest is nothing to play.
+    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces")) func theAppPlaysNoRests() throws {
+        let own = try Sitting(.spare, #"{"autoSpare":false,"spare":{"step":"first","levelLow":10,"levelHigh":60}}"#), reader = own.reader
+        try own.until { $0.reader.passages.prefix($0.reader.answered).contains { own in !own.isFree && own.piece.notes.contains { $0.key == 0 && $0.end > $0.start } } }
+        let keys = own.player.performed.flatMap(\.notes).map(\.key)
+        #expect(!keys.isEmpty && keys.allSatisfy { (21...108).contains($0) }, "\(Set(keys).sorted())")
+        reader.stop()
+    }
+
     /// The same key stands between the two as a note that may be left out: struck once more it is the one that counts.
     @Test func theNextBassNoteIsNotOneThatWasLeftOut() throws {
         let own = try page("C5:1 | C5:1 | C5:1", "F3:4 C4:4 F3:4 C4:4 | F3:1 | C3:1")

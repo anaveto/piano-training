@@ -658,7 +658,11 @@ extension Question {
 
 /// A phrase of a tune, by its distances from the tonic.
 struct Phrase {
-    struct Note: Hashable { let letters: Int, semitones: Int, start: Int, length: Int }
+    struct Note: Hashable {
+        let letters: Int, semitones: Int, start: Int, length: Int
+        /// It begins and ends on a 64th note, or on a triplet of 32nds.
+        var isWritten: Bool { length > 0 && [30, 40].contains { start % $0 == 0 && length % $0 == 0 } }
+    }
     let title: String, isMinor: Bool, notes: [Note]
     /// The notes that are swung, 8 or 16, and where a pair of them begins.
     var swing: (unit: Int, from: Int)?
@@ -739,7 +743,7 @@ struct Phrase {
                         let into = first.start % whole, cut = 2 * into >= whole ? into / time.beat * time.beat : 0, begin = first.start - into + cut
                         let notes = part.map { Note(letters: $0.note.step - tonic.step, semitones: $0.note.key - tonic.key, start: $0.start - begin, length: $0.end - $0.start) }
                         let last = part.last!, rest = whole - last.start % whole
-                        guard notes.allSatisfy({ $0.length > 0 && ($0.start % 30 == 0 && $0.length % 30 == 0 || $0.start % 40 == 0 && $0.length % 40 == 0) }) else { continue }
+                        guard notes.allSatisfy(\.isWritten) else { continue }
                         let phrase = Phrase(title: "“\(tune.title)”", isMinor: tune.minor, notes: notes.dropLast() + [Note(letters: notes.last!.letters, semitones: notes.last!.semitones, start: notes.last!.start, length: min(rest, notes.last!.length))],
                                             swing: Self.swing(extract.swing, at: begin), time: time, upbeat: cut > 0 ? whole - cut : 0, source: "\(tune.id)/\(extract.number ?? place + 1)")
                         let keys = phrase.notes.map(\.semitones)

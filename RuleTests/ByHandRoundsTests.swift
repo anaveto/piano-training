@@ -214,6 +214,24 @@ import Testing
         own.compare()
         #expect(own.both?.rounds.map(\.tempo).min() == 160)
     }
+    /// In the middle of a round: nothing of it stands there or is counted any more, and with the pedal it is counted off anew.
+    @Test(arguments: ["pedal", "left", "other rules"]) func thePlaceIsBrokenOff(_ how: String) async throws {
+        let own = try await waller(.groups)
+        await go(20) { own.beat ?? -1 >= 0 }
+        let before = try #require(own.passage)
+        switch how {
+        case "pedal": own.hold()
+        case "left": own.stop()
+        default:
+            var rules = Settings()
+            rules.timing += 20
+            own.adopt(rules)
+        }
+        #expect(own.passage == nil && own.beat == nil)
+        await go(20) { own.beat != nil }
+        #expect((own.beat == nil) == (how != "other rules") && own.passage !== before)
+        own.stop()
+    }
 
     // MARK: Playing with others
 
@@ -247,6 +265,26 @@ import Testing
         }
         sounded += run.due(now, until: now + 10).map(\.note.key)
         #expect(sounded == [67, 64, 60, 62] && run.isOver(now))
+    }
+
+    /// Three bars of one note after the other, in the first stage of a step.
+    private func line(_ step: String) throws -> OthersExercise {
+        let text = #"{"id": "x", "title": "Together", "composer": "", "kind": "song", "tempo": 90, "bars": 3, "changes": [], "cuts": [["\#(step)", 0, 3, 20, 1]], "own": [0], "other": [1], "at": 0, "size": 0}"#
+        let piece = try JSONDecoder().decode(DuetPiece.self, from: Data(text.utf8))
+        let own = sheet([(0, "C5:4 D5:4 E5:4 F5:4 | G5:4 A5:4 B5:4 C6:4 | D6:4 E6:4 F6:4")]), other = sheet([(0, "G4:1 | C4:1 | G4:1")])
+        let way = try #require(OthersStep(rawValue: step))
+        return try #require(OthersExercise(way, 1, piece, piece.cuts[0], (own, other, []), curves: [], turn: 0, tempo: 1))
+    }
+    /// Whoever falls behind or hurries, farther with each note, plays the right notes all the same: none is taken for a stray one, where the partner keeps its tempo and where it gives way.
+    @Test(arguments: ["strict", "leads"], [0.84, 1, 1.16]) func eachKeyFindsItsNoteHoweverFarTheTwoAreApart(_ step: String, _ slower: Double) throws {
+        let own = try line(step)
+        var run = OthersRun(own)
+        run.begin(at: 100)
+        for moment in own.moments {
+            let isRight = run.press(moment.keys.first!, 60, at: 100 + slower * own.plan.time(moment.tick))
+            #expect(isRight, "at \(moment.tick)")
+        }
+        #expect(run.presses.map(\.moment) == own.moments.indices.map { $0 })
     }
 
     private func duettist(_ change: (inout Settings) -> Void) throws -> Duettist {

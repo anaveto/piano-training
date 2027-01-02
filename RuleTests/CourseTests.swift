@@ -31,6 +31,38 @@ import Testing
         #expect(items.prefix(2).allSatisfy { own[$0].steps > 0 && again[$0] == own[$0] })
     }
 
+    /// A passage whose fingers were found is played up to its tempo: that is known when the app is opened again, and it does not come again the same day.
+    @Test func aPassagePlayedAtItsTempoIsKept() throws {
+        let folder = scratch.appending(path: UUID().uuidString), own = Course(.fingers, Settings(), folder), item = try #require(own.path.first)
+        own.today = { 10 }
+        own.found(item, tempo: 50, goal: 100)
+        own.today = { 11 }
+        own.flush()
+        let before = own[item]
+        var climb = Climb(day: 11, start: 60, reads: false, Push())
+        for _ in 0..<100 where !climb.isOver { _ = climb.count(.clean, Push()) }
+        try #require(climb.isOver)
+        _ = Speeds.shared.keep(climb, of: Course.id(fingers: item), clean: climb.tempo)
+        own.played(fingers: item, climb: climb, goal: 100)
+        #expect(own[item] != before && own[item].due > 11)
+        own.flush()
+        #expect(Course(.fingers, Settings(), folder)[item] == own[item])
+    }
+
+    /// A passage whose fingers were found, played without its beat: nothing of it counts, and it comes tomorrow as it would have today, also when the app was closed.
+    @Test func aPassageWithoutItsBeatComesTomorrow() throws {
+        let folder = scratch.appending(path: UUID().uuidString), own = Course(.fingers, Settings(), folder), item = try #require(own.path.first)
+        own.today = { 10 }
+        own.found(item, tempo: 50, goal: 100)
+        own.today = { 11 }
+        let before = own[item]
+        try #require(before.due == 11 && before.steps > 0)
+        own.left(fingers: item)
+        #expect(own[item].due == 12 && own[item].steps == before.steps && own[item].stage == before.stage)
+        own.flush()
+        #expect(Course(.fingers, Settings(), folder)[item] == own[item])
+    }
+
     /// The first steps count at any tempo. The last two need about the tempo with which everything begins, and the very last one another day.
     @Test(arguments: [Subject.solo, .rhythm]) func slowlyItIsNotLearnedToTheEnd(_ subject: Subject) throws {
         var settings = Settings()

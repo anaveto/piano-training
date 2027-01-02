@@ -50,6 +50,15 @@ import Testing
         #expect(settings.noteItems.compactMap(Int.init).allSatisfy(room.range.contains) && settings.noteItems.contains { Int($0) != nil })
     }
 
+    /// On 25 keys a question of Theory fits where each of its chords lies there by itself, in any octave. A line does not go from one octave to another, and what was heard has to lie there as a whole.
+    @Test(arguments: [(.cadence, false, [[48, 52, 55], [72, 76, 79]], true), (.cadence, false, [[48, 52, 79], [72, 76, 79]], false), (.cadence, true, [[48], [79]], false), (.cadence, true, [[48], [72]], true),
+                      (.progression, false, [[48, 52, 55], [72, 76, 79]], false), (.progression, false, [[48, 52, 55], [64, 67, 72]], true)] as [(Quiz.Kind, Bool, [[Int]], Bool)])
+    func eachMomentOfTheoryByItself(_ kind: Quiz.Kind, _ isLine: Bool, _ moments: [[Int]], _ fits: Bool) {
+        var own = Question(item: "x", kind: kind, key: MusicKey(rawValue: 7))
+        (own.answer, own.isLine) = (moments.map { $0.map(Written.init(key:)) }, isLine)
+        #expect(own.fits(Room(keys: 25)) == fits && own.fits(.whole))
+    }
+
     private var every: [MusicKey] { MusicKey.major.union(MusicKey.minor).sorted { $0.rawValue < $1.rawValue } }
     /// A question as its training makes it.
     private func asked(_ item: String, in key: MusicKey, on room: Room) -> Question? {

@@ -137,6 +137,34 @@ import Testing
         own.stop()
     }
 
+    /// All of a tune in one's own way, and the third of its four phrases is missing: that one is asked for next, by itself. So with the app's verdict alone, and after the player's own.
+    @Test(.enabled(if: LeadBook.isThere, "this copy of the app has no tunes"), arguments: [false, true]) func thePhraseThatWasLostComesNext(_ asks: Bool) async throws {
+        let c = MusicKey(rawValue: 7), item = try #require(Settings().byEar.path.first { item in
+            guard item.hasPrefix("whole:"), let tune = LeadBook.shared.named[Quiz.rest(item)], !tune.minor, let whole = WholeTune(tune, in: c) else { return false }
+            return whole.walk(.whole).count { $0.phrases.count == 1 } == 4 && whole.walk(.whole).last?.phrases == 0..<4
+        })
+        var settings = try Settings(saved: Data(#"{"verdictEverywhere":\#(asks),"autoByEar":false,"byEar":{"chosen":["\#(item)"],"keys":[7],"begins":{"whole":"All of it"}}}"#.utf8))
+        settings.byEar.kinds = [.whole]
+        let (own, _, _) = asker(.byEar, settings)
+        await go(120) { own.takesAnswer }
+        let want = try #require(own.question?.want)
+        try #require(want.phrases.count == 4 && own.question?.part?.phrases == 0..<4)
+        for note in want.line where note.at < want.phrases[2] {
+            own.key(note.key, true)
+            await go(0.05)
+            own.key(note.key, false)
+            await go(0.2)
+        }
+        if asks {
+            await go(30) { own.verdict.isOpen }
+            own.verdict.act(.no)
+            own.verdict.act(.goOn)
+        }
+        await go(60) { own.question?.part?.phrases != 0..<4 }
+        #expect(own.question?.part?.phrases == 2..<3)
+        own.stop()
+    }
+
     /// The same for notes by themselves, one or several: the right ones count wherever they begin after the wrong one.
     @Test(arguments: [1, 2, 3], [0, 0.3, 1.1]) func rightNotesAfterAWrongOne(_ count: Int, _ wait: Double) async throws {
         let settings = try Settings(saved: Data(#"{"autoNotes":false,"asksNotes":true,"count":\#(count)}"#.utf8)), (reader, player, statistics, _) = session(.notes, settings), own = Trainer(player, statistics, reader.course)

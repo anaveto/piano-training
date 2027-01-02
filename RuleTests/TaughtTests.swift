@@ -131,4 +131,19 @@ import Testing
     /// The hand goes in for the thumb and the fifth finger on a black key; a long finger lies there by itself.
     @Test(arguments: [([2, 1], true), ([4, 5], true), ([2, 3], false), ([1, 2], false)]) func aBlackKey(_ fingers: [Int], _ isOne: Bool) { #expect(kinds([[62], [63]], fingers).contains(.black) == isOne) }
     @Test func aBlackKeyWithoutFingers() { #expect(kinds([[62], [63]]).contains(.black)) }
+    /// "The hand closes after each note": for a single note as far from the one before as a sixth to an octave, up or down. A fifth lies under the hand, and what is wider is a leap.
+    @Test(arguments: [(0, false, false), (7, false, false), (8, true, false), (12, true, false), (13, false, true)]) func aWideStep(_ size: Int, _ isWide: Bool, _ isLeap: Bool) {
+        for way in [1, -1] {
+            let own = kinds([[60], [60 + way * size]])
+            #expect(own.contains(.wide) == isWide && own.contains(.leap) == isLeap, "\(way * size): \(own)")
+        }
+    }
+    @Test func aChordIsNoWideStep() { #expect(!kinds([[60], [64, 72]]).contains(.wide) && !kinds([[60, 64], [72]]).contains(.wide)) }
+
+    /// Four notes in every order: each step from finger to finger, and the one from group to group, has its place in the record, whether one hand plays alone or both do.
+    @Test(arguments: [0, 1, 2]) func theStepsOfEitherHandAreKept(_ hands: Int) throws {
+        var drill = try #require(Drill("major:orders"))
+        (drill.hands, drill.order, drill.four) = (hands, 0, [1, 2, 3, 4])
+        #expect(drill.marks(in: MusicKey(rawValue: 7)) == [112, 123, 134, 160])
+    }
 }

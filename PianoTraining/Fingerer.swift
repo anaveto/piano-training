@@ -707,7 +707,6 @@ final class RoundPlayer {
     /// Ends when that beat begins. Those before the music always sound.
     private func go(to number: Int, of passage: Passage, from start: Double, _ settings: Settings) async throws {
         let own = passage.beats[number], at = start + passage.sounds(own.tick) * passage.pace
-        try await pause(at - 0.1 - now)
         if number < 0 || settings.metronome {
             player.click(at: at, strong: own.isStrong)
             for tick in passage.ticks(after: number, settings) where tick < passage.fermatas.first ?? .max { player.click(at: start + passage.sounds(tick) * passage.pace, strong: false, between: true) }

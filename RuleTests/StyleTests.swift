@@ -2,6 +2,9 @@ import Foundation
 import Testing
 
 /// Accompanying in a style: what is chosen comes under its name, is right as written, and where the rhythm is free the page says which style was heard. The patterns themselves are in tools/check-styles.swift.
+/// As it is written.
+@MainActor private func strike(_ own: Passage) { play(own, exact(own)) }
+
 @MainActor struct StyleTests {
     init() { begin() }
 
@@ -19,6 +22,26 @@ import Testing
         func names(_ all: [String]) -> String { all.filter { !$0.isEmpty }.map { "\"\($0)\"" }.joined(separator: ",") }
         return "\"autoLeads\":false,\"leads\":{\"ways\":[\(names([way]))],\"rhythms\":[\(names(styles))],\"keys\":[\(keys)],\"tunes\":[\(names([tune]))],\"tempo\":\(tempo),\"listens\":false}"
     }
+    /// Two bars of country, bass and chord in turn, and two of rock: both hands on 1 and on the and after 2.
+    private static let country = (high: "r:4 E4+G4+C5:4 r:4 E4+G4+C5:4", low: "C3:4 r:4 G2:4 r:4"), rock = (high: "E4+G4+C5:4. E4+G4+C5:8 r:2", low: "C3:4. C3:8 r:2")
+    /// The rhythm of four bars that are played as written, where it is free.
+    private func felt(_ bars: [(high: String, low: String)], _ kinds: [Style.Kind?]) throws -> [Passage.Felt] {
+        let music = sheet([(0, bars.map(\.high).joined(separator: " | ")), (1, bars.map(\.low).joined(separator: " | "))])
+        let feels = kinds.enumerated().map { Passage.Feel(from: 3840 * $0, to: 3840 * ($0 + 1), kind: $1, isOther: $0 % 2 == 1) }
+        let own = Passage(try music.engraved(theEngraver, tolerant: true).piece, Settings(), tempo: 120, extract: ("x", "", 1), tapping: Passage.Tapping(feels: feels))
+        own.bars = music.begins
+        own.schedule(start: 100, tick: own.pace)
+        strike(own)
+        return own.felt
+    }
+
+    /// Each bar is heard by its own strokes, whatever the bars after it have: two styles that are asked for, and two of the player's own choice. The same one twice is not another one, and the one that was not asked for is not right.
+    @Test(arguments: [("asked for", [true, false], [.country, .rock], [2, 2]), ("chosen", [true, false], [nil, nil], [2, 2]), ("twice the same", [true, true], [nil, nil], [2, 0]), ("the other one", [false, true], [.country, .country], [0, 2])] as [(String, [Bool], [Style.Kind?], [Int])])
+    func eachBarByItsOwnStrokes(_ name: String, _ isCountry: [Bool], _ kinds: [Style.Kind?], _ right: [Int]) throws {
+        let own = try felt(isCountry.flatMap { Array(repeating: $0 ? Self.country : Self.rock, count: 2) }, kinds)
+        #expect(own.map(\.heard) == isCountry.map { $0 ? .country : .rock } && own.map(\.right) == right && own.map(\.count) == [2, 2] && own.map(\.isRight) == right.map { $0 > 0 }, "\(own)")
+    }
+
     private func fits(_ text: String, _ pattern: String) throws -> Bool { try text.wholeMatch(of: Regex("(?s)" + pattern)) != nil }
 
     /// Of a progression.

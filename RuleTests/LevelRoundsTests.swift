@@ -85,6 +85,19 @@ import Testing
         try #require(own.line != nil)
         return own
     }
+    /// Printed fingers are rare. Every other passage has them, wherever there are such at its level.
+    @Test(.enabled(if: Fingering.isThere, "this copy of the app has no passages"), arguments: Fingering.Stage.allCases) func everyOtherPassageHasPrintedFingers(_ stage: Fingering.Stage) throws {
+        Fingering.Shelf.shared = .init(isKept: false)
+        defer { Fingering.Shelf.shared = .init(isKept: false) }
+        let own = Fingering(), rows = Fingering.book.all(stage.rawValue).filter { !$0.printed.isEmpty }
+        for slot in [1, 3, 5, 7] {
+            let level = Fingering.level(stage, slot, of: max(1, own.count)), near = rows.filter { abs($0.level - level) <= 1 }
+            guard !near.isEmpty, near.allSatisfy({ Fingering.line($0, stage, nil) != nil }) else { continue }
+            let line = try #require(own.line(stage, slot))
+            #expect(near.contains { $0.id == line.source && $0.from == line.from }, "passage \(slot) has no printed fingers")
+        }
+    }
+
     @Test(.enabled(if: Fingering.isThere, "this copy of the app has no passages")) func aPassageOfFingering() throws {
         let own = try fingerer(), first = own.line?.source, before = own.course["five:2"].stage
         own.skip(.easy)
