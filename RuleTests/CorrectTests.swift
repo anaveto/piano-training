@@ -434,33 +434,34 @@ import Testing
         for name in ["identification", "work"] { root.children.removeAll { $0.name == name } }
         for mark in root.every("tuplet") { mark.children = [] }
         let other = try Sheet(root)
-        #expect(other.group(of: at(2, 1)).map { [$0.actual, $0.normal] } == [3, 2] && (0...1).allSatisfy { other.looseTuplets($0).isEmpty && other.excess($0) == 0 })
+        #expect(other.group(of: at(2, 1)) == Sheet.Group(actual: 3, normal: 2, unit: 4) && (0...1).allSatisfy { other.looseTuplets($0).isEmpty && other.excess($0) == 0 })
         try page.setBracket(false, on: at(2, 1))
         #expect(try page.hasBracket(at(1, 3)) == false && Sheet(file: page.file()).hasBracket(at(1, 3)) == false)
         try page.ungroup(at(2, 2))
         #expect(page.bars.map { $0.voices.map { $0.events.map(\.length) } } == old.bars.map { $0.voices.map { $0.events.map(\.length) } })
     }
 
-    /// Five quarters in the time of four over bars of one quarter or two, in a file of another program: its notes are written over the bar lines with ties, and the group has one beginning, which says what it counts, and one end.
-    private func fives(_ isShort: Bool) throws -> Sheet {
+    /// Five quarters in the time of four over bars of one quarter or two, in a file of another program: its notes are written over the bar lines with ties, and the group has one beginning and one end. `says`: whether the file says that it counts quarters.
+    private func fives(_ isShort: Bool, says: Bool) throws -> Sheet {
         let own = isShort ? MadeSheets.sheet([(0, "C5:4*5in4 D5:16*5in4/~ | D5:8.*5in4 E5:8*5in4/~ | E5:8*5in4 F5:8.*5in4/~ | F5:16*5in4 G5:4*5in4"), (1, "C3:4 | C3:4 | C3:4 | C3:4")], time: (1, 4))
-            : MadeSheets.sheet([(0, "C5:4*5in4 D5:4*5in4 E5:8*5in4/~ | E5:8*5in4 F5:4*5in4 G5:4*5in4"), (1, "C3:2 | C3:2")], time: (2, 4))
+            : MadeSheets.sheet([(0, "C5:4.*5in4 D5:8*5in4 E5:8*5in4/~ | E5:8*5in4 F5:4*5in4 G5:4*5in4"), (1, "C3:2 | C3:2")], time: (2, 4))
         let root = try #require(Node.read(own.file()))
         for name in ["identification", "work"] { root.children.removeAll { $0.name == name } }
         let notes = root.every("note").filter { $0.first("time-modification") != nil }
         for note in notes { note.first("notations")?.children.removeAll { $0.name == "tuplet" } }
         for (note, type) in [(notes[0], "start"), (notes[notes.count - 1], "stop")] {
-            let mark = Node("tuplet", ["type": type, "number": "1"], type == "stop" ? [] : [("tuplet-actual", 5), ("tuplet-normal", 4)].map { Node($0.0, [:], [Node("tuplet-number", text: "\($0.1)"), Node("tuplet-type", text: "quarter")]) })
+            let mark = Node("tuplet", ["type": type, "number": "1"], type == "stop" || !says ? [] : [("tuplet-actual", 5), ("tuplet-normal", 4)].map { Node($0.0, [:], [Node("tuplet-number", text: "\($0.1)"), Node("tuplet-type", text: "quarter")]) })
             if let all = note.first("notations") { all.children.append(mark) } else { note.children.append(Node("notations", [:], [mark])) }
         }
         return try Sheet(root)
     }
     /// It is one group in the editor, from whichever of its notes: of five, with a bracket, and it goes as a whole.
-    @Test(arguments: [(false, 1), (false, 2), (true, 1), (true, 2), (true, 3), (true, 4)]) mutating func aGroupOverSeveralBarLinesIsOne(_ isShort: Bool, _ bar: Int) throws {
-        page = try fives(isShort)
+    @Test(arguments: [(false, 1), (false, 2), (true, 1), (true, 2), (true, 3), (true, 4)], [true, false]) mutating func aGroupOverSeveralBarLinesIsOne(_ place: (isShort: Bool, bar: Int), _ says: Bool) throws {
+        let (isShort, bar) = place
+        page = try fives(isShort, says: says)
         func plain() -> [Bool] { page.bars.map { $0.voices[0].events.allSatisfy { !$0.length.isTuplet } } }
         #expect(page.bars.count == (isShort ? 4 : 2) && page.bars.indices.allSatisfy { page.looseTuplets($0).isEmpty && page.excess($0) == 0 })
-        #expect(page.group(of: at(bar, 1)).map { [$0.actual, $0.normal] } == [5, 4] && page.hasBracket(at(bar, 1)) == true)
+        #expect(page.group(of: at(bar, 1)) == Sheet.Group(actual: 5, normal: 4, unit: 4) && page.hasBracket(at(bar, 1)) == true)
         #expect(plain().allSatisfy { !$0 })
         try page.ungroup(at(bar, 1))
         #expect(plain().allSatisfy { $0 }, "\(plain())")
