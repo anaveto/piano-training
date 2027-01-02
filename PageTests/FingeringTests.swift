@@ -111,7 +111,7 @@ import Testing
 
     /// Touches the music where the notes of the upper staff stand, one place after the other, until a note was hit; that place comes back. The music stands in the middle of its room, which is higher than it.
     @discardableResult private func touchNotes(_ app: Visit, until isHit: () -> Bool) async throws -> CGPoint {
-        let music = try #require(app.drawn.picture.ink(in: try #require(app.one("Passage")).frame))
+        let passage = try #require(app.one("Passage")).frame, music = try #require(app.drawn.picture.ink(in: passage))
         for high in [0.25, 0.35, 0.15, 0.45] { for place in stride(from: 0.12, to: 0.96, by: 0.03) {
             let hit = CGPoint(x: music.minX + place * music.width, y: music.minY + high * music.height)
             try await app.touch(hit)

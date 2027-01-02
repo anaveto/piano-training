@@ -208,7 +208,7 @@ import Testing
     }
 
     /// After a step down a page that has come to rest: nothing moves there, so that only the words are waited for. To `settle` at each step looked five times at all that can be tapped,
-    /// and the 90 cases of `PagesTests.wholeWords` took 26 minutes on a full Mac (1 January 2027).
+    /// and the 90 cases of WordsTests.swift took 26 minutes on a full Mac (1 January 2027).
     private func stepped() async throws {
         window.layoutIfNeeded()
         words.look += 1

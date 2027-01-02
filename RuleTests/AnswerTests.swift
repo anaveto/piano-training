@@ -85,6 +85,26 @@ import Testing
         own.stop()
     }
 
+    /// After a wrong answer the first key of the right one was struck, by chance or to go on: who goes on slowly is not interrupted, and after ten seconds without a key the question is heard again. It was not, and the app waited for ever.
+    @Test func afterAWrongAnswerItIsHeardAgain() async throws {
+        let item = try #require(Settings().shifted.items(.row).first), settings = try Settings(saved: Data(#"{"autoShift":false,"shifted":{"kinds":["row"],"chosen":["\#(item)"]}}"#.utf8))
+        let (reader, player, statistics, _) = session(.shift, settings), own = Asker(player, statistics, reader.course)
+        own.enter(); own.start(settings)
+        await go(20) { own.takesAnswer }
+        let first = try #require(own.question?.moments.first?.first)
+        func strike(_ key: Int) async { own.key(key, true); await go(0.2); own.key(key, false) }
+        await strike(first + 1)
+        #expect(own.incorrect)
+        let before = player.performed.count
+        await go(0.3)
+        await strike(first)
+        await go(8)
+        #expect(player.performed.count == before, "interrupted after 8 s")
+        await go(4)
+        #expect(player.performed.count == before + 1, "not heard again")
+        own.stop()
+    }
+
     /// A whole tune chosen by hand, which Automatic practice has not reached yet: built up and played right once it comes from memory from then on. It was heard again each time.
     @Test(.enabled(if: LeadBook.isThere), arguments: [Subject.byEar, .shift]) func aTuneChosenByHandComesFromMemoryOnceItWasRight(_ subject: Subject) throws {
         let course = Course(subject, Settings(), scratch.appending(path: UUID().uuidString)), item = try #require(course.path.last { Quiz.isWhole($0) && course[$0].stage == .waiting })

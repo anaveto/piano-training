@@ -124,6 +124,14 @@ struct Spinner: View {
 }
 
 #if !RULES
+/// A spinner beside other words: as wide as its buttons and numbers are with the text size of the page. `least`: the width of one with a single button on each side.
+struct Beside: View {
+    let spinner: Spinner
+    var least: CGFloat?
+    @ScaledMetric(relativeTo: .title3) private var scale: CGFloat = 1
+    var body: some View { spinner.frame(width: scale * (spinner.stops.ways.count > 1 ? spinner.usual : least ?? spinner.usual)) }
+}
+
 /// A row with a spinner: beside the name and its explanation, or under them where that is too narrow. The number above it can be typed.
 struct Spun: View {
     let words: Words, typed: TypedNumber, spinner: Spinner
@@ -294,7 +302,6 @@ private struct Wheel: UIViewRepresentable {
 
         init() {
             super.init(frame: .zero)
-            label.font = UIFontMetrics(forTextStyle: .title3).scaledFont(for: .monospacedDigitSystemFont(ofSize: 20, weight: .regular))
             label.textAlignment = .center
             label.transform = CGAffineTransform(rotationAngle: .pi / 2)
             addSubview(label)
@@ -322,6 +329,8 @@ private struct Wheel: UIViewRepresentable {
         func pickerView(_ pickerView: UIPickerView, viewForRow row: Int, forComponent component: Int, reusing view: UIView?) -> UIView {
             let digits = view as? Digits ?? Digits()
             digits.label.text = wheel.label(wheel.stops.all[row])
+            // By the text size of its window, as the words around it, which may be another one than the iPad's.
+            digits.label.font = UIFontMetrics(forTextStyle: .title3).scaledFont(for: .monospacedDigitSystemFont(ofSize: 20, weight: .regular), compatibleWith: pickerView.traitCollection)
             return digits
         }
         func pickerView(_ pickerView: UIPickerView, didSelectRow row: Int, inComponent component: Int) {

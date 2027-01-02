@@ -41,10 +41,14 @@ import Testing
         let drawn = Drawn(Color.paper.sheet(isPresented: .constant(true)) { SettingsMenu(subject: .rhythm) }, size); defer { drawn.close() }
         drawn.window.traitOverrides.preferredContentSizeCategory = UIContentSizeCategory(type)
         if size.width < 600 { drawn.window.traitOverrides.horizontalSizeClass = .compact }
+        var numbers: Set<CGFloat> = []
         try await drawn.through { screen in
             #expect(drawn.faults.isEmpty, "screen \(screen)")
+            for wheel in drawn.views(UIPickerView.self) { numbers.formUnion(drawn.views(UILabel.self, in: wheel).filter { Int($0.text ?? "") != nil }.map(\.font.pointSize)) }
             if drawn.controls.contains(where: { $0.name.hasSuffix(", 10 more") }) { Attachment.record([UInt8](drawn.picture.pngData()!), named: "settings \(Int(size.width)) \(type) \(screen).png") }
         }
+        // As large as the words around them: 20 points at the usual size, far more at the second of the largest ones.
+        #expect(!numbers.isEmpty && numbers.allSatisfy { type == .large ? $0 == 20 : $0 > 30 }, "\(numbers)")
     }
 
     /// Songs by composers who died more than 70 years ago: the app plays the singer's line, the left pedal and the melody are judged.

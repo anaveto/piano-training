@@ -901,6 +901,9 @@ final class Asker {
         }
     }
 
+    /// So many seconds without a key end a try that has begun.
+    private static let silence = 10.0
+
     private func wrong(turned: Bool = false) {
         drop()
         guard let question, let attempt else { return }
@@ -930,8 +933,9 @@ final class Asker {
         done = self.attempt!.done
         let before = done, rest = max(1, own.spacing)
         run {
-            // Not into the next try: all keys are up for a while.
-            repeat { try await pause(max(0.05, self.hands.moved + rest - now)) } while !self.down.isEmpty || now < self.hands.moved + rest || self.done > before
+            // Not into the next try: all keys are up for a while. Where its first key is there already, which may have been the last one of the wrong answer, nobody plays on after a long silence.
+            @MainActor func rests() -> Double { self.hands.moved + (self.done > before ? max(Self.silence, rest) : rest) }
+            repeat { try await pause(max(0.05, rests() - now)) } while !self.down.isEmpty || now < rests()
             self.searches = false
             if self.tells { return self.tell() }
             if !self.isNew, self.own.goesBack, let first = question.back.first {

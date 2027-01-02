@@ -20,29 +20,6 @@ import Testing
         try await look(Color.paper.sheet(isPresented: .constant(true)) { SettingsMenu(subject: place?.subject, page: place == .repertoire ? "Repertoire" : place == .freePlay ? "Sound and keyboard" : place == .site(.factory) ? "Pedals" : nil) }, size, "Done")
     }
 
-    /// Beside another app and with large text: no word is cut or broken.
-    nonisolated static let tight: [(CGSize, DynamicTypeSize)] = [(CGSize(width: 400, height: 1180), .large), (CGSize(width: 400, height: 1180), .accessibility5), (CGSize(width: 585, height: 820), .xxxLarge), (CGSize(width: 585, height: 820), .accessibility5), (Drawn.upright, .accessibility3), (Drawn.across, .accessibility5)]
-
-    @Test(arguments: [nil] + places, tight) func wholeWords(_ place: Place?, _ room: (CGSize, DynamicTypeSize)) async throws {
-        let pages: [AnyView] = place.map { place in
-            let places = Category.allCases.first { $0.places.contains(place) }!.places
-            return [AnyView(NavigationStack(path: .constant([place])) { Color.paper.navigationDestination(for: Place.self) { CategoryPage(places: places, courses: .shared, place: $0) } }),
-                    AnyView(Color.paper.sheet(isPresented: .constant(true)) { SettingsMenu(subject: place.subject, page: place == .repertoire ? "Repertoire" : nil) })]
-        } ?? [AnyView(HomeView(courses: .shared)), AnyView(Color.paper.sheet(isPresented: .constant(true)) { SettingsMenu(subject: nil, page: nil) })]
-        for page in pages {
-            let drawn = Drawn(page, room.0); defer { drawn.close() }
-            drawn.window.traitOverrides.preferredContentSizeCategory = UIContentSizeCategory(room.1)
-            if room.0.width < 600 { drawn.window.traitOverrides.horizontalSizeClass = .compact }
-            var isPictured = false
-            let cut = try await drawn.cutWords { screen in
-                let faults = drawn.faults
-                if !isPictured, !faults.isEmpty, let own = drawn.picture.pngData() { Attachment.record([UInt8](own), named: "over \(place?.title ?? "Home") \(Int(room.0.width)) \(room.1).png"); isPictured = true }
-                #expect(faults.isEmpty, "screen \(screen)")
-            }
-            #expect(cut.isEmpty, "\(cut.sorted())")
-        }
-    }
-
     /// After months of practice the numbers are long and many patterns have mistakes: what is learned and the table of mistakes stay whole, beside another app and with larger text, too.
     @Test(arguments: [820.0, 744, 585, 400, 375], [DynamicTypeSize.large, .xxLarge, .accessibility5]) func longNumbers(_ width: Double, _ type: DynamicTypeSize) async throws {
         let folder = URL.temporaryDirectory.appending(path: UUID().uuidString), days = folder.appending(path: "statistics")

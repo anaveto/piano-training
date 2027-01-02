@@ -52,6 +52,20 @@ private extension Settings {
     var hasBand: Bool { autoOthers ? others.steps.contains(.band) : others.step == .band }
 }
 
+/// Who can play with the user: as many beside each other as have room for their names, four on the whole iPad.
+struct PartnerChips: View {
+    @Binding var chosen: Set<Partner>
+    @ScaledMetric private var least: CGFloat = 160
+
+    #if !RULES
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: least), spacing: 6)], spacing: 6) {
+            ForEach(Partner.allCases) { partner in Chip(title: partner.name, on: chosen.contains(partner)) { chosen.formSymmetricDifference([partner]) } }
+        }
+    }
+    #endif
+}
+
 /// Who plays, and which music.
 struct OthersMusic: Rowed {
     @Stored var settings
@@ -60,10 +74,7 @@ struct OthersMusic: Rowed {
         let own = settings.others
         Section {
             Setting(Words("Who plays with you", nil), also: Partner.allCases.map(\.name)) {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 6) {
-                    ForEach(Partner.allCases) { partner in Chip(title: partner.name, on: own.partners.contains(partner)) { settings.others.partners.formSymmetricDifference([partner]) } }
-                }
-                .padding(.vertical, 6)
+                PartnerChips(chosen: $settings.others.partners).padding(.vertical, 6)
             }
             Only(settings.hasBand) { Menued("Style of the band", nil, [nil] + Others.styles.map { Style.Kind?.some($0.kind) }, $settings.others.style) { $0?.rawValue ?? "As the song has it" } }
         } header: { Text("Who plays with you") } footer: { Text("Where none is chosen, the step says who: a singer for most of them. Steps without music for your choice are left out.") }

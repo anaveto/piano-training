@@ -643,7 +643,7 @@ struct BareNumber<Value: Strideable>: Row {
     var body: some View {
         if let spinner {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) { number.spoken; spinner.frame(width: spinner.stops.ways.count > 1 ? spinner.usual : 250) }
+                HStack(spacing: 12) { number.spoken; Beside(spinner: spinner, least: 250) }
                 VStack(spacing: 6) { number.spoken; spinner }
             }
         } else {
@@ -795,7 +795,7 @@ struct Limit: Row {
             Explanation(about: words.about)
             if on, spins {
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 16) { Spacer(minLength: 0); typed.spoken; spinner.frame(width: spinner.usual) }
+                    HStack(spacing: 16) { Spacer(minLength: 0); typed.spoken; Beside(spinner: spinner) }
                     VStack(alignment: .leading, spacing: 4) { typed.spoken; spinner }
                 }
                 .padding(.top, 4)
