@@ -63,7 +63,7 @@ struct TakePage: OpenPage {
         }
         // While it is open no key begins the take.
         .sheet(isPresented: $chooses, onDismiss: { make() }) { if let piece = performer?.music.work { TakeBars(piece: piece) } }
-        .navigationDestination(item: $part) { Same(SightReadingView(player, statistics, courses.passages, settings, waiting: false, part: $0)) }
+        .navigationDestination(item: $part) { Same(SightReadingView(player, statistics, courses.passages, settings, waiting: settings.waitForPedal, part: $0)) }
         .task(id: performer?.music.id) { await engrave() }
         .task(id: performer?.phase) {
             guard practice != nil, performer?.phase == .over, (try? await Task.sleep(for: .seconds(limits.shown))) != nil else { return }

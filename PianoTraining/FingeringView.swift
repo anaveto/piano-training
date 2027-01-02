@@ -368,7 +368,7 @@ struct FingerStage: View {
         case .compare, .play:
             VStack(spacing: 10) {
                 // The count before the music.
-                if trainer.asksDone { DoneButton(keys: settings[act: .done], action: trainer.done) } else { Text(trainer.beat.map { $0 < 0 ? "\(-$0)" : " " } ?? " ").font(.largeTitle.bold()).monospacedDigit() }
+                if trainer.asksDone { DoneButton(keys: settings[act: .done], isPedal: !trainer.awaitsNotes, action: trainer.done) } else { Text(trainer.beat.map { $0 < 0 ? "\(-$0)" : " " } ?? " ").font(.largeTitle.bold()).monospacedDigit() }
                 if let trial = trainer.trial, trainer.phase == .compare { Text("Round \(min(trial.number + 1, trial.rounds.count)) of \(trial.rounds.count)").foregroundStyle(.secondary) }
                 // While the player's own verdict is asked for its buttons stand there.
                 if !trainer.verdict.isOpen {

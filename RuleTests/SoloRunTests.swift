@@ -69,7 +69,7 @@ import Testing
 
     /// What the page shows now: once for each beat.
     private static func page(_ own: Soloist) -> String {
-        "\(own.phase), beat \(Int(own.beat.rounded(.down)))\(own.exercise.map { ", \($0.stage(at: own.beat))" } ?? "") · tempo \(own.tempo)\(own.isFree ? " free" : "")\(own.asksDone ? " · asks whether it is done" : "")\(own.awaitsKey ? " · waits for a key" : "")"
+        "\(own.phase), beat \(Int(own.beat.rounded(.down)))\(own.exercise.map { ", \($0.stage(at: own.beat))" } ?? "") · tempo \(own.tempo)\(own.isFree ? " free" : "")\(own.asksDone ? " · asks whether it is done" : "")\(own.awaitsNotes ? " · waits for a key" : "")"
             + (own.left.map { " · \($0) left" } ?? "") + (own.turn.map { " · turn \($0)" } ?? "") + " · \(own.points) of \(own.count), \(own.strays) stray" + (own.report.map { " · says \($0)" } ?? "")
             + (own.pressed.isEmpty ? "" : " · down " + own.pressed.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: " "))
             + (own.faults.isEmpty ? "" : " · faults " + own.faults.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: " "))

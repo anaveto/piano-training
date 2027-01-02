@@ -83,15 +83,12 @@ struct StartState: Equatable {
 struct StartOpens: Equatable {
     var showsProgress = false, showsSettings = false
     var isBegun = false
-    private var byPedal = false
     /// What rests is played all the same.
     private(set) var anyway = false
 
-    mutating func start(byPedal: Bool) { (self.byPedal, anyway, isBegun) = (byPedal, false, true) }
-    mutating func playAnyway() { (byPedal, anyway, isBegun) = (false, true, true) }
+    mutating func start() { (anyway, isBegun) = (false, true) }
+    mutating func playAnyway() { (anyway, isBegun) = (true, true) }
 
     /// Under another page the pedal does not start it.
     func isCovered(_ byAnother: Bool) -> Bool { byAnother || showsProgress || showsSettings }
-    /// The work stands ready until the pedal is pressed; the one that has opened it counts.
-    func waits(_ settings: Settings) -> Bool { settings.waitForPedal && !byPedal }
 }
