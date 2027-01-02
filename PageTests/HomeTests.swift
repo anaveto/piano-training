@@ -157,4 +157,14 @@ import Testing
         let first = Settings(), all = Set(Courses.shared.all(first).keys), without = try Settings(saved: Data(#"{"practiceWithout":["byEar"]}"#.utf8))
         #expect(all.contains(.byEar) && Set(Courses.shared.all(without).keys) == all.subtracting([.byEar]))
     }
+
+    /// The middle pedal on the first page opens Automatic practice, where the card waits for the next press.
+    @Test func thePedalOpensAutomaticPractice() async throws {
+        let app = try await Visit()
+        Drawn.step("pedal")
+        try await app.see("Begin now")
+        #expect(app.bar == "Automatic practice")
+        #expect(app.one("Begin now", .button)?.isHittable == true)
+        try await app.close()
+    }
 }

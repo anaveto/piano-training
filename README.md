@@ -66,7 +66,7 @@ This page describes version 39 (January 2027). The results in the pictures are m
 
 ## Automatic practice
 
-One tap, and the app leads you through the trainings.
+One tap, or the middle pedal, and the app leads you through the trainings.
 
 - First, each training checks what you know.
 - Technique, pieces, reading, improvising, listening, theory and rhythm take turns, in sessions of about five minutes. A weak field comes more often, and new things come day by day.

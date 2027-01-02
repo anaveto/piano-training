@@ -1,6 +1,6 @@
 # Automatic practice
 
-One tap on the home page, and the app leads through all trainings in many short sessions, each in another field than the two before it.
+One tap on the home page, or the middle pedal, and the app leads through all trainings in many short sessions, each in another field than the two before it.
 
 ## What comes next
 
@@ -94,6 +94,7 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 ## Starting and pausing
 
 - Every session stands there paused and is started by the middle pedal, in every training, by itself or chosen by hand, also where the pedal has opened it from the card or the page before. What follows within the session goes on without waiting. “Wait for the pedal to start”, switched off, lets everything begin by itself.
+- On the home page the middle pedal opens Automatic practice, as its button does.
 - In every training the middle pedal starts, pauses and goes on, or another pedal or key of the piano that is chosen. The page says so while it waits: “Press the play button in the top right (or the middle pedal) to start. Press it again to pause.” The same question or exercise waits, too, also while a setting is changed that does not touch it.
 - Every page opens without a keyboard, with its settings and results. What needs keys says "Keyboard disconnected" and begins once there is one. Questions that are answered by a tap run without one.
 - Sheet music goes on where it was paused, and Improvisation with the bar in which it was paused. Both count off before it, but not before a round in free tempo.

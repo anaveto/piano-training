@@ -71,7 +71,7 @@ struct HomeView: View {
     @Environment(Player.self) private var player
     @Environment(Statistics.self) private var statistics
     @Environment(\.scenePhase) private var scenePhase
-    @State private var showsSettings = false
+    @State private var desk = HomeDesk()
     /// Pieces open by themselves for a file from another app.
     @State private var opensPieces = false
     @Stored var settings
@@ -96,9 +96,9 @@ struct HomeView: View {
             }
             .onPaper()
             .toolbar {
-                ToolbarItemGroup(placement: .topBarTrailing) { HistoryButton(player: player, statistics: statistics); SettingsButton(shows: $showsSettings); AboutButton(nil, settings) }
+                ToolbarItemGroup(placement: .topBarTrailing) { HistoryButton(player: player, statistics: statistics); SettingsButton(shows: $desk.showsSettings); AboutButton(nil, settings) }
             }
-            .sheet(isPresented: $showsSettings) { SettingsMenu() }
+            .sheet(isPresented: $desk.showsSettings) { SettingsMenu() }
             .onAppear {
                 midi.open(true)
                 SkillMap.shared.refresh()
@@ -106,6 +106,8 @@ struct HomeView: View {
                 Inbox.shared.isOpen = false
             }
             .onDisappear { midi.open(false) }
+            .onPedal(.start) { desk.open(courses.offer(settings)) }
+            .navigationDestination(isPresented: $desk.opensPractice) { Same(AutomaticView(player: player, courses: courses)) }
             .navigationDestination(isPresented: $opensPieces) { Same(CategoryPage(places: Category.pieces.places, courses: courses, place: .training(.passages))) }
             .onChange(of: Inbox.shared.file, initial: true) { if Inbox.shared.file != nil, !Inbox.shared.isOpen { opensPieces = true } }
         }
@@ -143,7 +145,7 @@ struct HomeView: View {
     /// One tap, and the app leads through everything; below it what it begins with, and why.
     private var practice: some View {
         let offer = courses.offer(settings)
-        return NavigationLink { Same(AutomaticView(player: player, courses: courses)) } label: {
+        return Button { desk.open(offer) } label: {
             VStack(spacing: 4) {
                 Text("Automatic practice").font(.title.bold())
                 if let words = offer.words { Text(words).font(.title3).lineLimit(type.isAccessibilitySize ? nil : 2).minimumScaleFactor(0.7) }
