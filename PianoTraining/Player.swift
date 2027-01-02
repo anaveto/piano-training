@@ -45,6 +45,11 @@ final class Player: PlayerRun {
     }
 
     private func connect() {
+        #if targetEnvironment(simulator)
+        // Nothing sounds there, so the engine asks for no output. With one it waited at the start of the app for the sound service of the simulator, and on a full Mac the system ended the app after
+        // 45 seconds (_ReportRPCTimeout, 2 January 2027); and the service looked for the Mac's output once a second in every test.
+        try! engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 4096)
+        #endif
         engine.attach(node)
         engine.attach(clicker)
         engine.attach(subClicker)
