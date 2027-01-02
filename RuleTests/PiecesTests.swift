@@ -142,6 +142,38 @@ import Testing
         #expect(Pieces(folder)[own.id]?.sheet.bars[0].signs?.map(\.number) == [1, 2, 1, 2])
     }
 
+    /// The user has turned the swing of a piece off, and then bars come or go. Turned on again, it is swung from the bar on where the score says it, and even from the one on where the score says that; with such a bar its word is gone.
+    @Test(arguments: [("as it was", "A B C D", [nil, 8, nil, 0]), ("the first bar gone", "B C D", [8, nil, 0]), ("one more in front", "E A B C D", [nil, nil, 8, nil, 0]), ("one more inside", "A B E C D", [nil, 8, nil, nil, 0]),
+                      ("the swung one gone", "A C D", [nil, nil, 0]), ("the last one gone", "A B C", [nil, 8, nil]), ("only the last one left", "D", [0])] as [(String, String, [Int?])])
+    func swingThatWasTurnedOffGoesAlongWithItsBar(_ what: String, _ bars: String, _ swing: [Int?]) {
+        let notes = ["A": "C4:4 D4:4 E4:4 F4:4", "B": "G4:4 F4:4 E4:4 D4:4", "C": "E4:2 G4:2", "D": "C4:1", "E": "B4:2 A4:2"]
+        // The metre stands before whatever bar is the first one.
+        func music(_ names: String) -> Sheet { sheet([(0, names.split(separator: " ").map { notes[String($0)]! }.joined(separator: " | "))]) }
+        var own = Work(id: "swing", sheet: music("A B C D"), source: .hand)
+        (own.sheet.bars[1].swing, own.sheet.bars[3].swing) = (8, 0)
+        own.turnSwing()
+        #expect(!own.isSwung)
+        own.take(music(bars))
+        #expect(!own.isSwung)
+        own.turnSwing()
+        #expect(own.sheet.bars.map(\.swing) == swing)
+    }
+
+    /// A ready score that was opened before the app read where the page asks for swing has it from the shelf at the next start. Where the user put a bar in or took one out it stays as it is: the word would stand at another bar.
+    @Test(arguments: [("as it was opened", "", [nil, 8]), ("with one more bar", " | C4:1", [nil, nil, nil]), ("with one bar less", nil, [nil])] as [(String, String?, [Int?])])
+    func swingOfAScoreThatWasOpenedBefore(_ what: String, _ more: String?, _ swing: [Int?]) throws {
+        var file = sheet([(0, twoBars)], title: "Evening song")
+        file.bars[1].swing = 8
+        let shelf = try Scores.shelf("Own", "My scores", [.init(id: "evening", title: "Evening song", text: try file.written(over: nil))]), folder = scratch.appending(path: UUID().uuidString)
+        Pieces.shared = Pieces(folder)
+        var own = Work(id: "own-evening", sheet: sheet([(0, more.map { twoBars + $0 } ?? "C4:4 D4:4 E4:4 F4:4")], title: "Evening song"), source: .own)
+        own.readsSwing = nil
+        Pieces.shared.save(own); Pieces.shared.flush()
+        let again = try #require(Pieces(folder, shelves: [shelf])["own-evening"])
+        #expect(again.sheet.bars.map(\.swing) == swing && again.sheet.bars.map(\.notes) == own.sheet.bars.map(\.notes))
+        #expect(again.readsSwing == true, "it is not looked for at each start")
+    }
+
     /// A ready score that a later version has right reaches the copy that was opened before, with its passages and what was played of it; swing that the user turned stays turned. One that the user changed stays, and so does one with other bars.
     @Test func mendedScores() throws {
         let folder = scratch.appending(path: UUID().uuidString), pieces = Pieces(folder)
