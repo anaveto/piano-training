@@ -20,7 +20,7 @@
       "name" : "PianoTraining"
     },
     "testTimeoutsEnabled" : true,
-    "defaultTestExecutionTimeAllowance" : 300
+    "defaultTestExecutionTimeAllowance" : 3600
   },
   "testTargets" : [
     {

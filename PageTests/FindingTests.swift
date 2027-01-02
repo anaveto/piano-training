@@ -23,11 +23,9 @@ import Testing
 
     /// The last line of the log with these words, once it is there.
     private func line(_ log: Told, _ words: String, _ place: SourceLocation = #_sourceLocation) async throws -> String {
-        for _ in 0..<200 {
-            if let line = log.lines.last(where: { $0.contains(words) }) { return line }
-            try await Task.sleep(for: .milliseconds(200))
-        }
-        return try #require(nil as String?, "the log has no \(words)", sourceLocation: place)
+        var line: String?
+        try await Patience.wait(40, every: 0.2) { line = log.lines.last { $0.contains(words) }; return line != nil }
+        return try #require(line, "the log has no \(words)", sourceLocation: place)
     }
 
     /// What is wrong in the question that stands open: the version, and each mistake with the key that marks it and which of its places on the page it is.

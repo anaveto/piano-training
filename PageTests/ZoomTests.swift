@@ -162,7 +162,7 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
         for _ in 0..<3 { try await app.draw(CGPoint(x: middle.x, y: middle.y + 200), CGPoint(x: middle.x, y: middle.y - 200)) }
         let there = page.scroll.contentOffset
         #expect(there.y > start + 1000)
-        try await Task.sleep(for: .milliseconds(500))
+        try await Patience.wait(0.5)   // fixed wait: a page that goes on by itself would have gone
         #expect(page.scroll.contentOffset == there)
         let shown = page.shown(), own = try #require(page.heads.first { shown[$0].map { page.room.insetBy(dx: 60, dy: 100).contains($0) } == true })
         try await app.touch(page.head(own))
@@ -205,7 +205,7 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
             for _ in 0..<60 {
                 let now = stands()
                 if now != steps.last { steps.append(now) }
-                try await Task.sleep(for: .milliseconds(16))
+                try await Patience.wait(0.016)   // fixed wait: one picture of the screen
             }
             Attachment.record(Array(steps.joined(separator: "\n").utf8), named: "turn-\(isScan)-\(Int(size.width)).txt")
             try await app.drawn.settle()

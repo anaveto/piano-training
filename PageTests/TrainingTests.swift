@@ -48,7 +48,7 @@ import Vision
         }
         try await app.see(sign)
         try await app.see("Begin")
-        try await Task.sleep(for: .seconds(1))   // fixed wait: nothing may begin before the pedal
+        try await Patience.wait(1)   // fixed wait: nothing may begin before the pedal
         #expect(app.one("Begin") != nil && app.one("Listen") == nil && app.one("Play the note") == nil && app.one("Count ", begins: true) == nil)
         Drawn.step("pedal")
         try await app.see("Pause")
@@ -103,7 +103,7 @@ import Vision
         Drawn.midi.acts = Store.shared.settings.acts; defer { Drawn.midi.acts = Settings().acts }
         try await app.see("Pause")
         Drawn.step("pedal")
-        try await Task.sleep(for: .seconds(1))   // fixed wait: the middle pedal may no longer pause
+        try await Patience.wait(1)   // fixed wait: the middle pedal may no longer pause
         #expect(app.one("Pause") != nil)
         Drawn.step("pedal left")
         try await app.see(left)
@@ -409,7 +409,7 @@ import Vision
         for _ in 0..<5 {
             let (across, dots) = app.drawn.picture.points(narrow), odd = dots.indices.filter { isBar(dots[$0].0, dots[$0].1, dots[$0].2) }
             #expect(odd.isEmpty, "\(odd.count) dots like the bar in \(narrow), from \(odd.first.map { ($0 % across, $0 / across) } ?? (0, 0)) to \(odd.last.map { ($0 % across, $0 / across) } ?? (0, 0)) of \(across) across: \(odd.prefix(5).map { dots[$0] })")
-            try await Task.sleep(for: .milliseconds(200))   // fixed wait: a second of music, in which no bar may show
+            try await Patience.wait(0.2)   // fixed wait: a second of music, in which no bar may show
         }
         #expect(app.one("Pause") != nil)
         try await app.close()

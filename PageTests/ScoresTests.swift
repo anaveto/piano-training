@@ -139,8 +139,7 @@ import WebKit
         // A second tap on a link stops what the first one loads.
         for _ in 0..<3 {
             try await app.touch(CGPoint(x: frame.midX, y: frame.midY))
-            for _ in 0..<100 { if app.one("Choose") != nil { break }; try await Task.sleep(for: .milliseconds(50)) }
-            if app.one("Choose") != nil { break }
+            if try await Patience.wait(5, until: { app.one("Choose") != nil }) { break }
         }
         try await app.see("Choose")
         try await app.tap("Done")
@@ -229,7 +228,7 @@ import WebKit
             }
             return view.map { $0.convert($0.bounds, to: drawn.window).maxY / drawn.size.height }
         }
-        for _ in 0..<500 { if ends() != nil { break }; try await Task.sleep(for: .milliseconds(20)) }
+        try await Patience.wait(10) { ends() != nil }
         try await drawn.settle()
         #expect(try #require(ends()) > 0.8)
     }

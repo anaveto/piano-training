@@ -128,11 +128,11 @@ import Testing
         try await app.turn("Metronome from the piano")
         #expect(!player.clicksOnKeyboard)
         // What was sent already may still come; then four beats, two seconds, without one.
-        var heard = Visit.clicks.count, since = Date.now
+        var heard = Visit.clicks.count, since = Patience.now
         try await app.wait(10, "the piano clicks on") {
             let now = Visit.clicks.count
-            if now != heard { (heard, since) = (now, .now) }
-            return since.timeIntervalSinceNow < -2
+            if now != heard { (heard, since) = (now, Patience.now) }
+            return Patience.now > since + 2
         }
         try await app.turn("Metronome from the piano")
         try await after("the piano does not click again") { $0.contains { $0.drum == 78 } }
@@ -149,7 +149,7 @@ import Testing
         try await app.wait(10, "Piano-B") { Drawn.midi.connected?.name == "Piano-B" }
         let before = Visit.clicks.count
         player.startListening()
-        try await Task.sleep(for: .seconds(2))   // fixed wait: four beats, in which no click may come
+        try await Patience.wait(2)   // fixed wait: four beats, in which no click may come
         #expect(player.isListening && Visit.clicks.count == before)
         player.stopListening()
         try await app.tap("Piano-A", begins: true)

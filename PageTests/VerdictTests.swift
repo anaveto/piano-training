@@ -65,9 +65,7 @@ import Testing
         var goes = told(app)?.hasPrefix("You: correct. The app: correct.") == true
         // An improvisation that is right may have a note off the chord all the same: that is read first.
         if goes, subject == .solo {
-            let end = Date.now + OwnVerdict.glance + 2
-            while !isGone(app), Date.now < end { try await Task.sleep(for: .milliseconds(20)) }
-            goes = isGone(app)
+            goes = try await Patience.wait(OwnVerdict.glance + 2) { isGone(app) }
         }
         if !goes { Drawn.step("pedal") }
         try await app.wait(8, "the app's verdict stays") { isGone(app) }
@@ -245,7 +243,7 @@ import Testing
         let app = try await open(.notes)
         try await waitForQuestion(app)
         let before = Notices.shared.practised
-        try await Task.sleep(for: .seconds(3))   // fixed wait: three seconds that may not count as practice
+        try await Patience.wait(3)   // fixed wait: three seconds that may not count as practice
         #expect(Notices.shared.practised == before)
         Drawn.step("remove A")
         try await app.see("Keyboard disconnected", within: 10)
@@ -294,7 +292,7 @@ import Testing
         let app = try await open(.keys, Drawn.upright, #""pedal":1021,"leftButton":1022,"rightButton":1108"#, waits: true), sign = "Press the play button in the top right (or the key A0) to start. Press it again to pause."
         try await app.see(sign)
         Drawn.step("pedal")
-        try await Task.sleep(for: .seconds(1))   // fixed wait: the pedal may do nothing
+        try await Patience.wait(1)   // fixed wait: the pedal may do nothing
         #expect(app.one(sign) != nil && app.one("Begin") != nil)
         Drawn.step("keys 21")
         try await app.see("Pause")

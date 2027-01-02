@@ -12,9 +12,12 @@ import Testing
     let window: UIWindow, words = Words()
     private(set) var size: CGSize
 
+    private static let answers = Answers()
+
     /// `reads`: whether each word is looked at as it is drawn; how long the app takes is measured without that. `kept`: it goes on with the draws of the page before; else the same ones come each time.
     init(_ page: some View, _ size: CGSize, reads: Bool = true, kept: Bool = false) {
         if !kept { Chance.begin() }
+        _ = Self.answers
         self.size = size
         // Else SwiftUI tells nothing of what is on the page. The same way as https://github.com/cashapp/AccessibilitySnapshot (ASAccessibilityEnabler.m).
         let library = (ProcessInfo.processInfo.environment["IPHONE_SIMULATOR_ROOT"] ?? "") + "/usr/lib/libAccessibility.dylib"
@@ -67,9 +70,9 @@ import Testing
     /// The keyboard with 25 keys, from C3 to C5, is in use while something is done; then the piano again.
     static func onFewKeys(_ work: () async throws -> Void) async throws {
         func use(_ name: String) async throws {
-            for _ in 0..<200 where !midi.keyboards.contains(where: { $0.name == name && $0.online }) { try await Task.sleep(for: .milliseconds(50)) }
+            try await Patience.wait(10) { midi.keyboards.contains { $0.name == name && $0.online } }
             midi.select(try #require(midi.keyboards.first { $0.name == name && $0.online }, "no \(name)"))
-            for _ in 0..<200 where midi.connected?.name != name { try await Task.sleep(for: .milliseconds(50)) }
+            try await Patience.wait(10) { midi.connected?.name == name }
             #expect(midi.connected?.name == name)
         }
         step("add S")
@@ -143,14 +146,15 @@ import Testing
 
     /// Until nothing moves any more and nothing more comes. The buttons of the bar swing out for up to a second after each change of page: within half a point of where they were, they stand.
     func settle() async throws {
-        for _ in 0..<200 where Self.midi.connected == nil && !Self.isAway {
+        try await Patience.wait(10) {
+            if Self.midi.connected != nil || Self.isAway { return true }
             // After a fresh install it is new: how one is paired is seen in KeyboardTests.
             if Self.pairs, let own = Self.midi.new.first(where: \.online) { Self.midi.select(own) }
-            try await Task.sleep(for: .milliseconds(50))
+            return false
         }
         var rest: [Control] = [], same = 0
         for _ in 0..<100 {
-            try await Task.sleep(for: .milliseconds(50))
+            try await Patience.wait(0.05)
             let now = controls
             let stands = !now.isEmpty && !turns && now.count == rest.count && zip(now, rest).allSatisfy { $0.name == $1.name && ($0.frame == $1.frame || $0.isInBar && $0.frame.isNear($1.frame)) }
             same = stands ? same + 1 : 0
@@ -208,7 +212,7 @@ import Testing
         words.look += 1
         var before = 0, same = 0
         for _ in 0..<100 where same < 2 {
-            try await Task.sleep(for: .milliseconds(15))
+            try await Patience.wait(0.015)
             let now = words.count
             same = now > 0 && now == before ? same + 1 : 0
             before = now

@@ -136,11 +136,12 @@ import WebKit
     private func said(_ app: Visit, _ view: WKWebView? = nil) async throws -> [String] { try await #require(view ?? page(app)).evaluateJavaScript("told") as? [String] ?? [] }
     private func wait(_ app: Visit, _ what: String, _ place: SourceLocation = #_sourceLocation, until isSo: ([String]) -> Bool) async throws {
         var last: [String] = []
-        for _ in 0..<600 {
+        let end = Patience.now + 30
+        repeat {
             last = try await said(app)
             if isSo(last) { return }
-            try await Task.sleep(for: .milliseconds(50))   // fixed wait: between two looks at the page
-        }
+            try await Patience.wait(0.05)   // fixed wait: between two looks at the page
+        } while Patience.now < end
         Issue.record("\(what): \(last)", sourceLocation: place)
     }
 }

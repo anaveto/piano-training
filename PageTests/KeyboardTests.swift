@@ -22,10 +22,10 @@ import Testing
     }
     /// As after an installation: nothing is paired, and nothing is there.
     private func bare(_ size: CGSize = Drawn.upright) async throws -> Visit {
-        for _ in 0..<200 where Drawn.midi.keyboards.isEmpty { try await Task.sleep(for: .milliseconds(50)) }
+        try await Patience.wait(10) { !Drawn.midi.keyboards.isEmpty }
         Drawn.pairs = false
         for name in ["A", "B", "S"] { Drawn.step("remove \(name)") }
-        for _ in 0..<200 where Drawn.midi.keyboards.contains(where: \.online) { try await Task.sleep(for: .milliseconds(50)) }
+        try await Patience.wait(10) { !Drawn.midi.keyboards.contains(where: \.online) }
         forget()
         UserDefaults.standard.register(defaults: ["checkUp": false])
         Store.shared.settings = Settings()
@@ -38,7 +38,7 @@ import Testing
         (Drawn.pairs, Store.shared.settings) = (true, Settings())
         for name in ["B", "S"] { Drawn.step("remove \(name)") }
         Drawn.step("add A")
-        for _ in 0..<200 where keyboard("Piano-A") == nil { try await Task.sleep(for: .milliseconds(50)) }
+        try await Patience.wait(10) { keyboard("Piano-A") != nil }
         if let own = keyboard("Piano-A") { Drawn.midi.select(own) }
     }
 
@@ -249,7 +249,7 @@ import Testing
         try await app.tap("SMK25Mini, Disconnected")
         try await app.see("Piano-A, On", within: long)
         for _ in 0..<2 {
-            try await Task.sleep(for: .seconds(4))   // fixed wait: one that is not waited for makes room after 3 seconds, and here nothing may happen
+            try await Patience.wait(4)   // fixed wait: one that is not waited for makes room after 3 seconds, and here nothing may happen
             #expect(Keyboards.shared.book.current?.name == "SMK25Mini" && Drawn.midi.connected == nil)
             Drawn.midi.comeBack()
         }
@@ -274,12 +274,7 @@ import Testing
         let app = try await bare()
         var seen: Set<String> = [], tops: Set<Int> = []
         func watch(_ seconds: Double, until isSo: () -> Bool) async throws {
-            let end = Date.now + seconds
-            while !isSo(), Date.now < end {
-                seen.formUnion(Drawn.midi.keyboards.map(\.name))
-                try await Task.sleep(for: .milliseconds(5))
-            }
-            #expect(isSo())
+            #expect(try await Patience.wait(seconds, every: 0.005) { seen.formUnion(Drawn.midi.keyboards.map(\.name)); return isSo() })
         }
         Drawn.step("add A")
         try await app.see("New keyboard: Piano-A", within: long)
@@ -290,8 +285,8 @@ import Testing
             Drawn.step("remove A")
             try await watch(10) { keyboard("Piano-A") == nil }
             // What is still listed goes within half a second.
-            let since = Date.now
-            try await watch(5) { Date.now > since + 0.8 }
+            let since = Patience.now
+            try await watch(5) { Patience.now > since + 0.8 }
             tops.insert(Int(try #require(app.one("Automatic practice", .button)).frame.minY))
             Drawn.step("add A")
             try await watch(10) { keyboard("Piano-A") != nil }

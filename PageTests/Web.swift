@@ -60,7 +60,7 @@ final class Served {
         listener.start(queue: .global())
     }
     func address(_ path: String) async throws -> URL {
-        for _ in 0..<100 { if listener.port?.rawValue ?? 0 > 0 { break }; try await Task.sleep(for: .milliseconds(20)) }
+        try await Patience.wait(2) { listener.port?.rawValue ?? 0 > 0 }
         let port = try #require(listener.port).rawValue
         return try #require(URL(string: "http://localhost:\(port)\(path)"))
     }

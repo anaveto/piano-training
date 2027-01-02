@@ -225,11 +225,11 @@ import Testing
 
     /// How long the main thread did not answer at the most, within so many seconds.
     private static func standstill(_ seconds: Double) async -> Double {
-        let start = ProcessInfo.processInfo.systemUptime
+        let start = Patience.now
         var last = start, longest = 0.0
         while last < start + seconds {
-            try? await Task.sleep(for: .milliseconds(20))
-            let now = ProcessInfo.processInfo.systemUptime
+            try? await Task.sleep(for: .milliseconds(20))   // fixed wait: between two looks
+            let now = Patience.now
             (longest, last) = (max(longest, now - last), now)
         }
         return longest
