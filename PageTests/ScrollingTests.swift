@@ -108,9 +108,10 @@ import Testing
     /// Lines that are taken off the page while it is drawn to them leave no empty page.
     @Test func linesThatGo() async throws {
         let size = Self.sizes[0], music = Music(), (app, top) = try await open(music, size)
-        // By 21 lines.
+        // So quick a finger lets the page glide: how far is the system's own.
         for _ in 0..<3 { try await draw(app, -800, size) }
-        #expect(app.one("Line 28") != nil && app.one("Line 9") == nil, "\(app.all.compactMap(\.label))")
+        let seen = app.all.compactMap(\.label).filter { $0.hasPrefix("Line ") }.compactMap { Int($0.dropFirst(5)) }
+        #expect(seen.min().map { $0 > 9 } == true, "\(seen)")
         music.count = 9
         try await app.wait(3, "the line that is played") { place(app, 5).map { abs($0 - top) < 0.5 } == true }
         #expect(isWhole(app))
