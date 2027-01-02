@@ -163,13 +163,22 @@ extension SightReader.Row {
     /// How a note stands there: with the colour of its mark, black, dark grey as one that may be left out, grey as one that is not to be played, or not at all.
     enum Look: Equatable { case mark(Mark), black, aside, grey }
     @MainActor func look(of note: Int, colored: Bool) -> Look? {
-        guard passage.isSeen(note) else { return nil }
+        guard passage.isSeen(note), passage.elsewhere(note) == nil else { return nil }
         if colored, let mark = passage.shown(note) { return .mark(mark) }
         return passage.isGrey(note) ? .aside : passage.isPlayed(note) ? .black : .grey
     }
 
     /// The wrong keys of this line. Without colours they are not drawn: in black they would be part of the music.
     @MainActor func extras(colored: Bool) -> [Passage.Extra] { colored ? passage.shownExtras.filter { $0.tick >= Double(line.start) && $0.tick < Double(line.end) && passage.isScored(at: $0.tick) } : [] }
+
+    /// What was played in another octave than the page has it, in its colour; black without colours.
+    @MainActor func elsewhere(colored: Bool) -> [(key: Passage.Extra, mark: Mark?)] {
+        passage.piece.notes.indices.compactMap { index in
+            let note = passage.piece.notes[index]
+            guard note.start >= line.start, note.start < line.end, let key = passage.elsewhere(index) else { return nil }
+            return (.init(key: key, staff: note.staff, tick: Double(note.start), after: Double(note.start), rest: nil), colored ? passage.shown(index) : nil)
+        }
+    }
 
     /// A key that was struck by ear stands in its octave, or in the nearest that the line has room for.
     @MainActor func placed(_ key: Int, _ staff: Int, near tick: Double = 0) -> Int {

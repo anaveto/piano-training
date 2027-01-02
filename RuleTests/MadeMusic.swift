@@ -161,7 +161,7 @@ import Foundation
         typealias Chord = (letter: Int, semitones: Int, type: String)
         let major: [[Chord]] = [[(0, 0, ""), (4, 7, "7")], [(0, 0, "maj7"), (5, 9, "m7"), (1, 2, "m7"), (4, 7, "7")], [(0, 0, ""), (3, 5, ""), (4, 7, "7"), (0, 0, "6")], [(1, 2, "m7"), (4, 7, "7"), (0, 0, "maj7")], [(0, 0, "7"), (3, 5, "7"), (0, 0, "7"), (4, 7, "9")],
                                 [(0, 0, "maj7"), (6, 10, "7"), (5, 9, "7"), (5, 8, "7"), (4, 7, "7")]]
-        let minor: [[Chord]] = [[(0, 0, "m"), (4, 7, "7")], [(0, 0, "m7"), (3, 5, "m7"), (4, 7, "7")], [(1, 2, "m7b5"), (4, 7, "7b9"), (0, 0, "m6")], [(0, 0, "m"), (6, 10, ""), (5, 8, ""), (4, 7, "7")]]
+        let minor: [[Chord]] = [[(0, 0, "m"), (4, 7, "7")], [(0, 0, "m7"), (3, 5, "m7"), (4, 7, "7")], [(1, 2, "m7♭5"), (4, 7, "7♭9"), (0, 0, "m6")], [(0, 0, "m"), (6, 10, ""), (5, 8, ""), (4, 7, "7")]]
         return try packed(json: (0..<60).map { number -> [String: Any] in
             let isMinor = number % 4 == 3, times = [Sheet.Time(), Sheet.Time(), .init(beats: 3, unit: 4)], time = times[number % 3], style = ["Jazz", "Folk", "Bossa Nova"][number / 10 % 3]
             let all = (0..<3).map { place -> [String: Any] in

@@ -174,7 +174,7 @@ private struct FingerList: OpenPage {
         switch one {
         case .row(let row, _):
             let isMoved = !own.keys.contains(row.key) && own.keys.contains { $0.isMinor == row.key.isMinor }
-            return [hands[hand(row) ?? 2], (isMoved ? "moved from " : "in ") + row.key.name, Scale.reading.words(row.level), row.printed.isEmpty || isMoved ? nil : "with printed fingers"].compactMap { $0 }.joined(separator: " · ")
+            return [hands[hand(row) ?? 2], (isMoved ? "moved from " : "in ") + row.key.name, Scale.ofBoth(Scale.reading.words(row.level), hand(row)), row.printed.isEmpty || isMoved ? nil : "with printed fingers"].compactMap { $0 }.joined(separator: " · ")
         case .own: return own.alone.map { hands[$0] } ?? "as it is written"
         case .found(let item, let found): return [Fingering.split(item)?.stage.name, hands[found.hand ?? 2], "\(found.tempo) quarter notes a minute"].compactMap { $0 }.joined(separator: " · ")
         }

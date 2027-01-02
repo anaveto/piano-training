@@ -1020,7 +1020,7 @@ final class Course {
         let limit = limit(item)
         log.notice("answer after \(seconds) s, \(limit.map { "quick up to \($0) s" } ?? "any time is quick", privacy: .public)")
         answer(item, right: right, quick: limit.map { seconds <= $0 } ?? true)
-        if right, usual {
+        if right, usual, seconds.isFinite {
             let rule = self.rule(item)
             saved.times = (saved.times + [seconds]).suffix(max(rule.times, rule.timesLeast))
             save()

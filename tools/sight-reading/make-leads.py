@@ -4,8 +4,10 @@
 
 Each tune is cut into eight bars, or four where its part is shorter, never across a repeat or an ending. Notes stay as they are written, chords
 are stored by their place in the key, so that both can be moved into every key. A bar is left out where it is not full, where two notes sound
-together, or where a chord has a kind that PianoTraining/ChordTypes.swift does not know; the reasons are counted. An entry may have "minor", true
-or false, and "tune": of several files with the same one the first that gives an extract is taken. The levels are those of the scale that OTHER.leads has.
+together, where a chord has a kind that PianoTraining/ChordTypes.swift does not know, or where the file has lost a symbol's place or kind; the reasons
+are counted. No extract has a bar without a chord (N.C.), nor one whose symbol stands more than eight bars before: there the score has stopped giving them.
+An entry may have "minor", true or false, "hold", so many bars in place of eight, for a tune that another source gives a chord that long, and "tune": of
+several files with the same one the first that gives an extract is taken. The levels are those of the scale that OTHER.leads has.
 """
 import bisect, collections, json, lzma, re, sys, xml.etree.ElementTree as ET, zipfile
 
@@ -22,8 +24,12 @@ DEGREES = {("7", "add-1/9"): "7♭9", ("7", "add1/9"): "7♯9", ("7", "alt-1/5")
            ("7", "add1/9 alt1/5"): "7♯9♯5", ("7", "add-1/9 alt-1/5"): "7♭9♭5", ("7", "add1/9 alt-1/5"): "7♯9♭5", ("7", "add-1/9 add1/11"): "7♭9♯11", ("7♯5", "add-1/9"): "7♭9♯5", ("7♯5", "add1/9"): "7♯9♯5",
            ("7", "add-1/9 add1/5 add1/9 alt-1/5"): "7alt", ("13", "alt1/11"): "13♯11", ("13", "add1/11"): "13♯11", ("sus4", "add-1/9 add0/7"): "7♭9sus4", ("sus4", "add0/13 add0/7 add0/9"): "13sus4",
            ("sus4", "add0/11 add0/13 add0/7 add0/9"): "13sus4"}
+# How the names of the triads are written.
+TRIADS = {"major": ("", "m", "ma", "maj", "major"), "minor": ("", "m", "mi", "min", "minor", "-"), "augmented": ("", "+", "aug")}
 TYPES = {"whole": 1, "half": 2, "quarter": 4, "eighth": 8, "16th": 16}
 SCALE = [0, 2, 4, 5, 7, 9, 11]
+# So many bars a symbol may stand.
+HOLD = 8
 
 
 class Unfit(Exception): pass
@@ -60,16 +66,26 @@ def read(path):
                     if e.find("ending") is not None: breaks[e.find("ending").get("type") != "start"] = True
                     if e.findtext("bar-style") in ("light-light", "light-heavy") and e.get("location") != "left": breaks[1] = True
                 elif e.tag == "harmony":
-                    kind = e.findtext("kind") or "major"
-                    if kind == "none": continue
+                    # Inside a long note a symbol stands by its offset.
+                    at, kind, text = round((now + float(e.findtext("offset") or 0)) * 480 / divisions), e.findtext("kind") or "", e.find("kind").get("text", "N.C." if e.findtext("kind") == "none" else "").strip()
+                    if kind == "none":
+                        # No chord, or a word that names none: what stood before does not go on. Behind a stroke it does, and behind a symbol that
+                        # MuseScore's user left empty (text="", where nothing stands on the page).
+                        if text not in ("%", "/", ""): chords.append([at, None, None, None])
+                        continue
+                    if not kind: raise Unfit("chord without its kind")
+                    # A triangle alone is the sign for the major seventh: https://en.wikipedia.org/wiki/Chord_notation, and so in iRb for most of the tunes that have it.
+                    if kind == "major" and not text and e.find("kind").get("use-symbols") == "yes": kind = "major-seventh"
                     own = KINDS.get(kind)
                     degrees = " ".join(sorted((d.findtext("degree-type") or "")[:3] + (d.findtext("degree-alter") or "0") + "/" + (d.findtext("degree-value") or "") for d in e.findall("degree")))
                     if degrees: own = DEGREES.get((own, degrees))
                     if own is None: raise Unfit(f"chord {kind} {degrees}")
+                    # A name that the program which wrote the file could not read stands there with the triad that it begins with, as "7/6" with major.
+                    if kind in TRIADS and not degrees and text.lower() not in TRIADS[kind]: raise Unfit(f"chord {text}, {kind} by its kind")
                     def tone(word):
                         if e.findtext(f"{word}/{word}-step") is None: raise Unfit("a chord without a root")
                         return e.findtext(f"{word}/{word}-step"), int(float(e.findtext(f"{word}/{word}-alter") or 0))
-                    chords.append([round(now * 480 / divisions), tone("root"), own, tone("bass") if e.find("bass") is not None else None])
+                    chords.append([at, tone("root"), own, tone("bass") if e.find("bass") is not None else None])
                 elif e.tag == "backup": raise Unfit("several voices")
                 elif e.tag == "forward": raise Unfit("a gap")
                 elif e.tag == "note":
@@ -91,6 +107,10 @@ def read(path):
                     # A stroke says only that somebody plays something here.
                     strokes |= (e.findtext("notehead") or "").startswith("slash")
                     now += length
+            # Files have a symbol twice; two that differ, or one behind the last note, have lost their place.
+            chords = sorted((c for i, c in enumerate(chords) if c not in chords[:i]), key=lambda c: c[0])
+            if len({c[0] for c in chords}) < len(chords): raise Unfit("two symbols at one place")
+            if any(not 0 <= c[0] < now * 480 / divisions for c in chords): raise Unfit("a symbol outside its bar")
             whole = divisions * 4 * time[0] / time[1]
             is_full = abs(now - whole) < 0.01
             own = dict(notes=notes, chords=chords, time=time, sharps=sharps, minor=minor, full=is_full, marks=marks, ticks=round(now * 480 / divisions))
@@ -102,7 +122,7 @@ def read(path):
         except Unfit as why:
             if str(why) == "written for another instrument": raise
             bars.append(dict(notes=[], chords=[], time=time, sharps=sharps, minor=minor, breaks=[True, True], full=False, unfit=str(why), marks=marks, ticks=None))
-    if not any(b["chords"] for b in bars): raise Unfit(next((b["unfit"] for b in bars if "unfit" in b), "no chords"))
+    if not any(c[1] for b in bars for c in b["chords"]): raise Unfit(next((b["unfit"] for b in bars if "unfit" in b), "no chords"))
     return bars
 
 
@@ -129,8 +149,7 @@ def jumps(measure):
 
 def is_minor(bars):
     """By the last chord where the file does not say it: many files call every key major."""
-    last = next(b for b in reversed(bars) if b["chords"])
-    _, (step, alter), kind, _ = last["chords"][-1]
+    last, (_, (step, alter), kind, _) = next((b, c) for b in reversed(bars) for c in reversed(b["chords"]) if c[1])
     letters, semitones = place(step, alter, last["sharps"], False)
     return bool(last["minor"]) or (letters, semitones) == (5, 9) and kind.startswith("m") and not kind.startswith("maj")
 
@@ -149,6 +168,37 @@ def cut(bars):
             size = 8 if len(part) - at >= 8 else 4
             yield part[at:at + size]
             at += size
+
+
+def carried(bars, at):
+    """The symbol that goes on at the beginning of a bar, and how many bars before it stands. A second ending comes after what is before the first."""
+    since, ahead = 0.0, lambda i: [m[1] for m in bars[i]["marks"] if m[0] == "ending"]
+    while at > 0:
+        if any(1 not in numbers for numbers in ahead(at)): at = next((i for i in range(at - 1, 0, -1) if any(1 in numbers for numbers in ahead(i))), at)
+        at -= 1
+        if "unfit" in bars[at]: return None
+        whole = 1920 * bars[at]["time"][0] / bars[at]["time"][1]
+        if bars[at]["chords"]: return bars[at]["chords"][-1], since + (bars[at]["ticks"] - bars[at]["chords"][-1][0]) / whole
+        since += bars[at]["ticks"] / whole
+
+
+def symbols(bars, own, minor, hold=HOLD):
+    """The chords of an extract, bar by bar, as the app reads them; `own`: its bars by their place in the score."""
+    out, (last, stood) = [], carried(bars, own[0]) or (None, 0)
+    for number, index in enumerate(own):
+        bar, whole = bars[index], 1920 * bars[index]["time"][0] // bars[index]["time"][1]
+        chords = list(bar["chords"])
+        # The chord that goes on from before stands at the beginning.
+        if number == 0 and not any(c[0] == 0 for c in chords):
+            if last is None: raise Unfit("no chord at the beginning")
+            chords.insert(0, [0] + last[1:])
+        if any(c[1] is None for c in chords): raise Unfit("bars without a chord")
+        for at in [c[0] / whole for c in bar["chords"]] + [1]:
+            if stood + at > hold: raise Unfit("a symbol that stands for too many bars")
+            stood = 1 + stood if at == 1 else -at
+        if any(c[0] % (720 if bar["time"][1] == 8 else 480) for c in chords): raise Unfit("a chord off the beat")
+        out.append([[tick] + place(*root, bar["sharps"], minor) + [kind] + (place(*bass, bar["sharps"], minor) if bass else []) for tick, root, kind, bass in chords])
+    return out
 
 
 def hardness(extract, minor):
@@ -182,23 +232,9 @@ def main(list_path, out_path, scale_path=None):
         for bar in bars:
             if "unfit" in bar: left["bar: " + bar["unfit"]] += 1
         for own in cut(bars):
-            # The chord that goes on from before stands at the beginning.
-            before = next((None if "unfit" in b else b["chords"][-1] for b in reversed(bars[:own[0]]) if "unfit" in b or b["chords"]), None)
-            first, out, why = bars[own[0]], [], None
-            for number, index in enumerate(own):
-                bar, whole = bars[index], 1920 * bars[index]["time"][0] // bars[index]["time"][1]
-                chords = {c[0]: c for c in bar["chords"] if c[0] < whole}
-                if number == 0 and 0 not in chords:
-                    if before is None: why = "no chord at the beginning"; break
-                    chords[0] = [0] + before[1:]
-                beat = 720 if bar["time"][1] == 8 else 480
-                if any(tick % beat for tick in chords): why = "a chord off the beat"; break
-                written = []
-                for tick, root, kind, bass in sorted(chords.values(), key=lambda c: c[0]):
-                    written.append([tick] + place(*root, bar["sharps"], minor) + [kind] + (place(*bass, bar["sharps"], minor) if bass else []))
-                    kinds[kind] += 1
-                out.append(dict(n=[[*(n[0] or [-1, 0]), n[1], n[2], *n[3], int(n[4])] for n in bar["notes"]], c=written))
-            if why: left["extract: " + why] += 1; continue
+            try: chords = symbols(bars, own, minor, entry.get("hold", HOLD))
+            except Unfit as why: left["extract: " + str(why)] += 1; continue
+            first, out = bars[own[0]], [dict(n=[[*(n[0] or [-1, 0]), n[1], n[2], *n[3], int(n[4])] for n in bars[index]["notes"]], c=c) for index, c in zip(own, chords)]
             if sum(n[0] >= 0 for bar in out for n in bar["n"]) < 1.5 * len(own): left["extract: hardly any notes"] += 1; continue
             # A tune lies above middle C; some are written an octave lower.
             sung = [n for bar in out for n in bar["n"] if n[0] >= 0]
@@ -206,6 +242,7 @@ def main(list_path, out_path, scale_path=None):
                 for n in sung: n[0] += 7
             # A tie into the next extract has nothing to go to.
             out[-1]["n"][-1][-1] = 0
+            kinds.update(c[3] for bar in out for c in bar["c"])
             extracts.append(dict(time=list(first["time"]), sharps=first["sharps"], bars=out))
         if extracts:
             if "tune" in entry: tunes.add(entry["tune"])

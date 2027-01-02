@@ -11,7 +11,10 @@ struct Positions {
     var way: Way?
 
     /// A position that is not right although its notes are.
-    enum Fault { case far, along, seventh, shared, start }
+    enum Fault { case far, along, seventh, shared, start
+        /// Of a bass note: a seventh from the one before, more than an octave from it, too high for a bass, not the lowest one.
+        case leap, wide, high, over
+    }
     /// How the hand goes on to the next chord in close position. The nearest one is right; of two equally near ones the one that keeps a shared note where it is, then the one that goes against the bass,
     /// or where that leaps, down after a seventh (Keyboard Skills for the Practical Musician, page 21). Where no note is shared and the bass goes a step, the hand goes against it: with it the notes would run in octaves and fifths beside it (Heacox, Keyboard Training in Harmony, chapter 1, 6;
     /// Keyboard Skills for the Practical Musician, page 20).
@@ -47,6 +50,51 @@ struct Positions {
     }
 }
 
+/// Where a bass note lies. A symbol names no octave, but the bass has its place: under all else, about from C2 to G3, and near the note before. A step is played as a step, a fourth or a fifth goes to either side, no seventh is leapt,
+/// and never more than an octave (Siskind, Playing Solo Jazz Piano, B; Smith, Jazz Theory, page 40; the sources of the rule stand in `Sources`).
+enum BassLine {
+    /// Where the left hand has the bass notes: alone, in strokes of one key, and its others are chords over them; at the bottom of each stroke; or as the root of a whole chord, which may lie higher.
+    enum Left { case alone, all, chord }
+
+    /// G3.
+    static let top = 55
+    static let keys = 36...55
+
+    static func follows(_ key: Int, _ before: Int) -> Bool { abs(key - before) <= 9 || abs(key - before) == 12 }
+
+    /// The keys of a tone on which it is right: up to a highest one, those that follow from the key before; at the edge, where none does, the nearest.
+    static func right(_ tone: Int, after before: Int?, upTo top: Int, on keys: ClosedRange<Int>) -> [Int] {
+        let all = keys.filter { $0 <= top && ($0 - tone) % 12 == 0 }
+        guard let before else { return all }
+        let near = all.filter { follows($0, before) }, least = all.map { abs($0 - before) }.min()
+        return near.isEmpty ? all.filter { abs($0 - before) == least } : near
+    }
+
+    /// These tones as one line: the shortest way through all of them, near to a middle. `under`: each stays under this key, and goes as low for it as it has to. `round`: after so many of them it begins again.
+    /// Below its keys, down to the key `least`, it goes only where it would have to leap a seventh otherwise, as a bass does that goes down step by step for a whole octave. `cost`: what else speaks against a key, by its number.
+    static func line(_ tones: [Sheet.Pitch], under: [Int]? = nil, on keys: ClosedRange<Int> = keys, least: Int = 21, middle: Int = 45, round: Int? = nil, cost: (Int, Int) -> Double = { _, _ in 0 }) -> [Sheet.Pitch] {
+        guard !tones.isEmpty else { return [] }
+        let all = tones.indices.map { index -> [Sheet.Pitch] in
+            let octaves = (0...8).map { Sheet.Pitch(step: tones[index].step % 7 + 7 * $0, alter: tones[index].alter) }.filter { $0.key >= 21 && $0.key < under?[index] ?? 128 }, own = octaves.filter { $0.key >= least && $0.key <= keys.upperBound }
+            return own.isEmpty ? [octaves.last ?? tones[index]] : own
+        }
+        func way(_ a: Sheet.Pitch, _ b: Sheet.Pitch) -> Double { Double(abs(a.key - b.key)) + (follows(b.key, a.key) ? 0 : 1000) }
+        func place(_ index: Int, _ own: Sheet.Pitch) -> Double { 0.3 * Double(max(0, abs(own.key - middle) - 4)) + 3 * Double(max(0, keys.lowerBound - own.key)) + cost(index, own.key) }
+        var best: (cost: Double, line: [Sheet.Pitch])?
+        for first in all[0] {
+            var open = [(cost: place(0, first), line: [first])]
+            for index in all.indices.dropFirst() {
+                open = all[index].map { own in
+                    let from = open.map { (cost: $0.cost + way($0.line.last!, own) + (index - 1 == (round ?? 0) - 1 ? way($0.line.last!, first) : 0), line: $0.line) }.min { $0.cost < $1.cost }!
+                    return (from.cost + place(index, own), from.line + [own])
+                }
+            }
+            if let own = open.min(by: { $0.cost < $1.cost }), own.cost < best?.cost ?? .infinity { best = own }
+        }
+        return best!.line
+    }
+}
+
 /// How the notes of a chord are laid out. The forms follow the catalogue of tonal (github.com/tonaljs/tonal, MIT), which takes them
 /// from books on jazz piano: degrees of the chord from the bottom, a stroke between the hands. A plain number is the chord's own degree,
 /// the 7 of a sixth chord its sixth.
@@ -65,6 +113,8 @@ enum Voicing: String, Codable, CaseIterable {
     /// How much harder than the first one, in steps of the path, and how fast against it.
     var level: Double { [.root: -2, .position: -1, .close: 0, .left: 0.5, .open: 1, .shell: 1, .guide: 1.5, .rootless: 3, .fourths: 4, .spread: 4, .drop2: 5, .upper: 6][self]! }
     var pace: Double { [.root: 1, .position: 1, .close: 1, .left: 1, .open: 1, .shell: 1.1, .guide: 1, .rootless: 0.85, .fourths: 0.85, .spread: 0.75, .drop2: 0.7, .upper: 0.65][self]! }
+    /// Where the left hand has the bass notes.
+    var basses: BassLine.Left? { switch self { case .root, .close, .guide: .all; case .position: .chord; default: nil } }
     /// The app may play the root, which is not in it.
     var needsBass: Bool { [.left, .rootless, .fourths, .spread, .drop2, .upper].contains(self) }
 
@@ -152,7 +202,7 @@ enum Voicing: String, Codable, CaseIterable {
         case .open: return [(55, 84, 67), (36, 64, 50)]
         case .left, .rootless, .fourths: return [(0, 0, 0), (47, 70, 57)]
         case .root: return [(0, 0, 0), bass]
-        case .position: return [(0, 0, 0), (43, 69, 53)]
+        case .position: return [(0, 0, 0), (36, 69, 53)]
         case .shell: return [(0, 0, 0), (38, 64, 50)]
         case .spread: return [(59, 84, 70), (47, 68, 56)]
         case .drop2: return [(55, 84, 68), (43, 67, 55)]
@@ -198,14 +248,30 @@ enum Voicing: String, Codable, CaseIterable {
         }
     }
 
+    /// The tones of a chord, 0 to 11.
+    static func keys(_ chord: Numeral, in key: MusicKey) -> Set<Int> { Set(tones(chord, in: key).map { (Sheet.Pitch(step: $0.letter, alter: $0.alter).key % 12 + 12) % 12 }) }
+
     /// Each chord's notes, right hand and left hand, each as near to those before as can be. `start`: which form the first chord takes.
     /// `under`: for a tune, the keys that the left hand stays under. `bars`: the bars in which each chord stands; within one, neither hand goes where the other one has been.
     /// On a keyboard with fewer keys the hands come as near to each other as they have to.
-    /// `bass`: the lowest notes, where the chords do not say so themselves.
-    func voiced(_ chords: [Numeral], in key: MusicKey, start: Int = 0, under: [Int]? = nil, bars: [ClosedRange<Int>]? = nil, mixed: Bool = false, bass: [Int]? = nil, on room: Room = .whole) -> [[[Sheet.Pitch]]]? {
-        let ways = ways(chords, in: key, bass: bass), usual = voiced(chords, in: key, start: start, under: under, bars: bars, mixed: mixed, ways: ways, keys: nil)
+    /// `bass`: the lowest notes, where the chords do not say so themselves. `round`: after so many chords they begin again.
+    func voiced(_ chords: [Numeral], in key: MusicKey, start: Int = 0, under: [Int]? = nil, bars: [ClosedRange<Int>]? = nil, mixed: Bool = false, bass: [Int]? = nil, round: Int? = nil, on room: Room = .whole) -> [[[Sheet.Pitch]]]? {
+        func voiced(on keys: ClosedRange<Int>?) -> [[[Sheet.Pitch]]]? { self == .position ? onRoots(chords, in: key, under: under, mixed: mixed, round: round, keys: keys) : self.voiced(chords, in: key, start: start, under: under, bars: bars, mixed: mixed, ways: ways, keys: keys) }
+        let ways = ways(chords, in: key, bass: bass), usual = voiced(on: nil)
         if room.isWhole || usual.map({ room.fits($0.joined().joined().map(\.key)) }) == true { return usual }
-        return room.places.lazy.compactMap { voiced(chords, in: key, start: start, under: under, bars: bars, mixed: mixed, ways: ways, keys: $0) }.first
+        return room.places.lazy.compactMap { voiced(on: $0) }.first
+    }
+
+    /// Chords on their root: the roots are one line, as those of a bass are, about between G2 and D4.
+    private func onRoots(_ chords: [Numeral], in key: MusicKey, under: [Int]?, mixed: Bool, round: Int?, keys: ClosedRange<Int>?) -> [[[Sheet.Pitch]]]? {
+        let all = chords.indices.map { index -> [[Sheet.Pitch]] in
+            guard let form = forms(chords[index].type, mixed: mixed, toMinor: chords[index].goesToMinor).first else { return [] }
+            return places(chords[index].bass.map { "\($0)" + form.dropFirst() } ?? form, chords[index], key, staff: 1, under: under?[index], follows: false, on: keys)
+        }
+        guard all.allSatisfy({ !$0.isEmpty }) else { return nil }
+        let line = BassLine.line(all.map { $0[0][0] }, on: 43...62, middle: 49, round: round) { index, root in all[index].contains { $0[0].key == root } ? 0 : 100000 }
+        let hands = zip(all, line).compactMap { own, root in own.first { $0[0].key == root.key } }
+        return hands.count == chords.count ? hands.map { [[], $0] } : nil
     }
 
     /// How each chord follows from the one before.

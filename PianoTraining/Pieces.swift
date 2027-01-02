@@ -230,7 +230,7 @@ final class Pieces {
     /// The day on which its music was added, as `Date.days` counts them.
     func added(_ part: String) -> Int? { self[String(part.prefix { $0 != "/" })]?.added.day(since: 2026) }
 
-    static func newID() -> String { String(UUID().uuidString.prefix(8)).lowercased() }
+    nonisolated static func newID() -> String { String(format: "%08x", UInt32.random(in: 0...(.max))) }
 
     func save(_ piece: Work) {
         var piece = piece

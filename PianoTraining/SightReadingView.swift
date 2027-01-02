@@ -780,7 +780,7 @@ struct LineView: View {
             context.scaleBy(x: scale, y: scale)
             context.translateBy(x: Drawing.margin, y: 0)
             WayMarks.grounds(row).forEach { context.fill(Path(roundedRect: $0, cornerRadius: Drawing.space / 2), with: .color(.way.opacity(0.6))) }
-            row.drawing.draw(in: context, with: (isEnd ? row.closing : []) + row.drawing.around.filter { passage.isSeen($0.note) }.flatMap(\.paths)) { note in
+            row.drawing.draw(in: context, with: (isEnd ? row.closing : []) + row.drawing.around.filter { passage.isSeen($0.note) && passage.elsewhere($0.note) == nil }.flatMap(\.paths)) { note in
                 switch row.look(of: note, colored: colored) {
                 case nil: nil
                 case .mark(let mark): .color(settings.color(mark))
@@ -788,6 +788,9 @@ struct LineView: View {
                 case .aside: .color(Color.aside)
                 case .grey: .color(Color.track)
                 }
+            }
+            for (key, mark) in row.elsewhere(colored: colored) {
+                row.drawing.paths(of: key, in: row).forEach { context.fill($0, with: mark.map { .color(settings.color($0)) } ?? .foreground) }
             }
             for extra in row.extras(colored: colored) {
                 row.drawing.paths(of: extra, in: row).forEach { context.fill($0, with: .color(settings.color(.wrong))) }
