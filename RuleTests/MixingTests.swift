@@ -77,8 +77,8 @@ import Testing
     @Test(arguments: levels, [1, 3]) func whatGoesWrongComesBackOften(_ met: Int, _ wrong: Int) {
         let own = order(.rapid, met: met, wrong: wrong), gaps = own.gaps.sorted()
         #expect(Set(own.asked).isSuperset(of: own.wrong))
-        // Nine of ten times within 20 questions. The others: three that wait have the places, all of them missed as often.
-        #expect(Double(gaps.reduce(0, +)) / Double(gaps.count) < (wrong == 1 ? 13 : 18) && gaps[gaps.count * 9 / 10 - 1] <= 20 && gaps.last! <= 70 && gaps[0] >= 3, "\(gaps)")
+        // Nine of ten times within 20 questions, among 60 notes, where many others are missed now and then, within 25. Before they had their places it was up to 86 among 36 and 100 among 60.
+        #expect(Double(gaps.reduce(0, +)) / Double(gaps.count) < (wrong == 1 ? 13 : 18) && gaps[gaps.count * 9 / 10 - 1] <= (met < 60 ? 20 : 25) && gaps.last! <= (met < 60 ? 30 : 50) && gaps[0] >= 3, "\(gaps)")
     }
 
     /// "the current types of ear training are also good": Notes and chords by ear draws in the same way.
