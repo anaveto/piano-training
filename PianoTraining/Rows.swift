@@ -22,8 +22,9 @@ struct Named: View {
     var body: some View { if stacked { VStack(alignment: .leading, spacing: 2) { lines } } else { lines } }
 
     @ViewBuilder private var lines: some View {
-        Text(words.name)
-        if let about = words.about { Text(about).font(.callout).foregroundStyle(.secondary) }
+        // Where a page has little height, each goes on in as many lines as it needs: none ends with "…".
+        Text(words.name).fixedSize(horizontal: false, vertical: true)
+        if let about = words.about { Text(about).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
     }
     #endif
 }
@@ -920,7 +921,7 @@ extension Words {
     static let pushes = Words("Get faster when perfect", "After each perfect time it gets faster, beyond the tempo that you set, until the first mistake. Off: an exercise is done when it is perfect at the tempo that you set.")
     static let swung = Words("Swing", "On where the score says so. Tap it to have the piece played and graded the other way.")
     static let swing = Words("Swing", "The first of two eighths gets this share of the beat, the second the rest. 67 : 33 is triplet swing; fast swing is nearer to 50 : 50.")
-    static let scroll = Words("Scroll to the next line", "How long the page takes to move up by a line. 0: at once.")
+    static let scroll = Words("Scroll to the next line", "How long the page takes to move up by a line. 0: at once. With a finger you scroll at any time, also while the music goes on; its next line brings the page back.")
 
     static let timing = Words("Timing", "A note this much too early or too late is still green, beyond it yellow. Higher is easier. 100 ms is a tenth of a second. Each note of a chord counts by itself: where evenness does not count, a chord may come a little apart.")
     static let noteLength = Words("Note length", "A note that you let go too early or hold too long turns yellow.")

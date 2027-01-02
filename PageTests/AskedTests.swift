@@ -121,7 +121,8 @@ extension Visit {
         if kind != "both" { try await app.says("(The whole tune|Phrase 1 of [0-9]+)(: its (bass notes|chords))?", within: 5) }
         app.isClear()
         #expect(app.one("Sheet music") == nil && (kind != "both" || app.one("Empty staff") == nil))
-        #expect(app.all.compactMap(\.label).allSatisfy { !$0.contains("Four chords") })
+        let named = app.all.compactMap(\.label).filter { $0.contains("Four chords") }
+        #expect(named.isEmpty, "\(named)")
         // All of it is heard first; who knows it goes on with a key.
         if ["bassed", "memory", "song"].contains(kind) {
             try await app.see("Listen to all of it, or play a key when that is enough")
@@ -212,7 +213,9 @@ extension Visit {
         app.isClear()
         #expect(tells(app).isEmpty && app.said(".+: .+, bars? [0-9].*") == nil, "\(tells(app))")
         #expect(app.points(.wrong, on: "Sheet music") > 20)
-        try await app.says(asked, within: 20)
+        // Under a bar of a piece it goes on saying how much was right, until the next key.
+        try await app.says(own.item.hasPrefix("r:") ? "[0-9]+% of the notes; 85% are enough" : asked, within: 20)
+        try await app.wait(20, "it is not heard again") { log.lines.count { $0.contains("heard ") && $0.contains(" last=") } > 1 }
         try await app.strike(answer, every: 0.4)
         try await app.see("Correct")
         app.isClear()
@@ -269,7 +272,9 @@ extension Visit {
         try await app.wait(10, "no music") { app.one("Line 1, bars 1 to", begins: true) != nil }
         try await app.drawn.settle()
         app.isClear()
-        #expect(try #require(app.one("Line 1, bars 1 to", begins: true)).frame.width > 600)
+        let line = try #require(app.one("Line 1, bars 1 to", begins: true))
+        if line.frame.width <= 600 { Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "narrow \(own.item) \(Int(size.width)).png") }
+        #expect(line.frame.width > 600, "\(line.label ?? ""): \(line.frame)")
         #expect(app.one("Play again") != nil && app.one("Correct") == nil)
         let before = Set(app.all.compactMap(\.label)), answer = try open(log).answer
         let letter = Question.keys.firstIndex(of: answer[0][0]).map { ["C", "D", "E", "F", "G"][$0] }, choice = app.all.first { $0.traits.contains(.button) && letter != nil && $0.label!.hasSuffix(", \(letter!)") }

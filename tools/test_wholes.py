@@ -212,6 +212,11 @@ class Doubles(unittest.TestCase):
 
     def test_the_better_edition_stays_whatever_the_key(self): self.assertEqual(wholes.doubles([((4, 0), self.chain('CDEFGAB')), ((0, 0), self.chain('CDEFGAB', 1)), ((4, 1), self.chain('GGAACCD'))]), {0: 1})
     def test_a_part_of_a_longer_piece_is_another_one(self): self.assertEqual(wholes.doubles([((0, 0), self.chain('CDEFGABCEGCEGBDF')), ((1, 0), self.chain('CDEF'))]), {})
+    def test_an_edition_with_other_notes_is_the_same_piece_where_it_is_as_long(self):
+        ours = list(range(20))
+        for name, other, gone in (('as long', [*range(7), *range(100, 113)], {1: 0}), ('a bar more', [*range(7), *range(100, 114)], {1: 0}), ('longer', [*range(7), *range(100, 116)], {}), ('little in common', [*range(5), *range(100, 115)], {})):
+            with self.subTest(name): self.assertEqual(wholes.doubles([((0, 0), ours), ((1, 0), other)]), gone)
+    def test_two_short_pieces_that_begin_alike_are_two(self): self.assertEqual(wholes.doubles([((0, 0), list(range(12))), ((1, 0), [*range(5), *range(100, 107)])]), {})
     def test_editions_go_by_their_source(self):
         said = ['DCML, Lausanne', 'https://github.com/OpenScore/Lieder', 'a free file by a user of MuseScore, compared with what 12 pianists play', 'https://musescore.com/score/1']
         self.assertEqual(sorted(said[::-1], key=wholes.edition), said)
@@ -240,6 +245,22 @@ class Keys(unittest.TestCase):
         for goal in range(-7, 8):
             shift = (7 * goal + 5) % 12 - 5
             with self.subTest(goal): self.assertEqual(shape.rows(goal, shift), wholes.features.bars(extracts.in_key(root, goal, shift)))
+
+
+class Mode(unittest.TestCase):
+    """Major or minor: the keys that somebody chose have to hold the piece."""
+    def mode(self, low, by_notes, sharps=0, first=0, last=None, high='EEEE'): return wholes.is_minor(ET.fromstring(score(('Piano', piano(*high, low=low)))), first, last or len(high), sharps, by_notes)
+    def test_a_piece_ends_on_its_keynote(self):
+        for name, low, sharps, by_notes, minor in (('A minor', 'CCEA', 0, False, True), ('C major', 'AAEC', 0, True, False), ('E minor', 'GGBE', 1, False, True), ('D minor', 'FFAD', -1, False, True), ('F major', 'DDAF', -1, True, False)):
+            with self.subTest(name): self.assertIs(self.mode(low, by_notes, sharps), minor)
+    def test_a_last_chord_with_another_bass_is_still_that_of_its_keynote(self):
+        self.assertIs(self.mode('AAEC', False, high='EEEA'), True); self.assertIs(self.mode('AAEC', True, high='EEEG'), False)
+    def test_one_that_ends_on_another_note_goes_by_all_its_notes(self): self.assertEqual([self.mode('CCEG', True), self.mode('CCEG', False)], [True, False])
+    def test_it_is_the_end_of_the_movement_and_not_of_the_score(self): self.assertIs(self.mode('CACC', False, last=2), True)
+    def test_bars_of_rest_behind_the_end_say_nothing(self):
+        root = ET.fromstring(score(('Piano', piano(*'EEEE', low='CCAC'))))
+        for e in root.find('part').findall('measure')[3].findall('note'): e.remove(e.find('pitch')); ET.SubElement(e, 'rest')
+        self.assertIs(wholes.is_minor(root, 0, 4, 0, False), True)
 
 
 class Break(unittest.TestCase):

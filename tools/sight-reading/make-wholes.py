@@ -260,6 +260,16 @@ def again(root, first, last):
     return max((len(bars) / p for p in range(1, len(bars) // AGAIN + 1) if sum(a == b for a, b in zip(bars, bars[p:])) > .8 * (len(bars) - p)), default=1)
 
 
+def is_minor(root, first, last, sharps, by_notes):
+    """A movement ends on its keynote, in minor too where the last chord is a major one, or on the minor chord over its third; one that ends on neither keynote of its signature goes by the notes that sound longest."""
+    for i in range(last - 1, first - 1, -1):
+        keys = [extracts.midi(n) for p in root.findall('part') for bar in p.findall('measure')[i:i + 1] for n in bar.findall('note') if n.find('pitch') is not None]
+        if not keys: continue
+        home, bass, chord = 7 * sharps % 12, min(keys) % 12, {k % 12 for k in keys}; low = (home + 9) % 12
+        return True if bass == low or bass == home and low in chord and (home + 7) % 12 not in chord else False if bass == home else by_notes
+    return by_notes
+
+
 # A piece
 
 reader, model = None, None
@@ -485,6 +495,7 @@ def one(job):
         for own in read['movements']:
             a, last = score.measures[own['first']], own['first'] + own['bars']; b = score.measures[last] if last < len(score.measures) else score.end
             out['movements'].append({**own, 'mode': own['minor'], **measure(score, a, b, own['sharps'], piece['source'], piece.get('shared', False)), 'marks': marks(part, own['first']), 'empty': gone if last == read['bars'] else 0, 'sung': bool(root.get('sung')), 'again': again(root, own['first'], last), 'chain': chain(root, own['first'], last)})
+            own = out['movements'][-1]; own['minor'] = is_minor(root, own['first'], last, own['sharps'], own['minor'])
         return index, out
     except extracts.Unfit as e: return index, dict(missing='left out: ' + str(e))
     except Exception as e: return index, dict(missing=f'not read: {type(e).__name__} {str(e)[:60]}')
@@ -581,17 +592,20 @@ def edition(source): return next(i for i, pattern in enumerate(EDITIONS) if re.s
 
 
 def doubles(movements):
-    """Of [(rank, chain)] the numbers of those that a better one is the same as: most of their pairs of bars are the same, in whatever key. {number: the better one}"""
+    """Of [(rank, chain)] the numbers of those that a better one is the same as, in whatever key: most of their pairs of bars are the same, or a good part of them in a piece of the same length, as where two editions write the ornaments otherwise. {number: the better one}"""
     index, gone = collections.defaultdict(list), {}
+    def alike(own, other, n):
+        most = max(len(set(own) - {None}), len(set(other) - {None}))
+        return n >= ALIKE_PART * most or n >= max(6, AS_LONG_PART * most) and abs(len(own) - len(other)) <= max(1, .05 * max(len(own), len(other)))
     for number, (rank, own) in sorted(enumerate(movements), key=lambda m: (m[1][0], m[0])):
         pairs = {x for x in own if x is not None}; seen = collections.Counter(other for x in pairs for other in index[x])
-        twin = next((other for other, n in seen.most_common(3) if n >= ALIKE_PART * max(len(pairs), len(set(movements[other][1]) - {None}))), None) if pairs else None
+        twin = next((other for other, n in seen.most_common(3) if alike(own, movements[other][1], n)), None)
         if twin is not None: gone[number] = twin; continue
         for x in pairs: index[x].append(number)
     return gone
 
 
-ALIKE_PART, UNREAD_PART, AGAIN = .5, .5, 32
+ALIKE_PART, AS_LONG_PART, UNREAD_PART, AGAIN = .5, .3, .5, 32
 
 
 def unfit(piece, own, m):

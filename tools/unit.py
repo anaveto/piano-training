@@ -111,12 +111,26 @@ def tests(suite, text):
     return re.findall(r"@Test\b.*?\bfunc (\w+)\(", re.search(rf"\bstruct {suite}\b(.*?)^\}}", text, re.S | re.M)[1], re.S)
 
 
+def called(text):
+    """The lines on which what `#require(...)` gives is called at once, with brackets around it or without, opened with "?" or "!" first or not: the compiler of Xcode 27.2 aborts there and names no line."""
+    out = []
+    for m in re.finditer(r"#require\(", text):
+        at, depth, quoted = m.end(), 1, False
+        while at < len(text) and depth:
+            if text[at] == '"' and text[at - 1] != "\\": quoted = not quoted
+            elif not quoted: depth += {"(": 1, ")": -1}.get(text[at], 0)
+            at += 1
+        if re.match(r"(\.self|[?!])*\(", text[at:at + 20]) or text[at:at + 2] == ")(" and re.search(r"(^|[^\w)\]>?!`])\((try )?$", text[:m.start()]): out.append(text.count("\n", 0, m.start()) + 1)
+    return out
+
+
 def unbegun(files):
-    """What is said of the files of tests, text by name, that do not begin anew, or have a test that would not run: a suite without begin() goes on with the draws and the clock that the one before left, and which one that was differs from run to run."""
+    """What is said of the files of tests, text by name, that do not begin anew, or have a test that would not run or a line on which the compiler aborts: a suite without begin() goes on with the draws and the clock that the one before left, and which one that was differs from run to run."""
     own = sorted(f for f, text in files.items() if f.endswith("Tests.swift") and not re.search(r"\bbegin\(\)", text))
     # Suites are asked for by their names: what stands in none of them never ran, and nothing was said of it (ownVerdictSkipped, until 1 January 2027).
     out = sorted(f for f, text in files.items() if f.endswith("Tests.swift") and len(re.findall(r"@Test\b", text)) > sum(len(tests(s, text)) for s in suites(text)))
-    return "WITHOUT begin() IN init(): " + " ".join(own) if own else "A TEST OUTSIDE ITS SUITE NEVER RUNS: " + " ".join(out) if out else None
+    at = [f"{f}:{n}" for f, text in sorted(files.items()) for n in called(text)]
+    return "WITHOUT begin() IN init(): " + " ".join(own) if own else "A TEST OUTSIDE ITS SUITE NEVER RUNS: " + " ".join(out) if out else "CALLED AT ONCE, THE COMPILER ABORTS, `let` FIRST: " + " ".join(at) if at else None
 
 
 def pattern(name, text):

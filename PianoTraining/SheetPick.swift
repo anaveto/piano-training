@@ -339,7 +339,10 @@ extension Sheet {
         case "light-light", "light-heavy": return bars[range.upperBound - 1].edge == id
         case "segno", "coda": return bars[range.lowerBound].signs?.contains { $0.name == id } == true
         case "D.C.", "D.C. al Fine", "D.S.", "D.S. al Coda", "To Coda", "Fine": return bars[range.upperBound - 1].signs?.contains { $0.name == "jump" && $0.text == id } == true
-        case "crescendo", "diminuendo": return spans(choice).allSatisfy { own in let hands = hands(choice, own); return hairpins.contains { $0.name == id && $0.from == own.from && $0.to == own.to && hands.contains($0.staff) } } && !own.isEmpty
+        case "crescendo", "diminuendo":
+            // Of one note: one that begins there, as with a slur.
+            let isOne = choice.bars == nil && own.count == 1
+            return !own.isEmpty && spans(choice).allSatisfy { own in let hands = hands(choice, own); return hairpins.contains { $0.name == id && $0.from == own.from && (isOne || $0.to == own.to) && hands.contains($0.staff) } }
         case "pedal", "pedal-bars", "pedal-line", "pedal-line-bars", "treble", "bass", "tuplet", "words", "tempo", "metronome", "harmony", "rehearsal": return false
         case _ where NoteSign.levels.contains(id): return !own.isEmpty && spans(choice).allSatisfy { own in let at = place(own.from); return bars[at.bar].signs?.contains { $0.name == id && $0.tick == at.tick && $0.staff == own.staff } == true }
         default:
