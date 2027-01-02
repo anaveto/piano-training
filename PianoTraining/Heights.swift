@@ -20,14 +20,14 @@ extension Course {
     private func height(_ thing: String, in share: Double) -> Double? {
         switch subject {
         case .notes: Self.height(heard: thing)
-        case .byEar: Quiz.heights[thing]
-        case .shift: Shift.heights[thing]
+        case .byEar: Self.tunes[thing]
+        case .shift: Self.shifted[thing]
         case .theory: scale(thing) ?? Quiz.kind(thing).flatMap { Quiz.taught[$0] }.map { $0.lowerBound + share * ($0.upperBound - $0.lowerBound) }
         case .chords: Self.height(chord: thing)
         // The way in which the chords are played, and how many different ones there are.
-        case .harmony: (Harmony.style(thing)?.level ?? Harmony.split(thing)?.voicing.level).map { 0.75 * ($0 + 2) + size(thing) }
+        case .harmony: (Harmony.style(thing)?.level ?? Harmony.split(thing)?.voicing.level).map { 0.75 * ($0 + 2) + Self.size(thing) }
         // Songs stand in their path from the easiest on.
-        case .solo: Solo.way(thing).map { 0.8 * ($0.level + 1.2) + ($0.isOnSongs ? 2 + 4 * share : size(thing)) }
+        case .solo: Solo.way(thing).map { 0.8 * ($0.level + 1.2) + ($0.isOnSongs ? 2 + 4 * share : Self.size(thing)) }
         // The ways to play a rhythm stand between its level and the next one.
         case .rhythm: Rhythm.split(thing).flatMap { $0.skill?.level ?? $0.ratio?.level }.map { $0 + 0.1 * Double(min(9, Rhythm.step(thing))) }
         case .keys: Self.key(thing).map { Double($0.grade) }
@@ -40,7 +40,7 @@ extension Course {
     /// A scale that is built note by note, where the books place it; the path begins with the frequent ones.
     private func scale(_ thing: String) -> Double? { Material.all.first { "scale:\($0.id)" == thing }.map { min(9, max(3, $0.level)) } }
 
-    private func size(_ thing: String) -> Double { 0.6 * Double(min(10, Progression.sizes[String(thing.prefix { $0 != ":" })] ?? 1) - 1) }
+    private static func size(_ thing: String) -> Double { 0.6 * Double(min(10, Progression.sizes[String(thing.prefix { $0 != ":" })] ?? 1) - 1) }
 
     /// A single note is the easiest that is named by ear; only whether a note is higher or lower comes before it.
     private static func height(heard thing: String) -> Double {
@@ -55,8 +55,23 @@ extension Course {
         case "m" where thing.hasPrefix("m:"): return 3 + count
         case "b" where thing.hasPrefix("b:"): return 5 + count
         case "r" where thing.hasPrefix("r:"): return 7 + count
+        // As in Progressions: by the different chords and by sevenths, not by how often tunes have them. Their bass alone is easier.
+        case "b" where thing.hasPrefix("bass:"): return 2 + size(Quiz.rest(thing))
+        case "p" where thing.hasPrefix("progression:"): return 3.5 + size(Quiz.rest(thing))
         default: return Quiz.kind(thing) == .side ? -1 : max(1, Quiz.heights[thing] ?? 1)
         }
+    }
+
+    private static let tunes = spread(Quiz.heights), shifted = spread(Shift.heights)
+    /// Whole tunes, songs and the music of many levels stand in their order, each a little above the one before, and most of a thousand tunes far above the highest level: one press would put them all away. So each kind that goes beyond
+    /// it is spread from its own first level to the highest one.
+    private static func spread(_ all: [String: Double]) -> [String: Double] {
+        let top = Double(topLevel) + 0.99
+        let ends = Dictionary(all.map { (String($0.prefix { $0 != ":" }), $1...$1) }) { min($0.lowerBound, $1.lowerBound)...max($0.upperBound, $1.upperBound) }
+        return Dictionary(uniqueKeysWithValues: all.map { thing, height in
+            let own = ends[String(thing.prefix { $0 != ":" })]!
+            return (thing, own.upperBound <= top ? height : own.lowerBound + (height - own.lowerBound) * (top - own.lowerBound) / max(0.01, own.upperBound - own.lowerBound))
+        })
     }
 
     /// As hard as it is to tell it from the others; one that is not asked by ear as the hardest of those with as many notes.
