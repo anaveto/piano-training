@@ -314,16 +314,17 @@ import Testing
         #expect(Set(own.reader.passages.map(\.id)).count == own.reader.passages.count, "\(own.reader.passages.map(\.id))")
     }
 
-    /// One whose score does not lie on the keys, though its record says so, gives its place to another; where none is left it ends, and says so.
+    /// One whose score does not lie on the keys, though its record says so, gives its place to another and is not drawn again; where none is left it ends, and says so.
     @Test func whatDoesNotFitOnceItIsDrawnGivesItsPlaceToAnother() throws {
         let held = HeldPages(), own = try sitting([Made(id: "a", higher: 24), Made(id: "b")], "\"keyCount\":25")
         for _ in 0..<2 { held.draw() }
         #expect(own.reader.passages.map(\.id) == ["b:whole"])
-        let other = try sitting([Made(id: "a", higher: 24)], "\"keyCount\":25")
+        let drawn = held.count, other = try sitting([Made(id: "a", higher: 24)], "\"keyCount\":25")
         var ends = 0
         other.reader.onEnd = { ends += 1 }
         for _ in 0..<2 { held.draw() }
         #expect(other.reader.passages.isEmpty && other.reader.isAtEnd && ends == 1)
+        #expect(held.count == drawn + 1)
     }
 
     /// In free tempo each place that went wrong comes once more by itself, no longer than an extract.

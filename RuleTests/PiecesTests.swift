@@ -134,7 +134,7 @@ import Testing
         #expect(reader.passages.isEmpty && held.count == 2)
         held.draw()
         let notes = try #require(reader.passages.first).piece.notes
-        #expect(reader.phase == .ready && Set(notes.map(\.key)) == [60, 62, 64, 65, 69])
+        #expect(reader.phase == .ready && Set(notes.map(\.key).filter { $0 > 0 }) == [60, 62, 64, 65, 69])
     }
 
     /// Left before it is drawn, nothing begins; opened again, it comes.

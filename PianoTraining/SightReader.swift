@@ -313,7 +313,7 @@ final class SightReader {
         isToWait = waiting
         // The first piece is being drawn: then it begins so.
         if coming != nil { return }
-        drawn = nil
+        (drawn, vain) = (nil, [])
         course.anyway = anyway
         log.notice("\(self.course.subject.rawValue) starts\(waiting ? ", waits for the pedal" : "")\(part.map { ": \($0.id)" } ?? "")")
         (self.part, top) = (part, part)
@@ -375,6 +375,8 @@ final class SightReader {
     private var coming: (page: PageDrawing, made: (Piece) throws -> Passage?, then: () -> Void)?
     /// It is drawn and not on the page yet.
     @ObservationIgnored private var drawn: Passage?
+    /// The whole pieces that are being drawn or were drawn in vain, by their number: none of them is looked for again.
+    @ObservationIgnored private var vain: Set<Int> = []
     /// What is changed now needs the next one at once.
     @ObservationIgnored private var isAtOnce = false
     /// The first one is being drawn.
@@ -3546,7 +3548,7 @@ final class SightReader {
         (shelf.room, shelf.by) = (settings.room, settings.options.transposes ? settings.options.shift : 0)
         for _ in 0..<(step?.kind == .five || !settings.room.isWhole ? 60 : step?.isLine == true ? 20 : 5) {
             guard let index = shelf.pop(style, key: key, level: level, slack: slack, search, hand: one) else { return nil }
-            guard shelf.fits(index, key: key, hand: one) else { continue }
+            guard shelf.fits(index, key: key, hand: one), !isWhole || !vain.contains(index) else { continue }
             if let step, step.isLine, !shelf.library.isLine(index, hand.map { [$0] } ?? [0, 1], inPlace: step.kind == .five) { continue }
             do {
                 let page = isWhole ? try shelf.library.page(index, in: key, asPrinted: settings.playing.asPrinted) : nil, library = shelf.library, own = library.level(index, sharps: key.sharps), here = shelf.level(index, sharps: key.sharps)
@@ -3574,7 +3576,12 @@ final class SightReader {
                     func sung(_ piece: Piece) -> Piece { var piece = piece; piece.sung = page.sung; return piece }
                     let drawing = PageDrawing(page.sheet) { [weak self] own in if self?.coming?.page === own { self?.takeDrawn() } }
                     if isAtOnce || drawing.isDone { return try made(sung(try drawing.piece.get())) }
-                    coming = (drawing, { try made(sung($0)) }, {})
+                    vain.insert(index)
+                    coming = (drawing, { [weak self] in
+                        let next = try made(sung($0))
+                        if next != nil { self?.vain.remove(index) }
+                        return next
+                    }, {})
                     return nil
                 }
                 if let page {
