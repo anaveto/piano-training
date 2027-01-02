@@ -206,6 +206,38 @@ import Testing
         #expect(own.went == 0 && !own.verdict.isOpen)
     }
 
+    // MARK: A chord after a wrong one
+
+    /// C major, then D minor, with the app's verdict after the player's: the first chord has a wrong note, and the second one is still taken for itself. `up`: when the first one is let go; `apart`: so long after each other the keys of
+    /// the second one come down, from two seconds on.
+    @Test(arguments: [("let go before", 1.5, 0), ("bound to it", 2.1, 0), ("rolled, let go at its second key", 2.3, 0.2), ("rolled, let go after its last key", 2.6, 0.2)] as [(String, Double, Double)])
+    func aChordAfterAWrongOne(_ name: String, _ up: Double, _ apart: Double) {
+        let own = taken([60, 64, 68], up: [60: up, 64: up, 68: up], [62, 65, 69], apart, of: ["D4", "F4", "A4"])
+        #expect(own.moments.map(\.keys) == [[60, 64, 68], [62, 65, 69]] && own.moments.map(\.wrong) == [[68], []] && own.moments.map(\.isRight) == [false, true] && own.isWhole, "\(own.moments)")
+    }
+    /// C major, then F major: the C is in both and stays down.
+    @Test(arguments: [(69, []), (70, [70])] as [(Int, Set<Int>)]) func aNoteThatBothChordsHaveIsHeld(_ third: Int, _ wrong: Set<Int>) {
+        let own = taken([60, 64, 68], up: [64: 2.1, 68: 2.1], [65, third], 0, of: ["F4", "A4", "C5"])
+        #expect(own.moments.map(\.keys) == [[60, 64, 68], [60, 65, third]] && own.moments.map(\.wrong) == [[68], wrong], "\(own.moments)")
+    }
+    /// The wrong key goes up and the right one comes: it is the same chord, with one mistake.
+    @Test func aKeyThatIsPutRightIsNoChordOfItsOwn() {
+        var own = TakenAnswer(chords(["F4", "A4", "C5"]), exact: false)
+        for (key, isDown, time) in [(60, true, 0), (64, true, 0), (68, true, 0), (67, true, 1), (68, false, 1.1), (60, false, 1.5), (64, false, 1.5), (67, false, 1.5)] { own.key(key, isDown, time) }
+        #expect(own.moments.count == 1 && own.moments[0].wrong == [68], "\(own.moments)")
+    }
+    private func chords(_ second: [String]) -> Question {
+        var own = Question(item: "x2", kind: .progression, key: MusicKey(rawValue: 7))
+        own.answer = [["C4", "E4", "G4"], second].map { $0.map { Written(step: pitch($0).step, alter: 0) } }
+        return own
+    }
+    private func taken(_ first: [Int], up: [Int: Double], _ second: [Int], _ apart: Double, of chord: [String]) -> TakenAnswer {
+        var own = TakenAnswer(chords(chord), exact: false), keys = first.map { (key: $0, isDown: true, time: 0.0) } + up.map { (key: $0, isDown: false, time: $1) }
+        keys += second.enumerated().map { (key: $1, isDown: true, time: 2 + apart * Double($0)) } + (second + first.filter { up[$0] == nil }).map { (key: $0, isDown: false, time: 4) }
+        for next in keys.sorted(by: { ($0.time, $0.key) < ($1.time, $1.key) }) { own.key(next.key, next.isDown, next.time) }
+        return own
+    }
+
     // MARK: What is counted
 
     @Test func howOftenThePlayerWasRightIsCounted() {
