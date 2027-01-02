@@ -1568,7 +1568,7 @@ final class Passage {
         }
         func said(_ own: Reason) -> String? {
             // Of a key that belongs to the symbol, where only its bass note is asked for, that is the reason.
-            if let extra = own.extra, let chord = chordal(extra) { return "\(name(extra.key, at: extra.tick)) belongs to \(chord), and only the bass note is asked for" }
+            if let extra = own.extra, let chord = chordal(extra), let name = own.info.first?.prefix(while: { $0 != " " }) { return "\(name) belongs to \(chord), and only the bass note is asked for" }
             return own.info.first?.components(separatedBy: ", ").prefix(2).joined(separator: ", ")
         }
         let told = all.map { own in [bar(own.tick), said(own)].compactMap { $0 }.joined(separator: ": ") }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
