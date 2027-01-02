@@ -40,7 +40,7 @@ import Foundation
     }
 
     /// One that has the pattern of a group, about as hard as `level`, in one of the keys if there is any.
-    static func row(_ group: String, _ level: Double, in keys: Set<MusicKey> = [], not last: String? = nil, on room: Room = .whole, _ isOpen: (RhythmBook.Row) -> Bool = { _ in true }) -> RhythmBook.Row? {
+    static func row(_ group: String, _ level: Double, in keys: Set<MusicKey> = [], not last: String? = nil, on room: Room = .whole, _ isOpen: @escaping (RhythmBook.Row) -> Bool = { _ in true }) -> RhythmBook.Row? {
         name(group).flatMap { book.row($0, level, in: keys, not: last, fits: { (room.isWhole || lies($0, room)) && isOpen($0) }) }
     }
     private static func lies(_ row: RhythmBook.Row, _ room: Room) -> Bool { Library.shared.reach(row.extract).fits(room, sharps: row.key.sharps) }
