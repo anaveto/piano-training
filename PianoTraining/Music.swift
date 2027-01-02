@@ -665,7 +665,7 @@ struct Settings: Codable, Equatable {
         within(\.solo.notes, 1...3)
         within(\.technique.drill.repeats, 1...4)
         for hands in [\Settings.options.hands, \.playing.options.hands, \.spare.options.hands, \.technique.drill.hands, \.fingering.hands] { within(hands, 0...2) }
-        within(\.autoFrequent, 1...Self.allChords)
+        within(\.autoFrequent, 1...Int.max)
         for most in [\Settings.harmony.most, \.rhythm.most] { within(most, 20...300) }
         let first = Settings(), pairs: [(low: WritableKeyPath<Settings, Int>, high: WritableKeyPath<Settings, Int>, range: ClosedRange<Int>, apart: Int)] = [
             (\.autoLow, \.autoHigh, 21...108, 0), (\.practiceLow, \.practiceHigh, 10...100, 2), (\.pieces.bars, \.pieces.longer, 8...400, 0),

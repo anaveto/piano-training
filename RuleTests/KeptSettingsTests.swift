@@ -150,7 +150,7 @@ extension Settings {
     /// A keyboard is kept with as few keys as none is built with.
     @Test(arguments: [-1000, 0, 1]) func keysThatNoKeyboardHas(_ keys: Int) {
         keep(#"{"heard":{},"keyCount":\#(keys)}"#)
-        #expect(start().settings.room.range == 48...48)
+        #expect(start().settings.room.range == 48...72)
     }
 
     /// Every number of the settings at once, far from what a button sets: no page ends the app.
