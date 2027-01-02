@@ -23,6 +23,8 @@ import Testing
         var tempos: [String: Double]?, numbers: [[Int]]?, places: [String: Int]?
         /// Keys, by their sharps, in which it goes over the end of the piano.
         var lacks: [Int] = []
+        /// So much higher the notes stand in the score than its record says.
+        var higher = 0
 
         var xml: String {
             func note(_ key: Int, _ duration: Int, _ type: String, _ staff: Int) -> String {
@@ -34,7 +36,7 @@ import Testing
                     out += "<measure number=\"\(bar)\">"
                     if bars == 0 { out += "<attributes><divisions>1</divisions><key><fifths>\(isMinor ? -3 : 0)</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number=\"1\"><sign>G</sign><line>2</line></clef><clef number=\"2\"><sign>F</sign><line>4</line></clef></attributes><sound tempo=\"120\"/>" }
                     if number == 0, repeated?.lowerBound == bar { out += "<barline location=\"left\"><repeat direction=\"forward\"/></barline>" }
-                    out += [0, 2, 4, 5].map { note(right + $0, 1, "quarter", 1) }.joined() + "<backup><duration>4</duration></backup>" + note(left, 4, "whole", 2)
+                    out += [0, 2, 4, 5].map { note(right + higher + $0, 1, "quarter", 1) }.joined() + "<backup><duration>4</duration></backup>" + note(left, 4, "whole", 2)
                     if number == 0, repeated?.upperBound == bar { out += "<barline location=\"right\"><repeat direction=\"backward\"/></barline>" } else if bar == count { out += "<barline location=\"right\"><bar-style>light-heavy</bar-style></barline>" }
                     out += "</measure>"
                     bars += 1
@@ -223,6 +225,112 @@ import Testing
         #expect(own.reader.passages.map(\.id) == [first.id, first.id, first.id])
         #expect(own.reader.passages.map(\.isPractice) == [false, true, false])
         #expect(try own.reader.passages.map { try sheet($0).bars.count } == [6, 6, 6])
+    }
+
+    // MARK: Drawn beside the main thread
+
+    /// What is to be drawn waits until the test lets it be drawn.
+    private final class Held {
+        private(set) var all: [@Sendable () -> Void] = []
+        init() { PageDrawing.runs = { [unowned self] in all.append($0) } }
+        func draw() { let own = all; all = []; own.forEach { $0() } }
+    }
+
+    /// The page answers while the first piece is drawn: nothing has ended meanwhile, and then the piece begins.
+    @Test(arguments: [false, true]) func theFirstPieceBeginsOnceItIsDrawn(_ isFree: Bool) throws {
+        let held = Held(), own = try sitting([Made(movements: [9])], "\"readsFree\":\(isFree)")
+        #expect(own.reader.passages.isEmpty && own.reader.phase == .stopped && !own.reader.isAtEnd && held.all.count == 1)
+        held.draw()
+        #expect(own.reader.phase == .playing)
+        #expect(try own.reader.passages.map { try sheet($0).bars.count } == [9])
+    }
+
+    /// Paused meanwhile, it stands ready and begins when it is told to; told before it is drawn, it begins then.
+    @Test(arguments: [false, true]) func pausedWhileItIsDrawnItStandsReady(_ goesOn: Bool) throws {
+        let held = Held(), own = try sitting([Made()])
+        own.reader.hold()
+        if goesOn { own.reader.start(own.settings, waiting: false) }
+        held.draw()
+        #expect(own.reader.phase == (goesOn ? .playing : .ready))
+        #expect(own.reader.passages.count == 1)
+    }
+
+    /// Whoever leaves the page before the piece is drawn finds nothing begun.
+    @Test func leftWhileItIsDrawnNothingBegins() throws {
+        let held = Held(), own = try sitting([Made()])
+        own.reader.stop()
+        held.draw()
+        #expect(own.reader.passages.isEmpty && own.reader.phase == .stopped && own.reader.isAtEnd)
+        own.reader.start(own.settings, waiting: false)
+        held.draw()
+        #expect(own.reader.passages.count == 1 && own.reader.phase == .playing)
+    }
+
+    /// After the last answer the next one is drawn, and the session goes on with it.
+    @Test(arguments: [false, true]) func theNextPieceComesOnceItIsDrawn(_ isFree: Bool) throws {
+        let held = Held(), own = try sitting([Made(id: "a", movements: [4]), Made(id: "b", movements: [4])], "\"once\":true,\"readsFree\":\(isFree)")
+        held.draw()
+        try own.until { _ in held.all.count == 1 }
+        own.hand.go(Clock.now + 3)
+        #expect(own.reader.passages.count == 1 && own.reader.phase == .playing && held.all.count == 1)
+        held.draw()
+        try own.until { $0.reader.playing == 1 }
+        #expect(Set(own.reader.passages.map(\.id)) == ["a:whole", "b:whole"])
+        #expect(own.reader.phase == .playing)
+    }
+
+    /// The same after the player's own verdict.
+    @Test func afterTheVerdictTheNextPieceComesOnceItIsDrawn() throws {
+        let held = Held(), own = try sitting([Made(id: "a", movements: [4]), Made(id: "b", movements: [4])], #""once":true,"verdictEverywhere":true"#)
+        held.draw()
+        try own.until { $0.reader.verdict.isOpen }
+        for _ in 0..<4 where own.reader.verdict.isOpen { own.reader.verdict.act([.yes, .confirm, .goOn]) }
+        #expect(own.reader.passages.count == 1 && own.reader.phase == .paused && held.all.count == 1)
+        held.draw()
+        #expect(own.reader.passages.count == 2 && own.reader.playing == 1 && own.reader.phase == .playing)
+    }
+
+    /// Skipped, or called too hard: the next one is drawn and counted off.
+    @Test(arguments: [nil, .hard, .easy] as [Level?]) func aPieceThatIsSkippedGivesItsPlaceToOneThatIsDrawn(_ level: Level?) throws {
+        let held = Held(), own = try sitting([Made(id: "a", movements: [6]), Made(id: "b", movements: [6])])
+        held.draw()
+        own.hand.go(Clock.now + 6)
+        own.reader.skip(level)
+        #expect(own.reader.passages.count == 1 && own.reader.phase != .stopped && held.all.count == 1)
+        held.draw()
+        #expect(own.reader.passages.count == 2 && own.reader.playing == 1 && own.reader.phase == .playing)
+    }
+
+    /// Whatever is pressed while the next one is drawn finds it there, once.
+    @Test(arguments: ["pause", "skip", "settings"]) func aButtonPressedMeanwhileFindsThePiece(_ button: String) throws {
+        let held = Held(), own = try sitting([Made(id: "a", movements: [4]), Made(id: "b", movements: [4]), Made(id: "c", movements: [4])], #""once":true"#)
+        held.draw()
+        try own.until { _ in held.all.count == 1 }
+        switch button {
+        case "pause": own.reader.pause()
+        case "skip": own.reader.skip()
+        default:
+            var settings = own.settings
+            settings.tempo += 10
+            own.reader.adopt(settings)
+        }
+        #expect(own.reader.passages.count == 2, "\(own.reader.passages.map(\.id))")
+        #expect(own.reader.phase == (button == "pause" ? .paused : .playing))
+        held.draw()
+        try own.until { $0.reader.playing >= 1 || $0.reader.phase == .paused }
+        #expect(Set(own.reader.passages.map(\.id)).count == own.reader.passages.count, "\(own.reader.passages.map(\.id))")
+    }
+
+    /// One whose score does not lie on the keys, though its record says so, gives its place to another; where none is left it ends, and says so.
+    @Test func whatDoesNotFitOnceItIsDrawnGivesItsPlaceToAnother() throws {
+        let held = Held(), own = try sitting([Made(id: "a", higher: 24), Made(id: "b")], "\"keyCount\":25")
+        for _ in 0..<2 { held.draw() }
+        #expect(own.reader.passages.map(\.id) == ["b:whole"])
+        let other = try sitting([Made(id: "a", higher: 24)], "\"keyCount\":25")
+        var ends = 0
+        other.reader.onEnd = { ends += 1 }
+        for _ in 0..<2 { held.draw() }
+        #expect(other.reader.passages.isEmpty && other.reader.isAtEnd && ends == 1)
     }
 
     /// In free tempo each place that went wrong comes once more by itself, no longer than an extract.
