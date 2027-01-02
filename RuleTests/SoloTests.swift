@@ -169,6 +169,17 @@ import Testing
         #expect(own.solo.exercise?.key.name == name && own.solo.tempo == tempo && own.solo.phase == .ready)
         own.solo.stop()
     }
+    /// After mistakes the same comes in free tempo first. It stays in free tempo when a setting is changed that keeps the exercise, unless each exercise comes only once from now on.
+    @Test(arguments: [false, true]) func aRoundInFreeTempoStaysOne(_ once: Bool) async throws {
+        let own = try Soloing("tones", "I-V-vi-IV", #","keys":[7]"#), solo = own.solo
+        solo.toggle()
+        await own.until { $0.solo.isFree }
+        var settings = own.settings
+        (settings.solo.bass, settings.once) = (false, once)
+        solo.adopt(settings)
+        #expect(solo.gone == nil && solo.exercise?.key.name == "C" && solo.isFree != once)
+        solo.stop()
+    }
     @Test func oneThatIsStillAskedForStays() throws {
         let own = try Soloing("tones", "I-V-vi-IV", #","keys":[7]"#)
         var settings = own.settings
