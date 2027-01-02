@@ -98,6 +98,67 @@ import Testing
         #expect(Speeds.shared.best[part.speed + ":0"]?.tempo == 80, "\(Speeds.shared.best)")
     }
 
+    // MARK: Drawn beside
+
+    private func sitting(_ own: Work, isFree: Bool = false, repeats: Bool = false, pushes: Bool = false, with settings: Settings = Settings()) -> Sitting {
+        Sitting(.passages, with: settings, .init(id: own.id, bars: own.sheet.bars.indices, tempo: 80, isFree: isFree, repeats: repeats, pushes: pushes))
+    }
+
+    /// The app answers while the piece is drawn: nothing has ended meanwhile, and then it begins.
+    @Test(arguments: [false, true]) func itBeginsOnceItIsDrawn(_ isFree: Bool) {
+        let held = HeldPages(), reader = sitting(piece(twoBars), isFree: isFree).reader
+        #expect(reader.passages.isEmpty && !reader.isAtEnd && held.all.count == 1)
+        held.draw()
+        #expect(reader.passages.count == 1 && reader.phase == .playing && reader.report == nil)
+        reader.stop()
+    }
+
+    /// Again and again, or faster and faster: the page is drawn once, and no round waits for it.
+    @Test(arguments: [(true, false), (false, true)]) func eachRoundHasThePageOfTheFirst(_ repeats: Bool, _ pushes: Bool) {
+        let held = HeldPages(), own = sitting(piece(twoBars), repeats: repeats, pushes: pushes)
+        held.draw()
+        own.hand.go(Clock.now + 90) { own.reader.playing == 2 }
+        #expect(own.reader.playing == 2 && own.reader.phase == .playing && held.count == 1)
+        own.reader.stop()
+    }
+
+    /// Another piece after it has its own page, and the first one that was changed meanwhile, too.
+    @Test func whatWasChangedIsDrawnAnew() throws {
+        var own = piece(twoBars)
+        let held = HeldPages(), reader = sitting(own).reader
+        held.draw()
+        reader.stop()
+        own.sheet.bars.removeLast()
+        Pieces.shared.save(own)
+        reader.start(Settings(), waiting: true, part: .init(id: own.id, bars: own.sheet.bars.indices, tempo: 80))
+        #expect(reader.passages.isEmpty && held.count == 2)
+        held.draw()
+        let notes = try #require(reader.passages.first).piece.notes
+        #expect(reader.phase == .ready && Set(notes.map(\.key).filter { $0 > 0 }) == [60, 62, 64, 65, 69])
+    }
+
+    /// Left before it is drawn, nothing begins; opened again, it comes.
+    @Test func leftWhileItIsDrawnNothingBegins() {
+        let own = piece(twoBars), held = HeldPages(), reader = sitting(own).reader
+        reader.stop()
+        held.draw()
+        #expect(reader.passages.isEmpty && reader.isAtEnd)
+        reader.start(Settings(), waiting: false, part: .init(id: own.id, bars: own.sheet.bars.indices, tempo: 80))
+        held.draw()
+        #expect(reader.passages.count == 1 && reader.phase == .playing)
+        reader.stop()
+    }
+
+    /// On a keyboard with too few keys the app says so once it is drawn, and it is over.
+    @Test func whatTheKeyboardLacksIsSaidOnceItIsDrawn() throws {
+        let held = HeldPages(), own = sitting(piece("C6:1 | C6:1", "C2:1 | C2:1"), with: try Settings(saved: Data(#"{"keyCount":25}"#.utf8)))
+        var ends = 0
+        own.reader.onEnd = { ends += 1 }
+        held.draw()
+        #expect(own.reader.report == "This music needs 49 keys, and the keyboard in use has 25")
+        #expect(own.reader.isAtEnd && own.reader.passages.isEmpty && ends == 1 && held.count == 1)
+    }
+
     // MARK: Exercises of a few bars
 
     /// Some bars of a piece are an exercise of their own: it stands in Technique, its minutes count there, and what happens to one changes nothing in the other.
