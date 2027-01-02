@@ -1184,7 +1184,7 @@ final class SightReader {
         guard course.subject == .technique || course.subject == .passages else {
             var said = course.say(level, of: item)
             // Of pages that are chosen by hand harder or easier ones come in any case.
-            if course.subject == .spare, !isAutomatic, said.next == nil { said.isAgain = true }
+            if course.subject == .spare, !isAutomatic, said.next == nil { said.isAgain = true }   // no fault: where another step comes next, nobody looks at it
             return said
         }
         if let own = turns[number].map({ runs[$0] }), let exercise = own.climbing { return course.say(level, of: exercise, own.climb.key) }
