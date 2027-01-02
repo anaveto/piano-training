@@ -112,7 +112,7 @@ def tests(suite, text):
 
 
 def called(text):
-    """The lines on which what `#require(...)` gives is called at once, with brackets around it or without: the compiler of Xcode 27.2 aborts there and names no line."""
+    """The lines on which what `#require(...)` gives is called at once, with brackets around it or without, opened with "?" or "!" first or not: the compiler of Xcode 27.2 aborts there and names no line."""
     out = []
     for m in re.finditer(r"#require\(", text):
         at, depth, quoted = m.end(), 1, False
@@ -120,7 +120,7 @@ def called(text):
             if text[at] == '"' and text[at - 1] != "\\": quoted = not quoted
             elif not quoted: depth += {"(": 1, ")": -1}.get(text[at], 0)
             at += 1
-        if text[at:at + 1] == "(" or text[at:at + 2] == ")(" and re.search(r"(^|[^\w)\]>?!`])\((try )?$", text[:m.start()]): out.append(text.count("\n", 0, m.start()) + 1)
+        if re.match(r"(\.self|[?!])*\(", text[at:at + 20]) or text[at:at + 2] == ")(" and re.search(r"(^|[^\w)\]>?!`])\((try )?$", text[:m.start()]): out.append(text.count("\n", 0, m.start()) + 1)
     return out
 
 
