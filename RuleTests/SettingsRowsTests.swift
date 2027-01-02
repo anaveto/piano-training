@@ -12,7 +12,7 @@ import Testing
             Length of each note | 0.5 | duration
             Silence after each note | 0.4 | spacing
             Pause after you let go | 1.5 | nextAfter
-            Play the answer | off | repeatCorrect
+            Play the answer | on | repeatCorrect
             Known after | 9 | noteRule
             Notes in a row, at most | 5 | autoCount
             Introduce a new note by itself | off | showNew
