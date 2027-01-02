@@ -262,6 +262,15 @@ import Testing
         #expect(told.marks(point(head.x + 60, head.y), for: verdict) && verdict.marks == [.init(note: number, tick: 960, staff: 0)])
         #expect(told.marks(point(head.x, head.y), for: verdict) && verdict.marks.isEmpty && told.open == nil)
     }
+    /// Where one hand played alone, the notes of the other one were no mistake of the player: a tap on them marks none of them.
+    @Test(arguments: [(nil, 76, true), (nil, 48, true), (0, 76, true), (0, 48, false), (1, 76, false), (1, 48, true)] as [(Int?, Int, Bool)]) func onlyANoteThatWasToBePlayedIsMarked(_ hand: Int?, _ key: Int, _ isMarked: Bool) throws {
+        let work = Work(id: Pieces.newID(), sheet: sheet([(0, "C5:4 D5:4 E5:4 F5:4"), (1, "C3:2 G3:2")]), source: .hand)
+        Pieces.shared.save(work)
+        let own = Sitting(.passages, with: Settings(), .init(id: work.id, bars: 0..<1, tempo: 60, hand: hand)), first = own.reader.passages[0], row = row(first, first.piece.lines[0])
+        let (told, _, _) = told(row), verdict = asked(), number = try note(key, row), head = try #require(row.drawing.heads[number])
+        #expect(told.marks(point(head.x, head.y), for: verdict))
+        #expect(verdict.marks.compactMap(\.note) == (isMarked ? [number] : []))
+    }
     /// A mark is taken away by a tap near it, also where a note is a little nearer.
     @Test func aMarkThatStandsThereComesFirst() throws {
         let row = twoMistakes(), (told, _, _) = told(row), verdict = asked(), head = try #require(row.drawing.heads[note(74, row)]), extra = OwnVerdict.Place(note: nil, tick: 480, staff: 0)
