@@ -3299,9 +3299,9 @@ final class SightReader {
             let beaten = drums.map { beat in
                 Sheet.Sounding(key: beat.key, on: (passage.sounds(beat.tick) - from) * passage.tick, off: (passage.sounds(beat.tick) - from) * passage.tick + 0.05, velocity: Int((127 * beat.force * Double(passage.tapping!.drumming) / 100).rounded()), by: .drums)
             }
-            // What is to be struck afterwards sounds on the keys on which it is looked for; what sounds with it goes along only where it would not lie below it any more. The bass of a band stays where it is.
-            let isNear = (own.filter { !passage.isAsked($0) }.map { notes[$0].key + passage.shift } + bass.map(\.key)).contains { $0 >= (passage.lowest ?? 0) + lift }
-            func place(_ key: Int, _ isAsked: Bool) -> Int { isAsked || isNear ? key + lift : key }
+            // What is to be struck afterwards sounds on the keys on which it is looked for. The bass of a band stays where it is.
+            let along = passage.along(own.filter { !passage.isAsked($0) }.map { notes[$0].key + passage.shift } + bass.map(\.key))
+            func place(_ key: Int, _ isAsked: Bool) -> Int { key + (isAsked ? lift : along) }
             try player.perform(own.map { sounding(place(notes[$0].key + passage.shift, passage.isAsked($0)), notes[$0].start, notes[$0].end, force(notes[$0])) }
                                + bass.map { sounding(place($0.key, false), $0.start, $0.end, nil, passage.tapping == nil || passage.spare != nil ? .singer : .piano) } + bassist.map { sounding($0.key, $0.start, $0.end, nil, .bass) } + beaten,
                                at: passage.start + from * passage.tick, follows: follows)

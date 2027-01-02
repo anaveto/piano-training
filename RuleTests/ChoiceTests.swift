@@ -113,6 +113,7 @@ import Testing
         await go(120) { asker.phase == .answering }
         let question = try #require(asker.question), wrong = question.answer[0][0].key + 1
         asker.key(wrong, true); asker.key(wrong, false)
+        await counted()
         #expect((asker.score.right, asker.score.answers) == (0, 1))
         // A second without a key, and it sounds again.
         await go(1.5)

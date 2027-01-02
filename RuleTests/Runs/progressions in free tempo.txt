@@ -3,12 +3,13 @@
     log 1000.000 line 1 ready, in time; 0 exercises stood there, 0 s to play
     log 1000.000 exercise I*2:root:symbols:held in G at 0.0 from 0: One chord: I
 G · bass note, left hand · in free tempo · new
-0.00 what to do, number 1: Progressions | Left hand: only the note that the symbol names, D for Dm7. No beat: take the time you need.
-  On the page: Chord symbols over empty bars. The first note is written out, to show where to begin. The right notes of a bar appear when the next one begins.
-  What to play: One chord for each symbol, as slowly as you like. Left hand: only the note that the symbol names, D for Dm7.
-  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note.
-  I: The small signs under the symbols are the places of the chords in the key: I is the chord on the first note of the key, V the one on the fifth. Small letters are minor chords, ° and ø diminished ones. You play the same progression in every key.
-  What counts: The right keys, in any octave; not when they come, nor how long you hold them. A wrong key turns red and shows the notes of its chord, and you go on looking. The result is the share of the chords that you found without a wrong key.
+0.00 what to do, number 1: Progressions | Left hand: only the bass note of each symbol, not the chord: D for Dm7. Keep the bass note low, and near the one before. No beat: take the time you need.
+  On the page: Chord symbols over empty bars. The right notes of a bar appear when the next one begins.
+  What to play: One chord for each symbol, as slowly as you like. Left hand: only the bass note of each symbol, not the chord: D for Dm7. After the last round the home chord closes it.
+  Where the bass note lies: A symbol names no octave, but the bass has its place: low, about from C2 to G3, and under all other notes. Begin where you like there. Then stay near the note before, measured from the one that you played: after C3 comes G2 or G3, not G1, G4 or G5. A step is played as a step, C3 D3, not C3 D2; a fourth or a fifth may go up or down. A seventh, or more than an octave, is too far.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim: a low third and a low fifth. ø or m7♭5: dim with the seventh of 7, C E♭ G♭ B♭. dim7: dim with a seventh yet a half step lower, C E♭ G♭ and the key A. A letter after a slash, as in C/E, is the bass note.
+  I: The small signs under the symbols are the places of the chords in the key: I is the chord on the first note of the key, V the one on the fifth, in C major C E G and G B D. Small letters are minor chords, as vi, A C E, ° and ø diminished ones. You play the same progression in every key.
+  What counts: The right keys, the bass note low and near the one before; not when they come, nor how long you hold them. What you play in another octave is drawn where you played it. A wrong key turns red and shows the notes of its chord, and you go on looking. The result is the share of the chords that you found without a wrong key.
   How it goes on: There is no count-off and no metronome. The last chord found, the next progression comes. With less than 80% right the same one comes once more, 3 times in all on one day.
   From easy to hard: One chord, two chords, then progressions from songs, blues and jazz. First only the root, then the chord from its root up, the chord closest to the one before, chords without their root, and finally a triad of another root over third and seventh.
 0.00 playing, exercise 0, row 0 · 0 of 0
@@ -19,153 +20,365 @@ G · bass note, left hand · in free tempo · new
     log 1000.008 tempo of I*2:root:8 60.0 to 60.0: 1.0
     log 1000.008 course One chord in G, bass note, left hand right: learning 2; learning ["ii7 V7 Imaj7 in F, bass note, left hand", "One chord in C, bass note, left hand"] known 0
     log 1000.008 next ii7 V7 Imaj7 in F, bass note, left hand: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2:root:8
-    log 1000.008 line 3 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1000.008 line 2 ready, late: the one before was over; 1 exercises stood there, 0 s to play
     log 1000.008 0 beats counted before ii7-V7-Imaj7*2:root:symbols:held, 0 silent, 0 to look: it came late; set are 8 at 60 for another key
     log 1000.008 exercise ii7-V7-Imaj7*2:root:symbols:held in F at 0.0 from 0: ii7 V7 Imaj7
 F · bass note, left hand · in free tempo · new
-0.01 what to do, number 2: Progressions | Left hand: only the note that the symbol names, D for Dm7. No beat: take the time you need.
+0.01 what to do, number 2: Progressions | Left hand: only the bass note of each symbol, not the chord: D for Dm7. Keep the bass note low, and near the one before. No beat: take the time you need.
   On the page: Chord symbols over empty bars. The first note is written out, to show where to begin. The right notes of a bar appear when the next one begins.
-  What to play: One chord for each symbol, as slowly as you like. Left hand: only the note that the symbol names, D for Dm7.
-  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note.
-  ii7 V7 Imaj7: The small signs under the symbols are the places of the chords in the key: I is the chord on the first note of the key, V the one on the fifth. Small letters are minor chords, ° and ø diminished ones. You play the same progression in every key.
-  What counts: The right keys, in any octave; not when they come, nor how long you hold them. A wrong key turns red and shows the notes of its chord, and you go on looking. The result is the share of the chords that you found without a wrong key.
+  What to play: One chord for each symbol, as slowly as you like. Left hand: only the bass note of each symbol, not the chord: D for Dm7. After the last round the home chord closes it.
+  Where the bass note lies: A symbol names no octave, but the bass has its place: low, about from C2 to G3, and under all other notes. Begin where you like there. Then stay near the note before, measured from the one that you played: after C3 comes G2 or G3, not G1, G4 or G5. A step is played as a step, C3 D3, not C3 D2; a fourth or a fifth may go up or down. A seventh, or more than an octave, is too far.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim: a low third and a low fifth. ø or m7♭5: dim with the seventh of 7, C E♭ G♭ B♭. dim7: dim with a seventh yet a half step lower, C E♭ G♭ and the key A. A letter after a slash, as in C/E, is the bass note.
+  ii7 V7 Imaj7: The small signs under the symbols are the places of the chords in the key: I is the chord on the first note of the key, V the one on the fifth, in C major C E G and G B D. Small letters are minor chords, as vi, A C E, ° and ø diminished ones. You play the same progression in every key.
+  What counts: The right keys, the bass note low and near the one before; not when they come, nor how long you hold them. What you play in another octave is drawn where you played it. A wrong key turns red and shows the notes of its chord, and you go on looking. The result is the share of the chords that you found without a wrong key.
   How it goes on: There is no count-off and no metronome. The last chord found, the next progression comes. With less than 80% right the same one comes once more, 3 times in all on one day.
   From easy to hard: One chord, two chords, then progressions from songs, blues and jazz. First only the root, then the chord from its root up, the chord closest to the one before, chords without their root, and finally a triad of another root over third and seventh.
 0.01 playing, exercise 1, row 1 · share 1000 · 0 of 0 · says One chord in G: 100% right
-    log 1000.304 sought 43: right, 1 of 6 found
-    log 1000.604 sought 48: right, 2 of 6 found
-    log 1000.904 sought 41: right, 3 of 6 found
-0.91 playing, exercise 1, row 2 · share 1000 · 0 of 0 · says One chord in G: 100% right
-    log 1001.204 sought 43: right, 4 of 6 found
-    log 1001.504 sought 48: right, 5 of 6 found
-    log 1001.804 sought 41: right, 6 of 6 found
-    log 1001.808 judged ii7-V7-Imaj7*2:root:symbols:held: 6 green, 0 yellow, 0 red of 6, 0 other keys; no beat; clean
-    log 1001.808 exercise ii7-V7-Imaj7*2:root:symbols:held in F right 1.0 staves [1.0, 1.0] tempo 60
-    log 1001.808 report ii7 V7 Imaj7 in F: 100% right
-    log 1001.808 tempo of ii7-V7-Imaj7*2:root:6 60.0 to 60.0: 1.0
-    log 1001.808 course ii7 V7 Imaj7 in F, bass note, left hand right: learning 2; learning ["One chord in C, bass note, left hand", "One chord in D, bass note, left hand", "Two chords: I IV in G, bass note, left hand"] known 0
-    log 1001.808 next One chord in C, bass note, left hand: new; 0 of 3 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was ii7-V7-Imaj7*2:root:6
-    log 1001.808 line 4 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1001.808 0 beats counted before I*2:root:symbols:held, 0 silent, 0 to look: it came late; set are 8 at 60 for another key
-    log 1001.808 exercise I*2:root:symbols:held in C at 0.0 from 0: One chord: I
+    log 1000.304 sought 43: right, 1 of 3 found
+    log 1000.604 sought 48: right, 2 of 3 found
+    log 1000.904 sought 41: right, 3 of 3 found
+    log 1000.908 judged ii7-V7-Imaj7*2:root:symbols:held: 3 green, 0 yellow, 0 red of 3, 0 other keys; no beat; clean
+    log 1000.908 exercise ii7-V7-Imaj7*2:root:symbols:held in F right 1.0 staves [1.0, 1.0] tempo 60
+    log 1000.908 report ii7 V7 Imaj7 in F: 100% right
+    log 1000.908 tempo of ii7-V7-Imaj7*2:root:6 60.0 to 60.0: 1.0
+    log 1000.908 course ii7 V7 Imaj7 in F, bass note, left hand right: learning 2; learning ["One chord in C, bass note, left hand", "One chord in D, bass note, left hand", "Two chords: I IV in G, bass note, left hand"] known 0
+    log 1000.908 next One chord in C, bass note, left hand: new; 0 of 3 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was ii7-V7-Imaj7*2:root:6
+    log 1000.908 line 3 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1000.908 0 beats counted before I*2:root:symbols:held, 0 silent, 0 to look: it came late; set are 8 at 60 for another key
+    log 1000.908 exercise I*2:root:symbols:held in C at 0.0 from 0: One chord: I
 C · bass note, left hand · in free tempo · new
-1.81 what to do: number 1
-1.81 playing, exercise 2, row 3 · share 1000 · 0 of 0 · says ii7 V7 Imaj7 in F: 100% right
-    log 1002.104 sought 48: right, 1 of 1 found
-    log 1002.108 judged I*2:root:symbols:held: 1 green, 0 yellow, 0 red of 1, 0 other keys; no beat; clean
-    log 1002.108 exercise I*2:root:symbols:held in C right 1.0 staves [1.0, 1.0] tempo 60
-    log 1002.108 report One chord in C: 100% right
-    log 1002.108 tempo of I*2:root:7 60.0 to 60.0: 1.0
-    log 1002.108 course One chord in C, bass note, left hand right: learning 2; learning ["One chord in D, bass note, left hand", "Two chords: I IV in G, bass note, left hand"] known 0
-    log 1002.108 next One chord in D, bass note, left hand: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2:root:7
-    log 1002.108 line 5 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1002.108 0 beats counted before I*2:root:symbols:held, 0 silent, 0 to look: it came late; set are 8 at 60 for another key
-    log 1002.108 exercise I*2:root:symbols:held in D at 0.0 from 0: One chord: I
+0.91 what to do: number 1
+0.91 playing, exercise 2, row 2 · share 1000 · 0 of 0 · says ii7 V7 Imaj7 in F: 100% right
+    log 1001.204 sought 48: right, 1 of 1 found
+    log 1001.208 judged I*2:root:symbols:held: 1 green, 0 yellow, 0 red of 1, 0 other keys; no beat; clean
+    log 1001.208 exercise I*2:root:symbols:held in C right 1.0 staves [1.0, 1.0] tempo 60
+    log 1001.208 report One chord in C: 100% right
+    log 1001.208 tempo of I*2:root:7 60.0 to 60.0: 1.0
+    log 1001.208 course One chord in C, bass note, left hand right: learning 2; learning ["One chord in D, bass note, left hand", "Two chords: I IV in G, bass note, left hand"] known 0
+    log 1001.208 next One chord in D, bass note, left hand: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2:root:7
+    log 1001.208 line 4 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1001.208 0 beats counted before I*2:root:symbols:held, 0 silent, 0 to look: it came late; set are 8 at 60 for another key
+    log 1001.208 exercise I*2:root:symbols:held in D at 0.0 from 0: One chord: I
 D · bass note, left hand · in free tempo · new
-2.11 playing, exercise 3, row 4 · share 1000 · 0 of 0 · says One chord in C: 100% right
-    log 1002.404 sought 50: right, 1 of 1 found
-    log 1002.408 judged I*2:root:symbols:held: 1 green, 0 yellow, 0 red of 1, 0 other keys; no beat; clean
-    log 1002.408 exercise I*2:root:symbols:held in D right 1.0 staves [1.0, 1.0] tempo 60
-    log 1002.408 report One chord in D: 100% right
-    log 1002.408 tempo of I*2:root:9 60.0 to 60.0: 1.0
-    log 1002.408 course One chord in D, bass note, left hand right: learning 2; learning ["Two chords: I IV in G, bass note, left hand", "Two chords: I V in G, bass note, left hand"] known 0
-    log 1002.408 next Two chords: I IV in G, bass note, left hand: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2:root:9
-    log 1002.408 line 8 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1002.408 0 beats counted before I*2-IV*2:root:symbols:held, 0 silent, 0 to look: it came late; set are 8 at 60 for another key
-    log 1002.408 exercise I*2-IV*2:root:symbols:held in G at 0.0 from 0: Two chords: I IV
+1.21 playing, exercise 3, row 3 · share 1000 · 0 of 0 · says One chord in C: 100% right
+    log 1001.504 sought 50: right, 1 of 1 found
+    log 1001.508 judged I*2:root:symbols:held: 1 green, 0 yellow, 0 red of 1, 0 other keys; no beat; clean
+    log 1001.508 exercise I*2:root:symbols:held in D right 1.0 staves [1.0, 1.0] tempo 60
+    log 1001.508 report One chord in D: 100% right
+    log 1001.508 tempo of I*2:root:9 60.0 to 60.0: 1.0
+    log 1001.508 course One chord in D, bass note, left hand right: learning 2; learning ["Two chords: I IV in G, bass note, left hand", "Two chords: I V in G, bass note, left hand"] known 0
+    log 1001.508 next Two chords: I IV in G, bass note, left hand: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2:root:9
+    log 1001.508 line 6 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1001.508 0 beats counted before I*2-IV*2:root:symbols:held, 0 silent, 0 to look: it came late; set are 8 at 60 for another key
+    log 1001.508 exercise I*2-IV*2:root:symbols:held in G at 0.0 from 0: Two chords: I IV
 G · bass note, left hand · in free tempo · new
-2.41 what to do, number 3: Progressions | Left hand: only the note that the symbol names, D for Dm7. No beat: take the time you need.
+1.51 what to do, number 3: Progressions | Left hand: only the bass note of each symbol, not the chord: D for Dm7. Keep the bass note low, and near the one before. No beat: take the time you need.
   On the page: Chord symbols over empty bars. The first note is written out, to show where to begin. The right notes of a bar appear when the next one begins.
-  What to play: One chord for each symbol, as slowly as you like. Left hand: only the note that the symbol names, D for Dm7.
-  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note.
-  I IV: The small signs under the symbols are the places of the chords in the key: I is the chord on the first note of the key, V the one on the fifth. Small letters are minor chords, ° and ø diminished ones. You play the same progression in every key.
-  What counts: The right keys, in any octave; not when they come, nor how long you hold them. A wrong key turns red and shows the notes of its chord, and you go on looking. The result is the share of the chords that you found without a wrong key.
+  What to play: One chord for each symbol, as slowly as you like. Left hand: only the bass note of each symbol, not the chord: D for Dm7. After the last round the home chord closes it.
+  Where the bass note lies: A symbol names no octave, but the bass has its place: low, about from C2 to G3, and under all other notes. Begin where you like there. Then stay near the note before, measured from the one that you played: after C3 comes G2 or G3, not G1, G4 or G5. A step is played as a step, C3 D3, not C3 D2; a fourth or a fifth may go up or down. A seventh, or more than an octave, is too far.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim: a low third and a low fifth. ø or m7♭5: dim with the seventh of 7, C E♭ G♭ B♭. dim7: dim with a seventh yet a half step lower, C E♭ G♭ and the key A. A letter after a slash, as in C/E, is the bass note.
+  I IV: The small signs under the symbols are the places of the chords in the key: I is the chord on the first note of the key, V the one on the fifth, in C major C E G and G B D. Small letters are minor chords, as vi, A C E, ° and ø diminished ones. You play the same progression in every key.
+  What counts: The right keys, the bass note low and near the one before; not when they come, nor how long you hold them. What you play in another octave is drawn where you played it. A wrong key turns red and shows the notes of its chord, and you go on looking. The result is the share of the chords that you found without a wrong key.
   How it goes on: There is no count-off and no metronome. The last chord found, the next progression comes. With less than 80% right the same one comes once more, 3 times in all on one day.
   From easy to hard: One chord, two chords, then progressions from songs, blues and jazz. First only the root, then the chord from its root up, the chord closest to the one before, chords without their root, and finally a triad of another root over third and seventh.
-2.41 playing, exercise 4, row 5 · share 1000 · 0 of 0 · says One chord in D: 100% right
+1.51 playing, exercise 4, row 4 · share 1000 · 0 of 0 · says One chord in D: 100% right
 15.00 the player: pause
     log 1015.000 paused in I*2-IV*2:root:symbols:held
-15.00 paused, exercise 4, row 5 · share 1000 · 0 of 0 · says One chord in D: 100% right
+15.00 paused, exercise 4, row 4 · share 1000 · 0 of 0 · says One chord in D: 100% right
 20.00 the player: goOn
     log 1020.000 goes on
-20.00 playing, exercise 4, row 5 · share 1000 · 0 of 0 · says One chord in D: 100% right
+20.00 playing, exercise 4, row 4 · share 1000 · 0 of 0 · says One chord in D: 100% right
 35.00 the player: skip
     log 1035.004 paused in I*2-IV*2:root:symbols:held
     log 1035.004 skipped: I*2-IV*2:root:symbols:held
     log 1035.004 next Two chords: I V in G, bass note, left hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2-IV*2:root:8
-    log 1035.004 line 11 ready, in time; 1 exercises stood there, 36 s to play
+    log 1035.004 line 8 ready, in time; 1 exercises stood there, 20 s to play
     log 1035.004 exercise I*2-V*2:root:symbols:held in G at 0.0 from 0: Two chords: I V
 G · bass note, left hand · in free tempo · new
-35.00 what to do, number 4: Progressions | Left hand: only the note that the symbol names, D for Dm7. No beat: take the time you need.
+35.00 what to do, number 4: Progressions | Left hand: only the bass note of each symbol, not the chord: D for Dm7. Keep the bass note low, and near the one before. No beat: take the time you need.
   On the page: Chord symbols over empty bars. The first note is written out, to show where to begin. The right notes of a bar appear when the next one begins.
-  What to play: One chord for each symbol, as slowly as you like. Left hand: only the note that the symbol names, D for Dm7.
-  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note.
-  I V: The small signs under the symbols are the places of the chords in the key: I is the chord on the first note of the key, V the one on the fifth. Small letters are minor chords, ° and ø diminished ones. You play the same progression in every key.
-  What counts: The right keys, in any octave; not when they come, nor how long you hold them. A wrong key turns red and shows the notes of its chord, and you go on looking. The result is the share of the chords that you found without a wrong key.
+  What to play: One chord for each symbol, as slowly as you like. Left hand: only the bass note of each symbol, not the chord: D for Dm7. After the last round the home chord closes it.
+  Where the bass note lies: A symbol names no octave, but the bass has its place: low, about from C2 to G3, and under all other notes. Begin where you like there. Then stay near the note before, measured from the one that you played: after C3 comes G2 or G3, not G1, G4 or G5. A step is played as a step, C3 D3, not C3 D2; a fourth or a fifth may go up or down. A seventh, or more than an octave, is too far.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim: a low third and a low fifth. ø or m7♭5: dim with the seventh of 7, C E♭ G♭ B♭. dim7: dim with a seventh yet a half step lower, C E♭ G♭ and the key A. A letter after a slash, as in C/E, is the bass note.
+  I V: The small signs under the symbols are the places of the chords in the key: I is the chord on the first note of the key, V the one on the fifth, in C major C E G and G B D. Small letters are minor chords, as vi, A C E, ° and ø diminished ones. You play the same progression in every key.
+  What counts: The right keys, the bass note low and near the one before; not when they come, nor how long you hold them. What you play in another octave is drawn where you played it. A wrong key turns red and shows the notes of its chord, and you go on looking. The result is the share of the chords that you found without a wrong key.
   How it goes on: There is no count-off and no metronome. The last chord found, the next progression comes. With less than 80% right the same one comes once more, 3 times in all on one day.
   From easy to hard: One chord, two chords, then progressions from songs, blues and jazz. First only the root, then the chord from its root up, the chord closest to the one before, chords without their root, and finally a triad of another root over third and seventh.
-35.00 playing, exercise 5, row 8 · share 1000 · 0 of 0 · says One chord in D: 100% right
-    log 1035.152 sought 43: right, 1 of 5 found
-    log 1035.456 sought 50: right, 2 of 5 found
-35.46 playing, exercise 5, row 9 · share 1000 · 0 of 0 · says One chord in D: 100% right
-    log 1035.760 sought 43: right, 3 of 5 found
-    log 1035.760 sought 43: not known yet, 3 of 5 found
-    log 1036.064 sought 50: right, 4 of 5 found
-36.07 playing, exercise 5, row 10 · share 1000 · 0 of 0 · says One chord in D: 100% right
-    log 1036.368 sought 43: right, 5 of 5 found
-    log 1036.372 judged I*2-V*2:root:symbols:held: 5 green, 0 yellow, 0 red of 5, 0 other keys; no beat; clean
-    log 1036.372 exercise I*2-V*2:root:symbols:held in G right 1.0 staves [1.0, 1.0] tempo 60
-    log 1036.372 report Two chords: I V in G: 100% right
-    log 1036.372 tempo of I*2-V*2:root:8 60.0 to 60.0: 1.0
-    log 1036.372 course Two chords: I V in G, bass note, left hand right: learning 2; learning ["ii7 V7 Imaj7 in E♭, bass note, left hand"] known 0
-    log 1036.372 next ii7 V7 Imaj7 in E♭, bass note, left hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2-V*2:root:8
-    log 1036.372 line 13 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1036.372 0 beats counted before ii7-V7-Imaj7*2:root:symbols:held, 0 silent, 0 to look: it came late; set are 8 at 60 for another key
-    log 1036.372 exercise ii7-V7-Imaj7*2:root:symbols:held in E♭ at 0.0 from 0: ii7 V7 Imaj7
+35.00 playing, exercise 5, row 6 · share 1000 · 0 of 0 · says One chord in D: 100% right
+    log 1035.152 sought 43: right, 1 of 3 found
+    log 1035.456 sought 38: right, 2 of 3 found
+35.46 playing, exercise 5, row 7 · share 1000 · 0 of 0 · says One chord in D: 100% right
+    log 1035.760 sought 43: right, 3 of 3 found
+    log 1035.760 judged I*2-V*2:root:symbols:held: 3 green, 0 yellow, 0 red of 3, 0 other keys; no beat; clean
+    log 1035.760 exercise I*2-V*2:root:symbols:held in G right 1.0 staves [1.0, 1.0] tempo 60
+    log 1035.760 report Two chords: I V in G: 100% right
+    log 1035.760 tempo of I*2-V*2:root:8 60.0 to 60.0: 1.0
+    log 1035.760 course Two chords: I V in G, bass note, left hand right: learning 2; learning ["ii7 V7 Imaj7 in E♭, bass note, left hand"] known 0
+    log 1035.760 next ii7 V7 Imaj7 in E♭, bass note, left hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2-V*2:root:8
+    log 1035.760 line 9 ready, in time; 1 exercises stood there, 0 s to play
+    log 1035.760 0 beats counted before ii7-V7-Imaj7*2:root:symbols:held, 0 silent, 0 to look: as set; set are 8 at 60 for another key
+    log 1035.760 exercise ii7-V7-Imaj7*2:root:symbols:held in E♭ at 0.0 from 0: ii7 V7 Imaj7
 E♭ · bass note, left hand · in free tempo · new
-36.37 what to do: number 2
-36.37 playing, exercise 6, row 11 · share 1000 · 0 of 0 · says Two chords: I V in G: 100% right
-    log 1036.672 sought 41: right, 1 of 6 found
-    log 1036.976 sought 34: right, 2 of 6 found
-    log 1037.280 sought 51: right, 3 of 6 found
-37.28 playing, exercise 6, row 12 · share 1000 · 0 of 0 · says Two chords: I V in G: 100% right
-    log 1037.584 sought 41: right, 4 of 6 found
-    log 1037.888 sought 46: right, 5 of 6 found
-    log 1038.192 sought 51: right, 6 of 6 found
-    log 1038.196 judged ii7-V7-Imaj7*2:root:symbols:held: 6 green, 0 yellow, 0 red of 6, 0 other keys; no beat; clean
-    log 1038.196 exercise ii7-V7-Imaj7*2:root:symbols:held in E♭ right 1.0 staves [1.0, 1.0] tempo 60
-    log 1038.196 report ii7 V7 Imaj7 in E♭: 100% right
-    log 1038.196 tempo of ii7-V7-Imaj7*2:root:4 60.0 to 60.0: 1.0
-    log 1038.196 course ii7 V7 Imaj7 in E♭, bass note, left hand right: learning 2; learning ["Two chords: I V in C, bass note, left hand"] known 0
-    log 1038.196 next Two chords: I V in C, bass note, left hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was ii7-V7-Imaj7*2:root:4
-    log 1038.196 line 16 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1038.196 0 beats counted before I*2-V*2:root:symbols:held, 0 silent, 0 to look: it came late; set are 8 at 60 for another key
-    log 1038.196 exercise I*2-V*2:root:symbols:held in C at 0.0 from 0: Two chords: I V
+    log 1035.760 sought 43: wrong, 0 of 3 found
+35.76 what to do: number 2
+35.76 playing, exercise 6, row 8 · share 1000 · 0 of 0 · says Two chords: I V in G: 100% right
+    log 1036.064 sought 41: right, 1 of 3 found
+    log 1036.368 sought 34: right, 2 of 3 found
+    log 1036.672 sought 39: right, 3 of 3 found
+    log 1036.676 judged ii7-V7-Imaj7*2:root:symbols:held: 3 green, 0 yellow, 0 red of 3, 1 other keys; no beat; clean; red at 0 staff 1: G is not asked for here
+    log 1036.676 exercise ii7-V7-Imaj7*2:root:symbols:held in E♭ right 0.666 staves [1.0, 1.0] tempo 60
+    log 1036.676 report ii7 V7 Imaj7 in E♭: 67% right · once more · bar 1 of 4: G is not asked for here
+    log 1036.676 tempo of ii7-V7-Imaj7*2:root:4 60.0 to 60.0: 0.666
+    log 1036.676 course ii7 V7 Imaj7 in E♭, bass note, left hand wrong: learning 0; learning ["ii7 V7 Imaj7 in E♭, bass note, left hand"] known 0
+    log 1036.676 line 10 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1036.676 0 beats counted before ii7-V7-Imaj7*2:root:symbols:held, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1036.676 exercise ii7-V7-Imaj7*2:root:symbols:held in E♭ at 0.0 from 0: ii7 V7 Imaj7
+E♭ · bass note, left hand · in free tempo
+36.68 playing, exercise 7, row 9 · share 917 · 0 of 0 · says ii7 V7 Imaj7 in E♭: 67% right · once more · bar 1 of 4: G is not asked for here
+    log 1036.976 sought 41: right, 1 of 3 found
+    log 1036.976 sought 41: not known yet, 1 of 3 found
+    log 1037.280 sought 46: right, 2 of 3 found
+    log 1037.584 sought 39: right, 3 of 3 found
+    log 1037.588 judged ii7-V7-Imaj7*2:root:symbols:held: 3 green, 0 yellow, 0 red of 3, 0 other keys; no beat; clean
+    log 1037.588 exercise ii7-V7-Imaj7*2:root:symbols:held in E♭ right 1.0 staves [1.0, 1.0] tempo 60
+    log 1037.588 report ii7 V7 Imaj7 in E♭: 100% right
+    log 1037.588 tempo of ii7-V7-Imaj7*2:root:4 60.0 to 60.0: 1.0
+    log 1037.588 course ii7 V7 Imaj7 in E♭, bass note, left hand right: learning 2; learning ["Two chords: I V in C, bass note, left hand"] known 0
+    log 1037.588 next Two chords: I V in C, bass note, left hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was ii7-V7-Imaj7*2:root:4
+    log 1037.588 line 12 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1037.588 0 beats counted before I*2-V*2:root:symbols:held, 0 silent, 0 to look: it came late; set are 8 at 60 for another key
+    log 1037.588 exercise I*2-V*2:root:symbols:held in C at 0.0 from 0: Two chords: I V
 C · bass note, left hand · in free tempo · new
-38.20 what to do: number 4
-38.20 playing, exercise 7, row 13 · share 1000 · 0 of 0 · says ii7 V7 Imaj7 in E♭: 100% right
-    log 1038.496 sought 36: right, 1 of 5 found
-    log 1038.800 sought 43: right, 2 of 5 found
-38.80 playing, exercise 7, row 14 · share 1000 · 0 of 0 · says ii7 V7 Imaj7 in E♭: 100% right
-    log 1039.104 sought 48: right, 3 of 5 found
-    log 1039.408 sought 31: right, 4 of 5 found
-39.41 playing, exercise 7, row 15 · share 1000 · 0 of 0 · says ii7 V7 Imaj7 in E♭: 100% right
-    log 1039.712 sought 48: right, 5 of 5 found
-    log 1039.716 judged I*2-V*2:root:symbols:held: 5 green, 0 yellow, 0 red of 5, 0 other keys; no beat; clean
-    log 1039.716 exercise I*2-V*2:root:symbols:held in C right 1.0 staves [1.0, 1.0] tempo 60
-    log 1039.716 report Two chords: I V in C: 100% right
-    log 1039.716 tempo of I*2-V*2:root:7 60.0 to 60.0: 1.0
-    log 1039.716 course Two chords: I V in C, bass note, left hand right: learning 2; learning ["ii7 V7 Imaj7 in C, bass note, left hand"] known 0
-    log 1039.716 next ii7 V7 Imaj7 in C, bass note, left hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2-V*2:root:7
-    log 1039.716 line 18 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1039.716 0 beats counted before ii7-V7-Imaj7*2:root:symbols:held, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
-    log 1039.716 exercise ii7-V7-Imaj7*2:root:symbols:held in C at 0.0 from 0: ii7 V7 Imaj7
+37.59 what to do: number 4
+37.59 playing, exercise 8, row 10 · share 933 · 0 of 0 · says ii7 V7 Imaj7 in E♭: 100% right
+    log 1037.888 sought 48: right, 1 of 3 found
+    log 1038.192 sought 43: right, 2 of 3 found
+38.20 playing, exercise 8, row 11 · share 933 · 0 of 0 · says ii7 V7 Imaj7 in E♭: 100% right
+    log 1038.496 sought 48: right, 3 of 3 found
+    log 1038.500 judged I*2-V*2:root:symbols:held: 3 green, 0 yellow, 0 red of 3, 0 other keys; no beat; clean
+    log 1038.500 exercise I*2-V*2:root:symbols:held in C right 1.0 staves [1.0, 1.0] tempo 60
+    log 1038.500 report Two chords: I V in C: 100% right
+    log 1038.500 tempo of I*2-V*2:root:7 60.0 to 60.0: 1.0
+    log 1038.500 course Two chords: I V in C, bass note, left hand right: learning 2; learning ["ii7 V7 Imaj7 in C, bass note, left hand"] known 0
+    log 1038.500 next ii7 V7 Imaj7 in C, bass note, left hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2-V*2:root:7
+    log 1038.500 line 13 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1038.500 0 beats counted before ii7-V7-Imaj7*2:root:symbols:held, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1038.500 exercise ii7-V7-Imaj7*2:root:symbols:held in C at 0.0 from 0: ii7 V7 Imaj7
 C · bass note, left hand · in free tempo · new
-39.72 what to do: number 2
-39.72 playing, exercise 8, row 16 · share 1000 · 0 of 0 · says Two chords: I V in C: 100% right
-    log 1040.016 sought 50: right, 1 of 6 found
-    log 1060.004 harmony stops after 8 exercises
-60.00 stopped, exercise 8, row 16 · share 1000 · 0 of 0 · says Two chords: I V in C: 100% right
+38.50 what to do: number 2
+38.50 playing, exercise 9, row 12 · share 944 · 0 of 0 · says Two chords: I V in C: 100% right
+    log 1038.800 sought 50: right, 1 of 3 found
+    log 1039.104 sought 43: right, 2 of 3 found
+    log 1039.408 sought 48: right, 3 of 3 found
+    log 1039.412 judged ii7-V7-Imaj7*2:root:symbols:held: 3 green, 0 yellow, 0 red of 3, 0 other keys; no beat; clean
+    log 1039.412 exercise ii7-V7-Imaj7*2:root:symbols:held in C right 1.0 staves [1.0, 1.0] tempo 60
+    log 1039.412 report ii7 V7 Imaj7 in C: 100% right
+    log 1039.412 tempo of ii7-V7-Imaj7*2:root:7 60.0 to 60.0: 1.0
+    log 1039.412 course ii7 V7 Imaj7 in C, bass note, left hand right: learning 2; learning ["ii7 V7 Imaj7 in B♭, bass note, left hand"] known 0
+    log 1039.412 next ii7 V7 Imaj7 in B♭, bass note, left hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was ii7-V7-Imaj7*2:root:7
+    log 1039.412 line 14 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1039.412 0 beats counted before ii7-V7-Imaj7*2:root:symbols:held, 0 silent, 0 to look: it came late; set are 8 at 60 for another key
+    log 1039.412 exercise ii7-V7-Imaj7*2:root:symbols:held in B♭ at 0.0 from 0: ii7 V7 Imaj7
+B♭ · bass note, left hand · in free tempo · new
+39.41 playing, exercise 10, row 13 · share 952 · 0 of 0 · says ii7 V7 Imaj7 in C: 100% right
+    log 1039.712 sought 48: right, 1 of 3 found
+    log 1040.016 sought 41: right, 2 of 3 found
+    log 1040.320 sought 34: right, 3 of 3 found
+    log 1040.324 judged ii7-V7-Imaj7*2:root:symbols:held: 3 green, 0 yellow, 0 red of 3, 0 other keys; no beat; clean
+    log 1040.324 exercise ii7-V7-Imaj7*2:root:symbols:held in B♭ right 1.0 staves [1.0, 1.0] tempo 60
+    log 1040.324 report ii7 V7 Imaj7 in B♭: 100% right
+    log 1040.324 tempo of ii7-V7-Imaj7*2:root:5 60.0 to 60.0: 1.0
+    log 1040.324 course ii7 V7 Imaj7 in B♭, bass note, left hand right: learning 2; learning ["One chord in A, bass note, left hand"] known 0
+    log 1040.324 next One chord in A, bass note, left hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was ii7-V7-Imaj7*2:root:5
+    log 1040.324 line 15 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1040.324 0 beats counted before I*2:root:symbols:held, 0 silent, 0 to look: it came late; set are 8 at 60 for another key
+    log 1040.324 exercise I*2:root:symbols:held in A at 0.0 from 0: One chord: I
+A · bass note, left hand · in free tempo · new
+40.32 what to do: number 1
+40.32 playing, exercise 11, row 14 · share 958 · 0 of 0 · says ii7 V7 Imaj7 in B♭: 100% right
+    log 1040.624 sought 33: right, 1 of 1 found
+    log 1040.628 judged I*2:root:symbols:held: 1 green, 0 yellow, 0 red of 1, 0 other keys; no beat; clean
+    log 1040.628 exercise I*2:root:symbols:held in A right 1.0 staves [1.0, 1.0] tempo 60
+    log 1040.628 report One chord in A: 100% right
+    log 1040.628 tempo of I*2:root:10 60.0 to 60.0: 1.0
+    log 1040.628 course One chord in A, bass note, left hand right: learning 2; learning ["One chord in G, chord on its root, left hand"] known 0
+    log 1040.628 next One chord in G, chord on its root, left hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2:root:10
+    log 1040.628 line 16 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1040.628 0 beats counted before I*2:position:symbols:held, 0 silent, 0 to look: it came late; set are 8 at 60 for another key
+    log 1040.628 exercise I*2:position:symbols:held in G at 0.0 from 0: One chord: I
+G · chord on its root, left hand · in free tempo · new
+40.63 what to do, number 5: Progressions | Left hand: the whole chord from its root up, D F A C for Dm7. Stay near the chord before. No beat: take the time you need.
+  On the page: Chord symbols over empty bars. The right notes of a bar appear when the next one begins.
+  What to play: One chord for each symbol, as slowly as you like. Left hand: the whole chord from its root up, D F A C for Dm7. After the last round the home chord closes it.
+  Where the bass note lies: The root is the lowest note. A symbol names no octave; begin where you like. Then stay near the chord before, measured from root to root as you played them: after C E G on C3 comes G B D on G2 or G3, not on G1 or G4. A root a step away is played a step away, C3 D3, not C3 D2. A seventh, or more than an octave, is too far.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim: a low third and a low fifth. ø or m7♭5: dim with the seventh of 7, C E♭ G♭ B♭. dim7: dim with a seventh yet a half step lower, C E♭ G♭ and the key A. A letter after a slash, as in C/E, is the bass note.
+  I: The small signs under the symbols are the places of the chords in the key: I is the chord on the first note of the key, V the one on the fifth, in C major C E G and G B D. Small letters are minor chords, as vi, A C E, ° and ø diminished ones. You play the same progression in every key.
+  What counts: The right keys, each chord near the one before; not when they come, nor how long you hold them. In a chord a note may be doubled in another octave. What you play in another octave is drawn where you played it. A wrong key turns red and shows the notes of its chord, and you go on looking. The result is the share of the chords that you found without a wrong key.
+  How it goes on: There is no count-off and no metronome. The last chord found, the next progression comes. With less than 80% right the same one comes once more, 3 times in all on one day.
+  From easy to hard: One chord, two chords, then progressions from songs, blues and jazz. First only the root, then the chord from its root up, the chord closest to the one before, chords without their root, and finally a triad of another root over third and seventh.
+40.63 playing, exercise 12, row 15 · share 960 · 0 of 0 · says One chord in A: 100% right
+    log 1040.928 sought 38: right, 0 of 1 found
+    log 1040.928 sought 43: right, 0 of 1 found
+    log 1040.928 sought 43: right, 0 of 1 found
+    log 1040.928 sought 47: right, 1 of 1 found
+    log 1040.932 judged I*2:position:symbols:held: 0 green, 0 yellow, 3 red of 3, 0 other keys; no beat; 3 wrong; red at 0 staff 1: The right notes, but the bass note is the lowest of all. G1 B1 D2 is right, not D2 G2 B2; red at 0 staff 1: ; red at 0 staff 1: 
+    log 1040.932 exercise I*2:position:symbols:held in G right 0.0 staves [1.0, 1.0] tempo 60
+    log 1040.932 report One chord in G: 0% right · once more · bar 1 of 2: The right notes, but the bass note is the lowest of all. G1 B1 D2 is right; bar 1 of 2
+    log 1040.932 tempo of I*2:position:8 60.0 to 60.0: 0.0
+    log 1040.932 course One chord in G, chord on its root, left hand wrong: learning 0; learning ["One chord in G, chord on its root, left hand"] known 0
+    log 1040.932 line 17 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1040.932 0 beats counted before I*2:position:symbols:held, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1040.932 exercise I*2:position:symbols:held in G at 0.0 from 0: One chord: I
+G · chord on its root, left hand · in free tempo
+40.93 playing, exercise 13, row 16 · share 923 · 0 of 0 · says One chord in G: 0% right · once more · bar 1 of 2: The right notes, but the bass note is the lowest of all. G1 B1 D2 is right; bar 1 of 2
+    log 1041.232 sought 50: right, 0 of 1 found
+    log 1041.232 sought 43: right, 0 of 1 found
+    log 1041.232 sought 47: right, 1 of 1 found
+    log 1041.236 judged I*2:position:symbols:held: 3 green, 0 yellow, 0 red of 3, 0 other keys; no beat; clean
+    log 1041.236 exercise I*2:position:symbols:held in G right 1.0 staves [1.0, 1.0] tempo 60
+    log 1041.236 report One chord in G: 100% right
+    log 1041.236 tempo of I*2:position:8 60.0 to 60.0: 1.0
+    log 1041.236 course One chord in G, chord on its root, left hand right: learning 2; learning ["ii7 V7 Imaj7 in A♭, bass note, left hand"] known 0
+    log 1041.236 next ii7 V7 Imaj7 in A♭, bass note, left hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2:position:8
+    log 1041.236 line 18 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1041.236 0 beats counted before ii7-V7-Imaj7*2:root:symbols:held, 0 silent, 0 to look: it came late; set are 8 at 60 for another key
+    log 1041.236 exercise ii7-V7-Imaj7*2:root:symbols:held in A♭ at 0.0 from 0: ii7 V7 Imaj7
+A♭ · bass note, left hand · in free tempo · new
+41.24 what to do: number 2
+41.24 playing, exercise 14, row 17 · share 926 · 0 of 0 · says One chord in G: 100% right
+    log 1041.536 sought 46: right, 1 of 3 found
+    log 1041.840 sought 39: right, 2 of 3 found
+    log 1042.144 sought 44: right, 3 of 3 found
+    log 1042.148 judged ii7-V7-Imaj7*2:root:symbols:held: 3 green, 0 yellow, 0 red of 3, 0 other keys; no beat; clean
+    log 1042.148 exercise ii7-V7-Imaj7*2:root:symbols:held in A♭ right 1.0 staves [1.0, 1.0] tempo 60
+    log 1042.148 report ii7 V7 Imaj7 in A♭: 100% right
+    log 1042.148 tempo of ii7-V7-Imaj7*2:root:3 60.0 to 60.0: 1.0
+    log 1042.148 course ii7 V7 Imaj7 in A♭, bass note, left hand right: learning 2; learning ["One chord in C, chord on its root, left hand"] known 0
+    log 1042.148 next One chord in C, chord on its root, left hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was ii7-V7-Imaj7*2:root:3
+    log 1042.148 line 19 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1042.148 0 beats counted before I*2:position:symbols:held, 0 silent, 0 to look: it came late; set are 8 at 60 for another key
+    log 1042.148 exercise I*2:position:symbols:held in C at 0.0 from 0: One chord: I
+C · chord on its root, left hand · in free tempo · new
+42.15 what to do: number 5
+42.15 playing, exercise 15, row 18 · share 933 · 0 of 0 · says ii7 V7 Imaj7 in A♭: 100% right
+    log 1042.448 sought 48: right, 0 of 1 found
+    log 1042.448 sought 55: right, 0 of 1 found
+    log 1042.752 sought 48: right, 0 of 1 found
+    log 1042.752 sought 55: right, 0 of 1 found
+    log 1043.056 sought 48: right, 0 of 1 found
+    log 1043.056 sought 55: right, 0 of 1 found
+    log 1043.360 sought 48: right, 0 of 1 found
+    log 1043.360 sought 55: right, 0 of 1 found
+    log 1043.664 sought 48: right, 0 of 1 found
+    log 1043.664 sought 55: right, 0 of 1 found
+    log 1043.968 sought 48: right, 0 of 1 found
+    log 1043.968 sought 55: right, 0 of 1 found
+    log 1044.272 sought 48: right, 0 of 1 found
+    log 1044.272 sought 55: right, 0 of 1 found
+    log 1044.576 sought 48: right, 0 of 1 found
+    log 1044.576 sought 55: right, 0 of 1 found
+    log 1044.880 sought 48: right, 0 of 1 found
+    log 1044.880 sought 55: right, 0 of 1 found
+    log 1045.184 sought 48: right, 0 of 1 found
+    log 1045.184 sought 55: right, 0 of 1 found
+    log 1045.488 sought 48: right, 0 of 1 found
+    log 1045.488 sought 55: right, 0 of 1 found
+    log 1045.792 sought 48: right, 0 of 1 found
+    log 1045.792 sought 55: right, 0 of 1 found
+    log 1046.096 sought 48: right, 0 of 1 found
+    log 1046.096 sought 55: right, 0 of 1 found
+    log 1046.400 sought 48: right, 0 of 1 found
+    log 1046.400 sought 55: right, 0 of 1 found
+    log 1046.704 sought 48: right, 0 of 1 found
+    log 1046.704 sought 55: right, 0 of 1 found
+    log 1047.008 sought 48: right, 0 of 1 found
+    log 1047.008 sought 55: right, 0 of 1 found
+    log 1047.312 sought 48: right, 0 of 1 found
+    log 1047.312 sought 55: right, 0 of 1 found
+    log 1047.616 sought 48: right, 0 of 1 found
+    log 1047.616 sought 55: right, 0 of 1 found
+    log 1047.920 sought 48: right, 0 of 1 found
+    log 1047.920 sought 55: right, 0 of 1 found
+    log 1048.224 sought 48: right, 0 of 1 found
+    log 1048.224 sought 55: right, 0 of 1 found
+    log 1048.528 sought 48: right, 0 of 1 found
+    log 1048.528 sought 55: right, 0 of 1 found
+    log 1048.832 sought 48: right, 0 of 1 found
+    log 1048.832 sought 55: right, 0 of 1 found
+    log 1049.136 sought 48: right, 0 of 1 found
+    log 1049.136 sought 55: right, 0 of 1 found
+    log 1049.440 sought 48: right, 0 of 1 found
+    log 1049.440 sought 55: right, 0 of 1 found
+    log 1049.744 sought 48: right, 0 of 1 found
+    log 1049.744 sought 55: right, 0 of 1 found
+    log 1050.048 sought 48: right, 0 of 1 found
+    log 1050.048 sought 55: right, 0 of 1 found
+    log 1050.352 sought 48: right, 0 of 1 found
+    log 1050.352 sought 55: right, 0 of 1 found
+    log 1050.656 sought 48: right, 0 of 1 found
+    log 1050.656 sought 55: right, 0 of 1 found
+    log 1050.960 sought 48: right, 0 of 1 found
+    log 1050.960 sought 55: right, 0 of 1 found
+    log 1051.264 sought 48: right, 0 of 1 found
+    log 1051.264 sought 55: right, 0 of 1 found
+    log 1051.568 sought 48: right, 0 of 1 found
+    log 1051.568 sought 55: right, 0 of 1 found
+    log 1051.872 sought 48: right, 0 of 1 found
+    log 1051.872 sought 55: right, 0 of 1 found
+    log 1052.176 sought 48: right, 0 of 1 found
+    log 1052.176 sought 55: right, 0 of 1 found
+    log 1052.480 sought 48: right, 0 of 1 found
+    log 1052.480 sought 55: right, 0 of 1 found
+    log 1052.784 sought 48: right, 0 of 1 found
+    log 1052.784 sought 55: right, 0 of 1 found
+    log 1053.088 sought 48: right, 0 of 1 found
+    log 1053.088 sought 55: right, 0 of 1 found
+    log 1053.392 sought 48: right, 0 of 1 found
+    log 1053.392 sought 55: right, 0 of 1 found
+    log 1053.696 sought 48: right, 0 of 1 found
+    log 1053.696 sought 55: right, 0 of 1 found
+    log 1054.000 sought 48: right, 0 of 1 found
+    log 1054.000 sought 55: right, 0 of 1 found
+    log 1054.304 sought 48: right, 0 of 1 found
+    log 1054.304 sought 55: right, 0 of 1 found
+    log 1054.608 sought 48: right, 0 of 1 found
+    log 1054.608 sought 55: right, 0 of 1 found
+    log 1054.912 sought 48: right, 0 of 1 found
+    log 1054.912 sought 55: right, 0 of 1 found
+    log 1055.216 sought 48: right, 0 of 1 found
+    log 1055.216 sought 55: right, 0 of 1 found
+    log 1055.520 sought 48: right, 0 of 1 found
+    log 1055.520 sought 55: right, 0 of 1 found
+    log 1055.824 sought 48: right, 0 of 1 found
+    log 1055.824 sought 55: right, 0 of 1 found
+    log 1056.128 sought 48: right, 0 of 1 found
+    log 1056.128 sought 55: right, 0 of 1 found
+    log 1056.432 sought 48: right, 0 of 1 found
+    log 1056.432 sought 55: right, 0 of 1 found
+    log 1056.736 sought 48: right, 0 of 1 found
+    log 1056.736 sought 55: right, 0 of 1 found
+    log 1057.040 sought 48: right, 0 of 1 found
+    log 1057.040 sought 55: right, 0 of 1 found
+    log 1057.344 sought 48: right, 0 of 1 found
+    log 1057.344 sought 55: right, 0 of 1 found
+    log 1057.648 sought 48: right, 0 of 1 found
+    log 1057.648 sought 55: right, 0 of 1 found
+    log 1057.952 sought 48: right, 0 of 1 found
+    log 1057.952 sought 55: right, 0 of 1 found
+    log 1058.256 sought 48: right, 0 of 1 found
+    log 1058.256 sought 55: right, 0 of 1 found
+    log 1058.560 sought 48: right, 0 of 1 found
+    log 1058.560 sought 55: right, 0 of 1 found
+    log 1058.864 sought 48: right, 0 of 1 found
+    log 1058.864 sought 55: right, 0 of 1 found
+    log 1059.168 sought 48: right, 0 of 1 found
+    log 1059.168 sought 55: right, 0 of 1 found
+    log 1059.472 sought 48: right, 0 of 1 found
+    log 1059.472 sought 55: right, 0 of 1 found
+    log 1059.776 sought 48: right, 0 of 1 found
+    log 1059.776 sought 55: right, 0 of 1 found
+    log 1060.004 harmony stops after 15 exercises
+60.00 stopped, exercise 15, row 18 · share 933 · 0 of 0 · says ii7 V7 Imaj7 in A♭: 100% right
 60.00 exercise 0: I*2:root:symbols:held, G, 60 a minute, 3840 long, One chord: I
 G · bass note, left hand · in free tempo · new, all by the player, hand both, in free tempo
   notes 0+1920:0 0+3840:43l 1920+1920:0 0+0:43l
@@ -174,14 +387,14 @@ G · bass note, left hand · in free tempo · new, all by the player, hand both,
 
   wrong keys 
   1 green, 0 yellow, 0 red of 1, 0 other keys; no beat; clean
-60.00 exercise 1: ii7-V7-Imaj7*2:root:symbols:held, F, 60 a minute, 15360 long, ii7 V7 Imaj7
+60.00 exercise 1: ii7-V7-Imaj7*2:root:symbols:held, F, 60 a minute, 7680 long, ii7 V7 Imaj7
 F · bass note, left hand · in free tempo · new, all by the player, hand both, in free tempo
-  notes 0+1920:0 0+1920:43l 1920+1920:0 1920+1920:48l 3840+1920:0 3840+3840:41l 5760+1920:0 3840+0:41l 7680+1920:0 7680+1920:43l 9600+1920:0 9600+1920:48l 11520+1920:0 11520+3840:41l 13440+1920:0 11520+0:41l
-  marks -g-g-g-g-g-g-g-g, 6.0 of 6
+  notes 0+1920:0 0+1920:43l 1920+1920:0 1920+1920:48l 3840+1920:0 3840+3840:41l 5760+1920:0 3840+0:41l
+  marks -g-g-g-g, 3.0 of 3
   signs 
 
   wrong keys 
-  6 green, 0 yellow, 0 red of 6, 0 other keys; no beat; clean
+  3 green, 0 yellow, 0 red of 3, 0 other keys; no beat; clean
 60.00 exercise 2: I*2:root:symbols:held, C, 60 a minute, 3840 long, One chord: I
 C · bass note, left hand · in free tempo · new, all by the player, hand both, in free tempo
   notes 0+1920:0 0+3840:48l 1920+1920:0 0+0:48l
@@ -198,59 +411,125 @@ D · bass note, left hand · in free tempo · new, all by the player, hand both,
 
   wrong keys 
   1 green, 0 yellow, 0 red of 1, 0 other keys; no beat; clean
-60.00 exercise 4: I*2-IV*2:root:symbols:held, G, 60 a minute, 17280 long, Two chords: I IV
+60.00 exercise 4: I*2-IV*2:root:symbols:held, G, 60 a minute, 9600 long, Two chords: I IV
 G · bass note, left hand · in free tempo · new, all by the player, hand both, in free tempo, skipped
-  notes 0+1920:0 0+3840:43l 1920+1920:0 0+0:43l 3840+1920:0 3840+3840:48l 5760+1920:0 3840+0:48l 7680+1920:0 7680+3840:43l 9600+1920:0 7680+0:43l 11520+1920:0 11520+3840:48l 13440+1920:0 11520+0:48l 15360+1920:0 15360+1920:43l
-  marks ------------------, 0.0 of 0
+  notes 0+1920:0 0+3840:43l 1920+1920:0 0+0:43l 3840+1920:0 3840+3840:48l 5760+1920:0 3840+0:48l 7680+1920:0 7680+1920:43l
+  marks ----------, 0.0 of 0
   signs 
 
   wrong keys 
-  0 green, 0 yellow, 0 red of 5, 0 other keys; no beat; not to its end
-60.00 exercise 5: I*2-V*2:root:symbols:held, G, 60 a minute, 17280 long, Two chords: I V
+  0 green, 0 yellow, 0 red of 3, 0 other keys; no beat; not to its end
+60.00 exercise 5: I*2-V*2:root:symbols:held, G, 60 a minute, 9600 long, Two chords: I V
 G · bass note, left hand · in free tempo · new, all by the player, hand both, in free tempo
-  notes 0+1920:0 0+3840:43l 1920+1920:0 0+0:43l 3840+1920:0 3840+3840:50l 5760+1920:0 3840+0:50l 7680+1920:0 7680+3840:43l 9600+1920:0 7680+0:43l 11520+1920:0 11520+3840:50l 13440+1920:0 11520+0:50l 15360+1920:0 15360+1920:43l
-  marks -g-g-g-g-g-g-g-g-g, 5.0 of 5
+  notes 0+1920:0 0+3840:43l 1920+1920:0 0+0:43l 3840+1920:0 3840+3840:38l 5760+1920:0 3840+0:38l 7680+1920:0 7680+1920:43l
+  marks -g-g-g-g-g, 3.0 of 3
   signs 
 
   wrong keys 
-  5 green, 0 yellow, 0 red of 5, 0 other keys; no beat; clean
-60.00 exercise 6: ii7-V7-Imaj7*2:root:symbols:held, E♭, 60 a minute, 15360 long, ii7 V7 Imaj7
+  3 green, 0 yellow, 0 red of 3, 0 other keys; no beat; clean
+60.00 exercise 6: ii7-V7-Imaj7*2:root:symbols:held, E♭, 60 a minute, 7680 long, ii7 V7 Imaj7
 E♭ · bass note, left hand · in free tempo · new, all by the player, hand both, in free tempo
-  notes 0+1920:0 0+1920:41l 1920+1920:0 1920+1920:46l 3840+1920:0 3840+3840:51l 5760+1920:0 3840+0:51l 7680+1920:0 7680+1920:41l 9600+1920:0 9600+1920:46l 11520+1920:0 11520+3840:51l 13440+1920:0 11520+0:51l
-  marks -g-g-g-g-g-g-g-g, 6.0 of 6
+  notes 0+1920:0 0+1920:41l 1920+1920:0 1920+1920:46l 3840+1920:0 3840+3840:39l 5760+1920:0 3840+0:39l
+  marks -g-g-g-g, 2.0 of 3
+  signs 
+  wrong at 0: wrong key | G is not asked for here
+  wrong keys 43@0
+  3 green, 0 yellow, 0 red of 3, 1 other keys; no beat; clean; red at 0 staff 1: G is not asked for here
+60.00 exercise 7: ii7-V7-Imaj7*2:root:symbols:held, E♭, 60 a minute, 7680 long, ii7 V7 Imaj7
+E♭ · bass note, left hand · in free tempo, all by the player, hand both, in free tempo
+  notes 0+1920:0 0+1920:41l 1920+1920:0 1920+1920:46l 3840+1920:0 3840+3840:39l 5760+1920:0 3840+0:39l
+  marks -g-g-g-g, 3.0 of 3
   signs 
 
   wrong keys 
-  6 green, 0 yellow, 0 red of 6, 0 other keys; no beat; clean
-60.00 exercise 7: I*2-V*2:root:symbols:held, C, 60 a minute, 17280 long, Two chords: I V
+  3 green, 0 yellow, 0 red of 3, 0 other keys; no beat; clean
+60.00 exercise 8: I*2-V*2:root:symbols:held, C, 60 a minute, 9600 long, Two chords: I V
 C · bass note, left hand · in free tempo · new, all by the player, hand both, in free tempo
-  notes 0+1920:0 0+3840:48l 1920+1920:0 0+0:48l 3840+1920:0 3840+3840:43l 5760+1920:0 3840+0:43l 7680+1920:0 7680+3840:48l 9600+1920:0 7680+0:48l 11520+1920:0 11520+3840:43l 13440+1920:0 11520+0:43l 15360+1920:0 15360+1920:48l
-  marks -g-g-g-g-g-g-g-g-g, 5.0 of 5
+  notes 0+1920:0 0+3840:48l 1920+1920:0 0+0:48l 3840+1920:0 3840+3840:43l 5760+1920:0 3840+0:43l 7680+1920:0 7680+1920:48l
+  marks -g-g-g-g-g, 3.0 of 3
   signs 
 
   wrong keys 
-  5 green, 0 yellow, 0 red of 5, 0 other keys; no beat; clean
-60.00 exercise 8: ii7-V7-Imaj7*2:root:symbols:held, C, 60 a minute, 15360 long, ii7 V7 Imaj7
+  3 green, 0 yellow, 0 red of 3, 0 other keys; no beat; clean
+60.00 exercise 9: ii7-V7-Imaj7*2:root:symbols:held, C, 60 a minute, 7680 long, ii7 V7 Imaj7
 C · bass note, left hand · in free tempo · new, all by the player, hand both, in free tempo
-  notes 0+1920:0 0+1920:50l 1920+1920:0 1920+1920:43l 3840+1920:0 3840+3840:48l 5760+1920:0 3840+0:48l 7680+1920:0 7680+1920:50l 9600+1920:0 9600+1920:43l 11520+1920:0 11520+3840:48l 13440+1920:0 11520+0:48l
-  marks -g--------------, 0.0 of 0
+  notes 0+1920:0 0+1920:50l 1920+1920:0 1920+1920:43l 3840+1920:0 3840+3840:48l 5760+1920:0 3840+0:48l
+  marks -g-g-g-g, 3.0 of 3
   signs 
 
   wrong keys 
-  1 green, 0 yellow, 0 red of 6, 0 other keys; no beat; not to its end
+  3 green, 0 yellow, 0 red of 3, 0 other keys; no beat; clean
+60.00 exercise 10: ii7-V7-Imaj7*2:root:symbols:held, B♭, 60 a minute, 7680 long, ii7 V7 Imaj7
+B♭ · bass note, left hand · in free tempo · new, all by the player, hand both, in free tempo
+  notes 0+1920:0 0+1920:48l 1920+1920:0 1920+1920:41l 3840+1920:0 3840+3840:46l 5760+1920:0 3840+0:46l
+  marks -g-g-g-g, 3.0 of 3
+  signs 
+
+  wrong keys 
+  3 green, 0 yellow, 0 red of 3, 0 other keys; no beat; clean
+60.00 exercise 11: I*2:root:symbols:held, A, 60 a minute, 3840 long, One chord: I
+A · bass note, left hand · in free tempo · new, all by the player, hand both, in free tempo
+  notes 0+1920:0 0+3840:45l 1920+1920:0 0+0:45l
+  marks -g-g, 1.0 of 1
+  signs 
+
+  wrong keys 
+  1 green, 0 yellow, 0 red of 1, 0 other keys; no beat; clean
+60.00 exercise 12: I*2:position:symbols:held, G, 60 a minute, 3840 long, One chord: I
+G · chord on its root, left hand · in free tempo · new, all by the player, hand both, in free tempo
+  notes 0+1920:0 0+3840:43l 0+3840:47l 0+3840:50l 1920+1920:0 0+0:43l 0+0:47l 0+0:50l
+  marks -rrr-rrr, 0.0 of 1
+  signs 
+  wrong at 0: not the lowest note | The right notes, but the bass note is the lowest of all. G1 B1 D2 is right, not D2 G2 B2
+  wrong at 0: not the lowest note | 
+  wrong at 0: not the lowest note | 
+  wrong keys 
+  0 green, 0 yellow, 3 red of 3, 0 other keys; no beat; 3 wrong; red at 0 staff 1: The right notes, but the bass note is the lowest of all. G1 B1 D2 is right, not D2 G2 B2; red at 0 staff 1: ; red at 0 staff 1: 
+60.00 exercise 13: I*2:position:symbols:held, G, 60 a minute, 3840 long, One chord: I
+G · chord on its root, left hand · in free tempo, all by the player, hand both, in free tempo
+  notes 0+1920:0 0+3840:43l 0+3840:47l 0+3840:50l 1920+1920:0 0+0:43l 0+0:47l 0+0:50l
+  marks -ggg-ggg, 1.0 of 1
+  signs 
+
+  wrong keys 
+  3 green, 0 yellow, 0 red of 3, 0 other keys; no beat; clean
+60.00 exercise 14: ii7-V7-Imaj7*2:root:symbols:held, A♭, 60 a minute, 7680 long, ii7 V7 Imaj7
+A♭ · bass note, left hand · in free tempo · new, all by the player, hand both, in free tempo
+  notes 0+1920:0 0+1920:46l 1920+1920:0 1920+1920:39l 3840+1920:0 3840+3840:44l 5760+1920:0 3840+0:44l
+  marks -g-g-g-g, 3.0 of 3
+  signs 
+
+  wrong keys 
+  3 green, 0 yellow, 0 red of 3, 0 other keys; no beat; clean
+60.00 exercise 15: I*2:position:symbols:held, C, 60 a minute, 3840 long, One chord: I
+C · chord on its root, left hand · in free tempo · new, all by the player, hand both, in free tempo
+  notes 0+1920:0 0+3840:48l 0+3840:52l 0+3840:55l 1920+1920:0 0+0:48l 0+0:52l 0+0:55l
+  marks --------, 0.0 of 0
+  signs 
+
+  wrong keys 
+  0 green, 0 yellow, 0 red of 3, 0 other keys; no beat; not to its end
 60.00 the app played 
 60.00 beats 
 60.00 file /course/harmony.json
-  {"ahead":{"root":0},"asked":7,"began":{"root":309},"day":{"day":309,"done":["I*2:root:7","ii7-V7-Imaj7*2:root:4","I*2:root:8","I*2:root:9","I*2-V*2:root:8","I*2-V*2:root:7","ii7-V7-Imaj7*2:root:6"],"parts":{"root":7},"tries":{"I*2-V*2:root:7":1,"I*2-V*2:root:8":1,"I*2:root:7":1,"I*2:root:8":1,"I*2:root:9":1,"ii7-V7-Imaj7*2:root:4":1,"ii7-V7-Imaj7*2:root:6":1}},"items":{"I*2-IV*2:root:8":{"due":0,"gap":0,"misses":0,"shown":false,"since":2,"stage":"learning","steps":0,"when":0},"I*2-V*2:root:7":{"due":0,"gap":0,"misses":0,"shown":true,"since":6,"stage":"learning","steps":2,"when":12},"I*2-V*2:root:8":{"due":0,"gap":0,"misses":0,"shown":true,"since":4,"stage":"learning","steps":2,"when":10},"I*2:root:7":{"due":0,"gap":0,"misses":0,"shown":true,"since":1,"stage":"learning","steps":2,"when":7},"I*2:root:8":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"learning","steps":2,"when":7},"I*2:root:9":{"due":0,"gap":0,"misses":0,"shown":true,"since":2,"stage":"learning","steps":2,"when":9},"ii7-V7-Imaj7*2:root:4":{"due":0,"gap":0,"misses":0,"shown":true,"since":5,"stage":"learning","steps":2,"when":12},"ii7-V7-Imaj7*2:root:6":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"learning","steps":2,"when":8},"ii7-V7-Imaj7*2:root:7":{"due":0,"gap":0,"misses":0,"shown":false,"since":7,"stage":"learning","steps":0,"when":0}},"seen":[],"times":[],"trained":{"root":309},"version":3}
+  {"asked":14,"began":{"root":309},"day":{"day":309,"done":["I*2:root:7","ii7-V7-Imaj7*2:root:7","I*2:root:10","ii7-V7-Imaj7*2:root:3","ii7-V7-Imaj7*2:root:4","I*2:root:8","I*2:root:9","I*2-V*2:root:8","I*2:position:8","I*2-V*2:root:7","ii7-V7-Imaj7*2:root:6","ii7-V7-Imaj7*2:root:5"],"parts":{"position":2,"root":12},"tries":{"I*2-V*2:root:7":1,"I*2-V*2:root:8":1,"I*2:position:8":2,"I*2:root:7":1,"I*2:root:8":1,"I*2:root:9":1,"I*2:root:10":1,"ii7-V7-Imaj7*2:root:3":1,"ii7-V7-Imaj7*2:root:4":2,"ii7-V7-Imaj7*2:root:5":1,"ii7-V7-Imaj7*2:root:6":1,"ii7-V7-Imaj7*2:root:7":1}},"items":{"I*2-IV*2:root:8":{"due":0,"gap":0,"misses":0,"shown":false,"since":2,"stage":"learning","steps":0,"when":0},"I*2-V*2:root:7":{"due":0,"firm":8,"gap":0,"misses":0,"shown":true,"since":7,"stage":"learning","steps":2,"when":13},"I*2-V*2:root:8":{"due":0,"firm":5,"gap":0,"misses":0,"shown":true,"since":4,"stage":"learning","steps":2,"when":10},"I*2:position:7":{"due":0,"gap":0,"misses":0,"shown":false,"since":14,"stage":"learning","steps":0,"when":0},"I*2:position:8":{"due":309,"firm":13,"gap":0,"misses":0,"shown":true,"since":11,"stage":"learning","steps":2,"when":17},"I*2:root:7":{"due":0,"firm":3,"gap":0,"misses":0,"shown":true,"since":1,"stage":"learning","steps":2,"when":9},"I*2:root:8":{"due":0,"firm":1,"gap":0,"misses":0,"shown":true,"since":0,"stage":"learning","steps":2,"when":7},"I*2:root:9":{"due":0,"firm":4,"gap":0,"misses":0,"shown":true,"since":2,"stage":"learning","steps":2,"when":8},"I*2:root:10":{"due":0,"firm":11,"gap":0,"misses":0,"shown":true,"since":10,"stage":"learning","steps":2,"when":16},"ii7-V7-Imaj7*2:root:3":{"due":0,"firm":14,"gap":0,"misses":0,"shown":true,"since":13,"stage":"learning","steps":2,"when":20},"ii7-V7-Imaj7*2:root:4":{"due":309,"firm":7,"gap":0,"misses":0,"shown":true,"since":5,"stage":"learning","steps":2,"when":12},"ii7-V7-Imaj7*2:root:5":{"due":0,"firm":10,"gap":0,"misses":0,"shown":true,"since":9,"stage":"learning","steps":2,"when":14},"ii7-V7-Imaj7*2:root:6":{"due":0,"firm":2,"gap":0,"misses":0,"shown":true,"since":0,"stage":"learning","steps":2,"when":7},"ii7-V7-Imaj7*2:root:7":{"due":0,"firm":9,"gap":0,"misses":0,"shown":true,"since":8,"stage":"learning","steps":2,"when":15}},"seen":[],"times":[],"trained":{"root":309},"version":3}
 60.00 file /course/harmony.json.before
   {"asked":1,"day":{"day":309,"done":["I*2:root:8"],"parts":{"root":1},"tries":{"I*2:root:8":1}},"items":{"I*2:root:8":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"ii7-V7-Imaj7*2:root:6":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":[],"times":[],"version":3}
 60.00 file /notes/2026-11-06.jsonl
-  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I*2:root:symbols:held","key":8,"kind":"progression","notes":[[0,43,1,2,0,-1,118,1,0]],"share":1,"tempo":60,"wrong":[]}
-  {"at":1793966400,"automatic":true,"beat":480,"exercise":"ii7-V7-Imaj7*2:root:symbols:held","key":6,"kind":"progression","notes":[[0,43,1,2,0,-1,64,1,0],[1920,48,1,2,0,-1,65,1,0],[3840,41,1,2,0,-1,63,1,0],[7680,43,1,2,0,-1,60,1,0],[9600,48,1,2,0,-1,66,1,0],[11520,41,1,2,0,-1,68,1,0]],"share":1,"tempo":60,"wrong":[]}
-  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I*2:root:symbols:held","key":7,"kind":"progression","notes":[[0,48,1,2,0,-1,64,1,0]],"share":1,"tempo":60,"wrong":[]}
-  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I*2:root:symbols:held","key":9,"kind":"progression","notes":[[0,50,1,2,0,-1,64,1,0]],"share":1,"tempo":60,"wrong":[]}
-  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I*2-V*2:root:symbols:held","key":8,"kind":"progression","notes":[[0,43,1,2,0,-1,68,1,0],[3840,50,1,2,0,-1,62,1,0],[7680,43,1,2,0,-1,60,1,0],[11520,50,1,2,0,-1,63,1,0],[15360,43,1,2,0,-1,65,1,0]],"share":1,"tempo":60,"wrong":[]}
-  {"at":1793966400,"automatic":true,"beat":480,"exercise":"ii7-V7-Imaj7*2:root:symbols:held","key":4,"kind":"progression","notes":[[0,41,1,2,0,-1,61,1,0],[1920,46,1,2,0,-1,67,1,0],[3840,51,1,2,0,-1,64,1,0],[7680,41,1,2,0,-1,62,1,0],[9600,46,1,2,0,-1,63,1,0],[11520,51,1,2,0,-1,60,1,0]],"share":1,"tempo":60,"wrong":[]}
-  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I*2-V*2:root:symbols:held","key":7,"kind":"progression","notes":[[0,48,1,2,0,-1,67,1,0],[3840,43,1,2,0,-1,66,1,0],[7680,48,1,2,0,-1,63,1,0],[11520,43,1,2,0,-1,67,1,0],[15360,48,1,2,0,-1,64,1,0]],"share":1,"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"ends":[3840],"exercise":"I*2:root:symbols:held","key":8,"kind":"progression","metre":[4,4,0],"notes":[[0,43,1,2,0,-1,118,1,0]],"share":1,"tempo":60,"title":"One chord: I","wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"ends":[1920,3840,7680],"exercise":"ii7-V7-Imaj7*2:root:symbols:held","key":6,"kind":"progression","metre":[4,4,0],"notes":[[0,43,1,2,0,-1,64,1,0],[1920,48,1,2,0,-1,65,1,0],[3840,41,1,2,0,-1,63,1,0]],"share":1,"tempo":60,"title":"ii7 V7 Imaj7","wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"ends":[3840],"exercise":"I*2:root:symbols:held","key":7,"kind":"progression","metre":[4,4,0],"notes":[[0,48,1,2,0,-1,64,1,0]],"share":1,"tempo":60,"title":"One chord: I","wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"ends":[3840],"exercise":"I*2:root:symbols:held","key":9,"kind":"progression","metre":[4,4,0],"notes":[[0,50,1,2,0,-1,64,1,0]],"share":1,"tempo":60,"title":"One chord: I","wrong":[]}
+  {"at":1793966400,"automatic":true,"exercise":"I*2-IV*2:root:symbols:held","how":"skipped","key":8,"kind":"left","tempo":60,"title":"Two chords: I IV","training":"harmony"}
+  {"at":1793966400,"automatic":true,"beat":480,"ends":[3840,7680,9600],"exercise":"I*2-V*2:root:symbols:held","key":8,"kind":"progression","metre":[4,4,0],"notes":[[0,43,1,2,0,-1,68,1,0],[3840,38,1,2,0,-1,63,1,-1],[7680,43,1,2,0,-1,60,1,0]],"share":1,"tempo":60,"title":"Two chords: I V","wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"ends":[1920,3840,7680],"exercise":"ii7-V7-Imaj7*2:root:symbols:held","key":4,"kind":"progression","metre":[4,4,0],"notes":[[0,41,1,2,0,-1,61,1,0],[1920,46,1,2,0,-1,67,1,0],[3840,39,1,2,0,-1,60,1,-1]],"share":0.666,"tempo":60,"title":"ii7 V7 Imaj7","wrong":[[0,43,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"ends":[1920,3840,7680],"exercise":"ii7-V7-Imaj7*2:root:symbols:held","key":4,"kind":"progression","metre":[4,4,0],"notes":[[0,41,1,2,0,-1,60,1,0],[1920,46,1,2,0,-1,61,1,0],[3840,39,1,2,0,-1,68,1,-1]],"share":1,"tempo":60,"title":"ii7 V7 Imaj7","wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"ends":[3840,7680,9600],"exercise":"I*2-V*2:root:symbols:held","key":7,"kind":"progression","metre":[4,4,0],"notes":[[0,48,1,2,0,-1,61,1,0],[3840,43,1,2,0,-1,118,1,0],[7680,48,1,2,0,-1,62,1,0]],"share":1,"tempo":60,"title":"Two chords: I V","wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"ends":[1920,3840,7680],"exercise":"ii7-V7-Imaj7*2:root:symbols:held","key":7,"kind":"progression","metre":[4,4,0],"notes":[[0,50,1,2,0,-1,66,1,0],[1920,43,1,2,0,-1,68,1,0],[3840,48,1,2,0,-1,118,1,0]],"share":1,"tempo":60,"title":"ii7 V7 Imaj7","wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"ends":[1920,3840,7680],"exercise":"ii7-V7-Imaj7*2:root:symbols:held","key":5,"kind":"progression","metre":[4,4,0],"notes":[[0,48,1,2,0,-1,68,1,0],[1920,41,1,2,0,-1,61,1,0],[3840,46,1,2,0,-1,67,1,0]],"share":1,"tempo":60,"title":"ii7 V7 Imaj7","wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"ends":[3840],"exercise":"I*2:root:symbols:held","key":10,"kind":"progression","metre":[4,4,0],"notes":[[0,45,1,2,0,-1,67,1,0]],"share":1,"tempo":60,"title":"One chord: I","wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"ends":[3840,3840,3840],"exercise":"I*2:position:symbols:held","key":8,"kind":"progression","metre":[4,4,0],"notes":[[0,43,1,0,0,-1,67,1,0],[0,47,1,0,0,-1,67,1,0],[0,50,1,0,0,-1,67,1,0]],"share":0,"tempo":60,"title":"One chord: I","wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"ends":[3840,3840,3840],"exercise":"I*2:position:symbols:held","key":8,"kind":"progression","metre":[4,4,0],"notes":[[0,43,1,2,0,-1,66,1,0],[0,47,1,2,0,-1,66,1,0],[0,50,1,2,0,-1,66,1,0]],"share":1,"tempo":60,"title":"One chord: I","wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"ends":[1920,3840,7680],"exercise":"ii7-V7-Imaj7*2:root:symbols:held","key":3,"kind":"progression","metre":[4,4,0],"notes":[[0,46,1,2,0,-1,62,1,0],[1920,39,1,2,0,-1,64,1,-1],[3840,44,1,2,0,-1,61,1,0]],"share":1,"tempo":60,"title":"ii7 V7 Imaj7","wrong":[]}
 60.00 file /statistics/2026-11-06.json
-  {"harmony I*2-V*2:root":{"count":10,"points":10},"harmony I*2:root":{"count":3,"points":3},"harmony ii7-V7-Imaj7*2:root":{"count":12,"points":12}}
+  {"harmony I*2-V*2:root":{"count":6,"points":6},"harmony I*2:position":{"count":2,"points":1},"harmony I*2:root":{"count":4,"points":4},"harmony ii7-V7-Imaj7*2:root":{"count":18,"points":17}}

@@ -1,12 +1,1955 @@
     log 1000.000 leads starts
-    log 1000.000 check-up of leads begins, kinds bass position roots left block shell guide under rootless stride spread walking
-    log 1000.000 no exercise after the 0 on the page: nothing was found; the last one stands there
-    log 1000.000 leads does not begin: no exercise
-0.00 stopped, exercise 0, row 0 · 0 of 0
-0.00 stopped, exercise 0, row 0 · 0 of 0
-0.00 the app played 
-0.00 beats 
-0.00 file /course/leads.json
-  {"asked":0,"items":{"bass:0":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"position:0":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"placement":{"asked":[],"high":0,"kinds":{},"levels":[],"low":0,"missed":[],"plan":["bass","position","roots","left","block","shell","guide","under","rootless","stride","spread","walking"],"questions":0,"rules":2,"size":195},"seen":[],"times":[],"version":3}
-0.00 file /course/leads.json.before
-  {"asked":0,"items":{"bass:0":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"position:0":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"placement":{"asked":[],"high":0,"levels":[],"low":0,"missed":[],"questions":0,"rules":2,"size":195},"seen":[],"times":[],"version":3}
+    log 1000.000 check-up of leads begins, kinds bass position roots left yours block style-held style-rock style-fine style-offbeat style-swing style-soul
+    log 1000.000 check-up asks Accompany: bass notes, no signs; 0 answered
+    log 1000.000 tune made-50/3 for bass:0: level 1.0, 1.0 asked
+    log 1000.000 line 2 ready, in time; 0 exercises stood there, 0 s to play
+    log 1000.000 no exercise after the 1 on the page: the check-up asks no more for now; an answer decides
+    log 1000.000 exercise bass:symbols:made-50/3 in C at 1004.5 from 0: Tune 50, Made for the tests
+C · accompany: bass notes · 60 quarter notes a minute · level 1.0 to read · check-up
+0.00 what to do, number 1: Lead sheets | Left hand: only the bass note of each symbol, not the chord: C for Cmaj7. Keep the bass note low, and near the one before. The app plays the tune.
+  On the page: The chord symbols over empty bars: the app plays the tune. Only the first note of the left hand is written out, to show where to begin. The right notes of a bar appear when the next one begins.
+  What to play: Left hand: only the bass note of each symbol, not the chord: C for Cmaj7. Keep the bass note low, and near the one before. The app plays the tune.
+  Where the bass note lies: A symbol names no octave, but the bass has its place: low, about from C2 to G3, and under all other notes. Begin where you like there. Then stay near the note before, measured from the one that you played: after C3 comes G2 or G3, not G1, G4 or G5. A step is played as a step, C3 D3, not C3 D2; a fourth or a fifth may go up or down. A seventh, or more than an octave, is too far.
+  What the app plays: The tune. You accompany it, as you would a singer. Switch it off under “App plays the tune” in the settings. The level above the music is that of your part, the symbols.
+  What counts: The right keys, those of the chords the bass note low and near the one before, on the beat, and held until the next chord. What you play in another octave is drawn where you played it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  In a check-up: Nothing is explained yet: what you do not know is explained when you work on it.
+0.00 playing, exercise 0, row 0 · 0 of 0
+0.50 playing, exercise 0, row 0 · count 4 · 0 of 0
+1.50 playing, exercise 0, row 0 · count 3 · 0 of 0
+2.50 playing, exercise 0, row 0 · count 2 · 0 of 0
+3.50 playing, exercise 0, row 0 · count 1 · 0 of 0
+    log 1004.100 the app plays 20 notes of bass:symbols:made-50/3 at 1004.5
+    log 1004.500 hit 48 0 ms at 0 staff 1, green, 120 ms allowed
+4.50 playing, exercise 0, row 0 · 0 of 0
+    log 1007.500 released 48 after 2995 of 3000 ms, 2150 asked at 0
+    log 1007.500 hit 45 0 ms at 1440 staff 1, green, 120 ms allowed
+7.50 playing, exercise 0, row 0 · share 1000 · 0 of 0
+    log 1010.500 released 45 after 2995 of 3000 ms, 2150 asked at 1440
+    log 1010.500 hit 50 0 ms at 2880 staff 1, green, 120 ms allowed
+    log 1013.500 released 50 after 2995 of 3000 ms, 2150 asked at 2880
+    log 1013.500 hit 43 0 ms at 4320 staff 1, green, 120 ms allowed
+    log 1016.500 released 43 after 2995 of 3000 ms, 2150 asked at 4320
+    log 1016.500 hit 48 0 ms at 5760 staff 1, green, 120 ms allowed
+16.50 playing, exercise 0, row 1 · share 1000 · 0 of 0
+    log 1019.500 released 48 after 2995 of 3000 ms, 2150 asked at 5760
+    log 1019.500 hit 45 0 ms at 7200 staff 1, green, 120 ms allowed
+    log 1022.500 released 45 after 2995 of 3000 ms, 2150 asked at 7200
+    log 1022.500 hit 50 0 ms at 8640 staff 1, green, 120 ms allowed
+    log 1025.500 released 50 after 2994 of 3000 ms, 2150 asked at 8640
+    log 1025.500 hit 48 0 ms at 10080 staff 1, green, 120 ms allowed
+    log 1028.500 judged bass:symbols:made-50/3: 8 green, 0 yellow, 0 red of 8, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean
+    log 1028.500 exercise bass:symbols:made-50/3 in C right 1.0 staves [1.0, 1.0] tempo 60
+    log 1028.500 report Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+    log 1028.500 tempo of bass:0 60.0 to 80.405: 1.0
+    log 1028.500 check-up Accompany: bass notes, no signs 1.0: bass easy, verdict open
+    log 1028.500 check-up asks Tune and bass notes, 1 flat, harder; 1 answered
+    log 1028.500 tune made-23/2 for roots:-1: level 3.0, 2.799 asked
+    log 1028.500 exercise roots:symbols:made-23/2 in Dm at 1037.666 from 0: Tune 23, Made for the tests
+Dm · tune and bass notes · 72 quarter notes a minute · level 1.7 to read · check-up
+    log 1028.500 line 4 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1028.500 no exercise after the 2 on the page: the check-up asks no more for now; an answer decides
+    log 1028.500 10 beats counted before roots:symbols:made-23/2, 1 silent, 0 to look: it came late; set are 8 at 60 for another key
+    log 1028.500 released 48 after 3000 of 3000 ms, 2150 asked at 10080
+28.50 what to do, number 2: Lead sheets | Right hand the tune, left hand only the bass note of each symbol, not the chord: D for Dm7. Keep the bass note low, and near the one before.
+  On the page: The tune, with the chord symbols above it. Only the first note of the left hand is written out, to show where to begin. The right notes of a bar appear when the next one begins.
+  What to play: Right hand the tune, left hand only the bass note of each symbol, not the chord: D for Dm7. Keep the bass note low, and near the one before.
+  Where the bass note lies: A symbol names no octave, but the bass has its place: low, about from C2 to G3, and under all other notes. Begin where you like there. Then stay near the note before, measured from the one that you played: after C3 comes G2 or G3, not G1, G4 or G5. A step is played as a step, C3 D3, not C3 D2; a fourth or a fifth may go up or down. A seventh, or more than an octave, is too far.
+  What the app plays: Only the metronome.
+  What counts: The right keys, those of the chords the bass note low and near the one before, on the beat, and held until the next chord. What you play in another octave is drawn where you played it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  In a check-up: Nothing is explained yet: what you do not know is explained when you work on it.
+28.50 playing, exercise 1, row 2 · share 1000 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+29.34 playing, exercise 1, row 2 · count 10 · share 1000 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+30.17 playing, exercise 1, row 2 · count 9 · share 1000 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+31.00 playing, exercise 1, row 2 · count 8 · share 1000 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+31.84 playing, exercise 1, row 2 · count 7 · share 1000 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+32.67 playing, exercise 1, row 2 · count 6 · share 1000 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+33.50 playing, exercise 1, row 2 · count 5 · share 1000 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+34.34 playing, exercise 1, row 2 · count 4 · share 1000 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+35.17 playing, exercise 1, row 2 · count 3 · share 1000 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+36.00 playing, exercise 1, row 2 · count 2 · share 1000 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+36.84 playing, exercise 1, row 2 · count 1 · share 1000 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+    log 1037.668 hit 38 0 ms at 0 staff 1, green, 120 ms allowed
+    log 1037.668 hit 62 0 ms at 0 staff 0, green, 120 ms allowed
+37.67 playing, exercise 1, row 2 · share 1000 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+    log 1039.284 released 62 after 1616 of 1666 ms, 958 asked at 0
+    log 1039.336 hit 62 0 ms at 960 staff 0, green, 120 ms allowed
+    log 1039.704 released 62 after 366 of 416 ms, 83 asked at 960
+    log 1039.752 hit 62 0 ms at 1200 staff 0, green, 120 ms allowed
+    log 1040.120 released 62 after 366 of 416 ms, 83 asked at 1200
+    log 1040.168 released 38 after 2494 of 2500 ms, 1791 asked at 0
+    log 1040.168 hit 43 0 ms at 1440 staff 1, green, 120 ms allowed
+    log 1040.168 hit 62 0 ms at 1440 staff 0, green, 120 ms allowed
+    log 1041.784 released 62 after 1616 of 1666 ms, 958 asked at 1440
+    log 1041.836 hit 62 0 ms at 2400 staff 0, green, 120 ms allowed
+    log 1042.668 released 43 after 2494 of 2500 ms, 1791 asked at 1440
+    log 1042.668 released 62 after 828 of 833 ms, 479 asked at 2400
+    log 1042.668 hit 45 0 ms at 2880 staff 1, green, 120 ms allowed
+    log 1042.668 hit 64 0 ms at 2880 staff 0, green, 120 ms allowed
+    log 1043.084 released 64 after 411 of 416 ms, 83 asked at 2880
+    log 1043.084 hit 62 0 ms at 3120 staff 0, green, 120 ms allowed
+    log 1043.504 released 62 after 411 of 416 ms, 83 asked at 3120
+    log 1043.504 hit 65 0 ms at 3360 staff 0, green, 120 ms allowed
+    log 1045.168 released 65 after 1661 of 1666 ms, 958 asked at 3360
+    log 1045.168 hit 50 0 ms at 4320 staff 1, green, 120 ms allowed
+    log 1045.168 hit 64 0 ms at 4320 staff 0, green, 120 ms allowed
+    log 1045.668 held too long 45 at 2880 staff 1, 3000 ms allowed
+45.77 playing, exercise 1, row 2 · share 974 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+    log 1046.836 released 64 after 1661 of 1666 ms, 958 asked at 4320
+    log 1046.836 hit 62 0 ms at 5280 staff 0, green, 120 ms allowed
+    log 1047.420 released 45 after 4750 of 2500 ms, 1791 asked at 2880
+    log 1047.620 released 62 after 783 of 833 ms, 433 asked at 5280
+    log 1047.668 released 50 after 2494 of 2500 ms, 1791 asked at 4320
+    log 1047.668 hit 43 0 ms at 5760 staff 1, green, 120 ms allowed
+    log 1047.668 hit 62 0 ms at 5760 staff 0, green, 120 ms allowed
+47.67 playing, exercise 1, row 3 · share 977 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+    log 1049.284 released 62 after 1616 of 1666 ms, 958 asked at 5760
+    log 1049.336 hit 62 0 ms at 6720 staff 0, green, 120 ms allowed
+    log 1050.120 released 62 after 783 of 833 ms, 433 asked at 6720
+    log 1050.168 released 43 after 2494 of 2500 ms, 1791 asked at 5760
+    log 1050.168 hit 45 0 ms at 7200 staff 1, green, 120 ms allowed
+    log 1050.168 hit 62 0 ms at 7200 staff 0, green, 120 ms allowed
+50.17 playing, exercise 1, row 3 · share 980 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+    log 1050.584 released 62 after 411 of 416 ms, 83 asked at 7200
+    log 1050.584 hit 64 0 ms at 7440 staff 0, green, 120 ms allowed
+    log 1051.004 released 64 after 411 of 416 ms, 83 asked at 7440
+    log 1051.004 hit 62 0 ms at 7680 staff 0, green, 120 ms allowed
+    log 1051.784 released 62 after 783 of 833 ms, 433 asked at 7680
+    log 1051.836 hit 62 0 ms at 8160 staff 0, green, 120 ms allowed
+    log 1052.252 released 62 after 411 of 416 ms, 83 asked at 8160
+    log 1052.252 hit 64 0 ms at 8400 staff 0, green, 120 ms allowed
+    log 1052.668 released 45 after 2494 of 2500 ms, 1791 asked at 7200
+    log 1052.668 released 64 after 411 of 416 ms, 83 asked at 8400
+    log 1052.668 hit 50 0 ms at 8640 staff 1, green, 120 ms allowed
+52.67 playing, exercise 1, row 3 · share 984 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+    log 1052.760 hit 67 89 ms at 8640 staff 0, green, 120 ms allowed
+    log 1053.084 released 67 after 321 of 416 ms, 83 asked at 8640
+    log 1053.084 hit 64 0 ms at 8880 staff 0, green, 120 ms allowed
+    log 1053.504 released 64 after 411 of 416 ms, 83 asked at 8880
+    log 1053.504 hit 62 0 ms at 9120 staff 0, green, 120 ms allowed
+    log 1055.120 released 50 after 2450 of 2500 ms, 1791 asked at 8640
+    log 1055.120 released 62 after 1616 of 1666 ms, 958 asked at 9120
+    log 1055.168 hit 50 0 ms at 10080 staff 1, green, 120 ms allowed
+    log 1055.168 hit 62 0 ms at 10080 staff 0, green, 120 ms allowed
+55.17 playing, exercise 1, row 3 · share 986 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+    log 1055.952 released 62 after 783 of 833 ms, 433 asked at 10080
+    log 1056.004 hit 62 0 ms at 10560 staff 0, green, 120 ms allowed
+    log 1057.668 judged roots:symbols:made-23/2: 29 green, 1 yellow, 0 red of 30, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean; yellow at 2880 staff 1: A long, held 4.75 instead of 2.5 s, green up to 3 s
+    log 1057.668 exercise roots:symbols:made-23/2 in Dm right 0.983 staves [1.0, 0.937] tempo 72
+    log 1057.668 report Tune 23 in Dm: 98% right · on the beat on average · ± 16 ms · bar 3 of 8: A long, held 4.75 instead of 2.5 s
+    log 1057.668 tempo of roots:-1 72.365 to 93.872: 0.983
+    log 1057.668 check-up Tune and bass notes, 1 flat 0.983: roots harder, verdict 2
+    log 1057.668 check-up asks Chords on every beat, 2 sharps, harder; 2 answered
+    log 1057.668 tune made-45/3 for beats:2: level 4.0, 4.399 asked
+    log 1057.668 exercise beats:symbols:made-45/3 in D at 1066.466 from 0: Tune 45, Made for the tests
+D · chords on every beat · 75 quarter notes a minute · level 1.6 to read · check-up
+    log 1057.668 line 6 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1057.668 no exercise after the 3 on the page: the check-up asks no more for now; an answer decides
+    log 1057.668 10 beats counted before beats:symbols:made-45/3, 1 silent, 0 to look: it came late; set are 8 at 60 for another key
+    log 1057.668 released 50 after 2500 of 2500 ms, 1791 asked at 10080
+    log 1057.668 released 62 after 1666 of 1666 ms, 958 asked at 10560
+57.67 what to do, number 3: Lead sheets: Chords on every beat | The right hand has the chord on each beat, the left hand the bass note on 1 and 3. Keep the bass note low, and near the one before.
+  On the page: The chord symbols over empty bars. The beginning is written out, to show the rhythm. It goes on like that. The right notes of a bar appear when the next one begins. The tune is not there: the app plays it.
+  Where the bass note lies: A symbol names no octave, but the bass has its place: low, about from C2 to G3, and under all other notes. Begin where you like there. Then stay near the note before, measured from the one that you played: after C3 comes G2 or G3, not G1, G4 or G5. A step is played as a step, C3 D3, not C3 D2; a fourth or a fifth may go up or down. A seventh, or more than an octave, is too far.
+  What the app plays: The tune and the drums.
+  What counts: All notes of each chord, in any octave, and the bass note, low and near the one before, in the rhythm of the style. The same chord at another moment is wrong. How long you hold them does not count, so you may use the pedal. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. What you play in another octave is drawn where you played it.
+  In a check-up: Nothing is explained yet: what you do not know is explained when you work on it.
+57.67 playing, exercise 2, row 4 · share 986 · 0 of 0 · says Tune 23 in Dm: 98% right · on the beat on average · ± 16 ms · bar 3 of 8: A long, held 4.75 instead of 2.5 s
+57.67 playing, exercise 2, row 4 · share 987 · 0 of 0 · says Tune 23 in Dm: 98% right · on the beat on average · ± 16 ms · bar 3 of 8: A long, held 4.75 instead of 2.5 s
+58.47 playing, exercise 2, row 4 · count 10 · share 987 · 0 of 0 · says Tune 23 in Dm: 98% right · on the beat on average · ± 16 ms · bar 3 of 8: A long, held 4.75 instead of 2.5 s
+59.27 playing, exercise 2, row 4 · count 9 · share 987 · 0 of 0 · says Tune 23 in Dm: 98% right · on the beat on average · ± 16 ms · bar 3 of 8: A long, held 4.75 instead of 2.5 s
+60.07 playing, exercise 2, row 4 · count 8 · share 987 · 0 of 0 · says Tune 23 in Dm: 98% right · on the beat on average · ± 16 ms · bar 3 of 8: A long, held 4.75 instead of 2.5 s
+60.87 playing, exercise 2, row 4 · count 7 · share 987 · 0 of 0 · says Tune 23 in Dm: 98% right · on the beat on average · ± 16 ms · bar 3 of 8: A long, held 4.75 instead of 2.5 s
+61.67 playing, exercise 2, row 4 · count 6 · share 987 · 0 of 0 · says Tune 23 in Dm: 98% right · on the beat on average · ± 16 ms · bar 3 of 8: A long, held 4.75 instead of 2.5 s
+62.47 playing, exercise 2, row 4 · count 5 · share 987 · 0 of 0 · says Tune 23 in Dm: 98% right · on the beat on average · ± 16 ms · bar 3 of 8: A long, held 4.75 instead of 2.5 s
+63.27 playing, exercise 2, row 4 · count 4 · share 987 · 0 of 0 · says Tune 23 in Dm: 98% right · on the beat on average · ± 16 ms · bar 3 of 8: A long, held 4.75 instead of 2.5 s
+64.07 playing, exercise 2, row 4 · count 3 · share 987 · 0 of 0 · says Tune 23 in Dm: 98% right · on the beat on average · ± 16 ms · bar 3 of 8: A long, held 4.75 instead of 2.5 s
+64.87 playing, exercise 2, row 4 · count 2 · share 987 · 0 of 0 · says Tune 23 in Dm: 98% right · on the beat on average · ± 16 ms · bar 3 of 8: A long, held 4.75 instead of 2.5 s
+65.67 playing, exercise 2, row 4 · count 1 · share 987 · 0 of 0 · says Tune 23 in Dm: 98% right · on the beat on average · ± 16 ms · bar 3 of 8: A long, held 4.75 instead of 2.5 s
+    log 1066.068 the app plays 22 notes of beats:symbols:made-45/3 at 1066.466
+    log 1066.468 hit 50 0 ms at 0 staff 1, green, 120 ms allowed
+    log 1066.468 hit 62 0 ms at 0 staff 0, green, 120 ms allowed
+    log 1066.468 hit 66 0 ms at 0 staff 0, green, 120 ms allowed
+    log 1066.468 hit 69 0 ms at 0 staff 0, green, 120 ms allowed
+    log 1066.468 hit 72 0 ms at 0 staff 0, green, 120 ms allowed
+66.47 playing, exercise 2, row 4 · share 987 · 0 of 0 · says Tune 23 in Dm: 98% right · on the beat on average · ± 16 ms · bar 3 of 8: A long, held 4.75 instead of 2.5 s
+    log 1067.220 released 62 after 750 of 799 ms, 0 asked at 0
+    log 1067.220 released 66 after 750 of 799 ms, 0 asked at 0
+    log 1067.220 released 69 after 750 of 799 ms, 0 asked at 0
+    log 1067.220 released 72 after 750 of 799 ms, 0 asked at 0
+    log 1067.268 hit 62 0 ms at 480 staff 0, green, 120 ms allowed
+    log 1067.268 hit 66 0 ms at 480 staff 0, green, 120 ms allowed
+    log 1067.268 hit 69 0 ms at 480 staff 0, green, 120 ms allowed
+    log 1067.268 hit 72 0 ms at 480 staff 0, green, 120 ms allowed
+    log 1068.020 released 62 after 750 of 799 ms, 0 asked at 480
+    log 1068.068 released 50 after 1594 of 1599 ms, 0 asked at 0
+    log 1068.068 released 66 after 794 of 799 ms, 0 asked at 480
+    log 1068.068 released 69 after 794 of 799 ms, 0 asked at 480
+    log 1068.068 released 72 after 794 of 799 ms, 0 asked at 480
+    log 1068.068 hit 55 0 ms at 960 staff 1, green, 120 ms allowed
+    log 1068.068 hit 62 0 ms at 960 staff 0, green, 120 ms allowed
+    log 1068.068 hit 65 0 ms at 960 staff 0, green, 120 ms allowed
+    log 1068.068 hit 67 0 ms at 960 staff 0, green, 120 ms allowed
+    log 1068.068 hit 71 0 ms at 960 staff 0, green, 120 ms allowed
+    log 1068.820 released 62 after 750 of 800 ms, 0 asked at 960
+    log 1068.820 released 65 after 750 of 800 ms, 0 asked at 960
+    log 1068.820 released 67 after 750 of 800 ms, 0 asked at 960
+    log 1068.820 released 71 after 750 of 800 ms, 0 asked at 960
+    log 1068.868 hit 62 0 ms at 1440 staff 0, green, 120 ms allowed
+    log 1068.868 hit 65 0 ms at 1440 staff 0, green, 120 ms allowed
+    log 1068.868 hit 67 0 ms at 1440 staff 0, green, 120 ms allowed
+    log 1068.868 hit 71 0 ms at 1440 staff 0, green, 120 ms allowed
+    log 1069.620 released 62 after 750 of 799 ms, 0 asked at 1440
+    log 1069.668 released 55 after 1595 of 1600 ms, 0 asked at 960
+    log 1069.668 released 65 after 794 of 799 ms, 0 asked at 1440
+    log 1069.668 released 67 after 794 of 799 ms, 0 asked at 1440
+    log 1069.668 released 71 after 794 of 799 ms, 0 asked at 1440
+    log 1069.668 hit 50 0 ms at 1920 staff 1, green, 120 ms allowed
+    log 1069.668 hit 62 0 ms at 1920 staff 0, green, 120 ms allowed
+    log 1069.668 hit 66 0 ms at 1920 staff 0, green, 120 ms allowed
+    log 1069.668 hit 69 0 ms at 1920 staff 0, green, 120 ms allowed
+    log 1069.668 hit 72 0 ms at 1920 staff 0, green, 120 ms allowed
+69.67 playing, exercise 2, row 4 · share 991 · 0 of 0 · says Tune 23 in Dm: 98% right · on the beat on average · ± 16 ms · bar 3 of 8: A long, held 4.75 instead of 2.5 s
+    log 1070.420 released 62 after 750 of 799 ms, 0 asked at 1920
+    log 1070.420 released 66 after 750 of 799 ms, 0 asked at 1920
+    log 1070.420 released 69 after 750 of 799 ms, 0 asked at 1920
+    log 1070.420 released 72 after 750 of 799 ms, 0 asked at 1920
+    log 1070.468 hit 62 0 ms at 2400 staff 0, green, 120 ms allowed
+    log 1070.468 hit 66 0 ms at 2400 staff 0, green, 120 ms allowed
+    log 1070.468 hit 69 0 ms at 2400 staff 0, green, 120 ms allowed
+    log 1070.468 hit 72 0 ms at 2400 staff 0, green, 120 ms allowed
+    log 1071.268 released 50 after 1594 of 1599 ms, 0 asked at 1920
+    log 1071.268 released 62 after 794 of 799 ms, 0 asked at 2400
+    log 1071.268 released 66 after 794 of 799 ms, 0 asked at 2400
+    log 1071.268 released 69 after 794 of 799 ms, 0 asked at 2400
+    log 1071.268 released 72 after 794 of 799 ms, 0 asked at 2400
+    log 1071.268 hit 45 0 ms at 2880 staff 1, green, 120 ms allowed
+    log 1071.268 hit 61 0 ms at 2880 staff 0, green, 120 ms allowed
+    log 1071.268 hit 64 0 ms at 2880 staff 0, green, 120 ms allowed
+    log 1071.268 hit 67 0 ms at 2880 staff 0, green, 120 ms allowed
+    log 1071.268 hit 71 0 ms at 2880 staff 0, green, 120 ms allowed
+    log 1072.020 released 61 after 750 of 799 ms, 0 asked at 2880
+    log 1072.020 released 64 after 750 of 799 ms, 0 asked at 2880
+    log 1072.020 released 67 after 750 of 799 ms, 0 asked at 2880
+    log 1072.020 released 71 after 750 of 799 ms, 0 asked at 2880
+    log 1072.068 hit 61 0 ms at 3360 staff 0, green, 120 ms allowed
+    log 1072.068 hit 64 0 ms at 3360 staff 0, green, 120 ms allowed
+    log 1072.068 hit 67 0 ms at 3360 staff 0, green, 120 ms allowed
+    log 1072.068 hit 71 0 ms at 3360 staff 0, green, 120 ms allowed
+    log 1072.868 released 45 after 1595 of 1600 ms, 0 asked at 2880
+    log 1072.868 released 61 after 795 of 800 ms, 0 asked at 3360
+    log 1072.868 released 64 after 795 of 800 ms, 0 asked at 3360
+    log 1072.868 released 67 after 795 of 800 ms, 0 asked at 3360
+    log 1072.868 released 71 after 795 of 800 ms, 0 asked at 3360
+    log 1072.868 hit 50 0 ms at 3840 staff 1, green, 120 ms allowed
+    log 1072.868 hit 60 0 ms at 3840 staff 0, green, 120 ms allowed
+    log 1072.868 hit 62 0 ms at 3840 staff 0, green, 120 ms allowed
+    log 1072.868 hit 66 0 ms at 3840 staff 0, green, 120 ms allowed
+    log 1072.868 hit 69 0 ms at 3840 staff 0, green, 120 ms allowed
+72.87 playing, exercise 2, row 4 · share 993 · 0 of 0 · says Tune 23 in Dm: 98% right · on the beat on average · ± 16 ms · bar 3 of 8: A long, held 4.75 instead of 2.5 s
+    log 1073.620 released 60 after 750 of 799 ms, 0 asked at 3840
+    log 1073.620 released 62 after 750 of 799 ms, 0 asked at 3840
+    log 1073.620 released 66 after 750 of 799 ms, 0 asked at 3840
+    log 1073.620 released 69 after 750 of 799 ms, 0 asked at 3840
+    log 1073.668 hit 60 0 ms at 4320 staff 0, green, 120 ms allowed
+    log 1073.668 hit 62 0 ms at 4320 staff 0, green, 120 ms allowed
+    log 1073.668 hit 66 0 ms at 4320 staff 0, green, 120 ms allowed
+    log 1073.668 hit 69 0 ms at 4320 staff 0, green, 120 ms allowed
+    log 1074.420 released 62 after 750 of 799 ms, 0 asked at 4320
+    log 1074.468 released 50 after 1594 of 1599 ms, 0 asked at 3840
+    log 1074.468 released 60 after 794 of 799 ms, 0 asked at 4320
+    log 1074.468 released 66 after 794 of 799 ms, 0 asked at 4320
+    log 1074.468 released 69 after 794 of 799 ms, 0 asked at 4320
+    log 1074.468 hit 55 0 ms at 4800 staff 1, green, 120 ms allowed
+    log 1074.468 hit 59 0 ms at 4800 staff 0, green, 120 ms allowed
+    log 1074.468 hit 62 0 ms at 4800 staff 0, green, 120 ms allowed
+    log 1074.468 hit 65 0 ms at 4800 staff 0, green, 120 ms allowed
+    log 1074.468 hit 67 0 ms at 4800 staff 0, green, 120 ms allowed
+    log 1075.220 released 59 after 750 of 799 ms, 0 asked at 4800
+    log 1075.220 released 62 after 750 of 799 ms, 0 asked at 4800
+    log 1075.220 released 65 after 750 of 799 ms, 0 asked at 4800
+    log 1075.220 released 67 after 750 of 799 ms, 0 asked at 4800
+    log 1075.268 hit 59 0 ms at 5280 staff 0, green, 120 ms allowed
+    log 1075.268 hit 62 0 ms at 5280 staff 0, green, 120 ms allowed
+    log 1075.268 hit 65 0 ms at 5280 staff 0, green, 120 ms allowed
+    log 1075.268 hit 67 0 ms at 5280 staff 0, green, 120 ms allowed
+    log 1076.020 released 62 after 750 of 799 ms, 0 asked at 5280
+    log 1076.068 released 55 after 1594 of 1599 ms, 0 asked at 4800
+    log 1076.068 released 59 after 794 of 799 ms, 0 asked at 5280
+    log 1076.068 released 65 after 794 of 799 ms, 0 asked at 5280
+    log 1076.068 released 67 after 794 of 799 ms, 0 asked at 5280
+    log 1076.068 hit 50 0 ms at 5760 staff 1, green, 120 ms allowed
+    log 1076.068 hit 60 0 ms at 5760 staff 0, green, 120 ms allowed
+    log 1076.068 hit 62 0 ms at 5760 staff 0, green, 120 ms allowed
+    log 1076.068 hit 66 0 ms at 5760 staff 0, green, 120 ms allowed
+    log 1076.068 hit 69 0 ms at 5760 staff 0, green, 120 ms allowed
+76.07 playing, exercise 2, row 4 · share 995 · 0 of 0 · says Tune 23 in Dm: 98% right · on the beat on average · ± 16 ms · bar 3 of 8: A long, held 4.75 instead of 2.5 s
+    log 1076.820 released 60 after 750 of 800 ms, 0 asked at 5760
+    log 1076.820 released 62 after 750 of 800 ms, 0 asked at 5760
+    log 1076.820 released 66 after 750 of 800 ms, 0 asked at 5760
+    log 1076.820 released 69 after 750 of 800 ms, 0 asked at 5760
+    log 1076.868 hit 60 0 ms at 6240 staff 0, green, 120 ms allowed
+    log 1076.868 hit 62 0 ms at 6240 staff 0, green, 120 ms allowed
+    log 1076.868 hit 66 0 ms at 6240 staff 0, green, 120 ms allowed
+    log 1076.868 hit 69 0 ms at 6240 staff 0, green, 120 ms allowed
+    log 1077.668 released 50 after 1595 of 1600 ms, 0 asked at 5760
+    log 1077.668 released 60 after 794 of 799 ms, 0 asked at 6240
+    log 1077.668 released 62 after 794 of 799 ms, 0 asked at 6240
+    log 1077.668 released 66 after 794 of 799 ms, 0 asked at 6240
+    log 1077.668 released 69 after 794 of 799 ms, 0 asked at 6240
+    log 1077.668 hit 45 0 ms at 6720 staff 1, green, 120 ms allowed
+    log 1077.668 hit 59 0 ms at 6720 staff 0, green, 120 ms allowed
+    log 1077.668 hit 61 0 ms at 6720 staff 0, green, 120 ms allowed
+    log 1077.668 hit 64 0 ms at 6720 staff 0, green, 120 ms allowed
+    log 1077.668 hit 67 0 ms at 6720 staff 0, green, 120 ms allowed
+    log 1078.420 released 59 after 750 of 799 ms, 0 asked at 6720
+    log 1078.420 released 61 after 750 of 799 ms, 0 asked at 6720
+    log 1078.420 released 64 after 750 of 799 ms, 0 asked at 6720
+    log 1078.420 released 67 after 750 of 799 ms, 0 asked at 6720
+    log 1078.468 hit 59 0 ms at 7200 staff 0, green, 120 ms allowed
+    log 1078.468 hit 61 0 ms at 7200 staff 0, green, 120 ms allowed
+    log 1078.468 hit 64 0 ms at 7200 staff 0, green, 120 ms allowed
+    log 1078.468 hit 67 0 ms at 7200 staff 0, green, 120 ms allowed
+    log 1079.268 released 45 after 1594 of 1599 ms, 0 asked at 6720
+    log 1079.268 released 59 after 794 of 799 ms, 0 asked at 7200
+    log 1079.268 released 61 after 794 of 799 ms, 0 asked at 7200
+    log 1079.268 released 64 after 794 of 799 ms, 0 asked at 7200
+    log 1079.268 released 67 after 794 of 799 ms, 0 asked at 7200
+    log 1079.268 hit 50 0 ms at 7680 staff 1, green, 120 ms allowed
+    log 1079.268 hit 57 0 ms at 7680 staff 0, green, 120 ms allowed
+    log 1079.268 hit 60 0 ms at 7680 staff 0, green, 120 ms allowed
+    log 1079.268 hit 62 0 ms at 7680 staff 0, green, 120 ms allowed
+    log 1079.268 hit 66 0 ms at 7680 staff 0, green, 120 ms allowed
+79.27 playing, exercise 2, row 5 · share 995 · 0 of 0 · says Tune 23 in Dm: 98% right · on the beat on average · ± 16 ms · bar 3 of 8: A long, held 4.75 instead of 2.5 s
+    log 1080.020 released 57 after 750 of 799 ms, 0 asked at 7680
+    log 1080.020 released 60 after 750 of 799 ms, 0 asked at 7680
+    log 1080.020 released 62 after 750 of 799 ms, 0 asked at 7680
+    log 1080.020 released 66 after 750 of 799 ms, 0 asked at 7680
+    log 1080.068 hit 57 0 ms at 8160 staff 0, green, 120 ms allowed
+    log 1080.068 hit 60 0 ms at 8160 staff 0, green, 120 ms allowed
+    log 1080.068 hit 62 0 ms at 8160 staff 0, green, 120 ms allowed
+    log 1080.068 hit 66 0 ms at 8160 staff 0, green, 120 ms allowed
+    log 1080.820 released 62 after 750 of 800 ms, 0 asked at 8160
+    log 1080.868 released 50 after 1595 of 1600 ms, 0 asked at 7680
+    log 1080.868 released 57 after 795 of 800 ms, 0 asked at 8160
+    log 1080.868 released 60 after 795 of 800 ms, 0 asked at 8160
+    log 1080.868 released 66 after 795 of 800 ms, 0 asked at 8160
+    log 1080.868 hit 43 0 ms at 8640 staff 1, green, 120 ms allowed
+    log 1080.868 hit 55 0 ms at 8640 staff 0, green, 120 ms allowed
+    log 1080.868 hit 59 0 ms at 8640 staff 0, green, 120 ms allowed
+    log 1080.868 hit 62 0 ms at 8640 staff 0, green, 120 ms allowed
+    log 1080.868 hit 65 0 ms at 8640 staff 0, green, 120 ms allowed
+    log 1081.620 released 55 after 750 of 799 ms, 0 asked at 8640
+    log 1081.620 released 59 after 750 of 799 ms, 0 asked at 8640
+    log 1081.620 released 62 after 750 of 799 ms, 0 asked at 8640
+    log 1081.620 released 65 after 750 of 799 ms, 0 asked at 8640
+    log 1081.668 hit 55 0 ms at 9120 staff 0, green, 120 ms allowed
+    log 1081.668 hit 59 0 ms at 9120 staff 0, green, 120 ms allowed
+    log 1081.668 hit 62 0 ms at 9120 staff 0, green, 120 ms allowed
+    log 1081.668 hit 65 0 ms at 9120 staff 0, green, 120 ms allowed
+    log 1082.420 released 62 after 750 of 799 ms, 0 asked at 9120
+    log 1082.468 released 43 after 1594 of 1599 ms, 0 asked at 8640
+    log 1082.468 released 55 after 794 of 799 ms, 0 asked at 9120
+    log 1082.468 released 59 after 794 of 799 ms, 0 asked at 9120
+    log 1082.468 released 65 after 794 of 799 ms, 0 asked at 9120
+    log 1082.468 hit 50 0 ms at 9600 staff 1, green, 120 ms allowed
+    log 1082.468 hit 57 0 ms at 9600 staff 0, green, 120 ms allowed
+    log 1082.468 hit 60 0 ms at 9600 staff 0, green, 120 ms allowed
+    log 1082.468 hit 62 0 ms at 9600 staff 0, green, 120 ms allowed
+    log 1082.468 hit 66 0 ms at 9600 staff 0, green, 120 ms allowed
+82.47 playing, exercise 2, row 5 · share 996 · 0 of 0 · says Tune 23 in Dm: 98% right · on the beat on average · ± 16 ms · bar 3 of 8: A long, held 4.75 instead of 2.5 s
+    log 1083.220 released 57 after 750 of 799 ms, 0 asked at 9600
+    log 1083.220 released 60 after 750 of 799 ms, 0 asked at 9600
+    log 1083.220 released 62 after 750 of 799 ms, 0 asked at 9600
+    log 1083.220 released 66 after 750 of 799 ms, 0 asked at 9600
+    log 1083.268 hit 57 0 ms at 10080 staff 0, green, 120 ms allowed
+    log 1083.268 hit 60 0 ms at 10080 staff 0, green, 120 ms allowed
+    log 1083.268 hit 62 0 ms at 10080 staff 0, green, 120 ms allowed
+    log 1083.268 hit 66 0 ms at 10080 staff 0, green, 120 ms allowed
+    log 1084.068 released 50 after 1594 of 1599 ms, 0 asked at 9600
+    log 1084.068 released 57 after 794 of 799 ms, 0 asked at 10080
+    log 1084.068 released 60 after 794 of 799 ms, 0 asked at 10080
+    log 1084.068 released 62 after 794 of 799 ms, 0 asked at 10080
+    log 1084.068 released 66 after 794 of 799 ms, 0 asked at 10080
+    log 1084.068 hit 45 0 ms at 10560 staff 1, green, 120 ms allowed
+    log 1084.068 hit 55 0 ms at 10560 staff 0, green, 120 ms allowed
+    log 1084.068 hit 59 0 ms at 10560 staff 0, green, 120 ms allowed
+    log 1084.068 hit 61 0 ms at 10560 staff 0, green, 120 ms allowed
+    log 1084.068 hit 64 0 ms at 10560 staff 0, green, 120 ms allowed
+    log 1084.820 released 55 after 750 of 800 ms, 0 asked at 10560
+    log 1084.820 released 59 after 750 of 800 ms, 0 asked at 10560
+    log 1084.820 released 61 after 750 of 800 ms, 0 asked at 10560
+    log 1084.820 released 64 after 750 of 800 ms, 0 asked at 10560
+    log 1084.868 hit 55 0 ms at 11040 staff 0, green, 120 ms allowed
+    log 1084.868 hit 59 0 ms at 11040 staff 0, green, 120 ms allowed
+    log 1084.868 hit 61 0 ms at 11040 staff 0, green, 120 ms allowed
+    log 1084.868 hit 64 0 ms at 11040 staff 0, green, 120 ms allowed
+    log 1085.668 released 45 after 1595 of 1600 ms, 0 asked at 10560
+    log 1085.668 released 55 after 794 of 799 ms, 0 asked at 11040
+    log 1085.668 released 59 after 794 of 799 ms, 0 asked at 11040
+    log 1085.668 released 61 after 794 of 799 ms, 0 asked at 11040
+    log 1085.668 released 64 after 794 of 799 ms, 0 asked at 11040
+    log 1085.668 hit 50 0 ms at 11520 staff 1, green, 120 ms allowed
+    log 1085.668 hit 54 0 ms at 11520 staff 0, green, 120 ms allowed
+    log 1085.668 hit 57 0 ms at 11520 staff 0, green, 120 ms allowed
+    log 1085.668 hit 60 0 ms at 11520 staff 0, green, 120 ms allowed
+    log 1085.668 hit 62 0 ms at 11520 staff 0, green, 120 ms allowed
+85.67 playing, exercise 2, row 5 · share 997 · 0 of 0 · says Tune 23 in Dm: 98% right · on the beat on average · ± 16 ms · bar 3 of 8: A long, held 4.75 instead of 2.5 s
+    log 1086.420 released 54 after 750 of 799 ms, 0 asked at 11520
+    log 1086.420 released 57 after 750 of 799 ms, 0 asked at 11520
+    log 1086.420 released 60 after 750 of 799 ms, 0 asked at 11520
+    log 1086.420 released 62 after 750 of 799 ms, 0 asked at 11520
+    log 1086.468 hit 54 0 ms at 12000 staff 0, green, 120 ms allowed
+    log 1086.468 hit 57 0 ms at 12000 staff 0, green, 120 ms allowed
+    log 1086.468 hit 60 0 ms at 12000 staff 0, green, 120 ms allowed
+    log 1086.468 hit 62 0 ms at 12000 staff 0, green, 120 ms allowed
+    log 1087.220 released 62 after 750 of 799 ms, 0 asked at 12000
+    log 1087.268 released 50 after 1594 of 1599 ms, 0 asked at 11520
+    log 1087.268 released 54 after 794 of 799 ms, 0 asked at 12000
+    log 1087.268 released 57 after 794 of 799 ms, 0 asked at 12000
+    log 1087.268 released 60 after 794 of 799 ms, 0 asked at 12000
+    log 1087.268 hit 43 0 ms at 12480 staff 1, green, 120 ms allowed
+    log 1087.268 hit 53 0 ms at 12480 staff 0, green, 120 ms allowed
+    log 1087.268 hit 55 0 ms at 12480 staff 0, green, 120 ms allowed
+    log 1087.268 hit 59 0 ms at 12480 staff 0, green, 120 ms allowed
+    log 1087.268 hit 62 0 ms at 12480 staff 0, green, 120 ms allowed
+    log 1088.020 released 53 after 750 of 799 ms, 0 asked at 12480
+    log 1088.020 released 55 after 750 of 799 ms, 0 asked at 12480
+    log 1088.020 released 59 after 750 of 799 ms, 0 asked at 12480
+    log 1088.020 released 62 after 750 of 799 ms, 0 asked at 12480
+    log 1088.068 hit 53 0 ms at 12960 staff 0, green, 120 ms allowed
+    log 1088.068 hit 55 0 ms at 12960 staff 0, green, 120 ms allowed
+    log 1088.068 hit 59 0 ms at 12960 staff 0, green, 120 ms allowed
+    log 1088.068 hit 62 0 ms at 12960 staff 0, green, 120 ms allowed
+    log 1088.820 released 62 after 750 of 800 ms, 0 asked at 12960
+    log 1088.868 released 43 after 1595 of 1600 ms, 0 asked at 12480
+    log 1088.868 released 53 after 795 of 800 ms, 0 asked at 12960
+    log 1088.868 released 55 after 795 of 800 ms, 0 asked at 12960
+    log 1088.868 released 59 after 795 of 800 ms, 0 asked at 12960
+    log 1088.868 hit 38 0 ms at 13440 staff 1, green, 120 ms allowed
+    log 1088.868 hit 54 0 ms at 13440 staff 0, green, 120 ms allowed
+    log 1088.868 hit 57 0 ms at 13440 staff 0, green, 120 ms allowed
+    log 1088.868 hit 60 0 ms at 13440 staff 0, green, 120 ms allowed
+    log 1088.868 hit 62 0 ms at 13440 staff 0, green, 120 ms allowed
+    log 1089.620 released 54 after 750 of 799 ms, 0 asked at 13440
+    log 1089.620 released 57 after 750 of 799 ms, 0 asked at 13440
+    log 1089.620 released 60 after 750 of 799 ms, 0 asked at 13440
+    log 1089.620 released 62 after 750 of 799 ms, 0 asked at 13440
+    log 1089.668 hit 54 0 ms at 13920 staff 0, green, 120 ms allowed
+    log 1089.668 hit 57 0 ms at 13920 staff 0, green, 120 ms allowed
+    log 1089.668 hit 60 0 ms at 13920 staff 0, green, 120 ms allowed
+    log 1089.668 hit 62 0 ms at 13920 staff 0, green, 120 ms allowed
+    log 1090.420 released 38 after 1549 of 1599 ms, 0 asked at 13440
+    log 1090.420 released 54 after 750 of 799 ms, 0 asked at 13920
+    log 1090.420 released 57 after 750 of 799 ms, 0 asked at 13920
+    log 1090.420 released 60 after 750 of 799 ms, 0 asked at 13920
+    log 1090.420 released 62 after 750 of 799 ms, 0 asked at 13920
+    log 1090.468 hit 38 0 ms at 14400 staff 1, green, 120 ms allowed
+    log 1090.468 hit 54 0 ms at 14400 staff 0, green, 120 ms allowed
+    log 1090.468 hit 57 0 ms at 14400 staff 0, green, 120 ms allowed
+    log 1090.468 hit 60 0 ms at 14400 staff 0, green, 120 ms allowed
+    log 1090.468 hit 62 0 ms at 14400 staff 0, green, 120 ms allowed
+    log 1091.220 released 54 after 750 of 799 ms, 0 asked at 14400
+    log 1091.220 released 57 after 750 of 799 ms, 0 asked at 14400
+    log 1091.220 released 60 after 750 of 799 ms, 0 asked at 14400
+    log 1091.220 released 62 after 750 of 799 ms, 0 asked at 14400
+    log 1091.268 hit 54 0 ms at 14880 staff 0, green, 120 ms allowed
+    log 1091.268 hit 57 0 ms at 14880 staff 0, green, 120 ms allowed
+    log 1091.268 hit 60 0 ms at 14880 staff 0, green, 120 ms allowed
+    log 1091.268 hit 62 0 ms at 14880 staff 0, green, 120 ms allowed
+    log 1092.068 judged beats:symbols:made-45/3: 144 green, 0 yellow, 0 red of 144, 0 other keys; timing within 120 ms, 100 % of the way to the next note, length not judged; clean
+    log 1092.068 exercise beats:symbols:made-45/3 in D right 1.0 staves [1.0, 1.0] tempo 75
+    log 1092.068 report Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+    log 1092.068 tempo of beats:2 75.192 to 100.764: 1.0
+    log 1092.068 check-up Chords on every beat, 2 sharps 1.0: style-held harder, verdict 2
+    log 1092.068 check-up asks Gospel: fast, 4 sharps, harder; 3 answered
+    log 1092.068 tune made-45/1 for shout:4: level 6.0, 6.199 asked
+    log 1092.068 exercise shout:symbols:made-45/1 in E at 1101.744 from 0: Tune 45, Made for the tests
+E · gospel: fast · 93 quarter notes a minute · level 1.6 to read · check-up
+    log 1092.068 line 8 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1092.068 no exercise after the 4 on the page: the check-up asks no more for now; an answer decides
+    log 1092.068 13 beats counted before shout:symbols:made-45/1, 2 silent, 0 to look: it came late; set are 8 at 60 for another key
+    log 1092.068 released 38 after 1599 of 1599 ms, 0 asked at 14400
+    log 1092.068 released 54 after 799 of 799 ms, 0 asked at 14880
+    log 1092.068 released 57 after 799 of 799 ms, 0 asked at 14880
+    log 1092.068 released 60 after 799 of 799 ms, 0 asked at 14880
+    log 1092.068 released 62 after 799 of 799 ms, 0 asked at 14880
+92.07 what to do, number 4: Lead sheets: Gospel: fast | The left hand has root and fifth on the beats, the right hand the chord between them, short. Keep the bass note low, and near the one before.
+  On the page: The chord symbols over empty bars. The beginning is written out, to show the rhythm. It goes on like that. The right notes of a bar appear when the next one begins. The tune is not there: the app plays it.
+  Where the bass note lies: A symbol names no octave, but the bass has its place: low, about from C2 to G3, and under all other notes. Begin where you like there. Then stay near the note before, measured from the one that you played: after C3 comes G2 or G3, not G1, G4 or G5. A step is played as a step, C3 D3, not C3 D2; a fourth or a fifth may go up or down. A seventh, or more than an octave, is too far.
+  What the app plays: The tune and the drums.
+  What counts: All notes of each chord, in any octave, and the bass note, low and near the one before, in the rhythm of the style. The same chord at another moment is wrong. The notes with a dot are short: let go at once. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. What you play in another octave is drawn where you played it.
+  In a check-up: Nothing is explained yet: what you do not know is explained when you work on it.
+92.07 playing, exercise 3, row 6 · share 997 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+93.36 playing, exercise 3, row 6 · count 13 · share 997 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+94.00 playing, exercise 3, row 6 · count 12 · share 997 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+94.65 playing, exercise 3, row 6 · count 11 · share 997 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+95.30 playing, exercise 3, row 6 · count 10 · share 997 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+95.94 playing, exercise 3, row 6 · count 9 · share 997 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+96.58 playing, exercise 3, row 6 · count 8 · share 997 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+97.23 playing, exercise 3, row 6 · count 7 · share 997 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+97.88 playing, exercise 3, row 6 · count 6 · share 997 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+98.52 playing, exercise 3, row 6 · count 5 · share 997 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+99.16 playing, exercise 3, row 6 · count 4 · share 997 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+99.81 playing, exercise 3, row 6 · count 3 · share 997 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+100.46 playing, exercise 3, row 6 · count 2 · share 997 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+101.10 playing, exercise 3, row 6 · count 1 · share 997 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+    log 1101.348 the app plays 28 notes of shout:symbols:made-45/1 at 1101.744
+    log 1101.748 hit 40 0 ms at 0 staff 1, green, 120 ms allowed
+101.75 playing, exercise 3, row 6 · share 997 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+    log 1102.068 hit 64 0 ms at 240 staff 0, green, 120 ms allowed
+    log 1102.068 hit 68 0 ms at 240 staff 0, green, 120 ms allowed
+    log 1102.068 hit 71 0 ms at 240 staff 0, green, 120 ms allowed
+    log 1102.068 hit 74 0 ms at 240 staff 0, green, 120 ms allowed
+    log 1102.228 held too long 40 at 0 staff 1, 483 ms allowed
+    log 1102.312 held too long 64 at 240 staff 0, 241 ms allowed
+    log 1102.312 held too long 68 at 240 staff 0, 241 ms allowed
+    log 1102.312 held too long 71 at 240 staff 0, 241 ms allowed
+    log 1102.312 held too long 74 at 240 staff 0, 241 ms allowed
+    log 1102.392 released 40 after 640 of 645 ms, 0 asked at 0
+    log 1102.392 released 64 after 317 of 322 ms, 0 asked at 240
+    log 1102.392 released 68 after 317 of 322 ms, 0 asked at 240
+    log 1102.392 released 71 after 317 of 322 ms, 0 asked at 240
+    log 1102.392 released 74 after 317 of 322 ms, 0 asked at 240
+    log 1102.392 hit 47 0 ms at 480 staff 1, green, 120 ms allowed
+    log 1102.712 hit 64 0 ms at 720 staff 0, green, 120 ms allowed
+    log 1102.712 hit 68 0 ms at 720 staff 0, green, 120 ms allowed
+    log 1102.712 hit 71 0 ms at 720 staff 0, green, 120 ms allowed
+    log 1102.712 hit 74 0 ms at 720 staff 0, green, 120 ms allowed
+    log 1102.876 held too long 47 at 480 staff 1, 483 ms allowed
+    log 1102.956 held too long 64 at 720 staff 0, 241 ms allowed
+    log 1102.956 held too long 68 at 720 staff 0, 241 ms allowed
+    log 1102.956 held too long 71 at 720 staff 0, 241 ms allowed
+    log 1102.956 held too long 74 at 720 staff 0, 241 ms allowed
+    log 1103.036 released 47 after 640 of 645 ms, 0 asked at 480
+    log 1103.036 released 64 after 317 of 322 ms, 0 asked at 720
+    log 1103.036 released 68 after 317 of 322 ms, 0 asked at 720
+    log 1103.036 released 71 after 317 of 322 ms, 0 asked at 720
+    log 1103.036 released 74 after 317 of 322 ms, 0 asked at 720
+    log 1103.036 hit 45 0 ms at 960 staff 1, green, 120 ms allowed
+    log 1103.360 hit 64 0 ms at 1200 staff 0, green, 120 ms allowed
+    log 1103.360 hit 67 0 ms at 1200 staff 0, green, 120 ms allowed
+    log 1103.360 hit 69 0 ms at 1200 staff 0, green, 120 ms allowed
+    log 1103.360 hit 73 0 ms at 1200 staff 0, green, 120 ms allowed
+    log 1103.520 held too long 45 at 960 staff 1, 483 ms allowed
+    log 1103.600 held too long 64 at 1200 staff 0, 241 ms allowed
+    log 1103.600 held too long 67 at 1200 staff 0, 241 ms allowed
+    log 1103.600 held too long 69 at 1200 staff 0, 241 ms allowed
+    log 1103.600 held too long 73 at 1200 staff 0, 241 ms allowed
+    log 1103.680 released 45 after 640 of 645 ms, 0 asked at 960
+    log 1103.680 released 64 after 317 of 322 ms, 0 asked at 1200
+    log 1103.680 released 67 after 317 of 322 ms, 0 asked at 1200
+    log 1103.680 released 69 after 317 of 322 ms, 0 asked at 1200
+    log 1103.680 released 73 after 317 of 322 ms, 0 asked at 1200
+    log 1103.680 hit 52 0 ms at 1440 staff 1, green, 120 ms allowed
+    log 1104.004 hit 64 0 ms at 1680 staff 0, green, 120 ms allowed
+    log 1104.004 hit 67 0 ms at 1680 staff 0, green, 120 ms allowed
+    log 1104.004 hit 69 0 ms at 1680 staff 0, green, 120 ms allowed
+    log 1104.004 hit 73 0 ms at 1680 staff 0, green, 120 ms allowed
+    log 1104.164 held too long 52 at 1440 staff 1, 483 ms allowed
+    log 1104.248 held too long 64 at 1680 staff 0, 241 ms allowed
+    log 1104.248 held too long 67 at 1680 staff 0, 241 ms allowed
+    log 1104.248 held too long 69 at 1680 staff 0, 241 ms allowed
+    log 1104.248 held too long 73 at 1680 staff 0, 241 ms allowed
+    log 1104.328 released 52 after 640 of 645 ms, 0 asked at 1440
+    log 1104.328 released 64 after 317 of 322 ms, 0 asked at 1680
+    log 1104.328 released 67 after 317 of 322 ms, 0 asked at 1680
+    log 1104.328 released 69 after 317 of 322 ms, 0 asked at 1680
+    log 1104.328 released 73 after 317 of 322 ms, 0 asked at 1680
+    log 1104.328 hit 44 0 ms at 1920 staff 1, green, 120 ms allowed
+104.33 playing, exercise 3, row 6 · share 948 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+    log 1104.648 hit 64 0 ms at 2160 staff 0, green, 120 ms allowed
+    log 1104.648 hit 68 0 ms at 2160 staff 0, green, 120 ms allowed
+    log 1104.648 hit 71 0 ms at 2160 staff 0, green, 120 ms allowed
+    log 1104.648 hit 74 0 ms at 2160 staff 0, green, 120 ms allowed
+    log 1104.812 held too long 44 at 1920 staff 1, 483 ms allowed
+    log 1104.892 held too long 64 at 2160 staff 0, 241 ms allowed
+    log 1104.892 held too long 68 at 2160 staff 0, 241 ms allowed
+    log 1104.892 held too long 71 at 2160 staff 0, 241 ms allowed
+    log 1104.892 held too long 74 at 2160 staff 0, 241 ms allowed
+    log 1104.972 released 44 after 640 of 645 ms, 0 asked at 1920
+    log 1104.972 released 64 after 317 of 322 ms, 0 asked at 2160
+    log 1104.972 released 68 after 317 of 322 ms, 0 asked at 2160
+    log 1104.972 released 71 after 317 of 322 ms, 0 asked at 2160
+    log 1104.972 released 74 after 317 of 322 ms, 0 asked at 2160
+    log 1104.972 hit 50 0 ms at 2400 staff 1, green, 120 ms allowed
+    log 1105.296 hit 64 0 ms at 2640 staff 0, green, 120 ms allowed
+    log 1105.296 hit 68 0 ms at 2640 staff 0, green, 120 ms allowed
+    log 1105.296 hit 71 0 ms at 2640 staff 0, green, 120 ms allowed
+    log 1105.296 hit 74 0 ms at 2640 staff 0, green, 120 ms allowed
+    log 1105.456 held too long 50 at 2400 staff 1, 483 ms allowed
+    log 1105.536 held too long 64 at 2640 staff 0, 241 ms allowed
+    log 1105.536 held too long 68 at 2640 staff 0, 241 ms allowed
+    log 1105.536 held too long 71 at 2640 staff 0, 241 ms allowed
+    log 1105.536 held too long 74 at 2640 staff 0, 241 ms allowed
+    log 1105.616 released 50 after 640 of 645 ms, 0 asked at 2400
+    log 1105.616 released 64 after 317 of 322 ms, 0 asked at 2640
+    log 1105.616 released 68 after 317 of 322 ms, 0 asked at 2640
+    log 1105.616 released 71 after 317 of 322 ms, 0 asked at 2640
+    log 1105.616 released 74 after 317 of 322 ms, 0 asked at 2640
+    log 1105.616 hit 47 0 ms at 2880 staff 1, green, 120 ms allowed
+    log 1105.940 hit 63 0 ms at 3120 staff 0, green, 120 ms allowed
+    log 1105.940 hit 66 0 ms at 3120 staff 0, green, 120 ms allowed
+    log 1105.940 hit 69 0 ms at 3120 staff 0, green, 120 ms allowed
+    log 1105.940 hit 73 0 ms at 3120 staff 0, green, 120 ms allowed
+    log 1106.100 held too long 47 at 2880 staff 1, 483 ms allowed
+    log 1106.180 held too long 63 at 3120 staff 0, 241 ms allowed
+    log 1106.180 held too long 66 at 3120 staff 0, 241 ms allowed
+    log 1106.180 held too long 69 at 3120 staff 0, 241 ms allowed
+    log 1106.180 held too long 73 at 3120 staff 0, 241 ms allowed
+    log 1106.264 released 47 after 640 of 645 ms, 0 asked at 2880
+    log 1106.264 released 63 after 317 of 322 ms, 0 asked at 3120
+    log 1106.264 released 66 after 317 of 322 ms, 0 asked at 3120
+    log 1106.264 released 69 after 317 of 322 ms, 0 asked at 3120
+    log 1106.264 released 73 after 317 of 322 ms, 0 asked at 3120
+    log 1106.264 hit 54 0 ms at 3360 staff 1, green, 120 ms allowed
+    log 1106.584 hit 63 0 ms at 3600 staff 0, green, 120 ms allowed
+    log 1106.584 hit 66 0 ms at 3600 staff 0, green, 120 ms allowed
+    log 1106.584 hit 69 0 ms at 3600 staff 0, green, 120 ms allowed
+    log 1106.584 hit 73 0 ms at 3600 staff 0, green, 120 ms allowed
+    log 1106.748 held too long 54 at 3360 staff 1, 483 ms allowed
+    log 1106.828 held too long 63 at 3600 staff 0, 241 ms allowed
+    log 1106.828 held too long 66 at 3600 staff 0, 241 ms allowed
+    log 1106.828 held too long 69 at 3600 staff 0, 241 ms allowed
+    log 1106.828 held too long 73 at 3600 staff 0, 241 ms allowed
+    log 1106.908 released 54 after 640 of 645 ms, 0 asked at 3360
+    log 1106.908 released 63 after 317 of 322 ms, 0 asked at 3600
+    log 1106.908 released 66 after 317 of 322 ms, 0 asked at 3600
+    log 1106.908 released 69 after 317 of 322 ms, 0 asked at 3600
+    log 1106.908 released 73 after 317 of 322 ms, 0 asked at 3600
+    log 1106.908 hit 40 0 ms at 3840 staff 1, green, 120 ms allowed
+106.91 playing, exercise 3, row 6 · share 908 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+    log 1107.228 hit 62 0 ms at 4080 staff 0, green, 120 ms allowed
+    log 1107.228 hit 64 0 ms at 4080 staff 0, green, 120 ms allowed
+    log 1107.228 hit 68 0 ms at 4080 staff 0, green, 120 ms allowed
+    log 1107.228 hit 71 0 ms at 4080 staff 0, green, 120 ms allowed
+    log 1107.392 held too long 40 at 3840 staff 1, 483 ms allowed
+    log 1107.472 held too long 62 at 4080 staff 0, 241 ms allowed
+    log 1107.472 held too long 64 at 4080 staff 0, 241 ms allowed
+    log 1107.472 held too long 68 at 4080 staff 0, 241 ms allowed
+    log 1107.472 held too long 71 at 4080 staff 0, 241 ms allowed
+    log 1107.552 released 40 after 640 of 645 ms, 0 asked at 3840
+    log 1107.552 released 62 after 317 of 322 ms, 0 asked at 4080
+    log 1107.552 released 64 after 317 of 322 ms, 0 asked at 4080
+    log 1107.552 released 68 after 317 of 322 ms, 0 asked at 4080
+    log 1107.552 released 71 after 317 of 322 ms, 0 asked at 4080
+    log 1107.552 hit 47 0 ms at 4320 staff 1, green, 120 ms allowed
+    log 1107.876 hit 62 0 ms at 4560 staff 0, green, 120 ms allowed
+    log 1107.876 hit 64 0 ms at 4560 staff 0, green, 120 ms allowed
+    log 1107.876 hit 68 0 ms at 4560 staff 0, green, 120 ms allowed
+    log 1107.876 hit 71 0 ms at 4560 staff 0, green, 120 ms allowed
+    log 1108.036 held too long 47 at 4320 staff 1, 483 ms allowed
+    log 1108.116 held too long 62 at 4560 staff 0, 241 ms allowed
+    log 1108.116 held too long 64 at 4560 staff 0, 241 ms allowed
+    log 1108.116 held too long 68 at 4560 staff 0, 241 ms allowed
+    log 1108.116 held too long 71 at 4560 staff 0, 241 ms allowed
+    log 1108.196 released 47 after 640 of 645 ms, 0 asked at 4320
+    log 1108.196 released 62 after 317 of 322 ms, 0 asked at 4560
+    log 1108.196 released 64 after 317 of 322 ms, 0 asked at 4560
+    log 1108.196 released 68 after 317 of 322 ms, 0 asked at 4560
+    log 1108.196 released 71 after 317 of 322 ms, 0 asked at 4560
+    log 1108.196 hit 45 0 ms at 4800 staff 1, green, 120 ms allowed
+    log 1108.520 hit 61 0 ms at 5040 staff 0, green, 120 ms allowed
+    log 1108.520 hit 64 0 ms at 5040 staff 0, green, 120 ms allowed
+    log 1108.520 hit 67 0 ms at 5040 staff 0, green, 120 ms allowed
+    log 1108.520 hit 69 0 ms at 5040 staff 0, green, 120 ms allowed
+    log 1108.680 held too long 45 at 4800 staff 1, 483 ms allowed
+    log 1108.764 held too long 61 at 5040 staff 0, 241 ms allowed
+    log 1108.764 held too long 64 at 5040 staff 0, 241 ms allowed
+    log 1108.764 held too long 67 at 5040 staff 0, 241 ms allowed
+    log 1108.764 held too long 69 at 5040 staff 0, 241 ms allowed
+    log 1108.844 released 45 after 640 of 645 ms, 0 asked at 4800
+    log 1108.844 released 61 after 317 of 322 ms, 0 asked at 5040
+    log 1108.844 released 64 after 317 of 322 ms, 0 asked at 5040
+    log 1108.844 released 67 after 317 of 322 ms, 0 asked at 5040
+    log 1108.844 released 69 after 317 of 322 ms, 0 asked at 5040
+    log 1108.844 hit 52 0 ms at 5280 staff 1, green, 120 ms allowed
+    log 1109.164 hit 61 0 ms at 5520 staff 0, green, 120 ms allowed
+    log 1109.164 hit 64 0 ms at 5520 staff 0, green, 120 ms allowed
+    log 1109.164 hit 67 0 ms at 5520 staff 0, green, 120 ms allowed
+    log 1109.164 hit 69 0 ms at 5520 staff 0, green, 120 ms allowed
+    log 1109.328 held too long 52 at 5280 staff 1, 483 ms allowed
+    log 1109.408 held too long 61 at 5520 staff 0, 241 ms allowed
+    log 1109.408 held too long 64 at 5520 staff 0, 241 ms allowed
+    log 1109.408 held too long 67 at 5520 staff 0, 241 ms allowed
+    log 1109.408 held too long 69 at 5520 staff 0, 241 ms allowed
+    log 1109.488 released 52 after 640 of 645 ms, 0 asked at 5280
+    log 1109.488 released 61 after 317 of 322 ms, 0 asked at 5520
+    log 1109.488 released 64 after 317 of 322 ms, 0 asked at 5520
+    log 1109.488 released 67 after 317 of 322 ms, 0 asked at 5520
+    log 1109.488 released 69 after 317 of 322 ms, 0 asked at 5520
+    log 1109.488 hit 40 0 ms at 5760 staff 1, green, 120 ms allowed
+109.49 playing, exercise 3, row 6 · share 874 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+    log 1109.812 hit 62 0 ms at 6000 staff 0, green, 120 ms allowed
+    log 1109.812 hit 64 0 ms at 6000 staff 0, green, 120 ms allowed
+    log 1109.812 hit 68 0 ms at 6000 staff 0, green, 120 ms allowed
+    log 1109.812 hit 71 0 ms at 6000 staff 0, green, 120 ms allowed
+    log 1109.972 held too long 40 at 5760 staff 1, 483 ms allowed
+    log 1110.052 held too long 62 at 6000 staff 0, 241 ms allowed
+    log 1110.052 held too long 64 at 6000 staff 0, 241 ms allowed
+    log 1110.052 held too long 68 at 6000 staff 0, 241 ms allowed
+    log 1110.052 held too long 71 at 6000 staff 0, 241 ms allowed
+    log 1110.132 released 40 after 640 of 645 ms, 0 asked at 5760
+    log 1110.132 released 62 after 317 of 322 ms, 0 asked at 6000
+    log 1110.132 released 64 after 317 of 322 ms, 0 asked at 6000
+    log 1110.132 released 68 after 317 of 322 ms, 0 asked at 6000
+    log 1110.132 released 71 after 317 of 322 ms, 0 asked at 6000
+    log 1110.132 hit 47 0 ms at 6240 staff 1, green, 120 ms allowed
+    log 1110.456 hit 62 0 ms at 6480 staff 0, green, 120 ms allowed
+    log 1110.456 hit 64 0 ms at 6480 staff 0, green, 120 ms allowed
+    log 1110.456 hit 68 0 ms at 6480 staff 0, green, 120 ms allowed
+    log 1110.456 hit 71 0 ms at 6480 staff 0, green, 120 ms allowed
+    log 1110.616 held too long 47 at 6240 staff 1, 483 ms allowed
+    log 1110.696 held too long 62 at 6480 staff 0, 241 ms allowed
+    log 1110.696 held too long 64 at 6480 staff 0, 241 ms allowed
+    log 1110.696 held too long 68 at 6480 staff 0, 241 ms allowed
+    log 1110.696 held too long 71 at 6480 staff 0, 241 ms allowed
+    log 1110.780 released 47 after 640 of 645 ms, 0 asked at 6240
+    log 1110.780 released 62 after 317 of 322 ms, 0 asked at 6480
+    log 1110.780 released 64 after 317 of 322 ms, 0 asked at 6480
+    log 1110.780 released 68 after 317 of 322 ms, 0 asked at 6480
+    log 1110.780 released 71 after 317 of 322 ms, 0 asked at 6480
+    log 1110.780 hit 39 0 ms at 6720 staff 1, green, 120 ms allowed
+    log 1111.100 hit 63 0 ms at 6960 staff 0, green, 120 ms allowed
+    log 1111.100 hit 66 0 ms at 6960 staff 0, green, 120 ms allowed
+    log 1111.100 hit 69 0 ms at 6960 staff 0, green, 120 ms allowed
+    log 1111.100 hit 73 0 ms at 6960 staff 0, green, 120 ms allowed
+    log 1111.264 held too long 39 at 6720 staff 1, 483 ms allowed
+    log 1111.344 held too long 63 at 6960 staff 0, 241 ms allowed
+    log 1111.344 held too long 66 at 6960 staff 0, 241 ms allowed
+    log 1111.344 held too long 69 at 6960 staff 0, 241 ms allowed
+    log 1111.344 held too long 73 at 6960 staff 0, 241 ms allowed
+    log 1111.424 released 39 after 640 of 645 ms, 0 asked at 6720
+    log 1111.424 released 63 after 317 of 322 ms, 0 asked at 6960
+    log 1111.424 released 66 after 317 of 322 ms, 0 asked at 6960
+    log 1111.424 released 69 after 317 of 322 ms, 0 asked at 6960
+    log 1111.424 released 73 after 317 of 322 ms, 0 asked at 6960
+    log 1111.424 hit 45 0 ms at 7200 staff 1, green, 120 ms allowed
+    log 1111.748 hit 63 0 ms at 7440 staff 0, green, 120 ms allowed
+    log 1111.748 hit 66 0 ms at 7440 staff 0, green, 120 ms allowed
+    log 1111.748 hit 69 0 ms at 7440 staff 0, green, 120 ms allowed
+    log 1111.748 hit 73 0 ms at 7440 staff 0, green, 120 ms allowed
+    log 1111.908 held too long 45 at 7200 staff 1, 483 ms allowed
+    log 1111.988 held too long 63 at 7440 staff 0, 241 ms allowed
+    log 1111.988 held too long 66 at 7440 staff 0, 241 ms allowed
+    log 1111.988 held too long 69 at 7440 staff 0, 241 ms allowed
+    log 1111.988 held too long 73 at 7440 staff 0, 241 ms allowed
+    log 1112.068 released 45 after 640 of 645 ms, 0 asked at 7200
+    log 1112.068 released 63 after 317 of 322 ms, 0 asked at 7440
+    log 1112.068 released 66 after 317 of 322 ms, 0 asked at 7440
+    log 1112.068 released 69 after 317 of 322 ms, 0 asked at 7440
+    log 1112.068 released 73 after 317 of 322 ms, 0 asked at 7440
+    log 1112.068 hit 40 0 ms at 7680 staff 1, green, 120 ms allowed
+112.07 playing, exercise 3, row 6 · share 845 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+112.07 playing, exercise 3, row 7 · share 845 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+    log 1112.392 hit 62 0 ms at 7920 staff 0, green, 120 ms allowed
+    log 1112.392 hit 64 0 ms at 7920 staff 0, green, 120 ms allowed
+    log 1112.392 hit 68 0 ms at 7920 staff 0, green, 120 ms allowed
+    log 1112.392 hit 71 0 ms at 7920 staff 0, green, 120 ms allowed
+    log 1112.552 held too long 40 at 7680 staff 1, 483 ms allowed
+    log 1112.632 held too long 62 at 7920 staff 0, 241 ms allowed
+    log 1112.632 held too long 64 at 7920 staff 0, 241 ms allowed
+    log 1112.632 held too long 68 at 7920 staff 0, 241 ms allowed
+    log 1112.632 held too long 71 at 7920 staff 0, 241 ms allowed
+    log 1112.712 released 40 after 640 of 645 ms, 0 asked at 7680
+    log 1112.712 released 62 after 317 of 322 ms, 0 asked at 7920
+    log 1112.712 released 64 after 317 of 322 ms, 0 asked at 7920
+    log 1112.712 released 68 after 317 of 322 ms, 0 asked at 7920
+    log 1112.712 released 71 after 317 of 322 ms, 0 asked at 7920
+    log 1112.712 hit 47 0 ms at 8160 staff 1, green, 120 ms allowed
+    log 1113.036 hit 62 0 ms at 8400 staff 0, green, 120 ms allowed
+    log 1113.036 hit 64 0 ms at 8400 staff 0, green, 120 ms allowed
+    log 1113.036 hit 68 0 ms at 8400 staff 0, green, 120 ms allowed
+    log 1113.036 hit 71 0 ms at 8400 staff 0, green, 120 ms allowed
+    log 1113.196 held too long 47 at 8160 staff 1, 483 ms allowed
+    log 1113.280 held too long 62 at 8400 staff 0, 241 ms allowed
+    log 1113.280 held too long 64 at 8400 staff 0, 241 ms allowed
+    log 1113.280 held too long 68 at 8400 staff 0, 241 ms allowed
+    log 1113.280 held too long 71 at 8400 staff 0, 241 ms allowed
+    log 1113.360 released 47 after 640 of 645 ms, 0 asked at 8160
+    log 1113.360 released 62 after 317 of 322 ms, 0 asked at 8400
+    log 1113.360 released 64 after 317 of 322 ms, 0 asked at 8400
+    log 1113.360 released 68 after 317 of 322 ms, 0 asked at 8400
+    log 1113.360 released 71 after 317 of 322 ms, 0 asked at 8400
+    log 1113.360 hit 45 0 ms at 8640 staff 1, green, 120 ms allowed
+    log 1113.680 hit 61 0 ms at 8880 staff 0, green, 120 ms allowed
+    log 1113.680 hit 64 0 ms at 8880 staff 0, green, 120 ms allowed
+    log 1113.680 hit 67 0 ms at 8880 staff 0, green, 120 ms allowed
+    log 1113.680 hit 69 0 ms at 8880 staff 0, green, 120 ms allowed
+    log 1113.844 held too long 45 at 8640 staff 1, 483 ms allowed
+    log 1113.924 held too long 61 at 8880 staff 0, 241 ms allowed
+    log 1113.924 held too long 64 at 8880 staff 0, 241 ms allowed
+    log 1113.924 held too long 67 at 8880 staff 0, 241 ms allowed
+    log 1113.924 held too long 69 at 8880 staff 0, 241 ms allowed
+    log 1114.004 released 45 after 640 of 645 ms, 0 asked at 8640
+    log 1114.004 released 61 after 317 of 322 ms, 0 asked at 8880
+    log 1114.004 released 64 after 317 of 322 ms, 0 asked at 8880
+    log 1114.004 released 67 after 317 of 322 ms, 0 asked at 8880
+    log 1114.004 released 69 after 317 of 322 ms, 0 asked at 8880
+    log 1114.004 hit 52 0 ms at 9120 staff 1, green, 120 ms allowed
+    log 1114.328 hit 61 0 ms at 9360 staff 0, green, 120 ms allowed
+    log 1114.328 hit 64 0 ms at 9360 staff 0, green, 120 ms allowed
+    log 1114.328 hit 67 0 ms at 9360 staff 0, green, 120 ms allowed
+    log 1114.328 hit 69 0 ms at 9360 staff 0, green, 120 ms allowed
+    log 1114.488 held too long 52 at 9120 staff 1, 483 ms allowed
+    log 1114.568 held too long 61 at 9360 staff 0, 241 ms allowed
+    log 1114.568 held too long 64 at 9360 staff 0, 241 ms allowed
+    log 1114.568 held too long 67 at 9360 staff 0, 241 ms allowed
+    log 1114.568 held too long 69 at 9360 staff 0, 241 ms allowed
+    log 1114.648 released 52 after 640 of 645 ms, 0 asked at 9120
+    log 1114.648 released 61 after 317 of 322 ms, 0 asked at 9360
+    log 1114.648 released 64 after 317 of 322 ms, 0 asked at 9360
+    log 1114.648 released 67 after 317 of 322 ms, 0 asked at 9360
+    log 1114.648 released 69 after 317 of 322 ms, 0 asked at 9360
+    log 1114.648 hit 40 0 ms at 9600 staff 1, green, 120 ms allowed
+114.65 playing, exercise 3, row 7 · share 821 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+    log 1114.972 hit 62 0 ms at 9840 staff 0, green, 120 ms allowed
+    log 1114.972 hit 64 0 ms at 9840 staff 0, green, 120 ms allowed
+    log 1114.972 hit 68 0 ms at 9840 staff 0, green, 120 ms allowed
+    log 1114.972 hit 71 0 ms at 9840 staff 0, green, 120 ms allowed
+    log 1115.132 held too long 40 at 9600 staff 1, 483 ms allowed
+    log 1115.212 held too long 62 at 9840 staff 0, 241 ms allowed
+    log 1115.212 held too long 64 at 9840 staff 0, 241 ms allowed
+    log 1115.212 held too long 68 at 9840 staff 0, 241 ms allowed
+    log 1115.212 held too long 71 at 9840 staff 0, 241 ms allowed
+    log 1115.296 released 40 after 640 of 645 ms, 0 asked at 9600
+    log 1115.296 released 62 after 317 of 322 ms, 0 asked at 9840
+    log 1115.296 released 64 after 317 of 322 ms, 0 asked at 9840
+    log 1115.296 released 68 after 317 of 322 ms, 0 asked at 9840
+    log 1115.296 released 71 after 317 of 322 ms, 0 asked at 9840
+    log 1115.296 hit 47 0 ms at 10080 staff 1, green, 120 ms allowed
+    log 1115.616 hit 62 0 ms at 10320 staff 0, green, 120 ms allowed
+    log 1115.616 hit 64 0 ms at 10320 staff 0, green, 120 ms allowed
+    log 1115.616 hit 68 0 ms at 10320 staff 0, green, 120 ms allowed
+    log 1115.616 hit 71 0 ms at 10320 staff 0, green, 120 ms allowed
+    log 1115.780 held too long 47 at 10080 staff 1, 483 ms allowed
+    log 1115.860 held too long 62 at 10320 staff 0, 241 ms allowed
+    log 1115.860 held too long 64 at 10320 staff 0, 241 ms allowed
+    log 1115.860 held too long 68 at 10320 staff 0, 241 ms allowed
+    log 1115.860 held too long 71 at 10320 staff 0, 241 ms allowed
+    log 1115.888 released 47 after 595 of 645 ms, 0 asked at 10080
+    log 1115.940 released 62 after 317 of 322 ms, 0 asked at 10320
+    log 1115.940 released 64 after 317 of 322 ms, 0 asked at 10320
+    log 1115.940 released 68 after 317 of 322 ms, 0 asked at 10320
+    log 1115.940 released 71 after 317 of 322 ms, 0 asked at 10320
+    log 1115.940 hit 47 0 ms at 10560 staff 1, green, 120 ms allowed
+    log 1116.264 hit 61 0 ms at 10800 staff 0, green, 120 ms allowed
+    log 1116.264 hit 63 0 ms at 10800 staff 0, green, 120 ms allowed
+    log 1116.264 hit 66 0 ms at 10800 staff 0, green, 120 ms allowed
+    log 1116.264 hit 69 0 ms at 10800 staff 0, green, 120 ms allowed
+    log 1116.424 held too long 47 at 10560 staff 1, 483 ms allowed
+    log 1116.504 held too long 61 at 10800 staff 0, 241 ms allowed
+    log 1116.504 held too long 63 at 10800 staff 0, 241 ms allowed
+    log 1116.504 held too long 66 at 10800 staff 0, 241 ms allowed
+    log 1116.504 held too long 69 at 10800 staff 0, 241 ms allowed
+    log 1116.584 released 47 after 640 of 645 ms, 0 asked at 10560
+    log 1116.584 released 61 after 317 of 322 ms, 0 asked at 10800
+    log 1116.584 released 63 after 317 of 322 ms, 0 asked at 10800
+    log 1116.584 released 66 after 317 of 322 ms, 0 asked at 10800
+    log 1116.584 released 69 after 317 of 322 ms, 0 asked at 10800
+    log 1116.584 hit 54 0 ms at 11040 staff 1, green, 120 ms allowed
+    log 1116.908 hit 61 0 ms at 11280 staff 0, green, 120 ms allowed
+    log 1116.908 hit 63 0 ms at 11280 staff 0, green, 120 ms allowed
+    log 1116.908 hit 66 0 ms at 11280 staff 0, green, 120 ms allowed
+    log 1116.908 hit 69 0 ms at 11280 staff 0, green, 120 ms allowed
+    log 1117.068 held too long 54 at 11040 staff 1, 483 ms allowed
+    log 1117.148 held too long 61 at 11280 staff 0, 241 ms allowed
+    log 1117.148 held too long 63 at 11280 staff 0, 241 ms allowed
+    log 1117.148 held too long 66 at 11280 staff 0, 241 ms allowed
+    log 1117.148 held too long 69 at 11280 staff 0, 241 ms allowed
+    log 1117.228 released 54 after 640 of 645 ms, 0 asked at 11040
+    log 1117.228 released 61 after 317 of 322 ms, 0 asked at 11280
+    log 1117.228 released 63 after 317 of 322 ms, 0 asked at 11280
+    log 1117.228 released 66 after 317 of 322 ms, 0 asked at 11280
+    log 1117.228 released 69 after 317 of 322 ms, 0 asked at 11280
+    log 1117.228 hit 44 0 ms at 11520 staff 1, green, 120 ms allowed
+117.23 playing, exercise 3, row 7 · share 800 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+    log 1117.552 hit 59 0 ms at 11760 staff 0, green, 120 ms allowed
+    log 1117.552 hit 62 0 ms at 11760 staff 0, green, 120 ms allowed
+    log 1117.552 hit 64 0 ms at 11760 staff 0, green, 120 ms allowed
+    log 1117.552 hit 68 0 ms at 11760 staff 0, green, 120 ms allowed
+    log 1117.712 held too long 44 at 11520 staff 1, 483 ms allowed
+    log 1117.796 held too long 59 at 11760 staff 0, 241 ms allowed
+    log 1117.796 held too long 62 at 11760 staff 0, 241 ms allowed
+    log 1117.796 held too long 64 at 11760 staff 0, 241 ms allowed
+    log 1117.796 held too long 68 at 11760 staff 0, 241 ms allowed
+    log 1117.876 released 44 after 640 of 645 ms, 0 asked at 11520
+    log 1117.876 released 59 after 317 of 322 ms, 0 asked at 11760
+    log 1117.876 released 62 after 317 of 322 ms, 0 asked at 11760
+    log 1117.876 released 64 after 317 of 322 ms, 0 asked at 11760
+    log 1117.876 released 68 after 317 of 322 ms, 0 asked at 11760
+    log 1117.876 hit 50 0 ms at 12000 staff 1, green, 120 ms allowed
+    log 1118.196 hit 59 0 ms at 12240 staff 0, green, 120 ms allowed
+    log 1118.196 hit 62 0 ms at 12240 staff 0, green, 120 ms allowed
+    log 1118.196 hit 64 0 ms at 12240 staff 0, green, 120 ms allowed
+    log 1118.196 hit 68 0 ms at 12240 staff 0, green, 120 ms allowed
+    log 1118.360 held too long 50 at 12000 staff 1, 483 ms allowed
+    log 1118.440 held too long 59 at 12240 staff 0, 241 ms allowed
+    log 1118.440 held too long 62 at 12240 staff 0, 241 ms allowed
+    log 1118.440 held too long 64 at 12240 staff 0, 241 ms allowed
+    log 1118.440 held too long 68 at 12240 staff 0, 241 ms allowed
+    log 1118.520 released 50 after 640 of 645 ms, 0 asked at 12000
+    log 1118.520 released 59 after 317 of 322 ms, 0 asked at 12240
+    log 1118.520 released 62 after 317 of 322 ms, 0 asked at 12240
+    log 1118.520 released 64 after 317 of 322 ms, 0 asked at 12240
+    log 1118.520 released 68 after 317 of 322 ms, 0 asked at 12240
+    log 1118.520 hit 45 0 ms at 12480 staff 1, green, 120 ms allowed
+    log 1118.844 hit 57 0 ms at 12720 staff 0, green, 120 ms allowed
+    log 1118.844 hit 61 0 ms at 12720 staff 0, green, 120 ms allowed
+    log 1118.844 hit 64 0 ms at 12720 staff 0, green, 120 ms allowed
+    log 1118.844 hit 67 0 ms at 12720 staff 0, green, 120 ms allowed
+    log 1119.004 held too long 45 at 12480 staff 1, 483 ms allowed
+    log 1119.084 held too long 57 at 12720 staff 0, 241 ms allowed
+    log 1119.084 held too long 61 at 12720 staff 0, 241 ms allowed
+    log 1119.084 held too long 64 at 12720 staff 0, 241 ms allowed
+    log 1119.084 held too long 67 at 12720 staff 0, 241 ms allowed
+    log 1119.164 released 45 after 640 of 645 ms, 0 asked at 12480
+    log 1119.164 released 57 after 317 of 322 ms, 0 asked at 12720
+    log 1119.164 released 61 after 317 of 322 ms, 0 asked at 12720
+    log 1119.164 released 64 after 317 of 322 ms, 0 asked at 12720
+    log 1119.164 released 67 after 317 of 322 ms, 0 asked at 12720
+    log 1119.164 hit 52 0 ms at 12960 staff 1, green, 120 ms allowed
+    log 1119.488 hit 57 0 ms at 13200 staff 0, green, 120 ms allowed
+    log 1119.488 hit 61 0 ms at 13200 staff 0, green, 120 ms allowed
+    log 1119.488 hit 64 0 ms at 13200 staff 0, green, 120 ms allowed
+    log 1119.488 hit 67 0 ms at 13200 staff 0, green, 120 ms allowed
+    log 1119.648 held too long 52 at 12960 staff 1, 483 ms allowed
+    log 1119.728 held too long 57 at 13200 staff 0, 241 ms allowed
+    log 1119.728 held too long 61 at 13200 staff 0, 241 ms allowed
+    log 1119.728 held too long 64 at 13200 staff 0, 241 ms allowed
+    log 1119.728 held too long 67 at 13200 staff 0, 241 ms allowed
+    log 1119.812 released 52 after 640 of 645 ms, 0 asked at 12960
+    log 1119.812 released 57 after 317 of 322 ms, 0 asked at 13200
+    log 1119.812 released 61 after 317 of 322 ms, 0 asked at 13200
+    log 1119.812 released 64 after 317 of 322 ms, 0 asked at 13200
+    log 1119.812 released 67 after 317 of 322 ms, 0 asked at 13200
+    log 1119.812 hit 44 0 ms at 13440 staff 1, green, 120 ms allowed
+119.81 playing, exercise 3, row 7 · share 781 · 0 of 0 · says Tune 45 in D: 100% right · on the beat on average · ± 0 ms
+    log 1120.132 hit 59 0 ms at 13680 staff 0, green, 120 ms allowed
+    log 1120.132 hit 62 0 ms at 13680 staff 0, green, 120 ms allowed
+    log 1120.132 hit 64 0 ms at 13680 staff 0, green, 120 ms allowed
+    log 1120.132 hit 68 0 ms at 13680 staff 0, green, 120 ms allowed
+    log 1120.296 held too long 44 at 13440 staff 1, 483 ms allowed
+    log 1120.376 held too long 59 at 13680 staff 0, 241 ms allowed
+    log 1120.376 held too long 62 at 13680 staff 0, 241 ms allowed
+    log 1120.376 held too long 64 at 13680 staff 0, 241 ms allowed
+    log 1120.376 held too long 68 at 13680 staff 0, 241 ms allowed
+    log 1120.456 released 44 after 640 of 645 ms, 0 asked at 13440
+    log 1120.456 released 59 after 317 of 322 ms, 0 asked at 13680
+    log 1120.456 released 62 after 317 of 322 ms, 0 asked at 13680
+    log 1120.456 released 64 after 317 of 322 ms, 0 asked at 13680
+    log 1120.456 released 68 after 317 of 322 ms, 0 asked at 13680
+    log 1120.456 hit 50 0 ms at 13920 staff 1, green, 120 ms allowed
+    log 1120.780 hit 59 0 ms at 14160 staff 0, green, 120 ms allowed
+    log 1120.780 hit 62 0 ms at 14160 staff 0, green, 120 ms allowed
+    log 1120.780 hit 64 0 ms at 14160 staff 0, green, 120 ms allowed
+    log 1120.780 hit 68 0 ms at 14160 staff 0, green, 120 ms allowed
+    log 1120.940 held too long 50 at 13920 staff 1, 483 ms allowed
+    log 1121.020 held too long 59 at 14160 staff 0, 241 ms allowed
+    log 1121.020 held too long 62 at 14160 staff 0, 241 ms allowed
+    log 1121.020 held too long 64 at 14160 staff 0, 241 ms allowed
+    log 1121.020 held too long 68 at 14160 staff 0, 241 ms allowed
+    log 1121.100 released 50 after 640 of 645 ms, 0 asked at 13920
+    log 1121.100 released 59 after 317 of 322 ms, 0 asked at 14160
+    log 1121.100 released 62 after 317 of 322 ms, 0 asked at 14160
+    log 1121.100 released 64 after 317 of 322 ms, 0 asked at 14160
+    log 1121.100 released 68 after 317 of 322 ms, 0 asked at 14160
+    log 1121.100 hit 44 0 ms at 14400 staff 1, green, 120 ms allowed
+    log 1121.424 hit 59 0 ms at 14640 staff 0, green, 120 ms allowed
+    log 1121.424 hit 62 0 ms at 14640 staff 0, green, 120 ms allowed
+    log 1121.424 hit 64 0 ms at 14640 staff 0, green, 120 ms allowed
+    log 1121.424 hit 68 0 ms at 14640 staff 0, green, 120 ms allowed
+    log 1121.584 held too long 44 at 14400 staff 1, 483 ms allowed
+    log 1121.664 held too long 59 at 14640 staff 0, 241 ms allowed
+    log 1121.664 held too long 62 at 14640 staff 0, 241 ms allowed
+    log 1121.664 held too long 64 at 14640 staff 0, 241 ms allowed
+    log 1121.664 held too long 68 at 14640 staff 0, 241 ms allowed
+    log 1121.748 released 44 after 640 of 645 ms, 0 asked at 14400
+    log 1121.748 released 59 after 317 of 322 ms, 0 asked at 14640
+    log 1121.748 released 62 after 317 of 322 ms, 0 asked at 14640
+    log 1121.748 released 64 after 317 of 322 ms, 0 asked at 14640
+    log 1121.748 released 68 after 317 of 322 ms, 0 asked at 14640
+    log 1121.748 hit 50 0 ms at 14880 staff 1, green, 120 ms allowed
+    log 1122.068 hit 59 0 ms at 15120 staff 0, green, 120 ms allowed
+    log 1122.068 hit 62 0 ms at 15120 staff 0, green, 120 ms allowed
+    log 1122.068 hit 64 0 ms at 15120 staff 0, green, 120 ms allowed
+    log 1122.068 hit 68 0 ms at 15120 staff 0, green, 120 ms allowed
+    log 1122.228 held too long 50 at 14880 staff 1, 483 ms allowed
+    log 1122.312 held too long 59 at 15120 staff 0, 241 ms allowed
+    log 1122.312 held too long 62 at 15120 staff 0, 241 ms allowed
+    log 1122.312 held too long 64 at 15120 staff 0, 241 ms allowed
+    log 1122.312 held too long 68 at 15120 staff 0, 241 ms allowed
+    log 1122.392 released 50 after 645 of 645 ms, 0 asked at 14880
+    log 1122.392 released 59 after 322 of 322 ms, 0 asked at 15120
+    log 1122.392 released 62 after 322 of 322 ms, 0 asked at 15120
+    log 1122.392 released 64 after 322 of 322 ms, 0 asked at 15120
+    log 1122.392 released 68 after 322 of 322 ms, 0 asked at 15120
+    log 1122.396 judged shout:symbols:made-45/1: 0 green, 160 yellow, 0 red of 160, 0 other keys; timing within 120 ms, 100 % of the way to the next note; 160 of 160 yellow for time or length, 10 % allowed; yellow at 0 staff 1: E long for staccato, held 640 ms where up to 484 ms is green; yellow at 240 staff 0: E long for staccato, held 317 ms where up to 242 ms is green; yellow at 240 staff 0: G♯ long for staccato, held 317 ms where up to 242 ms is green; yellow at 240 staff 0: B long for staccato, held 317 ms where up to 242 ms is green; yellow at 240 staff 0: D♮ long for staccato, held 317 ms where up to 242 ms is green; yellow at 480 staff 1: B long for staccato, held 640 ms where up to 484 ms is green; yellow at 720 staff 0: E long for staccato, held 317 ms where up to 242 ms is green; yellow at 720 staff 0: G♯ long for staccato, held 317 ms where up to 242 ms is green; yellow at 720 staff 0: B long for staccato, held 317 ms where up to 242 ms is green; yellow at 720 staff 0: D♮ l … 14088 signs, all of them: 413e62996f781128
+    log 1122.396 exercise shout:symbols:made-45/1 in E right 0.5 staves [0.5, 0.5] tempo 93
+    log 1122.396 report Tune 45 in E: 50% right · on the beat on average · ± 0 ms · 160 notes held too long
+    log 1122.396 tempo of shout:4 92.933 to 69.348: 0.5
+    log 1122.396 check-up Gospel: fast, 4 sharps 0.5: style-soul harder, verdict 0
+    log 1122.396 check-up asks Slow in six, 3 sharps, harder; 4 answered
+    log 1122.396 check-up asks Slow in six, 2 sharps, harder; 4 answered
+    log 1122.396 check-up asks Broken in three, 3 sharps, harder; 4 answered
+    log 1122.396 tune made-32/2 for threes:3: level 4.0, 4.399 asked
+    log 1122.396 exercise threes:symbols:made-32/2 in A at 1131.541 from 0: Tune 32, Made for the tests
+A · broken in three · 59 quarter notes a minute · level 2.7 to read · check-up
+    log 1122.396 line 10 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1122.396 no exercise after the 5 on the page: the check-up asks no more for now; an answer decides
+    log 1122.396 8 beats counted before threes:symbols:made-32/2, 1 silent, 0 to look: it came late; set are 8 at 60 for another key
+122.40 what to do, number 5: Lead sheets: Broken in three | In 3/4 the left hand goes up from the root to the tenth and back, the right hand holds the chord; no drums. Keep the bass note low, and near the one before.
+  On the page: The chord symbols over empty bars. The beginning is written out, to show the rhythm. It goes on like that. The right notes of a bar appear when the next one begins. The tune is not there: the app plays it.
+  Where the bass note lies: A symbol names no octave, but the bass has its place: low, about from C2 to G3, and under all other notes. Begin where you like there. Then stay near the note before, measured from the one that you played: after C3 comes G2 or G3, not G1, G4 or G5. A step is played as a step, C3 D3, not C3 D2; a fourth or a fifth may go up or down. A seventh, or more than an octave, is too far.
+  What the app plays: The tune.
+  What counts: All notes of each chord, in any octave, and the bass note, low and near the one before, in the rhythm of the style. The same chord at another moment is wrong. How long you hold them does not count, so you may use the pedal. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. What you play in another octave is drawn where you played it.
+  In a check-up: Nothing is explained yet: what you do not know is explained when you work on it.
+122.40 playing, exercise 4, row 8 · share 765 · 0 of 0 · says Tune 45 in E: 50% right · on the beat on average · ± 0 ms · 160 notes held too long
+123.41 playing, exercise 4, row 8 · count 8 · share 765 · 0 of 0 · says Tune 45 in E: 50% right · on the beat on average · ± 0 ms · 160 notes held too long
+124.42 playing, exercise 4, row 8 · count 7 · share 765 · 0 of 0 · says Tune 45 in E: 50% right · on the beat on average · ± 0 ms · 160 notes held too long
+125.44 playing, exercise 4, row 8 · count 6 · share 765 · 0 of 0 · says Tune 45 in E: 50% right · on the beat on average · ± 0 ms · 160 notes held too long
+126.46 playing, exercise 4, row 8 · count 5 · share 765 · 0 of 0 · says Tune 45 in E: 50% right · on the beat on average · ± 0 ms · 160 notes held too long
+127.48 playing, exercise 4, row 8 · count 4 · share 765 · 0 of 0 · says Tune 45 in E: 50% right · on the beat on average · ± 0 ms · 160 notes held too long
+128.49 playing, exercise 4, row 8 · count 3 · share 765 · 0 of 0 · says Tune 45 in E: 50% right · on the beat on average · ± 0 ms · 160 notes held too long
+129.51 playing, exercise 4, row 8 · count 2 · share 765 · 0 of 0 · says Tune 45 in E: 50% right · on the beat on average · ± 0 ms · 160 notes held too long
+130.53 playing, exercise 4, row 8 · count 1 · share 765 · 0 of 0 · says Tune 45 in E: 50% right · on the beat on average · ± 0 ms · 160 notes held too long
+    log 1131.144 the app plays 23 notes of threes:symbols:made-32/2 at 1131.541
+    log 1131.544 hit 35 0 ms at 0 staff 1, green, 120 ms allowed
+    log 1131.544 hit 59 0 ms at 0 staff 0, green, 120 ms allowed
+    log 1131.544 hit 62 0 ms at 0 staff 0, green, 120 ms allowed
+    log 1131.544 hit 66 0 ms at 0 staff 0, green, 120 ms allowed
+    log 1131.544 hit 69 0 ms at 0 staff 0, green, 120 ms allowed
+131.54 playing, exercise 4, row 8 · share 765 · 0 of 0 · says Tune 45 in E: 50% right · on the beat on average · ± 0 ms · 160 notes held too long
+    log 1132.052 released 35 after 503 of 508 ms, 0 asked at 0
+    log 1132.052 hit 42 0 ms at 240 staff 1, green, 120 ms allowed
+    log 1132.560 released 42 after 503 of 508 ms, 0 asked at 240
+    log 1132.560 hit 47 0 ms at 480 staff 1, green, 120 ms allowed
+    log 1133.068 released 47 after 503 of 508 ms, 0 asked at 480
+    log 1133.068 hit 50 0 ms at 720 staff 1, green, 120 ms allowed
+    log 1133.576 released 50 after 503 of 508 ms, 0 asked at 720
+    log 1133.576 hit 47 0 ms at 960 staff 1, green, 120 ms allowed
+    log 1134.088 released 47 after 503 of 508 ms, 0 asked at 960
+    log 1134.088 hit 42 0 ms at 1200 staff 1, green, 120 ms allowed
+    log 1134.544 released 59 after 3000 of 3050 ms, 0 asked at 0
+    log 1134.596 released 66 after 3045 of 3050 ms, 0 asked at 0
+    log 1134.596 released 69 after 3045 of 3050 ms, 0 asked at 0
+    log 1134.596 released 42 after 503 of 508 ms, 0 asked at 1200
+    log 1134.596 hit 40 0 ms at 1440 staff 1, green, 120 ms allowed
+    log 1134.596 not in position, wide, at 1440 staff 1: [28], 14 half steps; [40] is 2
+    log 1134.596 hit 59 0 ms at 1440 staff 0, green, 120 ms allowed
+    log 1134.596 released 62 after 3045 of 3050 ms, 0 asked at 0
+    log 1134.596 hit 62 0 ms at 1440 staff 0, green, 120 ms allowed
+    log 1134.596 hit 64 0 ms at 1440 staff 0, green, 120 ms allowed
+    log 1134.596 hit 68 0 ms at 1440 staff 0, green, 120 ms allowed
+134.60 playing, exercise 4, row 8 · share 771 · 0 of 0 · says Tune 45 in E: 50% right · on the beat on average · ± 0 ms · 160 notes held too long
+    log 1135.104 released 40 after 503 of 508 ms, 0 asked at 1440
+    log 1135.104 hit 47 0 ms at 1680 staff 1, green, 120 ms allowed
+    log 1135.612 released 47 after 503 of 508 ms, 0 asked at 1680
+    log 1135.612 hit 52 0 ms at 1920 staff 1, green, 120 ms allowed
+    log 1136.120 released 52 after 503 of 508 ms, 0 asked at 1920
+    log 1136.120 hit 56 0 ms at 2160 staff 1, green, 120 ms allowed
+    log 1136.120 not in position, wide, at 2160 staff 1: [56], 16 half steps; [44] is 4
+    log 1136.628 hit 52 0 ms at 2400 staff 1, green, 120 ms allowed
+    log 1137.088 released 56 after 966 of 508 ms, 0 asked at 2160
+    log 1137.136 released 52 after 503 of 508 ms, 0 asked at 2400
+    log 1137.136 hit 47 0 ms at 2640 staff 1, green, 120 ms allowed
+    log 1137.596 released 64 after 3000 of 3050 ms, 0 asked at 1440
+    log 1137.596 released 68 after 3000 of 3050 ms, 0 asked at 1440
+    log 1137.644 released 59 after 3045 of 3050 ms, 0 asked at 1440
+    log 1137.644 released 62 after 3045 of 3050 ms, 0 asked at 1440
+    log 1137.644 released 47 after 503 of 508 ms, 0 asked at 2640
+    log 1137.644 hit 33 0 ms at 2880 staff 1, green, 120 ms allowed
+    log 1137.644 hit 57 0 ms at 2880 staff 0, green, 120 ms allowed
+    log 1137.644 hit 61 0 ms at 2880 staff 0, green, 120 ms allowed
+    log 1137.644 hit 64 0 ms at 2880 staff 0, green, 120 ms allowed
+    log 1137.644 hit 68 0 ms at 2880 staff 0, green, 120 ms allowed
+137.64 playing, exercise 4, row 8 · share 772 · 0 of 0 · says Tune 45 in E: 50% right · on the beat on average · ± 0 ms · 160 notes held too long
+    log 1138.152 released 33 after 503 of 508 ms, 0 asked at 2880
+    log 1138.152 hit 40 0 ms at 3120 staff 1, green, 120 ms allowed
+    log 1138.664 hit 45 0 ms at 3360 staff 1, green, 120 ms allowed
+    log 1139.120 released 40 after 966 of 508 ms, 0 asked at 3120
+    log 1139.172 released 45 after 503 of 508 ms, 0 asked at 3360
+    log 1139.172 hit 49 0 ms at 3600 staff 1, green, 120 ms allowed
+    log 1139.680 released 49 after 503 of 508 ms, 0 asked at 3600
+    log 1139.680 hit 45 0 ms at 3840 staff 1, green, 120 ms allowed
+    log 1140.188 released 45 after 503 of 508 ms, 0 asked at 3840
+    log 1140.188 hit 40 0 ms at 4080 staff 1, green, 120 ms allowed
+    log 1140.648 released 57 after 3000 of 3050 ms, 0 asked at 2880
+    log 1140.696 released 61 after 3045 of 3050 ms, 0 asked at 2880
+    log 1140.696 released 64 after 3045 of 3050 ms, 0 asked at 2880
+    log 1140.696 released 68 after 3045 of 3050 ms, 0 asked at 2880
+    log 1140.696 released 40 after 503 of 508 ms, 0 asked at 4080
+    log 1140.696 hit 35 0 ms at 4320 staff 1, green, 120 ms allowed
+    log 1140.696 hit 57 0 ms at 4320 staff 0, green, 120 ms allowed
+    log 1140.696 hit 59 0 ms at 4320 staff 0, green, 120 ms allowed
+    log 1140.696 hit 62 0 ms at 4320 staff 0, green, 120 ms allowed
+    log 1140.696 hit 66 0 ms at 4320 staff 0, green, 120 ms allowed
+140.70 playing, exercise 4, row 8 · share 778 · 0 of 0 · says Tune 45 in E: 50% right · on the beat on average · ± 0 ms · 160 notes held too long
+    log 1141.204 released 35 after 503 of 508 ms, 0 asked at 4320
+    log 1141.204 hit 42 0 ms at 4560 staff 1, green, 120 ms allowed
+    log 1141.712 released 42 after 503 of 508 ms, 0 asked at 4560
+    log 1141.712 hit 47 0 ms at 4800 staff 1, green, 120 ms allowed
+    log 1142.220 released 47 after 503 of 508 ms, 0 asked at 4800
+    log 1142.220 hit 50 0 ms at 5040 staff 1, green, 120 ms allowed
+    log 1142.732 released 50 after 503 of 508 ms, 0 asked at 5040
+    log 1142.732 hit 47 0 ms at 5280 staff 1, green, 120 ms allowed
+    log 1143.240 released 47 after 503 of 508 ms, 0 asked at 5280
+    log 1143.240 hit 42 0 ms at 5520 staff 1, green, 120 ms allowed
+    log 1143.240 not in position, wide, at 5520 staff 1: [30], 17 half steps; [42] is 5
+    log 1143.696 released 59 after 3000 of 3050 ms, 0 asked at 4320
+    log 1143.696 released 62 after 3000 of 3050 ms, 0 asked at 4320
+    log 1143.748 released 57 after 3045 of 3050 ms, 0 asked at 4320
+    log 1143.748 released 66 after 3045 of 3050 ms, 0 asked at 4320
+    log 1143.748 released 42 after 503 of 508 ms, 0 asked at 5520
+    log 1143.748 hit 28 0 ms at 5760 staff 1, green, 120 ms allowed
+    log 1143.748 not in position, wide, at 5760 staff 1: [16], 14 half steps; [28] is 2
+    log 1143.748 hit 56 0 ms at 5760 staff 0, green, 120 ms allowed
+    log 1143.748 hit 59 0 ms at 5760 staff 0, green, 120 ms allowed
+    log 1143.748 hit 62 0 ms at 5760 staff 0, green, 120 ms allowed
+143.75 playing, exercise 4, row 9 · share 781 · 0 of 0 · says Tune 45 in E: 50% right · on the beat on average · ± 0 ms · 160 notes held too long
+    log 1143.836 hit 64 89 ms at 5760 staff 0, green, 120 ms allowed
+    log 1144.256 released 28 after 503 of 508 ms, 0 asked at 5760
+    log 1144.256 hit 35 0 ms at 6000 staff 1, green, 120 ms allowed
+    log 1144.764 released 35 after 503 of 508 ms, 0 asked at 6000
+    log 1144.764 hit 40 0 ms at 6240 staff 1, green, 120 ms allowed
+    log 1145.272 released 40 after 503 of 508 ms, 0 asked at 6240
+    log 1145.272 hit 44 0 ms at 6480 staff 1, green, 120 ms allowed
+    log 1145.272 not in position, wide, at 6480 staff 1: [44], 16 half steps; [32] is 4
+    log 1145.780 hit 40 0 ms at 6720 staff 1, green, 120 ms allowed
+    log 1146.240 released 44 after 966 of 508 ms, 0 asked at 6480
+    log 1146.288 released 40 after 503 of 508 ms, 0 asked at 6720
+    log 1146.288 hit 35 0 ms at 6960 staff 1, green, 120 ms allowed
+    log 1146.748 released 56 after 3000 of 3050 ms, 0 asked at 5760
+    log 1146.748 released 64 after 2910 of 3050 ms, 0 asked at 5760
+    log 1146.800 released 59 after 3045 of 3050 ms, 0 asked at 5760
+    log 1146.800 released 62 after 3045 of 3050 ms, 0 asked at 5760
+    log 1146.800 released 35 after 503 of 508 ms, 0 asked at 6960
+    log 1146.800 hit 33 0 ms at 7200 staff 1, green, 120 ms allowed
+    log 1146.800 hit 56 0 ms at 7200 staff 0, green, 120 ms allowed
+    log 1146.800 hit 57 0 ms at 7200 staff 0, green, 120 ms allowed
+    log 1146.800 hit 61 0 ms at 7200 staff 0, green, 120 ms allowed
+    log 1146.800 hit 64 0 ms at 7200 staff 0, green, 120 ms allowed
+146.80 playing, exercise 4, row 9 · share 782 · 0 of 0 · says Tune 45 in E: 50% right · on the beat on average · ± 0 ms · 160 notes held too long
+    log 1147.308 released 33 after 503 of 508 ms, 0 asked at 7200
+    log 1147.308 hit 40 0 ms at 7440 staff 1, green, 120 ms allowed
+    log 1147.816 released 40 after 503 of 508 ms, 0 asked at 7440
+    log 1147.816 hit 45 0 ms at 7680 staff 1, green, 120 ms allowed
+    log 1148.324 released 45 after 503 of 508 ms, 0 asked at 7680
+    log 1148.324 hit 49 0 ms at 7920 staff 1, green, 120 ms allowed
+    log 1148.832 released 49 after 503 of 508 ms, 0 asked at 7920
+    log 1148.832 hit 45 0 ms at 8160 staff 1, green, 120 ms allowed
+    log 1149.340 released 45 after 503 of 508 ms, 0 asked at 8160
+    log 1149.340 hit 40 0 ms at 8400 staff 1, green, 120 ms allowed
+    log 1149.800 released 57 after 3000 of 3050 ms, 0 asked at 7200
+    log 1149.848 released 56 after 3045 of 3050 ms, 0 asked at 7200
+    log 1149.848 released 61 after 3045 of 3050 ms, 0 asked at 7200
+    log 1149.848 released 64 after 3045 of 3050 ms, 0 asked at 7200
+    log 1149.848 released 40 after 503 of 508 ms, 0 asked at 8400
+    log 1149.848 hit 35 0 ms at 8640 staff 1, green, 120 ms allowed
+    log 1149.848 hit 54 0 ms at 8640 staff 0, green, 120 ms allowed
+    log 1149.848 hit 57 0 ms at 8640 staff 0, green, 120 ms allowed
+    log 1149.848 hit 59 0 ms at 8640 staff 0, green, 120 ms allowed
+    log 1149.848 hit 62 0 ms at 8640 staff 0, green, 120 ms allowed
+149.85 playing, exercise 4, row 9 · share 787 · 0 of 0 · says Tune 45 in E: 50% right · on the beat on average · ± 0 ms · 160 notes held too long
+    log 1150.356 released 35 after 508 of 508 ms, 0 asked at 8640
+    log 1150.448 hit 42 89 ms at 8880 staff 1, green, 120 ms allowed
+    log 1150.864 released 42 after 413 of 508 ms, 0 asked at 8880
+    log 1150.864 hit 47 0 ms at 9120 staff 1, green, 120 ms allowed
+    log 1151.376 released 47 after 503 of 508 ms, 0 asked at 9120
+    log 1151.376 hit 50 0 ms at 9360 staff 1, green, 120 ms allowed
+    log 1151.884 released 50 after 503 of 508 ms, 0 asked at 9360
+    log 1151.884 hit 47 0 ms at 9600 staff 1, green, 120 ms allowed
+    log 1152.392 released 47 after 503 of 508 ms, 0 asked at 9600
+    log 1152.392 hit 42 0 ms at 9840 staff 1, green, 120 ms allowed
+    log 1152.848 released 57 after 3000 of 3050 ms, 0 asked at 8640
+    log 1152.900 released 54 after 3045 of 3050 ms, 0 asked at 8640
+    log 1152.900 released 59 after 3045 of 3050 ms, 0 asked at 8640
+    log 1152.900 released 62 after 3045 of 3050 ms, 0 asked at 8640
+    log 1152.900 released 42 after 503 of 508 ms, 0 asked at 9840
+    log 1152.900 hit 33 0 ms at 10080 staff 1, green, 120 ms allowed
+    log 1152.900 hit 56 0 ms at 10080 staff 0, green, 120 ms allowed
+    log 1152.900 hit 57 0 ms at 10080 staff 0, green, 120 ms allowed
+    log 1152.900 hit 61 0 ms at 10080 staff 0, green, 120 ms allowed
+    log 1152.900 hit 64 0 ms at 10080 staff 0, green, 120 ms allowed
+152.90 playing, exercise 4, row 9 · share 792 · 0 of 0 · says Tune 45 in E: 50% right · on the beat on average · ± 0 ms · 160 notes held too long
+    log 1153.408 released 33 after 503 of 508 ms, 0 asked at 10080
+    log 1153.408 hit 40 0 ms at 10320 staff 1, green, 120 ms allowed
+    log 1153.916 hit 45 0 ms at 10560 staff 1, green, 120 ms allowed
+    log 1154.376 released 40 after 966 of 508 ms, 0 asked at 10320
+    log 1154.424 released 45 after 503 of 508 ms, 0 asked at 10560
+    log 1154.424 hit 49 0 ms at 10800 staff 1, green, 120 ms allowed
+    log 1154.932 released 49 after 503 of 508 ms, 0 asked at 10800
+    log 1154.932 hit 45 0 ms at 11040 staff 1, green, 120 ms allowed
+    log 1155.444 released 45 after 503 of 508 ms, 0 asked at 11040
+    log 1155.444 hit 40 0 ms at 11280 staff 1, green, 120 ms allowed
+    log 1155.952 judged threes:symbols:made-32/2: 75 green, 0 yellow, 5 red of 80, 0 other keys; timing within 120 ms, 100 % of the way to the next note, length not judged; 5 wrong; red at 1440 staff 1: The right note, but E1 is more than an octave from the bass note before, F♯2. E2 is 2 half steps away; red at 2160 staff 1: The right note, but G♯3 is more than an octave from the bass note before, E2. G♯2 is 4 half steps away; red at 5520 staff 1: The right note, but F♯1 is more than an octave from the bass note before, B2. F♯2 is 5 half steps away; red at 5760 staff 1: The right note, but E0 is more than an octave from the bass note before, F♯1. E1 is 2 half steps away; red at 6480 staff 1: The right note, but G♯2 is more than an octave from the bass note before, E1. G♯1 is 4 half steps away
+    log 1155.952 exercise threes:symbols:made-32/2 in A right 0.937 staves [1.0, 0.895] tempo 59
+    log 1155.952 report Tune 32 in A: 94% right · on the beat on average · ± 14 ms · 5 bass notes more than an octave from the one before
+    log 1155.952 tempo of threes:3 59.139 to 70.152: 0.937
+    log 1155.952 check-up Broken in three, 3 sharps 0.937: style-fine harder, verdict 2
+    log 1155.952 check-up asks Country: bass and chord in turn, 5 sharps, harder; 5 answered
+    log 1155.952 tune made-30/3 for country:5: level 5.0, 5.449 asked
+    log 1155.952 exercise country:symbols:made-30/3 in B at 1164.867 from 0: Tune 30, Made for the tests
+B · country: bass and chord in turn · 74 quarter notes a minute · level 2.7 to read · check-up
+    log 1155.952 line 12 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1155.952 no exercise after the 6 on the page: the check-up asks no more for now; an answer decides
+    log 1155.952 10 beats counted before country:symbols:made-30/3, 1 silent, 0 to look: it came late; set are 8 at 60 for another key
+    log 1155.952 released 56 after 3050 of 3050 ms, 0 asked at 10080
+    log 1155.952 released 57 after 3050 of 3050 ms, 0 asked at 10080
+    log 1155.952 released 61 after 3050 of 3050 ms, 0 asked at 10080
+    log 1155.952 released 64 after 3050 of 3050 ms, 0 asked at 10080
+    log 1155.952 released 40 after 508 of 508 ms, 0 asked at 11280
+155.95 what to do, number 6: Lead sheets: Country: bass and chord in turn | The left hand has the bass note on 1 and the fifth on 3, the right hand the chord on 2 and 4, short. Keep the bass note low, and near the one before.
+  On the page: The chord symbols over empty bars. The beginning is written out, to show the rhythm. It goes on like that. The right notes of a bar appear when the next one begins. The tune is not there: the app plays it.
+  Where the bass note lies: A symbol names no octave, but the bass has its place: low, about from C2 to G3, and under all other notes. Begin where you like there. Then stay near the note before, measured from the one that you played: after C3 comes G2 or G3, not G1, G4 or G5. A step is played as a step, C3 D3, not C3 D2; a fourth or a fifth may go up or down. A seventh, or more than an octave, is too far.
+  What the app plays: The tune and the drums.
+  What counts: All notes of each chord, in any octave, and the bass note, low and near the one before, in the rhythm of the style. The same chord at another moment is wrong. The notes with a dot are short: let go at once. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. What you play in another octave is drawn where you played it.
+  In a check-up: Nothing is explained yet: what you do not know is explained when you work on it.
+155.95 playing, exercise 5, row 10 · share 792 · 0 of 0 · says Tune 32 in A: 94% right · on the beat on average · ± 14 ms · 5 bass notes more than an octave from the one before
+155.96 playing, exercise 5, row 10 · share 797 · 0 of 0 · says Tune 32 in A: 94% right · on the beat on average · ± 14 ms · 5 bass notes more than an octave from the one before
+156.76 playing, exercise 5, row 10 · count 10 · share 797 · 0 of 0 · says Tune 32 in A: 94% right · on the beat on average · ± 14 ms · 5 bass notes more than an octave from the one before
+157.57 playing, exercise 5, row 10 · count 9 · share 797 · 0 of 0 · says Tune 32 in A: 94% right · on the beat on average · ± 14 ms · 5 bass notes more than an octave from the one before
+158.38 playing, exercise 5, row 10 · count 8 · share 797 · 0 of 0 · says Tune 32 in A: 94% right · on the beat on average · ± 14 ms · 5 bass notes more than an octave from the one before
+159.19 playing, exercise 5, row 10 · count 7 · share 797 · 0 of 0 · says Tune 32 in A: 94% right · on the beat on average · ± 14 ms · 5 bass notes more than an octave from the one before
+160.00 playing, exercise 5, row 10 · count 6 · share 797 · 0 of 0 · says Tune 32 in A: 94% right · on the beat on average · ± 14 ms · 5 bass notes more than an octave from the one before
+160.82 playing, exercise 5, row 10 · count 5 · share 797 · 0 of 0 · says Tune 32 in A: 94% right · on the beat on average · ± 14 ms · 5 bass notes more than an octave from the one before
+161.63 playing, exercise 5, row 10 · count 4 · share 797 · 0 of 0 · says Tune 32 in A: 94% right · on the beat on average · ± 14 ms · 5 bass notes more than an octave from the one before
+162.44 playing, exercise 5, row 10 · count 3 · share 797 · 0 of 0 · says Tune 32 in A: 94% right · on the beat on average · ± 14 ms · 5 bass notes more than an octave from the one before
+163.25 playing, exercise 5, row 10 · count 2 · share 797 · 0 of 0 · says Tune 32 in A: 94% right · on the beat on average · ± 14 ms · 5 bass notes more than an octave from the one before
+164.06 playing, exercise 5, row 10 · count 1 · share 797 · 0 of 0 · says Tune 32 in A: 94% right · on the beat on average · ± 14 ms · 5 bass notes more than an octave from the one before
+    log 1164.468 the app plays 33 notes of country:symbols:made-30/3 at 1164.867
+    log 1164.868 hit 47 0 ms at 0 staff 1, green, 120 ms allowed
+164.87 playing, exercise 5, row 10 · share 797 · 0 of 0 · says Tune 32 in A: 94% right · on the beat on average · ± 14 ms · 5 bass notes more than an octave from the one before
+    log 1165.476 held too long 47 at 0 staff 1, 608 ms allowed
+    log 1165.680 released 47 after 805 of 810 ms, 0 asked at 0
+    log 1165.680 hit 59 0 ms at 480 staff 0, green, 120 ms allowed
+    log 1165.680 hit 63 0 ms at 480 staff 0, green, 120 ms allowed
+    log 1165.680 hit 66 0 ms at 480 staff 0, green, 120 ms allowed
+    log 1165.680 hit 70 0 ms at 480 staff 0, green, 120 ms allowed
+    log 1165.984 held too long 59 at 480 staff 0, 304 ms allowed
+    log 1165.984 held too long 63 at 480 staff 0, 304 ms allowed
+    log 1165.984 held too long 66 at 480 staff 0, 304 ms allowed
+    log 1165.984 held too long 70 at 480 staff 0, 304 ms allowed
+    log 1166.084 released 59 after 405 of 405 ms, 0 asked at 480
+    log 1166.084 released 63 after 405 of 405 ms, 0 asked at 480
+    log 1166.084 released 66 after 405 of 405 ms, 0 asked at 480
+    log 1166.084 released 70 after 405 of 405 ms, 0 asked at 480
+    log 1166.492 hit 54 0 ms at 960 staff 1, green, 120 ms allowed
+    log 1167.100 held too long 54 at 960 staff 1, 608 ms allowed
+    log 1167.300 released 54 after 805 of 810 ms, 0 asked at 960
+    log 1167.300 hit 59 0 ms at 1440 staff 0, green, 120 ms allowed
+    log 1167.300 hit 63 0 ms at 1440 staff 0, green, 120 ms allowed
+    log 1167.300 hit 66 0 ms at 1440 staff 0, green, 120 ms allowed
+    log 1167.300 hit 70 0 ms at 1440 staff 0, green, 120 ms allowed
+    log 1167.604 held too long 59 at 1440 staff 0, 304 ms allowed
+    log 1167.604 held too long 63 at 1440 staff 0, 304 ms allowed
+    log 1167.604 held too long 66 at 1440 staff 0, 304 ms allowed
+    log 1167.604 held too long 70 at 1440 staff 0, 304 ms allowed
+    log 1167.708 released 59 after 405 of 405 ms, 0 asked at 1440
+    log 1167.708 released 63 after 405 of 405 ms, 0 asked at 1440
+    log 1167.708 released 66 after 405 of 405 ms, 0 asked at 1440
+    log 1167.708 released 70 after 405 of 405 ms, 0 asked at 1440
+    log 1168.112 hit 44 0 ms at 1920 staff 1, green, 120 ms allowed
+168.11 playing, exercise 5, row 10 · share 791 · 0 of 0 · says Tune 32 in A: 94% right · on the beat on average · ± 14 ms · 5 bass notes more than an octave from the one before
+    log 1168.720 held too long 44 at 1920 staff 1, 608 ms allowed
+    log 1168.924 released 44 after 805 of 810 ms, 0 asked at 1920
+    log 1168.924 hit 59 0 ms at 2400 staff 0, green, 120 ms allowed
+    log 1168.924 hit 63 0 ms at 2400 staff 0, green, 120 ms allowed
+    log 1168.924 hit 66 0 ms at 2400 staff 0, green, 120 ms allowed
+    log 1168.924 hit 68 0 ms at 2400 staff 0, green, 120 ms allowed
+    log 1169.228 held too long 59 at 2400 staff 0, 304 ms allowed
+    log 1169.228 held too long 63 at 2400 staff 0, 304 ms allowed
+    log 1169.228 held too long 66 at 2400 staff 0, 304 ms allowed
+    log 1169.228 held too long 68 at 2400 staff 0, 304 ms allowed
+    log 1169.328 released 59 after 405 of 405 ms, 0 asked at 2400
+    log 1169.328 released 63 after 405 of 405 ms, 0 asked at 2400
+    log 1169.328 released 66 after 405 of 405 ms, 0 asked at 2400
+    log 1169.328 released 68 after 405 of 405 ms, 0 asked at 2400
+    log 1169.736 hit 51 0 ms at 2880 staff 1, green, 120 ms allowed
+    log 1170.344 held too long 51 at 2880 staff 1, 608 ms allowed
+    log 1170.544 released 51 after 805 of 810 ms, 0 asked at 2880
+    log 1170.544 hit 59 0 ms at 3360 staff 0, green, 120 ms allowed
+    log 1170.544 hit 63 0 ms at 3360 staff 0, green, 120 ms allowed
+    log 1170.544 hit 66 0 ms at 3360 staff 0, green, 120 ms allowed
+    log 1170.544 hit 68 0 ms at 3360 staff 0, green, 120 ms allowed
+    log 1170.848 held too long 59 at 3360 staff 0, 304 ms allowed
+    log 1170.848 held too long 63 at 3360 staff 0, 304 ms allowed
+    log 1170.848 held too long 66 at 3360 staff 0, 304 ms allowed
+    log 1170.848 held too long 68 at 3360 staff 0, 304 ms allowed
+    log 1170.952 released 59 after 405 of 405 ms, 0 asked at 3360
+    log 1170.952 released 63 after 405 of 405 ms, 0 asked at 3360
+    log 1170.952 released 66 after 405 of 405 ms, 0 asked at 3360
+    log 1170.952 released 68 after 405 of 405 ms, 0 asked at 3360
+    log 1171.356 hit 49 0 ms at 3840 staff 1, green, 120 ms allowed
+171.36 playing, exercise 5, row 10 · share 784 · 0 of 0 · says Tune 32 in A: 94% right · on the beat on average · ± 14 ms · 5 bass notes more than an octave from the one before
+    log 1171.964 held too long 49 at 3840 staff 1, 608 ms allowed
+    log 1172.168 released 49 after 805 of 810 ms, 0 asked at 3840
+    log 1172.168 hit 59 0 ms at 4320 staff 0, green, 120 ms allowed
+    log 1172.168 hit 61 0 ms at 4320 staff 0, green, 120 ms allowed
+    log 1172.168 hit 64 0 ms at 4320 staff 0, green, 120 ms allowed
+    log 1172.168 hit 68 0 ms at 4320 staff 0, green, 120 ms allowed
+    log 1172.472 held too long 59 at 4320 staff 0, 304 ms allowed
+    log 1172.472 held too long 61 at 4320 staff 0, 304 ms allowed
+    log 1172.472 held too long 64 at 4320 staff 0, 304 ms allowed
+    log 1172.472 held too long 68 at 4320 staff 0, 304 ms allowed
+    log 1172.572 released 59 after 405 of 405 ms, 0 asked at 4320
+    log 1172.572 released 61 after 405 of 405 ms, 0 asked at 4320
+    log 1172.572 released 64 after 405 of 405 ms, 0 asked at 4320
+    log 1172.572 released 68 after 405 of 405 ms, 0 asked at 4320
+    log 1172.976 hit 56 0 ms at 4800 staff 1, green, 120 ms allowed
+    log 1173.584 held too long 56 at 4800 staff 1, 608 ms allowed
+    log 1173.788 released 56 after 805 of 810 ms, 0 asked at 4800
+    log 1173.788 hit 59 0 ms at 5280 staff 0, green, 120 ms allowed
+    log 1173.788 hit 61 0 ms at 5280 staff 0, green, 120 ms allowed
+    log 1173.788 hit 64 0 ms at 5280 staff 0, green, 120 ms allowed
+    log 1173.788 hit 68 0 ms at 5280 staff 0, green, 120 ms allowed
+    log 1174.092 held too long 59 at 5280 staff 0, 304 ms allowed
+    log 1174.092 held too long 61 at 5280 staff 0, 304 ms allowed
+    log 1174.092 held too long 64 at 5280 staff 0, 304 ms allowed
+    log 1174.092 held too long 68 at 5280 staff 0, 304 ms allowed
+    log 1174.192 released 59 after 405 of 405 ms, 0 asked at 5280
+    log 1174.192 released 61 after 405 of 405 ms, 0 asked at 5280
+    log 1174.192 released 64 after 405 of 405 ms, 0 asked at 5280
+    log 1174.192 released 68 after 405 of 405 ms, 0 asked at 5280
+    log 1174.600 hit 42 0 ms at 5760 staff 1, green, 120 ms allowed
+174.60 playing, exercise 5, row 10 · share 778 · 0 of 0 · says Tune 32 in A: 94% right · on the beat on average · ± 14 ms · 5 bass notes more than an octave from the one before
+    log 1175.208 held too long 42 at 5760 staff 1, 608 ms allowed
+    log 1175.412 released 42 after 805 of 810 ms, 0 asked at 5760
+    log 1175.412 hit 58 0 ms at 6240 staff 0, green, 120 ms allowed
+    log 1175.412 hit 61 0 ms at 6240 staff 0, green, 120 ms allowed
+    log 1175.412 hit 64 0 ms at 6240 staff 0, green, 120 ms allowed
+    log 1175.412 hit 66 0 ms at 6240 staff 0, green, 120 ms allowed
+    log 1175.716 held too long 58 at 6240 staff 0, 304 ms allowed
+    log 1175.716 held too long 61 at 6240 staff 0, 304 ms allowed
+    log 1175.716 held too long 64 at 6240 staff 0, 304 ms allowed
+    log 1175.716 held too long 66 at 6240 staff 0, 304 ms allowed
+    log 1175.816 released 58 after 405 of 405 ms, 0 asked at 6240
+    log 1175.816 released 61 after 405 of 405 ms, 0 asked at 6240
+    log 1175.816 released 64 after 405 of 405 ms, 0 asked at 6240
+    log 1175.816 released 66 after 405 of 405 ms, 0 asked at 6240
+    log 1176.220 hit 49 0 ms at 6720 staff 1, green, 120 ms allowed
+    log 1176.828 held too long 49 at 6720 staff 1, 608 ms allowed
+    log 1177.032 released 49 after 805 of 810 ms, 0 asked at 6720
+    log 1177.032 hit 58 0 ms at 7200 staff 0, green, 120 ms allowed
+    log 1177.032 hit 61 0 ms at 7200 staff 0, green, 120 ms allowed
+    log 1177.032 hit 64 0 ms at 7200 staff 0, green, 120 ms allowed
+    log 1177.032 hit 66 0 ms at 7200 staff 0, green, 120 ms allowed
+    log 1177.336 held too long 58 at 7200 staff 0, 304 ms allowed
+    log 1177.336 held too long 61 at 7200 staff 0, 304 ms allowed
+    log 1177.336 held too long 64 at 7200 staff 0, 304 ms allowed
+    log 1177.336 held too long 66 at 7200 staff 0, 304 ms allowed
+    log 1177.436 released 58 after 405 of 405 ms, 0 asked at 7200
+    log 1177.436 released 61 after 405 of 405 ms, 0 asked at 7200
+    log 1177.436 released 64 after 405 of 405 ms, 0 asked at 7200
+    log 1177.436 released 66 after 405 of 405 ms, 0 asked at 7200
+    log 1177.844 hit 47 0 ms at 7680 staff 1, green, 120 ms allowed
+177.84 playing, exercise 5, row 10 · share 772 · 0 of 0 · says Tune 32 in A: 94% right · on the beat on average · ± 14 ms · 5 bass notes more than an octave from the one before
+177.85 playing, exercise 5, row 11 · share 772 · 0 of 0 · says Tune 32 in A: 94% right · on the beat on average · ± 14 ms · 5 bass notes more than an octave from the one before
+    log 1178.452 held too long 47 at 7680 staff 1, 608 ms allowed
+    log 1178.652 released 47 after 805 of 810 ms, 0 asked at 7680
+    log 1178.652 hit 58 0 ms at 8160 staff 0, green, 120 ms allowed
+    log 1178.652 hit 59 0 ms at 8160 staff 0, green, 120 ms allowed
+    log 1178.652 hit 63 0 ms at 8160 staff 0, green, 120 ms allowed
+    log 1178.652 hit 66 0 ms at 8160 staff 0, green, 120 ms allowed
+    log 1178.956 held too long 58 at 8160 staff 0, 304 ms allowed
+    log 1178.956 held too long 59 at 8160 staff 0, 304 ms allowed
+    log 1178.956 held too long 63 at 8160 staff 0, 304 ms allowed
+    log 1178.956 held too long 66 at 8160 staff 0, 304 ms allowed
+    log 1179.060 released 58 after 405 of 405 ms, 0 asked at 8160
+    log 1179.060 released 59 after 405 of 405 ms, 0 asked at 8160
+    log 1179.060 released 63 after 405 of 405 ms, 0 asked at 8160
+    log 1179.060 released 66 after 405 of 405 ms, 0 asked at 8160
+    log 1179.464 hit 54 0 ms at 8640 staff 1, green, 120 ms allowed
+    log 1180.072 held too long 54 at 8640 staff 1, 608 ms allowed
+    log 1180.276 released 54 after 805 of 810 ms, 0 asked at 8640
+    log 1180.276 hit 58 0 ms at 9120 staff 0, green, 120 ms allowed
+    log 1180.276 hit 59 0 ms at 9120 staff 0, green, 120 ms allowed
+    log 1180.276 hit 63 0 ms at 9120 staff 0, green, 120 ms allowed
+    log 1180.276 hit 66 0 ms at 9120 staff 0, green, 120 ms allowed
+    log 1180.580 held too long 58 at 9120 staff 0, 304 ms allowed
+    log 1180.580 held too long 59 at 9120 staff 0, 304 ms allowed
+    log 1180.580 held too long 63 at 9120 staff 0, 304 ms allowed
+    log 1180.580 held too long 66 at 9120 staff 0, 304 ms allowed
+    log 1180.680 released 58 after 405 of 405 ms, 0 asked at 9120
+    log 1180.680 released 59 after 405 of 405 ms, 0 asked at 9120
+    log 1180.680 released 63 after 405 of 405 ms, 0 asked at 9120
+    log 1180.680 released 66 after 405 of 405 ms, 0 asked at 9120
+    log 1181.084 hit 44 0 ms at 9600 staff 1, green, 120 ms allowed
+181.08 playing, exercise 5, row 11 · share 766 · 0 of 0 · says Tune 32 in A: 94% right · on the beat on average · ± 14 ms · 5 bass notes more than an octave from the one before
+    log 1181.692 held too long 44 at 9600 staff 1, 608 ms allowed
+    log 1181.896 released 44 after 805 of 810 ms, 0 asked at 9600
+    log 1181.896 hit 56 0 ms at 10080 staff 0, green, 120 ms allowed
+    log 1181.896 hit 59 0 ms at 10080 staff 0, green, 120 ms allowed
+    log 1181.896 hit 63 0 ms at 10080 staff 0, green, 120 ms allowed
+    log 1181.896 hit 66 0 ms at 10080 staff 0, green, 120 ms allowed
+    log 1182.200 held too long 56 at 10080 staff 0, 304 ms allowed
+    log 1182.200 held too long 59 at 10080 staff 0, 304 ms allowed
+    log 1182.200 held too long 63 at 10080 staff 0, 304 ms allowed
+    log 1182.200 held too long 66 at 10080 staff 0, 304 ms allowed
+    log 1182.300 released 56 after 405 of 405 ms, 0 asked at 10080
+    log 1182.300 released 59 after 405 of 405 ms, 0 asked at 10080
+    log 1182.300 released 63 after 405 of 405 ms, 0 asked at 10080
+    log 1182.300 released 66 after 405 of 405 ms, 0 asked at 10080
+    log 1182.708 hit 51 0 ms at 10560 staff 1, green, 120 ms allowed
+    log 1183.316 held too long 51 at 10560 staff 1, 608 ms allowed
+    log 1183.520 released 51 after 805 of 810 ms, 0 asked at 10560
+    log 1183.520 hit 56 0 ms at 11040 staff 0, green, 120 ms allowed
+    log 1183.520 hit 59 0 ms at 11040 staff 0, green, 120 ms allowed
+    log 1183.520 hit 63 0 ms at 11040 staff 0, green, 120 ms allowed
+    log 1183.520 hit 66 0 ms at 11040 staff 0, green, 120 ms allowed
+    log 1183.824 held too long 56 at 11040 staff 0, 304 ms allowed
+    log 1183.824 held too long 59 at 11040 staff 0, 304 ms allowed
+    log 1183.824 held too long 63 at 11040 staff 0, 304 ms allowed
+    log 1183.824 held too long 66 at 11040 staff 0, 304 ms allowed
+    log 1183.924 released 56 after 405 of 405 ms, 0 asked at 11040
+    log 1183.924 released 59 after 405 of 405 ms, 0 asked at 11040
+    log 1183.924 released 63 after 405 of 405 ms, 0 asked at 11040
+    log 1183.924 released 66 after 405 of 405 ms, 0 asked at 11040
+    log 1184.328 hit 37 0 ms at 11520 staff 1, green, 120 ms allowed
+184.33 playing, exercise 5, row 11 · share 760 · 0 of 0 · says Tune 32 in A: 94% right · on the beat on average · ± 14 ms · 5 bass notes more than an octave from the one before
+    log 1184.936 held too long 37 at 11520 staff 1, 608 ms allowed
+    log 1185.140 released 37 after 805 of 810 ms, 0 asked at 11520
+    log 1185.140 hit 56 0 ms at 12000 staff 0, green, 120 ms allowed
+    log 1185.140 hit 59 0 ms at 12000 staff 0, green, 120 ms allowed
+    log 1185.140 hit 61 0 ms at 12000 staff 0, green, 120 ms allowed
+    log 1185.140 hit 64 0 ms at 12000 staff 0, green, 120 ms allowed
+    log 1185.444 held too long 56 at 12000 staff 0, 304 ms allowed
+    log 1185.444 held too long 59 at 12000 staff 0, 304 ms allowed
+    log 1185.444 held too long 61 at 12000 staff 0, 304 ms allowed
+    log 1185.444 held too long 64 at 12000 staff 0, 304 ms allowed
+    log 1185.544 released 56 after 405 of 405 ms, 0 asked at 12000
+    log 1185.544 released 59 after 405 of 405 ms, 0 asked at 12000
+    log 1185.544 released 61 after 405 of 405 ms, 0 asked at 12000
+    log 1185.544 released 64 after 405 of 405 ms, 0 asked at 12000
+    log 1185.952 hit 44 0 ms at 12480 staff 1, green, 120 ms allowed
+    log 1186.560 held too long 44 at 12480 staff 1, 608 ms allowed
+    log 1186.760 released 44 after 805 of 810 ms, 0 asked at 12480
+    log 1186.760 hit 56 0 ms at 12960 staff 0, green, 120 ms allowed
+    log 1186.760 hit 59 0 ms at 12960 staff 0, green, 120 ms allowed
+    log 1186.760 hit 61 0 ms at 12960 staff 0, green, 120 ms allowed
+    log 1186.760 hit 64 0 ms at 12960 staff 0, green, 120 ms allowed
+    log 1187.064 held too long 56 at 12960 staff 0, 304 ms allowed
+    log 1187.064 held too long 59 at 12960 staff 0, 304 ms allowed
+    log 1187.064 held too long 61 at 12960 staff 0, 304 ms allowed
+    log 1187.064 held too long 64 at 12960 staff 0, 304 ms allowed
+    log 1187.168 released 56 after 405 of 405 ms, 0 asked at 12960
+    log 1187.168 released 59 after 405 of 405 ms, 0 asked at 12960
+    log 1187.168 released 61 after 405 of 405 ms, 0 asked at 12960
+    log 1187.168 released 64 after 405 of 405 ms, 0 asked at 12960
+    log 1187.572 hit 35 0 ms at 13440 staff 1, green, 120 ms allowed
+187.57 playing, exercise 5, row 11 · share 755 · 0 of 0 · says Tune 32 in A: 94% right · on the beat on average · ± 14 ms · 5 bass notes more than an octave from the one before
+    log 1188.180 held too long 35 at 13440 staff 1, 608 ms allowed
+    log 1188.384 released 35 after 805 of 810 ms, 0 asked at 13440
+    log 1188.384 hit 58 0 ms at 13920 staff 0, green, 120 ms allowed
+    log 1188.384 hit 59 0 ms at 13920 staff 0, green, 120 ms allowed
+    log 1188.384 hit 63 0 ms at 13920 staff 0, green, 120 ms allowed
+    log 1188.384 hit 66 0 ms at 13920 staff 0, green, 120 ms allowed
+    log 1188.688 held too long 58 at 13920 staff 0, 304 ms allowed
+    log 1188.688 held too long 59 at 13920 staff 0, 304 ms allowed
+    log 1188.688 held too long 63 at 13920 staff 0, 304 ms allowed
+    log 1188.688 held too long 66 at 13920 staff 0, 304 ms allowed
+    log 1188.788 released 58 after 405 of 405 ms, 0 asked at 13920
+    log 1188.788 released 59 after 405 of 405 ms, 0 asked at 13920
+    log 1188.788 released 63 after 405 of 405 ms, 0 asked at 13920
+    log 1188.788 released 66 after 405 of 405 ms, 0 asked at 13920
+    log 1189.192 hit 42 0 ms at 14400 staff 1, green, 120 ms allowed
+    log 1189.800 held too long 42 at 14400 staff 1, 608 ms allowed
+    log 1190.004 released 42 after 805 of 810 ms, 0 asked at 14400
+    log 1190.004 hit 58 0 ms at 14880 staff 0, green, 120 ms allowed
+    log 1190.004 hit 59 0 ms at 14880 staff 0, green, 120 ms allowed
+    log 1190.004 hit 63 0 ms at 14880 staff 0, green, 120 ms allowed
+    log 1190.004 hit 66 0 ms at 14880 staff 0, green, 120 ms allowed
+    log 1190.308 held too long 58 at 14880 staff 0, 304 ms allowed
+    log 1190.308 held too long 59 at 14880 staff 0, 304 ms allowed
+    log 1190.308 held too long 63 at 14880 staff 0, 304 ms allowed
+    log 1190.308 held too long 66 at 14880 staff 0, 304 ms allowed
+    log 1190.412 released 58 after 405 of 405 ms, 0 asked at 14880
+    log 1190.412 released 59 after 405 of 405 ms, 0 asked at 14880
+    log 1190.412 released 63 after 405 of 405 ms, 0 asked at 14880
+    log 1190.412 released 66 after 405 of 405 ms, 0 asked at 14880
+    log 1190.816 judged country:symbols:made-30/3: 0 green, 80 yellow, 0 red of 80, 0 other keys; timing within 120 ms, 100 % of the way to the next note; 80 of 80 yellow for time or length, 10 % allowed; yellow at 0 staff 1: B long for staccato, held 805 ms where up to 608 ms is green; yellow at 480 staff 0: B long for staccato, held 405 ms where up to 304 ms is green; yellow at 480 staff 0: D♯ long for staccato, held 405 ms where up to 304 ms is green; yellow at 480 staff 0: F♯ long for staccato, held 405 ms where up to 304 ms is green; yellow at 480 staff 0: A♯ long for staccato, held 405 ms where up to 304 ms is green; yellow at 960 staff 1: F♯ long for staccato, held 805 ms where up to 608 ms is green; yellow at 1440 staff 0: B long for staccato, held 405 ms where up to 304 ms is green; yellow at 1440 staff 0: D♯ long for staccato, held 405 ms where up to 304 ms is green; yellow at 1440 staff 0: F♯ long for staccato, held 405 ms where up to 304 ms is green; yellow at 1440 staff 0: … 7161 signs, all of them: d7a40b5d6e2a1f03
+    log 1190.816 exercise country:symbols:made-30/3 in B right 0.5 staves [0.5, 0.5] tempo 74
+    log 1190.816 report Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+    log 1190.816 tempo of country:5 73.502 to 54.848: 0.5
+    log 1190.816 check-up Country: bass and chord in turn, 5 sharps 0.5: style-offbeat harder, verdict 0
+    log 1190.816 check-up of leads over after 6: 300 of 631, not known style-offbeat style-soul
+    log 1190.816 next Whole tune, left hand yours, no signs: new; 0 of 302 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was country:5
+    log 1190.816 tune made-58/song for whole:0: level 3.333, 1.0 asked
+    log 1190.816 exercise whole:symbols:made-58/song in C at 1200.519 from 0: Tune 58, Made for the tests
+C · whole tune, left hand yours · 68 quarter notes a minute · level 2.0 to read · new
+    log 1190.816 line 20 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1190.816 next Accompany: number chart: new; 0 of 301 being learned have their turn, 0 due, 0 known, 1 on the page, pace level, the last was whole:0
+    log 1190.816 tune made-34/song for chart:0: level 3.333, 3.649 asked
+    log 1190.816 exercise chart:symbols:made-34/song in C at 1317.746 from 0: Tune 34, Made for the tests
+accompany: number chart · 84 quarter notes a minute · level 1.8 to read · new
+    log 1190.816 line 28 ready, in time; 2 exercises stood there, 122 s to play
+    log 1190.816 next Accompany: chords on their root, 1 flat: before its turn, as nothing waits; 0 of 300 being learned have their turn, 0 due, 0 known, 2 on the page, pace level, the last was chart:0
+    log 1190.816 tune made-5/3 for position:-1: level 4.0, 3.649 asked
+    log 1190.816 exercise position:symbols:made-5/3 in F at 1417.746 from 0: Tune 5, Made for the tests
+F · accompany: chords on their root · 84 quarter notes a minute · level 1.2 to read
+    log 1190.816 line 30 ready, in time; 3 exercises stood there, 218 s to play
+    log 1190.816 10 beats counted before whole:symbols:made-58/song, 1 silent, 0 to look: it came late; set are 8 at 60 for another key
+190.82 what to do, number 7: Lead sheets | Right hand the tune. Left hand as you like: to each symbol its bass note and the third or seventh.
+  What a lead sheet is: A tune with chord symbols above it, and no more: that is how songs stand in a songbook. What the left hand does with them is up to you.
+  On the page: The tune with its chord symbols, from the first bar to the last. One way to play a chord comes up when its time is over and the next bar begins: it is an example, any other way is as good.
+  What to play: Right hand the tune. Left hand as you like: to each symbol its bass note and the third or seventh.
+  Where the bass note lies: A symbol names no octave, but the bass has its place: low, about from C2 to G3, and under all other notes. Begin where you like there. Then stay near the note before, measured from the one that you played: after C3 comes G2 or G3, not G1, G4 or G5. A step is played as a step, C3 D3, not C3 D2; a fourth or a fifth may go up or down. A seventh, or more than an octave, is too far. Here this is advice and does not count; only the lowest note does.
+  What the app plays: Only the metronome.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim: a low third and a low fifth. ø or m7♭5: dim with the seventh of 7, C E♭ G♭ B♭. dim7: dim with a seventh yet a half step lower, C E♭ G♭ and the key A. A letter after a slash, as in C/E, is the bass note. m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, dim7 °7, ø m7♭5. In some jazz books C° and Cdim alone mean Cdim7; here they are three notes. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number: that note a half step lower or higher. − and + say the same only behind another number: C7−9 has a ♭9, C7+9 a ♯9. Right after the letter − is m and + is aug: C−9 is Cm9, C+9 is C9 with a high fifth. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised.
+  What counts: The tune as it is written. To each symbol two things, at any time before the next symbol, together or one after the other: its bass note, lower than all else that is struck with it or before it; and the third or the seventh, in any octave below the tune. The bass note is the root, or the note behind the stroke. Instead of the third a sus chord has the fourth or the second, and instead of the seventh a sixth chord has the sixth. A note that is held on from the chord before counts as well.
+  What is never wrong: Every other note of the chord, its ninth, and over a seventh chord on the way home its thirteenth; in the last beat before a new symbol also a step to its bass note. How often, how long and in what pattern the left hand plays is free.
+  Patterns to begin with: Bass note and chord together. Or the bass note on the first beat, the third and the seventh on the next. Then bass, fifth and third one after the other, over and over.
+  From easy to hard: Eight bars of easy tunes, as soon as “Tune and chords” goes well in the same key; then whole tunes; then the same tunes from memory. The tunes get harder, too. The colours: green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words.
+190.82 playing, exercise 6, row 12 · share 750 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+191.70 playing, exercise 6, row 12 · count 10 · share 750 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+192.58 playing, exercise 6, row 12 · count 9 · share 750 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+193.46 playing, exercise 6, row 12 · count 8 · share 750 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+194.34 playing, exercise 6, row 12 · count 7 · share 750 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+195.23 playing, exercise 6, row 12 · count 6 · share 750 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+196.11 playing, exercise 6, row 12 · count 5 · share 750 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+196.99 playing, exercise 6, row 12 · count 4 · share 750 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+197.88 playing, exercise 6, row 12 · count 3 · share 750 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+198.76 playing, exercise 6, row 12 · count 2 · share 750 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+199.64 playing, exercise 6, row 12 · count 1 · share 750 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+    log 1200.520 no mistake 36: a tension of the chord
+    log 1200.520 no mistake 40: a tension of the chord
+    log 1200.520 hit 60 0 ms at 0 staff 0, green, 120 ms allowed
+200.52 playing, exercise 6, row 12 · share 750 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+    log 1201.352 released 60 after 832 of 882 ms, 482 asked at 0
+    log 1201.404 hit 60 0 ms at 480 staff 0, green, 120 ms allowed
+    log 1203.168 released 60 after 1759 of 1764 ms, 1058 asked at 480
+    log 1203.168 hit 62 0 ms at 1440 staff 0, green, 120 ms allowed
+    log 1204.052 released 62 after 877 of 882 ms, 507 asked at 1440
+    log 1204.052 no mistake 41: a tension of the chord
+    log 1204.052 no mistake 45: a tension of the chord
+    log 1204.052 hit 65 0 ms at 1920 staff 0, green, 120 ms allowed
+204.05 playing, exercise 6, row 12 · share 752 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+    log 1205.816 released 65 after 1759 of 1764 ms, 1058 asked at 1920
+    log 1205.816 hit 67 0 ms at 2880 staff 0, green, 120 ms allowed
+    log 1206.696 released 67 after 877 of 882 ms, 507 asked at 2880
+    log 1206.696 hit 71 0 ms at 3360 staff 0, green, 120 ms allowed
+    log 1207.580 released 71 after 877 of 882 ms, 507 asked at 3360
+    log 1207.580 no mistake 43: a tension of the chord
+    log 1207.580 no mistake 47: a tension of the chord
+    log 1207.580 no mistake 53: a tension of the chord
+    log 1207.580 hit 72 0 ms at 3840 staff 0, green, 120 ms allowed
+207.58 playing, exercise 6, row 12 · share 755 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+    log 1207.972 released 72 after 391 of 441 ms, 88 asked at 3840
+    log 1208.020 hit 72 0 ms at 4080 staff 0, green, 120 ms allowed
+    log 1208.464 released 72 after 436 of 441 ms, 88 asked at 4080
+    log 1208.464 hit 69 0 ms at 4320 staff 0, green, 120 ms allowed
+    log 1210.228 released 69 after 1759 of 1764 ms, 1058 asked at 4320
+    log 1210.228 hit 67 0 ms at 5280 staff 0, green, 120 ms allowed
+    log 1210.668 released 67 after 436 of 441 ms, 88 asked at 5280
+    log 1210.668 hit 65 0 ms at 5520 staff 0, green, 120 ms allowed
+    log 1211.108 released 65 after 436 of 441 ms, 88 asked at 5520
+    log 1211.108 no mistake 48: a tension of the chord
+    log 1211.108 no mistake 52: a tension of the chord
+    log 1211.108 no mistake 57: a tension of the chord
+    log 1211.108 hit 64 0 ms at 5760 staff 0, green, 120 ms allowed
+211.11 playing, exercise 6, row 12 · share 758 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+    log 1212.876 released 64 after 1759 of 1764 ms, 1058 asked at 5760
+    log 1212.876 hit 62 0 ms at 6720 staff 0, green, 120 ms allowed
+    log 1213.756 released 62 after 877 of 882 ms, 507 asked at 6720
+    log 1213.756 hit 64 0 ms at 7200 staff 0, green, 120 ms allowed
+    log 1214.196 released 64 after 436 of 441 ms, 88 asked at 7200
+    log 1214.196 hit 60 0 ms at 7440 staff 0, green, 120 ms allowed
+    log 1214.640 released 60 after 436 of 441 ms, 88 asked at 7440
+    log 1214.640 no mistake 48: a tension of the chord
+    log 1214.640 no mistake 52: a tension of the chord
+    log 1214.640 hit 62 0 ms at 7680 staff 0, green, 120 ms allowed
+214.64 playing, exercise 6, row 12 · share 761 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+214.64 playing, exercise 6, row 13 · share 761 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+    log 1215.080 released 62 after 436 of 441 ms, 88 asked at 7680
+    log 1215.080 hit 64 0 ms at 7920 staff 0, green, 120 ms allowed
+    log 1215.520 released 64 after 436 of 441 ms, 88 asked at 7920
+    log 1215.520 hit 65 0 ms at 8160 staff 0, green, 120 ms allowed
+    log 1217.288 released 65 after 1759 of 1764 ms, 1058 asked at 8160
+    log 1217.288 hit 64 0 ms at 9120 staff 0, green, 120 ms allowed
+    log 1217.728 released 64 after 436 of 441 ms, 88 asked at 9120
+    log 1217.728 hit 60 0 ms at 9360 staff 0, green, 120 ms allowed
+    log 1218.120 released 60 after 391 of 441 ms, 88 asked at 9360
+    log 1218.168 no mistake 41: a tension of the chord
+    log 1218.168 no mistake 45: a tension of the chord
+    log 1218.168 hit 60 0 ms at 9600 staff 0, green, 120 ms allowed
+218.17 playing, exercise 6, row 13 · share 764 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+    log 1218.608 released 60 after 436 of 441 ms, 88 asked at 9600
+    log 1218.608 hit 64 0 ms at 9840 staff 0, green, 120 ms allowed
+    log 1219.052 released 64 after 436 of 441 ms, 88 asked at 9840
+    log 1219.052 hit 62 0 ms at 10080 staff 0, green, 120 ms allowed
+    log 1220.816 released 62 after 1759 of 1764 ms, 1058 asked at 10080
+    log 1220.816 hit 60 0 ms at 11040 staff 0, green, 120 ms allowed
+    log 1221.696 released 60 after 877 of 882 ms, 507 asked at 11040
+    log 1221.696 no mistake 43: a tension of the chord
+    log 1221.696 no mistake 47: a tension of the chord
+    log 1221.696 no mistake 53: a tension of the chord
+    log 1221.696 hit 64 0 ms at 11520 staff 0, green, 120 ms allowed
+221.70 playing, exercise 6, row 13 · share 767 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+    log 1222.580 released 64 after 877 of 882 ms, 507 asked at 11520
+    log 1222.580 hit 65 0 ms at 12000 staff 0, green, 120 ms allowed
+    log 1223.464 released 65 after 877 of 882 ms, 507 asked at 12000
+    log 1223.464 hit 69 0 ms at 12480 staff 0, green, 120 ms allowed
+    log 1225.228 released 69 after 1759 of 1764 ms, 1058 asked at 12480
+    log 1225.228 no mistake 48: a tension of the chord
+    log 1225.228 no mistake 52: a tension of the chord
+    log 1225.228 hit 72 0 ms at 13440 staff 0, green, 120 ms allowed
+225.23 playing, exercise 6, row 13 · share 769 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+    log 1226.060 released 72 after 832 of 882 ms, 482 asked at 13440
+    log 1226.108 hit 72 0 ms at 13920 staff 0, green, 120 ms allowed
+    log 1226.992 released 72 after 877 of 882 ms, 507 asked at 13920
+    log 1226.992 hit 60 0 ms at 14400 staff 0, green, 120 ms allowed
+    log 1228.708 released 60 after 1714 of 1764 ms, 1058 asked at 14400
+    log 1228.756 no mistake 48: a tension of the chord
+    log 1228.756 no mistake 52: a tension of the chord
+    log 1228.756 hit 60 0 ms at 15360 staff 0, green, 120 ms allowed
+228.76 playing, exercise 6, row 14 · share 771 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+    log 1229.588 released 60 after 832 of 882 ms, 482 asked at 15360
+    log 1229.640 hit 60 0 ms at 15840 staff 0, green, 120 ms allowed
+    log 1231.404 released 60 after 1759 of 1764 ms, 1058 asked at 15840
+    log 1231.404 hit 62 0 ms at 16800 staff 0, green, 120 ms allowed
+    log 1232.288 released 62 after 877 of 882 ms, 507 asked at 16800
+    log 1232.288 no mistake 41: a tension of the chord
+    log 1232.288 no mistake 45: a tension of the chord
+    log 1232.288 hit 65 0 ms at 17280 staff 0, green, 120 ms allowed
+232.29 playing, exercise 6, row 14 · share 773 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+    log 1234.052 released 65 after 1759 of 1764 ms, 1058 asked at 17280
+    log 1234.052 hit 67 0 ms at 18240 staff 0, green, 120 ms allowed
+    log 1234.932 released 67 after 877 of 882 ms, 507 asked at 18240
+    log 1234.932 hit 71 0 ms at 18720 staff 0, green, 120 ms allowed
+    log 1235.816 released 71 after 877 of 882 ms, 507 asked at 18720
+    log 1235.816 no mistake 43: a tension of the chord
+    log 1235.816 no mistake 47: a tension of the chord
+    log 1235.816 no mistake 53: a tension of the chord
+    log 1235.816 hit 72 0 ms at 19200 staff 0, green, 120 ms allowed
+235.82 playing, exercise 6, row 14 · share 775 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+    log 1236.208 released 72 after 391 of 441 ms, 88 asked at 19200
+    log 1236.256 hit 72 0 ms at 19440 staff 0, green, 120 ms allowed
+    log 1236.696 released 72 after 436 of 441 ms, 88 asked at 19440
+    log 1236.696 hit 69 0 ms at 19680 staff 0, green, 120 ms allowed
+    log 1238.464 released 69 after 1759 of 1764 ms, 1058 asked at 19680
+    log 1238.464 hit 67 0 ms at 20640 staff 0, green, 120 ms allowed
+    log 1238.904 released 67 after 436 of 441 ms, 88 asked at 20640
+    log 1238.904 hit 65 0 ms at 20880 staff 0, green, 120 ms allowed
+    log 1239.344 released 65 after 436 of 441 ms, 88 asked at 20880
+    log 1239.344 no mistake 48: a tension of the chord
+    log 1239.344 no mistake 52: a tension of the chord
+    log 1239.344 no mistake 57: a tension of the chord
+    log 1239.344 hit 64 0 ms at 21120 staff 0, green, 120 ms allowed
+239.34 playing, exercise 6, row 14 · share 778 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+    log 1240.004 leads stops after 6 exercises
+240.00 stopped, exercise 6, row 14 · share 778 · 0 of 0 · says Tune 30 in B: 50% right · on the beat on average · ± 0 ms · 80 notes held too long
+240.00 exercise 0: bass:symbols:made-50/3, C, 60 a minute, 11520 long, Tune 50, Made for the tests
+C · accompany: bass notes · 60 quarter notes a minute · level 1.0 to read · check-up, The app plays the tune, hand both
+  notes 0+1440:0 0+1440:48l 1440+1440:0 1440+1440:45l 2880+1440:0 2880+1440:50l 4320+1440:0 4320+1440:43l 5760+1440:0 5760+1440:48l 7200+1440:0 7200+1440:45l 8640+1440:0 8640+1440:50l 10080+1440:0 10080+1440:48l
+  marks -g-g-g-g-g-g-g-g, 8.0 of 8
+  signs 
+
+  wrong keys 
+  8 green, 0 yellow, 0 red of 8, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean
+240.00 exercise 1: roots:symbols:made-23/2, Dm, 72 a minute, 11520 long, Tune 23, Made for the tests
+Dm · tune and bass notes · 72 quarter notes a minute · level 1.7 to read · check-up, all by the player, hand both
+  notes 0+960:62 960+240:62 1200+240:62 0+1440:38l 1440+960:62 2400+480:62 1440+1440:43l 2880+240:64 3120+240:62 3360+960:65 2880+1440:45l 4320+960:64 5280+480:62 4320+1440:50l 5760+960:62 6720+480:62 5760+1440:43l 7200+240:62 7440+240:64 7680+480:62 8160+240:62 8400+240:64 7200+1440:45l 8640+240:67 8880+240:64 9120+960:62 8640+1440:50l 10080+480:62 10560+960:62 10080+1440:50l
+  marks ggggggggggyggggggggggggggggggg, 29.5 of 30
+  signs 
+  off at 2880: long | A long, held 4.75 instead of 2.5 s, green up to 3 s
+  wrong keys 
+  29 green, 1 yellow, 0 red of 30, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean; yellow at 2880 staff 1: A long, held 4.75 instead of 2.5 s, green up to 3 s
+240.00 exercise 2: beats:symbols:made-45/3, D, 75 a minute, 15360 long, Tune 45, Made for the tests
+D · chords on every beat · 75 quarter notes a minute · level 1.6 to read · check-up, The app plays the tune and the drums, hand both
+  notes 0+480:62 0+480:66 0+480:69 0+480:72 480+480:62 480+480:66 480+480:69 480+480:72 960+480:62 960+480:65 960+480:67 960+480:71 1440+480:62 1440+480:65 1440+480:67 1440+480:71 0+960:50l 960+960:55l 1920+480:62 1920+480:66 1920+480:69 1920+480:72 2400+480:62 2400+480:66 2400+480:69 2400+480:72 2880+480:61 2880+480:64 2880+480:67 2880+480:71 3360+480:61 3360+480:64 3360+480:67 3360+480:71 1920+960:50l 2880+960:45l 3840+480:60 3840+480:62 3840+480:66 3840+480:69 4320+480:60 4320+480:62 4320+480:66 4320+480:69 4800+480:59 4800+480:62 4800+480:65 4800+480:67 5280+480:59 5280+480:62 5280+480:65 5280+480:67 3840+960:50l 4800+960:55l 5760+480:60 5760+480:62 5760+480:66 5760+480:69 6240+480:60 6240+480:62 6240+480:66 6240+480:69 6720+480:59 6720+480:61 6720+480:64 6720+480:67 7200+480:59 7200+480:61 7200+480:64 7200+480:67 5760+960:50l 6720+960:45l 7680+480:57 7680+480:60 7680+480:62 7680+480:66 8160+480:57 8160+480:60 8160+480:62 8160+480:66 8640+480:55 8640+480:59 8640+480:62 8640+480:65 9120+480:55 9120+480:59 9120+480:62 9120+480:65 7680+960:50l 8640+960:43l 9600+480:57 9600+480:60 9600+480:62 9600+480:66 10080+480:57 10080+480:60 10080+480:62 10080+480:66 10560+480:55 10560+480:59 10560+480:61 10560+480:64 11040+480:55 11040+480:59 11040+480:61 11040+480:64 9600+960:50l 10560+960:45l 11520+480:54 11520+480:57 11520+480:60 11520+480:62 12000+480:54 12000+480:57 12000+480:60 12000+480:62 12480+480:53 12480+480:55 12480+480:59 12480+480:62 12960+480:53 12960+480:55 12960+480:59 12960+480:62 11520+960:50l 12480+960:43l 13440+480:54 13440+480:57 13440+480:60 13440+480:62 13920+480:54 13920+480:57 13920+480:60 13920+480:62 14400+480:54 14400+480:57 14400+480:60 14400+480:62 14880+480:54 14880+480:57 14880+480:60 14880+480:62 13440+960:38l 14400+960:38l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg, 144.0 of 144
+  signs 
+
+  wrong keys 
+  144 green, 0 yellow, 0 red of 144, 0 other keys; timing within 120 ms, 100 % of the way to the next note, length not judged; clean
+240.00 exercise 3: shout:symbols:made-45/1, E, 93 a minute, 15360 long, Tune 45, Made for the tests
+E · gospel: fast · 93 quarter notes a minute · level 1.6 to read · check-up, The app plays the tune and the drums, hand both
+  notes 0+240:0 240+240:64 240+240:68 240+240:71 240+240:74 480+240:0 720+240:64 720+240:68 720+240:71 720+240:74 960+240:0 1200+240:64 1200+240:67 1200+240:69 1200+240:73 1440+240:0 1680+240:64 1680+240:67 1680+240:69 1680+240:73 0+480:40l 480+480:47l 960+480:45l 1440+480:52l 1920+240:0 2160+240:64 2160+240:68 2160+240:71 2160+240:74 2400+240:0 2640+240:64 2640+240:68 2640+240:71 2640+240:74 2880+240:0 3120+240:63 3120+240:66 3120+240:69 3120+240:73 3360+240:0 3600+240:63 3600+240:66 3600+240:69 3600+240:73 1920+480:44l 2400+480:50l 2880+480:47l 3360+480:54l 3840+240:0 4080+240:62 4080+240:64 4080+240:68 4080+240:71 4320+240:0 4560+240:62 4560+240:64 4560+240:68 4560+240:71 4800+240:0 5040+240:61 5040+240:64 5040+240:67 5040+240:69 5280+240:0 5520+240:61 5520+240:64 5520+240:67 5520+240:69 3840+480:40l 4320+480:47l 4800+480:45l 5280+480:52l 5760+240:0 6000+240:62 6000+240:64 6000+240:68 6000+240:71 6240+240:0 6480+240:62 6480+240:64 6480+240:68 6480+240:71 6720+240:0 6960+240:63 6960+240:66 6960+240:69 6960+240:73 7200+240:0 7440+240:63 7440+240:66 7440+240:69 7440+240:73 5760+480:40l 6240+480:47l 6720+480:39l 7200+480:45l 7680+240:0 7920+240:62 7920+240:64 7920+240:68 7920+240:71 8160+240:0 8400+240:62 8400+240:64 8400+240:68 8400+240:71 8640+240:0 8880+240:61 8880+240:64 8880+240:67 8880+240:69 9120+240:0 9360+240:61 9360+240:64 9360+240:67 9360+240:69 7680+480:40l 8160+480:47l 8640+480:45l 9120+480:52l 9600+240:0 9840+240:62 9840+240:64 9840+240:68 9840+240:71 10080+240:0 10320+240:62 10320+240:64 10320+240:68 10320+240:71 10560+240:0 10800+240:61 10800+240:63 10800+240:66 10800+240:69 11040+240:0 11280+240:61 11280+240:63 11280+240:66 11280+240:69 9600+480:40l 10080+480:47l 10560+480:47l 11040+480:54l 11520+240:0 11760+240:59 11760+240:62 11760+240:64 11760+240:68 12000+240:0 12240+240:59 12240+240:62 12240+240:64 12240+240:68 12480+240:0 12720+240:57 12720+240:61 12720+240:64 12720+240:67 12960+240:0 13200+240:57 13200+240:61 13200+240:64 13200+240:67 11520+480:44l 12000+480:50l 12480+480:45l 12960+480:52l 13440+240:0 13680+240:59 13680+240:62 13680+240:64 13680+240:68 13920+240:0 14160+240:59 14160+240:62 14160+240:64 14160+240:68 14400+240:0 14640+240:59 14640+240:62 14640+240:64 14640+240:68 14880+240:0 15120+240:59 15120+240:62 15120+240:64 15120+240:68 13440+480:44l 13920+480:50l 14400+480:44l 14880+480:50l
+  marks -yyyy-yyyy-yyyy-yyyyyyyy-yyyy-yyyy-yyyy-yyyyyyyy-yyyy-yyyy-yyyy-yyyyyyyy-yyyy-yyyy-yyyy-yyyyyyyy-yyyy-yyyy-yyyy-yyyyyyyy-yyyy-yyyy-yyyy-yyyyyyyy-yyyy-yyyy-yyyy-yyyyyyyy-yyyy-yyyy-yyyy-yyyyyyyy, 80.0 of 160
+  signs 
+  off at 0: long | E long for staccato, held 640 ms where up to 484 ms is green
+  off at 240: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 240: long | G♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 240: long | B long for staccato, held 317 ms where up to 242 ms is green
+  off at 240: long | D♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 480: long | B long for staccato, held 640 ms where up to 484 ms is green
+  off at 720: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 720: long | G♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 720: long | B long for staccato, held 317 ms where up to 242 ms is green
+  off at 720: long | D♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 960: long | A long for staccato, held 640 ms where up to 484 ms is green
+  off at 1200: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 1200: long | G♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 1200: long | A long for staccato, held 317 ms where up to 242 ms is green
+  off at 1200: long | C♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 1440: long | E long for staccato, held 640 ms where up to 484 ms is green
+  off at 1680: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 1680: long | G♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 1680: long | A long for staccato, held 317 ms where up to 242 ms is green
+  off at 1680: long | C♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 1920: long | G♯ long for staccato, held 640 ms where up to 484 ms is green
+  off at 2160: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 2160: long | G♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 2160: long | B long for staccato, held 317 ms where up to 242 ms is green
+  off at 2160: long | D♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 2400: long | D♮ long for staccato, held 640 ms where up to 484 ms is green
+  off at 2640: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 2640: long | G♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 2640: long | B long for staccato, held 317 ms where up to 242 ms is green
+  off at 2640: long | D♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 2880: long | B long for staccato, held 640 ms where up to 484 ms is green
+  off at 3120: long | D♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 3120: long | F♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 3120: long | A long for staccato, held 317 ms where up to 242 ms is green
+  off at 3120: long | C♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 3360: long | F♯ long for staccato, held 640 ms where up to 484 ms is green
+  off at 3600: long | D♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 3600: long | F♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 3600: long | A long for staccato, held 317 ms where up to 242 ms is green
+  off at 3600: long | C♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 3840: long | E long for staccato, held 640 ms where up to 484 ms is green
+  off at 4080: long | D♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 4080: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 4080: long | G♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 4080: long | B long for staccato, held 317 ms where up to 242 ms is green
+  off at 4320: long | B long for staccato, held 640 ms where up to 484 ms is green
+  off at 4560: long | D♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 4560: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 4560: long | G♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 4560: long | B long for staccato, held 317 ms where up to 242 ms is green
+  off at 4800: long | A long for staccato, held 640 ms where up to 484 ms is green
+  off at 5040: long | C♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 5040: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 5040: long | G♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 5040: long | A long for staccato, held 317 ms where up to 242 ms is green
+  off at 5280: long | E long for staccato, held 640 ms where up to 484 ms is green
+  off at 5520: long | C♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 5520: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 5520: long | G♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 5520: long | A long for staccato, held 317 ms where up to 242 ms is green
+  off at 5760: long | E long for staccato, held 640 ms where up to 484 ms is green
+  off at 6000: long | D♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 6000: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 6000: long | G♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 6000: long | B long for staccato, held 317 ms where up to 242 ms is green
+  off at 6240: long | B long for staccato, held 640 ms where up to 484 ms is green
+  off at 6480: long | D♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 6480: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 6480: long | G♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 6480: long | B long for staccato, held 317 ms where up to 242 ms is green
+  off at 6720: long | D♯ long for staccato, held 640 ms where up to 484 ms is green
+  off at 6960: long | D♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 6960: long | F♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 6960: long | A long for staccato, held 317 ms where up to 242 ms is green
+  off at 6960: long | C♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 7200: long | A long for staccato, held 640 ms where up to 484 ms is green
+  off at 7440: long | D♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 7440: long | F♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 7440: long | A long for staccato, held 317 ms where up to 242 ms is green
+  off at 7440: long | C♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 7680: long | E long for staccato, held 640 ms where up to 484 ms is green
+  off at 7920: long | D♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 7920: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 7920: long | G♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 7920: long | B long for staccato, held 317 ms where up to 242 ms is green
+  off at 8160: long | B long for staccato, held 640 ms where up to 484 ms is green
+  off at 8400: long | D♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 8400: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 8400: long | G♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 8400: long | B long for staccato, held 317 ms where up to 242 ms is green
+  off at 8640: long | A long for staccato, held 640 ms where up to 484 ms is green
+  off at 8880: long | C♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 8880: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 8880: long | G♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 8880: long | A long for staccato, held 317 ms where up to 242 ms is green
+  off at 9120: long | E long for staccato, held 640 ms where up to 484 ms is green
+  off at 9360: long | C♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 9360: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 9360: long | G♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 9360: long | A long for staccato, held 317 ms where up to 242 ms is green
+  off at 9600: long | E long for staccato, held 640 ms where up to 484 ms is green
+  off at 9840: long | D♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 9840: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 9840: long | G♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 9840: long | B long for staccato, held 317 ms where up to 242 ms is green
+  off at 10080: long | B long for staccato, held 595 ms where up to 484 ms is green
+  off at 10320: long | D♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 10320: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 10320: long | G♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 10320: long | B long for staccato, held 317 ms where up to 242 ms is green
+  off at 10560: long | B long for staccato, held 640 ms where up to 484 ms is green
+  off at 10800: long | C♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 10800: long | D♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 10800: long | F♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 10800: long | A long for staccato, held 317 ms where up to 242 ms is green
+  off at 11040: long | F♯ long for staccato, held 640 ms where up to 484 ms is green
+  off at 11280: long | C♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 11280: long | D♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 11280: long | F♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 11280: long | A long for staccato, held 317 ms where up to 242 ms is green
+  off at 11520: long | G♯ long for staccato, held 640 ms where up to 484 ms is green
+  off at 11760: long | B long for staccato, held 317 ms where up to 242 ms is green
+  off at 11760: long | D♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 11760: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 11760: long | G♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 12000: long | D♮ long for staccato, held 640 ms where up to 484 ms is green
+  off at 12240: long | B long for staccato, held 317 ms where up to 242 ms is green
+  off at 12240: long | D♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 12240: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 12240: long | G♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 12480: long | A long for staccato, held 640 ms where up to 484 ms is green
+  off at 12720: long | A long for staccato, held 317 ms where up to 242 ms is green
+  off at 12720: long | C♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 12720: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 12720: long | G♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 12960: long | E long for staccato, held 640 ms where up to 484 ms is green
+  off at 13200: long | A long for staccato, held 317 ms where up to 242 ms is green
+  off at 13200: long | C♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 13200: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 13200: long | G♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 13440: long | G♯ long for staccato, held 640 ms where up to 484 ms is green
+  off at 13680: long | B long for staccato, held 317 ms where up to 242 ms is green
+  off at 13680: long | D♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 13680: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 13680: long | G♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 13920: long | D♮ long for staccato, held 640 ms where up to 484 ms is green
+  off at 14160: long | B long for staccato, held 317 ms where up to 242 ms is green
+  off at 14160: long | D♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 14160: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 14160: long | G♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 14400: long | G♯ long for staccato, held 640 ms where up to 484 ms is green
+  off at 14640: long | B long for staccato, held 317 ms where up to 242 ms is green
+  off at 14640: long | D♮ long for staccato, held 317 ms where up to 242 ms is green
+  off at 14640: long | E long for staccato, held 317 ms where up to 242 ms is green
+  off at 14640: long | G♯ long for staccato, held 317 ms where up to 242 ms is green
+  off at 14880: long | D♮ long for staccato, held 645 ms where up to 484 ms is green
+  off at 15120: long | B long for staccato, held 322 ms where up to 242 ms is green
+  off at 15120: long | D♮ long for staccato, held 322 ms where up to 242 ms is green
+  off at 15120: long | E long for staccato, held 322 ms where up to 242 ms is green
+  off at 15120: long | G♯ long for staccato, held 322 ms where up to 242 ms is green
+  wrong keys 
+  0 green, 160 yellow, 0 red of 160, 0 other keys; timing within 120 ms, 100 % of the way to the next note; 160 of 160 yellow for time or length, 10 % allowed; yellow at 0 staff 1: E long for staccato, held 640 ms where up to 484 ms is green; yellow at 240 staff 0: E long for staccato, held 317 ms where up to 242 ms is green; yellow at 240 staff 0: G♯ long for staccato, held 317 ms where up to 242 ms is green; yellow at 240 staff 0: B long for staccato, held 317 ms where up to 242 ms is green; yellow at 240 staff 0: D♮ long for staccato, held 317 ms where up to 242 ms is green; yellow at 480 staff 1: B long for staccato, held 640 ms where up to 484 ms is green; yellow at 720 staff 0: E long for staccato, held 317 ms where up to 242 ms is green; yellow at 720 staff 0: G♯ long for staccato, held 317 ms where up to 242 ms is green; yellow at 720 staff 0: B long for staccato, held 317 ms where up to 242 ms is green; yellow at 720 staff 0: D♮ long for staccato, held 317 ms where up to 242 m … 14041 signs, all of them: 537de213334bdec9
+240.00 exercise 4: threes:symbols:made-32/2, A, 59 a minute, 11520 long, Tune 32, Made for the tests
+A · broken in three · 59 quarter notes a minute · level 2.7 to read · check-up, The app plays the tune, hand both
+  notes 0+1440:59 0+1440:62 0+1440:66 0+1440:69 0+240:35l 240+240:42l 480+240:47l 720+240:50l 960+240:47l 1200+240:42l 1440+1440:59 1440+1440:62 1440+1440:64 1440+1440:68 1440+240:40l 1680+240:47l 1920+240:52l 2160+240:56l 2400+240:52l 2640+240:47l 2880+1440:57 2880+1440:61 2880+1440:64 2880+1440:68 2880+240:33l 3120+240:40l 3360+240:45l 3600+240:49l 3840+240:45l 4080+240:40l 4320+1440:57 4320+1440:59 4320+1440:62 4320+1440:66 4320+240:35l 4560+240:42l 4800+240:47l 5040+240:50l 5280+240:47l 5520+240:42l 5760+1440:56 5760+1440:59 5760+1440:62 5760+1440:64 5760+240:28l 6000+240:35l 6240+240:40l 6480+240:44l 6720+240:40l 6960+240:35l 7200+1440:56 7200+1440:57 7200+1440:61 7200+1440:64 7200+240:33l 7440+240:40l 7680+240:45l 7920+240:49l 8160+240:45l 8400+240:40l 8640+1440:54 8640+1440:57 8640+1440:59 8640+1440:62 8640+240:35l 8880+240:42l 9120+240:47l 9360+240:50l 9600+240:47l 9840+240:42l 10080+1440:56 10080+1440:57 10080+1440:61 10080+1440:64 10080+240:33l 10320+240:40l 10560+240:45l 10800+240:49l 11040+240:45l 11280+240:40l
+  marks ggggggggggggggrggrgggggggggggggggggggggrggggrggrgggggggggggggggggggggggggggggggg, 75.0 of 80
+  signs 
+  wrong at 1440: over an octave from the bass note before | The right note, but E1 is more than an octave from the bass note before, F♯2. E2 is 2 half steps away
+  wrong at 2160: over an octave from the bass note before | The right note, but G♯3 is more than an octave from the bass note before, E2. G♯2 is 4 half steps away
+  wrong at 5520: over an octave from the bass note before | The right note, but F♯1 is more than an octave from the bass note before, B2. F♯2 is 5 half steps away
+  wrong at 5760: over an octave from the bass note before | The right note, but E0 is more than an octave from the bass note before, F♯1. E1 is 2 half steps away
+  wrong at 6480: over an octave from the bass note before | The right note, but G♯2 is more than an octave from the bass note before, E1. G♯1 is 4 half steps away
+  wrong keys 
+  75 green, 0 yellow, 5 red of 80, 0 other keys; timing within 120 ms, 100 % of the way to the next note, length not judged; 5 wrong; red at 1440 staff 1: The right note, but E1 is more than an octave from the bass note before, F♯2. E2 is 2 half steps away; red at 2160 staff 1: The right note, but G♯3 is more than an octave from the bass note before, E2. G♯2 is 4 half steps away; red at 5520 staff 1: The right note, but F♯1 is more than an octave from the bass note before, B2. F♯2 is 5 half steps away; red at 5760 staff 1: The right note, but E0 is more than an octave from the bass note before, F♯1. E1 is 2 half steps away; red at 6480 staff 1: The right note, but G♯2 is more than an octave from the bass note before, E1. G♯1 is 4 half steps away
+240.00 exercise 5: country:symbols:made-30/3, B, 74 a minute, 15360 long, Tune 30, Made for the tests
+B · country: bass and chord in turn · 74 quarter notes a minute · level 2.7 to read · check-up, The app plays the tune and the drums, hand both
+  notes 0+480:0 480+240:59 480+240:63 480+240:66 480+240:70 720+240:0 960+480:0 1440+240:59 1440+240:63 1440+240:66 1440+240:70 1680+240:0 0+480:47l 480+480:0l 960+480:54l 1440+480:0l 1920+480:0 2400+240:59 2400+240:63 2400+240:66 2400+240:68 2640+240:0 2880+480:0 3360+240:59 3360+240:63 3360+240:66 3360+240:68 3600+240:0 1920+480:44l 2400+480:0l 2880+480:51l 3360+480:0l 3840+480:0 4320+240:59 4320+240:61 4320+240:64 4320+240:68 4560+240:0 4800+480:0 5280+240:59 5280+240:61 5280+240:64 5280+240:68 5520+240:0 3840+480:49l 4320+480:0l 4800+480:56l 5280+480:0l 5760+480:0 6240+240:58 6240+240:61 6240+240:64 6240+240:66 6480+240:0 6720+480:0 7200+240:58 7200+240:61 7200+240:64 7200+240:66 7440+240:0 5760+480:42l 6240+480:0l 6720+480:49l 7200+480:0l 7680+480:0 8160+240:58 8160+240:59 8160+240:63 8160+240:66 8400+240:0 8640+480:0 9120+240:58 9120+240:59 9120+240:63 9120+240:66 9360+240:0 7680+480:47l 8160+480:0l 8640+480:54l 9120+480:0l 9600+480:0 10080+240:56 10080+240:59 10080+240:63 10080+240:66 10320+240:0 10560+480:0 11040+240:56 11040+240:59 11040+240:63 11040+240:66 11280+240:0 9600+480:44l 10080+480:0l 10560+480:51l 11040+480:0l 11520+480:0 12000+240:56 12000+240:59 12000+240:61 12000+240:64 12240+240:0 12480+480:0 12960+240:56 12960+240:59 12960+240:61 12960+240:64 13200+240:0 11520+480:37l 12000+480:0l 12480+480:44l 12960+480:0l 13440+480:0 13920+240:58 13920+240:59 13920+240:63 13920+240:66 14160+240:0 14400+480:0 14880+240:58 14880+240:59 14880+240:63 14880+240:66 15120+240:0 13440+480:35l 13920+480:0l 14400+480:42l 14880+480:0l
+  marks -yyyy--yyyy-y-y--yyyy--yyyy-y-y--yyyy--yyyy-y-y--yyyy--yyyy-y-y--yyyy--yyyy-y-y--yyyy--yyyy-y-y--yyyy--yyyy-y-y--yyyy--yyyy-y-y-, 40.0 of 80
+  signs 
+  off at 0: long | B long for staccato, held 805 ms where up to 608 ms is green
+  off at 480: long | B long for staccato, held 405 ms where up to 304 ms is green
+  off at 480: long | D♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 480: long | F♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 480: long | A♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 960: long | F♯ long for staccato, held 805 ms where up to 608 ms is green
+  off at 1440: long | B long for staccato, held 405 ms where up to 304 ms is green
+  off at 1440: long | D♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 1440: long | F♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 1440: long | A♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 1920: long | G♯ long for staccato, held 805 ms where up to 608 ms is green
+  off at 2400: long | B long for staccato, held 405 ms where up to 304 ms is green
+  off at 2400: long | D♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 2400: long | F♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 2400: long | G♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 2880: long | D♯ long for staccato, held 805 ms where up to 608 ms is green
+  off at 3360: long | B long for staccato, held 405 ms where up to 304 ms is green
+  off at 3360: long | D♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 3360: long | F♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 3360: long | G♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 3840: long | C♯ long for staccato, held 805 ms where up to 608 ms is green
+  off at 4320: long | B long for staccato, held 405 ms where up to 304 ms is green
+  off at 4320: long | C♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 4320: long | E long for staccato, held 405 ms where up to 304 ms is green
+  off at 4320: long | G♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 4800: long | G♯ long for staccato, held 805 ms where up to 608 ms is green
+  off at 5280: long | B long for staccato, held 405 ms where up to 304 ms is green
+  off at 5280: long | C♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 5280: long | E long for staccato, held 405 ms where up to 304 ms is green
+  off at 5280: long | G♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 5760: long | F♯ long for staccato, held 805 ms where up to 608 ms is green
+  off at 6240: long | A♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 6240: long | C♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 6240: long | E long for staccato, held 405 ms where up to 304 ms is green
+  off at 6240: long | F♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 6720: long | C♯ long for staccato, held 805 ms where up to 608 ms is green
+  off at 7200: long | A♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 7200: long | C♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 7200: long | E long for staccato, held 405 ms where up to 304 ms is green
+  off at 7200: long | F♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 7680: long | B long for staccato, held 805 ms where up to 608 ms is green
+  off at 8160: long | A♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 8160: long | B long for staccato, held 405 ms where up to 304 ms is green
+  off at 8160: long | D♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 8160: long | F♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 8640: long | F♯ long for staccato, held 805 ms where up to 608 ms is green
+  off at 9120: long | A♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 9120: long | B long for staccato, held 405 ms where up to 304 ms is green
+  off at 9120: long | D♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 9120: long | F♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 9600: long | G♯ long for staccato, held 805 ms where up to 608 ms is green
+  off at 10080: long | G♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 10080: long | B long for staccato, held 405 ms where up to 304 ms is green
+  off at 10080: long | D♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 10080: long | F♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 10560: long | D♯ long for staccato, held 805 ms where up to 608 ms is green
+  off at 11040: long | G♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 11040: long | B long for staccato, held 405 ms where up to 304 ms is green
+  off at 11040: long | D♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 11040: long | F♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 11520: long | C♯ long for staccato, held 805 ms where up to 608 ms is green
+  off at 12000: long | G♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 12000: long | B long for staccato, held 405 ms where up to 304 ms is green
+  off at 12000: long | C♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 12000: long | E long for staccato, held 405 ms where up to 304 ms is green
+  off at 12480: long | G♯ long for staccato, held 805 ms where up to 608 ms is green
+  off at 12960: long | G♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 12960: long | B long for staccato, held 405 ms where up to 304 ms is green
+  off at 12960: long | C♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 12960: long | E long for staccato, held 405 ms where up to 304 ms is green
+  off at 13440: long | B long for staccato, held 805 ms where up to 608 ms is green
+  off at 13920: long | A♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 13920: long | B long for staccato, held 405 ms where up to 304 ms is green
+  off at 13920: long | D♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 13920: long | F♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 14400: long | F♯ long for staccato, held 805 ms where up to 608 ms is green
+  off at 14880: long | A♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 14880: long | B long for staccato, held 405 ms where up to 304 ms is green
+  off at 14880: long | D♯ long for staccato, held 405 ms where up to 304 ms is green
+  off at 14880: long | F♯ long for staccato, held 405 ms where up to 304 ms is green
+  wrong keys 
+  0 green, 80 yellow, 0 red of 80, 0 other keys; timing within 120 ms, 100 % of the way to the next note; 80 of 80 yellow for time or length, 10 % allowed; yellow at 0 staff 1: B long for staccato, held 805 ms where up to 608 ms is green; yellow at 480 staff 0: B long for staccato, held 405 ms where up to 304 ms is green; yellow at 480 staff 0: D♯ long for staccato, held 405 ms where up to 304 ms is green; yellow at 480 staff 0: F♯ long for staccato, held 405 ms where up to 304 ms is green; yellow at 480 staff 0: A♯ long for staccato, held 405 ms where up to 304 ms is green; yellow at 960 staff 1: F♯ long for staccato, held 805 ms where up to 608 ms is green; yellow at 1440 staff 0: B long for staccato, held 405 ms where up to 304 ms is green; yellow at 1440 staff 0: D♯ long for staccato, held 405 ms where up to 304 ms is green; yellow at 1440 staff 0: F♯ long for staccato, held 405 ms where up to 304 ms is green; yellow at 1440 staff 0: A♯ long for staccato, held 405 ms where up to 30 … 7112 signs, all of them: 69abe7b68bfbf2c1
+240.00 exercise 6: whole:symbols:made-58/song, C, 68 a minute, 61440 long, Tune 58, Made for the tests
+C · whole tune, left hand yours · 68 quarter notes a minute · level 2.0 to read · new, all by the player, hand both
+  notes 0+480:60 480+960:60 1440+480:62 0+1920:36l 0+1920:40l 1920+960:65 2880+480:67 3360+480:71 1920+1920:41l 1920+1920:45l 3840+240:72 4080+240:72 4320+960:69 5280+240:67 5520+240:65 3840+1920:43l 3840+1920:47l 3840+1920:53l 5760+960:64 6720+480:62 7200+240:64 7440+240:60 5760+1920:48l 5760+1920:52l 5760+1920:57l 7680+240:62 7920+240:64 8160+960:65 9120+240:64 9360+240:60 7680+1920:48l 7680+1920:52l 9600+240:60 9840+240:64 10080+960:62 11040+480:60 9600+1920:41l 9600+1920:45l 11520+480:64 12000+480:65 12480+960:69 11520+1920:43l 11520+1920:47l 11520+1920:53l 13440+480:72 13920+480:72 14400+960:60 13440+1920:48l 13440+1920:52l 15360+480:60 15840+960:60 16800+480:62 15360+1920:48l 15360+1920:52l 17280+960:65 18240+480:67 18720+480:71 17280+1920:41l 17280+1920:45l 19200+240:72 19440+240:72 19680+960:69 20640+240:67 20880+240:65 19200+1920:43l 19200+1920:47l 19200+1920:53l 21120+960:64 22080+480:62 22560+240:64 22800+240:60 21120+1920:48l 21120+1920:52l 21120+1920:57l 23040+240:62 23280+240:64 23520+960:65 24480+240:64 24720+240:60 23040+1920:48l 23040+1920:52l 24960+240:60 25200+240:64 25440+960:62 26400+480:60 24960+1920:41l 24960+1920:45l 26880+480:64 27360+480:65 27840+960:69 26880+1920:43l 26880+1920:47l 26880+1920:53l 28800+480:72 29280+480:72 29760+960:60 28800+1920:36l 28800+1920:40l 30720+480:60 31200+960:60 32160+240:60 32400+240:63 30720+960:38l 30720+960:41l 30720+960:48l 31680+960:43l 31680+960:47l 31680+960:53l 32640+480:65 33120+240:67 33360+240:65 33600+240:69 33840+240:0 34080+480:69 32640+960:40l 32640+960:47l 33600+960:38l 33600+960:41l 33600+960:48l 34560+960:71 35520+240:72 35760+240:72 36000+960:72 34560+960:43l 34560+960:47l 34560+960:53l 35520+960:48l 35520+960:52l 35520+960:59l 36000+0:72 36960+720:0 37680+240:71 37920+240:67 38160+240:65 36480+960:50l 36480+960:53l 36480+960:60l 37440+960:47l 37440+960:53l 38400+240:64 38640+240:65 38880+720:69 39600+240:71 39840+240:72 40080+240:71 38400+960:48l 38400+960:52l 38400+960:59l 39360+960:50l 39360+960:53l 39360+960:60l 40320+240:72 40560+240:72 40800+480:71 41280+480:72 41760+480:72 40320+960:43l 40320+960:47l 40320+960:53l 41280+960:48l 41280+960:52l 41280+960:59l 42240+480:0 42720+720:72 43440+240:71 43680+240:72 43920+240:71 42240+960:41l 42240+960:48l 43200+960:43l 43200+960:47l 43200+960:53l 44160+240:72 44400+240:72 44640+480:71 45120+960:60 44160+1920:40l 44160+1920:47l 46080+480:60 46560+960:60 47520+480:62 46080+1920:36l 46080+1920:40l 48000+960:65 48960+480:67 49440+480:71 48000+1920:41l 48000+1920:45l 49920+240:72 50160+240:72 50400+960:69 51360+240:67 51600+240:65 49920+1920:43l 49920+1920:47l 49920+1920:53l 51840+960:64 52800+480:62 53280+240:64 53520+240:60 51840+1920:48l 51840+1920:52l 51840+1920:57l 53760+240:62 54000+240:64 54240+960:65 55200+240:64 55440+240:60 53760+1920:48l 53760+1920:52l 55680+240:60 55920+240:64 56160+960:62 57120+480:60 55680+1920:41l 55680+1920:45l 57600+480:64 58080+480:65 58560+960:69 57600+1920:43l 57600+1920:47l 57600+1920:53l 59520+480:72 60000+480:72 60480+960:60 59520+1920:48l 59520+1920:52l
+  marks ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg----------------------------------------------------------------------------------------------------------------------------------------------------------------, 66.0 of 66
+  signs 
+
+  wrong keys 
+  66 green, 0 yellow, 0 red of 203, 0 other keys; timing within 120 ms, 100 % of the way to the next note; not to its end
+240.00 the app played 20 118 188 23 129
+240.00 beats 0.50 1.50! 2.50 3.50 4.50! 5.50 6.50 7.50! 8.50 9.50 10.50! 11.50 12.50 13.50! 14.50 15.50 16.50! 17.50 18.50 19.50! 20.50 21.50 22.50! 23.50 24.50 25.50! 26.50 27.50 29.33 30.17! 31.00 31.83 32.67! 33.50 34.33 35.17! 36.00 36.83 37.67! 38.50 39.33 40.17! 41.00 41.83 42.67! 43.50 44.33 45.17! 46.00 46.83 47.67! 48.50 49.33 50.17! 51.00 51.83 52.67! 53.50 54.33 55.17! 56.00 56.83 58.47 59.27 60.07! 60.87 61.67 62.47 63.27! 64.07 64.87 65.67 93.36 94.00! 94.65 95.29 95.94 96.58! 97.23 97.87 98.52 99.16! 99.81 100.45 101.10 123.41 124.42 125.44! 126.46 127.47 128.49! 129.51 130.52 131.54! 132.56 133.58 134.59! 135.61 136.63 137.64! 138.66 139.68 140.69! 141.71 142.73 143.75! 144.76 145.78 146.80! 147.81 148.83 149.85! 150.86 151.88 152.90! 153.91 154.93 156.76 157.57 158.38! 159.19 160.00 160.81 161.62! 162.44 163.25 164.06 191.70 192.58 193.46! 194.34 195.23 196.11 196.99! 197.87 198.75 199.64 200.52! 201.40 202.28 203.17 204.05! 204.93 205.81 206.70 207.58! 208.46 209.34 210.23 211.11! 211.99 212.87 213.75 214.64! 215.52 216.40 217.28 218.17! 219.05 219.93 220.81 221.70! 222.58 223.46 224.34 225.23! 226.11 226.99 227.87 228.75! 229.64 230.52 231.40 232.28! 233.17 234.05 234.93 235.81! 236.70 237.58 238.46 239.34! 240.23
+240.00 file /course/leads.json
+  {"asked":0,"isPlaced":true,"items":{"ballad:-1":{"due":342,"gap":1,"isTaken":true,"misses":0,"shown":true,"since":0,"stage":"learning","steps":3,"when":0},"ballad:-2":{"due":341,"gap":1,"isTaken":true,"misses":0,"shown":true,"since":0,"stage":"learning","steps":3,"when":0},"ballad:-3":{"due":311,"gap":1,"isTaken":true,"misses":0,"shown":true,"since":0,"stage":"learning","steps":3,"when":0},"ballad:-4":{"due":334,"gap":1,"isTaken":true,"misses":0,"shown":true,"since":0,"stage":"learning","steps":3,"when":0},"ballad:-5":{"due":331,"gap":1,"isTaken":true,"misses":0,"shown":true,"since":0,"stage":"learning","steps":3,"when":0},"ballad:-6":{"due":327,"gap":1,"isTaken":true,"misses":0,"shown":true,"since":0,"stage":"learning","steps":3,"when":0},"ballad:-7":{"due":321,"gap":1,"isTaken":true,"misses":0,"shown":true,"since":0,"stage":"learning","steps":3,"when":0},"ballad:0":{"due":345,"gap":1,"isTaken":true,"misses":0,"shown":true,"since":0,"stage":"learning","steps":3,"when":0},"ballad:1": … 35822 signs, all of them: aa3d3bf2ddd609d2
+240.00 file /course/leads.json.before
+  {"asked":0,"items":{"bass:0":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"position:0":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"placement":{"asked":[],"high":0,"levels":[],"low":0,"missed":[],"questions":0,"rules":2,"size":631},"seen":[],"times":[],"version":3}
+240.00 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":true,"beat":480,"beats":[[0,480]],"ends":[1440,2880,4320,5760,7200,8640,10080,11520],"exercise":"bass:symbols:made-50\/3","figures":{"c.7":[1,1],"c.m7":[1,4],"c.maj7":[1,3]},"key":7,"kind":"lead","metre":[3,4,0],"notes":[[0,48,1,2,0,2995,66,1,0],[1440,45,1,2,0,2995,60,1,0],[2880,50,1,2,0,2995,60,1,0],[4320,43,1,2,0,2995,60,1,0],[5760,48,1,2,0,2995,63,1,0],[7200,45,1,2,0,2995,66,1,0],[8640,50,1,2,0,2994,66,1,0],[10080,48,1,2,0,-1,63,1,0]],"share":1,"tempo":60,"title":"Tune 50, Made for the tests","wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"beats":[[0,480]],"ends":[1440,960,1200,1440,2880,2400,2880,4320,3120,3360,4320,5760,5280,5760,7200,6720,7200,8640,7440,7680,8160,8400,8640,10080,8880,9120,10080,11520,10560,11520],"exercise":"roots:symbols:made-23\/2","figures":{"c.7":[0.949,10],"c.m7":[1,20]},"key":21,"kind":"lead","metre":[3,4,0],"notes":[[0,38,1,2,0,2494,67,1,-1],[0,62,0,2,0,1616,61,0,0],[960,62,0,2,0,366,67,0,0],[1200,62,0,2,0,366,67,0,0],[1440,43,1,2,0,2494,67,1,0],[1440,62,0,2,0,1616,64,0,0],[2400,62,0,2,0,828,61,0,0],[2880,45,1,1,0,4750,61,1,0],[2880,64,0,2,0,411,67,0,0],[3120,62,0,2,0,411,67,0,0],[3360,65,0,2,0,1661,67,0,0],[4320,50,1,2,0,2494,61,1,0],[4320,64,0,2,0,1661,61,0,0],[5280,62,0,2,0,783,61,0,0],[5760,43,1,2,0,2494,61,1,0],[5760,62,0,2,0,1616,67,0,0],[6720,62,0,2,0,783,64,0,0],[7200,45,1,2,0,2494,61,1,0],[7200,62,0,2,0,411,61,0,0],[7440,64,0,2,0,411,67,0,0],[7680,62,0,2,0,783,61,0,0],[8160,62,0,2,0,411,67,0,0],[8400,64,0,2,0,411,64,0,0],[8640,50,1,2,0,2450,64,1,0],[8640,67,0,2,89,321,64,0,0],[8880,64,0,2,0,411,61,0,0],[9120,62,0,2,0,1616,64,0,0],[10080,50,1,2,0,-1,67,1,0],[10080,62,0,2,0,783,61,0,0],[10560,62,0,2,0,-1,67,0,0]],"share":0.983,"tempo":72,"title":"Tune 23, Made for the tests","wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"beats":[[0,480]],"ends":[960,480,480,480,480,960,960,960,960,1920,1440,1440,1440,1440,1920,1920,1920,1920,2880,2400,2400,2400,2400,2880,2880,2880,2880,3840,3360,3360,3360,3360,3840,3840,3840,3840,4800,4320,4320,4320,4320,4800,4800,4800,4800,5760,5280,5280,5280,5280,5760,5760,5760,5760,6720,6240,6240,6240,6240,6720,6720,6720,6720,7680,7200,7200,7200,7200,7680,7680,7680,7680,8640,8160,8160,8160,8160,8640,8640,8640,8640,9600,9120,9120,9120,9120,9600,9600,9600,9600,10560,10080,10080,10080,10080,10560,10560,10560,10560,11520,11040,11040,11040,11040,11520,11520,11520,11520,12480,12000,12000,12000,12000,12480,12480,12480,12480,13440,12960,12960,12960,12960,13440,13440,13440,13440,14400,13920,13920,13920,13920,14400,14400,14400,14400,15360,14880,14880,14880,14880,15360,15360,15360,15360],"exercise":"beats:symbols:made-45\/3","figures":{"c.7":[1,144],"c.9":[1,54],"t.M:solid":[1,144]},"key":9,"kind":"lead","metre":[4,4,0],"notes":[[0,50,1,2,0,1594, … 5033 signs, all of them: 7516cc0eb9bcae9e
+  {"at":1793966400,"automatic":true,"beat":480,"beats":[[0,480]],"ends":[480,480,480,480,480,960,960,960,960,960,1440,1440,1440,1440,1440,1920,1920,1920,1920,1920,2400,2400,2400,2400,2400,2880,2880,2880,2880,2880,3360,3360,3360,3360,3360,3840,3840,3840,3840,3840,4320,4320,4320,4320,4320,4800,4800,4800,4800,4800,5280,5280,5280,5280,5280,5760,5760,5760,5760,5760,6240,6240,6240,6240,6240,6720,6720,6720,6720,6720,7200,7200,7200,7200,7200,7680,7680,7680,7680,7680,8160,8160,8160,8160,8160,8640,8640,8640,8640,8640,9120,9120,9120,9120,9120,9600,9600,9600,9600,9600,10080,10080,10080,10080,10080,10560,10560,10560,10560,10560,11040,11040,11040,11040,11040,11520,11520,11520,11520,11520,12000,12000,12000,12000,12000,12480,12480,12480,12480,12480,12960,12960,12960,12960,12960,13440,13440,13440,13440,13440,13920,13920,13920,13920,13920,14400,14400,14400,14400,14400,14880,14880,14880,14880,14880,15360,15360,15360,15360,15360],"exercise":"shout:symbols:made-45\/1","figures":{"c.7":[0.5,160],"c.9":[0.5, … 5557 signs, all of them: 73152a7ee3586596
+  {"at":1793966400,"automatic":true,"beat":480,"beats":[[0,480]],"ends":[240,1440,1440,1440,1440,480,720,960,1200,1440,1680,2880,2880,2880,2880,1920,2160,2400,2640,2880,3120,4320,4320,4320,4320,3360,3600,3840,4080,4320,4560,5760,5760,5760,5760,4800,5040,5280,5520,5760,6000,7200,7200,7200,7200,6240,6480,6720,6960,7200,7440,8640,8640,8640,8640,7680,7920,8160,8400,8640,8880,10080,10080,10080,10080,9120,9360,9600,9840,10080,10320,11520,11520,11520,11520,10560,10800,11040,11280,11520],"exercise":"threes:symbols:made-32\/2","figures":{"c.7":[0.800,20],"c.m7":[0.966,30],"c.maj7":[1,30],"t.m:run":[0.966,30],"t.M:run":[0.920,50]},"key":10,"kind":"lead","metre":[3,4,0],"notes":[[0,35,1,2,0,503,64,1,-2],[0,59,0,2,0,3000,61,0,-1],[0,62,0,2,0,3045,61,0,0],[0,66,0,2,0,3045,64,0,0],[0,69,0,2,0,3045,64,0,0],[240,42,1,2,0,503,67,1,0],[480,47,1,2,0,503,64,1,0],[720,50,1,2,0,503,64,1,0],[960,47,1,2,0,503,64,1,0],[1200,42,1,2,0,503,64,1,0],[1440,40,1,0,0,503,67,1,-1],[1440,59,0,2,0,3045,64,0,-1],[1440,62,0,2,0,3045,64,0,0],[1440,64,0,2,0,3000,61,0,0],[1440,68,0,2,0,3000,64,0,0],[1680,47,1,2,0,503,61,1,0],[1920,52,1,2,0,503,67,1,0],[2160,56,1,0,0,966,61,1,0],[2400,52,1,2,0,503,64,1,0],[2640,47,1,2,0,503,67,1,0],[2880,33,1,2,0,503,67,1,-3],[2880,57,0,2,0,3000,61,0,-2],[2880,61,0,2,0,3045,64,0,-1],[2880,64,0,2,0,3045,64,0,0],[2880,68,0,2,0,3045,67,0,0],[3120,40,1,2,0,966,61,1,-1],[3360,45,1,2,0,503,67,1,0],[3600,49,1,2,0,503,61,1,0],[3840,45,1,2,0,503,64,1,0],[4080,40,1,2,0,503,64,1,-1],[4320,35,1,2,0,503,67,1,-2],[4320,57,0,2,0,3045,64,0,-2],[4320,59,0,2,0,3000,61,0,-1],[4320,62,0,2,0,3000,61,0,0],[4320,66,0,2,0,3045,64,0,0],[4560,42,1,2,0,503,61,1,0],[4800,47,1,2,0,503,67,1,0],[5040,50,1,2,0,503,67,1,0],[5280,47,1,2,0,503,64,1,0],[5520,42,1,0,0,503,67,1,0],[5760,28,1,0,0,503,67,1,-1],[5760,56,0,2,0,3000,64,0,-2],[5760,59,0,2,0,3045,64,0,-1],[5760,62,0,2,0,3045,64,0,0],[5760,64,0,2,89,2910,64,0,0],[6000,35,1,2,0,503,61,1,0],[6240,40,1,2,0,503,67,1,0],[6480,44,1,0,0,966,61,1,0],[6720,40,1,2,0,503,64,1,0],[6960,35,1,2,0,503,67,1,0],[7200,33,1,2,0,503,67,1,0],[7200,56,0,2,0,3045,67,0,-2],[7200,57,0,2,0,3000,61,0,-2],[7200,61,0,2,0,3045,67,0,-1],[7200,64,0,2,0,3045,67,0,0],[7440,40,1,2,0,503,61,1,0],[7680,45,1,2,0,503,67,1,0],[7920,49,1,2,0,503,61,1,1],[8160,45,1,2,0,503,67,1,0],[8400,40,1,2,0,503,67,1,0],[8640,35,1,2,0,508,61,1,0],[8640,54,0,2,0,3045,64,0,-3],[8640,57,0,2,0,3000,67,0,-2],[8640,59,0,2,0,3045,64,0,-1],[8640,62,0,2,0,3045,64,0,0],[8880,42,1,2,89,413,64,1,0],[9120,47,1,2,0,503,61,1,0],[9360,50,1,2,0,503,67,1,1],[9600,47,1,2,0,503,67,1,0],[9840,42,1,2,0,503,67,1,0],[10080,33,1,2,0,503,67,1,0],[10080,56,0,2,0,-1,67,0,-2],[10080,57,0,2,0,-1,61,0,-2],[10080,61,0,2,0,-1,64,0,-1],[10080,64,0,2,0,-1,64,0,0],[10320,40,1,2,0,966,61,1,0],[10560,45,1,2,0,503,67,1,0],[10800,49,1,2,0,503,61,1,1],[11040,45,1,2,0,503,64,1,0],[11280,40,1,2,0,-1,64,1,0]],"share":0.937,"tempo":59,"title":"Tune 32, Made for the tests","wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"beats":[[0,480]],"ends":[480,720,720,720,720,1440,1680,1680,1680,1680,2400,2640,2640,2640,2640,3360,3600,3600,3600,3600,4320,4560,4560,4560,4560,5280,5520,5520,5520,5520,6240,6480,6480,6480,6480,7200,7440,7440,7440,7440,8160,8400,8400,8400,8400,9120,9360,9360,9360,9360,10080,10320,10320,10320,10320,11040,11280,11280,11280,11280,12000,12240,12240,12240,12240,12960,13200,13200,13200,13200,13920,14160,14160,14160,14160,14880,15120,15120,15120,15120],"exercise":"country:symbols:made-30\/3","figures":{"c.7":[0.5,10],"c.m7":[0.5,40],"c.maj7":[0.5,30]},"key":12,"kind":"lead","metre":[4,4,0],"notes":[[0,47,1,1,0,805,62,1,0],[480,59,0,1,0,405,62,0,-1],[480,63,0,1,0,405,68,0,0],[480,66,0,1,0,405,68,0,0],[480,70,0,1,0,405,62,0,0],[960,54,1,1,0,805,65,1,0],[1440,59,0,1,0,405,68,0,-1],[1440,63,0,1,0,405,62,0,0],[1440,66,0,1,0,405,65,0,0],[1440,70,0,1,0,405,68,0,0],[1920,44,1,1,0,805,65,1,0],[2400,59,0,1,0,405,65,0,-1],[2400,63,0,1,0,405,68,0,0],[2400,66,0,1,0,405,68,0,0],[2400,68,0,1,0,405,65,0,0],[2880,51,1,1,0,805,65,1,0],[3360,59,0,1,0,405,62,0,-1],[3360,63,0,1,0,405,65,0,0],[3360,66,0,1,0,405,65,0,0],[3360,68,0,1,0,405,62,0,0],[3840,49,1,1,0,805,65,1,0],[4320,59,0,1,0,405,68,0,-1],[4320,61,0,1,0,405,65,0,-1],[4320,64,0,1,0,405,65,0,0],[4320,68,0,1,0,405,68,0,0],[4800,56,1,1,0,805,65,1,0],[5280,59,0,1,0,405,62,0,-1],[5280,61,0,1,0,405,62,0,-1],[5280,64,0,1,0,405,62,0,0],[5280,68,0,1,0,405,65,0,0],[5760,42,1,1,0,805,62,1,0],[6240,58,0,1,0,405,65,0,-2],[6240,61,0,1,0,405,65,0,-1],[6240,64,0,1,0,405,65,0,0],[6240,66,0,1,0,405,65,0,0],[6720,49,1,1,0,805,62,1,0],[7200,58,0,1,0,405,62,0,-2],[7200,61,0,1,0,405,62,0,-1],[7200,64,0,1,0,405,62,0,0],[7200,66,0,1,0,405,68,0,0],[7680,47,1,1,0,805,62,1,0],[8160,58,0,1,0,405,68,0,-2],[8160,59,0,1,0,405,62,0,-1],[8160,63,0,1,0,405,65,0,0],[8160,66,0,1,0,405,65,0,0],[8640,54,1,1,0,805,62,1,0],[9120,58,0,1,0,405,65,0,-2],[9120,59,0,1,0,405,68,0,-1],[9120,63,0,1,0,405,62,0,0],[9120,66,0,1,0,405,62,0,0],[9600,44,1,1,0,805,62,1,0],[10080,56,0,1,0,405,62,0,-2],[10080,59,0,1,0,405,62,0,-1],[10080,63,0,1,0,405,68,0,0],[10080,66,0,1,0,405,68,0,0],[10560,51,1,1,0,805,62,1,0],[11040,56,0,1,0,405,68,0,-2],[11040,59,0,1,0,405,68,0,-1],[11040,63,0,1,0,405,62,0,0],[11040,66,0,1,0,405,65,0,0],[11520,37,1,1,0,805,62,1,-2],[12000,56,0,1,0,405,65,0,-2],[12000,59,0,1,0,405,65,0,-1],[12000,61,0,1,0,405,62,0,-1],[12000,64,0,1,0,405,62,0,0],[12480,44,1,1,0,805,62,1,0],[12960,56,0,1,0,405,62,0,-2],[12960,59,0,1,0,405,62,0,-1],[12960,61,0,1,0,405,68,0,-1],[12960,64,0,1,0,405,68,0,0],[13440,35,1,1,0,805,65,1,-2],[13920,58,0,1,0,405,65,0,-2],[13920,59,0,1,0,405,68,0,-1],[13920,63,0,1,0,405,62,0,0],[13920,66,0,1,0,405,62,0,0],[14400,42,1,1,0,805,65,1,0],[14880,58,0,1,0,405,68,0,-2],[14880,59,0,1,0,405,62,0,-1],[14880,63,0,1,0,405,68,0,0],[14880,66,0,1,0,405,68,0,0]],"share":0.5,"tempo":74,"title":"Tune 30, Made for the tests","wrong":[]}
+240.00 file /statistics/2026-11-06.json
+  {"leads bass":{"count":8,"points":8},"leads beats":{"count":144,"points":144},"leads country":{"count":80,"points":40},"leads roots":{"count":30,"points":29.5},"leads shout":{"count":160,"points":80},"leads threes":{"count":80,"points":75},"leads whole":{"count":66,"points":66}}
+kept knownTunes: (
+    "made-23/2"
+)

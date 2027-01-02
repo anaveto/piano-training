@@ -152,10 +152,12 @@ import Testing
         #expect(Set(question.choices).count == 5)
         let place = try #require(question.choices.firstIndex(of: right))
         own.choose((place + 1) % 5)
+        await counted()
         #expect(own.incorrect && (own.score.right, own.score.answers) == (0, 1))
         own.stop()
         let other = try await asked("circle:\(ask)", in: key)
         other.choose(try #require(other.question?.choices.firstIndex(of: right)))
+        await counted()
         #expect((other.score.right, other.score.answers) == (1, 1) && other.question?.says == says)
         other.stop()
     }
@@ -169,6 +171,7 @@ import Testing
         await strike(own, 61 + tonic)
         #expect(own.phase == .answering && !own.incorrect && own.score.answers == 0)
         own.choose(place)
+        await counted()
         #expect(own.phase == .shown && (own.score.right, own.score.answers) == (1, 1))
         #expect(own.question?.says == "\(name), \(Self.places[place].stands)")
         own.stop()
@@ -176,6 +179,7 @@ import Testing
         other.choose((place + 6) % 12)
         #expect(other.incorrect && page(other).contains("key, \(Self.places[place].stands): "))
         other.choose(place)
+        await counted()
         #expect(other.phase == .shown && other.score.right == 0)
         other.stop()
     }

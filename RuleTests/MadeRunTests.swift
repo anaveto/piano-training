@@ -4,7 +4,8 @@ import Testing
 /// Every kind of exercise that the app makes by itself, written down and compared with what is kept (RunTests says how): each form of Technique in each material, each rhythm, each progression in its
 /// voicings, each line to copy, each question. What another person wrote is not among it.
 @MainActor @Suite(.enabled("the order of sets is the same in each run only so") { ProcessInfo.processInfo.environment["SWIFT_DETERMINISTIC_HASHING"] != nil }) struct MadeRunTests {
-    init() {
+    init() throws {
+        try MadeMusic.takesPlace()
         begin()
         (Log.on, Log.lines) = (true, [])
     }

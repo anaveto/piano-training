@@ -5,7 +5,7 @@
     log 1000.000 exercise the piece in D at 1004.7 from 0: Made for the tests
 D · left hand alone · 100 quarter notes a minute
 0.00 what to do, number 1: Learn a piece | Play the bars perfectly: every note right, even, on the beat.
-  What counts: Right notes, on the beat and even. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  What counts: Right notes, on the beat and even; at most 10% of them may be yellow. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound. Which hand plays a key cannot be checked.
   How it goes on: The tempo stays as you set it.
 0.00 playing, exercise 0, row 0 · 0 of 0
 0.50 playing, exercise 0, row 0 · count 7 · 0 of 0
@@ -81,6 +81,6 @@ D · left hand alone · 100 quarter notes a minute, all by the player, hand 1
 24.90 the app played 
 24.90 beats 0.50 1.10 1.70 2.30! 2.90 3.50 4.10 4.70! 5.30 5.90 6.50 7.10! 7.70 8.30 8.90 9.50! 10.10 10.70 11.30 11.90! 12.50 13.10 13.70 14.30! 14.90 15.50 16.10 16.70! 17.30 17.90 18.50 19.10! 19.70 20.30 20.90 21.50! 22.10 22.70 23.30
 24.90 file /notes/2026-11-06.jsonl
-  {"at":1793966400,"automatic":false,"beat":480,"even":1,"exercise":"the piece","hand":1,"key":9,"kind":"piece","notes":[[0,50,1,2,0,1195,66,1,0],[960,57,1,2,0,1194,66,1,0],[1920,55,1,2,0,595,66,1,0],[2400,59,1,2,0,595,60,1,0],[2880,62,1,2,0,1194,66,1,1],[3840,50,1,2,0,1195,60,1,0],[3840,57,1,2,0,-1,-1,1,0],[4800,45,1,2,0,1195,60,1,0],[4800,57,1,2,0,-1,-1,1,0],[5760,55,1,2,0,594,60,1,0],[6240,57,1,2,0,595,66,1,0],[6720,59,1,2,0,1195,60,1,0],[7680,50,1,2,0,595,66,1,0],[8160,54,1,2,0,594,66,1,0],[8640,57,1,2,0,595,66,1,0],[9120,54,1,2,0,595,63,1,0],[9600,57,1,2,0,1195,63,1,0],[10560,55,1,2,0,594,60,1,0],[11040,52,1,2,0,595,60,1,0],[11520,54,1,2,0,595,63,1,0],[12000,57,1,2,0,595,63,1,0],[12480,62,1,2,0,1194,66,1,1],[13440,50,1,2,0,2400,60,1,0],[13440,57,1,2,0,-1,-1,1,0]],"share":1,"tempo":100,"uneven":[],"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,480]],"ends":[960,1920,2400,2880,3840,4800,4800,5760,5760,6240,6720,7680,8160,8640,9120,9600,10560,11040,11520,12000,12480,13440,15360,15360],"even":1,"exercise":"the piece","hand":1,"key":9,"kind":"piece","metre":[4,4,0],"notes":[[0,50,1,2,0,1195,66,1,0],[960,57,1,2,0,1194,66,1,0],[1920,55,1,2,0,595,66,1,0],[2400,59,1,2,0,595,60,1,0],[2880,62,1,2,0,1194,66,1,1],[3840,50,1,2,0,1195,60,1,0],[3840,57,1,2,0,-1,-1,1,0],[4800,45,1,2,0,1195,60,1,0],[4800,57,1,2,0,-1,-1,1,0],[5760,55,1,2,0,594,60,1,0],[6240,57,1,2,0,595,66,1,0],[6720,59,1,2,0,1195,60,1,0],[7680,50,1,2,0,595,66,1,0],[8160,54,1,2,0,594,66,1,0],[8640,57,1,2,0,595,66,1,0],[9120,54,1,2,0,595,63,1,0],[9600,57,1,2,0,1195,63,1,0],[10560,55,1,2,0,594,60,1,0],[11040,52,1,2,0,595,60,1,0],[11520,54,1,2,0,595,63,1,0],[12000,57,1,2,0,595,63,1,0],[12480,62,1,2,0,1194,66,1,1],[13440,50,1,2,0,2400,60,1,0],[13440,57,1,2,0,-1,-1,1,0]],"share":1,"tempo":100,"title":"Made for the tests","uneven":[],"wrong":[]}
 24.90 file /statistics/2026-11-06.json
   {"passages Made for the tests":{"count":24,"points":24}}

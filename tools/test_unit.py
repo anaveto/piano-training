@@ -159,13 +159,18 @@ class Run(unittest.TestCase):
         """Another tree keeps the seconds of single tests in the same file, and some of them are named in words."""
         subprocess.run(["git", "init", "-q", self.top], check=True); there = Path(self.top, ".git/rules.seconds"); there.write_text('ATests 9.0\nCTests/"The page goes past its edges" 0.5\n')
         self.says("ATests", "✔ Test first() passed after 0.001 seconds.", "✔ Suite ATests passed after 3.000 seconds.")
-        self.assertEqual(self.rules("ATests")[1][-1].split(";")[0], "1 passed, 0 failed"); self.assertEqual(there.read_text(), 'ATests 3.0\nCTests/"The page goes past its edges" 0.5\n')
+        self.assertEqual(self.rules("ATests")[1][-1].split(";")[0], "1 passed, 0 failed"); self.assertEqual([l.split(" ")[0] for l in there.read_text().splitlines()], ["ATests", "ATests/first", "CTests/\"The"])
 
     def test_a_failure_is_told_once_with_what_stands_beside_it(self):
         issue = ["✘ Test first() recorded an issue at ATests.swift:3:5: Expectation failed: (a → 1) == 2", "↳ the left hand alone", "↳ a → false"]
         self.says("ATests", "◇ Test first() started.", *issue, *issue, "✘ Test first() failed after 0.002 seconds with 2 issues.", "✔ Test second() passed after 0.001 seconds.", "✘ Test run with 2 tests in 1 suite failed after 0.003 seconds with 2 issues.", does="code=1")
         code, said = self.rules("ATests")
         self.assertEqual((code, said[:-1], said[-1].split(";")[0]), (1, [issue[0], "    the left hand alone"], "1 passed, 1 failed"))
+
+    def test_what_this_copy_of_the_app_has_nothing_for_is_named_and_counted(self):
+        self.says("ATests", *PASSES, '➜ Test second(_:) skipped: "this copy of the app has no pieces for the exercises"'); self.says("BTests", '➜ Suite BTests skipped: "no scans here"', *PASSES)
+        code, said = self.rules("ATests", "BTests")
+        self.assertEqual((code, said[:-1], said[-1].split(";")[0]), (0, ["NOT RUN, no scans here: BTests", "NOT RUN, this copy of the app has no pieces for the exercises: second(_:)"], "2 passed, 0 failed, 2 NOT RUN"))
 
     def test_a_case_of_a_test_does_not_count_as_a_test(self):
         self.says("ATests", "◇ Test case passing 1 argument a → 1 to first(_:) started.", "✔ Test case passing 1 argument a → 1 to first(_:) passed after 0.001 seconds.", "✔ Test first(_:) with 2 test cases passed after 0.002 seconds.", "✔ Test run with 1 test in 1 suite passed after 0.003 seconds.")
@@ -198,6 +203,10 @@ class Run(unittest.TestCase):
         self.says("ATests", *PASSES, does="exit 0"); self.says("ATests/second", *(l.replace("first", "second") for l in PASSES)); self.says("BTests", *PASSES)
         code, said = self.rules()
         self.assertEqual((code, said[0], len(self.asked())), (1, f"✘ Test first() was over, then it ended the program with 0 ({self.top}/out/1.log)", 2)); self.assertIn("3 passed", said[1])
+
+    def test_a_fault_that_was_expected_and_came_is_a_pass(self):
+        self.says("ATests", "◇ Test first() started.", "━ Test first() recorded a known issue at ATests.swift:3:5: Issue recorded", "━ Test first() passed after 0.001 seconds with 1 known issue.", "━ Test run with 1 test in 1 suite passed after 0.001 seconds with 1 known issue.", does="exit 0")
+        code, said = self.rules("ATests"); self.assertEqual(code, 0, said); self.assertIn("1 passed, 0 failed", said[-1])
 
     def test_an_end_before_the_first_test_is_told_once(self):
         self.says("ATests", does="kill -KILL $$")
@@ -323,6 +332,12 @@ class Parts(unittest.TestCase):
     def test_a_suite_with_files_of_its_own_runs_in_a_program_of_its_own(self):
         self.assertEqual(unit.groups(["A", "MadeMusicRunTests/a", "B", "MadeMusicTests"], {"A": 1, "B": 9}, 1), [["MadeMusicRunTests/a", "MadeMusicTests"], ["B", "A"]])
         self.assertEqual(unit.groups(["MadeMusicTests"], {}, 4), [["MadeMusicTests"]])
+
+    def test_the_suites_whose_texts_are_kept_never_share_a_program_with_the_apps_own_music(self):
+        """Each half gets programs by its time. WorkRunTests keeps no text and needs the app's tunes."""
+        long = {"RunTests": 30, "PlanRunTests": 30, "ATests": 20, "BTests": 20, "WorkRunTests": 20}
+        self.assertEqual(unit.groups(list(long), long, 4), [["PlanRunTests"], ["RunTests"], ["ATests", "WorkRunTests"], ["BTests"]])
+        self.assertEqual(unit.groups(["RunTests/a", "ATests"], {"ATests": 90}, 2), [["RunTests/a"], ["ATests"]])
         self.assertEqual(unit.apart(["RuleTests.A/one()/A.swift:1:1", "RuleTests.MadeMusicTests/two()/M.swift:1:1"]), [["RuleTests.MadeMusicTests/two()/M.swift:1:1"], ["RuleTests.A/one()/A.swift:1:1"]])
 
 

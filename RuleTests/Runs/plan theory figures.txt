@@ -11,7 +11,7 @@
 0.00   A♭m: Optional("Play the figured bass in A♭ minor") → B♭ D♭ G♭ | B♭3+D♭4+G♭4 | given B♭3 | names  | lacks [[]] may [] others [] | signature -7 6  turned
 0.00   A♯m: Optional("Play the figured bass in A♯ minor") → F♯ A♯ D♯ | F♯3+A♯3+D♯4 | given F♯3 | names  | lacks [[]] may [] others [] | signature 7 6  turned
 0.00 figures:#: Figured bass ♯, 15 keys from A♭m to A♯m
-  The chord has 3 and 5, counted from the bass note up. A sign alone (♯, ♮ or ×) raises the 3 by a half step. Over G: G B D.
+  The chord has 3 and 5, counted from the bass note up. A sign alone (♯, ♮ or ×) is for the 3; here it raises it by a half step. Over G: G B D.
 0.00   A♭m: Optional("Play the figured bass in A♭ minor") → E♭ G B♭ | E♭4+G4+B♭4 | given E♭4 | names  | lacks [[]] may [] others [] | signature -7 ♮  turned
 0.00   Am: Optional("Play the figured bass in A minor") → E G♯ B | E3+G♯3+B3 | given E3 | names  | lacks [[]] may [] others [] | signature 0 ♯  turned
 0.00   A♯m: Optional("Play the figured bass in A♯ minor") → E♯ G𝄪 B♯ | E♯3+G𝄪3+B♯3 | given E♯3 | names  | lacks [[]] may [] others [] | signature 7 ×  turned
@@ -28,7 +28,7 @@
 0.00   D♯m: Optional("Play the figured bass in D♯ minor") → G♯ B D♯ F♯ | G♯3+B3+D♯4+F♯4 | given G♯3 | names  | lacks [[3]] may [] others [] | signature 6 7  turned
 0.00   A♯m: Optional("Play the figured bass in A♯ minor") → F♯ A♯ C♯ E♯ | F♯3+A♯3+C♯4+E♯4 | given F♯3 | names  | lacks [[1]] may [] others [] | signature 7 7  turned
 0.00 figures:7/#: Figured bass 7/♯, 15 keys from A♭m to A♯m
-  The chord has 3, 5 and 7, counted from the bass note up. A sign alone (♯, ♮ or ×) raises the 3 by a half step. Over G: G B D F.
+  The chord has 3, 5 and 7, counted from the bass note up. A sign alone (♯, ♮ or ×) is for the 3; here it raises it by a half step. Over G: G B D F.
 0.00   A♭m: Optional("Play the figured bass in A♭ minor") → E♭ G B♭ D♭ | E♭4+G4+B♭4+D♭5 | given E♭4 | names  | lacks [[10]] may [] others [] | signature -7 7/♮  turned
 0.00   Gm: Optional("Play the figured bass in G minor") → D F♯ A C | D4+F♯4+A4+C5 | given D4 | names  | lacks [[9]] may [] others [] | signature -2 7/♯  turned
 0.00   Am: Optional("Play the figured bass in A minor") → E G♯ B D | E3+G♯3+B3+D4 | given E3 | names  | lacks [[11]] may [] others [] | signature 0 7/♯  turned
@@ -46,7 +46,7 @@
 0.00   Cm: Optional("Play the figured bass in C minor") → C F G – C E♭ G | C3+F3+G3 C3+E♭3+G3 | given C3 | names  | lacks [[], []] may [] others [] | signature -3 4–3  turned
 0.00   A♯m: Optional("Play the figured bass in A♯ minor") → A♯ D♯ E♯ – A♯ C♯ E♯ | A♯2+D♯3+E♯3 A♯2+C♯3+E♯3 | given A♯2 | names  | lacks [[], []] may [] others [] | signature 7 4–3  turned
 0.00 figures:4–#: Figured bass 4–♯, 15 keys from A♭m to A♯m
-  Two chords over one bass note: first 4 and 5, then 3 and 5, counted from the bass note up. A sign alone (♯, ♮ or ×) raises the 3 by a half step. Over G: G C D, then G B D.
+  Two chords over one bass note: first 4 and 5, then 3 and 5, counted from the bass note up. A sign alone (♯, ♮ or ×) is for the 3; here it raises it by a half step. Over G: G C D, then G B D.
 0.00   A♭m: Optional("Play the figured bass in A♭ minor") → E♭ A♭ B♭ – E♭ G B♭ | E♭4+A♭4+B♭4 E♭4+G4+B♭4 | given E♭4 | names  | lacks [[], []] may [] others [] | signature -7 4–♮  turned
 0.00   Am: Optional("Play the figured bass in A minor") → E A B – E G♯ B | E3+A3+B3 E3+G♯3+B3 | given E3 | names  | lacks [[], []] may [] others [] | signature 0 4–♯  turned
 0.00   C♯m: Optional("Play the figured bass in C♯ minor") → G♯ C♯ D♯ – G♯ B♯ D♯ | G♯3+C♯4+D♯4 G♯3+B♯3+D♯4 | given G♯3 | names  | lacks [[], []] may [] others [] | signature 4 4–♯  turned
@@ -71,7 +71,7 @@
 0.00   B♭m: Optional("Play the figured bass in B♭ minor") → F G♭ B♭ D♭ | F3+G♭3+B♭3+D♭4 | given F3 | names  | lacks [[]] may [] others [] | signature -5 4/2  turned
 0.00   A♯m: Optional("Play the figured bass in A♯ minor") → E♯ F♯ A♯ C♯ | E♯3+F♯3+A♯3+C♯4 | given E♯3 | names  | lacks [[]] may [] others [] | signature 7 4/2  turned
 0.00 figures:6/4–5/#: Figured bass 6/4–5/♯, 15 keys from A♭m to A♯m
-  Two chords over one bass note: first 4 and 6, then 3 and 5, counted from the bass note up. A sign alone (♯, ♮ or ×) raises the 3 by a half step. Over G: G C E♭, then G B D.
+  Two chords over one bass note: first 4 and 6, then 3 and 5, counted from the bass note up. A sign alone (♯, ♮ or ×) is for the 3; here it raises it by a half step. Over G: G C E♭, then G B D.
 0.00   A♭m: Optional("Play the figured bass in A♭ minor") → E♭ A♭ C♭ – E♭ G B♭ | E♭4+A♭4+C♭5 E♭4+G4+B♭4 | given E♭4 | names  | lacks [[], []] may [] others [] | signature -7 6/4–5/♮  turned
 0.00   Am: Optional("Play the figured bass in A minor") → E A C – E G♯ B | E3+A3+C4 E3+G♯3+B3 | given E3 | names  | lacks [[], []] may [] others [] | signature 0 6/4–5/♯  turned
 0.00   Bm: Optional("Play the figured bass in B minor") → F♯ B D – F♯ A♯ C♯ | F♯3+B3+D4 F♯3+A♯3+C♯4 | given F♯3 | names  | lacks [[], []] may [] others [] | signature 2 6/4–5/♯  turned

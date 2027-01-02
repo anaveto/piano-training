@@ -347,7 +347,8 @@ import Testing
     func aWholeTuneIsHeardPhraseByPhrase(_ kind: Quiz.Kind, _ what: String, _ asked: String) async throws {
         let (page, own, _) = try await heard(.byEar, kind), part = try #require(own.question?.part), count = own.question!.answer.count
         #expect(page.title == part.title && page.name == nil && part.words == "Phrase 1 of \(part.count)\(what)")
-        #expect(page.prompt == "Play the \(count) \(asked): 0 of \(count)")
+        // The first phrase of some tunes has one bass note, or one chord.
+        #expect(page.prompt == (count == 1 ? "Play the \(asked.dropLast())" : "Play the \(count) \(asked): 0 of \(count)"))
         own.stop()
     }
     /// The two keys stand above it, and under them which tune it is: a new one is called new.

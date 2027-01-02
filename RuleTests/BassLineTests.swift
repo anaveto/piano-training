@@ -101,7 +101,7 @@ import Testing
     // MARK: What is right
 
     /// A progression by hand, its keys given chord by chord, in free tempo: the marks of the notes in the left hand, and what is said.
-    private func played(_ progression: String, _ voicing: Voicing, _ key: Int, _ chords: [[Int]], _ more: (inout Settings) -> Void = { _ in }) throws -> (marks: [Mark?], info: [String]) {
+    private func played(_ progression: String, _ voicing: Voicing, _ key: Int, _ chords: [[Int]], _ more: (inout Settings) -> Void = { _ in }) throws -> (marks: [Mark?], info: [String], octaves: String?) {
         var settings = Settings()
         (settings.autoHarmony, settings.harmony.progressions, settings.harmony.voicings, settings.harmony.keys) = (false, [progression], [voicing], [MusicKey(rawValue: key)])
         more(&settings)
@@ -115,7 +115,7 @@ import Testing
         }
         let notes = passage.piece.notes.indices.filter { passage.piece.notes[$0].staff == 1 && passage.piece.notes[$0].key > 0 && passage.piece.notes[$0].end > passage.piece.notes[$0].start }.sorted { passage.piece.notes[$0].start < passage.piece.notes[$1].start }
         defer { reader.stop() }
-        return (notes.prefix(chords.count).map { passage.marks[$0] }, passage.reasons.flatMap(\.info))
+        return (notes.prefix(chords.count).map { passage.marks[$0] }, passage.reasons.flatMap(\.info), passage.octaves)
     }
 
     /// "is the left hand's d supposed to be D2 or D3? i played d3, the app says D2, yet it was green." After E2 it is D2, and D3 would be a seventh; after E3 it is D3, and D2 would be more than an octave. What comes after the wrong one is right again: one mistake counts once.
@@ -125,6 +125,13 @@ import Testing
         let own = try played("i-♭VII-♭VI-V", .root, 23, keys.map { [$0] })
         #expect(own.marks == isRight.map { $0 ? .right : .wrong }, "\(own)")
         #expect(own.info.first { $0.hasPrefix("The right note") } == says.map { "The right note, but " + $0 }, "\(own.info)")
+    }
+
+    /// On 25 keys from C3 the page says "Play it one octave higher than written": C4, G3, A3, F3 are right there, though C4 is higher than a bass goes elsewhere. C3 lies there as well; C5 is no bass note.
+    @Test(arguments: [([60, 55, 57, 53], true), ([48, 55, 57, 53], true), ([72, 55, 57, 53], false)]) func onFewKeysItIsRightWhereThePageSaysSo(_ keys: [Int], _ isRight: Bool) throws {
+        let own = try played("I-V-vi-IV", .root, 7, keys.map { [$0] }) { $0.keyCount = 25 }
+        #expect(own.octaves == "Play it one octave higher than written")
+        #expect(own.marks == [isRight ? .right : .wrong, .right, .right, .right], "\(own)")
     }
 
     /// From C3 to the G of the next chord.

@@ -4,7 +4,8 @@ import Testing
 
 /// Exercises as sheets, notes as the trainings draw them, what is said of loudness and pedal, and the signs beside wrong notes: each for many made-up cases. Compared with what stands in RuleTests/Runs/ (RunTests.swift says how).
 @MainActor @Suite(.enabled("the order of sets is the same in each run only so") { ProcessInfo.processInfo.environment["SWIFT_DETERMINISTIC_HASHING"] != nil }) struct PageRunTests {
-    init() {
+    init() throws {
+        try MadeMusic.takesPlace()
         begin()
         Today.held = Date(timeIntervalSince1970: 1_793_966_400)
         // What it says of itself as it opens differs from one Mac to another.

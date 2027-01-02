@@ -95,8 +95,8 @@
   48 20-24
   74 20.5-21
   72 21-24
-0.00 hand 0: 30 lines c03a9707e59d9ee7
-0.00 hand 1: 13 lines 36a8f65378f5ec5f
+0.00 hand 0: 30 lines f2b51a31dffa89e9
+0.00 hand 1: 13 lines 9abff0cd2dfd2f72
 0.00 bars 2 and 1
   72 0-0.2
   48 0-0.4

@@ -129,8 +129,8 @@ bar 6
   81 20-22
   48 20-24
   72 22-24
-0.00 hand 0: 22 lines 549ae8c094c46a09
-0.00 hand 1: 11 lines 9c48a706d3153306
+0.00 hand 0: 22 lines cdd94379e293e48d
+0.00 hand 1: 11 lines c2bc36c96f18cb1b
 0.00 bars 2 and 1
   74 0-1.2
   48 0-2.4

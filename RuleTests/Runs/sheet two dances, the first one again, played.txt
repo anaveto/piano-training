@@ -113,8 +113,8 @@ edge light-heavy
   72 28-30
   48 28-32
   72 30-32
-0.00 hand 0: 24 lines a9f8c5aa5e3c3508
-0.00 hand 1: 12 lines 68510d0b9d1fdbf
+0.00 hand 0: 24 lines 5934cb2d0e1c1a6
+0.00 hand 1: 12 lines 765c01cc12d1c98d
 0.00 bars 2 and 1
   74 0-1.2
   48 0-2.4

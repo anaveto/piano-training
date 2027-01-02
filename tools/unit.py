@@ -142,14 +142,18 @@ def pattern(name, text):
 
 
 def apart(names):
-    """Those of the suites MadeMusic… and the others, what there is of them: they have files of their own in the place of the app's, and the app keeps what it has once read, so they run in a program of their own."""
-    made = [n for n in names if re.search(r"\bMadeMusic", n)]
+    """Those of the suites whose texts are kept (…RunTests, but not WorkRunTests) and the others, what there is of them: they have made-up music in the place of the app's, and the app keeps what it has once read, so they run in programs of their own."""
+    made = [n for n in names if re.search(r"\bMadeMusic|\b(?!Work)\w*RunTests\b", n)]
     return [own for own in (made, [n for n in names if n not in made]) if own]
 
 
 def groups(names, seconds, count, text=""):
     """The longest ones, as the last run measured them, begin first, each in the group that has the least until then. A suite of more than LONG seconds is asked for test by test: one of 557 stayed alone when all others had ended (2 January 2027)."""
-    if len(both := apart(names)) > 1: return both[:1] + groups(both[1], seconds, count, text)
+    if len(both := apart(names)) > 1:
+        # As many of the programs as the time of each half asks for, one at least.
+        whole = [sum(seconds.get(n.split("/")[0], 0) if "/" not in n else seconds.get(n, 0) for n in own) for own in both]
+        first = min(max(1, round(count * whole[0] / (sum(whole) or 1))), max(1, count - 1))
+        return groups(both[0], seconds, first, text) + groups(both[1], seconds, max(1, count - first), text)
     parts = {name: [f"{name}/{test}" for test in tests(name, text)] if text and "/" not in name and seconds.get(name, 0) > LONG else [] for name in names}
     # Measured by suites alone, as before 2 January, it stays whole: nothing tells its long tests from the short ones.
     names = [part for name in names for part in (parts[name] if any(one in seconds for one in parts[name]) else [name])]
@@ -185,10 +189,11 @@ def read(text):
             if own not in told: told.append(own)
         if m := re.search(r"✘ Test (.+?) recorded an issue", l): failed.add(m[1])
         # A case of one with arguments has a line of its own, and so has the whole run.
-        if m := re.search(r"([◇✔✘]) Test (?!run with |run started|case )(.+?) (started|passed after|failed after|with \d+ test cases? (?:passed|failed) after)", l):
+        if m := re.search(r"([◇✔✘━]) Test (?!run with |run started|case )(.+?) (started|passed after|failed after|with \d+ test cases? (?:passed|failed) after)", l):
             if m[3] == "started": open_.append(m[2]); continue
             if m[2] in open_: open_.remove(m[2])
-            if m[1] == "✔": passed += 1
+            # The third sign: a fault in it was expected, and came.
+            if m[1] in "✔━": passed += 1
             else: failed.add(m[2])
             # One that is named by a sentence is not asked for by it: it goes with what is left of its suite.
             if suite and (took := re.search(r"after ([\d.]+) seconds", l)) and (own := re.match(r"(\w+)\(", m[2])): seconds[f"{suite}/{own[1]}"] = float(took[1])
@@ -197,10 +202,17 @@ def read(text):
     return told, passed, failed, seconds, open_
 
 
+def skipped(text):
+    """What a run left out because this copy of the app lacks something for it, by the reason that stands there: {reason: [test or suite]}. Eleven tests of the real pieces did not run in a whole run that said nothing of it (2 January 2027)."""
+    out = collections.defaultdict(list)
+    for name, why in re.findall(r"➜ ((?:Test|Suite) .+?) skipped(?:: \"(.*)\")?", plain(text)): out[why or "no reason given"].append(name.partition(" ")[2])
+    return dict(out)
+
+
 def ended(code, said):
     """Nothing where a run came to its end and said so. Else the test that the program was at, or the last one before, if one had begun; and in words what became of it."""
     said = plain(said); left = read(said)[4]
-    if code in (0, 1) and not left and re.search(r"[✔✘] Test run with .* (passed|failed) after", said): return None
+    if code in (0, 1) and not left and re.search(r"[✔✘━] Test run with .* (passed|failed) after", said): return None
     test = (left or re.findall(r"◇ Test (?!run |case )(.+?) started", said) or [None])[-1]
     case = re.findall(r"◇ Test case passing (.*) to .* started", said[said.rfind(f"◇ Test {test}"):]) if left else []
     how = "hangs: " + code if isinstance(code, str) else f"ended the program by signal {-code}" if code < 0 else f"ended the program with {code}"
@@ -259,7 +271,7 @@ def main():
                     ends.append((None, "✘ Not run after three that hang: " + " ".join(left))); own = [name for name in own if name not in left]
         return said, ends, 1
 
-    passed, failed, bad = 0, set(), False; ways = list(enumerate(groups(wanted, seconds, int(os.environ.get("AT_ONCE", "4")), text), 1))
+    passed, failed, bad, missing = 0, set(), False, collections.defaultdict(list); ways = list(enumerate(groups(wanted, seconds, int(os.environ.get("AT_ONCE", "4")), text), 1))
     with concurrent.futures.ThreadPoolExecutor(len(ways)) as pool:
         for said, ends, code in pool.map(lambda way: follow(*way), ways):
             told, good, wrong, took, _ = read(said)
@@ -268,10 +280,12 @@ def main():
             # The parts of a suite that ran in several programs are one.
             for n, t in took.items():
                 if n.split("/")[0] in wanted: new[n] = new.get(n, 0) + t
+            for why, names in skipped(said).items(): missing[why] += names
             passed += good; failed |= wrong; bad |= code != 0 or bool(ends)
     # Of some tests of a suite the time says nothing of all; and another run may have written since.
     open(f"{kept}.{os.getpid()}", "w").writelines(f"{n} {t}\n" for n, t in sorted({**known(kept), **new}.items())); os.replace(f"{kept}.{os.getpid()}", kept)
-    print(f"{passed} passed, {len(failed)} failed; built in {built - began:.0f} s, run in {time.time() - built:.0f} s")
+    for why, names in sorted(missing.items()): print(f"NOT RUN, {why}: {' '.join(sorted(names))}")
+    count = sum(map(len, missing.values())); print(f"{passed} passed, {len(failed)} failed{f', {count} NOT RUN' if count else ''}; built in {built - began:.0f} s, run in {time.time() - built:.0f} s")
     if not passed + len(failed): print("NO TEST WAS RUN"); bad = True
     return 1 if bad or failed else 0
 

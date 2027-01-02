@@ -1,5 +1,5 @@
     log 1000.000 improvisation starts, waits for the pedal
-    log 1000.000 solo I-V-vi-IV:fours in D bars=16 tempo=150 from=0.0 counted=0.0 swing=50
+    log 1000.000 solo I-V-vi-IV:fours in D bars=16 tempo=150 from=-0.0 counted=0.0 swing=50
 0.00 exercise I-V-vi-IV fours in D, 16 bars, even, 0.0 copied, 0.0 a round, 0.0 before, 10 counted
   0.00 to 4.00 D I tones 2+6+9 guide 6 scale 1+2+4+6+7+9+11 altered 
   4.00 to 8.00 A V tones 1+4+9 guide 1 scale 1+2+4+6+7+9+11 altered 
@@ -20,13 +20,15 @@
   the app: 50@0.00-3.90 0.80 54@0.00-3.90 0.80 57@0.00-3.90 0.80 49@4.00-7.90 0.80 52@4.00-7.90 0.80 57@4.00-7.90 0.80 50@8.00-11.90 0.80 54@8.00-11.90 0.80 59@8.00-11.90 0.80 50@12.00-15.90 0.80 55@12.00-15.90 0.80 59@12.00-15.90 0.80 50@16.00-19.90 0.80 54@16.00-19.90 0.80 57@16.00-19.90 0.80 49@20.00-23.90 0.80 52@20.00-23.90 0.80 57@20.00-23.90 0.80 50@24.00-27.90 0.80 54@24.00-27.90 0.80 59@24.00-27.90 0.80 50@28.00-31.90 0.80 55@28.00-31.90 0.80 59@28.00-31.90 0.80 50@32.00-35.90 0.80 54@32.00-35.90 0.80 57@32.00-35.90 0.80 49@36.00-39.90 0.80 52@36.00-39.90 0.80 57@36.00-39.90 0.80 50@40.00-43.90 0.80 54@40.00-43.90 0.80 59@40.00-43.90 0.80 50@44.00-47.90 0.80 55@44.00-47.90 0.80 59@44.00-47.90 0.80 50@48.00-51.90 0.80 54@48.00-51.90 0.80 57@48.00-51.90 0.80 49@52.00-55.90 0.80 52@52.00-55.90 0.80 57@52.00-55.90 0.80 50@56.00-59.90 0.80 54@56.00-59.90 0.80 59@56.00-59.90 0.80 50@60.00-63.90 0.80 55@60.00-63.90 0.80 59@60.00-63.90 0.80 38@0.00-1.90 1.00 45@2.00-3.90 1.00 33@4.00-5.90 1.00 40@6.00-7.90 1.00 35@8.00-9.90 1.00 42@10.00-11.90 1.00 43@12.00-13.90 1.00 50@14.00-15.90 1.00 38@16.00-17.90 1.00 45@18.00-19.90 1.00 33@20.00-21.90 1.00 40@22.00-23.90 1.00 35@24.00-25.90 1.00 42@26.00-27.90 1.00 43@28.00-29.90 1.00 50@30.00-31.90 1.00 38@32.00-33.90 1.00 45@34.00-35.90 1.00 33@36.00-37.90 1.00 40@38.00-39.90 1.00 35@40.00-41.90 1.00 42@42.00-43.90 1.00 43@44.00-45.90 1.00 50@46.00-47.90 1.00 38@48.00-49.90 1.00 45@50.00-51.90 1.00 33@52.00-53.90 1.00 40@54.00-55.90 1.00 35@56.00-57.90 1.00 42@58.00-59.90 1.00 43@60.00-61.90 1.00 50@62.00-63.90 1.00
   the line: 
 0.00 what to do, number 1: Improvisation: trading fours | The app plays four bars; answer with four of your own.
-  What it is: Making up a line while the chords go by. You learn it like a language: first copy, then speak.
+  What it is: Making up a line while the chords go by. You learn it like a language: first copy, then change what you copied, then speak.
   Trading fours: The app plays four bars, and the sign at the top counts you in. Then you answer with four, and so on.
   How it goes on: If it was 80% right or more the first time, the next one comes. Otherwise the same stays, in free tempo and in time in turn, until it is 95% right in time, for 4 rounds in time at most. Skip leaves it.
-  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note. m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, ø m7♭5. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number, or − or +: that note a half step lower or higher. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised.
-  Which notes: The app plays four bars, then you do. They are marked in blue on the keyboard on the page; the dark ones belong to the current chord. Orange is what the app plays, green a key you play that fits, red one that does not.
+  On the page: The chords bar by bar. A / means that the chord before goes on.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim: a low third and a low fifth. ø or m7♭5: dim with the seventh of 7, C E♭ G♭ B♭. dim7: dim with a seventh yet a half step lower, C E♭ G♭ and the key A. A letter after a slash, as in C/E, is the bass note. m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, dim7 °7, ø m7♭5. In some jazz books C° and Cdim alone mean Cdim7; here they are three notes. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number: that note a half step lower or higher. − and + say the same only behind another number: C7−9 has a ♭9, C7+9 a ♯9. Right after the letter − is m and + is aug: C−9 is Cm9, C+9 is C9 with a high fifth. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised.
+  Which notes: The app plays four bars, then you do. They are marked in blue on the keyboard on the page; the dark ones belong to the current chord. Over a dominant chord before a minor one ♭9, ♯9 and ♭13 fit, too, unmarked. In a blues the blues scale of the key fits over all its chords: C E♭ F G♭ G B♭ in C. Over Cm6 both B and B♭ fit: books differ. A half step on the way to a note that fits is red at first and counts when that one comes. A note up to half a beat before a new chord may belong to it already. Orange is what the app plays, green a key you play that fits, yellow a note of the line that is early or late, red one that does not fit.
   What counts: How many notes fit.
-  From easy to hard: One chord, two chords, whole progressions; first two notes and a rhythm, then the notes of the chord, its scale, thirds and sevenths that lead from chord to chord, trading fours, a motif, altered scales.
+  Where the ideas come from: From the tunes of the app, those first that many tunes have.
+  From easy to hard: Each progression in each key: copy, change, and twice one like it. Once that goes well, your own ideas come there, while the next progression begins with copying. Then tunes that are changed, and whole songs. “What you do with an idea” on the page keeps to one of these.
 0.00 playing, beat -1, count · tempo 150 · turn listen · 0.0 of 0, 0 stray
 0.50 playing, beat 0, app · tempo 150 · turn listen · 0.0 of 0, 0 stray
 0.90 playing, beat 1, app · tempo 150 · turn listen · 0.0 of 0, 0 stray
@@ -221,7 +223,7 @@
 25.90 playing, beat 63, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
 26.01 playing, beat 63, own · tempo 150 · turn play · 0.0 of 0, 0 stray
     log 1026.100 report D: 100% right · 63 of 63 notes fit
-    log 1026.100 solo I-V-vi-IV:fours in D bars=16 tempo=150 from=0.0 counted=0.0 swing=50
+    log 1026.100 solo I-V-vi-IV:fours in D bars=16 tempo=150 from=-0.0 counted=0.0 swing=50
 26.10 said, beat -1, count · tempo 150 · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
 28.10 playing, beat 0, app · tempo 150 · turn listen · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
 28.50 playing, beat 1, app · tempo 150 · turn listen · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
@@ -416,7 +418,7 @@
 53.50 playing, beat 63, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
 53.61 playing, beat 63, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
     log 1053.700 report D: 100% right · 64 of 64 notes fit
-    log 1053.700 solo I-V-vi-IV:fours in D bars=16 tempo=150 from=0.0 counted=0.0 swing=50
+    log 1053.700 solo I-V-vi-IV:fours in D bars=16 tempo=150 from=-0.0 counted=0.0 swing=50
 53.70 said, beat -1, count · tempo 150 · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
 55.70 playing, beat 0, app · tempo 150 · turn listen · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
 56.10 playing, beat 1, app · tempo 150 · turn listen · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
@@ -611,7 +613,7 @@
 81.10 playing, beat 63, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
 81.21 playing, beat 63, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
     log 1081.300 report D: 100% right · 64 of 64 notes fit
-    log 1081.300 solo I-V-vi-IV:fours in D bars=16 tempo=150 from=0.0 counted=0.0 swing=50
+    log 1081.300 solo I-V-vi-IV:fours in D bars=16 tempo=150 from=-0.0 counted=0.0 swing=50
 81.30 said, beat -1, count · tempo 150 · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
 83.30 playing, beat 0, app · tempo 150 · turn listen · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
 83.70 playing, beat 1, app · tempo 150 · turn listen · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
@@ -806,7 +808,7 @@
 108.70 playing, beat 63, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
 108.81 playing, beat 63, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
     log 1108.900 report D: 100% right · 64 of 64 notes fit
-    log 1108.900 solo I-V-vi-IV:fours in D bars=16 tempo=150 from=0.0 counted=0.0 swing=50
+    log 1108.900 solo I-V-vi-IV:fours in D bars=16 tempo=150 from=-0.0 counted=0.0 swing=50
 108.90 said, beat -1, count · tempo 150 · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
 110.90 playing, beat 0, app · tempo 150 · turn listen · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
 111.30 playing, beat 1, app · tempo 150 · turn listen · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit

@@ -1,4 +1,4 @@
-0.00 all bars: 0 notes, ["Slur D–F♯, bar 7", "Slur G–A, bars 7 to 8", "Finger 5 at D", "Finger 1 at A", "Finger 5 at A", "Finger 1 at A", "Finger 1 at A", "Finger 3 at A", "Finger 5 at A", "Finger 1-2 at D", "Finger 2 at E", "Finger 3 at F♯", "Finger 5 at A", "Tie at D", "Accent", "Rolled chord", "Rolled downwards", "Breath", "Caesura", "Small notes beside the piece", "Portato", "Fermata", "Mordent", "Not rolled", "Spiccato", "Staccatissimo", "Staccato", "Marcato", "Tenuto"]
+0.00 all bars: 0 notes, ["Slur D–F♯, bar 7", "Slur G–A, bars 7 to 8", "Finger 5 at D", "Finger 1 at A", "Finger 5 at A", "Finger 1 at A", "Finger 1 at A", "Finger 3 at A", "Finger 5 at A", "Finger 1-2 at D", "Finger 2 at E", "Finger 3 at F♯", "Finger 5 at A", "Tie at D", "Accent", "Rolled chord", "Rolled downwards", "Breath", "Caesura", "Small notes beside the piece", "Portato", "Fermata", "Mordent", "Not rolled", "Staccato stroke", "Staccatissimo", "Staccato", "Marcato", "Tenuto"]
 0.00   without Slur D–F♯, bar 7: - slur D5:4 staccato bar 7 to F#5:4 staccato bar 7 right
 0.00   without Slur G–A, bars 7 to 8: - slur G5:4 bar 7 to A5:2 accent fermata bar 8 right
 0.00   without Finger 5 at D: bar 1 left: 1. of 2: D3'5:2 A3'1:2 → D3:2 A3'1:2
@@ -23,12 +23,12 @@
 0.00   without Fermata: bar 3 right: 1. of 3: F#5:2 fermata D5+F#5+A5:4 arpeggiate … → F#5:2 D5+F#5+A5:4 arpeggiate …; and 3 more bars, to bar 9
 0.00   without Mordent: bar 4 left: 1. of 3: G3:4 mordent A3:4 strong-accent … → G3:4 A3:4 strong-accent …
 0.00   without Not rolled: bar 4 right: 1. of 4: D5'1+F#5'3+A5'5:4 non-arpeggiate D5'1-2:4 … → D5'1+F#5'3+A5'5:4 D5'1-2:4 …
-0.00   without Spiccato: bar 2 right: 2. of 6: A5:8 staccatissimo G5:8 spiccato F#5:8 detached-legato … → A5:8 staccatissimo G5:8 F#5:8 detached-legato …
+0.00   without Staccato stroke: bar 2 right: 2. of 6: A5:8 staccatissimo G5:8 spiccato F#5:8 detached-legato … → A5:8 staccatissimo G5:8 F#5:8 detached-legato …
 0.00   without Staccatissimo: bar 2 right: 1. of 6: A5:8 staccatissimo G5:8 spiccato … → A5:8 G5:8 spiccato …; and 1 more bars, to bar 7
 0.00   without Staccato: bar 1 right: 1. of 4: D5:4 staccato E5:4 tenuto … → D5:4 E5:4 tenuto …; and 4 more bars, to bar 7
 0.00   without Marcato: bar 1 right: 4. of 4: … F#5:4 accent G5:4 strong-accent → … F#5:4 accent G5:4; and 1 more bars, to bar 4
 0.00   without Tenuto: bar 1 right: 2. of 4: D5:4 staccato E5:4 tenuto F#5:4 accent … → D5:4 staccato E5:4 F#5:4 accent …; and 2 more bars, to bar 6
-0.00 the right hand: 0 notes, ["Slur D–F♯, bar 7", "Slur G–A, bars 7 to 8", "Finger 1 at A", "Finger 3 at A", "Finger 5 at A", "Finger 1-2 at D", "Finger 2 at E", "Finger 3 at F♯", "Tie at D", "Accent", "Rolled chord", "Rolled downwards", "Breath", "Caesura", "Small notes beside the piece", "Portato", "Fermata", "Not rolled", "Spiccato", "Staccatissimo", "Staccato", "Marcato", "Tenuto"]
+0.00 the right hand: 0 notes, ["Slur D–F♯, bar 7", "Slur G–A, bars 7 to 8", "Finger 1 at A", "Finger 3 at A", "Finger 5 at A", "Finger 1-2 at D", "Finger 2 at E", "Finger 3 at F♯", "Tie at D", "Accent", "Rolled chord", "Rolled downwards", "Breath", "Caesura", "Small notes beside the piece", "Portato", "Fermata", "Not rolled", "Staccato stroke", "Staccatissimo", "Staccato", "Marcato", "Tenuto"]
 0.00   without Slur D–F♯, bar 7: - slur D5:4 staccato bar 7 to F#5:4 staccato bar 7 right
 0.00   without Slur G–A, bars 7 to 8: - slur G5:4 bar 7 to A5:2 accent fermata bar 8 right
 0.00 the left hand of a bar: 0 notes, ["Finger 5 at A"]
@@ -49,10 +49,10 @@
 0.00 over the bar line, from there: 5 notes, ["Accent", "Staccatissimo", "Staccato", "Marcato", "Tenuto"]
 0.00   without Accent: bar 1 right: 3. of 4: … E5:4 tenuto F#5:4 accent G5:4 strong-accent → … E5:4 tenuto F#5:4 G5:4 strong-accent
 0.00   without Staccatissimo: bar 2 right: 1. of 6: A5:8 staccatissimo G5:8 spiccato … → A5:8 G5:8 spiccato …
-0.00 to the last bar: 31 notes, ["Slur D–F♯", "Slur G–A, bars 7 to 8", "Finger 1 at A", "Finger 3 at A", "Finger 5 at A", "Finger 1-2 at D", "Finger 2 at E", "Finger 3 at F♯", "Tie at D", "Accent", "Rolled chord", "Rolled downwards", "Breath", "Caesura", "Small notes beside the piece", "Portato", "Fermata", "Not rolled", "Spiccato", "Staccatissimo", "Staccato", "Marcato", "Tenuto"]
+0.00 to the last bar: 31 notes, ["Slur D–F♯", "Slur G–A, bars 7 to 8", "Finger 1 at A", "Finger 3 at A", "Finger 5 at A", "Finger 1-2 at D", "Finger 2 at E", "Finger 3 at F♯", "Tie at D", "Accent", "Rolled chord", "Rolled downwards", "Breath", "Caesura", "Small notes beside the piece", "Portato", "Fermata", "Not rolled", "Staccato stroke", "Staccatissimo", "Staccato", "Marcato", "Tenuto"]
 0.00   without Slur D–F♯: - slur D5:4 staccato bar 7 to F#5:4 staccato bar 7 right
 0.00   without Slur G–A, bars 7 to 8: - slur G5:4 bar 7 to A5:2 accent fermata bar 8 right
-0.00 to the last bar, from there: 31 notes, ["Slur D–F♯", "Slur G–A, bars 7 to 8", "Finger 1 at A", "Finger 3 at A", "Finger 5 at A", "Finger 1-2 at D", "Finger 2 at E", "Finger 3 at F♯", "Tie at D", "Accent", "Rolled chord", "Rolled downwards", "Breath", "Caesura", "Small notes beside the piece", "Portato", "Fermata", "Not rolled", "Spiccato", "Staccatissimo", "Staccato", "Marcato", "Tenuto"]
+0.00 to the last bar, from there: 31 notes, ["Slur D–F♯", "Slur G–A, bars 7 to 8", "Finger 1 at A", "Finger 3 at A", "Finger 5 at A", "Finger 1-2 at D", "Finger 2 at E", "Finger 3 at F♯", "Tie at D", "Accent", "Rolled chord", "Rolled downwards", "Breath", "Caesura", "Small notes beside the piece", "Portato", "Fermata", "Not rolled", "Staccato stroke", "Staccatissimo", "Staccato", "Marcato", "Tenuto"]
 0.00   without Slur D–F♯: - slur D5:4 staccato bar 7 to F#5:4 staccato bar 7 right
 0.00   without Slur G–A, bars 7 to 8: - slur G5:4 bar 7 to A5:2 accent fermata bar 8 right
 0.00 to nothing: 1 notes, []
@@ -68,8 +68,8 @@
 0.00   without Marcato: bar 1 right: 4. of 4: … F#5:4 accent G5:4 strong-accent → … F#5:4 accent G5:4
 0.00 1.0: 1 notes, ["Staccatissimo"]
 0.00   without Staccatissimo: bar 2 right: 1. of 6: A5:8 staccatissimo G5:8 spiccato … → A5:8 G5:8 spiccato …
-0.00 1.1: 1 notes, ["Spiccato"]
-0.00   without Spiccato: bar 2 right: 2. of 6: A5:8 staccatissimo G5:8 spiccato F#5:8 detached-legato … → A5:8 staccatissimo G5:8 F#5:8 detached-legato …
+0.00 1.1: 1 notes, ["Staccato stroke"]
+0.00   without Staccato stroke: bar 2 right: 2. of 6: A5:8 staccatissimo G5:8 spiccato F#5:8 detached-legato … → A5:8 staccatissimo G5:8 F#5:8 detached-legato …
 0.00 1.2: 1 notes, ["Portato"]
 0.00   without Portato: bar 2 right: 3. of 6: … G5:8 spiccato F#5:8 detached-legato E5:8 stress … → … G5:8 spiccato F#5:8 E5:8 stress …
 0.00 1.3: 1 notes, []

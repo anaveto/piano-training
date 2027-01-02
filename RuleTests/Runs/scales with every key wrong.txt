@@ -8,17 +8,19 @@
   20.00 to 24.00 F♯7 V7 tones 1+4+6+10 guide 4+10 scale 1+3+4+6+8+10+11 altered 
   24.00 to 32.00 Bmaj7 Imaj7 tones 3+6+10+11 guide 3+10 scale 1+3+4+6+8+10+11 altered 
   the app: 52@-20.00--18.70 0.80 56@-20.00--18.70 0.80 59@-20.00--18.70 0.80 63@-20.00--18.70 0.80 52@-18.50--18.10 0.80 56@-18.50--18.10 0.80 59@-18.50--18.10 0.80 63@-18.50--18.10 0.80 52@-16.00--14.70 0.80 56@-16.00--14.70 0.80 58@-16.00--14.70 0.80 63@-16.00--14.70 0.80 52@-14.50--14.10 0.80 56@-14.50--14.10 0.80 58@-14.50--14.10 0.80 63@-14.50--14.10 0.80 51@-12.00--10.70 0.80 54@-12.00--10.70 0.80 58@-12.00--10.70 0.80 61@-12.00--10.70 0.80 51@-10.50--10.10 0.80 54@-10.50--10.10 0.80 58@-10.50--10.10 0.80 61@-10.50--10.10 0.80 51@-8.00--6.70 0.80 54@-8.00--6.70 0.80 58@-8.00--6.70 0.80 61@-8.00--6.70 0.80 51@-6.50--6.10 0.80 54@-6.50--6.10 0.80 58@-6.50--6.10 0.80 61@-6.50--6.10 0.80 52@0.00-1.30 0.80 56@0.00-1.30 0.80 59@0.00-1.30 0.80 63@0.00-1.30 0.80 52@1.50-1.90 0.80 56@1.50-1.90 0.80 59@1.50-1.90 0.80 63@1.50-1.90 0.80 52@4.00-5.30 0.80 56@4.00-5.30 0.80 58@4.00-5.30 0.80 63@4.00-5.30 0.80 52@5.50-5.90 0.80 56@5.50-5.90 0.80 58@5.50-5.90 0.80 63@5.50-5.90 0.80 51@8.00-9.30 0.80 54@8.00-9.30 0.80 58@8.00-9.30 0.80 61@8.00-9.30 0.80 51@9.50-9.90 0.80 54@9.50-9.90 0.80 58@9.50-9.90 0.80 61@9.50-9.90 0.80 51@12.00-13.30 0.80 54@12.00-13.30 0.80 58@12.00-13.30 0.80 61@12.00-13.30 0.80 51@13.50-13.90 0.80 54@13.50-13.90 0.80 58@13.50-13.90 0.80 61@13.50-13.90 0.80 52@16.00-17.30 0.80 56@16.00-17.30 0.80 59@16.00-17.30 0.80 63@16.00-17.30 0.80 52@17.50-17.90 0.80 56@17.50-17.90 0.80 59@17.50-17.90 0.80 63@17.50-17.90 0.80 52@20.00-21.30 0.80 56@20.00-21.30 0.80 58@20.00-21.30 0.80 63@20.00-21.30 0.80 52@21.50-21.90 0.80 56@21.50-21.90 0.80 58@21.50-21.90 0.80 63@21.50-21.90 0.80 51@24.00-25.30 0.80 54@24.00-25.30 0.80 58@24.00-25.30 0.80 61@24.00-25.30 0.80 51@25.50-25.90 0.80 54@25.50-25.90 0.80 58@25.50-25.90 0.80 61@25.50-25.90 0.80 51@28.00-29.30 0.80 54@28.00-29.30 0.80 58@28.00-29.30 0.80 61@28.00-29.30 0.80 51@29.50-29.90 0.80 54@29.50-29.90 0.80 58@29.50-29.90 0.80 61@29.50-29.90 0.80
-  the line: 71@0.00-0.50 1.25 73@0.50-1.00 1.25 75@1.00-2.00 1.25 76@2.00-4.00 1.25 78@4.00-4.50 1.25 76@4.50-5.00 1.25 75@5.00-6.00 1.25 76@6.00-8.00 1.25 75@8.00-8.50 1.25 73@8.50-9.00 1.25 71@9.00-10.00 1.25 70@10.00-12.00 1.25 71@12.00-16.00 1.25
+  the line: 75@0.00-2.00 1.25 75@2.00-4.00 1.25 68@4.00-6.00 1.25 68@6.00-8.00 1.25 73@8.00-10.00 1.25 73@10.00-12.00 1.25 73@12.00-14.00 1.25 73@14.00-16.00 1.25
 0.00 what to do, number 1: Improvisation: scale of each chord | Play a line from the scale that goes with each chord.
-  What it is: Making up a line while the chords go by. You learn it like a language: first copy, then speak.
-  1. Listen: The app plays a short line over the chords, once round. Then it counts you in: “Your turn in 4, 3, 2, 1” at the top of the page.
+  What it is: Making up a line while the chords go by. You learn it like a language: first copy, then change what you copied, then speak.
+  1. Listen: The app plays a short idea over the chords, once round. Then it counts you in: “Your turn in 4, 3, 2, 1” at the top of the page.
   2. Copy: Play the same line together with the app. You find it by ear. Any octave will do.
-  3. Your own: The chords go on, and the line is yours. Keep going: a simple line without a gap is better than a clever one with holes. Repeat a bit of the line you copied, change its rhythm, turn it round.
+  3. Your own: The chords go on, and the line is yours. Keep going, and keep it simple. Rests belong to it: only a silence of more than 3 beats is called a gap. Repeat a bit of the line you copied, change its rhythm, turn it round.
   How it goes on: If the line you copied was 80% right or more the first time, the next one comes. Otherwise the same stays, in free tempo and in time in turn, until it is 95% right in time, for 4 rounds in time at most. Skip leaves it.
-  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note. m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, ø m7♭5. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number, or − or +: that note a half step lower or higher. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised.
-  Which notes: All notes of the scale that goes with each chord; a half step on the way counts, too. Orange is what the app plays, green a key you play that fits, red one that does not.
-  What counts: How much of the line was right; whether your own went on without a gap; and how many of its notes fit. There are no marks for taste.
-  From easy to hard: One chord, two chords, whole progressions; first two notes and a rhythm, then the notes of the chord, its scale, thirds and sevenths that lead from chord to chord, trading fours, a motif, altered scales.
+  On the page: The chords bar by bar. A / means that the chord before goes on.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim: a low third and a low fifth. ø or m7♭5: dim with the seventh of 7, C E♭ G♭ B♭. dim7: dim with a seventh yet a half step lower, C E♭ G♭ and the key A. A letter after a slash, as in C/E, is the bass note. m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, dim7 °7, ø m7♭5. In some jazz books C° and Cdim alone mean Cdim7; here they are three notes. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number: that note a half step lower or higher. − and + say the same only behind another number: C7−9 has a ♭9, C7+9 a ♯9. Right after the letter − is m and + is aug: C−9 is Cm9, C+9 is C9 with a high fifth. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised.
+  Which notes: All notes of the scale that goes with each chord; a half step on the way counts, too. Over a dominant chord before a minor one ♭9, ♯9 and ♭13 fit, too, unmarked. In a blues the blues scale of the key fits over all its chords: C E♭ F G♭ G B♭ in C. Over Cm6 both B and B♭ fit: books differ. A half step on the way to a note that fits is red at first and counts when that one comes. A note up to half a beat before a new chord may belong to it already. Orange is what the app plays, green a key you play that fits, yellow a note of the line that is early or late, red one that does not fit.
+  What counts: How much of the line was right; whether your own went on, without a silence of more than 3 beats; and how many of its notes fit. There are no marks for taste.
+  Where the ideas come from: From the tunes of the app, those first that many tunes have.
+  From easy to hard: Each progression in each key: copy, change, and twice one like it. Once that goes well, your own ideas come there, while the next progression begins with copying. Then tunes that are changed, and whole songs. “What you do with an idea” on the page keeps to one of these.
 0.00 playing, beat -21, listen · tempo 120 · turn listen · 0.0 of 0, 0 stray
 0.50 playing, beat -20, listen · tempo 120 · turn listen · 0.0 of 0, 0 stray
 1.00 playing, beat -19, listen · tempo 120 · turn listen · 0.0 of 0, 0 stray
@@ -41,11 +43,7 @@
 9.50 playing, beat -2, count · tempo 120 · 2 left · turn soon(2) · 0.0 of 0, 0 stray
 10.00 playing, beat -1, count · tempo 120 · 1 left · turn soon(1) · 0.0 of 0, 0 stray
 10.50 playing, beat 0, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
-10.50 playing, beat 0, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 wrong
-10.76 playing, beat 0, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
-10.81 playing, beat 0, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 wrong
-10.95 playing, beat 0, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
-11.00 playing, beat 1, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
+10.50 playing, beat 0, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 77 wrong
 11.00 playing, beat 1, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 77 wrong
 11.45 playing, beat 1, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
 11.50 playing, beat 2, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
@@ -53,41 +51,31 @@
 12.00 playing, beat 3, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 77 wrong
 12.45 playing, beat 3, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
 12.50 playing, beat 4, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
-12.50 playing, beat 4, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 79 wrong
-12.76 playing, beat 4, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
-12.81 playing, beat 4, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 77 wrong
-12.95 playing, beat 4, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
-13.00 playing, beat 5, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
-13.00 playing, beat 5, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 77 wrong
+12.50 playing, beat 4, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 69 wrong
+13.00 playing, beat 5, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 69 wrong
 13.45 playing, beat 5, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
 13.50 playing, beat 6, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
-13.50 playing, beat 6, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 77 wrong
-14.00 playing, beat 7, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 77 wrong
+13.50 playing, beat 6, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 69 wrong
+14.00 playing, beat 7, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 69 wrong
 14.45 playing, beat 7, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
 14.50 playing, beat 8, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
-14.50 playing, beat 8, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 77 wrong
-14.76 playing, beat 8, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
-14.81 playing, beat 8, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 wrong
-14.95 playing, beat 8, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
-15.00 playing, beat 9, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
-15.00 playing, beat 9, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 wrong
+14.50 playing, beat 8, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 wrong
+15.00 playing, beat 9, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 wrong
 15.45 playing, beat 9, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
 15.50 playing, beat 10, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
-15.50 playing, beat 10, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 wrong
-16.00 playing, beat 11, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 wrong
+15.50 playing, beat 10, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 wrong
+16.00 playing, beat 11, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 wrong
 16.45 playing, beat 11, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
 16.50 playing, beat 12, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
-16.50 playing, beat 12, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 wrong
-17.00 playing, beat 13, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 wrong
-17.50 playing, beat 14, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 wrong
-18.00 playing, beat 15, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 wrong
+16.50 playing, beat 12, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 wrong
+17.00 playing, beat 13, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 wrong
+17.45 playing, beat 13, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
+17.50 playing, beat 14, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
+17.50 playing, beat 14, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 wrong
+18.00 playing, beat 15, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 wrong
 18.45 playing, beat 15, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
 18.50 playing, beat 16, own · tempo 120 · turn play · 0.0 of 0, 0 stray
-18.50 playing, beat 16, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 wrong
-18.76 playing, beat 16, own · tempo 120 · turn play · 0.0 of 0, 0 stray
-18.81 playing, beat 16, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 wrong
-18.95 playing, beat 16, own · tempo 120 · turn play · 0.0 of 0, 0 stray
-19.00 playing, beat 17, own · tempo 120 · turn play · 0.0 of 0, 0 stray
+18.50 playing, beat 16, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 77 wrong
 19.00 playing, beat 17, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 77 wrong
 19.45 playing, beat 17, own · tempo 120 · turn play · 0.0 of 0, 0 stray
 19.50 playing, beat 18, own · tempo 120 · turn play · 0.0 of 0, 0 stray
@@ -95,67 +83,62 @@
 20.00 playing, beat 19, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 77 wrong
 20.45 playing, beat 19, own · tempo 120 · turn play · 0.0 of 0, 0 stray
 20.50 playing, beat 20, own · tempo 120 · turn play · 0.0 of 0, 0 stray
-20.50 playing, beat 20, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 79 wrong
-20.76 playing, beat 20, own · tempo 120 · turn play · 0.0 of 0, 0 stray
-20.81 playing, beat 20, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 77 wrong
-20.95 playing, beat 20, own · tempo 120 · turn play · 0.0 of 0, 0 stray
-21.00 playing, beat 21, own · tempo 120 · turn play · 0.0 of 0, 0 stray
-21.00 playing, beat 21, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 77 wrong
+20.50 playing, beat 20, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 69 wrong
+21.00 playing, beat 21, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 69 wrong
 21.45 playing, beat 21, own · tempo 120 · turn play · 0.0 of 0, 0 stray
 21.50 playing, beat 22, own · tempo 120 · turn play · 0.0 of 0, 0 stray
-21.50 playing, beat 22, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 77 wrong
-22.00 playing, beat 23, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 77 wrong
+21.50 playing, beat 22, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 69 wrong
+22.00 playing, beat 23, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 69 wrong
 22.45 playing, beat 23, own · tempo 120 · turn play · 0.0 of 0, 0 stray
 22.50 playing, beat 24, own · tempo 120 · turn play · 0.0 of 0, 0 stray
-22.50 playing, beat 24, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 77 wrong
-22.76 playing, beat 24, own · tempo 120 · turn play · 0.0 of 0, 0 stray
-22.81 playing, beat 24, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 wrong
-22.95 playing, beat 24, own · tempo 120 · turn play · 0.0 of 0, 0 stray
-23.00 playing, beat 25, own · tempo 120 · turn play · 0.0 of 0, 0 stray
-23.00 playing, beat 25, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 wrong
+22.50 playing, beat 24, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 wrong
+23.00 playing, beat 25, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 wrong
 23.45 playing, beat 25, own · tempo 120 · turn play · 0.0 of 0, 0 stray
 23.50 playing, beat 26, own · tempo 120 · turn play · 0.0 of 0, 0 stray
-23.50 playing, beat 26, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 wrong
-24.00 playing, beat 27, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 wrong
+23.50 playing, beat 26, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 wrong
+24.00 playing, beat 27, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 wrong
 24.45 playing, beat 27, own · tempo 120 · turn play · 0.0 of 0, 0 stray
 24.50 playing, beat 28, own · tempo 120 · turn play · 0.0 of 0, 0 stray
-24.50 playing, beat 28, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 wrong
-25.00 playing, beat 29, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 wrong
-25.50 playing, beat 30, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 wrong
-26.00 playing, beat 31, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 wrong
+24.50 playing, beat 28, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 wrong
+25.00 playing, beat 29, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 wrong
+25.45 playing, beat 29, own · tempo 120 · turn play · 0.0 of 0, 0 stray
+25.50 playing, beat 30, own · tempo 120 · turn play · 0.0 of 0, 0 stray
+25.50 playing, beat 30, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 wrong
+26.00 playing, beat 31, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 wrong
 26.45 playing, beat 31, own · tempo 120 · turn play · 0.0 of 0, 0 stray
-    log 1026.500 report B: 33% right · the line: 0 of 13 notes · your own without a gap · 0 of 13 notes fit · in free tempo, then once more in time
+    log 1026.500 report B: 33% right · the line: 0 of 8 notes · your own without a gap · 0 of 8 notes fit · in 60 tunes · in free tempo, then once more in time
     log 1026.500 solo in free tempo ii7-V7-Imaj7*2:scale in B bars=4 tempo=120 from=-16.0 counted=0.0 swing=62
 26.50 exercise ii7-V7-Imaj7*2 scale in B, 4 bars, swung, 16.0 copied, 16.0 a round, 16.0 before, 0 counted
   0.00 to 4.00 C♯m7 ii7 tones 1+4+8+11 guide 4+11 scale 1+3+4+6+8+10+11 altered 
   4.00 to 8.00 F♯7 V7 tones 1+4+6+10 guide 4+10 scale 1+3+4+6+8+10+11 altered 
   8.00 to 16.00 Bmaj7 Imaj7 tones 3+6+10+11 guide 3+10 scale 1+3+4+6+8+10+11 altered 
   the app: 52@-16.00--14.70 0.80 56@-16.00--14.70 0.80 59@-16.00--14.70 0.80 63@-16.00--14.70 0.80 52@-14.50--14.10 0.80 56@-14.50--14.10 0.80 59@-14.50--14.10 0.80 63@-14.50--14.10 0.80 52@-12.00--10.70 0.80 56@-12.00--10.70 0.80 58@-12.00--10.70 0.80 63@-12.00--10.70 0.80 52@-10.50--10.10 0.80 56@-10.50--10.10 0.80 58@-10.50--10.10 0.80 63@-10.50--10.10 0.80 51@-8.00--6.70 0.80 54@-8.00--6.70 0.80 58@-8.00--6.70 0.80 61@-8.00--6.70 0.80 51@-6.50--6.10 0.80 54@-6.50--6.10 0.80 58@-6.50--6.10 0.80 61@-6.50--6.10 0.80 51@-4.00--2.70 0.80 54@-4.00--2.70 0.80 58@-4.00--2.70 0.80 61@-4.00--2.70 0.80 51@-2.50--2.10 0.80 54@-2.50--2.10 0.80 58@-2.50--2.10 0.80 61@-2.50--2.10 0.80 52@0.00-1.30 0.80 56@0.00-1.30 0.80 59@0.00-1.30 0.80 63@0.00-1.30 0.80 52@1.50-1.90 0.80 56@1.50-1.90 0.80 59@1.50-1.90 0.80 63@1.50-1.90 0.80 52@4.00-5.30 0.80 56@4.00-5.30 0.80 58@4.00-5.30 0.80 63@4.00-5.30 0.80 52@5.50-5.90 0.80 56@5.50-5.90 0.80 58@5.50-5.90 0.80 63@5.50-5.90 0.80 51@8.00-9.30 0.80 54@8.00-9.30 0.80 58@8.00-9.30 0.80 61@8.00-9.30 0.80 51@9.50-9.90 0.80 54@9.50-9.90 0.80 58@9.50-9.90 0.80 61@9.50-9.90 0.80 51@12.00-13.30 0.80 54@12.00-13.30 0.80 58@12.00-13.30 0.80 61@12.00-13.30 0.80 51@13.50-13.90 0.80 54@13.50-13.90 0.80 58@13.50-13.90 0.80 61@13.50-13.90 0.80
-  the line: 71@0.00-0.50 1.25 73@0.50-1.00 1.25 75@1.00-2.00 1.25 76@2.00-4.00 1.25 78@4.00-4.50 1.25 76@4.50-5.00 1.25 75@5.00-6.00 1.25 76@6.00-8.00 1.25 75@8.00-8.50 1.25 73@8.50-9.00 1.25 71@9.00-10.00 1.25 70@10.00-12.00 1.25 71@12.00-16.00 1.25
-26.50 said, beat -17, listen · tempo 120 free · 8.666 of 26, 0 stray · says B: 33% right · the line: 0 of 13 notes · your own without a gap · 0 of 13 notes fit · in free tempo, then once more in time
-28.50 playing, beat -16, listen · tempo 120 free · turn listen · 8.666 of 26, 0 stray · says B: 33% right · the line: 0 of 13 notes · your own without a gap · 0 of 13 notes fit · in free tempo, then once more in time
-29.00 playing, beat -15, listen · tempo 120 free · turn listen · 8.666 of 26, 0 stray · says B: 33% right · the line: 0 of 13 notes · your own without a gap · 0 of 13 notes fit · in free tempo, then once more in time
-29.50 playing, beat -14, listen · tempo 120 free · turn listen · 8.666 of 26, 0 stray · says B: 33% right · the line: 0 of 13 notes · your own without a gap · 0 of 13 notes fit · in free tempo, then once more in time
-30.00 playing, beat -13, listen · tempo 120 free · turn listen · 8.666 of 26, 0 stray · says B: 33% right · the line: 0 of 13 notes · your own without a gap · 0 of 13 notes fit · in free tempo, then once more in time
-30.50 playing, beat -12, listen · tempo 120 free · turn listen · 8.666 of 26, 0 stray · says B: 33% right · the line: 0 of 13 notes · your own without a gap · 0 of 13 notes fit · in free tempo, then once more in time
-31.00 playing, beat -11, listen · tempo 120 free · turn listen · 8.666 of 26, 0 stray · says B: 33% right · the line: 0 of 13 notes · your own without a gap · 0 of 13 notes fit · in free tempo, then once more in time
-31.50 playing, beat -10, listen · tempo 120 free · turn listen · 8.666 of 26, 0 stray · says B: 33% right · the line: 0 of 13 notes · your own without a gap · 0 of 13 notes fit · in free tempo, then once more in time
-32.00 playing, beat -9, listen · tempo 120 free · turn listen · 8.666 of 26, 0 stray · says B: 33% right · the line: 0 of 13 notes · your own without a gap · 0 of 13 notes fit · in free tempo, then once more in time
-32.50 playing, beat -8, listen · tempo 120 free · turn listen · 8.666 of 26, 0 stray · says B: 33% right · the line: 0 of 13 notes · your own without a gap · 0 of 13 notes fit · in free tempo, then once more in time
-33.00 playing, beat -7, listen · tempo 120 free · turn listen · 8.666 of 26, 0 stray · says B: 33% right · the line: 0 of 13 notes · your own without a gap · 0 of 13 notes fit · in free tempo, then once more in time
-33.50 playing, beat -6, listen · tempo 120 free · turn listen · 8.666 of 26, 0 stray · says B: 33% right · the line: 0 of 13 notes · your own without a gap · 0 of 13 notes fit · in free tempo, then once more in time
-34.00 playing, beat -5, listen · tempo 120 free · turn listen · 8.666 of 26, 0 stray · says B: 33% right · the line: 0 of 13 notes · your own without a gap · 0 of 13 notes fit · in free tempo, then once more in time
-34.50 playing, beat -4, listen · tempo 120 free · turn listen · 8.666 of 26, 0 stray · says B: 33% right · the line: 0 of 13 notes · your own without a gap · 0 of 13 notes fit · in free tempo, then once more in time
-35.00 playing, beat -3, listen · tempo 120 free · turn listen · 8.666 of 26, 0 stray · says B: 33% right · the line: 0 of 13 notes · your own without a gap · 0 of 13 notes fit · in free tempo, then once more in time
-35.50 playing, beat -2, listen · tempo 120 free · turn listen · 8.666 of 26, 0 stray · says B: 33% right · the line: 0 of 13 notes · your own without a gap · 0 of 13 notes fit · in free tempo, then once more in time
-36.00 playing, beat -1, listen · tempo 120 free · turn listen · 8.666 of 26, 0 stray · says B: 33% right · the line: 0 of 13 notes · your own without a gap · 0 of 13 notes fit · in free tempo, then once more in time
-36.50 playing, beat 0, copy · tempo 120 free · asks whether it is done · waits for a key · turn play · 8.666 of 26, 0 stray · says B: 33% right · the line: 0 of 13 notes · your own without a gap · 0 of 13 notes fit · in free tempo, then once more in time
-36.50 playing, beat 0, copy · tempo 120 free · asks whether it is done · turn play · 8.666 of 26, 0 stray · says B: 33% right · the line: 0 of 13 notes · your own without a gap · 0 of 13 notes fit · in free tempo, then once more in time
+  the line: 75@0.00-2.00 1.25 75@2.00-4.00 1.25 68@4.00-6.00 1.25 68@6.00-8.00 1.25 73@8.00-10.00 1.25 73@10.00-12.00 1.25 73@12.00-14.00 1.25 73@14.00-16.00 1.25
+26.50 said, beat -17, listen · tempo 120 free · 5.333 of 16, 0 stray · says B: 33% right · the line: 0 of 8 notes · your own without a gap · 0 of 8 notes fit · in 60 tunes · in free tempo, then once more in time
+28.50 playing, beat -16, listen · tempo 120 free · turn listen · 5.333 of 16, 0 stray · says B: 33% right · the line: 0 of 8 notes · your own without a gap · 0 of 8 notes fit · in 60 tunes · in free tempo, then once more in time
+29.00 playing, beat -15, listen · tempo 120 free · turn listen · 5.333 of 16, 0 stray · says B: 33% right · the line: 0 of 8 notes · your own without a gap · 0 of 8 notes fit · in 60 tunes · in free tempo, then once more in time
+29.50 playing, beat -14, listen · tempo 120 free · turn listen · 5.333 of 16, 0 stray · says B: 33% right · the line: 0 of 8 notes · your own without a gap · 0 of 8 notes fit · in 60 tunes · in free tempo, then once more in time
+30.00 playing, beat -13, listen · tempo 120 free · turn listen · 5.333 of 16, 0 stray · says B: 33% right · the line: 0 of 8 notes · your own without a gap · 0 of 8 notes fit · in 60 tunes · in free tempo, then once more in time
+30.50 playing, beat -12, listen · tempo 120 free · turn listen · 5.333 of 16, 0 stray · says B: 33% right · the line: 0 of 8 notes · your own without a gap · 0 of 8 notes fit · in 60 tunes · in free tempo, then once more in time
+31.00 playing, beat -11, listen · tempo 120 free · turn listen · 5.333 of 16, 0 stray · says B: 33% right · the line: 0 of 8 notes · your own without a gap · 0 of 8 notes fit · in 60 tunes · in free tempo, then once more in time
+31.50 playing, beat -10, listen · tempo 120 free · turn listen · 5.333 of 16, 0 stray · says B: 33% right · the line: 0 of 8 notes · your own without a gap · 0 of 8 notes fit · in 60 tunes · in free tempo, then once more in time
+32.00 playing, beat -9, listen · tempo 120 free · turn listen · 5.333 of 16, 0 stray · says B: 33% right · the line: 0 of 8 notes · your own without a gap · 0 of 8 notes fit · in 60 tunes · in free tempo, then once more in time
+32.50 playing, beat -8, listen · tempo 120 free · turn listen · 5.333 of 16, 0 stray · says B: 33% right · the line: 0 of 8 notes · your own without a gap · 0 of 8 notes fit · in 60 tunes · in free tempo, then once more in time
+33.00 playing, beat -7, listen · tempo 120 free · turn listen · 5.333 of 16, 0 stray · says B: 33% right · the line: 0 of 8 notes · your own without a gap · 0 of 8 notes fit · in 60 tunes · in free tempo, then once more in time
+33.50 playing, beat -6, listen · tempo 120 free · turn listen · 5.333 of 16, 0 stray · says B: 33% right · the line: 0 of 8 notes · your own without a gap · 0 of 8 notes fit · in 60 tunes · in free tempo, then once more in time
+34.00 playing, beat -5, listen · tempo 120 free · turn listen · 5.333 of 16, 0 stray · says B: 33% right · the line: 0 of 8 notes · your own without a gap · 0 of 8 notes fit · in 60 tunes · in free tempo, then once more in time
+34.50 playing, beat -4, listen · tempo 120 free · turn listen · 5.333 of 16, 0 stray · says B: 33% right · the line: 0 of 8 notes · your own without a gap · 0 of 8 notes fit · in 60 tunes · in free tempo, then once more in time
+35.00 playing, beat -3, listen · tempo 120 free · turn listen · 5.333 of 16, 0 stray · says B: 33% right · the line: 0 of 8 notes · your own without a gap · 0 of 8 notes fit · in 60 tunes · in free tempo, then once more in time
+35.50 playing, beat -2, listen · tempo 120 free · turn listen · 5.333 of 16, 0 stray · says B: 33% right · the line: 0 of 8 notes · your own without a gap · 0 of 8 notes fit · in 60 tunes · in free tempo, then once more in time
+36.00 playing, beat -1, listen · tempo 120 free · turn listen · 5.333 of 16, 0 stray · says B: 33% right · the line: 0 of 8 notes · your own without a gap · 0 of 8 notes fit · in 60 tunes · in free tempo, then once more in time
+36.50 playing, beat 0, copy · tempo 120 free · asks whether it is done · waits for a key · turn play · 5.333 of 16, 0 stray · says B: 33% right · the line: 0 of 8 notes · your own without a gap · 0 of 8 notes fit · in 60 tunes · in free tempo, then once more in time
     log 1120.050 improvisation stops
-120.05 stopped, beat -17, listen · tempo 120 free · 8.666 of 26, 0 stray · says B: 33% right · the line: 0 of 13 notes · your own without a gap · 0 of 13 notes fit · in free tempo, then once more in time
-120.05 the app played 122 45
+120.05 stopped, beat -17, listen · tempo 120 free · 5.333 of 16, 0 stray · says B: 33% right · the line: 0 of 8 notes · your own without a gap · 0 of 8 notes fit · in 60 tunes · in free tempo, then once more in time
+120.05 the app played 112 40
 120.05 beats 8.50! 9.00 9.50 10.00
+120.05 file /course/solo.json
+  {"asked":0,"items":{"I*2-V*2:few:7":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"I*2:few:7":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":["idea:0,2:0,0"],"times":[],"version":3}
 120.05 file /notes/2026-11-06.jsonl
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"ii7-V7-Imaj7*2:scale:symbols","key":12,"kind":"solo","notes":[[0,72,0,0,0,249,80],[239,74,0,0,0,134,80],[480,77,0,0,0,432,80],[960,77,0,0,0,912,80],[1920,79,0,0,0,249,80],[2159,77,0,0,0,134,80],[2400,77,0,0,0,432,80],[2880,77,0,0,0,912,80],[3840,77,0,0,0,249,80],[4079,74,0,0,0,134,80],[4320,72,0,0,0,432,80],[4800,72,0,0,0,912,80],[5760,72,0,0,0,1872,80],[7680,72,0,0,0,249,80],[7919,74,0,0,0,134,80],[8160,77,0,0,0,432,80],[8640,77,0,0,0,912,80],[9600,79,0,0,0,249,80],[9839,77,0,0,0,134,80],[10080,77,0,0,0,432,80],[10560,77,0,0,0,912,80],[11520,77,0,0,0,249,80],[11759,74,0,0,0,134,80],[12000,72,0,0,0,432,80],[12480,72,0,0,0,912,80],[13440,72,0,0,0,1872,80]],"share":0.333,"tempo":120,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"ii7-V7-Imaj7*2:scale:symbols","key":12,"kind":"solo","notes":[[0,77,0,0,0,912,80],[960,77,0,0,0,912,80],[1920,69,0,0,0,912,80],[2880,69,0,0,0,912,80],[3840,74,0,0,0,912,80],[4800,74,0,0,0,912,80],[5760,74,0,0,0,912,80],[6720,74,0,0,0,912,80],[7680,77,0,0,0,912,80],[8640,77,0,0,0,912,80],[9600,69,0,0,0,912,80],[10560,69,0,0,0,912,80],[11520,74,0,0,0,912,80],[12480,74,0,0,0,912,80],[13440,74,0,0,0,912,80],[14400,74,0,0,0,912,80]],"share":0.333,"tempo":120,"wrong":[]}
 120.05 file /statistics/2026-11-06.json
-  {"solo ii7-V7-Imaj7*2:scale":{"count":26,"points":8.666}}
+  {"solo ii7-V7-Imaj7*2:scale":{"count":16,"points":5.333}}

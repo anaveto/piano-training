@@ -44,6 +44,9 @@ extension Date {
     while !own.knows(items, on: room) { await withCheckedContinuation { told in own.measure(items, on: room) { told.resume() } } }
 }
 
+/// A question's answer is counted once its picture stands (`AfterPicture`).
+@MainActor func counted() async { await go(AfterPicture.moment + 0.01) }
+
 /// All that is looked for on the keys that are set.
 @MainActor func known(_ settings: Settings) async {
     await known(.technique, settings.technique.items + Settings().technique.items, on: settings.room)
@@ -56,6 +59,7 @@ extension Date {
     Chance.begin()
     Today.held = nil
     Hand.stopAll()
+    Store.shared.settings = Settings()
     UserDefaults.standard.removePersistentDomain(forName: UserDefaults.name)
     UserDefaults.standard.register(defaults: ["checkUp": false])
     settle()
@@ -68,6 +72,31 @@ extension Date {
     (EarMusic.shared, EarMusic.readsBeside) = (EarMusic(), false)
     PageDrawing.runs = { $0() }
     Library.given = nil
+    noNotices()
+}
+
+/// Something beside the test has its part in it: waits until it is so, and no longer than it takes to see that it never comes. What counts is the time in which the others had their turn, and not the clock: on a full Mac one piece
+/// of work on the main thread took all of the twenty seconds, and the test gave up before its own work had begun (2 January 2027).
+@discardableResult func comes(within seconds: Double = 20, isolation: isolated (any Actor)? = #isolation, _ isSo: () -> Bool) async -> Bool {
+    var left = seconds, last = ProcessInfo.processInfo.systemUptime
+    while !isSo(), left > 0 {
+        await Task.yield()
+        let now = ProcessInfo.processInfo.systemUptime
+        (left, last) = (left - min(0.001, now - last), now)
+    }
+    return isSo()
+}
+
+/// No message stands or waits of the test before, and none of its practice counts towards a break.
+@MainActor func noNotices() {
+    let all = Notices.shared
+    repeat {
+        all.dismiss()
+        // The first place after one that held the work brings none.
+        all.gap(breakAfter: 0, now: .distantFuture)
+        all.gap(breakAfter: 0, now: .distantFuture)
+    } while all.open != nil
+    (all.settings, all.breakAfter, all.isAtWork) = (Settings(), 0, false)
 }
 
 /// Pages that are drawn beside the main thread wait here until the test lets them be drawn.

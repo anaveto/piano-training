@@ -23,6 +23,15 @@ import Testing
     private func table(_ books: [[String: Any]], given: [String] = []) -> BookTable { BookTable(packed(["publishers": ["Henle", "Kawai", "Alfred"], "books": books, "given": given])) }
     private let nocturnes: [String: Any] = ["n": ["9790201801858"], "p": 0, "e": "HN 185", "c": "Frédéric Chopin", "t": "Nocturnes", "l": ["Nocturne op. 9 no. 1", "Nocturne op. 9 no. 2", "A tune that no list has"]]
 
+    /// Another shelf takes its place, as in the tests: the one that was there is gone at once, and does not read all its books on the main thread.
+    @Test func aShelfThatWasReplacedReadsNothing() {
+        var books: Books? = Books(root, list, table([nocturnes], given: ["9790201801858"]), silent)
+        weak let old = books
+        #expect(old != nil)
+        books = nil
+        #expect(old == nil)
+    }
+
     /// By title and by number; a number that nobody has stands there by itself; all of them are there after a new start.
     @Test func byTitleAndByNumber() async throws {
         let table = table([nocturnes, ["n": ["9780739036877"], "p": 2, "c": "Bach", "t": "18 Short Preludes", "l": ["Prelude in C, BWV 924", "Prelude in D, BWV 925"]]]), books = Books(root, list, table, empty)
@@ -87,7 +96,7 @@ import Testing
         #expect(books.pieces.contains(elise.id) && books.names(with: elise.id) == "Nocturnes, HN 185")
         // Opened again, they are read beside the page.
         let again = Books(root, list, table([nocturnes]), silent)
-        for _ in 0..<500 where again.pieces.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        await comes { !again.pieces.isEmpty }
         #expect(again.pieces == books.pieces)
         books.change(own.id, elise)
         #expect(books.names(with: elise.id).isEmpty)

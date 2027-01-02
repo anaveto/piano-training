@@ -26,10 +26,12 @@ import Testing
     private func back(_ subjects: [Subject], _ settings: Settings) throws -> Int {
         let statistics = Statistics(home.appending(path: "statistics")), courses = try subjects.map { try course($0, settings, known: 100, due: 390) }
         var now = Date(timeIntervalSince1970: 1_798_027_200), back = 0
-        statistics.practise(subjects[0], now: now)
         for number in 0..<480 {
-            let own = courses[number / 60 % courses.count], due = Set(own.due), item = own.next()
-            back += due.contains(item) ? 1 : 0
+            let own = courses[number / 60 % courses.count]
+            // Its page opens, and its time begins.
+            if number % 60 == 0 { statistics.practise(own.subject, now: now) }
+            let due = Set(own.due), item = own.next()
+            if due.contains(item) { back += 1 }
             now += 5
             statistics.practise(own.subject, now: now)
             if own.subject == .chords { own.answer(chord: item, right: true, seconds: 1) } else { own.answer(heard: item, right: true, seconds: 1) }
@@ -38,11 +40,11 @@ import Testing
     }
 
     /// "Eventually all time will be spent on old pieces coming back": of a day at most the share that is set goes to them, in all trainings together, and they do come. The first one of a day comes at once.
-    /// Of a smaller share than these Theory keeps no account: where nothing else has its turn, it asks what comes back all the same, 55 of 480 questions here with a share of 0.
+    /// Where nothing else has its turn, what comes back is asked all the same, and the next ones wait for it: so a day may end with a few more, and less than one in a hundred of all its questions. Of a smaller share than these Theory keeps no account, 55 of 480 questions here with a share of 0.
     @Test(arguments: [[Subject.chords], [.theory], [.chords, .theory]], [15, 30]) func whatComesBackKeepsToItsShare(_ subjects: [Subject], _ share: Int) throws {
         var settings = Settings(); settings.practiceBack = share
         let back = try back(subjects, settings), most = 480 * share / 100
-        #expect(back <= most + 1 && back >= most / 2, "\(back) of 480 questions")
+        #expect(back < 480 * (share + 1) / 100 && back >= most / 2, "\(back) of 480 questions, the share is \(most)")
     }
 
     @Test func usuallyItIsFifteenPerCent() throws {

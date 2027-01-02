@@ -123,8 +123,8 @@ bar 3
   77 12-14
   48 12-16
   72 14-16
-0.00 hand 0: 12 lines 9162ec1104fda767
-0.00 hand 1: 6 lines 8b6742cae171b2b6
+0.00 hand 0: 12 lines 59c45411bf90a14f
+0.00 hand 1: 6 lines 992a4f5526a9b134
 0.00 bars 2 and 1
   74 0-1.2
   48 0-2.4

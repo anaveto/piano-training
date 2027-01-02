@@ -1,4 +1,3 @@
-    log 1000.000 list of pieces: 187 works, 6 bare titles, 93 with a score
 0.00 rated none: 
 0.00   as it is, hidden []: g0 0.00 [] · g1 0.00 [] · g2 0.00 [] · g3 0.00 [] · g7 0.00 [] · g8 0.00 [] · g9 0.00 [] · g12 0.00 [] · g21 0.00 [] · g25 0.00 [] · g44 0.00 []
 0.00   off, hidden ["Kind:jazz"]: g0 0.00 [] · g1 0.00 [] · g2 0.00 [] · g3 0.00 [] · g7 0.00 [] · g8 hidden [] · g9 0.00 [] · g12 0.00 [] · g21 0.00 [] · g25 0.00 [] · g44 0.00 []

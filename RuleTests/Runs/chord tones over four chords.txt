@@ -10,17 +10,20 @@
   24.00 to 28.00 Am vi tones 0+4+9 guide 0 scale 0+2+4+5+7+9+11 altered 
   28.00 to 32.00 F IV tones 0+5+9 guide 9 scale 0+2+4+5+7+9+11 altered 
   the app: 48@-20.00--16.10 0.80 52@-20.00--16.10 0.80 55@-20.00--16.10 0.80 47@-16.00--12.10 0.80 50@-16.00--12.10 0.80 55@-16.00--12.10 0.80 48@-12.00--8.10 0.80 52@-12.00--8.10 0.80 57@-12.00--8.10 0.80 48@-8.00--4.10 0.80 53@-8.00--4.10 0.80 57@-8.00--4.10 0.80 36@-20.00--18.10 1.00 43@-18.00--16.10 1.00 43@-16.00--14.10 1.00 50@-14.00--12.10 1.00 33@-12.00--10.10 1.00 40@-10.00--8.10 1.00 41@-8.00--6.10 1.00 48@-6.00--4.10 1.00 48@0.00-3.90 0.80 52@0.00-3.90 0.80 55@0.00-3.90 0.80 47@4.00-7.90 0.80 50@4.00-7.90 0.80 55@4.00-7.90 0.80 48@8.00-11.90 0.80 52@8.00-11.90 0.80 57@8.00-11.90 0.80 48@12.00-15.90 0.80 53@12.00-15.90 0.80 57@12.00-15.90 0.80 48@16.00-19.90 0.80 52@16.00-19.90 0.80 55@16.00-19.90 0.80 47@20.00-23.90 0.80 50@20.00-23.90 0.80 55@20.00-23.90 0.80 48@24.00-27.90 0.80 52@24.00-27.90 0.80 57@24.00-27.90 0.80 48@28.00-31.90 0.80 53@28.00-31.90 0.80 57@28.00-31.90 0.80 36@0.00-1.90 1.00 43@2.00-3.90 1.00 43@4.00-5.90 1.00 50@6.00-7.90 1.00 33@8.00-9.90 1.00 40@10.00-11.90 1.00 41@12.00-13.90 1.00 48@14.00-15.90 1.00 36@16.00-17.90 1.00 43@18.00-19.90 1.00 43@20.00-21.90 1.00 50@22.00-23.90 1.00 33@24.00-25.90 1.00 40@26.00-27.90 1.00 41@28.00-29.90 1.00 48@30.00-31.90 1.00
-  the line: 72@0.00-2.00 1.25 76@2.00-4.00 1.25 74@4.00-6.00 1.25 71@6.00-8.00 1.25 72@8.00-10.00 1.25 69@10.00-12.00 1.25 72@12.00-16.00 1.25
+  the line: 72@0.00-1.50 1.25 72@1.50-2.00 1.25 76@2.00-4.00 1.25 67@4.00-5.50 1.25 67@5.50-6.00 1.25 71@6.00-8.00 1.25 69@8.00-9.50 1.25 69@9.50-10.00 1.25 72@10.00-12.00 1.25 65@12.00-13.50 1.25 65@13.50-14.00 1.25 69@14.00-16.00 1.25
 0.00 what to do, number 1: Improvisation: chord tones | Play a line from the notes of the current chord.
-  What it is: Making up a line while the chords go by. You learn it like a language: first copy, then speak.
-  1. Listen: The app plays a short line over the chords, once round. Then it counts you in: “Your turn in 4, 3, 2, 1” at the top of the page.
+  What it is: Making up a line while the chords go by. You learn it like a language: first copy, then change what you copied, then speak.
+  1. Listen: The app plays a short idea over the chords, once round. Then it counts you in: “Your turn in 4, 3, 2, 1” at the top of the page.
   2. Copy: Play the same line together with the app. You find it by ear. Any octave will do.
-  3. Your own: The chords go on, and the line is yours. Keep going: a simple line without a gap is better than a clever one with holes. Repeat a bit of the line you copied, change its rhythm, turn it round.
+  3. Your own: The chords go on, and the line is yours. Keep going, and keep it simple. Rests belong to it: only a silence of more than 3 beats is called a gap. Repeat a bit of the line you copied, change its rhythm, turn it round.
   How it goes on: If the line you copied was 80% right or more the first time, the next one comes. Otherwise the same stays, in free tempo and in time in turn, until it is 95% right in time, for 4 rounds in time at most. Skip leaves it.
-  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note. m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, ø m7♭5. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number, or − or +: that note a half step lower or higher. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised.
-  Which notes: Only notes of the current chord. They are marked in blue on the keyboard on the page; the dark ones belong to the current chord. Orange is what the app plays, green a key you play that fits, red one that does not.
-  What counts: How much of the line was right; whether your own went on without a gap; and how many of its notes fit. There are no marks for taste.
-  From easy to hard: One chord, two chords, whole progressions; first two notes and a rhythm, then the notes of the chord, its scale, thirds and sevenths that lead from chord to chord, trading fours, a motif, altered scales.
+  On the page: The chords bar by bar. A / means that the chord before goes on.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim: a low third and a low fifth. ø or m7♭5: dim with the seventh of 7, C E♭ G♭ B♭. dim7: dim with a seventh yet a half step lower, C E♭ G♭ and the key A. A letter after a slash, as in C/E, is the bass note. m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, dim7 °7, ø m7♭5. In some jazz books C° and Cdim alone mean Cdim7; here they are three notes. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number: that note a half step lower or higher. − and + say the same only behind another number: C7−9 has a ♭9, C7+9 a ♯9. Right after the letter − is m and + is aug: C−9 is Cm9, C+9 is C9 with a high fifth. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised.
+  Which notes: Only notes of the current chord. They are marked in blue on the keyboard on the page; the dark ones belong to the current chord. A note up to half a beat before a new chord may belong to it already. Orange is what the app plays, green a key you play that fits, yellow a note of the line that is early or late, red one that does not fit.
+  How many notes: Over new chords one note of each chord, then two, then all of them; after that the scale. The page says how many. It is up to you which ones, once the line is yours.
+  What counts: How much of the line was right; whether your own went on, without a silence of more than 3 beats; and how many of its notes fit. There are no marks for taste.
+  Where the ideas come from: From the tunes of the app, those first that many tunes have.
+  From easy to hard: Each progression in each key: copy, change, and twice one like it. Once that goes well, your own ideas come there, while the next progression begins with copying. Then tunes that are changed, and whole songs. “What you do with an idea” on the page keeps to one of these.
 0.00 playing, beat -21, listen · tempo 120 · turn listen · 0.0 of 0, 0 stray
 0.50 playing, beat -20, listen · tempo 120 · turn listen · 0.0 of 0, 0 stray
 1.00 playing, beat -19, listen · tempo 120 · turn listen · 0.0 of 0, 0 stray
@@ -45,64 +48,84 @@
 10.50 playing, beat 0, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
 10.50 playing, beat 0, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 right
 11.00 playing, beat 1, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 right
+11.20 playing, beat 1, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
+11.25 playing, beat 1, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 right
 11.45 playing, beat 1, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
 11.50 playing, beat 2, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
 11.50 playing, beat 2, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 76 right
 12.00 playing, beat 3, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 76 right
 12.45 playing, beat 3, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
 12.50 playing, beat 4, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
-12.50 playing, beat 4, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 right
-13.00 playing, beat 5, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 right
+12.50 playing, beat 4, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 68 wrong
+13.00 playing, beat 5, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 68 wrong
+13.20 playing, beat 5, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
+13.25 playing, beat 5, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 67 right
 13.45 playing, beat 5, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
 13.50 playing, beat 6, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
-13.50 playing, beat 6, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 wrong
-14.00 playing, beat 7, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 wrong
+13.50 playing, beat 6, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 71 right
+14.00 playing, beat 7, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 71 right
 14.45 playing, beat 7, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
 14.50 playing, beat 8, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
-14.50 playing, beat 8, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 right
-15.00 playing, beat 9, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 right
+14.50 playing, beat 8, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 69 right
+15.00 playing, beat 9, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 69 right
+15.20 playing, beat 9, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
+15.25 playing, beat 9, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 70 wrong
 15.45 playing, beat 9, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
 15.50 playing, beat 10, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
-15.50 playing, beat 10, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 69 right
-16.00 playing, beat 11, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 69 right
+15.50 playing, beat 10, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 right
+16.00 playing, beat 11, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 right
 16.45 playing, beat 11, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
 16.50 playing, beat 12, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
-16.50 playing, beat 12, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 right
-17.00 playing, beat 13, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 right
-17.50 playing, beat 14, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 right
-18.00 playing, beat 15, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 right
+16.50 playing, beat 12, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 65 right
+17.00 playing, beat 13, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 65 right
+17.20 playing, beat 13, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
+17.25 playing, beat 13, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 65 right
+17.45 playing, beat 13, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
+17.50 playing, beat 14, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
+17.50 playing, beat 14, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 70 wrong
+18.00 playing, beat 15, copy · tempo 120 · turn play · 0.0 of 0, 0 stray · down 70 wrong
 18.45 playing, beat 15, copy · tempo 120 · turn play · 0.0 of 0, 0 stray
 18.50 playing, beat 16, own · tempo 120 · turn play · 0.0 of 0, 0 stray
-18.50 playing, beat 16, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 73 wrong
-19.00 playing, beat 17, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 73 wrong
+18.50 playing, beat 16, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 right
+19.00 playing, beat 17, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 right
+19.20 playing, beat 17, own · tempo 120 · turn play · 0.0 of 0, 0 stray
+19.25 playing, beat 17, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 right
 19.45 playing, beat 17, own · tempo 120 · turn play · 0.0 of 0, 0 stray
 19.50 playing, beat 18, own · tempo 120 · turn play · 0.0 of 0, 0 stray
 19.50 playing, beat 18, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 76 right
 20.00 playing, beat 19, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 76 right
 20.45 playing, beat 19, own · tempo 120 · turn play · 0.0 of 0, 0 stray
 20.50 playing, beat 20, own · tempo 120 · turn play · 0.0 of 0, 0 stray
-20.50 playing, beat 20, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 right
-21.00 playing, beat 21, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 74 right
+20.50 playing, beat 20, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 68 wrong
+21.00 playing, beat 21, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 68 wrong
+21.20 playing, beat 21, own · tempo 120 · turn play · 0.0 of 0, 0 stray
+21.25 playing, beat 21, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 67 right
 21.45 playing, beat 21, own · tempo 120 · turn play · 0.0 of 0, 0 stray
 21.50 playing, beat 22, own · tempo 120 · turn play · 0.0 of 0, 0 stray
 21.50 playing, beat 22, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 71 right
 22.00 playing, beat 23, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 71 right
 22.45 playing, beat 23, own · tempo 120 · turn play · 0.0 of 0, 0 stray
 22.50 playing, beat 24, own · tempo 120 · turn play · 0.0 of 0, 0 stray
-22.50 playing, beat 24, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 73 wrong
-23.00 playing, beat 25, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 73 wrong
+22.50 playing, beat 24, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 69 right
+23.00 playing, beat 25, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 69 right
+23.20 playing, beat 25, own · tempo 120 · turn play · 0.0 of 0, 0 stray
+23.25 playing, beat 25, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 70 wrong
 23.45 playing, beat 25, own · tempo 120 · turn play · 0.0 of 0, 0 stray
 23.50 playing, beat 26, own · tempo 120 · turn play · 0.0 of 0, 0 stray
-23.50 playing, beat 26, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 69 right
-24.00 playing, beat 27, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 69 right
+23.50 playing, beat 26, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 right
+24.00 playing, beat 27, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 right
 24.45 playing, beat 27, own · tempo 120 · turn play · 0.0 of 0, 0 stray
 24.50 playing, beat 28, own · tempo 120 · turn play · 0.0 of 0, 0 stray
-24.50 playing, beat 28, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 right
-25.00 playing, beat 29, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 right
-25.50 playing, beat 30, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 right
-26.00 playing, beat 31, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 72 right
+24.50 playing, beat 28, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 65 right
+25.00 playing, beat 29, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 65 right
+25.20 playing, beat 29, own · tempo 120 · turn play · 0.0 of 0, 0 stray
+25.25 playing, beat 29, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 65 right
+25.45 playing, beat 29, own · tempo 120 · turn play · 0.0 of 0, 0 stray
+25.50 playing, beat 30, own · tempo 120 · turn play · 0.0 of 0, 0 stray
+25.50 playing, beat 30, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 70 wrong
+26.00 playing, beat 31, own · tempo 120 · turn play · 0.0 of 0, 0 stray · down 70 wrong
 26.45 playing, beat 31, own · tempo 120 · turn play · 0.0 of 0, 0 stray
-    log 1026.500 report C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
+    log 1026.500 report C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
     log 1026.500 solo in free tempo I-V-vi-IV:tones in C bars=4 tempo=120 from=-16.0 counted=0.0 swing=50
 26.50 exercise I-V-vi-IV tones in C, 4 bars, even, 16.0 copied, 16.0 a round, 16.0 before, 0 counted
   0.00 to 4.00 C I tones 0+4+7 guide 4 scale 0+2+4+5+7+9+11 altered 
@@ -110,42 +133,46 @@
   8.00 to 12.00 Am vi tones 0+4+9 guide 0 scale 0+2+4+5+7+9+11 altered 
   12.00 to 16.00 F IV tones 0+5+9 guide 9 scale 0+2+4+5+7+9+11 altered 
   the app: 48@-16.00--12.10 0.80 52@-16.00--12.10 0.80 55@-16.00--12.10 0.80 47@-12.00--8.10 0.80 50@-12.00--8.10 0.80 55@-12.00--8.10 0.80 48@-8.00--4.10 0.80 52@-8.00--4.10 0.80 57@-8.00--4.10 0.80 48@-4.00--0.10 0.80 53@-4.00--0.10 0.80 57@-4.00--0.10 0.80 36@-16.00--14.10 1.00 43@-14.00--12.10 1.00 43@-12.00--10.10 1.00 50@-10.00--8.10 1.00 33@-8.00--6.10 1.00 40@-6.00--4.10 1.00 41@-4.00--2.10 1.00 48@-2.00--0.10 1.00 48@0.00-3.90 0.80 52@0.00-3.90 0.80 55@0.00-3.90 0.80 47@4.00-7.90 0.80 50@4.00-7.90 0.80 55@4.00-7.90 0.80 48@8.00-11.90 0.80 52@8.00-11.90 0.80 57@8.00-11.90 0.80 48@12.00-15.90 0.80 53@12.00-15.90 0.80 57@12.00-15.90 0.80 36@0.00-1.90 1.00 43@2.00-3.90 1.00 43@4.00-5.90 1.00 50@6.00-7.90 1.00 33@8.00-9.90 1.00 40@10.00-11.90 1.00 41@12.00-13.90 1.00 48@14.00-15.90 1.00
-  the line: 72@0.00-2.00 1.25 76@2.00-4.00 1.25 74@4.00-6.00 1.25 71@6.00-8.00 1.25 72@8.00-10.00 1.25 69@10.00-12.00 1.25 72@12.00-16.00 1.25
-26.50 said, beat -17, listen · tempo 120 free · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-28.50 playing, beat -16, listen · tempo 120 free · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-29.00 playing, beat -15, listen · tempo 120 free · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-29.50 playing, beat -14, listen · tempo 120 free · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
+  the line: 72@0.00-1.50 1.25 72@1.50-2.00 1.25 76@2.00-4.00 1.25 67@4.00-5.50 1.25 67@5.50-6.00 1.25 71@6.00-8.00 1.25 69@8.00-9.50 1.25 69@9.50-10.00 1.25 72@10.00-12.00 1.25 65@12.00-13.50 1.25 65@13.50-14.00 1.25 69@14.00-16.00 1.25
+26.50 said, beat -17, listen · tempo 120 free · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+28.50 playing, beat -16, listen · tempo 120 free · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+29.00 playing, beat -15, listen · tempo 120 free · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+29.50 playing, beat -14, listen · tempo 120 free · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
 30.00 the player: toggle
     log 1030.000 improvisation stopped by the pedal, goes on at beat -16.0
-30.00 ready, beat -17, listen · tempo 120 free · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
+30.00 ready, beat -17, listen · tempo 120 free · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
 33.05 the player: toggle
     log 1033.050 solo in free tempo I-V-vi-IV:tones in C bars=4 tempo=120 from=-16.0 counted=0.0 swing=50
-33.05 playing, beat -17, listen · tempo 120 free · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-33.55 playing, beat -16, listen · tempo 120 free · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-34.05 playing, beat -15, listen · tempo 120 free · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-34.55 playing, beat -14, listen · tempo 120 free · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-35.05 playing, beat -13, listen · tempo 120 free · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-35.55 playing, beat -12, listen · tempo 120 free · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-36.05 playing, beat -11, listen · tempo 120 free · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-36.55 playing, beat -10, listen · tempo 120 free · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-37.05 playing, beat -9, listen · tempo 120 free · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-37.55 playing, beat -8, listen · tempo 120 free · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-38.05 playing, beat -7, listen · tempo 120 free · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-38.55 playing, beat -6, listen · tempo 120 free · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-39.05 playing, beat -5, listen · tempo 120 free · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-39.55 playing, beat -4, listen · tempo 120 free · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-40.05 playing, beat -3, listen · tempo 120 free · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-40.55 playing, beat -2, listen · tempo 120 free · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-41.05 playing, beat -1, listen · tempo 120 free · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-41.55 playing, beat 0, copy · tempo 120 free · asks whether it is done · waits for a key · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-41.55 playing, beat 2, copy · tempo 120 free · asks whether it is done · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 72 right
-42.50 playing, beat 2, copy · tempo 120 free · asks whether it is done · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-42.55 playing, beat 4, copy · tempo 120 free · asks whether it is done · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 76 right
-43.50 playing, beat 4, copy · tempo 120 free · asks whether it is done · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-43.55 playing, beat 6, copy · tempo 120 free · asks whether it is done · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 74 right
-44.50 playing, beat 6, copy · tempo 120 free · asks whether it is done · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-47.55 playing, beat 12, copy · tempo 120 free · asks whether it is done · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 72 right
-49.50 playing, beat 12, copy · tempo 120 free · asks whether it is done · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
+33.05 playing, beat -17, listen · tempo 120 free · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+33.55 playing, beat -16, listen · tempo 120 free · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+34.05 playing, beat -15, listen · tempo 120 free · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+34.55 playing, beat -14, listen · tempo 120 free · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+35.05 playing, beat -13, listen · tempo 120 free · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+35.55 playing, beat -12, listen · tempo 120 free · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+36.05 playing, beat -11, listen · tempo 120 free · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+36.55 playing, beat -10, listen · tempo 120 free · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+37.05 playing, beat -9, listen · tempo 120 free · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+37.55 playing, beat -8, listen · tempo 120 free · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+38.05 playing, beat -7, listen · tempo 120 free · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+38.55 playing, beat -6, listen · tempo 120 free · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+39.05 playing, beat -5, listen · tempo 120 free · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+39.55 playing, beat -4, listen · tempo 120 free · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+40.05 playing, beat -3, listen · tempo 120 free · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+40.55 playing, beat -2, listen · tempo 120 free · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+41.05 playing, beat -1, listen · tempo 120 free · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+41.55 playing, beat 0, copy · tempo 120 free · asks whether it is done · waits for a key · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+41.55 playing, beat 1, copy · tempo 120 free · asks whether it is done · waits for a key · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 72 right
+42.25 playing, beat 1, copy · tempo 120 free · asks whether it is done · waits for a key · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+42.30 playing, beat 2, copy · tempo 120 free · asks whether it is done · waits for a key · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 72 right
+42.50 playing, beat 2, copy · tempo 120 free · asks whether it is done · waits for a key · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+42.55 playing, beat 4, copy · tempo 120 free · asks whether it is done · waits for a key · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 76 right
+43.50 playing, beat 4, copy · tempo 120 free · asks whether it is done · waits for a key · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+44.30 playing, beat 5, copy · tempo 120 free · asks whether it is done · waits for a key · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 67 right
+44.50 playing, beat 5, copy · tempo 120 free · asks whether it is done · waits for a key · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+47.55 playing, beat 13, copy · tempo 120 free · asks whether it is done · waits for a key · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 65 right
+48.25 playing, beat 13, copy · tempo 120 free · asks whether it is done · waits for a key · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+48.30 playing, beat 14, copy · tempo 120 free · asks whether it is done · waits for a key · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 65 right
+48.50 playing, beat 14, copy · tempo 120 free · asks whether it is done · waits for a key · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
 60.05 the player: skip
     log 1060.050 improvisation I-V-vi-IV skipped
     log 1060.050 solo I-V-vi-IV:tones in G bars=8 tempo=120 from=-20.0 counted=0.0 swing=50
@@ -159,102 +186,110 @@
   24.00 to 28.00 Em vi tones 4+7+11 guide 7 scale 0+2+4+6+7+9+11 altered 
   28.00 to 32.00 C IV tones 0+4+7 guide 4 scale 0+2+4+6+7+9+11 altered 
   the app: 55@-20.00--16.10 0.80 59@-20.00--16.10 0.80 62@-20.00--16.10 0.80 54@-16.00--12.10 0.80 57@-16.00--12.10 0.80 62@-16.00--12.10 0.80 55@-12.00--8.10 0.80 59@-12.00--8.10 0.80 64@-12.00--8.10 0.80 55@-8.00--4.10 0.80 60@-8.00--4.10 0.80 64@-8.00--4.10 0.80 43@-20.00--18.10 1.00 50@-18.00--16.10 1.00 38@-16.00--14.10 1.00 45@-14.00--12.10 1.00 40@-12.00--10.10 1.00 47@-10.00--8.10 1.00 36@-8.00--6.10 1.00 43@-6.00--4.10 1.00 55@0.00-3.90 0.80 59@0.00-3.90 0.80 62@0.00-3.90 0.80 54@4.00-7.90 0.80 57@4.00-7.90 0.80 62@4.00-7.90 0.80 55@8.00-11.90 0.80 59@8.00-11.90 0.80 64@8.00-11.90 0.80 55@12.00-15.90 0.80 60@12.00-15.90 0.80 64@12.00-15.90 0.80 55@16.00-19.90 0.80 59@16.00-19.90 0.80 62@16.00-19.90 0.80 54@20.00-23.90 0.80 57@20.00-23.90 0.80 62@20.00-23.90 0.80 55@24.00-27.90 0.80 59@24.00-27.90 0.80 64@24.00-27.90 0.80 55@28.00-31.90 0.80 60@28.00-31.90 0.80 64@28.00-31.90 0.80 43@0.00-1.90 1.00 50@2.00-3.90 1.00 38@4.00-5.90 1.00 45@6.00-7.90 1.00 40@8.00-9.90 1.00 47@10.00-11.90 1.00 36@12.00-13.90 1.00 43@14.00-15.90 1.00 43@16.00-17.90 1.00 50@18.00-19.90 1.00 38@20.00-21.90 1.00 45@22.00-23.90 1.00 40@24.00-25.90 1.00 47@26.00-27.90 1.00 36@28.00-29.90 1.00 43@30.00-31.90 1.00
-  the line: 71@0.00-1.00 1.25 74@1.00-2.00 1.25 71@2.00-4.00 1.25 69@4.00-5.00 1.25 66@5.00-6.00 1.25 69@6.00-8.00 1.25 67@8.00-9.00 1.25 71@9.00-10.00 1.25 67@10.00-12.00 1.25 72@12.00-16.00 1.25
-60.05 playing, beat -21, listen · tempo 120 · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-60.55 playing, beat -20, listen · tempo 120 · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-61.05 playing, beat -19, listen · tempo 120 · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-61.55 playing, beat -18, listen · tempo 120 · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-62.05 playing, beat -17, listen · tempo 120 · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-62.55 playing, beat -16, listen · tempo 120 · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-63.05 playing, beat -15, listen · tempo 120 · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-63.55 playing, beat -14, listen · tempo 120 · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-64.05 playing, beat -13, listen · tempo 120 · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-64.55 playing, beat -12, listen · tempo 120 · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-65.05 playing, beat -11, listen · tempo 120 · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-65.55 playing, beat -10, listen · tempo 120 · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-66.05 playing, beat -9, listen · tempo 120 · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-66.55 playing, beat -8, listen · tempo 120 · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-67.05 playing, beat -7, listen · tempo 120 · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-67.55 playing, beat -6, listen · tempo 120 · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-68.05 playing, beat -5, listen · tempo 120 · turn listen · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-68.55 playing, beat -4, count · tempo 120 · 4 left · turn soon(4) · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-69.05 playing, beat -3, count · tempo 120 · 3 left · turn soon(3) · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-69.55 playing, beat -2, count · tempo 120 · 2 left · turn soon(2) · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-70.05 playing, beat -1, count · tempo 120 · 1 left · turn soon(1) · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-70.55 playing, beat 0, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-70.55 playing, beat 0, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 71 right
-71.00 playing, beat 0, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-71.05 playing, beat 1, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-71.05 playing, beat 1, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 74 right
-71.50 playing, beat 1, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-71.55 playing, beat 2, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-71.55 playing, beat 2, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 71 right
-72.05 playing, beat 3, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 71 right
-72.50 playing, beat 3, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-72.55 playing, beat 4, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-72.55 playing, beat 4, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 70 wrong
-73.00 playing, beat 4, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-73.05 playing, beat 5, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-73.05 playing, beat 5, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 66 right
-73.50 playing, beat 5, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-73.55 playing, beat 6, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-73.55 playing, beat 6, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 69 right
-74.05 playing, beat 7, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 69 right
-74.50 playing, beat 7, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-74.55 playing, beat 8, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-74.55 playing, beat 8, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 67 right
-75.00 playing, beat 8, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-75.05 playing, beat 9, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-75.05 playing, beat 9, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 72 wrong
-75.50 playing, beat 9, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-75.55 playing, beat 10, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-75.55 playing, beat 10, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 67 right
-76.05 playing, beat 11, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 67 right
-76.50 playing, beat 11, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-76.55 playing, beat 12, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-76.55 playing, beat 12, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 72 right
-77.05 playing, beat 13, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 72 right
-77.55 playing, beat 14, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 72 right
-78.05 playing, beat 15, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 72 right
-78.50 playing, beat 15, copy · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-78.55 playing, beat 16, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-78.55 playing, beat 16, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 71 right
-79.00 playing, beat 16, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-79.05 playing, beat 17, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-79.05 playing, beat 17, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 75 wrong
-79.50 playing, beat 17, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-79.55 playing, beat 18, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-79.55 playing, beat 18, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 71 right
+  the line: 67@0.00-1.00 1.25 71@1.00-2.00 1.25 67@2.00-4.00 1.25 74@4.00-5.00 1.25 78@5.00-6.00 1.25 74@6.00-8.00 1.25 76@8.00-9.00 1.25 79@9.00-10.00 1.25 76@10.00-12.00 1.25 72@12.00-13.00 1.25 76@13.00-14.00 1.25 72@14.00-16.00 1.25
+60.05 playing, beat -21, listen · tempo 120 · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+60.55 playing, beat -20, listen · tempo 120 · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+61.05 playing, beat -19, listen · tempo 120 · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+61.55 playing, beat -18, listen · tempo 120 · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+62.05 playing, beat -17, listen · tempo 120 · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+62.55 playing, beat -16, listen · tempo 120 · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+63.05 playing, beat -15, listen · tempo 120 · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+63.55 playing, beat -14, listen · tempo 120 · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+64.05 playing, beat -13, listen · tempo 120 · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+64.55 playing, beat -12, listen · tempo 120 · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+65.05 playing, beat -11, listen · tempo 120 · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+65.55 playing, beat -10, listen · tempo 120 · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+66.05 playing, beat -9, listen · tempo 120 · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+66.55 playing, beat -8, listen · tempo 120 · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+67.05 playing, beat -7, listen · tempo 120 · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+67.55 playing, beat -6, listen · tempo 120 · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+68.05 playing, beat -5, listen · tempo 120 · turn listen · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+68.55 playing, beat -4, count · tempo 120 · 4 left · turn soon(4) · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+69.05 playing, beat -3, count · tempo 120 · 3 left · turn soon(3) · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+69.55 playing, beat -2, count · tempo 120 · 2 left · turn soon(2) · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+70.05 playing, beat -1, count · tempo 120 · 1 left · turn soon(1) · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+70.55 playing, beat 0, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+70.55 playing, beat 0, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 67 right
+71.00 playing, beat 0, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+71.05 playing, beat 1, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+71.05 playing, beat 1, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 71 right
+71.50 playing, beat 1, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+71.55 playing, beat 2, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+71.55 playing, beat 2, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 67 right
+72.05 playing, beat 3, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 67 right
+72.50 playing, beat 3, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+72.55 playing, beat 4, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+72.55 playing, beat 4, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 75 wrong
+73.00 playing, beat 4, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+73.05 playing, beat 5, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+73.05 playing, beat 5, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 78 right
+73.50 playing, beat 5, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+73.55 playing, beat 6, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+73.55 playing, beat 6, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 74 right
+74.05 playing, beat 7, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 74 right
+74.50 playing, beat 7, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+74.55 playing, beat 8, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+74.55 playing, beat 8, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 76 right
+75.00 playing, beat 8, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+75.05 playing, beat 9, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+75.05 playing, beat 9, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 80 wrong
+75.50 playing, beat 9, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+75.55 playing, beat 10, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+75.55 playing, beat 10, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 76 right
+76.05 playing, beat 11, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 76 right
+76.50 playing, beat 11, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+76.55 playing, beat 12, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+76.55 playing, beat 12, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 72 right
+77.00 playing, beat 12, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+77.05 playing, beat 13, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+77.05 playing, beat 13, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 76 right
+77.50 playing, beat 13, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+77.55 playing, beat 14, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+77.55 playing, beat 14, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 73 wrong
+78.05 playing, beat 15, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 73 wrong
+78.50 playing, beat 15, copy · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+78.55 playing, beat 16, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+78.55 playing, beat 16, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 67 right
+79.00 playing, beat 16, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+79.05 playing, beat 17, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+79.05 playing, beat 17, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 71 right
+79.50 playing, beat 17, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+79.55 playing, beat 18, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+79.55 playing, beat 18, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 67 right
 80.05 the player: again
-80.05 playing, beat 19, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 71 right
-80.50 playing, beat 19, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-80.55 playing, beat 20, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-80.55 playing, beat 20, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 69 right
-81.00 playing, beat 20, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-81.05 playing, beat 21, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-81.05 playing, beat 21, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 66 right
-81.50 playing, beat 21, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-81.55 playing, beat 22, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-81.55 playing, beat 22, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 70 wrong
-82.05 playing, beat 23, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 70 wrong
-82.50 playing, beat 23, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-82.55 playing, beat 24, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-82.55 playing, beat 24, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 67 right
-83.00 playing, beat 24, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-83.05 playing, beat 25, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-83.05 playing, beat 25, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 71 right
-83.50 playing, beat 25, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-83.55 playing, beat 26, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-83.55 playing, beat 26, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 67 right
-84.05 playing, beat 27, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 67 right
-84.50 playing, beat 27, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-84.55 playing, beat 28, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-84.55 playing, beat 28, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 73 wrong
-85.05 playing, beat 29, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 73 wrong
-85.55 playing, beat 30, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 73 wrong
-86.05 playing, beat 31, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time · down 73 wrong
-86.50 playing, beat 31, own · tempo 120 · turn play · 11.500 of 14, 0 stray · says C: 82% right · the line: 6 of 7 notes · your own without a gap · 5 of 7 notes fit · in free tempo, then once more in time
-    log 1086.550 report G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
+80.05 playing, beat 19, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 67 right
+80.50 playing, beat 19, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+80.55 playing, beat 20, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+80.55 playing, beat 20, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 75 wrong
+81.00 playing, beat 20, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+81.05 playing, beat 21, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+81.05 playing, beat 21, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 78 right
+81.50 playing, beat 21, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+81.55 playing, beat 22, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+81.55 playing, beat 22, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 74 right
+82.05 playing, beat 23, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 74 right
+82.50 playing, beat 23, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+82.55 playing, beat 24, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+82.55 playing, beat 24, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 76 right
+83.00 playing, beat 24, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+83.05 playing, beat 25, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+83.05 playing, beat 25, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 80 wrong
+83.50 playing, beat 25, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+83.55 playing, beat 26, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+83.55 playing, beat 26, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 76 right
+84.05 playing, beat 27, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 76 right
+84.50 playing, beat 27, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+84.55 playing, beat 28, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+84.55 playing, beat 28, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 72 right
+85.00 playing, beat 28, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+85.05 playing, beat 29, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+85.05 playing, beat 29, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 76 right
+85.50 playing, beat 29, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+85.55 playing, beat 30, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+85.55 playing, beat 30, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 73 wrong
+86.05 playing, beat 31, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time · down 73 wrong
+86.50 playing, beat 31, own · tempo 120 · turn play · 18.8 of 24, 0 stray · says C: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 57 tunes · in free tempo, then once more in time
+    log 1086.550 report G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
     log 1086.550 solo in free tempo I-V-vi-IV:tones in G bars=4 tempo=120 from=-16.0 counted=0.0 swing=50
 86.55 exercise I-V-vi-IV tones in G, 4 bars, even, 16.0 copied, 16.0 a round, 16.0 before, 0 counted
   0.00 to 4.00 G I tones 2+7+11 guide 11 scale 0+2+4+6+7+9+11 altered 
@@ -262,46 +297,53 @@
   8.00 to 12.00 Em vi tones 4+7+11 guide 7 scale 0+2+4+6+7+9+11 altered 
   12.00 to 16.00 C IV tones 0+4+7 guide 4 scale 0+2+4+6+7+9+11 altered 
   the app: 55@-16.00--12.10 0.80 59@-16.00--12.10 0.80 62@-16.00--12.10 0.80 54@-12.00--8.10 0.80 57@-12.00--8.10 0.80 62@-12.00--8.10 0.80 55@-8.00--4.10 0.80 59@-8.00--4.10 0.80 64@-8.00--4.10 0.80 55@-4.00--0.10 0.80 60@-4.00--0.10 0.80 64@-4.00--0.10 0.80 43@-16.00--14.10 1.00 50@-14.00--12.10 1.00 38@-12.00--10.10 1.00 45@-10.00--8.10 1.00 40@-8.00--6.10 1.00 47@-6.00--4.10 1.00 36@-4.00--2.10 1.00 43@-2.00--0.10 1.00 55@0.00-3.90 0.80 59@0.00-3.90 0.80 62@0.00-3.90 0.80 54@4.00-7.90 0.80 57@4.00-7.90 0.80 62@4.00-7.90 0.80 55@8.00-11.90 0.80 59@8.00-11.90 0.80 64@8.00-11.90 0.80 55@12.00-15.90 0.80 60@12.00-15.90 0.80 64@12.00-15.90 0.80 43@0.00-1.90 1.00 50@2.00-3.90 1.00 38@4.00-5.90 1.00 45@6.00-7.90 1.00 40@8.00-9.90 1.00 47@10.00-11.90 1.00 36@12.00-13.90 1.00 43@14.00-15.90 1.00
-  the line: 71@0.00-1.00 1.25 74@1.00-2.00 1.25 71@2.00-4.00 1.25 69@4.00-5.00 1.25 66@5.00-6.00 1.25 69@6.00-8.00 1.25 67@8.00-9.00 1.25 71@9.00-10.00 1.25 67@10.00-12.00 1.25 72@12.00-16.00 1.25
-86.55 said, beat -17, listen · tempo 120 free · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-88.55 playing, beat -16, listen · tempo 120 free · turn listen · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-89.05 playing, beat -15, listen · tempo 120 free · turn listen · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-89.55 playing, beat -14, listen · tempo 120 free · turn listen · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
+  the line: 67@0.00-1.00 1.25 71@1.00-2.00 1.25 67@2.00-4.00 1.25 74@4.00-5.00 1.25 78@5.00-6.00 1.25 74@6.00-8.00 1.25 76@8.00-9.00 1.25 79@9.00-10.00 1.25 76@10.00-12.00 1.25 72@12.00-13.00 1.25 76@13.00-14.00 1.25 72@14.00-16.00 1.25
+86.55 said, beat -17, listen · tempo 120 free · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+88.55 playing, beat -16, listen · tempo 120 free · turn listen · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+89.05 playing, beat -15, listen · tempo 120 free · turn listen · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+89.55 playing, beat -14, listen · tempo 120 free · turn listen · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
 90.05 the player: slower
     log 1090.050 by hand: I-V-vi-IV at 100
     log 1090.050 solo in free tempo I-V-vi-IV:tones in G bars=4 tempo=100 from=-16.0 counted=0.0 swing=50
-90.05 playing, beat -17, listen · tempo 100 free · turn listen · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-90.55 playing, beat -16, listen · tempo 100 free · turn listen · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-91.15 playing, beat -15, listen · tempo 100 free · turn listen · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-91.75 playing, beat -14, listen · tempo 100 free · turn listen · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-92.35 playing, beat -13, listen · tempo 100 free · turn listen · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-92.95 playing, beat -12, listen · tempo 100 free · turn listen · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-93.55 playing, beat -11, listen · tempo 100 free · turn listen · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-94.15 playing, beat -10, listen · tempo 100 free · turn listen · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-94.75 playing, beat -9, listen · tempo 100 free · turn listen · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-95.35 playing, beat -8, listen · tempo 100 free · turn listen · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-95.95 playing, beat -7, listen · tempo 100 free · turn listen · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-96.55 playing, beat -6, listen · tempo 100 free · turn listen · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-97.15 playing, beat -5, listen · tempo 100 free · turn listen · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-97.75 playing, beat -4, listen · tempo 100 free · turn listen · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-98.35 playing, beat -3, listen · tempo 100 free · turn listen · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-98.95 playing, beat -2, listen · tempo 100 free · turn listen · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-99.55 playing, beat -1, listen · tempo 100 free · turn listen · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-100.15 playing, beat 0, copy · tempo 100 free · asks whether it is done · waits for a key · turn play · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-100.15 playing, beat 1, copy · tempo 100 free · asks whether it is done · turn play · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time · down 71 right
-100.70 playing, beat 1, copy · tempo 100 free · asks whether it is done · turn play · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-100.75 playing, beat 2, copy · tempo 100 free · asks whether it is done · turn play · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time · down 74 right
-101.30 playing, beat 2, copy · tempo 100 free · asks whether it is done · turn play · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-101.35 playing, beat 4, copy · tempo 100 free · asks whether it is done · turn play · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time · down 71 right
-102.50 playing, beat 4, copy · tempo 100 free · asks whether it is done · turn play · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-103.75 playing, beat 5, copy · tempo 100 free · asks whether it is done · turn play · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time · down 69 right
-104.90 playing, beat 5, copy · tempo 100 free · asks whether it is done · turn play · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
+90.05 playing, beat -17, listen · tempo 100 free · turn listen · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+90.55 playing, beat -16, listen · tempo 100 free · turn listen · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+91.15 playing, beat -15, listen · tempo 100 free · turn listen · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+91.75 playing, beat -14, listen · tempo 100 free · turn listen · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+92.35 playing, beat -13, listen · tempo 100 free · turn listen · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+92.95 playing, beat -12, listen · tempo 100 free · turn listen · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+93.55 playing, beat -11, listen · tempo 100 free · turn listen · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+94.15 playing, beat -10, listen · tempo 100 free · turn listen · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+94.75 playing, beat -9, listen · tempo 100 free · turn listen · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+95.35 playing, beat -8, listen · tempo 100 free · turn listen · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+95.95 playing, beat -7, listen · tempo 100 free · turn listen · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+96.55 playing, beat -6, listen · tempo 100 free · turn listen · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+97.15 playing, beat -5, listen · tempo 100 free · turn listen · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+97.75 playing, beat -4, listen · tempo 100 free · turn listen · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+98.35 playing, beat -3, listen · tempo 100 free · turn listen · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+98.95 playing, beat -2, listen · tempo 100 free · turn listen · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+99.55 playing, beat -1, listen · tempo 100 free · turn listen · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+100.15 playing, beat 0, copy · tempo 100 free · asks whether it is done · waits for a key · turn play · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+100.15 playing, beat 1, copy · tempo 100 free · asks whether it is done · waits for a key · turn play · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time · down 67 right
+100.70 playing, beat 1, copy · tempo 100 free · asks whether it is done · waits for a key · turn play · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+100.75 playing, beat 2, copy · tempo 100 free · asks whether it is done · waits for a key · turn play · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time · down 71 right
+101.30 playing, beat 2, copy · tempo 100 free · asks whether it is done · waits for a key · turn play · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+101.35 playing, beat 4, copy · tempo 100 free · asks whether it is done · waits for a key · turn play · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time · down 67 right
+102.50 playing, beat 4, copy · tempo 100 free · asks whether it is done · waits for a key · turn play · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+103.75 playing, beat 5, copy · tempo 100 free · asks whether it is done · waits for a key · turn play · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time · down 74 right
+104.90 playing, beat 5, copy · tempo 100 free · asks whether it is done · waits for a key · turn play · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+107.95 playing, beat 14, copy · tempo 100 free · asks whether it is done · waits for a key · turn play · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time · down 76 right
+108.50 playing, beat 14, copy · tempo 100 free · asks whether it is done · waits for a key · turn play · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
     log 1120.050 improvisation stops
-120.05 stopped, beat -17, listen · tempo 100 free · 27.277 of 34, 0 stray · says G: 79% right · the line: 8 of 10 notes · your own without a gap · 7 of 10 notes fit · in free tempo, then once more in time
-120.05 the app played 74 27 27 80 30 30
+120.05 stopped, beat -17, listen · tempo 100 free · 37.6 of 48, 0 stray · says G: 78% right · the line: 9 of 12 notes · your own without a gap · 9 of 12 notes fit · in 51 tunes · in free tempo, then once more in time
+120.05 the app played 84 32 32 84 32 32
 120.05 beats 8.50! 9.00 9.50 10.00 68.55! 69.05 69.55 70.05
+120.05 file /course/solo.json
+  {"asked":0,"items":{"I*2-V*2:few:7":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"I*2:few:7":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":["idea:0,1.5,2:0,0,2","idea:0,1,2:0,2,0"],"times":[],"version":3}
+120.05 file /course/solo.json.before
+  {"asked":0,"items":{"I*2-V*2:few:7":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"I*2:few:7":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":["idea:0,1.5,2:0,0,2"],"times":[],"version":3}
 120.05 file /notes/2026-11-06.jsonl
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"I-V-vi-IV:tones:notes","key":7,"kind":"solo","notes":[[0,72,0,2,0,912,80],[960,76,0,2,0,912,80],[1920,74,0,2,0,912,80],[2880,72,0,0,0,912,80],[3840,72,0,2,0,912,80],[4800,69,0,2,0,912,80],[5760,72,0,2,0,1872,80],[7680,73,0,0,0,912,80],[8640,76,0,2,0,912,80],[9600,74,0,2,0,912,80],[10560,71,0,2,0,912,80],[11520,73,0,0,0,912,80],[12480,69,0,2,0,912,80],[13440,72,0,2,0,1872,80]],"share":0.821,"tempo":120,"wrong":[]}
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"I-V-vi-IV:tones:notes","key":8,"kind":"solo","notes":[[0,71,0,2,0,432,80],[480,74,0,2,0,432,80],[960,71,0,2,0,912,80],[1920,70,0,0,0,432,80],[2400,66,0,2,0,432,80],[2880,69,0,2,0,912,80],[3840,67,0,2,0,432,80],[4320,72,0,0,0,432,80],[4800,67,0,2,0,912,80],[5760,72,0,2,0,1872,80],[7680,71,0,2,0,432,80],[8160,75,0,0,0,432,80],[8640,71,0,2,0,912,80],[9600,69,0,2,0,432,80],[10080,66,0,2,0,432,80],[10560,70,0,0,0,912,80],[11520,67,0,2,0,432,80],[12000,71,0,2,0,432,80],[12480,67,0,2,0,912,80],[13440,73,0,0,0,1872,80]],"share":0.788,"tempo":120,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"I-V-vi-IV:tones:notes","key":7,"kind":"solo","notes":[[0,72,0,2,0,672,80],[720,72,0,2,0,192,80],[960,76,0,2,0,912,80],[1920,68,0,0,0,672,80],[2640,67,0,2,0,192,80],[2880,71,0,2,0,912,80],[3840,69,0,2,0,672,80],[4560,70,0,0,0,192,80],[4800,72,0,2,0,912,80],[5760,65,0,2,0,672,80],[6480,65,0,2,0,192,80],[6720,70,0,0,0,912,80],[7680,72,0,2,0,672,80],[8400,72,0,2,0,192,80],[8640,76,0,2,0,912,80],[9600,68,0,0,0,672,80],[10320,67,0,2,0,192,80],[10560,71,0,2,0,912,80],[11520,69,0,2,0,672,80],[12240,70,0,0,0,192,80],[12480,72,0,2,0,912,80],[13440,65,0,2,0,672,80],[14160,65,0,2,0,192,80],[14400,70,0,0,0,912,80]],"share":0.783,"tempo":120,"wrong":[]}
+  {"at":1793966400,"automatic":false,"exercise":"I-V-vi-IV:tones:notes","how":"skipped","key":7,"kind":"left","tempo":120,"training":"solo"}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"I-V-vi-IV:tones:notes","key":8,"kind":"solo","notes":[[0,67,0,2,0,432,80],[480,71,0,2,0,432,80],[960,67,0,2,0,912,80],[1920,75,0,0,0,432,80],[2400,78,0,2,0,432,80],[2880,74,0,2,0,912,80],[3840,76,0,2,0,432,80],[4320,80,0,0,0,432,80],[4800,76,0,2,0,912,80],[5760,72,0,2,0,432,80],[6240,76,0,2,0,432,80],[6720,73,0,0,0,912,80],[7680,67,0,2,0,432,80],[8160,71,0,2,0,432,80],[8640,67,0,2,0,912,80],[9600,75,0,0,0,432,80],[10080,78,0,2,0,432,80],[10560,74,0,2,0,912,80],[11520,76,0,2,0,432,80],[12000,80,0,0,0,432,80],[12480,76,0,2,0,912,80],[13440,72,0,2,0,432,80],[13920,76,0,2,0,432,80],[14400,73,0,0,0,912,80]],"share":0.783,"tempo":120,"wrong":[]}
 120.05 file /statistics/2026-11-06.json
-  {"solo I-V-vi-IV:tones":{"count":34,"points":27.277}}
+  {"solo I-V-vi-IV:tones":{"count":48,"points":37.600}}

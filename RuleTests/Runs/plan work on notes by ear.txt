@@ -3,155 +3,151 @@
     log 1000.000 notes starts
     log 1000.000 work on notes runs
 0.00 pedal: Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 0, 0 s, notices true 0
-    log 1000.500 next C4: new; 0 of 3 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was none
-    log 1000.500 question [60] new
+    log 1000.500 next C4: new; 0 of 4 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was none
+    log 1000.500 question [60] new 60
     log 1000.500 sound [60] duration=0.2 spacing=0.2
 3.05 wait(3.0): Pause, sign none, on, runs, ready, began, can start; turn play, sounds 1, 0 s, notices true 0
     log 1003.050 played [60] correct=true
 3.05 key(60): Pause, sign none, on, runs, ready, began, can start; turn -, sounds 1, 0 s, notices true 0
 3.05 second: the same
     log 1003.250 sound [60] duration=0.2 spacing=0.2
-    log 1003.650 next Higher or lower, an octave apart: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
-    log 1003.650 notes stops
-    log 1003.650 quiz side:12 asked in D
-    log 1003.650 on the page: no words, 0 signs, notes [[62]]; the answer is [[50]]
-    log 1003.650 heard 50 last=0.7999999999999999
-7.10 wait(4.0): Pause, sign none, on, runs, ready, began, can start; turn play, sounds 3, 0 s, notices true 0
-    log 1007.100 quiz side:12 incorrect after 0, [62]
-    log 1007.100 answer after 2.4999999999962483 s, any time is quick
-    log 1007.100 course Higher or lower, an octave apart wrong: learning 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+7.10 wait(4.0): Pause, sign none, on, runs, ready, began, can start; turn -, sounds 2, 0 s, notices true 0
+    log 1007.100 no effect 62: notes is shown
 7.10 key(62): the same
     log 1007.100 work on notes is held
     log 1007.100 notes stops
-7.10 pedal: Continue, sign start(sparesRight: false, hearsAgain: false), ready, began, can start; turn -, sounds 3, 0 s, notices false 0
+7.10 pedal: Continue, sign start(sparesRight: false, hearsAgain: false), ready, began, can start; turn -, sounds 2, 0 s, notices false 0
 9.15 wait(2.0): the same
     log 1009.150 notes starts
     log 1009.150 work on notes runs
-9.15 button: Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 3, 0 s, notices true 0
-    log 1009.650 the open question once more
-    log 1009.650 quiz side:12 asked in D
-    log 1009.650 on the page: no words, 0 signs, notes [[62]]; the answer is [[50]], counted already
-    log 1009.650 heard 50 last=0.7999999999999999
-11.20 wait(2.0): Pause, sign none, on, runs, ready, began, can start; turn play, sounds 4, 0 s, notices true 0
+9.15 button: Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 2, 0 s, notices true 0
+    log 1009.650 next Higher or lower, an octave apart: new; 0 of 3 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1009.650 notes stops
+    log 1009.650 quiz side:12 asked in F
+    log 1009.650 on the page: no words, 0 signs, notes [[53]]; the answer is [[41]]
+    log 1009.650 heard 41 last=0.799
+11.20 wait(2.0): Pause, sign none, on, runs, ready, began, can start; turn play, sounds 3, 0 s, notices true 0
     log 1011.200 work on notes is held: another page
     log 1011.200 notes stops
-11.20 covers(true): Pause, sign none, on, ready, began, can start, above; turn -, sounds 4, 0 s, notices false 0
+11.20 covers(true): Pause, sign none, on, ready, began, can start, above; turn -, sounds 3, 0 s, notices false 0
 12.25 wait(1.0): the same
 12.25 button: the same
     log 1012.250 notes starts
     log 1012.250 work on notes runs
-12.25 covers(false): Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 4, 0 s, notices true 0
+12.25 covers(false): Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 3, 0 s, notices true 0
     log 1012.750 the open question once more
-    log 1012.750 quiz side:12 asked in D
-    log 1012.750 on the page: no words, 0 signs, notes [[62]]; the answer is [[50]], counted already
-    log 1012.750 heard 50 last=0.7999999999999999
-13.30 wait(1.0): Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 5, 0 s, notices true 0
+    log 1012.750 quiz side:12 asked in F
+    log 1012.750 on the page: no words, 0 signs, notes [[53]]; the answer is [[41]]
+    log 1012.750 heard 41 last=0.799
+13.30 wait(1.0): Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 4, 0 s, notices true 0
     log 1013.300 work on notes is held: another page
     log 1013.300 notes stops
-13.30 guides(true): Pause, sign none, on, ready, began, can start, above; turn -, sounds 5, 0 s, notices false 0
-13.30 set: Pause, sign none, on, ready, began, can start, above; turn -, sounds 5, 0 s, notices false 5
+13.30 guides(true): Pause, sign none, on, ready, began, can start, above; turn -, sounds 4, 0 s, notices false 0
+13.30 set: Pause, sign none, on, ready, began, can start, above; turn -, sounds 4, 0 s, notices false 5
     log 1013.300 notes starts
     log 1013.300 work on notes runs
-13.30 guides(false): Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 5, 0 s, notices true 5
+13.30 guides(false): Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 4, 0 s, notices true 5
     log 1013.800 the open question once more
-    log 1013.800 quiz side:12 asked in D
-    log 1013.800 on the page: no words, 0 signs, notes [[62]]; the answer is [[50]], counted already
-    log 1013.800 heard 50 last=0.7999999999999999
-15.35 wait(2.0): Pause, sign none, on, runs, ready, began, can start; turn play, sounds 6, 0 s, notices true 5
+    log 1013.800 quiz side:12 asked in F
+    log 1013.800 on the page: no words, 0 signs, notes [[53]]; the answer is [[41]]
+    log 1013.800 heard 41 last=0.799
+15.35 wait(2.0): Pause, sign none, on, runs, ready, began, can start; turn play, sounds 5, 0 s, notices true 5
     log 1015.350 work on notes is held: keyboard or app away
     log 1015.350 notes stops
-15.35 keyboard(false): Continue, sign none, ready, began, away; turn -, sounds 6, 0 s, notices false 5
+15.35 keyboard(false): Continue, sign none, ready, began, away; turn -, sounds 5, 0 s, notices false 5
 17.40 wait(2.0): the same
 17.40 pedal: the same
-17.40 keyboard(true): Continue, sign start(sparesRight: false, hearsAgain: false), ready, began, can start; turn -, sounds 6, 0 s, notices false 5
+17.40 keyboard(true): Continue, sign start(sparesRight: false, hearsAgain: false), ready, began, can start; turn -, sounds 5, 0 s, notices false 5
 18.45 wait(1.0): the same
     log 1018.450 notes starts
     log 1018.450 work on notes runs
-18.45 pedal: Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 6, 0 s, notices true 5
+18.45 pedal: Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 5, 0 s, notices true 5
     log 1018.950 the open question once more
-    log 1018.950 quiz side:12 asked in D
-    log 1018.950 on the page: no words, 0 signs, notes [[62]]; the answer is [[50]], counted already
-    log 1018.950 heard 50 last=0.7999999999999999
-20.50 wait(2.0): Pause, sign none, on, runs, ready, began, can start; turn play, sounds 7, 0 s, notices true 5
+    log 1018.950 quiz side:12 asked in F
+    log 1018.950 on the page: no words, 0 signs, notes [[53]]; the answer is [[41]]
+    log 1018.950 heard 41 last=0.799
+20.50 wait(2.0): Pause, sign none, on, runs, ready, began, can start; turn play, sounds 6, 0 s, notices true 5
     log 1020.500 work on notes is held: keyboard or app away
     log 1020.500 notes stops
-20.50 active(false): Continue, sign none, ready, began, away; turn -, sounds 7, 0 s, notices false 5
+20.50 active(false): Continue, sign none, ready, began, away; turn -, sounds 6, 0 s, notices false 5
 21.55 wait(1.0): the same
-21.55 active(true): Continue, sign start(sparesRight: false, hearsAgain: false), ready, began, can start; turn -, sounds 7, 0 s, notices false 5
+21.55 active(true): Continue, sign start(sparesRight: false, hearsAgain: false), ready, began, can start; turn -, sounds 6, 0 s, notices false 5
     log 1021.550 notes starts
     log 1021.550 work on notes runs
-21.55 pedal: Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 7, 0 s, notices true 5
+21.55 pedal: Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 6, 0 s, notices true 5
     log 1022.050 the open question once more
-    log 1022.050 quiz side:12 asked in D
-    log 1022.050 on the page: no words, 0 signs, notes [[62]]; the answer is [[50]], counted already
-    log 1022.050 heard 50 last=0.7999999999999999
-24.60 wait(3.0): Pause, sign none, on, runs, ready, began, can start; turn play, sounds 8, 0 s, notices true 5
+    log 1022.050 quiz side:12 asked in F
+    log 1022.050 on the page: no words, 0 signs, notes [[53]]; the answer is [[41]]
+    log 1022.050 heard 41 last=0.799
+24.60 wait(3.0): Pause, sign none, on, runs, ready, began, can start; turn play, sounds 7, 0 s, notices true 5
     log 1024.600 quiz side:12 incorrect after 0, [64]
 24.60 key(64): the same
 24.60   taken false
-24.60 act(RuleTests.Act.left): the same
+24.60 act(67): the same
 24.60   taken false
-24.60 act(RuleTests.Act.right): the same
+24.60 act(64): the same
 24.60   taken true
     log 1024.600 work on notes is held
     log 1024.600 notes stops
-24.60 act(RuleTests.Act.confirm): Continue, sign start(sparesRight: false, hearsAgain: false), ready, began, can start; turn -, sounds 8, 0 s, notices false 5
+    log 1024.600 answer after 1.599 s, any time is quick
+    log 1024.600 course Higher or lower, an octave apart wrong: learning 0; learning ["C4", "Higher or lower, an octave apart", "E4", "Higher or lower, a perfect fifth apart", "G4"] known 0
+24.60 act(66): Continue, sign start(sparesRight: false, hearsAgain: false), ready, began, can start; turn -, sounds 7, 0 s, notices false 5
     log 1024.600 notes starts
     log 1024.600 notes stops
-24.60 empty(true): Continue, sign none, ready, began; turn -, sounds 8, 0 s, notices false 5
+24.60 empty(true): Continue, sign none, ready, began; turn -, sounds 7, 0 s, notices false 5
 25.65 wait(1.0): the same
-25.65 empty(false): Continue, sign start(sparesRight: false, hearsAgain: false), ready, began, can start; turn -, sounds 8, 0 s, notices false 5
+25.65 empty(false): Continue, sign start(sparesRight: false, hearsAgain: false), ready, began, can start; turn -, sounds 7, 0 s, notices false 5
     log 1025.650 notes starts
     log 1025.650 work on notes runs
-25.65 pedal: Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 8, 0 s, notices true 5
+25.65 pedal: Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 7, 0 s, notices true 5
     log 1026.150 the open question once more
-    log 1026.150 quiz side:12 asked in D
-    log 1026.150 on the page: no words, 0 signs, notes [[62]]; the answer is [[50]], counted already
-    log 1026.150 heard 50 last=0.7999999999999999
-27.70 wait(2.0): Pause, sign none, on, runs, ready, began, can start; turn play, sounds 9, 0 s, notices true 5
-    log 1027.700 notice break, waits: 25 min of practice: time for a short break
+    log 1026.150 quiz side:12 asked in F
+    log 1026.150 on the page: no words, 0 signs, notes [[53]]; the answer is [[41]], counted already
+    log 1026.150 heard 41 last=0.799
+27.70 wait(2.0): Pause, sign none, on, runs, ready, began, can start; turn play, sounds 8, 0 s, notices true 5
+    log 1027.700 notice due, waits: Something is due
     log 1027.700 work on notes is held: another page
     log 1027.700 notes stops
-27.70 holds(true): Pause, sign none, on, ready, began, can start; turn -, sounds 9, 0 s, notices false 5
+27.70 holds(true): Pause, sign none, on, ready, began, can start; turn -, sounds 8, 0 s, notices false 5
 29.75 wait(2.0): the same
-    log 1029.750 notice break goes
+    log 1029.750 notice due goes
     log 1029.750 notes starts
     log 1029.750 work on notes runs
-29.75 holds(false): Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 9, 0 s, notices true 5
+29.75 holds(false): Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 8, 0 s, notices true 5
     log 1030.250 the open question once more
-    log 1030.250 quiz side:12 asked in D
-    log 1030.250 on the page: no words, 0 signs, notes [[62]]; the answer is [[50]], counted already
-    log 1030.250 heard 50 last=0.7999999999999999
-30.80 wait(1.0): Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 10, 0 s, notices true 5
+    log 1030.250 quiz side:12 asked in F
+    log 1030.250 on the page: no words, 0 signs, notes [[53]]; the answer is [[41]], counted already
+    log 1030.250 heard 41 last=0.799
+30.80 wait(1.0): Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 9, 0 s, notices true 5
     log 1030.800 notes starts
 30.80 repeats: the same
     log 1030.800 work on notes is held
     log 1030.800 notes stops
-30.80 button: Continue, sign start(sparesRight: false, hearsAgain: false), ready, began, can start; turn -, sounds 10, 0 s, notices false 5
+30.80 button: Continue, sign start(sparesRight: false, hearsAgain: false), ready, began, can start; turn -, sounds 9, 0 s, notices false 5
 35.85 wait(5.0): the same
 35.85   taken true
     log 1035.850 notes starts
     log 1035.850 work on notes runs
-35.85 act(RuleTests.Act.confirm): Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 10, 0 s, notices true 5
+35.85 act(66): Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 9, 0 s, notices true 5
     log 1036.350 the open question once more
-    log 1036.350 quiz side:12 asked in D
-    log 1036.350 on the page: no words, 0 signs, notes [[62]]; the answer is [[50]], counted already
-    log 1036.350 heard 50 last=0.7999999999999999
-65.90 wait(30.0): Pause, sign none, on, runs, ready, began, can start; turn play, sounds 11, 0 s, notices true 5
+    log 1036.350 quiz side:12 asked in F
+    log 1036.350 on the page: no words, 0 signs, notes [[53]]; the answer is [[41]], counted already
+    log 1036.350 heard 41 last=0.799
+65.90 wait(30.0): Pause, sign none, on, runs, ready, began, can start; turn play, sounds 10, 0 s, notices true 5
     log 1065.900 notes stops
-65.90 close: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 11, 0 s, notices false 5
+65.90 close: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 10, 0 s, notices false 5
 65.90 sign: Press the play button in the top right (or the right pedal) to start. Press it again to pause.
 65.90 sign: Press Begin (or the right pedal) to start. The pause button in the top right (or the right pedal) pauses.
 65.90 sign: Press the play button in the top right (or the right pedal) to start. Press the button again to pause.
 65.90 sign: Press Begin (or the right pedal) to start. The pause button in the top right pauses.
 65.90 sign: Press the play button in the top right (or the right pedal) to start. Press the button again to pause, the right pedal plays the same once more.
 65.90 sign: Press Begin (or the right pedal) to start. The pause button in the top right pauses, the right pedal plays the same once more.
-65.90 sign: Press the play button in the top right (or the right pedal or the middle pedal) to start. Press it again to pause.
-65.90 sign: Press Begin (or the right pedal or the middle pedal) to start. The pause button in the top right (or the right pedal or the middle pedal) pauses.
-65.90 sign: Press the play button in the top right (or the right pedal or the middle pedal) to start. Press the button again (or the middle pedal) to pause.
-65.90 sign: Press Begin (or the right pedal or the middle pedal) to start. The pause button in the top right (or the middle pedal) pauses.
-65.90 sign: Press the play button in the top right (or the right pedal or the middle pedal) to start. Press the button again to pause, the right pedal or the middle pedal play the same once more.
-65.90 sign: Press Begin (or the right pedal or the middle pedal) to start. The pause button in the top right pauses, the right pedal or the middle pedal play the same once more.
+65.90 sign: Press the play button in the top right (or the right or middle pedal) to start. Press it again to pause.
+65.90 sign: Press Begin (or the right or middle pedal) to start. The pause button in the top right (or the right or middle pedal) pauses.
+65.90 sign: Press the play button in the top right (or the right or middle pedal) to start. Press the button again (or the middle pedal) to pause.
+65.90 sign: Press Begin (or the right or middle pedal) to start. The pause button in the top right (or the middle pedal) pauses.
+65.90 sign: Press the play button in the top right (or the right or middle pedal) to start. Press the button again to pause, the right or middle pedal plays the same once more.
+65.90 sign: Press Begin (or the right or middle pedal) to start. The pause button in the top right pauses, the right or middle pedal plays the same once more.
 65.90 sign: Press the play button in the top right to start. Press it again to pause.
 65.90 sign: Press Begin to start. The pause button in the top right pauses.
 65.90 sign: Press the play button in the top right to start. Press it again to pause.

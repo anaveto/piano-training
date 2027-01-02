@@ -1,4 +1,3 @@
-    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
 0.00 “Nocturnes” by “Friedrich Veldmann”:
   K-1001 “Nocturnes” · Friedrich Veldmann · North Press
     “”: v9-1 v9-2 v9-3 v27-1 v27-2

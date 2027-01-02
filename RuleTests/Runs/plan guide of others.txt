@@ -1,0 +1,277 @@
+0.00 “strict:1”
+    Playing with others: in strict time | #1= Stay exactly with the other part. It does not wait for you, and it does not hurry.
+    On the page: #2= Your part on two staves. The staff above them is the singer’s, or what the violin has.
+    What the app plays: #3= The other part: a singer’s line, a violin’s, or the part of the second player at the piano.
+    The breath: #4= The circle beside the text fills in the beat before the singer comes in. A singer breathes in just before the first note: watch and listen for that when you play with people.
+    What counts: #5= The distance between two notes that belong together: here 80 thousandths of a second or less, on average. At least 70% of your notes come in time: no more than 0.2 to 0.4 seconds early or late, less in fast music than in slow. After a slip you are back in the next bar.
+    What costs nothing: #6= A wrong note, or one left out, as long as you go on. Of a chord half the keys are enough.
+    How it goes on: #7= Two good ones in a row, and the next step comes. Each step comes back later with less help and a smaller distance.
+    words Beat, Bar, Chord
+0.00   waits: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   pushes: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   a piece: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   a piece that waits: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   a piece that is pushed: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ “Swing” over the music: #8= Of two eighths, or of two sixteenths where it says 16ths, play the first one longer: about 2 : 1 at slow tempos, closer to even at fast ones. Players differ much in it. Above 140 beats a minute even ones are right, too. ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Chord ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on, words Beat, Bar, Chord
+0.00   a practice round: Playing with others: in strict time | #1 ¦ Practice round: #9= Nothing of this round is graded or counted. After it the same music comes graded. ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What costs nothing: #6 ¦ words Beat, Chord ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on, words Beat, Bar, Chord
+0.00   a practice round that waits: Playing with others: in strict time | #10= Stay exactly with the other part. It does not wait for you, and it does not hurry. No beat: play it as often as you like, then press Done. ¦ Practice round: #9 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What costs nothing: #6 ¦ words Beat, Chord ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on, words Beat, Bar, Chord
+0.00   in a check-up: Playing with others: in strict time | #1 | in a check-up ¦ On the page: #2 ¦ What the app plays: #3 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ In a check-up: #11= Nothing is explained yet: what you do not know is explained when you work on it. ¦ words  ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on, words Beat, Bar, Chord
+0.00   in a check-up that waits: Playing with others: in strict time | #1 | in a check-up ¦ On the page: #2 ¦ What the app plays: #3 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ In a check-up: #11 ¦ words  ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on, words Beat, Bar, Chord
+0.00   the answer is there: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   asked in C: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   asked in A minor: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   with its keys: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   loud: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   loud, in free tempo: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   in another key: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   swung: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ “Swing” over the music: #8 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Chord ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on, words Beat, Bar, Chord
+0.00   either: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   with numerals: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   with its notes: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   with its notes, sought: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   in quarters: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   as a Charleston: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   broken: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   under a left hand: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   under a left hand that waits: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   everything by hand: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   each once: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   bars are scored: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   the octave counts: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   no bass is played: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   numbers: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   a beat: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   no beat: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   an echo: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   the page is empty: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   one key a day: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   the tune is played by the player: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   a line alone: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   only the copy: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   other bars: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   another rule: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   everything by hand, sought: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   each once, sought: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   bars are scored, sought: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   the octave counts, sought: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   no bass is played, sought: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   numbers, sought: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   a beat, sought: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   no beat, sought: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   an echo, sought: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   the page is empty, sought: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   one key a day, sought: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   the tune is played by the player, sought: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   a line alone, sought: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   only the copy, sought: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   other bars, sought: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00   another rule, sought: Playing with others: in strict time | #1 ¦ On the page: #2 ¦ What the app plays: #3 ¦ The breath: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ How it goes on: #7 ¦ without Playing with others, On the page, What the app plays, The breath, What counts, What costs nothing, How it goes on
+0.00 “goesOn:1”
+    Playing with others: going on | #12= Stop playing where the bars are grey, and come back in on time after them.
+    On the page: #2
+    What the app plays: #3
+    The breath: #4
+    Getting back in: #13= Do not repair what is gone. Keep counting, look at the next bar, and come in there with the bass or with one hand.
+    What counts: #14= The distance between two notes that belong together: here 80 thousandths of a second or less, on average. At least 70% of your notes come in time: no more than 0.2 to 0.4 seconds early or late, less in fast music than in slow. After a slip you are back in the next bar. After the grey bars one of your first four notes or chords comes in time.
+    What costs nothing: #6
+    How it goes on: #7
+    words Beat, Bar, Chord
+0.00   waits: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   pushes: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   a piece: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   a piece that waits: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   a piece that is pushed: Playing with others: going on | #12 ¦ “Swing” over the music: #8 ¦ Getting back in: #13 ¦ What counts: #14 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Chord ¦ without Playing with others, Getting back in, What counts, words Beat, Bar, Chord
+0.00   a practice round: Playing with others: going on | #12 ¦ Practice round: #9 ¦ Getting back in: #13 ¦ without Playing with others, Getting back in, What counts, How it goes on
+0.00   a practice round that waits: Playing with others: going on | #15= Stop playing where the bars are grey, and come back in on time after them. No beat: play it as often as you like, then press Done. ¦ Practice round: #9 ¦ Getting back in: #13 ¦ without Playing with others, Getting back in, What counts, How it goes on
+0.00   in a check-up: Playing with others: going on | #12 | in a check-up ¦ What counts: #14 ¦ In a check-up: #11 ¦ words  ¦ without Playing with others, The breath, Getting back in, What counts, How it goes on, words Beat, Bar, Chord
+0.00   in a check-up that waits: Playing with others: going on | #12 | in a check-up ¦ What counts: #14 ¦ In a check-up: #11 ¦ words  ¦ without Playing with others, The breath, Getting back in, What counts, How it goes on, words Beat, Bar, Chord
+0.00   the answer is there: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   asked in C: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   asked in A minor: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   with its keys: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   loud: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   loud, in free tempo: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   in another key: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   swung: Playing with others: going on | #12 ¦ “Swing” over the music: #8 ¦ Getting back in: #13 ¦ What counts: #14 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Chord ¦ without Playing with others, Getting back in, What counts, words Beat, Bar, Chord
+0.00   either: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   with numerals: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   with its notes: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   with its notes, sought: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   in quarters: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   as a Charleston: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   broken: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   under a left hand: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   under a left hand that waits: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   everything by hand: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   each once: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   bars are scored: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   the octave counts: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   no bass is played: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   numbers: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   a beat: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   no beat: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   an echo: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   the page is empty: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   one key a day: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   the tune is played by the player: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   a line alone: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   only the copy: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   other bars: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   another rule: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   everything by hand, sought: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   each once, sought: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   bars are scored, sought: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   the octave counts, sought: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   no bass is played, sought: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   numbers, sought: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   a beat, sought: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   no beat, sought: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   an echo, sought: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   the page is empty, sought: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   one key a day, sought: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   the tune is played by the player, sought: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   a line alone, sought: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   only the copy, sought: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   other bars, sought: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00   another rule, sought: Playing with others: going on | #12 ¦ Getting back in: #13 ¦ What counts: #14 ¦ without Playing with others, Getting back in, What counts
+0.00 “entries:1”
+    Playing with others: entries | #16= Come in, or let the singer come in, at exactly the right time.
+    On the page: #2
+    What the app plays: #17= The other part: a singer’s line, a violin’s, or the part of the second player at the piano. Before some entries it plays your part, too, until you come in.
+    The breath: #4
+    What counts: #18= The distance between two notes that belong together: here 80 thousandths of a second or less, on average, at each entry and in the two bars after it. At least 70% of your notes come in time: no more than 0.2 to 0.4 seconds early or late, less in fast music than in slow. After a slip you are back in the next bar.
+    What costs nothing: #6
+    How it goes on: #7
+    words Beat, Bar, Chord
+0.00   waits: Playing with others: entries | #16 ¦ What the app plays: #17 ¦ What counts: #18 ¦ without Playing with others, What the app plays, What counts
+0.00   in a check-up: Playing with others: entries | #16 | in a check-up ¦ What the app plays: #17 ¦ What counts: #18 ¦ In a check-up: #11 ¦ words  ¦ without Playing with others, What the app plays, The breath, What counts, How it goes on, words Beat, Bar, Chord
+0.00   the answer is there: Playing with others: entries | #16 ¦ What the app plays: #17 ¦ What counts: #18 ¦ without Playing with others, What the app plays, What counts
+0.00   with its notes: Playing with others: entries | #16 ¦ What the app plays: #17 ¦ What counts: #18 ¦ without Playing with others, What the app plays, What counts
+0.00   everything by hand: Playing with others: entries | #16 ¦ What the app plays: #17 ¦ What counts: #18 ¦ without Playing with others, What the app plays, What counts
+0.00 “changes:1”
+    Playing with others: written changes of tempo | #19= Slow down and speed up with the singer where the page says so.
+    On the page: #2
+    What the app plays: #3
+    The breath: #4
+    How to follow: #20= Listen to the words’ length, not to a beat in your head. Before a long note ends you hear where the next one will be. How much the singer changes is the app’s choice; a real one does it otherwise each time. Where no “a tempo” follows, the old tempo comes back after two bars.
+    What counts: #21= The distance between two notes that belong together: here 100 thousandths of a second or less, on average, from each change of the tempo on, for two and a half bars. At least 70% of your notes come in time: no more than 0.2 to 0.4 seconds early or late, less in fast music than in slow. After a slip you are back in the next bar.
+    What costs nothing: #6
+    How it goes on: #7
+    words Beat, Bar, Chord
+0.00   waits: Playing with others: written changes of tempo | #19 ¦ How to follow: #20 ¦ What counts: #21 ¦ without Playing with others, How to follow, What counts
+0.00   in a check-up: Playing with others: written changes of tempo | #19 | in a check-up ¦ What counts: #21 ¦ In a check-up: #11 ¦ words  ¦ without Playing with others, The breath, How to follow, What counts, How it goes on, words Beat, Bar, Chord
+0.00   the answer is there: Playing with others: written changes of tempo | #19 ¦ How to follow: #20 ¦ What counts: #21 ¦ without Playing with others, How to follow, What counts
+0.00   with its notes: Playing with others: written changes of tempo | #19 ¦ How to follow: #20 ¦ What counts: #21 ¦ without Playing with others, How to follow, What counts
+0.00   everything by hand: Playing with others: written changes of tempo | #19 ¦ How to follow: #20 ¦ What counts: #21 ¦ without Playing with others, How to follow, What counts
+0.00 “free:1”
+    Playing with others: a free singer | #22= Go with the singer, who takes time without a sign on the page.
+    On the page: #2
+    What the app plays: #3
+    The breath: #4
+    How to follow: #23= Listen to the words’ length, not to a beat in your head. Before a long note ends you hear where the next one will be.
+    What counts: #24= The distance between two notes that belong together: here 100 thousandths of a second or less, on average. At least 70% of your notes come in time: no more than 0.2 to 0.4 seconds early or late, less in fast music than in slow. After a slip you are back in the next bar.
+    What costs nothing: #6
+    How it goes on: #7
+    words Beat, Bar, Sharp ♯, flat ♭ and natural ♮, Chord
+0.00   waits: Playing with others: a free singer | #22 ¦ How to follow: #23 ¦ What counts: #24 ¦ without Playing with others, How to follow, What counts
+0.00   in a check-up: Playing with others: a free singer | #22 | in a check-up ¦ What counts: #24 ¦ In a check-up: #11 ¦ words  ¦ without Playing with others, The breath, How to follow, What counts, How it goes on, words Beat, Bar, Sharp ♯, flat
+0.00   the answer is there: Playing with others: a free singer | #22 ¦ How to follow: #23 ¦ What counts: #24 ¦ without Playing with others, How to follow, What counts
+0.00   with its notes: Playing with others: a free singer | #22 ¦ How to follow: #23 ¦ What counts: #24 ¦ without Playing with others, How to follow, What counts
+0.00   everything by hand: Playing with others: a free singer | #22 ¦ How to follow: #23 ¦ What counts: #24 ¦ without Playing with others, How to follow, What counts
+0.00 “balance:1”
+    Playing with others: balance | #25= Stay softer than the singer, and get softer and louder together.
+    On the page: #2
+    What the app plays: #3
+    The breath: #4
+    What counts: #26= The distance between two notes that belong together: here 80 thousandths of a second or less, on average. At least 70% of your notes come in time: no more than 0.2 to 0.4 seconds early or late, less in fast music than in slow. After a slip you are back in the next bar. And in three of four places your keys go down about as softly as the singer’s, or more softly, and softer still where the singer is soft.
+    What costs nothing: #6
+    How it goes on: #7
+    words Beat, Bar, Chord
+0.00   waits: Playing with others: balance | #25 ¦ What counts: #26 ¦ without Playing with others, What counts
+0.00   in a check-up: Playing with others: balance | #25 | in a check-up ¦ What counts: #26 ¦ In a check-up: #11 ¦ words  ¦ without Playing with others, The breath, What counts, How it goes on, words Beat, Bar, Chord
+0.00   the answer is there: Playing with others: balance | #25 ¦ What counts: #26 ¦ without Playing with others, What counts
+0.00   with its notes: Playing with others: balance | #25 ¦ What counts: #26 ¦ without Playing with others, What counts
+0.00   everything by hand: Playing with others: balance | #25 ¦ What counts: #26 ¦ without Playing with others, What counts
+0.00 “leads:1”
+    Playing with others: you lead | #27= You give the tempo. The app follows you.
+    On the page: #28= Your part on two staves. In hymns the tune stands above them.
+    What the app plays: #3
+    How to lead: #29= Show the tempo in the notes before: slow down over several notes, not on one. Give an entry with a small breath of your own. The app follows, but it has a tempo of its own, as people do.
+    What counts: #30= The distance between two notes that belong together: here 100 thousandths of a second or less, on average. You play at least 70% of your notes; when is for you to say. After a slip you are back in the next bar. And you do what the page asks: slow down by 8% or more, hold a note a third longer or more.
+    What costs nothing: #6
+    How it goes on: #7
+    words Bar, Chord, Third, fifth, seventh, ninth
+0.00   waits: Playing with others: you lead | #27 ¦ On the page: #28 ¦ How to lead: #29 ¦ What counts: #30 ¦ without Playing with others, On the page, How to lead, What counts
+0.00   in a check-up: Playing with others: you lead | #27 | in a check-up ¦ On the page: #28 ¦ What counts: #30 ¦ In a check-up: #11 ¦ words  ¦ without Playing with others, On the page, How to lead, What counts, How it goes on, words Bar, Chord, Third, fifth
+0.00   the answer is there: Playing with others: you lead | #27 ¦ On the page: #28 ¦ How to lead: #29 ¦ What counts: #30 ¦ without Playing with others, On the page, How to lead, What counts
+0.00   with its notes: Playing with others: you lead | #27 ¦ On the page: #28 ¦ How to lead: #29 ¦ What counts: #30 ¦ without Playing with others, On the page, How to lead, What counts
+0.00   everything by hand: Playing with others: you lead | #27 ¦ On the page: #28 ¦ How to lead: #29 ¦ What counts: #30 ¦ without Playing with others, On the page, How to lead, What counts
+0.00 “turns:1”
+    Playing with others: leading in turns | #31= Lead in your phrases, and follow in the others.
+    On the page: #2
+    What the app plays: #3
+    How to follow: #23
+    How to lead: #29
+    What counts: #24
+    What costs nothing: #6
+    How it goes on: #7
+    words Beat, Bar, Chord
+0.00   waits: Playing with others: leading in turns | #31 ¦ without Playing with others
+0.00   in a check-up: Playing with others: leading in turns | #31 | in a check-up ¦ In a check-up: #11 ¦ words  ¦ without Playing with others, How to follow, How to lead, How it goes on, words Beat, Bar, Chord
+0.00   the answer is there: Playing with others: leading in turns | #31 ¦ without Playing with others
+0.00   with its notes: Playing with others: leading in turns | #31 ¦ without Playing with others
+0.00   everything by hand: Playing with others: leading in turns | #31 ¦ without Playing with others
+0.00 “band:1”
+    Playing with others: with a band | #32= Play the chords with bass and drums.
+    On the page: #33= Your chords in notes, with their symbols above. In a chord with a seventh the third and the seventh are in the left hand, and the root is mostly left to the bass. A plain triad keeps its root.
+    What the app plays: #34= The tune, the bass and the drums.
+    What counts: #5
+    What costs nothing: #6
+    How it goes on: #7
+    words Bar, Chord, Root, Third, fifth, seventh, ninth, Triad
+0.00   waits: Playing with others: with a band | #32 ¦ On the page: #33 ¦ What the app plays: #34 ¦ without Playing with others, On the page, What the app plays
+0.00   in a check-up: Playing with others: with a band | #32 | in a check-up ¦ On the page: #33 ¦ What the app plays: #34 ¦ In a check-up: #11 ¦ words  ¦ without Playing with others, On the page, What the app plays, How it goes on, words Bar, Chord, Root, Third,
+0.00   the answer is there: Playing with others: with a band | #32 ¦ On the page: #33 ¦ What the app plays: #34 ¦ without Playing with others, On the page, What the app plays
+0.00   with its notes: Playing with others: with a band | #32 ¦ On the page: #33 ¦ What the app plays: #34 ¦ without Playing with others, On the page, What the app plays
+0.00   everything by hand: Playing with others: with a band | #32 ¦ On the page: #33 ¦ What the app plays: #34 ¦ without Playing with others, On the page, What the app plays
+0.00 “trouble:1”
+    Playing with others: things go wrong | #35= Keep listening: the singer will make a mistake. Find each other again.
+    On the page: #2
+    What the app plays: #3
+    Getting back in: #13
+    What counts: #36= The distance between two notes that belong together: here 100 thousandths of a second or less, on average. At least 70% of your notes come in time: no more than 0.2 to 0.4 seconds early or late, less in fast music than in slow. After a slip you are back in the next bar. From the bar after the singer’s mistake on you are together again: at least half of your next six notes or chords come in time.
+    What costs nothing: #6
+    How it goes on: #7
+    words Bar, Chord
+0.00   waits: Playing with others: things go wrong | #35 ¦ What counts: #36 ¦ without Playing with others, What counts
+0.00   in a check-up: Playing with others: things go wrong | #35 | in a check-up ¦ What counts: #36 ¦ In a check-up: #11 ¦ words  ¦ without Playing with others, Getting back in, What counts, How it goes on, words Bar, Chord
+0.00   the answer is there: Playing with others: things go wrong | #35 ¦ What counts: #36 ¦ without Playing with others, What counts
+0.00   with its notes: Playing with others: things go wrong | #35 ¦ What counts: #36 ¦ without Playing with others, What counts
+0.00   everything by hand: Playing with others: things go wrong | #35 ¦ What counts: #36 ¦ without Playing with others, What counts
+0.00 “none”
+    no guide
+0.00 about it
+    Playing with others | #37= The app plays the other part, as a singer, a second player or a band would.
+    What it is good for: #38= Playing with people: hearing them while you play, going on after a slip, coming in at the right time, following, leading.
+    What counts: #39= How far apart two notes are that belong together, in thousandths of a second. Trained players manage 30 to 50. The steps in strict time ask for 80, then 50, then 30; those with a free tempo for 100, 70 and 50.
+    From easy to hard: #40= In strict time; going on after bars that you leave out; entries; written changes of tempo; a free singer; staying softer; leading; leading in turns; a band; and things that go wrong. Each step comes in three stages, between the others.
+    Which music comes: #41= Songs with piano, hymns and chorales, pieces for two at the piano, sonatas with violin, and tunes with chords. The music is easier than what you read in Sight reading, because your ears have to be with the other one. It gets harder when your notes come in time.
+    The free singer: #42= How long the bars take comes from nine recordings of Schubert’s “Winterreise”. In other songs that is borrowed from there, so it need not fit the words.
+    The same music again: #43= A piece comes again until it is good, at most 3 times.
+    By hand: #44= Switch “Automatic” off to choose everything on this page.
+    words Bar, Chord
+0.00 about it, everything by hand: Playing with others | #37 ¦ What it is good for: #38 ¦ What counts: #39 ¦ From easy to hard: #40 ¦ Which music comes: #41 ¦ The free singer: #42 ¦ The same music again: #43 ¦ By hand: #44 ¦ words Bar, Chord
+0.00 about it, each once: Playing with others | #37 ¦ What it is good for: #38 ¦ What counts: #39 ¦ From easy to hard: #40 ¦ Which music comes: #41 ¦ The free singer: #42 ¦ The same music again: #43 ¦ By hand: #44 ¦ words Bar, Chord
+0.00 about it, bars are scored: Playing with others | #37 ¦ What it is good for: #38 ¦ What counts: #39 ¦ From easy to hard: #40 ¦ Which music comes: #41 ¦ The free singer: #42 ¦ The same music again: #43 ¦ By hand: #44 ¦ words Bar, Chord
+0.00 about it, the octave counts: Playing with others | #37 ¦ What it is good for: #38 ¦ What counts: #39 ¦ From easy to hard: #40 ¦ Which music comes: #41 ¦ The free singer: #42 ¦ The same music again: #43 ¦ By hand: #44 ¦ words Bar, Chord
+0.00 about it, no bass is played: Playing with others | #37 ¦ What it is good for: #38 ¦ What counts: #39 ¦ From easy to hard: #40 ¦ Which music comes: #41 ¦ The free singer: #42 ¦ The same music again: #43 ¦ By hand: #44 ¦ words Bar, Chord
+0.00 about it, numbers: Playing with others | #37 ¦ What it is good for: #38 ¦ What counts: #39 ¦ From easy to hard: #40 ¦ Which music comes: #41 ¦ The free singer: #42 ¦ The same music again: #43 ¦ By hand: #44 ¦ words Bar, Chord
+0.00 about it, a beat: Playing with others | #37 ¦ What it is good for: #38 ¦ What counts: #39 ¦ From easy to hard: #40 ¦ Which music comes: #41 ¦ The free singer: #42 ¦ The same music again: #43 ¦ By hand: #44 ¦ words Bar, Chord
+0.00 about it, no beat: Playing with others | #37 ¦ What it is good for: #38 ¦ What counts: #39 ¦ From easy to hard: #40 ¦ Which music comes: #41 ¦ The free singer: #42 ¦ The same music again: #43 ¦ By hand: #44 ¦ words Bar, Chord
+0.00 about it, an echo: Playing with others | #37 ¦ What it is good for: #38 ¦ What counts: #39 ¦ From easy to hard: #40 ¦ Which music comes: #41 ¦ The free singer: #42 ¦ The same music again: #43 ¦ By hand: #44 ¦ words Bar, Chord
+0.00 about it, the page is empty: Playing with others | #37 ¦ What it is good for: #38 ¦ What counts: #39 ¦ From easy to hard: #40 ¦ Which music comes: #41 ¦ The free singer: #42 ¦ The same music again: #43 ¦ By hand: #44 ¦ words Bar, Chord
+0.00 about it, one key a day: Playing with others | #37 ¦ What it is good for: #38 ¦ What counts: #39 ¦ From easy to hard: #40 ¦ Which music comes: #41 ¦ The free singer: #42 ¦ The same music again: #43 ¦ By hand: #44 ¦ words Bar, Chord
+0.00 about it, the tune is played by the player: Playing with others | #37 ¦ What it is good for: #38 ¦ What counts: #39 ¦ From easy to hard: #40 ¦ Which music comes: #41 ¦ The free singer: #42 ¦ The same music again: #43 ¦ By hand: #44 ¦ words Bar, Chord
+0.00 about it, a line alone: Playing with others | #37 ¦ What it is good for: #38 ¦ What counts: #39 ¦ From easy to hard: #40 ¦ Which music comes: #41 ¦ The free singer: #42 ¦ The same music again: #43 ¦ By hand: #44 ¦ words Bar, Chord
+0.00 about it, only the copy: Playing with others | #37 ¦ What it is good for: #38 ¦ What counts: #39 ¦ From easy to hard: #40 ¦ Which music comes: #41 ¦ The free singer: #42 ¦ The same music again: #43 ¦ By hand: #44 ¦ words Bar, Chord
+0.00 about it, other bars: Playing with others | #37 ¦ What it is good for: #38 ¦ What counts: #39 ¦ From easy to hard: #40 ¦ Which music comes: #41 ¦ The free singer: #42 ¦ The same music again: #43 ¦ By hand: #44 ¦ words Bar, Chord
+0.00 about it, another rule: Playing with others | #37 ¦ What it is good for: #38 ¦ What counts: #39 ¦ From easy to hard: #40 ¦ Which music comes: #41 ¦ The free singer: #42 ¦ The same music again: #43 ¦ By hand: #44 ¦ words Bar, Chord

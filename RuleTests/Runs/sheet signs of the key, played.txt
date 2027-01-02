@@ -105,8 +105,8 @@
   58 34-36
   71 36-40
   58 36-40
-0.00 hand 0: 31 lines 6320e2cacd537120
-0.00 hand 1: 17 lines c35c3cb866b8d699
+0.00 hand 0: 31 lines 5d9c51b3a35c2a6b
+0.00 hand 1: 17 lines c8c9d326bb0b906a
 0.00 bars 2 and 1
   78 0-0.6
   53 0-2.4

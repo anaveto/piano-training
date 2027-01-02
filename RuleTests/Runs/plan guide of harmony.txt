@@ -1,444 +1,714 @@
 0.00 “I*2:root:8”
-    Progressions | #1= Left hand: only the note that the symbol names, D for Dm7.
+    Progressions | #1= Left hand: only the bass note of each symbol, not the chord: D for Dm7. Keep the bass note low, and near the one before.
     On the page: #2= Chord symbols over empty bars. The first note is written out, to show where to begin. The right notes of a bar appear when the next one begins.
-    What to play: #3= One chord for each symbol, on the beat, held until the next one. Left hand: only the note that the symbol names, D for Dm7.
+    What to play: #3= One chord for each symbol, on the beat, held until the next one. Left hand: only the bass note of each symbol, not the chord: D for Dm7. After the last round the home chord closes it.
+    Where the bass note lies: #4= A symbol names no octave, but the bass has its place: low, about from C2 to G3, and under all other notes. Begin where you like there. Then stay near the note before, measured from the one that you played: after C3 comes G2 or G3, not G1, G4 or G5. A step is played as a step, C3 D3, not C3 D2; a fourth or a fifth may go up or down. A seventh, or more than an octave, is too far.
     What the app plays: Only the metronome.
-    Chord symbols: #4= The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note.
-    I: #5= The small signs under the symbols are the places of the chords in the key: I is the chord on the first note of the key, V the one on the fifth. Small letters are minor chords, ° and ø diminished ones. You play the same progression in every key.
-    What counts: #6= The right keys, in any octave, on the beat, and held for their full length. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
-    From easy to hard: #7= One chord, two chords, then progressions from songs, blues and jazz. First only the root, then the chord from its root up, the chord closest to the one before, chords without their root, and finally a triad of another root over third and seventh.
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad
-0.00   waits: Progressions | #8= Left hand: only the note that the symbol names, D for Dm7. No beat: take the time you need. ¦ On the page: #2 ¦ What to play: #9= One chord for each symbol, as slowly as you like. Left hand: only the note that the symbol names, D for Dm7. ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #10= The right keys, in any octave; not when they come, nor how long you hold them. A wrong key turns red and shows the notes of its chord, and you go on looking. The result is the share of the chords that you found without a wrong key. ¦ How it goes on: #11= There is no count-off and no metronome. The last chord found, the next progression comes. With less than 80% right the same one comes once more, 3 times in all on one day. ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard
-0.00   pushes: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   a piece: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   a piece that waits: Progressions | #8 ¦ On the page: #2 ¦ What to play: #9 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #10 ¦ How it goes on: #11 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard
-0.00   a piece that is pushed: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   a practice round: Progressions | #1 ¦ Practice round: #12= Nothing of this round is graded or counted. After it the same music comes graded. ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   a practice round that waits: Progressions | #13= Left hand: only the note that the symbol names, D for Dm7. No beat: play it as often as you like, then press Done. ¦ Practice round: #12 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard
-0.00   in a check-up: Progressions | #1 | in a check-up ¦ On the page: #2 ¦ What to play: #3 ¦ What counts: #6 ¦ In a check-up: #14= Nothing is explained yet: what you do not know is explained when you work on it. ¦ words  ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   in a check-up that waits: Progressions | #8 | in a check-up ¦ On the page: #2 ¦ What to play: #9 ¦ What counts: #10 ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   the answer is there: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   asked in C: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   asked in A minor: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   with its keys: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   loud: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   loud, in free tempo: Progressions | #8 ¦ On the page: #2 ¦ What to play: #9 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #10 ¦ How it goes on: #11 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard
-0.00   in another key: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   swung: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   either: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   with numerals: Progressions | #1 ¦ On the page: #15= The chords as Roman numerals over empty bars. The first note is written out, to show where to begin. The right notes of a bar appear when the next one begins. ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #16= The numerals are the places of the chords in the key: I is the chord on the first note of the key, V the one on the fifth. Small letters are minor chords, ° and ø diminished ones. You play the same progression in every key. ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   with its notes: Progressions | #1 ¦ On the page: #17= The notes, with the chord symbols above them. ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #18= The right keys, in the written octave, on the beat, and held for their full length. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound. ¦ From easy to hard: #7 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   with its notes, sought: Progressions | #8 ¦ On the page: #17 ¦ What to play: #9 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #19= The right keys, in the written octave; not when they come, nor how long you hold them. A wrong key turns red and shows the notes of its chord, and you go on looking. The result is the share of the chords that you found without a wrong key. ¦ How it goes on: #11 ¦ From easy to hard: #7 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   in quarters: Progressions | #20= Left hand: only the note that the symbol names, D for Dm7. On every beat. ¦ On the page: #2 ¦ What to play: #21= One chord for each symbol. Left hand: only the note that the symbol names, D for Dm7. On every beat. ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   as a Charleston: Progressions | #22= Left hand: only the note that the symbol names, D for Dm7. Each twice: on the first beat, and half a beat before the third. ¦ On the page: #2 ¦ What to play: #23= One chord for each symbol. Left hand: only the note that the symbol names, D for Dm7. Each twice: on the first beat, and half a beat before the third. ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   broken: Progressions | #24= Left hand: only the note that the symbol names, D for Dm7. One note after the other. ¦ On the page: #2 ¦ What to play: #25= One chord for each symbol. Left hand: only the note that the symbol names, D for Dm7. One note after the other. ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   under a left hand: Progressions | #26= Right hand the chord, left hand as in Made for the tests, on the notes of each chord. ¦ On the page: #2 ¦ What to play: #27= One chord for each symbol. Right hand the chord, left hand as in Made for the tests, on the notes of each chord. ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   under a left hand that waits: Progressions | #28= Right hand the chord, left hand as in Made for the tests, on the notes of each chord. No beat: take the time you need. ¦ On the page: #15 ¦ What to play: #27 ¦ Chord symbols: #4 ¦ I: #16 ¦ What counts: #10 ¦ How it goes on: #11 ¦ From easy to hard: #7 ¦ words Beat, Bar, Half step, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   everything by hand: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   each once: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   bars are scored: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   the octave counts: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   no bass is played: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   numbers: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #29= The small signs under the symbols are the places of the chords in the key: 1 is the chord on the first note of the key, 5 the one on the fifth. A dash is a minor chord, ° a diminished one. You play the same progression in every key. ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   a beat: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   no beat: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   an echo: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   the page is empty: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   one key a day: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   the tune is played by the player: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   a line alone: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   only the copy: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   other bars: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   another rule: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #6 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard
-0.00   everything by hand, sought: Progressions | #8 ¦ On the page: #2 ¦ What to play: #9 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #10 ¦ How it goes on: #11 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard
-0.00   each once, sought: Progressions | #8 ¦ On the page: #2 ¦ What to play: #9 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #10 ¦ How it goes on: #11 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard
-0.00   bars are scored, sought: Progressions | #8 ¦ On the page: #2 ¦ What to play: #9 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #10 ¦ How it goes on: #11 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard
-0.00   the octave counts, sought: Progressions | #8 ¦ On the page: #2 ¦ What to play: #9 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #10 ¦ How it goes on: #11 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard
-0.00   no bass is played, sought: Progressions | #8 ¦ On the page: #2 ¦ What to play: #9 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #10 ¦ How it goes on: #11 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard
-0.00   numbers, sought: Progressions | #8 ¦ On the page: #2 ¦ What to play: #9 ¦ Chord symbols: #4 ¦ I: #29 ¦ What counts: #10 ¦ How it goes on: #11 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard
-0.00   a beat, sought: Progressions | #8 ¦ On the page: #2 ¦ What to play: #9 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #10 ¦ How it goes on: #11 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard
-0.00   no beat, sought: Progressions | #8 ¦ On the page: #2 ¦ What to play: #9 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #10 ¦ How it goes on: #11 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard
-0.00   an echo, sought: Progressions | #8 ¦ On the page: #2 ¦ What to play: #9 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #10 ¦ How it goes on: #11 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard
-0.00   the page is empty, sought: Progressions | #8 ¦ On the page: #2 ¦ What to play: #9 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #10 ¦ How it goes on: #11 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard
-0.00   one key a day, sought: Progressions | #8 ¦ On the page: #2 ¦ What to play: #9 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #10 ¦ How it goes on: #11 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard
-0.00   the tune is played by the player, sought: Progressions | #8 ¦ On the page: #2 ¦ What to play: #9 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #10 ¦ How it goes on: #11 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard
-0.00   a line alone, sought: Progressions | #8 ¦ On the page: #2 ¦ What to play: #9 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #10 ¦ How it goes on: #11 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard
-0.00   only the copy, sought: Progressions | #8 ¦ On the page: #2 ¦ What to play: #9 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #10 ¦ How it goes on: #11 ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard
-0.00   other bars, sought: Progressions | #8 ¦ On the page: #2 ¦ What to play: #9 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #10 ¦ How it goes on: #30= There is no count-off and no metronome. The last chord found, the next progression comes. With less than 60% right the same one comes once more, 3 times in all on one day. ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard
-0.00   another rule, sought: Progressions | #8 ¦ On the page: #2 ¦ What to play: #9 ¦ Chord symbols: #4 ¦ I: #5 ¦ What counts: #10 ¦ How it goes on: #31= There is no count-off and no metronome. The last chord found, the next progression comes. With less than 80% right the same one comes once more, 4 times in all on one day. ¦ From easy to hard: #7 ¦ without Progressions | #1= Left hand, On the page, What to play, What the app plays, Chord symbols, I, What counts, From easy to hard
+    Chord symbols: #5= The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim: a low third and a low fifth. ø or m7♭5: dim with the seventh of 7, C E♭ G♭ B♭. dim7: dim with a seventh yet a half step lower, C E♭ G♭ and the key A. A letter after a slash, as in C/E, is the bass note.
+    I: #6= The small signs under the symbols are the places of the chords in the key: I is the chord on the first note of the key, V the one on the fifth, in C major C E G and G B D. Small letters are minor chords, as vi, A C E, ° and ø diminished ones. You play the same progression in every key.
+    What counts: #7= The right keys, the bass note low and near the one before, on the beat, and held for their full length. What you play in another octave is drawn where you played it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+    From easy to hard: #8= One chord, two chords, then progressions from songs, blues and jazz. First only the root, then the chord from its root up, the chord closest to the one before, chords without their root, and finally a triad of another root over third and seventh.
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad
+0.00   waits: Progressions | #9= Left hand: only the bass note of each symbol, not the chord: D for Dm7. Keep the bass note low, and near the one before. No beat: take the time you need. ¦ On the page: #10= Chord symbols over empty bars. The right notes of a bar appear when the next one begins. ¦ What to play: #11= One chord for each symbol, as slowly as you like. Left hand: only the bass note of each symbol, not the chord: D for Dm7. After the last round the home chord closes it. ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #12= The right keys, the bass note low and near the one before; not when they come, nor how long you hold them. What you play in another octave is drawn where you played it. A wrong key turns red and shows the notes of its chord, and you go on looking. The result is the share of the chords that you found without a wrong key. ¦ How it goes on: #13= There is no count-off and no metronome. The last chord found, the next progression comes. With less than 80% right the same one comes once more, 3 times in all on one day. ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard
+0.00   pushes: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   a piece: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   a piece that waits: Progressions | #9 ¦ On the page: #10 ¦ What to play: #11 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #12 ¦ How it goes on: #13 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard
+0.00   a piece that is pushed: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   a practice round: Progressions | #1 ¦ Practice round: #14= Nothing of this round is graded or counted. After it the same music comes graded. ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   a practice round that waits: Progressions | #15= Left hand: only the bass note of each symbol, not the chord: D for Dm7. Keep the bass note low, and near the one before. No beat: play it as often as you like, then press Done. ¦ Practice round: #14 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard
+0.00   in a check-up: Progressions | #1 | in a check-up ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ What counts: #7 ¦ In a check-up: #16= Nothing is explained yet: what you do not know is explained when you work on it. ¦ words  ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   in a check-up that waits: Progressions | #9 | in a check-up ¦ On the page: #10 ¦ What to play: #11 ¦ Where the bass note lies: #4 ¦ What counts: #12 ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   asked in C: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   asked in A minor: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   with its keys: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   loud: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   loud, in free tempo: Progressions | #9 ¦ On the page: #10 ¦ What to play: #11 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #12 ¦ How it goes on: #13 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard
+0.00   in another key: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   swung: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   either: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   with numerals: Progressions | #1 ¦ On the page: #17= The chords as Roman numerals over empty bars. The first note is written out, to show where to begin. The right notes of a bar appear when the next one begins. ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #18= The numerals are the places of the chords in the key: I is the chord on the first note of the key, V the one on the fifth, in C major C E G and G B D. Small letters are minor chords, as vi, A C E, ° and ø diminished ones. You play the same progression in every key. ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   with its notes: Progressions | #19= Left hand: only the bass note of each symbol, not the chord: D for Dm7. ¦ On the page: #20= The notes, with the chord symbols above them. ¦ What to play: #3 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #21= The right keys, in the written octave, on the beat, and held for their full length. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound. ¦ From easy to hard: #8 ¦ words Beat, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   with its notes, sought: Progressions | #22= Left hand: only the bass note of each symbol, not the chord: D for Dm7. No beat: take the time you need. ¦ On the page: #20 ¦ What to play: #11 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #23= The right keys, in the written octave; not when they come, nor how long you hold them. A wrong key turns red and shows the notes of its chord, and you go on looking. The result is the share of the chords that you found without a wrong key. ¦ How it goes on: #13 ¦ From easy to hard: #8 ¦ words Beat, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   in quarters: Progressions | #24= Left hand: only the bass note of each symbol, not the chord: D for Dm7. On every beat. Keep the bass note low, and near the one before. ¦ On the page: #2 ¦ What to play: #25= One chord for each symbol. Left hand: only the bass note of each symbol, not the chord: D for Dm7. On every beat. After the last round the home chord closes it. ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   as a Charleston: Progressions | #26= Left hand: only the bass note of each symbol, not the chord: D for Dm7. Each twice: on the first beat, and half a beat before the third. Keep the bass note low, and near the one before. ¦ On the page: #2 ¦ What to play: #27= One chord for each symbol. Left hand: only the bass note of each symbol, not the chord: D for Dm7. Each twice: on the first beat, and half a beat before the third. After the last round the home chord closes it. ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   broken: Progressions | #28= Left hand: only the bass note of each symbol, not the chord: D for Dm7. One note after the other. Keep the bass note low, and near the one before. ¦ On the page: #2 ¦ What to play: #29= One chord for each symbol. Left hand: only the bass note of each symbol, not the chord: D for Dm7. One note after the other. After the last round the home chord closes it. ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   under a left hand: Progressions | #30= Right hand the chord, left hand as in Made for the tests, on the notes of each chord. ¦ On the page: #2 ¦ What to play: #31= One chord for each symbol. Right hand the chord, left hand as in Made for the tests, on the notes of each chord. After the last round the home chord closes it. ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #32= The right keys, in any octave, on the beat, and held for their full length. What you play in another octave is drawn where you played it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound. ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   under a left hand that waits: Progressions | #33= Right hand the chord, left hand as in Made for the tests, on the notes of each chord. No beat: take the time you need. ¦ On the page: #34= The chords as Roman numerals over empty bars. The right notes of a bar appear when the next one begins. ¦ What to play: #31 ¦ Chord symbols: #5 ¦ I: #18 ¦ What counts: #35= The right keys, in any octave; not when they come, nor how long you hold them. What you play in another octave is drawn where you played it. A wrong key turns red and shows the notes of its chord, and you go on looking. The result is the share of the chords that you found without a wrong key. ¦ How it goes on: #13 ¦ From easy to hard: #8 ¦ words Beat, Bar, Half step, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   everything by hand: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   each once: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   bars are scored: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   the octave counts: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   no bass is played: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   numbers: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #36= The small signs under the symbols are the places of the chords in the key: 1 is the chord on the first note of the key, 5 the one on the fifth, in C major C E G and G B D. A dash is a minor chord, ° a diminished one. You play the same progression in every key. ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   a beat: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   no beat: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   an echo: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   the page is empty: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   one key a day: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   the tune is played by the player: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   a line alone: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   only the copy: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   other bars: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   another rule: Progressions | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #7 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard
+0.00   everything by hand, sought: Progressions | #9 ¦ On the page: #10 ¦ What to play: #11 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #12 ¦ How it goes on: #13 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard
+0.00   each once, sought: Progressions | #9 ¦ On the page: #10 ¦ What to play: #11 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #12 ¦ How it goes on: #13 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard
+0.00   bars are scored, sought: Progressions | #9 ¦ On the page: #10 ¦ What to play: #11 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #12 ¦ How it goes on: #13 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard
+0.00   the octave counts, sought: Progressions | #9 ¦ On the page: #10 ¦ What to play: #11 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #12 ¦ How it goes on: #13 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard
+0.00   no bass is played, sought: Progressions | #9 ¦ On the page: #10 ¦ What to play: #11 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #12 ¦ How it goes on: #13 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard
+0.00   numbers, sought: Progressions | #9 ¦ On the page: #10 ¦ What to play: #11 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #36 ¦ What counts: #12 ¦ How it goes on: #13 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard
+0.00   a beat, sought: Progressions | #9 ¦ On the page: #10 ¦ What to play: #11 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #12 ¦ How it goes on: #13 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard
+0.00   no beat, sought: Progressions | #9 ¦ On the page: #10 ¦ What to play: #11 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #12 ¦ How it goes on: #13 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard
+0.00   an echo, sought: Progressions | #9 ¦ On the page: #10 ¦ What to play: #11 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #12 ¦ How it goes on: #13 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard
+0.00   the page is empty, sought: Progressions | #9 ¦ On the page: #10 ¦ What to play: #11 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #12 ¦ How it goes on: #13 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard
+0.00   one key a day, sought: Progressions | #9 ¦ On the page: #10 ¦ What to play: #11 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #12 ¦ How it goes on: #13 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard
+0.00   the tune is played by the player, sought: Progressions | #9 ¦ On the page: #10 ¦ What to play: #11 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #12 ¦ How it goes on: #13 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard
+0.00   a line alone, sought: Progressions | #9 ¦ On the page: #10 ¦ What to play: #11 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #12 ¦ How it goes on: #13 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard
+0.00   only the copy, sought: Progressions | #9 ¦ On the page: #10 ¦ What to play: #11 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #12 ¦ How it goes on: #13 ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard
+0.00   other bars, sought: Progressions | #9 ¦ On the page: #10 ¦ What to play: #11 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #12 ¦ How it goes on: #37= There is no count-off and no metronome. The last chord found, the next progression comes. With less than 60% right the same one comes once more, 3 times in all on one day. ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard
+0.00   another rule, sought: Progressions | #9 ¦ On the page: #10 ¦ What to play: #11 ¦ Where the bass note lies: #4 ¦ Chord symbols: #5 ¦ I: #6 ¦ What counts: #12 ¦ How it goes on: #38= There is no count-off and no metronome. The last chord found, the next progression comes. With less than 80% right the same one comes once more, 4 times in all on one day. ¦ From easy to hard: #8 ¦ without Progressions | #1= Left hand, On the page, What to play, Where the bass note lies, What the app plays, Chord symbols, I, What counts, From easy to hard
 0.00 “ii7-V7-Imaj7*2:root:4”
     Progressions | #1
     On the page: #2
     What to play: #3
+    Where the bass note lies: #4
     What the app plays: Only the metronome.
-    Chord symbols: #4
-    ii7 V7 Imaj7: #5
-    What counts: #6
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad
-0.00   waits: Progressions | #8 ¦ What to play: #9 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without Progressions | #1, What to play, What the app plays, What counts
-0.00   a piece that waits: Progressions | #8 ¦ What to play: #9 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without Progressions | #1, What to play, What the app plays, What counts
-0.00   a practice round: Practice round: #12 ¦ without What counts
-0.00   a practice round that waits: Progressions | #13 ¦ Practice round: #12 ¦ without Progressions | #1, What the app plays, What counts
-0.00   in a check-up: Progressions | #1 | in a check-up ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #1, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   in a check-up that waits: Progressions | #8 | in a check-up ¦ What to play: #9 ¦ What counts: #10 ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #1, What to play, What the app plays, Chord symbols, ii7 V7 Imaj7, What counts, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   loud, in free tempo: Progressions | #8 ¦ What to play: #9 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without Progressions | #1, What to play, What the app plays, What counts
-0.00   with numerals: On the page: #15 ¦ ii7 V7 Imaj7: #16 ¦ without On the page, ii7 V7 Imaj7
-0.00   with its notes: On the page: #17 ¦ What counts: #18 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without On the page, What counts, words Beat, Bar, Half step, Sh
-0.00   with its notes, sought: Progressions | #8 ¦ On the page: #17 ¦ What to play: #9 ¦ What counts: #19 ¦ How it goes on: #11 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #1, On the page, What to play, What the app plays, What counts, words Beat, Bar, Half step, Sh
-0.00   in quarters: Progressions | #20 ¦ What to play: #21 ¦ without Progressions | #1, What to play
-0.00   as a Charleston: Progressions | #22 ¦ What to play: #23 ¦ without Progressions | #1, What to play
-0.00   broken: Progressions | #24 ¦ What to play: #25 ¦ without Progressions | #1, What to play
-0.00   under a left hand: Progressions | #26 ¦ What to play: #27 ¦ without Progressions | #1, What to play
-0.00   under a left hand that waits: Progressions | #28 ¦ On the page: #15 ¦ What to play: #27 ¦ ii7 V7 Imaj7: #16 ¦ What counts: #10 ¦ How it goes on: #11 ¦ words Beat, Bar, Half step, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #1, On the page, What to play, What the app plays, ii7 V7 Imaj7, What counts, words Beat, Bar, Half step, Sh
-0.00   numbers: ii7 V7 Imaj7: #29 ¦ without ii7 V7 Imaj7
-0.00   everything by hand, sought: Progressions | #8 ¦ What to play: #9 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without Progressions | #1, What to play, What the app plays, What counts
-0.00   each once, sought: Progressions | #8 ¦ What to play: #9 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without Progressions | #1, What to play, What the app plays, What counts
-0.00   bars are scored, sought: Progressions | #8 ¦ What to play: #9 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without Progressions | #1, What to play, What the app plays, What counts
-0.00   the octave counts, sought: Progressions | #8 ¦ What to play: #9 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without Progressions | #1, What to play, What the app plays, What counts
-0.00   no bass is played, sought: Progressions | #8 ¦ What to play: #9 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without Progressions | #1, What to play, What the app plays, What counts
-0.00   numbers, sought: Progressions | #8 ¦ What to play: #9 ¦ ii7 V7 Imaj7: #29 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without Progressions | #1, What to play, What the app plays, ii7 V7 Imaj7, What counts
-0.00   a beat, sought: Progressions | #8 ¦ What to play: #9 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without Progressions | #1, What to play, What the app plays, What counts
-0.00   no beat, sought: Progressions | #8 ¦ What to play: #9 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without Progressions | #1, What to play, What the app plays, What counts
-0.00   an echo, sought: Progressions | #8 ¦ What to play: #9 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without Progressions | #1, What to play, What the app plays, What counts
-0.00   the page is empty, sought: Progressions | #8 ¦ What to play: #9 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without Progressions | #1, What to play, What the app plays, What counts
-0.00   one key a day, sought: Progressions | #8 ¦ What to play: #9 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without Progressions | #1, What to play, What the app plays, What counts
-0.00   the tune is played by the player, sought: Progressions | #8 ¦ What to play: #9 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without Progressions | #1, What to play, What the app plays, What counts
-0.00   a line alone, sought: Progressions | #8 ¦ What to play: #9 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without Progressions | #1, What to play, What the app plays, What counts
-0.00   only the copy, sought: Progressions | #8 ¦ What to play: #9 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without Progressions | #1, What to play, What the app plays, What counts
-0.00   other bars, sought: Progressions | #8 ¦ What to play: #9 ¦ What counts: #10 ¦ How it goes on: #30 ¦ without Progressions | #1, What to play, What the app plays, What counts
-0.00   another rule, sought: Progressions | #8 ¦ What to play: #9 ¦ What counts: #10 ¦ How it goes on: #31 ¦ without Progressions | #1, What to play, What the app plays, What counts
+    Chord symbols: #5
+    ii7 V7 Imaj7: #6
+    What counts: #7
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad
+0.00   waits: Progressions | #9 ¦ What to play: #11 ¦ What counts: #12 ¦ How it goes on: #13 ¦ without Progressions | #1, What to play, What the app plays, What counts
+0.00   a piece that waits: Progressions | #9 ¦ What to play: #11 ¦ What counts: #12 ¦ How it goes on: #13 ¦ without Progressions | #1, What to play, What the app plays, What counts
+0.00   a practice round: Practice round: #14 ¦ without What counts
+0.00   a practice round that waits: Progressions | #15 ¦ Practice round: #14 ¦ without Progressions | #1, What the app plays, What counts
+0.00   in a check-up: Progressions | #1 | in a check-up ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #1, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   in a check-up that waits: Progressions | #9 | in a check-up ¦ What to play: #11 ¦ What counts: #12 ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #1, What to play, What the app plays, Chord symbols, ii7 V7 Imaj7, What counts, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   loud, in free tempo: Progressions | #9 ¦ What to play: #11 ¦ What counts: #12 ¦ How it goes on: #13 ¦ without Progressions | #1, What to play, What the app plays, What counts
+0.00   with numerals: On the page: #17 ¦ ii7 V7 Imaj7: #18 ¦ without On the page, ii7 V7 Imaj7
+0.00   with its notes: Progressions | #19 ¦ On the page: #20 ¦ What counts: #21 ¦ words Beat, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #1, On the page, Where the bass note lies, What counts, words Beat, Bar, Half step, Sh
+0.00   with its notes, sought: Progressions | #22 ¦ On the page: #20 ¦ What to play: #11 ¦ What counts: #23 ¦ How it goes on: #13 ¦ words Beat, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #1, On the page, What to play, Where the bass note lies, What the app plays, What counts, words Beat, Bar, Half step, Sh
+0.00   in quarters: Progressions | #24 ¦ What to play: #25 ¦ without Progressions | #1, What to play
+0.00   as a Charleston: Progressions | #26 ¦ What to play: #27 ¦ without Progressions | #1, What to play
+0.00   broken: Progressions | #28 ¦ What to play: #29 ¦ without Progressions | #1, What to play
+0.00   under a left hand: Progressions | #30 ¦ What to play: #31 ¦ What counts: #32 ¦ without Progressions | #1, What to play, Where the bass note lies, What counts
+0.00   under a left hand that waits: Progressions | #33 ¦ On the page: #17 ¦ What to play: #31 ¦ ii7 V7 Imaj7: #18 ¦ What counts: #35 ¦ How it goes on: #13 ¦ words Beat, Bar, Half step, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #1, On the page, What to play, Where the bass note lies, What the app plays, ii7 V7 Imaj7, What counts, words Beat, Bar, Half step, Sh
+0.00   numbers: ii7 V7 Imaj7: #36 ¦ without ii7 V7 Imaj7
+0.00   everything by hand, sought: Progressions | #9 ¦ What to play: #11 ¦ What counts: #12 ¦ How it goes on: #13 ¦ without Progressions | #1, What to play, What the app plays, What counts
+0.00   each once, sought: Progressions | #9 ¦ What to play: #11 ¦ What counts: #12 ¦ How it goes on: #13 ¦ without Progressions | #1, What to play, What the app plays, What counts
+0.00   bars are scored, sought: Progressions | #9 ¦ What to play: #11 ¦ What counts: #12 ¦ How it goes on: #13 ¦ without Progressions | #1, What to play, What the app plays, What counts
+0.00   the octave counts, sought: Progressions | #9 ¦ What to play: #11 ¦ What counts: #12 ¦ How it goes on: #13 ¦ without Progressions | #1, What to play, What the app plays, What counts
+0.00   no bass is played, sought: Progressions | #9 ¦ What to play: #11 ¦ What counts: #12 ¦ How it goes on: #13 ¦ without Progressions | #1, What to play, What the app plays, What counts
+0.00   numbers, sought: Progressions | #9 ¦ What to play: #11 ¦ ii7 V7 Imaj7: #36 ¦ What counts: #12 ¦ How it goes on: #13 ¦ without Progressions | #1, What to play, What the app plays, ii7 V7 Imaj7, What counts
+0.00   a beat, sought: Progressions | #9 ¦ What to play: #11 ¦ What counts: #12 ¦ How it goes on: #13 ¦ without Progressions | #1, What to play, What the app plays, What counts
+0.00   no beat, sought: Progressions | #9 ¦ What to play: #11 ¦ What counts: #12 ¦ How it goes on: #13 ¦ without Progressions | #1, What to play, What the app plays, What counts
+0.00   an echo, sought: Progressions | #9 ¦ What to play: #11 ¦ What counts: #12 ¦ How it goes on: #13 ¦ without Progressions | #1, What to play, What the app plays, What counts
+0.00   the page is empty, sought: Progressions | #9 ¦ What to play: #11 ¦ What counts: #12 ¦ How it goes on: #13 ¦ without Progressions | #1, What to play, What the app plays, What counts
+0.00   one key a day, sought: Progressions | #9 ¦ What to play: #11 ¦ What counts: #12 ¦ How it goes on: #13 ¦ without Progressions | #1, What to play, What the app plays, What counts
+0.00   the tune is played by the player, sought: Progressions | #9 ¦ What to play: #11 ¦ What counts: #12 ¦ How it goes on: #13 ¦ without Progressions | #1, What to play, What the app plays, What counts
+0.00   a line alone, sought: Progressions | #9 ¦ What to play: #11 ¦ What counts: #12 ¦ How it goes on: #13 ¦ without Progressions | #1, What to play, What the app plays, What counts
+0.00   only the copy, sought: Progressions | #9 ¦ What to play: #11 ¦ What counts: #12 ¦ How it goes on: #13 ¦ without Progressions | #1, What to play, What the app plays, What counts
+0.00   other bars, sought: Progressions | #9 ¦ What to play: #11 ¦ What counts: #12 ¦ How it goes on: #37 ¦ without Progressions | #1, What to play, What the app plays, What counts
+0.00   another rule, sought: Progressions | #9 ¦ What to play: #11 ¦ What counts: #12 ¦ How it goes on: #38 ¦ without Progressions | #1, What to play, What the app plays, What counts
 0.00 “I*2:position:8”
-    Progressions | #32= Left hand: the whole chord from its root up, D F A C for Dm7.
-    On the page: #33= Chord symbols over empty bars. Only the first chord is written out, to show where to begin. The right notes of a bar appear when the next one begins.
-    What to play: #34= One chord for each symbol, on the beat, held until the next one. Left hand: the whole chord from its root up, D F A C for Dm7.
+    Progressions | #39= Left hand: the whole chord from its root up, D F A C for Dm7. Stay near the chord before.
+    On the page: #40= Chord symbols over empty bars. Only the first chord is written out, to show where to begin. The right notes of a bar appear when the next one begins.
+    What to play: #41= One chord for each symbol, on the beat, held until the next one. Left hand: the whole chord from its root up, D F A C for Dm7. After the last round the home chord closes it.
+    Where the bass note lies: #42= The root is the lowest note. A symbol names no octave; begin where you like. Then stay near the chord before, measured from root to root as you played them: after C E G on C3 comes G B D on G2 or G3, not on G1 or G4. A root a step away is played a step away, C3 D3, not C3 D2. A seventh, or more than an octave, is too far.
     What the app plays: Only the metronome.
-    Chord symbols: #4
-    I: #5
-    What counts: #35= The right keys, in any octave, on the beat, and held for their full length. In a chord a note may be doubled in another octave. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad
-0.00   waits: Progressions | #36= Left hand: the whole chord from its root up, D F A C for Dm7. No beat: take the time you need. ¦ On the page: #33 ¦ What to play: #37= One chord for each symbol, as slowly as you like. Left hand: the whole chord from its root up, D F A C for Dm7. ¦ What counts: #38= The right keys, in any octave; not when they come, nor how long you hold them. In a chord a note may be doubled in another octave. A wrong key turns red and shows the notes of its chord, and you go on looking. The result is the share of the chords that you found without a wrong key. ¦ How it goes on: #11 ¦ without Progressions | #32= Left hand, On the page, What to play, What the app plays, What counts
-0.00   in a check-up: Progressions | #32 | in a check-up ¦ On the page: #33 ¦ What to play: #34 ¦ What counts: #35 ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #32= Left hand, On the page, What to play, Chord symbols, I, What counts, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   the answer is there: Progressions | #32 ¦ On the page: #33 ¦ What to play: #34 ¦ What counts: #35 ¦ without Progressions | #32= Left hand, On the page, What to play, What counts
-0.00   with its notes: Progressions | #32 ¦ On the page: #17 ¦ What to play: #34 ¦ What counts: #18 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #32= Left hand, On the page, What to play, What counts, words Beat, Bar, Half step, Sh
-0.00   everything by hand: Progressions | #32 ¦ On the page: #33 ¦ What to play: #34 ¦ What counts: #35 ¦ without Progressions | #32= Left hand, On the page, What to play, What counts
+    Chord symbols: #5
+    I: #6
+    What counts: #43= The right keys, each chord near the one before, on the beat, and held for their full length. In a chord a note may be doubled in another octave. What you play in another octave is drawn where you played it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad
+0.00   waits: Progressions | #44= Left hand: the whole chord from its root up, D F A C for Dm7. Stay near the chord before. No beat: take the time you need. ¦ On the page: #10 ¦ What to play: #45= One chord for each symbol, as slowly as you like. Left hand: the whole chord from its root up, D F A C for Dm7. After the last round the home chord closes it. ¦ Where the bass note lies: #42 ¦ What counts: #46= The right keys, each chord near the one before; not when they come, nor how long you hold them. In a chord a note may be doubled in another octave. What you play in another octave is drawn where you played it. A wrong key turns red and shows the notes of its chord, and you go on looking. The result is the share of the chords that you found without a wrong key. ¦ How it goes on: #13 ¦ without Progressions | #39= Left hand, On the page, What to play, Where the bass note lies, What the app plays, What counts
+0.00   in a check-up: Progressions | #39 | in a check-up ¦ On the page: #40 ¦ What to play: #41 ¦ Where the bass note lies: #42 ¦ What counts: #43 ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #39= Left hand, On the page, What to play, Where the bass note lies, Chord symbols, I, What counts, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Progressions | #39 ¦ On the page: #40 ¦ What to play: #41 ¦ Where the bass note lies: #42 ¦ What counts: #43 ¦ without Progressions | #39= Left hand, On the page, What to play, Where the bass note lies, What counts
+0.00   with its notes: Progressions | #47= Left hand: the whole chord from its root up, D F A C for Dm7. ¦ On the page: #20 ¦ What to play: #41 ¦ What counts: #21 ¦ words Beat, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #39= Left hand, On the page, What to play, Where the bass note lies, What counts, words Beat, Bar, Half step, Sh
+0.00   everything by hand: Progressions | #39 ¦ On the page: #40 ¦ What to play: #41 ¦ Where the bass note lies: #42 ¦ What counts: #43 ¦ without Progressions | #39= Left hand, On the page, What to play, Where the bass note lies, What counts
 0.00 “ii7-V7-Imaj7*2:position:4”
-    Progressions | #32
-    On the page: #33
-    What to play: #34
-    What the app plays: Only the metronome.
-    Chord symbols: #4
-    ii7 V7 Imaj7: #5
-    What counts: #35
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad
-0.00   waits: Progressions | #36 ¦ What to play: #37 ¦ What counts: #38 ¦ How it goes on: #11 ¦ without Progressions | #32, What to play, What the app plays, What counts
-0.00   in a check-up: Progressions | #32 | in a check-up ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #32, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   with its notes: On the page: #17 ¦ What counts: #18 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without On the page, What counts, words Beat, Bar, Half step, Sh
-0.00 “I*2:close:8”
-    Progressions | #39= Left hand the root, right hand the whole chord, close to the one before. A 9, 11 or 13 in the symbol belongs to it.
-    On the page: #33
-    What to play: #40= One chord for each symbol, on the beat, held until the next one. Left hand the root, right hand the whole chord, close to the one before. A 9, 11 or 13 in the symbol belongs to it.
-    What the app plays: Only the metronome.
-    Chord symbols: #4
-    I: #5
-    What counts: #41= The right keys, each chord in the position nearest to the one before, the first one in any octave, on the beat, and held for their full length. In a chord a note may be doubled in another octave. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
-0.00   waits: Progressions | #42= Left hand the root, right hand the whole chord, close to the one before. A 9, 11 or 13 in the symbol belongs to it. No beat: take the time you need. ¦ What to play: #43= One chord for each symbol, as slowly as you like. Left hand the root, right hand the whole chord, close to the one before. A 9, 11 or 13 in the symbol belongs to it. ¦ What counts: #44= The right keys, each chord in the position nearest to the one before, the first one in any octave; not when they come, nor how long you hold them. In a chord a note may be doubled in another octave. A wrong key turns red and shows the notes of its chord, and you go on looking. The result is the share of the chords that you found without a wrong key. ¦ How it goes on: #11 ¦ without Progressions | #39= Left hand , What to play, What the app plays, What counts
-0.00   in a check-up: Progressions | #39 | in a check-up ¦ What to play: #40 ¦ What counts: #41 ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #39= Left hand , What to play, Chord symbols, I, What counts, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   the answer is there: Progressions | #39 ¦ What to play: #40 ¦ What counts: #41 ¦ without Progressions | #39= Left hand , What to play, What counts
-0.00   with its notes: Progressions | #39 ¦ On the page: #17 ¦ What to play: #40 ¦ What counts: #18 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #39= Left hand , On the page, What to play, What counts, words Beat, Bar, Half step, Sh
-0.00   everything by hand: Progressions | #39 ¦ What to play: #40 ¦ What counts: #41 ¦ without Progressions | #39= Left hand , What to play, What counts
-0.00 “ii7-V7-Imaj7*2:close:4”
     Progressions | #39
-    On the page: #33
-    What to play: #40
+    On the page: #40
+    What to play: #41
+    Where the bass note lies: #42
     What the app plays: Only the metronome.
-    Chord symbols: #4
-    ii7 V7 Imaj7: #5
-    What counts: #41
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
-0.00   waits: Progressions | #42 ¦ What to play: #43 ¦ What counts: #44 ¦ How it goes on: #11 ¦ without Progressions | #39, What to play, What the app plays, What counts
-0.00   in a check-up: Progressions | #39 | in a check-up ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #39, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   with its notes: On the page: #17 ¦ What counts: #18 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without On the page, What counts, words Beat, Bar, Half step, Sh
-0.00 “I*2:open:8”
-    Progressions | #45= Left hand root and fifth, right hand third and root, close to the chord before.
-    On the page: #33
-    What to play: #46= One chord for each symbol, on the beat, held until the next one. Left hand root and fifth, right hand third and root, close to the chord before.
+    Chord symbols: #5
+    ii7 V7 Imaj7: #6
+    What counts: #43
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad
+0.00   waits: Progressions | #44 ¦ What to play: #45 ¦ What counts: #46 ¦ How it goes on: #13 ¦ without Progressions | #39, What to play, What the app plays, What counts
+0.00   in a check-up: Progressions | #39 | in a check-up ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #39, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   with its notes: Progressions | #47 ¦ On the page: #20 ¦ What counts: #21 ¦ words Beat, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #39, On the page, Where the bass note lies, What counts, words Beat, Bar, Half step, Sh
+0.00 “I*2:close:8”
+    Progressions | #48= Left hand the root, right hand the whole chord, close to the one before. A 9, 11 or 13 in the symbol belongs to it. Keep the bass note low, and near the one before.
+    On the page: #49= Chord symbols over empty bars. Only the first chord is written out, to show where to begin. The first chord of an exercise stands on its root, E G B for Em, whatever was played before. Where it is to begin on another of its notes, that stands under its symbol: “right hand from B up” is B E G. The right notes of a bar appear when the next one begins.
+    What to play: #50= One chord for each symbol, on the beat, held until the next one. Left hand the root, right hand the whole chord, close to the one before. A 9, 11 or 13 in the symbol belongs to it. After the last round the home chord closes it.
+    Where the bass note lies: #4
     What the app plays: Only the metronome.
-    Chord symbols: #4
-    I: #5
-    What counts: #41
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
-0.00   waits: Progressions | #47= Left hand root and fifth, right hand third and root, close to the chord before. No beat: take the time you need. ¦ What to play: #48= One chord for each symbol, as slowly as you like. Left hand root and fifth, right hand third and root, close to the chord before. ¦ What counts: #44 ¦ How it goes on: #11 ¦ without Progressions | #45= Left hand , What to play, What the app plays, What counts
-0.00   in a check-up: Progressions | #45 | in a check-up ¦ What to play: #46 ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #45= Left hand , What to play, Chord symbols, I, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   the answer is there: Progressions | #45 ¦ What to play: #46 ¦ without Progressions | #45= Left hand , What to play
-0.00   with its notes: Progressions | #45 ¦ On the page: #17 ¦ What to play: #46 ¦ What counts: #18 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #45= Left hand , On the page, What to play, What counts, words Beat, Bar, Half step, Sh
-0.00   everything by hand: Progressions | #45 ¦ What to play: #46 ¦ without Progressions | #45= Left hand , What to play
-0.00 “ii7-V7-Imaj7*2:left:6”
-    Progressions | #49= Left hand: the whole chord, close to the one before. The app plays the root.
-    On the page: #33
-    What to play: #50= One chord for each symbol, on the beat, held until the next one. Left hand: the whole chord, close to the one before.
-    What the app plays: #51= The root of each chord, low and at the beginning of the bar, because your hands leave it out or may have another note at the bottom. You do not play it.
-    Chord symbols: #4
-    ii7 V7 Imaj7: #5
-    What counts: #41
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
-0.00   waits: Progressions | #52= Left hand: the whole chord, close to the one before. No beat: take the time you need. ¦ What to play: #53= One chord for each symbol, as slowly as you like. Left hand: the whole chord, close to the one before. ¦ What counts: #44 ¦ How it goes on: #11 ¦ without Progressions | #49= Left hand, What to play, What the app plays, What counts
-0.00   in a check-up: Progressions | #49 | in a check-up ¦ What to play: #50 ¦ What the app plays: #51 ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #49= Left hand, What to play, What the app plays, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   the answer is there: Progressions | #49 ¦ What to play: #50 ¦ What the app plays: #51 ¦ without Progressions | #49= Left hand, What to play, What the app plays
-0.00   with its notes: Progressions | #49 ¦ On the page: #17 ¦ What to play: #50 ¦ What the app plays: #51 ¦ What counts: #18 ¦ words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #49= Left hand, On the page, What to play, What the app plays, What counts, words Beat, Bar, Half step, Sh
-0.00   everything by hand: Progressions | #49 ¦ What to play: #50 ¦ What the app plays: #51 ¦ without Progressions | #49= Left hand, What to play, What the app plays
-0.00 “ii7-V7-Imaj7*2:left:7”
-    Progressions | #49
-    On the page: #33
+    Chord symbols: #51= The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim: a low third and a low fifth. ø or m7♭5: dim with the seventh of 7, C E♭ G♭ B♭. dim7: dim with a seventh yet a half step lower, C E♭ G♭ and the key A. A letter after a slash, as in C/E, is the bass note. It names the notes, not their order: examples stand under “In C major”.
+    In C major: #52= I is the chord C: C E G. Over the low C of the left hand the right hand may have it as C E G, as E G C or as G C E; it is C each time, and not inverted, because C is the lowest note of all. C G Am F, I V vi IV, each in the position nearest to the one before: C E G, B D G, C E A, C F A, over C, G, A and F. With E as the lowest note of all it is C/E, in figures I⁶, here I/3; with G it is C/G, I⁶₄, here I/5.
+    From chord to chord: #53= Notes that two chords share stay where they are, the others go to the nearest ones: C E G, then B D G. Where no note is shared, the hand goes against the bass: from F A C over F to D G B over G, down while the bass goes up. Up with it, as G B D, the notes would run in octaves and fifths beside it. So it does where two positions are equally near, too; where the bass leaps then, the hand goes down after a seventh, and otherwise both are right. From G to Am in C major or A minor, V to vi or ♭VII to i, both are right: after B D G both C E A and A C E. The B leads up to C. Between two major chords a half step apart, as E and F, and after a diminished chord a half step below, only the nearest one is right.
+    I: #6
+    What counts: #54= The right keys, each chord in the position nearest to the one before, of two equally near the one against the bass, the first one in any position unless a note is named under its symbol; the bass note low and near the one before, on the beat, and held for their full length. In a chord a note may be doubled in another octave. What you play in another octave is drawn where you played it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
+0.00   waits: Progressions | #55= Left hand the root, right hand the whole chord, close to the one before. A 9, 11 or 13 in the symbol belongs to it. Keep the bass note low, and near the one before. No beat: take the time you need. ¦ On the page: #56= Chord symbols over empty bars. The first chord of an exercise stands on its root, E G B for Em, whatever was played before. Where it is to begin on another of its notes, that stands under its symbol: “right hand from B up” is B E G. The right notes of a bar appear when the next one begins. ¦ What to play: #57= One chord for each symbol, as slowly as you like. Left hand the root, right hand the whole chord, close to the one before. A 9, 11 or 13 in the symbol belongs to it. After the last round the home chord closes it. ¦ Chord symbols: #51 ¦ In C major: #52 ¦ From chord to chord: #53 ¦ What counts: #58= The right keys, each chord in the position nearest to the one before, of two equally near the one against the bass, the first one in any position unless a note is named under its symbol; the bass note low and near the one before; not when they come, nor how long you hold them. In a chord a note may be doubled in another octave. What you play in another octave is drawn where you played it. A wrong key turns red and shows the notes of its chord, and you go on looking. The result is the share of the chords that you found without a wrong key. ¦ How it goes on: #13 ¦ without Progressions | #48= Left hand , On the page, What to play, What the app plays, Chord symbols, In C major, From chord to chord, What counts
+0.00   in a check-up: Progressions | #48 | in a check-up ¦ On the page: #49 ¦ What to play: #50 ¦ What counts: #54 ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #48= Left hand , On the page, What to play, Chord symbols, In C major, From chord to chord, I, What counts, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Progressions | #48 ¦ On the page: #49 ¦ What to play: #50 ¦ Chord symbols: #51 ¦ In C major: #52 ¦ From chord to chord: #53 ¦ What counts: #54 ¦ without Progressions | #48= Left hand , On the page, What to play, Chord symbols, In C major, From chord to chord, What counts
+0.00   with its notes: Progressions | #59= Left hand the root, right hand the whole chord, close to the one before. A 9, 11 or 13 in the symbol belongs to it. ¦ On the page: #20 ¦ What to play: #50 ¦ Chord symbols: #51 ¦ In C major: #52 ¦ From chord to chord: #53 ¦ What counts: #21 ¦ words Beat, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad ¦ without Progressions | #48= Left hand , On the page, What to play, Where the bass note lies, Chord symbols, In C major, From chord to chord, What counts, words Beat, Bar, Half step, Sh
+0.00   everything by hand: Progressions | #48 ¦ On the page: #49 ¦ What to play: #50 ¦ Chord symbols: #51 ¦ In C major: #52 ¦ From chord to chord: #53 ¦ What counts: #54 ¦ without Progressions | #48= Left hand , On the page, What to play, Chord symbols, In C major, From chord to chord, What counts
+0.00 “ii7-V7-Imaj7*2:close:4”
+    Progressions | #48
+    On the page: #49
     What to play: #50
-    What the app plays: #51
-    Chord symbols: #4
-    ii7 V7 Imaj7: #5
-    What counts: #41
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
-0.00   waits: Progressions | #52 ¦ What to play: #53 ¦ What counts: #44 ¦ How it goes on: #11 ¦ without Progressions | #49, What to play, What the app plays, What counts
-0.00   in a check-up: Progressions | #49 | in a check-up ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #49, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   with its notes: On the page: #17 ¦ What counts: #18 ¦ words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without On the page, What counts, words Beat, Bar, Half step, Sh
-0.00 “ii7-V7-Imaj7*2:shell:6”
-    Progressions | #54= Left hand: root and seventh, or root and third, close to the chord before. The small line under the symbol says which.
-    On the page: #33
-    What to play: #55= One chord for each symbol, on the beat, held until the next one. Left hand: root and seventh, or root and third, close to the chord before. The small line under the symbol says which.
+    Where the bass note lies: #4
     What the app plays: Only the metronome.
-    Chord symbols: #4
-    ii7 V7 Imaj7: #5
-    What counts: #41
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
-0.00   waits: Progressions | #56= Left hand: root and seventh, or root and third, close to the chord before. The small line under the symbol says which. No beat: take the time you need. ¦ What to play: #57= One chord for each symbol, as slowly as you like. Left hand: root and seventh, or root and third, close to the chord before. The small line under the symbol says which. ¦ What counts: #44 ¦ How it goes on: #11 ¦ without Progressions | #54= Left hand, What to play, What the app plays, What counts
-0.00   in a check-up: Progressions | #54 | in a check-up ¦ What to play: #55 ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #54= Left hand, What to play, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   the answer is there: Progressions | #54 ¦ What to play: #55 ¦ without Progressions | #54= Left hand, What to play
-0.00   with its notes: Progressions | #54 ¦ On the page: #17 ¦ What to play: #55 ¦ What counts: #18 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #54= Left hand, On the page, What to play, What counts, words Beat, Bar, Half step, Sh
-0.00   everything by hand: Progressions | #54 ¦ What to play: #55 ¦ without Progressions | #54= Left hand, What to play
-0.00 “I*2-IV*2:open:7”
-    Progressions | #45
-    On the page: #33
-    What to play: #46
+    Chord symbols: #51
+    In C major: #52
+    From chord to chord: #53
+    ii7 V7 Imaj7: #6
+    What counts: #54
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
+0.00   waits: Progressions | #55 ¦ What to play: #57 ¦ What counts: #58 ¦ How it goes on: #13 ¦ without Progressions | #48, What to play, What the app plays, What counts
+0.00   in a check-up: Progressions | #48 | in a check-up ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #48, Chord symbols, In C major, From chord to chord, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   with its notes: Progressions | #59 ¦ On the page: #20 ¦ What counts: #21 ¦ words Beat, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad ¦ without Progressions | #48, On the page, Where the bass note lies, What counts, words Beat, Bar, Half step, Sh
+0.00 “I*2:halves:8”
+    Progressions: Chords on 1 and 3 | #60= Both hands on the first and the third beat, the left one with the bass note. Keep the bass note low, and near the one before.
+    On the page: #61= Chord symbols over empty bars. The beginning is written out, to show the rhythm. It goes on like that. The right notes of a bar appear when the next one begins.
+    The rhythm: #62= Both hands on the first and the third beat, the left one with the bass note. Count along: 1 and 2 and 3 and 4 and.
+    Where the bass note lies: #4
+    What the app plays: The drums.
+    Chord symbols: #5
+    What counts: #63= All notes of each chord, in any octave, and the bass note, low and near the one before, in the rhythm of the style. The same chord at another moment is wrong. How long you hold them does not count, so you may use the pedal. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. What you play in another octave is drawn where you played it.
+    What helps: #64= Say the rhythm aloud, then clap it. Then play it on one chord until your hands do it by themselves.
+    From easy to hard: #65= Chords held; the ballad; rock and pop; sixteenths, and three beats in a bar; chords between the beats; swing and blues; gospel, soul and funk; Latin. Most styles come on one chord first, then on progressions that their songs are made of, then in songs that go well with them, in Lead sheets.
+    words Beat, Bar, Quarter, eighth, sixteenth, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression
+0.00   waits: Progressions: Chords on 1 and 3 | #60 ¦ On the page: #61 ¦ The rhythm: #62 ¦ What counts: #63 ¦ What helps: #64 ¦ From easy to hard: #65 ¦ without Progressions, On the page, The rhythm, What the app plays, What counts, What helps, From easy to hard
+0.00   in a check-up: Progressions: Chords on 1 and 3 | #60 | in a check-up ¦ On the page: #61 ¦ What counts: #63 ¦ In a check-up: #16 ¦ words  ¦ without Progressions, On the page, The rhythm, Chord symbols, What counts, What helps, From easy to hard, words Beat, Bar, Quarter, eigh
+0.00   the answer is there: Progressions: Chords on 1 and 3 | #60 ¦ On the page: #61 ¦ The rhythm: #62 ¦ What counts: #63 ¦ What helps: #64 ¦ From easy to hard: #65 ¦ without Progressions, On the page, The rhythm, What counts, What helps, From easy to hard
+0.00   with its notes: Progressions: Chords on 1 and 3 | #66= Both hands on the first and the third beat, the left one with the bass note. ¦ On the page: #20 ¦ The rhythm: #62 ¦ What counts: #67= All notes of each chord, in the written octave, and the bass note, in the rhythm of the style. The same chord at another moment is wrong. How long you hold them does not count, so you may use the pedal. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. ¦ What helps: #64 ¦ From easy to hard: #65 ¦ without Progressions, On the page, The rhythm, Where the bass note lies, What counts, What helps, From easy to hard
+0.00   everything by hand: Progressions: Chords on 1 and 3 | #60 ¦ On the page: #61 ¦ The rhythm: #62 ¦ What counts: #63 ¦ What helps: #64 ¦ From easy to hard: #65 ¦ without Progressions, On the page, The rhythm, What counts, What helps, From easy to hard
+0.00 “I*2:open:8”
+    Progressions | #68= Left hand root and fifth, right hand third and root, close to the chord before.
+    On the page: #40
+    What to play: #69= One chord for each symbol, on the beat, held until the next one. Left hand root and fifth, right hand third and root, close to the chord before. After the last round the home chord closes it.
     What the app plays: Only the metronome.
-    Chord symbols: #4
-    I IV: #5
-    What counts: #41
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
-0.00   waits: Progressions | #47 ¦ What to play: #48 ¦ What counts: #44 ¦ How it goes on: #11 ¦ without Progressions | #45, What to play, What the app plays, What counts
-0.00   in a check-up: Progressions | #45 | in a check-up ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #45, Chord symbols, I IV, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   with its notes: On the page: #17 ¦ What counts: #18 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without On the page, What counts, words Beat, Bar, Half step, Sh
-0.00 “ii7-V7-Imaj7*2:guide:6”
-    Progressions | #58= Left hand the root, right hand third and seventh, close to the ones before.
-    On the page: #33
-    What to play: #59= One chord for each symbol, on the beat, held until the next one. Left hand the root, right hand third and seventh, close to the ones before.
-    What the app plays: Only the metronome.
-    Chord symbols: #4
-    ii7 V7 Imaj7: #5
-    What counts: #41
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
-0.00   waits: Progressions | #60= Left hand the root, right hand third and seventh, close to the ones before. No beat: take the time you need. ¦ What to play: #61= One chord for each symbol, as slowly as you like. Left hand the root, right hand third and seventh, close to the ones before. ¦ What counts: #44 ¦ How it goes on: #11 ¦ without Progressions | #58= Left hand , What to play, What the app plays, What counts
-0.00   in a check-up: Progressions | #58 | in a check-up ¦ What to play: #59 ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #58= Left hand , What to play, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   the answer is there: Progressions | #58 ¦ What to play: #59 ¦ without Progressions | #58= Left hand , What to play
-0.00   with its notes: Progressions | #58 ¦ On the page: #17 ¦ What to play: #59 ¦ What counts: #18 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #58= Left hand , On the page, What to play, What counts, words Beat, Bar, Half step, Sh
-0.00   everything by hand: Progressions | #58 ¦ What to play: #59 ¦ without Progressions | #58= Left hand , What to play
-0.00 “ii7-V7-Imaj7*2:shell:8”
-    Progressions | #54
-    On the page: #33
-    What to play: #55
-    What the app plays: Only the metronome.
-    Chord symbols: #4
-    ii7 V7 Imaj7: #5
-    What counts: #41
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
-0.00   waits: Progressions | #56 ¦ What to play: #57 ¦ What counts: #44 ¦ How it goes on: #11 ¦ without Progressions | #54, What to play, What the app plays, What counts
-0.00   in a check-up: Progressions | #54 | in a check-up ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #54, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   with its notes: On the page: #17 ¦ What counts: #18 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without On the page, What counts, words Beat, Bar, Half step, Sh
-0.00 “ii7-V7-Imaj7*2:guide:8”
-    Progressions | #58
-    On the page: #33
-    What to play: #59
-    What the app plays: Only the metronome.
-    Chord symbols: #4
-    ii7 V7 Imaj7: #5
-    What counts: #41
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
-0.00   waits: Progressions | #60 ¦ What to play: #61 ¦ What counts: #44 ¦ How it goes on: #11 ¦ without Progressions | #58, What to play, What the app plays, What counts
-0.00   in a check-up: Progressions | #58 | in a check-up ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #58, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   with its notes: On the page: #17 ¦ What counts: #18 ¦ words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without On the page, What counts, words Beat, Bar, Half step, Sh
-0.00 “ii7-V7-Imaj7*2:rootless:6”
-    Progressions | #62= Left hand: third, fifth, seventh and ninth, F A C E for Dm7, close to the chord before. The app plays the root.
-    On the page: #33
-    What to play: #63= One chord for each symbol, on the beat, held until the next one. Left hand: third, fifth, seventh and ninth, F A C E for Dm7, close to the chord before.
-    What the app plays: #51
-    Chord symbols: #4
-    ii7 V7 Imaj7: #5
-    What counts: #41
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
-0.00   waits: Progressions | #64= Left hand: third, fifth, seventh and ninth, F A C E for Dm7, close to the chord before. No beat: take the time you need. ¦ What to play: #65= One chord for each symbol, as slowly as you like. Left hand: third, fifth, seventh and ninth, F A C E for Dm7, close to the chord before. ¦ What counts: #44 ¦ How it goes on: #11 ¦ without Progressions | #62= Left hand, What to play, What the app plays, What counts
-0.00   in a check-up: Progressions | #62 | in a check-up ¦ What to play: #63 ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #62= Left hand, What to play, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   the answer is there: Progressions | #62 ¦ What to play: #63 ¦ without Progressions | #62= Left hand, What to play
-0.00   with its notes: Progressions | #62 ¦ On the page: #17 ¦ What to play: #63 ¦ What counts: #18 ¦ words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #62= Left hand, On the page, What to play, What counts, words Beat, Bar, Half step, Sh
-0.00   everything by hand: Progressions | #62 ¦ What to play: #63 ¦ without Progressions | #62= Left hand, What to play
-0.00 “ii7-V7-Imaj7*2:fourths:6”
-    Progressions | #66= Left hand: three notes about a fourth apart, close to the chord before. The small line under the symbol says which. The app plays the root.
-    On the page: #33
-    What to play: #67= One chord for each symbol, on the beat, held until the next one. Left hand: three notes about a fourth apart, close to the chord before. The small line under the symbol says which.
-    What the app plays: #51
-    Chord symbols: #4
-    ii7 V7 Imaj7: #5
-    What counts: #41
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
-0.00   waits: Progressions | #68= Left hand: three notes about a fourth apart, close to the chord before. The small line under the symbol says which. No beat: take the time you need. ¦ What to play: #69= One chord for each symbol, as slowly as you like. Left hand: three notes about a fourth apart, close to the chord before. The small line under the symbol says which. ¦ What counts: #44 ¦ How it goes on: #11 ¦ without Progressions | #66= Left hand, What to play, What the app plays, What counts
-0.00   in a check-up: Progressions | #66 | in a check-up ¦ What to play: #67 ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #66= Left hand, What to play, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   the answer is there: Progressions | #66 ¦ What to play: #67 ¦ without Progressions | #66= Left hand, What to play
-0.00   with its notes: Progressions | #66 ¦ On the page: #17 ¦ What to play: #67 ¦ What counts: #18 ¦ words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #66= Left hand, On the page, What to play, What counts, words Beat, Bar, Half step, Sh
-0.00   everything by hand: Progressions | #66 ¦ What to play: #67 ¦ without Progressions | #66= Left hand, What to play
-0.00 “ii7-V7-Imaj7*2:spread:6”
-    Progressions | #70= Left hand third and seventh, right hand ninth and fifth or thirteenth, close to the chord before. The app plays the root.
-    On the page: #33
-    What to play: #71= One chord for each symbol, on the beat, held until the next one. Left hand third and seventh, right hand ninth and fifth or thirteenth, close to the chord before.
-    What the app plays: #51
-    Chord symbols: #4
-    ii7 V7 Imaj7: #5
-    What counts: #41
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
-0.00   waits: Progressions | #72= Left hand third and seventh, right hand ninth and fifth or thirteenth, close to the chord before. No beat: take the time you need. ¦ What to play: #73= One chord for each symbol, as slowly as you like. Left hand third and seventh, right hand ninth and fifth or thirteenth, close to the chord before. ¦ What counts: #44 ¦ How it goes on: #11 ¦ without Progressions | #70= Left hand , What to play, What the app plays, What counts
-0.00   in a check-up: Progressions | #70 | in a check-up ¦ What to play: #71 ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #70= Left hand , What to play, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   the answer is there: Progressions | #70 ¦ What to play: #71 ¦ without Progressions | #70= Left hand , What to play
-0.00   with its notes: Progressions | #70 ¦ On the page: #17 ¦ What to play: #71 ¦ What counts: #18 ¦ words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #70= Left hand , On the page, What to play, What counts, words Beat, Bar, Half step, Sh
-0.00   everything by hand: Progressions | #70 ¦ What to play: #71 ¦ without Progressions | #70= Left hand , What to play
-0.00 “ii7-V7-Imaj7*2:rootless:8”
-    Progressions | #62
-    On the page: #33
-    What to play: #63
-    What the app plays: #51
-    Chord symbols: #4
-    ii7 V7 Imaj7: #5
-    What counts: #41
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
-0.00   waits: Progressions | #64 ¦ What to play: #65 ¦ What counts: #44 ¦ How it goes on: #11 ¦ without Progressions | #62, What to play, What the app plays, What counts
-0.00   in a check-up: Progressions | #62 | in a check-up ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #62, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   with its notes: On the page: #17 ¦ What counts: #18 ¦ words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without On the page, What counts, words Beat, Bar, Half step, Sh
-0.00 “ii7-V7-Imaj7*2:drop2:6”
-    Progressions | #74= The chord in both hands, its second note from the top an octave lower, close to the chord before. The app plays the root.
-    On the page: #33
-    What to play: #75= One chord for each symbol, on the beat, held until the next one. The chord in both hands, its second note from the top an octave lower, close to the chord before.
-    What the app plays: #51
-    Chord symbols: #4
-    ii7 V7 Imaj7: #5
-    What counts: #41
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
-0.00   waits: Progressions | #76= The chord in both hands, its second note from the top an octave lower, close to the chord before. No beat: take the time you need. ¦ What to play: #77= One chord for each symbol, as slowly as you like. The chord in both hands, its second note from the top an octave lower, close to the chord before. ¦ What counts: #44 ¦ How it goes on: #11 ¦ without Progressions | #74= The chord , What to play, What the app plays, What counts
-0.00   in a check-up: Progressions | #74 | in a check-up ¦ What to play: #75 ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #74= The chord , What to play, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   the answer is there: Progressions | #74 ¦ What to play: #75 ¦ without Progressions | #74= The chord , What to play
-0.00   with its notes: Progressions | #74 ¦ On the page: #17 ¦ What to play: #75 ¦ What counts: #18 ¦ words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #74= The chord , On the page, What to play, What counts, words Beat, Bar, Half step, Sh
-0.00   everything by hand: Progressions | #74 ¦ What to play: #75 ¦ without Progressions | #74= The chord , What to play
-0.00 “ii7-V7-Imaj7*2:fourths:8”
-    Progressions | #66
-    On the page: #33
-    What to play: #67
-    What the app plays: #51
-    Chord symbols: #4
-    ii7 V7 Imaj7: #5
-    What counts: #41
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
-0.00   waits: Progressions | #68 ¦ What to play: #69 ¦ What counts: #44 ¦ How it goes on: #11 ¦ without Progressions | #66, What to play, What the app plays, What counts
-0.00   in a check-up: Progressions | #66 | in a check-up ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #66, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   with its notes: On the page: #17 ¦ What counts: #18 ¦ words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without On the page, What counts, words Beat, Bar, Half step, Sh
-0.00 “ii7-V7-Imaj7*2:spread:8”
-    Progressions | #70
-    On the page: #33
-    What to play: #71
-    What the app plays: #51
-    Chord symbols: #4
-    ii7 V7 Imaj7: #5
-    What counts: #41
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
-0.00   waits: Progressions | #72 ¦ What to play: #73 ¦ What counts: #44 ¦ How it goes on: #11 ¦ without Progressions | #70, What to play, What the app plays, What counts
-0.00   in a check-up: Progressions | #70 | in a check-up ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #70, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   with its notes: On the page: #17 ¦ What counts: #18 ¦ words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without On the page, What counts, words Beat, Bar, Half step, Sh
-0.00 “ii7-V7-Imaj7*2:upper:6”
-    Progressions | #78= Left hand third and seventh, right hand a triad of another root, as D over C7, close to the chord before. The small line under the symbol names it. The app plays the root.
-    On the page: #33
-    What to play: #79= One chord for each symbol, on the beat, held until the next one. Left hand third and seventh, right hand a triad of another root, as D over C7, close to the chord before. The small line under the symbol names it.
-    What the app plays: #51
-    Chord symbols: #4
-    ii7 V7 Imaj7: #5
-    What counts: #41
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
-0.00   waits: Progressions | #80= Left hand third and seventh, right hand a triad of another root, as D over C7, close to the chord before. The small line under the symbol names it. No beat: take the time you need. ¦ What to play: #81= One chord for each symbol, as slowly as you like. Left hand third and seventh, right hand a triad of another root, as D over C7, close to the chord before. The small line under the symbol names it. ¦ What counts: #44 ¦ How it goes on: #11 ¦ without Progressions | #78= Left hand , What to play, What the app plays, What counts
-0.00   in a check-up: Progressions | #78 | in a check-up ¦ What to play: #79 ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #78= Left hand , What to play, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   the answer is there: Progressions | #78 ¦ What to play: #79 ¦ without Progressions | #78= Left hand , What to play
-0.00   with its notes: Progressions | #78 ¦ On the page: #17 ¦ What to play: #79 ¦ What counts: #18 ¦ words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #78= Left hand , On the page, What to play, What counts, words Beat, Bar, Half step, Sh
-0.00   everything by hand: Progressions | #78 ¦ What to play: #79 ¦ without Progressions | #78= Left hand , What to play
-0.00 “ii7-V7-Imaj7*2:drop2:8”
+    Chord symbols: #5
+    I: #6
+    What counts: #70= The right keys, each chord in the position nearest to the one before, of two equally near the one against the bass, the first one in any position unless a note is named under its symbol, on the beat, and held for their full length. In a chord a note may be doubled in another octave. What you play in another octave is drawn where you played it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
+0.00   waits: Progressions | #71= Left hand root and fifth, right hand third and root, close to the chord before. No beat: take the time you need. ¦ On the page: #10 ¦ What to play: #72= One chord for each symbol, as slowly as you like. Left hand root and fifth, right hand third and root, close to the chord before. After the last round the home chord closes it. ¦ What counts: #73= The right keys, each chord in the position nearest to the one before, of two equally near the one against the bass, the first one in any position unless a note is named under its symbol; not when they come, nor how long you hold them. In a chord a note may be doubled in another octave. What you play in another octave is drawn where you played it. A wrong key turns red and shows the notes of its chord, and you go on looking. The result is the share of the chords that you found without a wrong key. ¦ How it goes on: #13 ¦ without Progressions | #68= Left hand , On the page, What to play, What the app plays, What counts
+0.00   in a check-up: Progressions | #68 | in a check-up ¦ What to play: #69 ¦ What counts: #70 ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #68= Left hand , What to play, Chord symbols, I, What counts, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Progressions | #68 ¦ What to play: #69 ¦ What counts: #70 ¦ without Progressions | #68= Left hand , What to play, What counts
+0.00   with its notes: Progressions | #68 ¦ On the page: #20 ¦ What to play: #69 ¦ What counts: #21 ¦ words Beat, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #68= Left hand , On the page, What to play, What counts, words Beat, Bar, Half step, Sh
+0.00   everything by hand: Progressions | #68 ¦ What to play: #69 ¦ What counts: #70 ¦ without Progressions | #68= Left hand , What to play, What counts
+0.00 “ii7-V7-Imaj7*2:left:6”
+    Progressions | #74= Left hand: the whole chord, close to the one before. The app plays the root.
+    On the page: #75= Chord symbols over empty bars. Only the first chord is written out, to show where to begin. The first chord of an exercise stands on its root, E G B for Em, whatever was played before. Where it is to begin on another of its notes, that stands under its symbol: “left hand from B up” is B E G. The right notes of a bar appear when the next one begins.
+    What to play: #76= One chord for each symbol, on the beat, held until the next one. Left hand: the whole chord, close to the one before. After the last round the home chord closes it.
+    What the app plays: #77= The root of each chord, low and at the beginning of the bar, because your hands leave it out or may have another note at the bottom. You do not play it.
+    Chord symbols: #51
+    In C major: #78= I is the chord C: C E G. The hand may have it as C E G, as E G C or as G C E. C G Am F, I V vi IV, each in the position nearest to the one before: C E G, B D G, C E A, C F A. With E as the lowest note of all it is C/E, in figures I⁶, here I/3; with G it is C/G, I⁶₄, here I/5. The symbol stays C in the left hand, because the root under it is left to a bass.
+    From chord to chord: #79= Notes that two chords share stay where they are, the others go to the nearest ones: C E G, then B D G. Where no note is shared, the hand goes against the bass: from F A C to D G B, down while the bass goes up. Up with it, as G B D, the notes would run in octaves and fifths beside it. So it does where two positions are equally near, too; where the bass leaps then, the hand goes down after a seventh, and otherwise both are right. The bass is the lowest note of each symbol, whoever plays it. From G to Am in C major or A minor, V to vi or ♭VII to i, both are right: after B D G both C E A and A C E. The B leads up to C. Between two major chords a half step apart, as E and F, and after a diminished chord a half step below, only the nearest one is right.
+    ii7 V7 Imaj7: #6
+    What counts: #70
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
+0.00   waits: Progressions | #80= Left hand: the whole chord, close to the one before. No beat: take the time you need. ¦ On the page: #75 ¦ What to play: #81= One chord for each symbol, as slowly as you like. Left hand: the whole chord, close to the one before. After the last round the home chord closes it. ¦ In C major: #78 ¦ From chord to chord: #79 ¦ What counts: #73 ¦ How it goes on: #13 ¦ without Progressions | #74= Left hand, On the page, What to play, What the app plays, In C major, From chord to chord, What counts
+0.00   in a check-up: Progressions | #74 | in a check-up ¦ On the page: #75 ¦ What to play: #76 ¦ What the app plays: #77 ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #74= Left hand, On the page, What to play, What the app plays, Chord symbols, In C major, From chord to chord, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Progressions | #74 ¦ On the page: #75 ¦ What to play: #76 ¦ What the app plays: #77 ¦ In C major: #78 ¦ From chord to chord: #79 ¦ without Progressions | #74= Left hand, On the page, What to play, What the app plays, In C major, From chord to chord
+0.00   with its notes: Progressions | #74 ¦ On the page: #20 ¦ What to play: #76 ¦ What the app plays: #77 ¦ In C major: #78 ¦ From chord to chord: #79 ¦ What counts: #21 ¦ without Progressions | #74= Left hand, On the page, What to play, What the app plays, In C major, From chord to chord, What counts
+0.00   everything by hand: Progressions | #74 ¦ On the page: #75 ¦ What to play: #76 ¦ What the app plays: #77 ¦ In C major: #78 ¦ From chord to chord: #79 ¦ without Progressions | #74= Left hand, On the page, What to play, What the app plays, In C major, From chord to chord
+0.00 “ii7-V7-Imaj7*2:left:7”
     Progressions | #74
-    On the page: #33
-    What to play: #75
-    What the app plays: #51
-    Chord symbols: #4
-    ii7 V7 Imaj7: #5
-    What counts: #41
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
-0.00   waits: Progressions | #76 ¦ What to play: #77 ¦ What counts: #44 ¦ How it goes on: #11 ¦ without Progressions | #74, What to play, What the app plays, What counts
-0.00   in a check-up: Progressions | #74 | in a check-up ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #74, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   with its notes: On the page: #17 ¦ What counts: #18 ¦ words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without On the page, What counts, words Beat, Bar, Half step, Sh
+    On the page: #75
+    What to play: #76
+    What the app plays: #77
+    Chord symbols: #51
+    In C major: #78
+    From chord to chord: #79
+    ii7 V7 Imaj7: #6
+    What counts: #70
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
+0.00   waits: Progressions | #80 ¦ What to play: #81 ¦ What counts: #73 ¦ How it goes on: #13 ¦ without Progressions | #74, What to play, What the app plays, What counts
+0.00   in a check-up: Progressions | #74 | in a check-up ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #74, Chord symbols, In C major, From chord to chord, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   with its notes: On the page: #20 ¦ What counts: #21 ¦ without On the page, What counts
+0.00 “I*2:ballad:8”
+    Progressions: Ballad: root, fifth, octave | #82= The left hand plays root, fifth and octave one after the other, the right hand holds the chord; no drums. Keep the bass note low, and near the one before.
+    On the page: #61
+    The rhythm: #83= The left hand plays root, fifth and octave one after the other, the right hand holds the chord; no drums. Count along: 1 and 2 and 3 and 4 and.
+    Where the bass note lies: #4
+    What the app plays: Only the metronome.
+    Chord symbols: #5
+    What counts: #63
+    What helps: #64
+    From easy to hard: #65
+    words Bar, Quarter, eighth, sixteenth, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression
+0.00   waits: Progressions: Ballad: root, fifth, octave | #82 ¦ The rhythm: #83 ¦ without Progressions, The rhythm, What the app plays
+0.00   in a check-up: Progressions: Ballad: root, fifth, octave | #82 | in a check-up ¦ In a check-up: #16 ¦ words  ¦ without Progressions, The rhythm, Chord symbols, What helps, From easy to hard, words Bar, Quarter, eighth, si
+0.00   the answer is there: Progressions: Ballad: root, fifth, octave | #82 ¦ The rhythm: #83 ¦ without Progressions, The rhythm
+0.00   with its notes: Progressions: Ballad: root, fifth, octave | #84= The left hand plays root, fifth and octave one after the other, the right hand holds the chord; no drums. ¦ On the page: #20 ¦ The rhythm: #83 ¦ What counts: #67 ¦ without Progressions, On the page, The rhythm, Where the bass note lies, What counts
+0.00   everything by hand: Progressions: Ballad: root, fifth, octave | #82 ¦ The rhythm: #83 ¦ without Progressions, The rhythm
+0.00 “ii7-V7-Imaj7*2:shell:6”
+    Progressions | #85= Left hand: root and seventh, or root and third, close to the chord before. The small line under the symbol says which. C6 has its sixth in place of the seventh, Csus4 its fourth in place of the third.
+    On the page: #40
+    What to play: #86= One chord for each symbol, on the beat, held until the next one. Left hand: root and seventh, or root and third, close to the chord before. The small line under the symbol says which. C6 has its sixth in place of the seventh, Csus4 its fourth in place of the third. After the last round the home chord closes it.
+    What the app plays: Only the metronome.
+    Chord symbols: #5
+    ii7 V7 Imaj7: #6
+    What counts: #70
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
+0.00   waits: Progressions | #87= Left hand: root and seventh, or root and third, close to the chord before. The small line under the symbol says which. C6 has its sixth in place of the seventh, Csus4 its fourth in place of the third. No beat: take the time you need. ¦ What to play: #88= One chord for each symbol, as slowly as you like. Left hand: root and seventh, or root and third, close to the chord before. The small line under the symbol says which. C6 has its sixth in place of the seventh, Csus4 its fourth in place of the third. After the last round the home chord closes it. ¦ What counts: #73 ¦ How it goes on: #13 ¦ without Progressions | #85= Left hand, What to play, What the app plays, What counts
+0.00   in a check-up: Progressions | #85 | in a check-up ¦ What to play: #86 ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #85= Left hand, What to play, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Progressions | #85 ¦ What to play: #86 ¦ without Progressions | #85= Left hand, What to play
+0.00   with its notes: Progressions | #85 ¦ On the page: #20 ¦ What to play: #86 ¦ What counts: #21 ¦ words Beat, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #85= Left hand, On the page, What to play, What counts, words Beat, Bar, Half step, Sh
+0.00   everything by hand: Progressions | #85 ¦ What to play: #86 ¦ without Progressions | #85= Left hand, What to play
+0.00 “I*2-IV*2:open:7”
+    Progressions | #68
+    On the page: #40
+    What to play: #69
+    What the app plays: Only the metronome.
+    Chord symbols: #5
+    I IV: #6
+    What counts: #70
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
+0.00   waits: Progressions | #71 ¦ What to play: #72 ¦ What counts: #73 ¦ How it goes on: #13 ¦ without Progressions | #68, What to play, What the app plays, What counts
+0.00   in a check-up: Progressions | #68 | in a check-up ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #68, Chord symbols, I IV, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   with its notes: On the page: #20 ¦ What counts: #21 ¦ words Beat, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without On the page, What counts, words Beat, Bar, Half step, Sh
+0.00 “i*2:halves:22”
+    Progressions: Chords on 1 and 3 | #60
+    On the page: #61
+    The rhythm: #62
+    Where the bass note lies: #4
+    What the app plays: The drums.
+    Chord symbols: #5
+    What counts: #63
+    What helps: #64
+    From easy to hard: #65
+    words Beat, Bar, Quarter, eighth, sixteenth, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression
+0.00   waits: without What the app plays
+0.00   in a check-up: Progressions: Chords on 1 and 3 | #60 | in a check-up ¦ In a check-up: #16 ¦ words  ¦ without Progressions, The rhythm, Chord symbols, What helps, From easy to hard, words Beat, Bar, Quarter, eigh
+0.00   with its notes: Progressions: Chords on 1 and 3 | #66 ¦ On the page: #20 ¦ What counts: #67 ¦ without Progressions, On the page, Where the bass note lies, What counts
+0.00 “I*2:eighths:8”
+    Progressions: Rock: all eighths | #89= The right hand has the chord on each eighth, the left hand the bass note on 1 and 3. Keep the bass note low, and near the one before.
+    On the page: #61
+    The rhythm: #90= The right hand has the chord on each eighth, the left hand the bass note on 1 and 3. Count along: 1 and 2 and 3 and 4 and.
+    Where the bass note lies: #4
+    What the app plays: The drums.
+    Chord symbols: #5
+    What counts: #63
+    What helps: #64
+    From easy to hard: #65
+    words Bar, Quarter, eighth, sixteenth, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression
+0.00   waits: Progressions: Rock: all eighths | #89 ¦ The rhythm: #90 ¦ without Progressions, The rhythm, What the app plays
+0.00   in a check-up: Progressions: Rock: all eighths | #89 | in a check-up ¦ In a check-up: #16 ¦ words  ¦ without Progressions, The rhythm, Chord symbols, What helps, From easy to hard, words Bar, Quarter, eighth, si
+0.00   the answer is there: Progressions: Rock: all eighths | #89 ¦ The rhythm: #90 ¦ without Progressions, The rhythm
+0.00   with its notes: Progressions: Rock: all eighths | #91= The right hand has the chord on each eighth, the left hand the bass note on 1 and 3. ¦ On the page: #20 ¦ The rhythm: #90 ¦ What counts: #67 ¦ without Progressions, On the page, The rhythm, Where the bass note lies, What counts
+0.00   everything by hand: Progressions: Rock: all eighths | #89 ¦ The rhythm: #90 ¦ without Progressions, The rhythm
+0.00 “ii7-V7-Imaj7*2:guide:6”
+    Progressions | #92= Left hand the root, right hand third and seventh, close to the ones before. C6 has its sixth in place of the seventh, Csus4 its fourth in place of the third. Keep the bass note low, and near the one before.
+    On the page: #40
+    What to play: #93= One chord for each symbol, on the beat, held until the next one. Left hand the root, right hand third and seventh, close to the ones before. C6 has its sixth in place of the seventh, Csus4 its fourth in place of the third. After the last round the home chord closes it.
+    Where the bass note lies: #4
+    What the app plays: Only the metronome.
+    Chord symbols: #5
+    ii7 V7 Imaj7: #6
+    What counts: #54
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
+0.00   waits: Progressions | #94= Left hand the root, right hand third and seventh, close to the ones before. C6 has its sixth in place of the seventh, Csus4 its fourth in place of the third. Keep the bass note low, and near the one before. No beat: take the time you need. ¦ What to play: #95= One chord for each symbol, as slowly as you like. Left hand the root, right hand third and seventh, close to the ones before. C6 has its sixth in place of the seventh, Csus4 its fourth in place of the third. After the last round the home chord closes it. ¦ What counts: #58 ¦ How it goes on: #13 ¦ without Progressions | #92= Left hand , What to play, What the app plays, What counts
+0.00   in a check-up: Progressions | #92 | in a check-up ¦ What to play: #93 ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #92= Left hand , What to play, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Progressions | #92 ¦ What to play: #93 ¦ without Progressions | #92= Left hand , What to play
+0.00   with its notes: Progressions | #96= Left hand the root, right hand third and seventh, close to the ones before. C6 has its sixth in place of the seventh, Csus4 its fourth in place of the third. ¦ On the page: #20 ¦ What to play: #93 ¦ What counts: #21 ¦ words Beat, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #92= Left hand , On the page, What to play, Where the bass note lies, What counts, words Beat, Bar, Half step, Sh
+0.00   everything by hand: Progressions | #92 ¦ What to play: #93 ¦ without Progressions | #92= Left hand , What to play
+0.00 “i*2:ballad:22”
+    Progressions: Ballad: root, fifth, octave | #82
+    On the page: #61
+    The rhythm: #83
+    Where the bass note lies: #4
+    What the app plays: Only the metronome.
+    Chord symbols: #5
+    What counts: #63
+    What helps: #64
+    From easy to hard: #65
+    words Bar, Quarter, eighth, sixteenth, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression
+0.00   waits: without What the app plays
+0.00   in a check-up: Progressions: Ballad: root, fifth, octave | #82 | in a check-up ¦ In a check-up: #16 ¦ words  ¦ without Progressions, The rhythm, Chord symbols, What helps, From easy to hard, words Bar, Quarter, eighth, si
+0.00   with its notes: Progressions: Ballad: root, fifth, octave | #84 ¦ On the page: #20 ¦ What counts: #67 ¦ without Progressions, On the page, Where the bass note lies, What counts
+0.00 “ii7-V7-Imaj7*2:shell:8”
+    Progressions | #85
+    On the page: #40
+    What to play: #86
+    What the app plays: Only the metronome.
+    Chord symbols: #5
+    ii7 V7 Imaj7: #6
+    What counts: #70
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
+0.00   waits: Progressions | #87 ¦ What to play: #88 ¦ What counts: #73 ¦ How it goes on: #13 ¦ without Progressions | #85, What to play, What the app plays, What counts
+0.00   in a check-up: Progressions | #85 | in a check-up ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #85, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   with its notes: On the page: #20 ¦ What counts: #21 ¦ words Beat, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without On the page, What counts, words Beat, Bar, Half step, Sh
+0.00 “I*2:push:9”
+    Progressions: Rock: 1 and the and after 2 | #97= Both hands on 1, then half a beat before 3, and held. Keep the bass note low, and near the one before.
+    On the page: #61
+    The rhythm: #98= Both hands on 1, then half a beat before 3, and held. Count along: 1 and 2 and 3 and 4 and.
+    Where the bass note lies: #4
+    What the app plays: The drums.
+    Chord symbols: #5
+    What counts: #63
+    What helps: #64
+    From easy to hard: #65
+    words Beat, Bar, Quarter, eighth, sixteenth, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression
+0.00   waits: Progressions: Rock: 1 and the and after 2 | #97 ¦ The rhythm: #98 ¦ without Progressions, The rhythm, What the app plays
+0.00   in a check-up: Progressions: Rock: 1 and the and after 2 | #97 | in a check-up ¦ In a check-up: #16 ¦ words  ¦ without Progressions, The rhythm, Chord symbols, What helps, From easy to hard, words Beat, Bar, Quarter, eigh
+0.00   the answer is there: Progressions: Rock: 1 and the and after 2 | #97 ¦ The rhythm: #98 ¦ without Progressions, The rhythm
+0.00   with its notes: Progressions: Rock: 1 and the and after 2 | #99= Both hands on 1, then half a beat before 3, and held. ¦ On the page: #20 ¦ The rhythm: #98 ¦ What counts: #67 ¦ without Progressions, On the page, The rhythm, Where the bass note lies, What counts
+0.00   everything by hand: Progressions: Rock: 1 and the and after 2 | #97 ¦ The rhythm: #98 ¦ without Progressions, The rhythm
+0.00 “I*2:rolling:8”
+    Progressions: Broken sixteenths | #100= The right hand plays the notes of the chord one after the other, four to a beat, the left hand the bass note on 1 and 3; no drums. Keep the bass note low, and near the one before.
+    On the page: #61
+    The rhythm: #101= The right hand plays the notes of the chord one after the other, four to a beat, the left hand the bass note on 1 and 3; no drums. Count along: 1 e and a 2 e and a 3 e and a 4 e and a.
+    Where the bass note lies: #4
+    What the app plays: Only the metronome.
+    Chord symbols: #5
+    What counts: #63
+    What helps: #64
+    From easy to hard: #65
+    words Beat, Bar, Quarter, eighth, sixteenth, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression
+0.00   waits: Progressions: Broken sixteenths | #100 ¦ The rhythm: #101 ¦ without Progressions, The rhythm, What the app plays
+0.00   in a check-up: Progressions: Broken sixteenths | #100 | in a check-up ¦ In a check-up: #16 ¦ words  ¦ without Progressions, The rhythm, Chord symbols, What helps, From easy to hard, words Beat, Bar, Quarter, eigh
+0.00   the answer is there: Progressions: Broken sixteenths | #100 ¦ The rhythm: #101 ¦ without Progressions, The rhythm
+0.00   with its notes: Progressions: Broken sixteenths | #102= The right hand plays the notes of the chord one after the other, four to a beat, the left hand the bass note on 1 and 3; no drums. ¦ On the page: #20 ¦ The rhythm: #101 ¦ What counts: #67 ¦ without Progressions, On the page, The rhythm, Where the bass note lies, What counts
+0.00   everything by hand: Progressions: Broken sixteenths | #100 ¦ The rhythm: #101 ¦ without Progressions, The rhythm
+0.00 “ii7-V7-Imaj7*2:guide:8”
+    Progressions | #92
+    On the page: #40
+    What to play: #93
+    Where the bass note lies: #4
+    What the app plays: Only the metronome.
+    Chord symbols: #5
+    ii7 V7 Imaj7: #6
+    What counts: #54
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
+0.00   waits: Progressions | #94 ¦ What to play: #95 ¦ What counts: #58 ¦ How it goes on: #13 ¦ without Progressions | #92, What to play, What the app plays, What counts
+0.00   in a check-up: Progressions | #92 | in a check-up ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #92, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   with its notes: Progressions | #96 ¦ On the page: #20 ¦ What counts: #21 ¦ words Beat, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #92, On the page, Where the bass note lies, What counts, words Beat, Bar, Half step, Sh
+0.00 “I*2:waltz:9”
+    Progressions: Waltz | #103= The left hand has the bass note on 1, the right hand the chord on 2 and 3. Keep the bass note low, and near the one before.
+    On the page: #61
+    The rhythm: #104= The left hand has the bass note on 1, the right hand the chord on 2 and 3. Count along: 1 and 2 and 3 and.
+    Where the bass note lies: #4
+    What the app plays: The drums.
+    Chord symbols: #5
+    What counts: #63
+    What helps: #64
+    From easy to hard: #65
+    words Bar, Quarter, eighth, sixteenth, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression
+0.00   waits: Progressions: Waltz | #103 ¦ The rhythm: #104 ¦ without Progressions, The rhythm, What the app plays
+0.00   in a check-up: Progressions: Waltz | #103 | in a check-up ¦ In a check-up: #16 ¦ words  ¦ without Progressions, The rhythm, Chord symbols, What helps, From easy to hard, words Bar, Quarter, eighth, si
+0.00   the answer is there: Progressions: Waltz | #103 ¦ The rhythm: #104 ¦ without Progressions, The rhythm
+0.00   with its notes: Progressions: Waltz | #105= The left hand has the bass note on 1, the right hand the chord on 2 and 3. ¦ On the page: #20 ¦ The rhythm: #104 ¦ What counts: #67 ¦ without Progressions, On the page, The rhythm, Where the bass note lies, What counts
+0.00   everything by hand: Progressions: Waltz | #103 ¦ The rhythm: #104 ¦ without Progressions, The rhythm
+0.00 “ii7-V7-Imaj7*2:rootless:6”
+    Progressions | #106= Left hand: third, fifth, seventh and ninth, F A C E for Dm7, close to the chord before. On a dominant chord the 13 takes the place of the fifth, B E F A for G7; before a minor chord whose root lies a fifth below they are ♭9 and ♭13, B E♭ F A♭. With a ♭9 in the symbol the fifth stays, B D F A♭; other books play a 13 or ♭13 for it. The ninth lies a whole step above the root, also where the key has another note: Em7 in C major has F♯. ø and dim7 chords have their root in place of the ninth, C6 its sixth in place of the seventh. The app plays the root.
+    On the page: #40
+    What to play: #107= One chord for each symbol, on the beat, held until the next one. Left hand: third, fifth, seventh and ninth, F A C E for Dm7, close to the chord before. On a dominant chord the 13 takes the place of the fifth, B E F A for G7; before a minor chord whose root lies a fifth below they are ♭9 and ♭13, B E♭ F A♭. With a ♭9 in the symbol the fifth stays, B D F A♭; other books play a 13 or ♭13 for it. The ninth lies a whole step above the root, also where the key has another note: Em7 in C major has F♯. ø and dim7 chords have their root in place of the ninth, C6 its sixth in place of the seventh. After the last round the home chord closes it.
+    What the app plays: #77
+    Chord symbols: #5
+    ii7 V7 Imaj7: #6
+    What counts: #70
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad, Dominant
+0.00   waits: Progressions | #108= Left hand: third, fifth, seventh and ninth, F A C E for Dm7, close to the chord before. On a dominant chord the 13 takes the place of the fifth, B E F A for G7; before a minor chord whose root lies a fifth below they are ♭9 and ♭13, B E♭ F A♭. With a ♭9 in the symbol the fifth stays, B D F A♭; other books play a 13 or ♭13 for it. The ninth lies a whole step above the root, also where the key has another note: Em7 in C major has F♯. ø and dim7 chords have their root in place of the ninth, C6 its sixth in place of the seventh. No beat: take the time you need. ¦ What to play: #109= One chord for each symbol, as slowly as you like. Left hand: third, fifth, seventh and ninth, F A C E for Dm7, close to the chord before. On a dominant chord the 13 takes the place of the fifth, B E F A for G7; before a minor chord whose root lies a fifth below they are ♭9 and ♭13, B E♭ F A♭. With a ♭9 in the symbol the fifth stays, B D F A♭; other books play a 13 or ♭13 for it. The ninth lies a whole step above the root, also where the key has another note: Em7 in C major has F♯. ø and dim7 chords have their root in place of the ninth, C6 its sixth in place of the seventh. After the last round the home chord closes it. ¦ What counts: #73 ¦ How it goes on: #13 ¦ without Progressions | #106= Left hand, What to play, What the app plays, What counts
+0.00   in a check-up: Progressions | #106 | in a check-up ¦ What to play: #107 ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #106= Left hand, What to play, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Progressions | #106 ¦ What to play: #107 ¦ without Progressions | #106= Left hand, What to play
+0.00   with its notes: Progressions | #106 ¦ On the page: #20 ¦ What to play: #107 ¦ What counts: #21 ¦ words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad, Dominant ¦ without Progressions | #106= Left hand, On the page, What to play, What counts, words Beat, Bar, Half step, Sh
+0.00   everything by hand: Progressions | #106 ¦ What to play: #107 ¦ without Progressions | #106= Left hand, What to play
+0.00 “I*2:country:8”
+    Progressions: Country: bass and chord in turn | #110= The left hand has the bass note on 1 and the fifth on 3, the right hand the chord on 2 and 4, short. Keep the bass note low, and near the one before.
+    On the page: #61
+    The rhythm: #111= The left hand has the bass note on 1 and the fifth on 3, the right hand the chord on 2 and 4, short. Count along: 1 and 2 and 3 and 4 and.
+    Where the bass note lies: #4
+    What the app plays: The drums.
+    Chord symbols: #5
+    What counts: #112= All notes of each chord, in any octave, and the bass note, low and near the one before, in the rhythm of the style. The same chord at another moment is wrong. The notes with a dot are short: let go at once. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. What you play in another octave is drawn where you played it.
+    What helps: #64
+    From easy to hard: #65
+    words Bar, Quarter, eighth, sixteenth, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression
+0.00   waits: Progressions: Country: bass and chord in turn | #110 ¦ The rhythm: #111 ¦ What counts: #112 ¦ without Progressions, The rhythm, What the app plays, What counts
+0.00   in a check-up: Progressions: Country: bass and chord in turn | #110 | in a check-up ¦ What counts: #112 ¦ In a check-up: #16 ¦ words  ¦ without Progressions, The rhythm, Chord symbols, What counts, What helps, From easy to hard, words Bar, Quarter, eighth, si
+0.00   the answer is there: Progressions: Country: bass and chord in turn | #110 ¦ The rhythm: #111 ¦ What counts: #112 ¦ without Progressions, The rhythm, What counts
+0.00   with its notes: Progressions: Country: bass and chord in turn | #113= The left hand has the bass note on 1 and the fifth on 3, the right hand the chord on 2 and 4, short. ¦ On the page: #20 ¦ The rhythm: #111 ¦ What counts: #114= All notes of each chord, in the written octave, and the bass note, in the rhythm of the style. The same chord at another moment is wrong. The notes with a dot are short: let go at once. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. ¦ without Progressions, On the page, The rhythm, Where the bass note lies, What counts
+0.00   everything by hand: Progressions: Country: bass and chord in turn | #110 ¦ The rhythm: #111 ¦ What counts: #112 ¦ without Progressions, The rhythm, What counts
+0.00 “I*2:reggae:9”
+    Progressions: Reggae: between the beats | #115= The right hand has the chord half a beat after each beat, short (counted twice as fast, on 2 and 4); the app plays the bass.
+    On the page: #61
+    The rhythm: #116= The right hand has the chord half a beat after each beat, short (counted twice as fast, on 2 and 4); the app plays the bass. Count along: 1 and 2 and 3 and 4 and.
+    What the app plays: #117= The bass and the drums. If you like, play bass notes with the left hand, below C3: they do not count.
+    Chord symbols: #5
+    What counts: #118= All notes of each chord, in any octave, and the bass note, in the rhythm of the style. The same chord at another moment is wrong. The notes with a dot are short: let go at once. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. What you play in another octave is drawn where you played it.
+    What helps: #64
+    From easy to hard: #65
+    words Beat, Bar, Quarter, eighth, sixteenth, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression
+0.00   waits: Progressions: Reggae: between the beats | #115 ¦ The rhythm: #116 ¦ What counts: #118 ¦ without Progressions, The rhythm, What the app plays, What counts
+0.00   in a check-up: Progressions: Reggae: between the beats | #115 | in a check-up ¦ What the app plays: #117 ¦ What counts: #118 ¦ In a check-up: #16 ¦ words  ¦ without Progressions, The rhythm, What the app plays, Chord symbols, What counts, What helps, From easy to hard, words Beat, Bar, Quarter, eigh
+0.00   the answer is there: Progressions: Reggae: between the beats | #115 ¦ The rhythm: #116 ¦ What the app plays: #117 ¦ What counts: #118 ¦ without Progressions, The rhythm, What the app plays, What counts
+0.00   with its notes: Progressions: Reggae: between the beats | #115 ¦ On the page: #20 ¦ The rhythm: #116 ¦ What the app plays: #117 ¦ What counts: #114 ¦ without Progressions, On the page, The rhythm, What the app plays, What counts
+0.00   everything by hand: Progressions: Reggae: between the beats | #115 ¦ The rhythm: #116 ¦ What the app plays: #117 ¦ What counts: #118 ¦ without Progressions, The rhythm, What the app plays, What counts
+0.00 “ii7-V7-Imaj7*2:fourths:6”
+    Progressions | #119= Left hand: three notes about a fourth apart, close to the chord before. The small line under the symbol says which. The app plays the root.
+    On the page: #40
+    What to play: #120= One chord for each symbol, on the beat, held until the next one. Left hand: three notes about a fourth apart, close to the chord before. The small line under the symbol says which. After the last round the home chord closes it.
+    What the app plays: #77
+    Chord symbols: #5
+    ii7 V7 Imaj7: #6
+    What counts: #70
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
+0.00   waits: Progressions | #121= Left hand: three notes about a fourth apart, close to the chord before. The small line under the symbol says which. No beat: take the time you need. ¦ What to play: #122= One chord for each symbol, as slowly as you like. Left hand: three notes about a fourth apart, close to the chord before. The small line under the symbol says which. After the last round the home chord closes it. ¦ What counts: #73 ¦ How it goes on: #13 ¦ without Progressions | #119= Left hand, What to play, What the app plays, What counts
+0.00   in a check-up: Progressions | #119 | in a check-up ¦ What to play: #120 ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #119= Left hand, What to play, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Progressions | #119 ¦ What to play: #120 ¦ without Progressions | #119= Left hand, What to play
+0.00   with its notes: Progressions | #119 ¦ On the page: #20 ¦ What to play: #120 ¦ What counts: #21 ¦ words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #119= Left hand, On the page, What to play, What counts, words Beat, Bar, Half step, Sh
+0.00   everything by hand: Progressions | #119 ¦ What to play: #120 ¦ without Progressions | #119= Left hand, What to play
+0.00 “ii7-V7-Imaj7*2:spread:6”
+    Progressions | #123= Left hand third and seventh, right hand ninth and fifth, close to the chord before. On a dominant chord the 13 takes the place of the fifth, unless the symbol has a ♭9; before a minor chord whose root lies a fifth below they are ♭9 and ♭13. ø and dim7 chords have their root in place of the ninth. The app plays the root.
+    On the page: #40
+    What to play: #124= One chord for each symbol, on the beat, held until the next one. Left hand third and seventh, right hand ninth and fifth, close to the chord before. On a dominant chord the 13 takes the place of the fifth, unless the symbol has a ♭9; before a minor chord whose root lies a fifth below they are ♭9 and ♭13. ø and dim7 chords have their root in place of the ninth. After the last round the home chord closes it.
+    What the app plays: #77
+    Chord symbols: #5
+    ii7 V7 Imaj7: #6
+    What counts: #70
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad, Dominant
+0.00   waits: Progressions | #125= Left hand third and seventh, right hand ninth and fifth, close to the chord before. On a dominant chord the 13 takes the place of the fifth, unless the symbol has a ♭9; before a minor chord whose root lies a fifth below they are ♭9 and ♭13. ø and dim7 chords have their root in place of the ninth. No beat: take the time you need. ¦ What to play: #126= One chord for each symbol, as slowly as you like. Left hand third and seventh, right hand ninth and fifth, close to the chord before. On a dominant chord the 13 takes the place of the fifth, unless the symbol has a ♭9; before a minor chord whose root lies a fifth below they are ♭9 and ♭13. ø and dim7 chords have their root in place of the ninth. After the last round the home chord closes it. ¦ What counts: #73 ¦ How it goes on: #13 ¦ without Progressions | #123= Left hand, What to play, What the app plays, What counts
+0.00   in a check-up: Progressions | #123 | in a check-up ¦ What to play: #124 ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #123= Left hand, What to play, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Progressions | #123 ¦ What to play: #124 ¦ without Progressions | #123= Left hand, What to play
+0.00   with its notes: Progressions | #123 ¦ On the page: #20 ¦ What to play: #124 ¦ What counts: #21 ¦ words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad, Dominant ¦ without Progressions | #123= Left hand, On the page, What to play, What counts, words Beat, Bar, Half step, Sh
+0.00   everything by hand: Progressions | #123 ¦ What to play: #124 ¦ without Progressions | #123= Left hand, What to play
+0.00 “ii7-V7-Imaj7*2:rootless:8”
+    Progressions | #106
+    On the page: #40
+    What to play: #107
+    What the app plays: #77
+    Chord symbols: #5
+    ii7 V7 Imaj7: #6
+    What counts: #70
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad, Dominant
+0.00   waits: Progressions | #108 ¦ What to play: #109 ¦ What counts: #73 ¦ How it goes on: #13 ¦ without Progressions | #106, What to play, What the app plays, What counts
+0.00   in a check-up: Progressions | #106 | in a check-up ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #106, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   with its notes: On the page: #20 ¦ What counts: #21 ¦ words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad, Dominant ¦ without On the page, What counts, words Beat, Bar, Half step, Sh
+0.00 “ii7-V7-Imaj7*2:swing:6”
+    Progressions: Swing: 1 and the and after 2 | #127= The right hand has third and seventh on 1 and late after 2, swung; the app walks in the bass. A chord of three notes has its fifth in place of the seventh.
+    On the page: #61
+    The rhythm: #128= The right hand has third and seventh on 1 and late after 2, swung; the app walks in the bass. A chord of three notes has its fifth in place of the seventh. Count along: 1 and 2 and 3 and 4 and.
+    What the app plays: #117
+    Chord symbols: #5
+    “Swing” over the music: #129= Of two eighths, or of two sixteenths where it says 16ths, play the first one longer: about 2 : 1 at slow tempos, closer to even at fast ones. Players differ much in it. Above 140 beats a minute even ones are right, too.
+    What counts: #130= Third and seventh of each chord, in any octave, and the bass note, in the rhythm of the style. The same chord at another moment is wrong. How long you hold them does not count, so you may use the pedal. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. What you play in another octave is drawn where you played it.
+    What helps: #64
+    From easy to hard: #65
+    words Bar, Quarter, eighth, sixteenth, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression
+0.00   waits: Progressions: Swing: 1 and the and after 2 | #127 ¦ The rhythm: #128 ¦ “Swing” over the music: #129 ¦ What counts: #130 ¦ without Progressions, The rhythm, What the app plays, “Swing” over the music, What counts
+0.00   in a check-up: Progressions: Swing: 1 and the and after 2 | #127 | in a check-up ¦ What counts: #130 ¦ In a check-up: #16 ¦ words  ¦ without Progressions, The rhythm, Chord symbols, “Swing” over the music, What counts, What helps, From easy to hard, words Bar, Quarter, eighth, si
+0.00   the answer is there: Progressions: Swing: 1 and the and after 2 | #127 ¦ The rhythm: #128 ¦ “Swing” over the music: #129 ¦ What counts: #130 ¦ without Progressions, The rhythm, “Swing” over the music, What counts
+0.00   with its notes: Progressions: Swing: 1 and the and after 2 | #127 ¦ On the page: #20 ¦ The rhythm: #128 ¦ “Swing” over the music: #129 ¦ What counts: #131= Third and seventh of each chord, in the written octave, and the bass note, in the rhythm of the style. The same chord at another moment is wrong. How long you hold them does not count, so you may use the pedal. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. ¦ without Progressions, On the page, The rhythm, “Swing” over the music, What counts
+0.00   everything by hand: Progressions: Swing: 1 and the and after 2 | #127 ¦ The rhythm: #128 ¦ “Swing” over the music: #129 ¦ What counts: #130 ¦ without Progressions, The rhythm, “Swing” over the music, What counts
+0.00 “I*2:gospel:8”
+    Progressions: Gospel: walking up | #132= The right hand has the chord on each beat and late after 3, swung; in the last beat the left hand walks up to the next bass note. Keep the bass note low, and near the one before.
+    On the page: #61
+    The rhythm: #133= The right hand has the chord on each beat and late after 3, swung; in the last beat the left hand walks up to the next bass note. Count along: 1 and 2 and 3 and 4 and.
+    Where the bass note lies: #4
+    What the app plays: The drums.
+    Chord symbols: #5
+    “Swing” over the music: #129
+    What counts: #63
+    What helps: #64
+    From easy to hard: #65
+    words Beat, Bar, Quarter, eighth, sixteenth, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression
+0.00   waits: Progressions: Gospel: walking up | #132 ¦ The rhythm: #133 ¦ without Progressions, The rhythm, What the app plays
+0.00   in a check-up: Progressions: Gospel: walking up | #132 | in a check-up ¦ In a check-up: #16 ¦ words  ¦ without Progressions, The rhythm, Chord symbols, “Swing” over the music, What helps, From easy to hard, words Beat, Bar, Quarter, eigh
+0.00   the answer is there: Progressions: Gospel: walking up | #132 ¦ The rhythm: #133 ¦ without Progressions, The rhythm
+0.00   with its notes: Progressions: Gospel: walking up | #134= The right hand has the chord on each beat and late after 3, swung; in the last beat the left hand walks up to the next bass note. ¦ On the page: #20 ¦ The rhythm: #133 ¦ What counts: #67 ¦ without Progressions, On the page, The rhythm, Where the bass note lies, What counts
+0.00   everything by hand: Progressions: Gospel: walking up | #132 ¦ The rhythm: #133 ¦ without Progressions, The rhythm
+0.00 “ii7-V7-Imaj7*2:drop2:6”
+    Progressions | #135= The chord in both hands, its second note from the top an octave lower, close to the chord before. The app plays the root.
+    On the page: #40
+    What to play: #136= One chord for each symbol, on the beat, held until the next one. The chord in both hands, its second note from the top an octave lower, close to the chord before. After the last round the home chord closes it.
+    What the app plays: #77
+    Chord symbols: #5
+    ii7 V7 Imaj7: #6
+    What counts: #70
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
+0.00   waits: Progressions | #137= The chord in both hands, its second note from the top an octave lower, close to the chord before. No beat: take the time you need. ¦ What to play: #138= One chord for each symbol, as slowly as you like. The chord in both hands, its second note from the top an octave lower, close to the chord before. After the last round the home chord closes it. ¦ What counts: #73 ¦ How it goes on: #13 ¦ without Progressions | #135= The chord, What to play, What the app plays, What counts
+0.00   in a check-up: Progressions | #135 | in a check-up ¦ What to play: #136 ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #135= The chord, What to play, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Progressions | #135 ¦ What to play: #136 ¦ without Progressions | #135= The chord, What to play
+0.00   with its notes: Progressions | #135 ¦ On the page: #20 ¦ What to play: #136 ¦ What counts: #21 ¦ words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #135= The chord, On the page, What to play, What counts, words Beat, Bar, Half step, Sh
+0.00   everything by hand: Progressions | #135 ¦ What to play: #136 ¦ without Progressions | #135= The chord, What to play
+0.00 “ii7-V7-Imaj7*2:fourths:8”
+    Progressions | #119
+    On the page: #40
+    What to play: #120
+    What the app plays: #77
+    Chord symbols: #5
+    ii7 V7 Imaj7: #6
+    What counts: #70
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
+0.00   waits: Progressions | #121 ¦ What to play: #122 ¦ What counts: #73 ¦ How it goes on: #13 ¦ without Progressions | #119, What to play, What the app plays, What counts
+0.00   in a check-up: Progressions | #119 | in a check-up ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #119, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   with its notes: On the page: #20 ¦ What counts: #21 ¦ words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without On the page, What counts, words Beat, Bar, Half step, Sh
+0.00 “ii7-V7-Imaj7*2:spread:8”
+    Progressions | #123
+    On the page: #40
+    What to play: #124
+    What the app plays: #77
+    Chord symbols: #5
+    ii7 V7 Imaj7: #6
+    What counts: #70
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad, Dominant
+0.00   waits: Progressions | #125 ¦ What to play: #126 ¦ What counts: #73 ¦ How it goes on: #13 ¦ without Progressions | #123, What to play, What the app plays, What counts
+0.00   in a check-up: Progressions | #123 | in a check-up ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #123, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   with its notes: On the page: #20 ¦ What counts: #21 ¦ words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad, Dominant ¦ without On the page, What counts, words Beat, Bar, Half step, Sh
+0.00 “I*2:soul:7”
+    Progressions: Soul | #139= The right hand has the chord on 1, after 2 and after 3, the left hand the bass with the bass drum on 1 and after 3, and the fifth on 4. Keep the bass note low, and near the one before.
+    On the page: #61
+    The rhythm: #140= The right hand has the chord on 1, after 2 and after 3, the left hand the bass with the bass drum on 1 and after 3, and the fifth on 4. Count along: 1 and 2 and 3 and 4 and.
+    Where the bass note lies: #4
+    What the app plays: The drums.
+    Chord symbols: #5
+    What counts: #63
+    What helps: #64
+    From easy to hard: #65
+    words Bar, Quarter, eighth, sixteenth, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression
+0.00   waits: Progressions: Soul | #139 ¦ The rhythm: #140 ¦ without Progressions, The rhythm, What the app plays
+0.00   in a check-up: Progressions: Soul | #139 | in a check-up ¦ In a check-up: #16 ¦ words  ¦ without Progressions, The rhythm, Chord symbols, What helps, From easy to hard, words Bar, Quarter, eighth, si
+0.00   the answer is there: Progressions: Soul | #139 ¦ The rhythm: #140 ¦ without Progressions, The rhythm
+0.00   with its notes: Progressions: Soul | #141= The right hand has the chord on 1, after 2 and after 3, the left hand the bass with the bass drum on 1 and after 3, and the fifth on 4. ¦ On the page: #20 ¦ The rhythm: #140 ¦ What counts: #67 ¦ without Progressions, On the page, The rhythm, Where the bass note lies, What counts
+0.00   everything by hand: Progressions: Soul | #139 ¦ The rhythm: #140 ¦ without Progressions, The rhythm
+0.00 “ii7-V7-Imaj7*2:walkingChords:6”
+    Progressions: Walking bass and chords | #142= The left hand walks, a note on each beat, the right hand has third and seventh on 1 and late after 2, swung. A chord of three notes has its fifth in place of the seventh. Keep the bass note low, and near the one before.
+    On the page: #61
+    The rhythm: #143= The left hand walks, a note on each beat, the right hand has third and seventh on 1 and late after 2, swung. A chord of three notes has its fifth in place of the seventh. Count along: 1 e and a 2 e and a 3 e and a 4 e and a.
+    Where the bass note lies: #4
+    What the app plays: The drums.
+    Chord symbols: #5
+    “Swing” over the music: #129
+    What counts: #144= Third and seventh of each chord, in any octave, and the bass note, low and near the one before, in the rhythm of the style. The same chord at another moment is wrong. How long you hold them does not count, so you may use the pedal. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. What you play in another octave is drawn where you played it.
+    What helps: #64
+    From easy to hard: #65
+    words Beat, Bar, Quarter, eighth, sixteenth, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression
+0.00   waits: Progressions: Walking bass and chords | #142 ¦ The rhythm: #143 ¦ What counts: #144 ¦ without Progressions, The rhythm, What the app plays, What counts
+0.00   in a check-up: Progressions: Walking bass and chords | #142 | in a check-up ¦ What counts: #144 ¦ In a check-up: #16 ¦ words  ¦ without Progressions, The rhythm, Chord symbols, “Swing” over the music, What counts, What helps, From easy to hard, words Beat, Bar, Quarter, eigh
+0.00   the answer is there: Progressions: Walking bass and chords | #142 ¦ The rhythm: #143 ¦ What counts: #144 ¦ without Progressions, The rhythm, What counts
+0.00   with its notes: Progressions: Walking bass and chords | #145= The left hand walks, a note on each beat, the right hand has third and seventh on 1 and late after 2, swung. A chord of three notes has its fifth in place of the seventh. ¦ On the page: #20 ¦ The rhythm: #143 ¦ What counts: #131 ¦ without Progressions, On the page, The rhythm, Where the bass note lies, What counts
+0.00   everything by hand: Progressions: Walking bass and chords | #142 ¦ The rhythm: #143 ¦ What counts: #144 ¦ without Progressions, The rhythm, What counts
+0.00 “ii7-V7-Imaj7*2:upper:6”
+    Progressions | #146= Left hand third and seventh, right hand a triad of another root, as D over C7, close to the chord before; on ø and dim7 it may be their own diminished triad. The small line under the symbol names it. The app plays the root.
+    On the page: #40
+    What to play: #147= One chord for each symbol, on the beat, held until the next one. Left hand third and seventh, right hand a triad of another root, as D over C7, close to the chord before; on ø and dim7 it may be their own diminished triad. The small line under the symbol names it. After the last round the home chord closes it.
+    What the app plays: #77
+    Chord symbols: #5
+    ii7 V7 Imaj7: #6
+    What counts: #70
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
+0.00   waits: Progressions | #148= Left hand third and seventh, right hand a triad of another root, as D over C7, close to the chord before; on ø and dim7 it may be their own diminished triad. The small line under the symbol names it. No beat: take the time you need. ¦ What to play: #149= One chord for each symbol, as slowly as you like. Left hand third and seventh, right hand a triad of another root, as D over C7, close to the chord before; on ø and dim7 it may be their own diminished triad. The small line under the symbol names it. After the last round the home chord closes it. ¦ What counts: #73 ¦ How it goes on: #13 ¦ without Progressions | #146= Left hand, What to play, What the app plays, What counts
+0.00   in a check-up: Progressions | #146 | in a check-up ¦ What to play: #147 ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #146= Left hand, What to play, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: Progressions | #146 ¦ What to play: #147 ¦ without Progressions | #146= Left hand, What to play
+0.00   with its notes: Progressions | #146 ¦ On the page: #20 ¦ What to play: #147 ¦ What counts: #21 ¦ words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without Progressions | #146= Left hand, On the page, What to play, What counts, words Beat, Bar, Half step, Sh
+0.00   everything by hand: Progressions | #146 ¦ What to play: #147 ¦ without Progressions | #146= Left hand, What to play
+0.00 “ii7-V7-Imaj7*2:drop2:8”
+    Progressions | #135
+    On the page: #40
+    What to play: #136
+    What the app plays: #77
+    Chord symbols: #5
+    ii7 V7 Imaj7: #6
+    What counts: #70
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
+0.00   waits: Progressions | #137 ¦ What to play: #138 ¦ What counts: #73 ¦ How it goes on: #13 ¦ without Progressions | #135, What to play, What the app plays, What counts
+0.00   in a check-up: Progressions | #135 | in a check-up ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #135, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   with its notes: On the page: #20 ¦ What counts: #21 ¦ words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without On the page, What counts, words Beat, Bar, Half step, Sh
+0.00 “ii7-V7-Imaj7*2:bossa:6”
+    Progressions: Bossa nova | #150= The left hand has the root on 1 and after 4, the fifth after 2 and on 3, the right hand third and seventh over two bars: 1, after 2, 4, then 2 and after 3. A chord of three notes has its fifth in place of the seventh. Keep the bass note low, and near the one before.
+    On the page: #61
+    The rhythm: #151= The left hand has the root on 1 and after 4, the fifth after 2 and on 3, the right hand third and seventh over two bars: 1, after 2, 4, then 2 and after 3. A chord of three notes has its fifth in place of the seventh. Count along: 1 and 2 and 3 and 4 and.
+    Where the bass note lies: #4
+    What the app plays: The drums.
+    Chord symbols: #5
+    What counts: #144
+    What helps: #64
+    From easy to hard: #65
+    words Bar, Quarter, eighth, sixteenth, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression
+0.00   waits: Progressions: Bossa nova | #150 ¦ The rhythm: #151 ¦ without Progressions, The rhythm, What the app plays
+0.00   in a check-up: Progressions: Bossa nova | #150 | in a check-up ¦ In a check-up: #16 ¦ words  ¦ without Progressions, The rhythm, Chord symbols, What helps, From easy to hard, words Bar, Quarter, eighth, si
+0.00   the answer is there: Progressions: Bossa nova | #150 ¦ The rhythm: #151 ¦ without Progressions, The rhythm
+0.00   with its notes: Progressions: Bossa nova | #152= The left hand has the root on 1 and after 4, the fifth after 2 and on 3, the right hand third and seventh over two bars: 1, after 2, 4, then 2 and after 3. A chord of three notes has its fifth in place of the seventh. ¦ On the page: #20 ¦ The rhythm: #151 ¦ What counts: #131 ¦ without Progressions, On the page, The rhythm, Where the bass note lies, What counts
+0.00   everything by hand: Progressions: Bossa nova | #150 ¦ The rhythm: #151 ¦ without Progressions, The rhythm
+0.00 “I*2:montuno:7”
+    Progressions: Salsa: montuno | #153= The right hand plays the chord in two parts by turns, over two bars mostly between the beats; the app has the bass and the clave; bands play it about twice as fast.
+    On the page: #61
+    The rhythm: #154= The right hand plays the chord in two parts by turns, over two bars mostly between the beats; the app has the bass and the clave; bands play it about twice as fast. Count along: 1 and 2 and 3 and 4 and.
+    What the app plays: #117
+    Chord symbols: #5
+    What counts: #155= All notes of each chord, in any octave, and the bass note, in the rhythm of the style. The same chord at another moment is wrong. How long you hold them does not count, so you may use the pedal. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. What you play in another octave is drawn where you played it.
+    What helps: #64
+    From easy to hard: #65
+    words Bar, Quarter, eighth, sixteenth, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression
+0.00   waits: Progressions: Salsa: montuno | #153 ¦ The rhythm: #154 ¦ What counts: #155 ¦ without Progressions, The rhythm, What the app plays, What counts
+0.00   in a check-up: Progressions: Salsa: montuno | #153 | in a check-up ¦ What counts: #155 ¦ In a check-up: #16 ¦ words  ¦ without Progressions, The rhythm, Chord symbols, What counts, What helps, From easy to hard, words Bar, Quarter, eighth, si
+0.00   the answer is there: Progressions: Salsa: montuno | #153 ¦ The rhythm: #154 ¦ What counts: #155 ¦ without Progressions, The rhythm, What counts
+0.00   with its notes: Progressions: Salsa: montuno | #153 ¦ On the page: #20 ¦ The rhythm: #154 ¦ What counts: #67 ¦ without Progressions, On the page, The rhythm, What counts
+0.00   everything by hand: Progressions: Salsa: montuno | #153 ¦ The rhythm: #154 ¦ What counts: #155 ¦ without Progressions, The rhythm, What counts
 0.00 “ii7-V7-Imaj7*2:upper:8”
-    Progressions | #78
-    On the page: #33
-    What to play: #79
-    What the app plays: #51
-    Chord symbols: #4
-    ii7 V7 Imaj7: #5
-    What counts: #41
-    From easy to hard: #7
-    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
-0.00   waits: Progressions | #80 ¦ What to play: #81 ¦ What counts: #44 ¦ How it goes on: #11 ¦ without Progressions | #78, What to play, What the app plays, What counts
-0.00   in a check-up: Progressions | #78 | in a check-up ¦ In a check-up: #14 ¦ words  ¦ without Progressions | #78, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
-0.00   with its notes: On the page: #17 ¦ What counts: #18 ¦ words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without On the page, What counts, words Beat, Bar, Half step, Sh
+    Progressions | #146
+    On the page: #40
+    What to play: #147
+    What the app plays: #77
+    Chord symbols: #5
+    ii7 V7 Imaj7: #6
+    What counts: #70
+    From easy to hard: #8
+    words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Position, inversion, Progression, Triad
+0.00   waits: Progressions | #148 ¦ What to play: #149 ¦ What counts: #73 ¦ How it goes on: #13 ¦ without Progressions | #146, What to play, What the app plays, What counts
+0.00   in a check-up: Progressions | #146 | in a check-up ¦ In a check-up: #16 ¦ words  ¦ without Progressions | #146, Chord symbols, ii7 V7 Imaj7, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   with its notes: On the page: #20 ¦ What counts: #21 ¦ words Beat, Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth, Bass note, Progression, Triad ¦ without On the page, What counts, words Beat, Bar, Half step, Sh
 0.00 “none”
     no guide
 0.00 about it
-    Progressions | #82= Chords one after the other, from symbols, in every key.
-    What it is good for: #83= Knowing the progressions of songs, blues and jazz, and finding the shortest way from one chord to the next.
-    How hard: #84= So hard that you get 80 to 90% right: easier after mistakes, harder when it goes well.
-    From easy to hard: #85= One chord, two chords, then whole progressions. First only the root, then the chord from its root up, then chords near each other, and chords without their root.
-    How it starts: #86= At once, without a beat: each chord waits until you have found its keys. With “Free tempo” off, behind the gear on this page, progressions come with the metronome.
-    By hand: #87= Switch “Automatic” off to choose everything on this page.
-    words Beat, Key, as in C major, Chord, Root, Progression
-0.00 about it, everything by hand: Progressions | #82 ¦ What it is good for: #83 ¦ How hard: #84 ¦ From easy to hard: #85 ¦ How it starts: #86 ¦ By hand: #87 ¦ words Beat, Key, as in C major, Chord, Root, Progression
-0.00 about it, each once: Progressions | #82 ¦ What it is good for: #83 ¦ How hard: #84 ¦ From easy to hard: #85 ¦ How it starts: #86 ¦ By hand: #87 ¦ words Beat, Key, as in C major, Chord, Root, Progression
-0.00 about it, bars are scored: Progressions | #82 ¦ What it is good for: #83 ¦ How hard: #84 ¦ From easy to hard: #85 ¦ How it starts: #86 ¦ By hand: #87 ¦ words Beat, Key, as in C major, Chord, Root, Progression
-0.00 about it, the octave counts: Progressions | #82 ¦ What it is good for: #83 ¦ How hard: #84 ¦ From easy to hard: #85 ¦ How it starts: #86 ¦ By hand: #87 ¦ words Beat, Key, as in C major, Chord, Root, Progression
-0.00 about it, no bass is played: Progressions | #82 ¦ What it is good for: #83 ¦ How hard: #84 ¦ From easy to hard: #85 ¦ How it starts: #86 ¦ By hand: #87 ¦ words Beat, Key, as in C major, Chord, Root, Progression
-0.00 about it, numbers: Progressions | #82 ¦ What it is good for: #83 ¦ How hard: #84 ¦ From easy to hard: #85 ¦ How it starts: #86 ¦ By hand: #87 ¦ words Beat, Key, as in C major, Chord, Root, Progression
-0.00 about it, a beat: Progressions | #82 ¦ What it is good for: #83 ¦ How hard: #84 ¦ From easy to hard: #85 ¦ How it starts: #88= Each exercise starts with a practice round, in free tempo, which is not graded. Then it comes in time. A new one begins at 60 beats a minute. The gear on this page changes that. ¦ By hand: #87 ¦ words Key, as in C major, Chord, Root, Progression
-0.00 about it, no beat: Progressions | #82 ¦ What it is good for: #83 ¦ How hard: #84 ¦ From easy to hard: #85 ¦ How it starts: #86 ¦ By hand: #87 ¦ words Beat, Key, as in C major, Chord, Root, Progression
-0.00 about it, an echo: Progressions | #82 ¦ What it is good for: #83 ¦ How hard: #84 ¦ From easy to hard: #85 ¦ How it starts: #86 ¦ By hand: #87 ¦ words Beat, Key, as in C major, Chord, Root, Progression
-0.00 about it, the page is empty: Progressions | #82 ¦ What it is good for: #83 ¦ How hard: #84 ¦ From easy to hard: #85 ¦ How it starts: #86 ¦ By hand: #87 ¦ words Beat, Key, as in C major, Chord, Root, Progression
-0.00 about it, one key a day: Progressions | #82 ¦ What it is good for: #83 ¦ How hard: #84 ¦ From easy to hard: #85 ¦ How it starts: #86 ¦ By hand: #87 ¦ words Beat, Key, as in C major, Chord, Root, Progression
-0.00 about it, the tune is played by the player: Progressions | #82 ¦ What it is good for: #83 ¦ How hard: #84 ¦ From easy to hard: #85 ¦ How it starts: #86 ¦ By hand: #87 ¦ words Beat, Key, as in C major, Chord, Root, Progression
-0.00 about it, a line alone: Progressions | #82 ¦ What it is good for: #83 ¦ How hard: #84 ¦ From easy to hard: #85 ¦ How it starts: #86 ¦ By hand: #87 ¦ words Beat, Key, as in C major, Chord, Root, Progression
-0.00 about it, only the copy: Progressions | #82 ¦ What it is good for: #83 ¦ How hard: #84 ¦ From easy to hard: #85 ¦ How it starts: #86 ¦ By hand: #87 ¦ words Beat, Key, as in C major, Chord, Root, Progression
-0.00 about it, other bars: Progressions | #82 ¦ What it is good for: #83 ¦ How hard: #89= So hard that you get 60 to 75% right: easier after mistakes, harder when it goes well. ¦ From easy to hard: #85 ¦ How it starts: #86 ¦ By hand: #87 ¦ words Beat, Key, as in C major, Chord, Root, Progression
-0.00 about it, another rule: Progressions | #82 ¦ What it is good for: #83 ¦ How hard: #84 ¦ From easy to hard: #85 ¦ How it starts: #86 ¦ By hand: #87 ¦ words Beat, Key, as in C major, Chord, Root, Progression
+    Progressions | #156= Chords one after the other, from symbols, in every key.
+    What it is good for: #157= Knowing the progressions of songs, blues and jazz, and finding the shortest way from one chord to the next.
+    How hard: #158= So hard that you get 80 to 90% right: easier after mistakes, harder when it goes well.
+    From easy to hard: #159= One chord, two chords, then whole progressions. First only the root, then the chord from its root up, then chords near each other, and chords without their root.
+    In a song: #160= A tune that has these chords. The app plays the tune, and you play the chords: first eight bars, then the whole song. The next time another tune comes.
+    When it gets no faster: #161= If it stands still for 7 turns although all is clean below, a trial of about a minute shows where it stops, and you try something else there. “Where does it stop?” on the page of an exercise asks for it at any time.
+    How it starts: #162= At once, without a beat: each chord waits until you have found its keys. A style keeps its beat, and is counted off. With “Free tempo” off, behind the gear on this page, progressions come with the metronome.
+    By hand: #163= Switch “Automatic” off to choose everything on this page.
+    words Beat, Bar, Key, as in C major, Chord, Root, Progression
+0.00 about it, everything by hand: Progressions | #156 ¦ What it is good for: #157 ¦ How hard: #158 ¦ From easy to hard: #159 ¦ In a song: #160 ¦ How it starts: #162 ¦ By hand: #163 ¦ words Beat, Bar, Key, as in C major, Chord, Root, Progression
+0.00 about it, each once: Progressions | #156 ¦ What it is good for: #157 ¦ How hard: #158 ¦ From easy to hard: #159 ¦ In a song: #160 ¦ When it gets no faster: #161 ¦ How it starts: #162 ¦ By hand: #163 ¦ words Beat, Bar, Key, as in C major, Chord, Root, Progression
+0.00 about it, bars are scored: Progressions | #156 ¦ What it is good for: #157 ¦ How hard: #158 ¦ From easy to hard: #159 ¦ In a song: #160 ¦ When it gets no faster: #161 ¦ How it starts: #162 ¦ By hand: #163 ¦ words Beat, Bar, Key, as in C major, Chord, Root, Progression
+0.00 about it, the octave counts: Progressions | #156 ¦ What it is good for: #157 ¦ How hard: #158 ¦ From easy to hard: #159 ¦ In a song: #160 ¦ When it gets no faster: #161 ¦ How it starts: #162 ¦ By hand: #163 ¦ words Beat, Bar, Key, as in C major, Chord, Root, Progression
+0.00 about it, no bass is played: Progressions | #156 ¦ What it is good for: #157 ¦ How hard: #158 ¦ From easy to hard: #159 ¦ In a song: #160 ¦ When it gets no faster: #161 ¦ How it starts: #162 ¦ By hand: #163 ¦ words Beat, Bar, Key, as in C major, Chord, Root, Progression
+0.00 about it, numbers: Progressions | #156 ¦ What it is good for: #157 ¦ How hard: #158 ¦ From easy to hard: #159 ¦ In a song: #160 ¦ When it gets no faster: #161 ¦ How it starts: #162 ¦ By hand: #163 ¦ words Beat, Bar, Key, as in C major, Chord, Root, Progression
+0.00 about it, a beat: Progressions | #156 ¦ What it is good for: #157 ¦ How hard: #158 ¦ From easy to hard: #159 ¦ In a song: #160 ¦ When it gets no faster: #161 ¦ How it starts: #164= Each exercise starts with a practice round, in free tempo, which is not graded. Then it comes in time. A new one begins at 60 beats a minute. The gear on this page changes that. ¦ By hand: #163 ¦ words Bar, Key, as in C major, Chord, Root, Progression
+0.00 about it, no beat: Progressions | #156 ¦ What it is good for: #157 ¦ How hard: #158 ¦ From easy to hard: #159 ¦ In a song: #160 ¦ When it gets no faster: #161 ¦ How it starts: #162 ¦ By hand: #163 ¦ words Beat, Bar, Key, as in C major, Chord, Root, Progression
+0.00 about it, an echo: Progressions | #156 ¦ What it is good for: #157 ¦ How hard: #158 ¦ From easy to hard: #159 ¦ In a song: #160 ¦ When it gets no faster: #161 ¦ How it starts: #162 ¦ By hand: #163 ¦ words Beat, Bar, Key, as in C major, Chord, Root, Progression
+0.00 about it, the page is empty: Progressions | #156 ¦ What it is good for: #157 ¦ How hard: #158 ¦ From easy to hard: #159 ¦ In a song: #160 ¦ When it gets no faster: #161 ¦ How it starts: #162 ¦ By hand: #163 ¦ words Beat, Bar, Key, as in C major, Chord, Root, Progression
+0.00 about it, one key a day: Progressions | #156 ¦ What it is good for: #157 ¦ How hard: #158 ¦ From easy to hard: #159 ¦ In a song: #160 ¦ When it gets no faster: #161 ¦ How it starts: #162 ¦ By hand: #163 ¦ words Beat, Bar, Key, as in C major, Chord, Root, Progression
+0.00 about it, the tune is played by the player: Progressions | #156 ¦ What it is good for: #157 ¦ How hard: #158 ¦ From easy to hard: #159 ¦ In a song: #160 ¦ When it gets no faster: #161 ¦ How it starts: #162 ¦ By hand: #163 ¦ words Beat, Bar, Key, as in C major, Chord, Root, Progression
+0.00 about it, a line alone: Progressions | #156 ¦ What it is good for: #157 ¦ How hard: #158 ¦ From easy to hard: #159 ¦ In a song: #160 ¦ When it gets no faster: #161 ¦ How it starts: #162 ¦ By hand: #163 ¦ words Beat, Bar, Key, as in C major, Chord, Root, Progression
+0.00 about it, only the copy: Progressions | #156 ¦ What it is good for: #157 ¦ How hard: #158 ¦ From easy to hard: #159 ¦ In a song: #160 ¦ When it gets no faster: #161 ¦ How it starts: #162 ¦ By hand: #163 ¦ words Beat, Bar, Key, as in C major, Chord, Root, Progression
+0.00 about it, other bars: Progressions | #156 ¦ What it is good for: #157 ¦ How hard: #165= So hard that you get 60 to 75% right: easier after mistakes, harder when it goes well. ¦ From easy to hard: #159 ¦ In a song: #160 ¦ When it gets no faster: #161 ¦ How it starts: #162 ¦ By hand: #163 ¦ words Beat, Bar, Key, as in C major, Chord, Root, Progression
+0.00 about it, another rule: Progressions | #156 ¦ What it is good for: #157 ¦ How hard: #158 ¦ From easy to hard: #159 ¦ In a song: #160 ¦ When it gets no faster: #161 ¦ How it starts: #162 ¦ By hand: #163 ¦ words Beat, Bar, Key, as in C major, Chord, Root, Progression

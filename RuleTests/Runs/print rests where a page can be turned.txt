@@ -1,0 +1,1002 @@
+0.00 "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8
+  1: C3:4 r:2.
+bar 1
+  0: D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8
+  1: C3:1
+bar 2
+  0: E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8
+  1: C3:1
+bar 3
+  0: F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8
+  1: C3:1
+bar 4
+  0: C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8
+  1: C3:1
+bar 5
+  0: D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8
+  1: C3:1
+bar 6
+  0: E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8
+  1: C3:1
+bar 7
+  0: F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8
+  1: C3:4 r:2.
+bar 8
+  0: r:2 C5:2
+  1: C3:1
+bar 9
+  0: D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8
+  1: C3:1
+bar 10
+  0: E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8
+  1: C3:1
+bar 11
+  0: F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8
+  1: C3:1
+bar 12
+  0: C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8
+  1: C3:1
+bar 13
+  0: D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8
+  1: C3:1
+bar 14
+  0: E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8
+  1: C3:4 r:2.
+bar 15
+  0: F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8
+  1: C3:1
+bar 16
+  0: C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8
+  1: C3:1
+bar 17
+  0: r:2 C5:2
+  1: C3:1
+bar 18
+  0: E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8
+  1: C3:1
+bar 19
+  0: F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8
+  1: C3:1
+bar 20
+  0: C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8
+  1: C3:1
+bar 21
+  0: D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8
+  1: C3:4 r:2.
+bar 22
+  0: E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8
+  1: C3:1
+bar 23
+  0: F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8
+  1: C3:1
+bar 24
+  0: C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8
+  1: C3:1
+bar 25
+  0: D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8
+  1: C3:1
+bar 26
+  0: r:2 C5:2
+  1: C3:1
+bar 27
+  0: F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8
+  1: C3:1
+bar 28
+  0: C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8
+  1: C3:4 r:2.
+bar 29
+  0: D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8
+  1: C3:1
+bar 30
+  0: E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8
+  1: C3:1
+bar 31
+  0: F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8
+  1: C3:1
+bar 32
+  0: C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8
+  1: C3:1
+bar 33
+  0: D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8
+  1: C3:1
+bar 34
+  0: E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8
+  1: C3:1
+bar 35
+  0: r:2 C5:2
+  1: C3:4 r:2.
+bar 36
+  0: C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8
+  1: C3:1
+bar 37
+  0: D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8
+  1: C3:1
+bar 38
+  0: E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8
+  1: C3:1
+bar 39
+  0: F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8
+  1: C3:1
+bar 40
+  0: C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8
+  1: C3:1
+bar 41
+  0: D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8
+  1: C3:1
+bar 42
+  0: E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8
+  1: C3:4 r:2.
+bar 43
+  0: F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8
+  1: C3:1
+bar 44
+  0: r:2 C5:2
+  1: C3:1
+bar 45
+  0: D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8
+  1: C3:1
+bar 46
+  0: E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8
+  1: C3:1
+bar 47
+  0: F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8
+  1: C3:1
+bar 48
+  0: C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8
+  1: C3:1
+bar 49
+  0: D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8
+  1: C3:4 r:2.
+bar 50
+  0: E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8
+  1: C3:1
+bar 51
+  0: F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8
+  1: C3:1
+bar 52
+  0: C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8
+  1: C3:1
+bar 53
+  0: r:2 C5:2
+  1: C3:1
+bar 54
+  0: E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8
+  1: C3:1
+bar 55
+  0: F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8
+  1: C3:1
+bar 56
+  0: C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8
+  1: C3:4 r:2.
+bar 57
+  0: D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8
+  1: C3:1
+bar 58
+  0: E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8
+  1: C3:1
+bar 59
+  0: F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8
+  1: C3:1
+bar 60
+  0: C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8
+  1: C3:1
+bar 61
+  0: D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8
+  1: C3:1
+bar 62
+  0: r:2 C5:2
+  1: C3:1
+bar 63
+  0: F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8
+  1: C3:4 r:2.
+bar 64
+  0: C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8
+  1: C3:1
+bar 65
+  0: D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8
+  1: C3:1
+bar 66
+  0: E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8
+  1: C3:1
+bar 67
+  0: F5:8 C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8
+  1: C3:1
+bar 68
+  0: C5:8 D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8
+  1: C3:1
+bar 69
+  0: D5:8 E5:8 F5:8 C5:8 D5:8 E5:8 F5:8 C5:8
+  1: C3:1
+0.00 read by an earlier version and mended: nothing that can be named
+0.00 drawn in lines [Range(0..<4), Range(4..<8), Range(8..<12), Range(12..<16), Range(16..<20), Range(20..<24), Range(24..<28), Range(28..<32), Range(32..<36), Range(36..<40), Range(40..<44), Range(44..<48), Range(48..<52), Range(52..<56), Range(56..<60), Range(60..<64), Range(64..<68), Range(68..<70)], missing [], 1271 lines bef037f1c000615f
+0.00 as it is, over its file: the file itself, changed: 749 lines 3a2dee26920a8905
+0.00 "Made up" "" by "" "" from "" "", 70 bars, free 3 0 0 0 0 0 0 3 0 0 0 0 0 0 3 0 2 0 0 0 0 3 0 0 0 2 0 0 3 0 0 0 0 0 2 3 0 0 0 0 0 0 3 2 0 0 0 0 0 3 0 0 2 0 0 0 3 0 0 0 0 2 0 3 0 0 0 0 0 0
+0.00 notes n0 0 0:0:72, n1 0 0:240:74, n2 0 0:480:76, n3 0 0:720:77, n4 0 0:960:72, n5 0 0:1200:74, n6 0 0:1440:76, n7 0 0:1680:77, n8 0 0:0:48, n9 -1 , n10 1 1:0:74, n11 1 1:240:76, n12 1 1:480:77, n13 1 1:720:72, n14 1 1:960:74, n15 1 1:1200:76, n16 1 1:1440:77, n17 1 1:1680:72, n18 1 1:0:48, n19 2 2:0:76, n20 2 2:240:77, n21 2 2:480:72, n22 2 2:720:74, n23 2 2:960:76, n24 2 2:1200:77, n25 2 2:1440:72, n26 2 2:1680:74, n27 2 2:0:48, n28 3 3:0:77, n29 3 3:240:72, n30 3 3:480:74, n31 3 3:720:76, n32 3 3:960:77, n33 3 3:1200:72, n34 3 3:1440:74, n35 3 3:1680:76, n36 3 3:0:48, n37 4 4:0:72, n38 4 4:240:74, n39 4 4:480:76, n40 4 4:720:77, n41 4 4:960:72, n42 4 4:1200:74, n43 4 4:1440:76, n44 4 4:1680:77, n45 4 4:0:48, n46 5 5:0:74, n47 5 5:240:76, n48 5 5:480:77, n49 5 5:720:72, n50 5 5:960:74, n51 5 5:1200:76, n52 5 5:1440:77, n53 5 5:1680:72, n54 5 5:0:48, n55 6 6:0:76, n56 6 6:240:77, n57 6 6:480:72, n58 6 6:720:74, n59 6 6:960:76, n60 6 6:1200:77, n61 6 6:1440:72, n62 6 6:1680:74, n63 … 10865 signs, all of them: 8193d90cca464305
+0.00 lines at []
+score-partwise[version:4.0]
+work(work-title=Made up)
+part-list(score-part[id:P1](part-name=  ))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=2 key(fifths=0) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  note[id:n0](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n1](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n2](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n3](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n4](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n5](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n6](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n7](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n8](pitch(step=C octave=3) duration=2 voice=5 type=quarter staff=2)
+  note[id:n9](rest duration=6 voice=5 type=half dot staff=2)
+measure[number:2]
+  note[id:n10](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n11](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n12](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n13](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n14](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n15](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n16](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n17](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n18](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:3]
+  note[id:n19](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n20](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n21](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n22](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n23](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n24](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n25](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n26](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n27](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:4]
+  note[id:n28](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n29](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n30](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n31](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n32](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n33](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n34](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n35](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n36](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:5]
+  note[id:n37](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n38](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n39](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n40](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n41](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n42](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n43](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n44](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n45](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:6]
+  note[id:n46](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n47](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n48](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n49](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n50](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n51](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n52](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n53](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n54](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:7]
+  note[id:n55](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n56](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n57](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n58](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n59](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n60](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n61](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n62](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n63](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:8]
+  note[id:n64](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n65](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n66](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n67](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n68](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n69](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n70](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n71](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n72](pitch(step=C octave=3) duration=2 voice=5 type=quarter staff=2)
+  note[id:n73](rest duration=6 voice=5 type=half dot staff=2)
+measure[number:9]
+  note[id:n74](rest duration=4 voice=1 type=half staff=1)
+  note[id:n75](pitch(step=C octave=5) duration=4 voice=1 type=half staff=1)
+  backup(duration=8)
+  note[id:n76](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:10]
+  note[id:n77](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n78](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n79](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n80](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n81](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n82](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n83](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n84](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n85](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:11]
+  note[id:n86](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n87](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n88](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n89](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n90](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n91](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n92](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n93](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n94](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:12]
+  note[id:n95](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n96](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n97](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n98](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n99](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n100](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n101](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n102](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n103](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:13]
+  note[id:n104](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n105](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n106](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n107](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n108](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n109](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n110](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n111](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n112](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:14]
+  note[id:n113](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n114](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n115](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n116](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n117](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n118](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n119](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n120](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n121](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:15]
+  note[id:n122](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n123](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n124](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n125](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n126](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n127](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n128](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n129](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n130](pitch(step=C octave=3) duration=2 voice=5 type=quarter staff=2)
+  note[id:n131](rest duration=6 voice=5 type=half dot staff=2)
+measure[number:16]
+  note[id:n132](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n133](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n134](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n135](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n136](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n137](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n138](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n139](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n140](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:17]
+  note[id:n141](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n142](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n143](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n144](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n145](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n146](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n147](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n148](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n149](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:18]
+  note[id:n150](rest duration=4 voice=1 type=half staff=1)
+  note[id:n151](pitch(step=C octave=5) duration=4 voice=1 type=half staff=1)
+  backup(duration=8)
+  note[id:n152](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:19]
+  note[id:n153](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n154](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n155](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n156](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n157](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n158](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n159](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n160](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n161](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:20]
+  note[id:n162](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n163](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n164](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n165](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n166](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n167](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n168](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n169](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n170](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:21]
+  note[id:n171](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n172](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n173](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n174](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n175](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n176](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n177](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n178](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n179](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:22]
+  note[id:n180](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n181](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n182](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n183](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n184](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n185](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n186](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n187](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n188](pitch(step=C octave=3) duration=2 voice=5 type=quarter staff=2)
+  note[id:n189](rest duration=6 voice=5 type=half dot staff=2)
+measure[number:23]
+  note[id:n190](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n191](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n192](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n193](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n194](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n195](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n196](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n197](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n198](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:24]
+  note[id:n199](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n200](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n201](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n202](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n203](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n204](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n205](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n206](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n207](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:25]
+  note[id:n208](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n209](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n210](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n211](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n212](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n213](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n214](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n215](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n216](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:26]
+  note[id:n217](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n218](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n219](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n220](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n221](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n222](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n223](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n224](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n225](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:27]
+  note[id:n226](rest duration=4 voice=1 type=half staff=1)
+  note[id:n227](pitch(step=C octave=5) duration=4 voice=1 type=half staff=1)
+  backup(duration=8)
+  note[id:n228](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:28]
+  note[id:n229](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n230](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n231](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n232](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n233](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n234](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n235](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n236](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n237](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:29]
+  note[id:n238](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n239](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n240](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n241](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n242](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n243](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n244](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n245](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n246](pitch(step=C octave=3) duration=2 voice=5 type=quarter staff=2)
+  note[id:n247](rest duration=6 voice=5 type=half dot staff=2)
+measure[number:30]
+  note[id:n248](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n249](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n250](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n251](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n252](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n253](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n254](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n255](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n256](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:31]
+  note[id:n257](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n258](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n259](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n260](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n261](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n262](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n263](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n264](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n265](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:32]
+  note[id:n266](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n267](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n268](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n269](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n270](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n271](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n272](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n273](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n274](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:33]
+  note[id:n275](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n276](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n277](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n278](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n279](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n280](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n281](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n282](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n283](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:34]
+  note[id:n284](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n285](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n286](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n287](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n288](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n289](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n290](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n291](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n292](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:35]
+  note[id:n293](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n294](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n295](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n296](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n297](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n298](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n299](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n300](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n301](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:36]
+  note[id:n302](rest duration=4 voice=1 type=half staff=1)
+  note[id:n303](pitch(step=C octave=5) duration=4 voice=1 type=half staff=1)
+  backup(duration=8)
+  note[id:n304](pitch(step=C octave=3) duration=2 voice=5 type=quarter staff=2)
+  note[id:n305](rest duration=6 voice=5 type=half dot staff=2)
+measure[number:37]
+  note[id:n306](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n307](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n308](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n309](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n310](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n311](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n312](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n313](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n314](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:38]
+  note[id:n315](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n316](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n317](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n318](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n319](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n320](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n321](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n322](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n323](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:39]
+  note[id:n324](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n325](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n326](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n327](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n328](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n329](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n330](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n331](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n332](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:40]
+  note[id:n333](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n334](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n335](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n336](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n337](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n338](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n339](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n340](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n341](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:41]
+  note[id:n342](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n343](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n344](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n345](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n346](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n347](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n348](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n349](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n350](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:42]
+  note[id:n351](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n352](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n353](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n354](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n355](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n356](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n357](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n358](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n359](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:43]
+  note[id:n360](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n361](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n362](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n363](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n364](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n365](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n366](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n367](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n368](pitch(step=C octave=3) duration=2 voice=5 type=quarter staff=2)
+  note[id:n369](rest duration=6 voice=5 type=half dot staff=2)
+measure[number:44]
+  note[id:n370](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n371](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n372](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n373](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n374](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n375](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n376](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n377](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n378](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:45]
+  note[id:n379](rest duration=4 voice=1 type=half staff=1)
+  note[id:n380](pitch(step=C octave=5) duration=4 voice=1 type=half staff=1)
+  backup(duration=8)
+  note[id:n381](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:46]
+  note[id:n382](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n383](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n384](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n385](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n386](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n387](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n388](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n389](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n390](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:47]
+  note[id:n391](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n392](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n393](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n394](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n395](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n396](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n397](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n398](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n399](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:48]
+  note[id:n400](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n401](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n402](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n403](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n404](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n405](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n406](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n407](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n408](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:49]
+  note[id:n409](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n410](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n411](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n412](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n413](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n414](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n415](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n416](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n417](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:50]
+  note[id:n418](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n419](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n420](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n421](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n422](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n423](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n424](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n425](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n426](pitch(step=C octave=3) duration=2 voice=5 type=quarter staff=2)
+  note[id:n427](rest duration=6 voice=5 type=half dot staff=2)
+measure[number:51]
+  note[id:n428](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n429](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n430](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n431](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n432](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n433](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n434](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n435](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n436](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:52]
+  note[id:n437](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n438](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n439](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n440](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n441](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n442](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n443](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n444](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n445](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:53]
+  note[id:n446](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n447](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n448](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n449](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n450](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n451](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n452](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n453](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n454](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:54]
+  note[id:n455](rest duration=4 voice=1 type=half staff=1)
+  note[id:n456](pitch(step=C octave=5) duration=4 voice=1 type=half staff=1)
+  backup(duration=8)
+  note[id:n457](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:55]
+  note[id:n458](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n459](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n460](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n461](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n462](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n463](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n464](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n465](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n466](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:56]
+  note[id:n467](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n468](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n469](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n470](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n471](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n472](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n473](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n474](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n475](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:57]
+  note[id:n476](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n477](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n478](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n479](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n480](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n481](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n482](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n483](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n484](pitch(step=C octave=3) duration=2 voice=5 type=quarter staff=2)
+  note[id:n485](rest duration=6 voice=5 type=half dot staff=2)
+measure[number:58]
+  note[id:n486](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n487](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n488](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n489](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n490](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n491](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n492](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n493](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n494](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:59]
+  note[id:n495](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n496](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n497](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n498](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n499](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n500](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n501](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n502](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n503](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:60]
+  note[id:n504](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n505](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n506](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n507](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n508](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n509](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n510](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n511](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n512](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:61]
+  note[id:n513](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n514](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n515](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n516](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n517](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n518](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n519](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n520](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n521](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:62]
+  note[id:n522](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n523](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n524](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n525](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n526](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n527](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n528](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n529](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n530](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:63]
+  note[id:n531](rest duration=4 voice=1 type=half staff=1)
+  note[id:n532](pitch(step=C octave=5) duration=4 voice=1 type=half staff=1)
+  backup(duration=8)
+  note[id:n533](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:64]
+  note[id:n534](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n535](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n536](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n537](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n538](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n539](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n540](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n541](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n542](pitch(step=C octave=3) duration=2 voice=5 type=quarter staff=2)
+  note[id:n543](rest duration=6 voice=5 type=half dot staff=2)
+measure[number:65]
+  note[id:n544](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n545](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n546](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n547](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n548](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n549](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n550](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n551](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n552](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:66]
+  note[id:n553](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n554](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n555](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n556](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n557](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n558](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n559](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n560](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n561](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:67]
+  note[id:n562](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n563](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n564](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n565](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n566](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n567](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n568](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n569](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n570](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:68]
+  note[id:n571](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n572](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n573](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n574](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n575](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n576](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n577](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n578](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n579](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:69]
+  note[id:n580](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n581](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n582](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n583](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n584](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n585](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n586](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n587](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n588](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+measure[number:70]
+  note[id:n589](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n590](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n591](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n592](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n593](pitch(step=D octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n594](pitch(step=E octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n595](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1)
+  note[id:n596](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1)
+  backup(duration=8)
+  note[id:n597](pitch(step=C octave=3) duration=8 voice=5 type=whole staff=2)
+0.00 lines at [1, 2, 5]
+746 lines b6d0e42d6da71694
+0.00 lines at [0, 3, 99]
+744 lines 3bb117bf22d937c0
+0.00 with fingers of one's own:   note[id:n0](pitch(step=C octave=5) duration=1 voice=1 type=eighth staff=1 notations(technical(fingering[placement:above]=5)))
+  note[id:n298](pitch(step=F octave=5) duration=1 voice=1 type=eighth staff=1 notations(technical(fingering[placement:above]=1-2)))
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0], [1]], free ["2", "0"]
+page 0: line 0 at 31.4, line 1 at 27.6, line 2 at 23.8, line 3 at 20, line 4 at 16.2, line 5 at 12.4, line 6 at 8.7, line 7 at 4.9
+page 1: line 8 at -267.8, line 9 at -269.6, line 10 at -271.4, line 11 at -273.2, line 12 at -274.9, line 13 at -276.7, line 14 at -278.5, line 15 at -280.3
+line 0: 4 bars ["63", "102.7", "142.3", "182"], scale 1, staves ["4.9", "27.5"], from 2.6 to 27.7, right 182.1, 36 notes, touching []
+  165 lines 67aae5f7563f1b8e
+line 1: 5 bars ["44.5", "82.7", "120.8", "159", "182"], scale 1, staves ["40.5", "63.2"], from 36.1 to 63.3, right 182.1, 38 notes, touching []
+  178 lines e4433be50b88ec0e
+line 2: 4 bars ["50.3", "94.2", "138.1", "182"], scale 1, staves ["76.1", "98.8"], from 71.1 to 98.9, right 182.1, 36 notes, touching []
+  158 lines 284b73bae8160db9
+line 3: 5 bars ["44.5", "82.7", "120.8", "159", "182"], scale 1, staves ["111.8", "134.5"], from 106.7 to 134.6, right 182.1, 38 notes, touching []
+  178 lines 42c8e522a68766e3
+line 4: 4 bars ["50.3", "94.2", "138.1", "182"], scale 1, staves ["147.4", "170.1"], from 142.3 to 170.2, right 182.1, 36 notes, touching []
+  161 lines 5340553ed0040e3f
+line 5: 5 bars ["44.5", "82.7", "120.8", "159", "182"], scale 1, staves ["183.1", "205.7"], from 178 to 205.9, right 182.1, 38 notes, touching []
+  175 lines d9c65c9e064c0bd7
+line 6: 4 bars ["50.3", "94.2", "138.1", "182"], scale 1, staves ["218.7", "241.4"], from 213.6 to 241.5, right 182.1, 36 notes, touching []
+  161 lines db775de9cbd1968f
+line 7: 4 bars ["50.3", "94.2", "138.1", "182"], scale 1, staves ["254.3", "277"], from 249.3 to 277.1, right 182.1, 36 notes, touching []
+  158 lines 971dfb8bb761caaa
+line 8: 4 bars ["39.2", "86.8", "134.4", "182"], scale 1, staves ["290", "312.7"], from 284.8 to 312.8, right 182.1, 29 notes, touching []
+  140 lines 70a99754fd906aa9
+line 9: 4 bars ["50.3", "94.2", "138.1", "182"], scale 1, staves ["325.6", "348.3"], from 320.6 to 348.4, right 182.1, 36 notes, touching []
+  161 lines c51cbf9c7e4f3eb5
+line 10: 5 bars ["44.5", "67.5", "105.7", "143.8", "182"], scale 1, staves ["361.3", "383.9"], from 356.2 to 384.1, right 182.1, 38 notes, touching []
+  175 lines cc66eb95592cbf24
+line 11: 4 bars ["50.3", "94.2", "138.1", "182"], scale 1, staves ["396.9", "419.6"], from 391.8 to 419.7, right 182.1, 36 notes, touching []
+  161 lines e26e3389b9156b51
+line 12: 5 bars ["44.5", "67.5", "105.7", "143.8", "182"], scale 1, staves ["432.5", "455.2"], from 427.3 to 455.3, right 182.1, 38 notes, touching []
+  178 lines 8b876afe99dd6d8f
+line 13: 4 bars ["50.3", "94.2", "138.1", "182"], scale 1, staves ["468.2", "490.9"], from 463 to 491, right 182.1, 36 notes, touching []
+  158 lines 56f1ccc393946ce8
+line 14: 5 bars ["44.5", "67.5", "105.7", "143.8", "182"], scale 1, staves ["503.8", "526.5"], from 498.7 to 526.6, right 182.1, 38 notes, touching []
+  178 lines 6c87256ce3b78bc1
+line 15: 4 bars ["50.3", "94.2", "138.1", "182"], scale 1, staves ["539.5", "562.1"], from 534.3 to 562.3, right 182.1, 36 notes, touching []
+  158 lines 3233cfdaf1b6d74

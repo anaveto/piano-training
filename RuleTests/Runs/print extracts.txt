@@ -640,28 +640,81 @@ measure[number:6]
 0.00 a wide one in 4: sung ["76"], 119 lines 4bd79cf0abd617a0
 0.00 a wide one in 6: sung ["66"], 119 lines 3898582cde0541cf
 0.00 a change of key, two, 0 sharps
-C 4/4, exercise 7, upbeat 0, 3840 long, even or swung, swings [], counted ["0 4/4 (3+1)", "1920 4/4 (3+1)"], signs [], extras [], sung ["72 0-480", "74 480-960"]
+C 4/4, exercise 7, upbeat 0, 3840 long, even or swung, swings [], counted ["0 4/4", "1920 4/4"], signs [], extras []
 note 0: 0+1920:72 0.1 plain
 note 1: 0+1920:0 1.5 plain
 note 2: 1920+1920:72 0.1 plain
 note 3: 1920+1920:0 1.5 plain
 line 0
-from 0 to 3840, 20 high, staves 3 13, edges 64.5 129.9
-columns 0:14.4 1920:79.9 3840:130
--1: e050@0.7,6 e083@4.3,4 e08d@6,4 e081@7,4 e084@5.4,6 e062@0.7,14 e083@4.3,14 e08d@6,14 e081@7,14 e084@5.4,16 e262@65.1,3 e262@66.3,4.5 e262@67.5,2.5 e262@65.1,14 e262@66.3,15.5 e262@67.5,13.5 |0.1,3-,17*27 |64.5,3-,7*27 |64.5,13-,17*27 |64.5,7-,13*27 |129.9,3-,7*27 |129.9,13-,17*27 |129.9,7-,13*27 curve 7 -2.4,10 to 0.5,16.9 curve 7 -2.4,3.1 to 0.5,10
-0: e0a2@14.4,4.5
-1: e4e3@36,14
-2: e0a2@79.9,4.5 e261@78.9,4.5
-3: e4e3@98.9,14
-0.00 a change of key, three: not four voices
-0.00 a change of key, four: not four voices
-0.00 a change of key, clefs: not four voices
-0.00 a change of key in -7: change of key
-0.00 a change of key in -3: change of key
-0.00 a change of key in 0: change of key
-0.00 a change of key in 1: change of key
-0.00 a change of key in 4: change of key
-0.00 a change of key in 6: change of key
+from 0 to 3840, 20 high, staves 3 13, edges 63.4 129.9
+columns 0:12.4 1920:78.9 3840:130
+-1: e050@0.7,6 e084@4.3,4 e084@4.3,6 e062@0.7,14 e084@4.3,14 e084@4.3,16 e262@64,3 e262@65.2,4.5 e262@66.4,2.5 e262@64,14 e262@65.2,15.5 e262@66.4,13.5 |0.1,3-,17*27 |63.4,3-,7*27 |63.4,13-,17*27 |63.4,7-,13*27 |129.9,3-,7*27 |129.9,13-,17*27 |129.9,7-,13*27 curve 7 -2.4,10 to 0.5,16.9 curve 7 -2.4,3.1 to 0.5,10
+0: e0a2@12.4,4.5
+1: e4e3@34.4,14
+2: e0a2@78.9,4.5 e261@78,4.5
+3: e4e3@98.3,14
+0.00 a change of key, three, 0 sharps
+C 4/4, exercise 7, upbeat 0, 3840 long, swings ["0:8"], counted ["0 4/4", "1920 4/4"], signs [], extras []
+note 0: 0+1920:72 0.1 plain
+note 1: 0+1920:0 1.5 plain
+note 2: 1920+1920:72 0.1 plain
+note 3: 1920+1920:0 1.5 plain
+line 0
+from 0 to 3840, 20 high, staves 3 13, edges 63.4 129.9
+columns 0:12.4 1920:78.9 3840:130
+-1: e050@0.7,6 e084@4.3,4 e084@4.3,6 e062@0.7,14 e084@4.3,14 e084@4.3,16 e262@64,3 e262@65.2,4.5 e262@66.4,2.5 e262@64,14 e262@65.2,15.5 e262@66.4,13.5 |0.1,3-,17*27 |63.4,3-,7*27 |63.4,13-,17*27 |63.4,7-,13*27 |129.9,3-,7*27 |129.9,13-,17*27 |129.9,7-,13*27 curve 7 -2.4,10 to 0.5,16.9 curve 7 -2.4,3.1 to 0.5,10
+0: e0a2@12.4,4.5
+1: e4e3@34.4,14
+2: e0a2@78.9,4.5 e261@78,4.5
+3: e4e3@98.3,14
+0.00 a change of key, four, 0 sharps
+C 4/4, exercise 7, upbeat 0, 3840 long, swings ["0:8"], counted ["0 4/4", "1920 4/4"], signs [], extras []
+note 0: 0+1920:72 0.1 plain
+note 1: 0+1920:0 1.5 plain
+note 2: 1920+1920:72 0.1 plain
+note 3: 1920+1920:0 1.5 plain
+line 0
+from 0 to 3840, 20 high, staves 3 13, edges 63.4 129.9
+columns 0:12.4 1920:78.9 3840:130
+-1: e050@0.7,6 e084@4.3,4 e084@4.3,6 e062@0.7,14 e084@4.3,14 e084@4.3,16 e262@64,3 e262@65.2,4.5 e262@66.4,2.5 e262@64,14 e262@65.2,15.5 e262@66.4,13.5 |0.1,3-,17*27 |63.4,3-,7*27 |63.4,13-,17*27 |63.4,7-,13*27 |129.9,3-,7*27 |129.9,13-,17*27 |129.9,7-,13*27 curve 7 -2.4,10 to 0.5,16.9 curve 7 -2.4,3.1 to 0.5,10
+0: e0a2@12.4,4.5
+1: e4e3@34.4,14
+2: e0a2@78.9,4.5 e261@78,4.5
+3: e4e3@98.3,14
+0.00 a change of key, clefs, 0 sharps
+C 4/4, exercise 7, upbeat 0, 3840 long, swings ["0:8"], counted ["0 4/4", "1920 4/4"], signs [], extras []
+note 0: 0+1920:72 0.1 plain
+note 1: 0+1920:0 1.5 plain
+note 2: 1920+1920:72 0.1 plain
+note 3: 1920+1920:0 1.5 plain
+line 0
+from 0 to 3840, 20 high, staves 3 13, edges 63.4 129.9
+columns 0:12.4 1920:78.9 3840:130
+-1: e050@0.7,6 e084@4.3,4 e084@4.3,6 e062@0.7,14 e084@4.3,14 e084@4.3,16 e262@64,3 e262@65.2,4.5 e262@66.4,2.5 e262@64,14 e262@65.2,15.5 e262@66.4,13.5 |0.1,3-,17*27 |63.4,3-,7*27 |63.4,13-,17*27 |63.4,7-,13*27 |129.9,3-,7*27 |129.9,13-,17*27 |129.9,7-,13*27 curve 7 -2.4,10 to 0.5,16.9 curve 7 -2.4,3.1 to 0.5,10
+0: e0a2@12.4,4.5
+1: e4e3@34.4,14
+2: e0a2@78.9,4.5 e261@78,4.5
+3: e4e3@98.3,14
+0.00 a change of key in -7: sung ["71"], 14 lines 27a622fe2634dd77
+0.00 a change of key in -3: sung ["75"], 14 lines 53df0d228e3a0226
+0.00 a change of key in 0: sung ["72"], 14 lines 97f8c9bc5cf1da73
+0.00 a change of key in 1: sung ["67"], 14 lines 39c14489eee7b280
+score-partwise[sung:67:0:480 version:4.0]
+part-list(score-part[id:P1](part-name))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=480 key(fifths=1) time[groups:3+1](beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  sound[tempo:80]
+  note[key:67](pitch(step=G alter=0 octave=4) duration=1920 voice=1 type=whole staff=1)
+  backup(duration=1920)
+  note(rest[measure:yes] duration=1920 voice=5 staff=2)
+measure[number:2]
+  attributes(key(fifths=4))
+  note[key:67](pitch(step=G alter=0 octave=4) duration=1920 voice=1 type=whole accidental=natural staff=1)
+  backup(duration=1920)
+  note(rest[measure:yes] duration=1920 voice=5 staff=2)
+0.00 a change of key in 4: sung ["76"], 14 lines 37168e26749ef95e
+0.00 a change of key in 6: sung ["78"], 14 lines ca1ae38bf1524705
 0.00 the whole keyboard, two, 0 sharps
 C 4/4, exercise 7, upbeat 0, 1920 long, even or swung, swings [], counted ["0 4/4 (3+1)"], signs [], extras [], sung ["72 0-480", "74 480-960"]
 note 0: 0+1920:108 0.1 plain
@@ -681,5 +734,5 @@ columns 0:21.1 1920:130
 0.00 the whole keyboard in 1: off the keyboard
 0.00 the whole keyboard in 4: off the keyboard
 0.00 the whole keyboard in 6: off the keyboard
-0.00 numbers of groups: start!no stopno startyes stopyes startno stopno start!no stopno start!no stopno startyes stopyes startyes stopyes start!yes stopyes start!no stopno start!yes stopyes startyes stopyes start!no stopno startyes stopyes start!no stopno start!yes stopno startyes stopyes startno stopno startno stopno startno stopno startno stopno startyes stopyes start!no stopno start!no stopno startno stopno startyes stopyes startyes stopyes
+0.00 numbers of groups: start!no stopno startyes stopyes startno stopno start!no stopno start!no stopno startyes stopyes startyes stopyes start!yes stopyes start!no stopno start!yes stopyes startyes stopyes start!no stopno startno stopno start!no stopno start!yes stopno startyes stopyes startno stopno startno stopno startno stopno startno stopno startyes stopyes start!no stopno start!no stopno startno stopno startyes stopyes startyes stopyes
 0.00 numbers of groups: 

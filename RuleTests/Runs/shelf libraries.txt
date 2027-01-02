@@ -72,11 +72,11 @@ Harvard Library, swisscovery, and Austrian Library Network
 0.00 one is silent, at most 12: “Evening Rain” · Anna Corvin · Harvard Library | “Evening Rain” · Hugo Brandt · Austrian Library Network | “The Evening Rain over the town” · Hugo Brandt · Harvard Library | “Evening Rain” ·  · Harvard Library · silent ["swisscovery"]
     log 1000.000 swisscovery did not answer: Error Domain=NSURLErrorDomain Code=-1001 "(null)"
 0.00 one is silent, at most 2: “Evening Rain” · Anna Corvin · Harvard Library | “Evening Rain” · Hugo Brandt · Austrian Library Network · silent ["swisscovery"]
+    log 1000.000 Austrian Library Network did not answer: Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 Harvard Library did not answer: Error Domain=NSURLErrorDomain Code=-1001 "(null)"
     log 1000.000 swisscovery did not answer: Error Domain=NSURLErrorDomain Code=-1001 "(null)"
-    log 1000.000 Austrian Library Network did not answer: Error Domain=NSURLErrorDomain Code=-1001 "(null)"
-    log 1000.000 Harvard Library did not answer: Error Domain=NSURLErrorDomain Code=-1001 "(null)"
 0.00 none answers, at most 12:  · silent ["Harvard Library", "swisscovery", "Austrian Library Network"]
-    log 1000.000 Harvard Library did not answer: Error Domain=NSURLErrorDomain Code=-1001 "(null)"
     log 1000.000 Austrian Library Network did not answer: Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 Harvard Library did not answer: Error Domain=NSURLErrorDomain Code=-1001 "(null)"
     log 1000.000 swisscovery did not answer: Error Domain=NSURLErrorDomain Code=-1001 "(null)"
 0.00 none answers, at most 2:  · silent ["Harvard Library", "swisscovery", "Austrian Library Network"]

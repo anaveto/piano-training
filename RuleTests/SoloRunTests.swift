@@ -3,7 +3,8 @@ import Testing
 
 /// Whole runs of Improvisation, as RunTests has them of the other trainings: what the app plays, what is asked, how the keys are judged and what is said.
 @MainActor @Suite(.enabled("the order of sets is the same in each run only so") { ProcessInfo.processInfo.environment["SWIFT_DETERMINISTIC_HASHING"] != nil }) struct SoloRunTests {
-    init() {
+    init() throws {
+        try MadeMusic.takesPlace()
         begin()
         // A Friday at noon.
         Today.held = Date(timeIntervalSince1970: 1_793_966_400)

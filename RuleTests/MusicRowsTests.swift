@@ -330,7 +330,7 @@ import Testing
         own.reader.stop()
     }
 
-    /// In free tempo the button says that it is done; the pedal does so once a key was struck, and the right pedal never.
+    /// In free tempo the button says that it is done; the pedal does so once all of its notes were struck, and the right pedal never.
     @Test func inFreeTempoTheButtonSaysDone() throws {
         let desk = try Bench(.technique, #"{"options":{},"pedal":64,"rightButton":66}"#), reader = try #require(desk.reader)
         #expect(page(reader).done(desk.settings) == nil)
@@ -338,7 +338,10 @@ import Testing
         let first = try #require(page(reader).done(desk.settings))
         #expect(first.words == "Done" && first.keys == [] && !first.isPedal)
         #expect(page(reader).again(desk.settings) == nil)
-        desk.press(try #require(reader.passages[0].piece.notes.first { $0.key > 0 }).key + reader.passages[0].shift)
+        let round = reader.passages[0], keys = round.piece.notes.filter { $0.key > 0 }.sorted { $0.start < $1.start }.map { $0.key + round.shift }
+        for key in keys.dropLast() { desk.press(key) }
+        #expect(try #require(page(reader).done(desk.settings)).isPedal == false)
+        desk.press(try #require(keys.last))
         #expect(try #require(page(reader).done(desk.settings)).isPedal)
         reader.stop()
     }

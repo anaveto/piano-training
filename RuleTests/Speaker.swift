@@ -55,11 +55,8 @@ import os
 
     /// So far they are played; what comes later waits until it is let go or broken off. Without it all of it comes at once, each note with its own time.
     func plays(to time: Double) { state.withLock { $0.end = time } }
-    /// Something comes from there: it is waited for, ten seconds at most.
-    func wait(_ isSo: () -> Bool) async {
-        let end = ContinuousClock.now + .seconds(10)
-        while !isSo(), .now < end { await Task.yield() }
-    }
+    /// Something comes from there: it is waited for.
+    func wait(_ isSo: () -> Bool) async { await comes(isSo) }
     /// The last one goes on to its end, or has been broken off.
     func ends() async {
         let all = state.withLock { state in

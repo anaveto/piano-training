@@ -225,8 +225,8 @@ edge dashed
   72 28-30
   48 28-32
   72 30-32
-0.00 hand 0: 26 lines 6521d9f4ec211b6f
-0.00 hand 1: 13 lines 92e09ca18a7a3160
+0.00 hand 0: 26 lines 34f19e162ea5e15f
+0.00 hand 1: 13 lines 76d7288b177777df
 0.00 bars 2 and 1
   74 0-1.2
   48 0-2.4

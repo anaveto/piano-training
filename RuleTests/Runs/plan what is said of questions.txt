@@ -1,296 +1,332 @@
 0.00 side:12: Higher or lower, an octave apart · the answer · nothing · e e.kind.side
-0.00 side:7: Higher or lower, a fifth apart · the answer · nothing · e e.kind.side
+0.00 side:7: Higher or lower, a perfect fifth apart · the answer · nothing · e e.kind.side
 0.00 side:4: Higher or lower, a major third apart · the answer · nothing · e e.kind.side
 0.00 side:2: Higher or lower, a whole step apart · the answer · nothing · e e.kind.side
 0.00 side:1: Higher or lower, a half step apart · the answer · nothing · e e.kind.side
-0.00 interval:u12: Octave up · the answer · The next key with the same name, 12 half steps away. From C up to C. · e e.interval.u12 e.kind.interval
-0.00 interval:u7: Fifth up · the answer · 7 half steps, 5 letters counting both ends. From C up to G. · e e.interval.u7 e.kind.interval
-0.00 interval:u4: Major third up · the answer · 4 half steps, 3 letters counting both ends. From C up to E. · e e.interval.u4 e.kind.interval
-0.00 degree:major0: 1 in major · the answer · The first note of the key, its home. In C major: C. · e e.degree.major0 e.kind.degree
-0.00 interval:u5: Fourth up · the answer · 5 half steps, 4 letters counting both ends. From C up to F. · e e.interval.u5 e.kind.interval
-0.00 degree:major7: 5 in major · the answer · The 5th note of the major scale, 7 half steps above the first. In C major: G. · e e.degree.major7 e.kind.degree
-0.00 interval:d12: Octave down · the answer · The next key with the same name, 12 half steps away. From C down to C. · e e.interval.d12 e.kind.interval
 0.00 x2: no name · the answer · nothing · 
+0.00 interval:u2: Whole step up · the answer · Two half steps: one key in between, black or white. It is also called a major second. From C up to D. · e e.interval.u2 e.kind.interval
+0.00 x3: no name · the answer · nothing · 
+0.00 interval:u1: Half step up · the answer · From one key to the next, black or white. It is also called a minor second. From C up to D♭. · e e.interval.u1 e.kind.interval
+0.00 interval:u3: Minor third up · the answer · 3 half steps, 3 letters counting both ends. From C up to E♭. · e e.interval.u3 e.kind.interval
+0.00 degree:major0: 1 in major · the answer · The first note of the key, its home. In C major: C. · e e.degree.major0 e.kind.degree
+0.00 interval:u5: Perfect fourth up · the answer · 5 half steps, 4 letters counting both ends. From C up to F. · e e.interval.u5 e.kind.interval
+0.00 x4: no name · the answer · nothing · 
+0.00 degree:major7: 5 in major · the answer · The 5th note of the major scale, 7 half steps above the first. In C major: G. · e e.degree.major7 e.kind.degree
+0.00 interval:d2: Whole step down · the answer · Two half steps: one key in between, black or white. It is also called a major second. From C down to B♭. · e e.interval.d2 e.kind.interval
 0.00 chord::0: Major chord · the answer · 1 3 5, counted along the major scale from the root. C: C E G. · e e.chord. e.kind.chord e.turn.0
 0.00 chord:m:0: Minor chord · the answer · 1 ♭3 5, counted along the major scale from the root. Cm: C E♭ G. · e e.chord.m e.kind.chord e.turn.0
-0.00 interval:u2: Whole step up · the answer · Two half steps: one key in between, black or white. From C up to D. · e e.interval.u2 e.kind.interval
+0.00 interval:u4: Major third up · the answer · 4 half steps, 3 letters counting both ends. From C up to E. · e e.interval.u4 e.kind.interval
 0.00 degree:major4: 3 in major · the answer · The 3rd note of the major scale, 4 half steps above the first. In C major: E. · e e.degree.major4 e.kind.degree
-0.00 interval:d7: Fifth down · the answer · 7 half steps, 5 letters counting both ends. From C down to F. · e e.interval.d7 e.kind.interval
+0.00 x5: no name · the answer · nothing · 
+0.00 interval:d1: Half step down · the answer · From one key to the next, black or white. It is also called a minor second. From C down to B. · e e.interval.d1 e.kind.interval
 0.00 degree:major2: 2 in major · the answer · The 2nd note of the major scale, 2 half steps above the first. In C major: D. · e e.degree.major2 e.kind.degree
-0.00 interval:u3: Minor third up · the answer · 3 half steps, 3 letters counting both ends. From C up to E♭. · e e.interval.u3 e.kind.interval
+0.00 interval:u7: Perfect fifth up · the answer · 7 half steps, 5 letters counting both ends. From C up to G. · e e.interval.u7 e.kind.interval
 0.00 bass:I*2-V*2: Bass line of Two chords: I V · the answer · The numerals count the notes of the key. In C major: C – G; its lowest notes C G. · e e.kind.bass
 0.00 degree:major5: 4 in major · the answer · The 4th note of the major scale, 5 half steps above the first. In C major: F. · e e.degree.major5 e.kind.degree
-0.00 interval:d4: Major third down · the answer · 4 half steps, 3 letters counting both ends. From C down to A♭. · e e.interval.d4 e.kind.interval
+0.00 interval:d3: Minor third down · the answer · 3 half steps, 3 letters counting both ends. From C down to A. · e e.interval.d3 e.kind.interval
 0.00 bass:I*2-IV*2: Bass line of Two chords: I IV · the answer · The numerals count the notes of the key. In C major: C – F; its lowest notes C F. · e e.kind.bass
-0.00 interval:u1: Half step up · the answer · From one key to the next, black or white. From C up to D♭. · e e.interval.u1 e.kind.interval
+0.00 interval:u12: Octave up · the answer · The next key with the same name, 12 half steps away. From C up to C. · e e.interval.u12 e.kind.interval
 0.00 degree:major9: 6 in major · the answer · The 6th note of the major scale, 9 half steps above the first. In C major: A. · e e.degree.major9 e.kind.degree
 0.00 degree:minor0: 1 in minor · the answer · The first note of the key, its home. In C minor: C. · e e.degree.minor0 e.kind.degree
-0.00 interval:d5: Fourth down · the answer · 5 half steps, 4 letters counting both ends. From C down to G. · e e.interval.d5 e.kind.interval
+0.00 interval:d5: Perfect fourth down · the answer · 5 half steps, 4 letters counting both ends. From C down to G. · e e.interval.d5 e.kind.interval
 0.00 chord::1: Major chord, first inversion · the answer · 1 3 5, counted along the major scale from the root. C: C E G. Its third is lowest here: E G C. · e e.chord. e.kind.chord e.turn.1
 0.00 chord:m:1: Minor chord, first inversion · the answer · 1 ♭3 5, counted along the major scale from the root. Cm: C E♭ G. Its third is lowest here: E♭ G C. · e e.chord.m e.kind.chord e.turn.1
 0.00 degree:major11: 7 in major · the answer · The 7th note of the major scale, 11 half steps above the first. In C major: B. · e e.degree.major11 e.kind.degree
-0.00 degree:minor7: 5 in minor · the answer · The 5th note of the minor scale, 7 half steps above the first. In C minor: G. · e e.degree.minor7 e.kind.degree
-0.00 interval:u9: Major sixth up · the answer · 9 half steps, 6 letters counting both ends. From C up to A. · e e.interval.u9 e.kind.interval
-0.00 interval:t12: Octave together · the answer · The next key with the same name, 12 half steps away. C and C together. · e e.interval.t12 e.kind.interval
-0.00 progression:I*2-V*2: Two chords: I V · the answer · The numerals count the notes of the key. In C major: C – G. · e e.kind.progression
-0.00 interval:d2: Whole step down · the answer · Two half steps: one key in between, black or white. From C down to B♭. · e e.interval.d2 e.kind.interval
-0.00 degree:minor3: ♭3 in minor · the answer · The 3rd note of the minor scale, 3 half steps above the first; ♭ because it is a half step lower than in major. In C minor: E♭. · e e.degree.minor3 e.kind.degree
-0.00 mode:major: Major scale · the answer · Whole steps, but half steps from 3 to 4 and from 7 to 8. From C: C D E F G A B C. · e e.kind.mode
-0.00 x3: no name · the answer · nothing · 
-0.00 interval:u8: Minor sixth up · the answer · 8 half steps, 6 letters counting both ends. From C up to A♭. · e e.interval.u8 e.kind.interval
-0.00 x4: no name · the answer · nothing · 
-0.00 chord:dim:0: Diminished chord · the answer · 1 ♭3 ♭5, counted along the major scale from the root. Cdim: C E♭ G♭. · e e.chord.dim e.kind.chord e.turn.0
-0.00 x5: no name · the answer · nothing · 
-0.00 bass:ii7-V7-Imaj7*2: Bass line of ii7 V7 Imaj7 · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: Dm7 – G7 – Cmaj7; its lowest notes D G C. · e e.kind.bass
 0.00 x6: no name · the answer · nothing · 
-0.00 interval:t7: Fifth together · the answer · 7 half steps, 5 letters counting both ends. C and G together. · e e.interval.t7 e.kind.interval
-0.00 x7: no name · the answer · nothing · 
+0.00 degree:minor7: 5 in minor · the answer · The 5th note of the minor scale, 7 half steps above the first. In C minor: G. · e e.degree.minor7 e.kind.degree
+0.00 p:third:2: no name · the answer · nothing · 
+0.00 interval:u9: Major sixth up · the answer · 9 half steps, 6 letters counting both ends. From C up to A. · e e.interval.u9 e.kind.interval
+0.00 p:octave:2: no name · the answer · nothing · 
+0.00 interval:t12: Octave together · the answer · The next key with the same name, 12 half steps away. C and C together. · e e.interval.t12 e.kind.interval
+0.00 p:sixth:2: no name · the answer · nothing · 
+0.00 progression:I*2-V*2: Two chords: I V · the answer · The numerals count the notes of the key. In C major: C – G. · e e.kind.progression
+0.00 p:third:3: no name · the answer · nothing · 
+0.00 interval:d4: Major third down · the answer · 4 half steps, 3 letters counting both ends. From C down to A♭. · e e.interval.d4 e.kind.interval
+0.00 p:octave:3: no name · the answer · nothing · 
+0.00 degree:minor3: ♭3 in minor · the answer · The 3rd note of the minor scale, 3 half steps above the first; ♭ because it is a half step lower than in major. In C minor: E♭. · e e.degree.minor3 e.kind.degree
+0.00 p:sixth:3: no name · the answer · nothing · 
+0.00 mode:major: Major scale · the answer · Whole steps, but half steps from 3 to 4 and from 7 to 8. From C: C D E F G A B C. · e e.kind.mode
+0.00 p:third:4: no name · the answer · nothing · 
+0.00 interval:u8: Minor sixth up · the answer · 8 half steps, 6 letters counting both ends. From C up to A♭. · e e.interval.u8 e.kind.interval
+0.00 p:octave:4: no name · the answer · nothing · 
+0.00 chord:dim:0: Diminished chord · the answer · 1 ♭3 ♭5, counted along the major scale from the root. Cdim: C E♭ G♭. · e e.chord.dim e.kind.chord e.turn.0
+0.00 p:sixth:4: no name · the answer · nothing · 
+0.00 bass:ii7-V7-Imaj7*2: Bass line of ii7 V7 Imaj7 · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: Dm7 – G7 – Cmaj7; its lowest notes D G C. · e e.kind.bass
+0.00 p:mixed:2: no name · the answer · nothing · 
+0.00 interval:t3: Minor third together · the answer · 3 half steps, 3 letters counting both ends. C and E♭ together. · e e.interval.t3 e.kind.interval
+0.00 p:mixed:3: no name · the answer · nothing · 
 0.00 degree:minor2: 2 in minor · the answer · The 2nd note of the minor scale, 2 half steps above the first. In C minor: D. · e e.degree.minor2 e.kind.degree
-0.00 x8: no name · the answer · nothing · 
+0.00 p:mixed:4: no name · the answer · nothing · 
 0.00 progression:I*2-IV*2: Two chords: I IV · the answer · The numerals count the notes of the key. In C major: C – F. · e e.kind.progression
 0.00 bass:i*2-iv*2: Bass line of Two minor chords: i iv · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – Fm; its lowest notes C F. · e e.kind.bass
-0.00 interval:d3: Minor third down · the answer · 3 half steps, 3 letters counting both ends. From C down to A. · e e.interval.d3 e.kind.interval
+0.00 interval:d7: Perfect fifth down · the answer · 7 half steps, 5 letters counting both ends. From C down to F. · e e.interval.d7 e.kind.interval
 0.00 chord:aug:0: Augmented chord · the answer · 1 3 ♯5, counted along the major scale from the root. Caug: C E G♯. · e e.chord.aug e.kind.chord e.turn.0
-0.00 interval:u10: Minor seventh up · the answer · 10 half steps, 7 letters counting both ends. From C up to B♭. · e e.interval.u10 e.kind.interval
+0.00 interval:u6: Tritone up · the answer · Six half steps, half an octave. From C up to F♯. · e e.interval.u6 e.kind.interval
 0.00 mode:minor: Natural minor scale · the answer · The notes of the major scale that begins three half steps higher. From C: C D E♭ F G A♭ B♭ C. · e e.kind.mode
 0.00 mode:harmonic: Harmonic minor scale · the answer · Natural minor with a high 7, so that a half step leads home. From C: C D E♭ F G A♭ B C. · e e.kind.mode
 0.00 degree:minor5: 4 in minor · the answer · The 4th note of the minor scale, 5 half steps above the first. In C minor: F. · e e.degree.minor5 e.kind.degree
 0.00 bass:I-IV-V-I: Bass line of I IV V I · the answer · The numerals count the notes of the key. In C major: C – F – G – C; its lowest notes C F G C. · e e.kind.bass
 0.00 interval:t4: Major third together · the answer · 4 half steps, 3 letters counting both ends. C and E together. · e e.interval.t4 e.kind.interval
 0.00 bass:I-IV-I-V: Bass line of I IV I V · the answer · The numerals count the notes of the key. In C major: C – F – C – G; its lowest notes C F C G. · e e.kind.bass
+0.00 x7: no name · the answer · nothing · 
 0.00 chord::2: Major chord, second inversion · the answer · 1 3 5, counted along the major scale from the root. C: C E G. Its fifth is lowest here: G C E. · e e.chord. e.kind.chord e.turn.2
+0.00 m:pair:3: no name · the answer · nothing · 
 0.00 chord:m:2: Minor chord, second inversion · the answer · 1 ♭3 5, counted along the major scale from the root. Cm: C E♭ G. Its fifth is lowest here: G C E♭. · e e.chord.m e.kind.chord e.turn.2
-0.00 interval:d1: Half step down · the answer · From one key to the next, black or white. From C down to B. · e e.interval.d1 e.kind.interval
+0.00 m:chord:3: no name · the answer · nothing · 
+0.00 interval:d12: Octave down · the answer · The next key with the same name, 12 half steps away. From C down to C. · e e.interval.d12 e.kind.interval
+0.00 m:pair:4: no name · the answer · nothing · 
 0.00 bass:I-V-IV-I: Bass line of I V IV I · the answer · The numerals count the notes of the key. In C major: C – G – F – C; its lowest notes C G F C. · e e.kind.bass
-0.00 interval:u11: Major seventh up · the answer · 11 half steps, 7 letters counting both ends. From C up to B. · e e.interval.u11 e.kind.interval
+0.00 m:chord:4: no name · the answer · nothing · 
+0.00 interval:u10: Minor seventh up · the answer · 10 half steps, 7 letters counting both ends. From C up to B♭. · e e.interval.u10 e.kind.interval
+0.00 m:pair:6: no name · the answer · nothing · 
 0.00 degree:minor8: ♭6 in minor · the answer · The 6th note of the minor scale, 8 half steps above the first; ♭ because it is a half step lower than in major. In C minor: A♭. · e e.degree.minor8 e.kind.degree
+0.00 m:chord:6: no name · the answer · nothing · 
 0.00 chord:7:0: 7 chord · the answer · 1 3 5 ♭7, counted along the major scale from the root. C7: C E G B♭. · e e.chord.7 e.kind.chord e.turn.0
+0.00 b:12:1: no name · the answer · nothing · 
 0.00 mode:melodic: Melodic minor scale · the answer · Upwards 6 and 7 are high, as in major; downwards it is natural minor. From C: C D E♭ F G A B C. · e e.kind.mode
-0.00 interval:t5: Fourth together · the answer · 5 half steps, 4 letters counting both ends. C and F together. · e e.interval.t5 e.kind.interval
+0.00 b:13:1: no name · the answer · nothing · 
+0.00 interval:t7: Perfect fifth together · the answer · 7 half steps, 5 letters counting both ends. C and G together. · e e.interval.t7 e.kind.interval
+0.00 b:22:1: no name · the answer · nothing · 
 0.00 chord:sus4:0: sus4 chord · the answer · 1 4 5, counted along the major scale from the root. Csus4: C F G. · e e.chord.sus4 e.kind.chord e.turn.0
+0.00 b:23:1: no name · the answer · nothing · 
 0.00 bass:vi-IV-V-I: Bass line of vi IV V I · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: Am – F – G – C; its lowest notes A F G C. · e e.kind.bass
+0.00 b:33:1: no name · the answer · nothing · 
 0.00 bass:iiø7-V7♭9-i7*2: Bass line of iiø7 V7♭9 i7 · the answer · The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C minor: Dm7♭5 – G7♭9 – Cm7; its lowest notes D G C. · e e.kind.bass
+0.00 b:12:2: no name · the answer · nothing · 
 0.00 degree:minor10: ♭7 in minor · the answer · The 7th note of the minor scale, 10 half steps above the first; ♭ because it is a half step lower than in major. In C minor: B♭. · e e.degree.minor10 e.kind.degree
+0.00 b:13:2: no name · the answer · nothing · 
 0.00 chord:maj7:0: maj7 chord · the answer · 1 3 5 7, counted along the major scale from the root. Cmaj7: C E G B. · e e.chord.maj7 e.kind.chord e.turn.0
+0.00 b:22:2: no name · the answer · nothing · 
 0.00 interval:d9: Major sixth down · the answer · 9 half steps, 6 letters counting both ends. From C down to E♭. · e e.interval.d9 e.kind.interval
+0.00 b:23:2: no name · the answer · nothing · 
 0.00 bass:I-V-vi-IV: Bass line of Four chords · the answer · The four chords of countless pop songs. In C major: C – G – Am – F; its lowest notes C G A F. · e e.kind.bass
-0.00 interval:u6: Tritone up · the answer · Six half steps, half an octave. From C up to F♯. · e e.interval.u6 e.kind.interval
+0.00 b:33:2: no name · the answer · nothing · 
+0.00 interval:u11: Major seventh up · the answer · 11 half steps, 7 letters counting both ends. From C up to B. · e e.interval.u11 e.kind.interval
+0.00 b:12:3: no name · the answer · nothing · 
 0.00 chord:dim:1: Diminished chord, first inversion · the answer · 1 ♭3 ♭5, counted along the major scale from the root. Cdim: C E♭ G♭. Its third is lowest here: E♭ G♭ C. · e e.chord.dim e.kind.chord e.turn.1
+0.00 b:13:3: no name · the answer · nothing · 
 0.00 progression:i*2-iv*2: Two minor chords: i iv · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – Fm. · e e.kind.progression
+0.00 b:22:3: no name · the answer · nothing · 
 0.00 bass:IV-I-V-vi: Bass line of IV I V vi · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: F – C – G – Am; its lowest notes F C G A. · e e.kind.bass
+0.00 b:23:3: no name · the answer · nothing · 
 0.00 bass:v7-I7-IVmaj7*2: Bass line of v7 I7 IVmaj7 · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: Gm7 – C7 – Fmaj7; its lowest notes G C F. · e e.kind.bass
+0.00 b:33:3: no name · the answer · nothing · 
 0.00 bass:vi-IV-I-V: Bass line of vi IV I V · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: Am – F – C – G; its lowest notes A F C G. · e e.kind.bass
+0.00 x8: no name · the answer · nothing · 
 0.00 voices:1: Two voices, about level 5.5 by ear · the answer · nothing · e e.kind.voices
-0.00 interval:t2: Whole step together · the answer · Two half steps: one key in between, black or white. C and D together. · e e.interval.t2 e.kind.interval
+0.00 r:1: no name · the answer · nothing · 
+0.00 interval:t5: Perfect fourth together · the answer · 5 half steps, 4 letters counting both ends. C and F together. · e e.interval.t5 e.kind.interval
+0.00 r:2: no name · the answer · nothing · 
 0.00 chord:m7:0: m7 chord · the answer · 1 ♭3 5 ♭7, counted along the major scale from the root. Cm7: C E♭ G B♭. · e e.chord.m7 e.kind.chord e.turn.0
+0.00 r:4: no name · the answer · nothing · 
 0.00 interval:d8: Minor sixth down · the answer · 8 half steps, 6 letters counting both ends. From C down to E. · e e.interval.d8 e.kind.interval
 0.00 progression:ii7-V7-Imaj7*2: ii7 V7 Imaj7 · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: Dm7 – G7 – Cmaj7. · e e.kind.progression
 0.00 bass:I-vi-IV-V: Bass line of Fifties · the answer · The chords of many songs of the 1950s. In C major: C – Am – F – G; its lowest notes C A F G. · e e.kind.bass
-0.00 interval:u16: Major tenth up · the answer · An octave and a major third: 16 half steps. From C up to E. · e e.interval.u16 e.kind.interval
-0.00 interval:t3: Minor third together · the answer · 3 half steps, 3 letters counting both ends. C and E♭ together. · e e.interval.t3 e.kind.interval
+0.00 interval:u14: Major ninth up · the answer · An octave and a whole step: 14 half steps. From C up to D. · e e.interval.u14 e.kind.interval
+0.00 interval:t8: Minor sixth together · the answer · 8 half steps, 6 letters counting both ends. C and A♭ together. · e e.interval.t8 e.kind.interval
 0.00 chord:sus2:0: sus2 chord · the answer · 1 2 5, counted along the major scale from the root. Csus2: C D G. · e e.chord.sus2 e.kind.chord e.turn.0
 0.00 bass:iii7-VI7-ii7-V7: Bass line of iii7 VI7 ii7 V7 · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: Em7 – A7 – Dm7 – G7; its lowest notes E A D G. · e e.kind.bass
 0.00 mode:majorPentatonic: Major pentatonic scale · the answer · Five notes: 1 2 3 5 6, counted along the major scale. From C: C D E G A C. · e e.kind.mode
 0.00 mode:minorPentatonic: Minor pentatonic scale · the answer · Five notes: 1 ♭3 4 5 ♭7, counted along the major scale. From C: C E♭ F G B♭ C. · e e.kind.mode
-0.00 interval:d10: Minor seventh down · the answer · 10 half steps, 7 letters counting both ends. From C down to D. · e e.interval.d10 e.kind.interval
-0.00 interval:u14: Major ninth up · the answer · An octave and a whole step: 14 half steps. From C up to D. · e e.interval.u14 e.kind.interval
+0.00 interval:d6: Tritone down · the answer · Six half steps, half an octave. From C down to G♭. · e e.interval.d6 e.kind.interval
+0.00 interval:u16: Major tenth up · the answer · An octave and a major third: 16 half steps. From C up to E. · e e.interval.u16 e.kind.interval
 0.00 chord:7:1: 7 chord, first inversion · the answer · 1 3 5 ♭7, counted along the major scale from the root. C7: C E G B♭. Its third is lowest here: E G B♭ C. · e e.chord.7 e.kind.chord e.turn.1
 0.00 progression:I-IV-V-I: I IV V I · the answer · The numerals count the notes of the key. In C major: C – F – G – C. · e e.kind.progression
-0.00 progression:I-IV-I-V: I IV I V · the answer · The numerals count the notes of the key. In C major: C – F – C – G. · e e.kind.progression
-0.00 interval:t1: Half step together · the answer · From one key to the next, black or white. C and D♭ together. · e e.interval.t1 e.kind.interval
 0.00 bass:i-♭VI-♭VII-i: Bass line of i ♭VI ♭VII i · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – A♭ – B♭ – Cm; its lowest notes C A♭ B♭ C. · e e.kind.bass
+0.00 progression:I-IV-I-V: I IV I V · the answer · The numerals count the notes of the key. In C major: C – F – C – G. · e e.kind.progression
+0.00 interval:t9: Major sixth together · the answer · 9 half steps, 6 letters counting both ends. C and A together. · e e.interval.t9 e.kind.interval
 0.00 progression:I-V-IV-I: I V IV I · the answer · The numerals count the notes of the key. In C major: C – G – F – C. · e e.kind.progression
-0.00 interval:d11: Major seventh down · the answer · 11 half steps, 7 letters counting both ends. From C down to D♭. · e e.interval.d11 e.kind.interval
+0.00 interval:d10: Minor seventh down · the answer · 10 half steps, 7 letters counting both ends. From C down to D. · e e.interval.d10 e.kind.interval
 0.00 chord:maj7:1: maj7 chord, first inversion · the answer · 1 3 5 7, counted along the major scale from the root. Cmaj7: C E G B. Its third is lowest here: E G B C. · e e.chord.maj7 e.kind.chord e.turn.1
 0.00 chord:dim7:0: dim7 chord · the answer · 1 ♭3 ♭5 ♭♭7, counted along the major scale from the root. Cdim7: C E♭ G♭ B𝄫. · e e.chord.dim7 e.kind.chord e.turn.0
-0.00 mode:minorBlues: Minor blues scale · the answer · The minor pentatonic scale and ♯4, the blue note. From C: C E♭ F F♯ G B♭ C. · e e.kind.mode
+0.00 mode:minorBlues: Minor blues scale · the answer · The minor pentatonic scale and ♯4, also written ♭5: a blue note. Many books call ♭3 and ♭7 blue notes, too. From C: C E♭ F F♯ G B♭ C. · e e.kind.mode
 0.00 chord:dim:2: Diminished chord, second inversion · the answer · 1 ♭3 ♭5, counted along the major scale from the root. Cdim: C E♭ G♭. Its fifth is lowest here: G♭ C E♭. · e e.chord.dim e.kind.chord e.turn.2
-0.00 interval:u15: Minor tenth up · the answer · An octave and a minor third: 15 half steps. From C up to E♭. · e e.interval.u15 e.kind.interval
+0.00 interval:u13: Minor ninth up · the answer · An octave and a half step: 13 half steps. From C up to D♭. · e e.interval.u13 e.kind.interval
+0.00 bass:I-IV-vi-V: Bass line of I IV vi V · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: C – F – Am – G; its lowest notes C F A G. · e e.kind.bass
 0.00 voices:2: Two voices, about level 6.2 by ear · the answer · nothing · e e.kind.voices
 0.00 progression:vi-IV-V-I: vi IV V I · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: Am – F – G – C. · e e.kind.progression
-0.00 bass:I-IV-vi-V: Bass line of I IV vi V · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: C – F – Am – G; its lowest notes C F A G. · e e.kind.bass
-0.00 progression:iiø7-V7♭9-i7*2: iiø7 V7♭9 i7 · the answer · The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C minor: Dm7♭5 – G7♭9 – Cm7. · e e.kind.progression
-0.00 interval:t9: Major sixth together · the answer · 9 half steps, 6 letters counting both ends. C and A together. · e e.interval.t9 e.kind.interval
-0.00 progression:I-V-vi-IV: Four chords · the answer · The four chords of countless pop songs. In C major: C – G – Am – F. · e e.kind.progression
 0.00 bass:Imaj7-vi7-ii7-V7: Bass line of Turnaround · the answer · The last bars of a tune, leading back to its beginning. In C major: Cmaj7 – Am7 – Dm7 – G7; its lowest notes C A D G. · e e.kind.bass
-0.00 interval:d6: Tritone down · the answer · Six half steps, half an octave. From C down to G♭. · e e.interval.d6 e.kind.interval
+0.00 progression:iiø7-V7♭9-i7*2: iiø7 V7♭9 i7 · the answer · The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C minor: Dm7♭5 – G7♭9 – Cm7. · e e.kind.progression
+0.00 interval:t6: Tritone together · the answer · Six half steps, half an octave. C and F♯ together. · e e.interval.t6 e.kind.interval
+0.00 progression:I-V-vi-IV: Four chords · the answer · The four chords of countless pop songs. In C major: C – G – Am – F. · e e.kind.progression
+0.00 interval:d11: Major seventh down · the answer · 11 half steps, 7 letters counting both ends. From C down to D♭. · e e.interval.d11 e.kind.interval
 0.00 progression:IV-I-V-vi: IV I V vi · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: F – C – G – Am. · e e.kind.progression
-0.00 interval:u13: Minor ninth up · the answer · An octave and a half step: 13 half steps. From C up to D♭. · e e.interval.u13 e.kind.interval
+0.00 bass:viiø7-III7-vi7*2: Bass line of viiø7 III7 vi7 · the answer · The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C major: Bm7♭5 – E7 – Am7; its lowest notes B E A. · e e.kind.bass
+0.00 interval:u15: Minor tenth up · the answer · An octave and a minor third: 15 half steps. From C up to E♭. · e e.interval.u15 e.kind.interval
 0.00 degree:major10: ♭7 in major · the answer · ♭: the 7th note of the major scale, a half step lower. In C major: B♭ instead of B. · e e.degree.major10 e.kind.degree
 0.00 chord:m7♭5:0: m7♭5 chord · the answer · 1 ♭3 ♭5 ♭7, counted along the major scale from the root. Cm7♭5: C E♭ G♭ B♭. · e e.chord.m7♭5 e.kind.chord e.turn.0
 0.00 mode:dorian: Dorian scale · the answer · Natural minor with a high 6. The same notes as a major scale from its 2nd note. From C: C D E♭ F G A B♭ C. · e e.kind.mode
 0.00 mode:mixolydian: Mixolydian scale · the answer · Major with ♭7. The same notes as a major scale from its 5th note. From C: C D E F G A B♭ C. · e e.kind.mode
 0.00 mode:majorBlues: Major blues scale · the answer · The major pentatonic scale and the low third before the high one. From C: C D D♯ E G A C. · e e.kind.mode
+0.00 bass:I-♭VII-IV-I: Bass line of I ♭VII IV I · the answer · The numerals count the notes of the key. In C major: C – B♭ – F – C; its lowest notes C B♭ F C. · e e.kind.bass
 0.00 progression:v7-I7-IVmaj7*2: v7 I7 IVmaj7 · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: Gm7 – C7 – Fmaj7. · e e.kind.progression
 0.00 progression:vi-IV-I-V: vi IV I V · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: Am – F – C – G. · e e.kind.progression
-0.00 bass:viiø7-III7-vi7*2: Bass line of viiø7 III7 vi7 · the answer · The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C major: Bm7♭5 – E7 – Am7; its lowest notes B E A. · e e.kind.bass
-0.00 bass:I-♭VII-IV-I: Bass line of I ♭VII IV I · the answer · The numerals count the notes of the key. In C major: C – B♭ – F – C; its lowest notes C B♭ F C. · e e.kind.bass
-0.00 interval:t8: Minor sixth together · the answer · 8 half steps, 6 letters counting both ends. C and A♭ together. · e e.interval.t8 e.kind.interval
-0.00 progression:I-vi-IV-V: Fifties · the answer · The chords of many songs of the 1950s. In C major: C – Am – F – G. · e e.kind.progression
-0.00 interval:d16: Major tenth down · the answer · An octave and a major third: 16 half steps. From C down to A♭. · e e.interval.d16 e.kind.interval
+0.00 interval:t10: Minor seventh together · the answer · 10 half steps, 7 letters counting both ends. C and B♭ together. · e e.interval.t10 e.kind.interval
 0.00 bass:I-vi-ii-V: Bass line of I vi ii V · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: C – Am – Dm – G; its lowest notes C A D G. · e e.kind.bass
+0.00 progression:I-vi-IV-V: Fifties · the answer · The chords of many songs of the 1950s. In C major: C – Am – F – G. · e e.kind.progression
+0.00 interval:d14: Major ninth down · the answer · An octave and a whole step: 14 half steps. From C down to B♭. · e e.interval.d14 e.kind.interval
+0.00 bass:♭VI7-V7♭9-i7*2: Bass line of ♭VI7 V7♭9 i7 · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: A♭7 – G7♭9 – Cm7; its lowest notes A♭ G C. · e e.kind.bass
 0.00 degree:major3: ♭3 in major · the answer · ♭: the 3rd note of the major scale, a half step lower. In C major: E♭ instead of E. · e e.degree.major3 e.kind.degree
 0.00 chord:7:2: 7 chord, second inversion · the answer · 1 3 5 ♭7, counted along the major scale from the root. C7: C E G B♭. Its fifth is lowest here: G B♭ C E. · e e.chord.7 e.kind.chord e.turn.2
 0.00 chord:6:0: 6 chord · the answer · 1 3 5 6, counted along the major scale from the root. C6: C E G A. · e e.chord.6 e.kind.chord e.turn.0
-0.00 bass:♭VI7-V7♭9-i7*2: Bass line of ♭VI7 V7♭9 i7 · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: A♭7 – G7♭9 – Cm7; its lowest notes A♭ G C. · e e.kind.bass
 0.00 mode:lydian: Lydian scale · the answer · Major with ♯4. The same notes as a major scale from its 4th note. From C: C D E F♯ G A B C. · e e.kind.mode
-0.00 bass:I7*4-IV7*2-I7*2-V7-IV7-I7-V7: Bass line of Twelve bars · the answer · The blues: I7, IV7 and V7. In C major: C7 – F7 – C7 – G7 – F7 – C7 – G7; its lowest notes C F C G F C G. · e e.kind.bass
-0.00 progression:iii7-VI7-ii7-V7: iii7 VI7 ii7 V7 · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: Em7 – A7 – Dm7 – G7. · e e.kind.progression
-0.00 interval:t10: Minor seventh together · the answer · 10 half steps, 7 letters counting both ends. C and B♭ together. · e e.interval.t10 e.kind.interval
-0.00 chord:add9:0: add9 chord · the answer · 1 3 5 9, counted along the major scale from the root. Cadd9: C E G D. · e e.chord.add9 e.kind.chord e.turn.0
 0.00 bass:Imaj7-VI7-ii7-V7: Bass line of Imaj7 VI7 ii7 V7 · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: Cmaj7 – A7 – Dm7 – G7; its lowest notes C A D G. · e e.kind.bass
 0.00 bass:i7-IV7: Bass line of Dorian · the answer · IV is major although the key is minor: that is the high 6 of the Dorian scale. In C minor: Cm7 – F7; its lowest notes C F. · e e.kind.bass
+0.00 progression:iii7-VI7-ii7-V7: iii7 VI7 ii7 V7 · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: Em7 – A7 – Dm7 – G7. · e e.kind.progression
+0.00 interval:t2: Whole step together · the answer · Two half steps: one key in between, black or white. It is also called a major second. C and D together. · e e.interval.t2 e.kind.interval
+0.00 chord:add9:0: add9 chord · the answer · 1 3 5 9, counted along the major scale from the root. Cadd9: C E G D. · e e.chord.add9 e.kind.chord e.turn.0
+0.00 bass:i-♭VII-♭VI-♭VII: Bass line of i ♭VII ♭VI ♭VII · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – B♭ – A♭ – B♭; its lowest notes C B♭ A♭ B♭. · e e.kind.bass
 0.00 progression:II7*2-ii7-V7-Imaj7*2: II7 ii7 V7 Imaj7 · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: D7 – Dm7 – G7 – Cmaj7. · e e.kind.progression
 0.00 chord:maj7:2: maj7 chord, second inversion · the answer · 1 3 5 7, counted along the major scale from the root. Cmaj7: C E G B. Its fifth is lowest here: G B C E. · e e.chord.maj7 e.kind.chord e.turn.2
-0.00 interval:d14: Major ninth down · the answer · An octave and a whole step: 14 half steps. From C down to B♭. · e e.interval.d14 e.kind.interval
-0.00 bass:i-♭VII-♭VI-♭VII: Bass line of i ♭VII ♭VI ♭VII · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – B♭ – A♭ – B♭; its lowest notes C B♭ A♭ B♭. · e e.kind.bass
+0.00 interval:d16: Major tenth down · the answer · An octave and a major third: 16 half steps. From C down to A♭. · e e.interval.d16 e.kind.interval
+0.00 progression:i-♭VI-♭VII-i: i ♭VI ♭VII i · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – A♭ – B♭ – Cm. · e e.kind.progression
 0.00 degree:major8: ♭6 in major · the answer · ♭: the 6th note of the major scale, a half step lower. In C major: A♭ instead of A. · e e.degree.major8 e.kind.degree
 0.00 chord:m6:0: m6 chord · the answer · 1 ♭3 5 6, counted along the major scale from the root. Cm6: C E♭ G A. · e e.chord.m6 e.kind.chord e.turn.0
 0.00 voices:3: Two voices, about level 7.0 by ear · the answer · nothing · e e.kind.voices
-0.00 progression:i-♭VI-♭VII-i: i ♭VI ♭VII i · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – A♭ – B♭ – Cm. · e e.kind.progression
+0.00 bass:I-V-ii-IV: Bass line of I V ii IV · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: C – G – Dm – F; its lowest notes C G D F. · e e.kind.bass
 0.00 mode:phrygian: Phrygian scale · the answer · Natural minor with a low 2. The same notes as a major scale from its 3rd note. From C: C D♭ E♭ F G A♭ B♭ C. · e e.kind.mode
 0.00 mode:minor6Pentatonic: Minor 6 pentatonic scale · the answer · Five notes: 1 ♭3 4 5 6, counted along the major scale. From C: C E♭ F G A C. · e e.kind.mode
-0.00 mode:hirajoshi: Hirajoshi scale · the answer · Five notes: 1 2 ♭3 5 ♭6, counted along the major scale. From C: C D E♭ G A♭ C. · e e.kind.mode
+0.00 mode:hirajoshi: Hirajoshi scale · the answer · Five notes of a Japanese tuning: 1 2 ♭3 5 ♭6. Some books begin the same notes elsewhere under this name. From C: C D E♭ G A♭ C. · e e.kind.mode
 0.00 mode:kumoi: Kumoi scale · the answer · Five notes: 1 2 ♭3 5 6, counted along the major scale. From C: C D E♭ G A C. · e e.kind.mode
 0.00 mode:sixthDiminished: Major sixth-diminished scale · the answer · Major with one more note, between 5 and 6. From C: C D E F G A♭ A B C. · e e.kind.mode
 0.00 mode:wholeTone: Whole tone scale · the answer · Whole steps only: six notes. From C: C D E F♯ G♯ B♭ C. · e e.kind.mode
-0.00 bass:I-V-ii-IV: Bass line of I V ii IV · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: C – G – Dm – F; its lowest notes C G D F. · e e.kind.bass
+0.00 bass:I-iii-IV-V: Bass line of I iii IV V · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: C – Em – F – G; its lowest notes C E F G. · e e.kind.bass
 0.00 interval:t11: Major seventh together · the answer · 11 half steps, 7 letters counting both ends. C and B together. · e e.interval.t11 e.kind.interval
 0.00 degree:minor11: ♮7 in minor · the answer · ♮ means the major scale: its 7th note, a half step higher than in minor. In C minor: B instead of B♭. · e e.degree.minor11 e.kind.degree
 0.00 chord:m7:2: m7 chord, second inversion · the answer · 1 ♭3 5 ♭7, counted along the major scale from the root. Cm7: C E♭ G B♭. Its fifth is lowest here: G B♭ C E♭. · e e.chord.m7 e.kind.chord e.turn.2
 0.00 chord:7sus4:0: 7sus4 chord · the answer · 1 4 5 ♭7, counted along the major scale from the root. C7sus4: C F G B♭. · e e.chord.7sus4 e.kind.chord e.turn.0
-0.00 bass:I-iii-IV-V: Bass line of I iii IV V · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: C – Em – F – G; its lowest notes C E F G. · e e.kind.bass
-0.00 interval:d15: Minor tenth down · the answer · An octave and a minor third: 15 half steps. From C down to A. · e e.interval.d15 e.kind.interval
 0.00 bass:i-iv-V-i: Bass line of i iv V i · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – Fm – G – Cm; its lowest notes C F G C. · e e.kind.bass
-0.00 degree:major6: ♯4 in major · the answer · ♯: the 4th note of the major scale, a half step higher. In C major: F♯ instead of F. · e e.degree.major6 e.kind.degree
+0.00 interval:d13: Minor ninth down · the answer · An octave and a half step: 13 half steps. From C down to B. · e e.interval.d13 e.kind.interval
 0.00 progression:I-IV-vi-V: I IV vi V · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: C – F – Am – G. · e e.kind.progression
 0.00 bass:i-iv-♭VII-♭III: Bass line of i iv ♭VII ♭III · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – Fm – B♭ – E♭; its lowest notes C F B♭ E♭. · e e.kind.bass
+0.00 degree:major6: ♯4 in major · the answer · ♯: the 4th note of the major scale, a half step higher. In C major: F♯ instead of F. · e e.degree.major6 e.kind.degree
 0.00 progression:IV-iv-I*2: IV iv I · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: F – Fm – C. · e e.kind.progression
 0.00 progression:Imaj7-vi7-ii7-V7: Turnaround · the answer · The last bars of a tune, leading back to its beginning. In C major: Cmaj7 – Am7 – Dm7 – G7. · e e.kind.progression
-0.00 interval:t6: Tritone together · the answer · Six half steps, half an octave. C and F♯ together. · e e.interval.t6 e.kind.interval
-0.00 degree:minor9: ♮6 in minor · the answer · ♮ means the major scale: its 6th note, a half step higher than in minor. In C minor: A instead of A♭. · e e.degree.minor9 e.kind.degree
 0.00 bass:iv7-♭VII7-Imaj7*2: Bass line of Backdoor · the answer · Home from below: ♭VII7 instead of V7. In C major: Fm7 – B♭7 – Cmaj7; its lowest notes F B♭ C. · e e.kind.bass
+0.00 progression:vi7-II7-ii7-V7: vi7 II7 ii7 V7 · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: Am7 – D7 – Dm7 – G7. · e e.kind.progression
+0.00 interval:t1: Half step together · the answer · From one key to the next, black or white. It is also called a minor second. C and D♭ together. · e e.interval.t1 e.kind.interval
+0.00 degree:minor9: ♮6 in minor · the answer · ♮ means the major scale: its 6th note, a half step higher than in minor. In C minor: A instead of A♭. · e e.degree.minor9 e.kind.degree
 0.00 mode:locrian: Locrian scale · the answer · Natural minor with a low 2 and a low 5. The same notes as a major scale from its 7th note. From C: C D♭ E♭ F G♭ A♭ B♭ C. · e e.kind.mode
 0.00 mode:minorSixthDiminished: Minor sixth-diminished scale · the answer · Melodic minor upwards with one more note, between 5 and 6. From C: C D E♭ F G A♭ A B C. · e e.kind.mode
-0.00 interval:d13: Minor ninth down · the answer · An octave and a half step: 13 half steps. From C down to B. · e e.interval.d13 e.kind.interval
-0.00 chord:9:0: 9 chord · the answer · 1 3 5 ♭7 9, counted along the major scale from the root. C9: C E G B♭ D. · e e.chord.9 e.kind.chord e.turn.0
-0.00 progression:vi7-II7-ii7-V7: vi7 II7 ii7 V7 · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: Am7 – D7 – Dm7 – G7. · e e.kind.progression
 0.00 progression:viiø7-III7-vi7*2: viiø7 III7 vi7 · the answer · The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C major: Bm7♭5 – E7 – Am7. · e e.kind.progression
+0.00 interval:d15: Minor tenth down · the answer · An octave and a minor third: 15 half steps. From C down to A. · e e.interval.d15 e.kind.interval
+0.00 chord:9:0: 9 chord · the answer · 1 3 5 ♭7 9, counted along the major scale from the root. C9: C E G B♭ D. · e e.chord.9 e.kind.chord e.turn.0
+0.00 progression:I-♭VII-IV-I: I ♭VII IV I · the answer · The numerals count the notes of the key. In C major: C – B♭ – F – C. · e e.kind.progression
+0.00 bass:i-♭III-♭VII-♭VI: Bass line of i ♭III ♭VII ♭VI · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – E♭ – B♭ – A♭; its lowest notes C E♭ B♭ A♭. · e e.kind.bass
 0.00 degree:major1: ♭2 in major · the answer · ♭: the 2nd note of the major scale, a half step lower. In C major: D♭ instead of D. · e e.degree.major1 e.kind.degree
 0.00 chord:7:3: 7 chord, third inversion · the answer · 1 3 5 ♭7, counted along the major scale from the root. C7: C E G B♭. Its seventh is lowest here: B♭ C E G. · e e.chord.7 e.kind.chord e.turn.3
 0.00 chord:m(maj7):0: m(maj7) chord · the answer · 1 ♭3 5 7, counted along the major scale from the root. Cm(maj7): C E♭ G B. · e e.chord.m(maj7) e.kind.chord e.turn.0
-0.00 progression:I-♭VII-IV-I: I ♭VII IV I · the answer · The numerals count the notes of the key. In C major: C – B♭ – F – C. · e e.kind.progression
-0.00 bass:i-♭III-♭VII-♭VI: Bass line of i ♭III ♭VII ♭VI · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – E♭ – B♭ – A♭; its lowest notes C E♭ B♭ A♭. · e e.kind.bass
+0.00 progression:I-vi-ii-V: I vi ii V · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: C – Am – Dm – G. · e e.kind.progression
 0.00 degree:minor4: ♮3 in minor · the answer · ♮ means the major scale: its 3rd note, a half step higher than in minor. In C minor: E instead of E♭. · e e.degree.minor4 e.kind.degree
 0.00 chord:maj9:0: maj9 chord · the answer · 1 3 5 7 9, counted along the major scale from the root. Cmaj9: C E G B D. · e e.chord.maj9 e.kind.chord e.turn.0
 0.00 interval:t16: Major tenth together · the answer · An octave and a major third: 16 half steps. C and E together. · e e.interval.t16 e.kind.interval
-0.00 progression:I-vi-ii-V: I vi ii V · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: C – Am – Dm – G. · e e.kind.progression
+0.00 bass:IV-V-iii-vi: Bass line of IV V iii vi · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: F – G – Em – Am; its lowest notes F G E A. · e e.kind.bass
+0.00 progression:♭VI7-V7♭9-i7*2: ♭VI7 V7♭9 i7 · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: A♭7 – G7♭9 – Cm7. · e e.kind.progression
 0.00 chord:maj7:3: maj7 chord, third inversion · the answer · 1 3 5 7, counted along the major scale from the root. Cmaj7: C E G B. Its seventh is lowest here: B C E G. · e e.chord.maj7 e.kind.chord e.turn.3
 0.00 mode:lydianDominant: Lydian dominant scale · the answer · Major with ♯4 and ♭7. The same notes as a rising melodic minor scale from its 4th note. From C: C D E F♯ G A B♭ C. · e e.kind.mode
 0.00 mode:bebop: Bebop dominant scale · the answer · Both sevenths, so that in eighths the chord notes fall on the beat. From C: C D E F G A B♭ B C. · e e.kind.mode
 0.00 voices:4: Two voices, about level 8.0 by ear · the answer · nothing · e e.kind.voices
-0.00 bass:IV-V-iii-vi: Bass line of IV V iii vi · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: F – G – Em – Am; its lowest notes F G E A. · e e.kind.bass
-0.00 progression:♭VI7-V7♭9-i7*2: ♭VI7 V7♭9 i7 · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: A♭7 – G7♭9 – Cm7. · e e.kind.progression
-0.00 progression:I7*4-IV7*2-I7*2-V7-IV7-I7-V7: Twelve bars · the answer · The blues: I7, IV7 and V7. In C major: C7 – F7 – C7 – G7 – F7 – C7 – G7. · e e.kind.progression
-0.00 chord:m9:0: m9 chord · the answer · 1 ♭3 5 ♭7 9, counted along the major scale from the root. Cm9: C E♭ G B♭ D. · e e.chord.m9 e.kind.chord e.turn.0
-0.00 progression:Imaj7-VI7-ii7-V7: Imaj7 VI7 ii7 V7 · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: Cmaj7 – A7 – Dm7 – G7. · e e.kind.progression
-0.00 progression:i7-IV7: Dorian · the answer · IV is major although the key is minor: that is the high 6 of the Dorian scale. In C minor: Cm7 – F7. · e e.kind.progression
 0.00 bass:i-♭VII-♭VI-V: Bass line of Andalusian cadence · the answer · Down step by step from i to V, as in flamenco. In C minor: Cm – B♭ – A♭ – G; its lowest notes C B♭ A♭ G. · e e.kind.bass
+0.00 progression:Imaj7-VI7-ii7-V7: Imaj7 VI7 ii7 V7 · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: Cmaj7 – A7 – Dm7 – G7. · e e.kind.progression
+0.00 chord:m9:0: m9 chord · the answer · 1 ♭3 5 ♭7 9, counted along the major scale from the root. Cm9: C E♭ G B♭ D. · e e.chord.m9 e.kind.chord e.turn.0
+0.00 progression:i7-IV7: Dorian · the answer · IV is major although the key is minor: that is the high 6 of the Dorian scale. In C minor: Cm7 – F7. · e e.kind.progression
+0.00 progression:i-♭VII-♭VI-♭VII: i ♭VII ♭VI ♭VII · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – B♭ – A♭ – B♭. · e e.kind.progression
+0.00 bass:III7*2-VI7*2-II7*2-V7*2: Bass line of Rhythm changes, middle · the answer · The middle of I Got Rhythm: each root is a fifth below the one before. In C major: E7 – A7 – D7 – G7; its lowest notes E A D G. · e e.kind.bass
 0.00 interval:t14: Major ninth together · the answer · An octave and a whole step: 14 half steps. C and D together. · e e.interval.t14 e.kind.interval
 0.00 degree:minor6: ♯4 in minor · the answer · ♯: the 4th note of the minor scale, a half step higher. In C minor: F♯ instead of F. · e e.degree.minor6 e.kind.degree
 0.00 chord:m7:3: m7 chord, third inversion · the answer · 1 ♭3 5 ♭7, counted along the major scale from the root. Cm7: C E♭ G B♭. Its seventh is lowest here: B♭ C E♭ G. · e e.chord.m7 e.kind.chord e.turn.3
 0.00 chord:7♯5:0: 7♯5 chord · the answer · 1 3 ♯5 ♭7, counted along the major scale from the root. C7♯5: C E G♯ B♭. · e e.chord.7♯5 e.kind.chord e.turn.0
-0.00 progression:i-♭VII-♭VI-♭VII: i ♭VII ♭VI ♭VII · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – B♭ – A♭ – B♭. · e e.kind.progression
+0.00 bass:Imaj7-♭iii°7-ii7-V7: Bass line of Imaj7 ♭iii°7 ii7 V7 · the answer · The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C major: Cmaj7 – E♭dim7 – Dm7 – G7; its lowest notes C E♭ D G. · e e.kind.bass
+0.00 progression:I-V-ii-IV: I V ii IV · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: C – G – Dm – F. · e e.kind.progression
+0.00 bass:ii7-♭II7-Imaj7*2: Bass line of Tritone substitution · the answer · ♭II7 instead of V7: the two share their third and seventh. In C major: Dm7 – D♭7 – Cmaj7; its lowest notes D D♭ C. · e e.kind.bass
 0.00 mode:locrian2: Locrian ♮2 scale · the answer · Natural minor with a low 5. The same notes as a rising melodic minor scale from its 6th note. From C: C D E♭ F G♭ A♭ B♭ C. · e e.kind.mode
 0.00 chord:m7♭5:2: m7♭5 chord, second inversion · the answer · 1 ♭3 ♭5 ♭7, counted along the major scale from the root. Cm7♭5: C E♭ G♭ B♭. Its fifth is lowest here: G♭ B♭ C E♭. · e e.chord.m7♭5 e.kind.chord e.turn.2
-0.00 bass:III7*2-VI7*2-II7*2-V7*2: Bass line of Rhythm changes, middle · the answer · The middle of I Got Rhythm: each root is a fifth below the one before. In C major: E7 – A7 – D7 – G7; its lowest notes E A D G. · e e.kind.bass
-0.00 progression:I-V-ii-IV: I V ii IV · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: C – G – Dm – F. · e e.kind.progression
-0.00 chord:7♭9:0: 7♭9 chord · the answer · 1 3 5 ♭7 ♭9, counted along the major scale from the root. C7♭9: C E G B♭ D♭. · e e.chord.7♭9 e.kind.chord e.turn.0
-0.00 bass:Imaj7-♭iii°7-ii7-V7: Bass line of Imaj7 ♭iii°7 ii7 V7 · the answer · The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C major: Cmaj7 – E♭dim7 – Dm7 – G7; its lowest notes C E♭ D G. · e e.kind.bass
-0.00 progression:I-iii-IV-V: I iii IV V · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: C – Em – F – G. · e e.kind.progression
-0.00 degree:minor1: ♭2 in minor · the answer · ♭: the 2nd note of the minor scale, a half step lower. In C minor: D♭ instead of D. · e e.degree.minor1 e.kind.degree
-0.00 bass:ii7-♭II7-Imaj7*2: Bass line of Tritone substitution · the answer · ♭II7 instead of V7: the two share their third and seventh. In C major: Dm7 – D♭7 – Cmaj7; its lowest notes D D♭ C. · e e.kind.bass
-0.00 interval:t15: Minor tenth together · the answer · An octave and a minor third: 15 half steps. C and E♭ together. · e e.interval.t15 e.kind.interval
 0.00 bass:Imaj7-♯i°7-ii7-V7: Bass line of Imaj7 ♯i°7 ii7 V7 · the answer · The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C major: Cmaj7 – C♯dim7 – Dm7 – G7; its lowest notes C C♯ D G. · e e.kind.bass
+0.00 progression:I-iii-IV-V: I iii IV V · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: C – Em – F – G. · e e.kind.progression
+0.00 chord:7♭9:0: 7♭9 chord · the answer · 1 3 5 ♭7 ♭9, counted along the major scale from the root. C7♭9: C E G B♭ D♭. · e e.chord.7♭9 e.kind.chord e.turn.0
 0.00 progression:i-iv-V-i: i iv V i · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – Fm – G – Cm. · e e.kind.progression
+0.00 degree:minor1: ♭2 in minor · the answer · ♭: the 2nd note of the minor scale, a half step lower. In C minor: D♭ instead of D. · e e.degree.minor1 e.kind.degree
+0.00 interval:t15: Minor tenth together · the answer · An octave and a minor third: 15 half steps. C and E♭ together. · e e.interval.t15 e.kind.interval
+0.00 bass:I-V/3-vi-IV: Bass line of I V/3 vi IV · the answer · The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In C major: C – G/B – Am – F; its lowest notes C B A F. · e e.kind.bass
+0.00 progression:i-iv-♭VII-♭III: i iv ♭VII ♭III · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – Fm – B♭ – E♭. · e e.kind.progression
+0.00 progression:iv7-♭VII7-Imaj7*2: Backdoor · the answer · Home from below: ♭VII7 instead of V7. In C major: Fm7 – B♭7 – Cmaj7. · e e.kind.progression
 0.00 chord:m(maj7):1: m(maj7) chord, first inversion · the answer · 1 ♭3 5 7, counted along the major scale from the root. Cm(maj7): C E♭ G B. Its third is lowest here: E♭ G B C. · e e.chord.m(maj7) e.kind.chord e.turn.1
 0.00 chord:7♯9:0: 7♯9 chord · the answer · 1 3 5 ♭7 ♯9, counted along the major scale from the root. C7♯9: C E G B♭ D♯. · e e.chord.7♯9 e.kind.chord e.turn.0
-0.00 progression:i-iv-♭VII-♭III: i iv ♭VII ♭III · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – Fm – B♭ – E♭. · e e.kind.progression
 0.00 mode:altered: Altered scale · the answer · Natural minor with a low 2, a low 4 and a low 5. The same notes as a rising melodic minor scale from its 7th note. From C: C D♭ E♭ F♭ G♭ A♭ B♭ C. · e e.kind.mode
 0.00 mode:wholeHalf: Whole-half diminished scale · the answer · A whole step and a half step in turn: eight notes. From C: C D E♭ F G♭ A♭ A B C. · e e.kind.mode
 0.00 mode:halfWhole: Half-whole diminished scale · the answer · A half step and a whole step in turn: eight notes. From C: C D♭ E♭ E F♯ G A B♭ C. · e e.kind.mode
 0.00 mode:augmentedScale: Augmented scale · the answer · Three half steps and one half step in turn: six notes. From C: C D♯ E G G♯ B C. · e e.kind.mode
-0.00 bass:I-V/3-vi-IV: Bass line of I V/3 vi IV · the answer · The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In C major: C – G/B – Am – F; its lowest notes C B A F. · e e.kind.bass
-0.00 progression:iv7-♭VII7-Imaj7*2: Backdoor · the answer · Home from below: ♭VII7 instead of V7. In C major: Fm7 – B♭7 – Cmaj7. · e e.kind.progression
+0.00 bass:i-♭VI-iv-V: Bass line of i ♭VI iv V · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – A♭ – Fm – G; its lowest notes C A♭ F G. · e e.kind.bass
 0.00 voices:5: Two voices, about level 9.0 by ear · the answer · nothing · e e.kind.voices
 0.00 interval:t13: Minor ninth together · the answer · An octave and a half step: 13 half steps. C and D♭ together. · e e.interval.t13 e.kind.interval
 0.00 chord:6/9:0: 6/9 chord · the answer · 1 3 5 6 9, counted along the major scale from the root. C6/9: C E G A D. · e e.chord.6/9 e.kind.chord e.turn.0
-0.00 bass:i-♭VI-iv-V: Bass line of i ♭VI iv V · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – A♭ – Fm – G; its lowest notes C A♭ F G. · e e.kind.bass
-0.00 progression:i-♭III-♭VII-♭VI: i ♭III ♭VII ♭VI · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – E♭ – B♭ – A♭. · e e.kind.progression
-0.00 chord:maj7♯11:0: maj7♯11 chord · the answer · 1 3 5 7 ♯11, counted along the major scale from the root. Cmaj7♯11: C E G B F♯. · e e.chord.maj7♯11 e.kind.chord e.turn.0
 0.00 bass:I-V/3-vi-V: Bass line of I V/3 vi V · the answer · The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In C major: C – G/B – Am – G; its lowest notes C B A G. · e e.kind.bass
-0.00 bass:i-♭VII/3-♭III*2: Bass line of i ♭VII/3 ♭III · the answer · The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In C minor: Cm – B♭/D – E♭; its lowest notes C D E♭. · e e.kind.bass
+0.00 progression:i-♭III-♭VII-♭VI: i ♭III ♭VII ♭VI · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – E♭ – B♭ – A♭. · e e.kind.progression
 0.00 progression:I-Imaj7/7-vi*2: I Imaj7/7 vi · the answer · The numerals count the notes of the key. Small ones are minor chords. /7: the seventh of the chord is lowest. In C major: C – Cmaj7/B – Am. · e e.kind.progression
+0.00 chord:maj7♯11:0: maj7♯11 chord · the answer · 1 3 5 7 ♯11, counted along the major scale from the root. Cmaj7♯11: C E G B F♯. · e e.chord.maj7♯11 e.kind.chord e.turn.0
+0.00 bass:i-♭VII/3-♭III*2: Bass line of i ♭VII/3 ♭III · the answer · The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In C minor: Cm – B♭/D – E♭; its lowest notes C D E♭. · e e.kind.bass
 0.00 progression:IV-V-iii-vi: IV V iii vi · the answer · The numerals count the notes of the key. Small ones are minor chords. In C major: F – G – Em – Am. · e e.kind.progression
 0.00 bass:IV-I/3-ii-V: Bass line of IV I/3 ii V · the answer · The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In C major: F – C/E – Dm – G; its lowest notes F E D G. · e e.kind.bass
+0.00 progression:i-♭VII-♭VI-V: Andalusian cadence · the answer · Down step by step from i to V, as in flamenco. In C minor: Cm – B♭ – A♭ – G. · e e.kind.progression
 0.00 chord:7♯11:0: 7♯11 chord · the answer · 1 3 5 ♭7 ♯11, counted along the major scale from the root. C7♯11: C E G B♭ F♯. · e e.chord.7♯11 e.kind.chord e.turn.0
 0.00 chord:m7♭5:3: m7♭5 chord, third inversion · the answer · 1 ♭3 ♭5 ♭7, counted along the major scale from the root. Cm7♭5: C E♭ G♭ B♭. Its seventh is lowest here: B♭ C E♭ G♭. · e e.chord.m7♭5 e.kind.chord e.turn.3
-0.00 progression:i-♭VII-♭VI-V: Andalusian cadence · the answer · Down step by step from i to V, as in flamenco. In C minor: Cm – B♭ – A♭ – G. · e e.kind.progression
-0.00 chord:13:0: 13 chord · the answer · 1 3 5 ♭7 9 13, counted along the major scale from the root. C13: C E G B♭ D A. · e e.chord.13 e.kind.chord e.turn.0
-0.00 chord:9sus4:0: 9sus4 chord · the answer · 1 4 5 ♭7 9, counted along the major scale from the root. C9sus4: C F G B♭ D. · e e.chord.9sus4 e.kind.chord e.turn.0
 0.00 progression:III7*2-VI7*2-II7*2-V7*2: Rhythm changes, middle · the answer · The middle of I Got Rhythm: each root is a fifth below the one before. In C major: E7 – A7 – D7 – G7. · e e.kind.progression
-0.00 chord:m(maj7):2: m(maj7) chord, second inversion · the answer · 1 ♭3 5 7, counted along the major scale from the root. Cm(maj7): C E♭ G B. Its fifth is lowest here: G B C E♭. · e e.chord.m(maj7) e.kind.chord e.turn.2
-0.00 chord:m11:0: m11 chord · the answer · 1 ♭3 5 ♭7 9 11, counted along the major scale from the root. Cm11: C E♭ G B♭ D F. · e e.chord.m11 e.kind.chord e.turn.0
+0.00 chord:13:0: 13 chord · the answer · 1 3 5 ♭7 9 13, counted along the major scale from the root. C13: C E G B♭ D A. · e e.chord.13 e.kind.chord e.turn.0
 0.00 progression:Imaj7-♭iii°7-ii7-V7: Imaj7 ♭iii°7 ii7 V7 · the answer · The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C major: Cmaj7 – E♭dim7 – Dm7 – G7. · e e.kind.progression
 0.00 progression:ii7-♭II7-Imaj7*2: Tritone substitution · the answer · ♭II7 instead of V7: the two share their third and seventh. In C major: Dm7 – D♭7 – Cmaj7. · e e.kind.progression
-0.00 voices:6: Two voices, about level 10.0 by ear · the answer · nothing · e e.kind.voices
+0.00 chord:9sus4:0: 9sus4 chord · the answer · 1 4 5 ♭7 9, counted along the major scale from the root. C9sus4: C F G B♭ D. · e e.chord.9sus4 e.kind.chord e.turn.0
 0.00 progression:Imaj7-♯i°7-ii7-V7: Imaj7 ♯i°7 ii7 V7 · the answer · The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C major: Cmaj7 – C♯dim7 – Dm7 – G7. · e e.kind.progression
-0.00 chord:m9♭5:0: m9♭5 chord · the answer · 1 ♭3 ♭5 ♭7 9, counted along the major scale from the root. Cm9♭5: C E♭ G♭ B♭ D. · e e.chord.m9♭5 e.kind.chord e.turn.0
+0.00 chord:m(maj7):2: m(maj7) chord, second inversion · the answer · 1 ♭3 5 7, counted along the major scale from the root. Cm(maj7): C E♭ G B. Its fifth is lowest here: G B C E♭. · e e.chord.m(maj7) e.kind.chord e.turn.2
+0.00 chord:m11:0: m11 chord · the answer · 1 ♭3 5 ♭7 9 11, counted along the major scale from the root. Cm11: C E♭ G B♭ D F. · e e.chord.m11 e.kind.chord e.turn.0
 0.00 progression:i-i(maj7)-i7-i6: Falling inner line · the answer · One chord stays while a note in it falls by half steps. In C minor: Cm – Cm(maj7) – Cm7 – Cm6. · e e.kind.progression
-0.00 bass:IV-I/5-V-I: Bass line of IV I/5 V I · the answer · The numerals count the notes of the key. /5: the fifth of the chord is lowest. In C major: F – C/G – G – C; its lowest notes F G G C. · e e.kind.bass
+0.00 voices:6: Two voices, about level 10.0 by ear · the answer · nothing · e e.kind.voices
 0.00 progression:I-V/3-vi-IV: I V/3 vi IV · the answer · The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In C major: C – G/B – Am – F. · e e.kind.progression
-0.00 chord:maj13:0: maj13 chord · the answer · 1 3 5 7 9 13, counted along the major scale from the root. Cmaj13: C E G B D A. · e e.chord.maj13 e.kind.chord e.turn.0
-0.00 bass:i7-viø7-iiø7-V7♭9: Bass line of i7 viø7 iiø7 V7♭9 · the answer · The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C minor: Cm7 – Am7♭5 – Dm7♭5 – G7♭9; its lowest notes C A D G. · e e.kind.bass
+0.00 chord:m9♭5:0: m9♭5 chord · the answer · 1 ♭3 ♭5 ♭7 9, counted along the major scale from the root. Cm9♭5: C E♭ G♭ B♭ D. · e e.chord.m9♭5 e.kind.chord e.turn.0
+0.00 bass:IV-I/5-V-I: Bass line of IV I/5 V I · the answer · The numerals count the notes of the key. /5: the fifth of the chord is lowest. In C major: F – C/G – G – C; its lowest notes F G G C. · e e.kind.bass
 0.00 bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2: Bass line of ♯ivø7 VII7 iii7 VI7 ii7 V7 Imaj7 · the answer · The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C major: F♯m7♭5 – B7 – Em7 – A7 – Dm7 – G7 – Cmaj7; its lowest notes F♯ B E A D G C. · e e.kind.bass
-0.00 chord:13♭9:0: 13♭9 chord · the answer · 1 3 5 ♭7 ♭9 13, counted along the major scale from the root. C13♭9: C E G B♭ D♭ A. · e e.chord.13♭9 e.kind.chord e.turn.0
+0.00 bass:i7-viø7-iiø7-V7♭9: Bass line of i7 viø7 iiø7 V7♭9 · the answer · The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C minor: Cm7 – Am7♭5 – Dm7♭5 – G7♭9; its lowest notes C A D G. · e e.kind.bass
 0.00 progression:i-♭VI-iv-V: i ♭VI iv V · the answer · The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – A♭ – Fm – G. · e e.kind.progression
+0.00 chord:maj13:0: maj13 chord · the answer · 1 3 5 7 9 13, counted along the major scale from the root. Cmaj13: C E G B D A. · e e.chord.maj13 e.kind.chord e.turn.0
+0.00 bass:I7*4-IV7*2-I7*2-V7-IV7-I7-V7: Bass line of Twelve bars · the answer · The blues: I7, IV7 and V7. In C major: C7 – F7 – C7 – G7 – F7 – C7 – G7; its lowest notes C F C G F C G. · e e.kind.bass
 0.00 progression:I-V/3-vi-V: I V/3 vi V · the answer · The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In C major: C – G/B – Am – G. · e e.kind.progression
-0.00 chord:7♭9♭13:0: 7♭9♭13 chord · the answer · 1 3 5 ♭7 ♭9 ♭13, counted along the major scale from the root. C7♭9♭13: C E G B♭ D♭ A♭. · e e.chord.7♭9♭13 e.kind.chord e.turn.0
+0.00 chord:13♭9:0: 13♭9 chord · the answer · 1 3 5 ♭7 ♭9 13, counted along the major scale from the root. C13♭9: C E G B♭ D♭ A. · e e.chord.13♭9 e.kind.chord e.turn.0
 0.00 progression:i-♭VII/3-♭III*2: i ♭VII/3 ♭III · the answer · The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In C minor: Cm – B♭/D – E♭. · e e.kind.progression
-0.00 bass:I-IV-V7/7-I/3: Bass line of I IV V7/7 I/3 · the answer · The numerals count the notes of the key. /7: the seventh of the chord is lowest. In C major: C – F – G7/F – C/E; its lowest notes C F F E. · e e.kind.bass
+0.00 chord:7♭9♭13:0: 7♭9♭13 chord · the answer · 1 3 5 ♭7 ♭9 ♭13, counted along the major scale from the root. C7♭9♭13: C E G B♭ D♭ A♭. · e e.chord.7♭9♭13 e.kind.chord e.turn.0
 0.00 progression:IV-I/3-ii-V: IV I/3 ii V · the answer · The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In C major: F – C/E – Dm – G. · e e.kind.progression
-0.00 chord:7♯9♭13:0: 7♯9♭13 chord · the answer · 1 3 5 ♭7 ♯9 ♭13, counted along the major scale from the root. C7♯9♭13: C E G B♭ D♯ A♭. · e e.chord.7♯9♭13 e.kind.chord e.turn.0
 0.00 bass:iv7-♭VII7-♭IIImaj7-♭VImaj7-iiø7-V7♭9-i7*2: Bass line of iv7 ♭VII7 ♭IIImaj7 ♭VImaj7 iiø7 V7♭9 i7 · the answer · The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C minor: Fm7 – B♭7 – E♭maj7 – A♭maj7 – Dm7♭5 – G7♭9 – Cm7; its lowest notes F B♭ E♭ A♭ D G C. · e e.kind.bass
+0.00 bass:I-IV-V7/7-I/3: Bass line of I IV V7/7 I/3 · the answer · The numerals count the notes of the key. /7: the seventh of the chord is lowest. In C major: C – F – G7/F – C/E; its lowest notes C F F E. · e e.kind.bass
 0.00 progression:I-I/3-IV-V: I I/3 IV V · the answer · The numerals count the notes of the key. /3: the third of the chord is lowest. In C major: C – C/E – F – G. · e e.kind.progression
-0.00 bass:i7*4-iv7*2-i7*2-♭VI7-V7-i7-V7: Bass line of Minor blues · the answer · The blues in minor. In C minor: Cm7 – Fm7 – Cm7 – A♭7 – G7 – Cm7 – G7; its lowest notes C F C A♭ G C G. · e e.kind.bass
+0.00 chord:7♯9♭13:0: 7♯9♭13 chord · the answer · 1 3 5 ♭7 ♯9 ♭13, counted along the major scale from the root. C7♯9♭13: C E G B♭ D♯ A♭. · e e.chord.7♯9♭13 e.kind.chord e.turn.0
 0.00 chord:m(maj7):3: m(maj7) chord, third inversion · the answer · 1 ♭3 5 7, counted along the major scale from the root. Cm(maj7): C E♭ G B. Its seventh is lowest here: B C E♭ G. · e e.chord.m(maj7) e.kind.chord e.turn.3
 0.00 chord:maj9♯11:0: maj9♯11 chord · the answer · 1 3 5 7 9 ♯11, counted along the major scale from the root. Cmaj9♯11: C E G B D F♯. · e e.chord.maj9♯11 e.kind.chord e.turn.0
 0.00 chord:13♯11:0: 13♯11 chord · the answer · 1 3 5 ♭7 9 ♯11 13, counted along the major scale from the root. C13♯11: C E G B♭ D F♯ A. · e e.chord.13♯11 e.kind.chord e.turn.0
 0.00 bass:i-v/3-iv/3-V: Bass line of i v/3 iv/3 V · the answer · The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In C minor: Cm – Gm/B♭ – Fm/A♭ – G; its lowest notes C B♭ A♭ G. · e e.kind.bass
 0.00 bass:iv-i/5-V-i: Bass line of iv i/5 V i · the answer · The numerals count the notes of the key. Small ones are minor chords. /5: the fifth of the chord is lowest. In C minor: Fm – Cm/G – G – Cm; its lowest notes F G G C. · e e.kind.bass
 0.00 bass:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½: Bass line of Rhythm changes, beginning · the answer · The first bars of I Got Rhythm. In C major: C6 – A7 – Dm7 – G7 – Em7 – A7 – Dm7 – G7; its lowest notes C A D G E A D G. · e e.kind.bass
+0.00 bass:i7*4-iv7*2-i7*2-♭VI7-V7-i7-V7: Bass line of Minor blues · the answer · The blues in minor. In C minor: Cm7 – Fm7 – Cm7 – A♭7 – G7 – Cm7 – G7; its lowest notes C F C A♭ G C G. · e e.kind.bass
 0.00 bass:I-V-vi-iii-IV-I-IV-V: Bass line of Pachelbel's canon · the answer · The chords that go round in Pachelbel's canon. In C major: C – G – Am – Em – F – C – F – G; its lowest notes C G A E F C F G. · e e.kind.bass
 0.00 progression:IV-I/5-V-I: IV I/5 V I · the answer · The numerals count the notes of the key. /5: the fifth of the chord is lowest. In C major: F – C/G – G – C. · e e.kind.progression
-0.00 bass:Imaj7*½-♭III7*½-♭VImaj7*½-VII7*½-IIImaj7*½-V7*½-Imaj7: Bass line of Coltrane changes · the answer · Three keys, each four half steps from the next, as in Giant Steps. In C major: Cmaj7 – E♭7 – A♭maj7 – B7 – Emaj7 – G7 – Cmaj7; its lowest notes C E♭ A♭ B E G C. · e e.kind.bass
-0.00 progression:i7-viø7-iiø7-V7♭9: i7 viø7 iiø7 V7♭9 · the answer · The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C minor: Cm7 – Am7♭5 – Dm7♭5 – G7♭9. · e e.kind.progression
 0.00 progression:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2: ♯ivø7 VII7 iii7 VI7 ii7 V7 Imaj7 · the answer · The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C major: F♯m7♭5 – B7 – Em7 – A7 – Dm7 – G7 – Cmaj7. · e e.kind.progression
+0.00 progression:i7-viø7-iiø7-V7♭9: i7 viø7 iiø7 V7♭9 · the answer · The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C minor: Cm7 – Am7♭5 – Dm7♭5 – G7♭9. · e e.kind.progression
+0.00 bass:Imaj7*½-♭III7*½-♭VImaj7*½-VII7*½-IIImaj7*½-V7*½-Imaj7: Bass line of Coltrane changes · the answer · Three keys, each four half steps from the next, as in Giant Steps. In C major: Cmaj7 – E♭7 – A♭maj7 – B7 – Emaj7 – G7 – Cmaj7; its lowest notes C E♭ A♭ B E G C. · e e.kind.bass
+0.00 progression:I7*4-IV7*2-I7*2-V7-IV7-I7-V7: Twelve bars · the answer · The blues: I7, IV7 and V7. In C major: C7 – F7 – C7 – G7 – F7 – C7 – G7. · e e.kind.progression
 0.00 bass:I-IV-I-III7-vi*2: Bass line of To the relative minor · the answer · It ends in the minor key with the same signs. In C major: C – F – C – E7 – Am; its lowest notes C F C E A. · e e.kind.bass
 0.00 bass:i-iv-♭VII-♭III-♭VI-ii°-V-i: Bass line of Circle of fifths · the answer · Each root is a fifth below the one before. In C minor: Cm – Fm – B♭ – E♭ – A♭ – Ddim – G – Cm; its lowest notes C F B♭ E♭ A♭ D G C. · e e.kind.bass
 0.00 bass:i-iv-i-♭VII7-♭III*2: Bass line of To the relative major · the answer · It ends in the major key with the same signs. In C minor: Cm – Fm – Cm – B♭7 – E♭; its lowest notes C F C B♭ E♭. · e e.kind.bass
+0.00 progression:iv7-♭VII7-♭IIImaj7-♭VImaj7-iiø7-V7♭9-i7*2: iv7 ♭VII7 ♭IIImaj7 ♭VImaj7 iiø7 V7♭9 i7 · the answer · The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C minor: Fm7 – B♭7 – E♭maj7 – A♭maj7 – Dm7♭5 – G7♭9 – Cm7. · e e.kind.progression
 0.00 progression:I-IV-V7/7-I/3: I IV V7/7 I/3 · the answer · The numerals count the notes of the key. /7: the seventh of the chord is lowest. In C major: C – F – G7/F – C/E. · e e.kind.progression
 0.00 bass:I-IV-V-♭VI7-♭II*2: Bass line of A half step up · the answer · It ends in the key a half step higher. In C major: C – F – G – A♭7 – D♭; its lowest notes C F G A♭ D♭. · e e.kind.bass
-0.00 progression:iv7-♭VII7-♭IIImaj7-♭VImaj7-iiø7-V7♭9-i7*2: iv7 ♭VII7 ♭IIImaj7 ♭VImaj7 iiø7 V7♭9 i7 · the answer · The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C minor: Fm7 – B♭7 – E♭maj7 – A♭maj7 – Dm7♭5 – G7♭9 – Cm7. · e e.kind.progression
 0.00 bass:Imaj7*2-♯ivø7-VII7-IIImaj7*2: Bass line of A major third up · the answer · It ends in the key four half steps higher. In C major: Cmaj7 – F♯m7♭5 – B7 – Emaj7; its lowest notes C F♯ B E. · e e.kind.bass
 0.00 bass:I-V/3-vi-I/5-IV-I/3-ii-V: Bass line of Falling bass · the answer · The lowest notes go down the scale. /3: the third of the chord is lowest. In C major: C – G/B – Am – C/G – F – C/E – Dm – G; its lowest notes C B A G F E D G. · e e.kind.bass
 0.00 bass:I-IV-V-VI7-II*2: Bass line of A whole step up · the answer · It ends in the key a whole step higher. In C major: C – F – G – A7 – D; its lowest notes C F G A D. · e e.kind.bass
-0.00 progression:i7*4-iv7*2-i7*2-♭VI7-V7-i7-V7: Minor blues · the answer · The blues in minor. In C minor: Cm7 – Fm7 – Cm7 – A♭7 – G7 – Cm7 – G7. · e e.kind.progression
 0.00 progression:i-i7/7-♭VI-V: Falling bass in minor · the answer · The lowest notes go down from i to V. /7: the seventh of the chord is lowest. In C minor: Cm – Cm7/B♭ – A♭ – G. · e e.kind.progression
 0.00 bass:I-IV-V-I-vi-II7-V*2: Bass line of To the fifth · the answer · It ends in another key: that of V. In C major: C – F – G – C – Am – D7 – G; its lowest notes C F G C A D G. · e e.kind.bass
 0.00 progression:i-v/3-iv/3-V: i v/3 iv/3 V · the answer · The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In C minor: Cm – Gm/B♭ – Fm/A♭ – G. · e e.kind.progression
 0.00 progression:iv-i/5-V-i: iv i/5 V i · the answer · The numerals count the notes of the key. Small ones are minor chords. /5: the fifth of the chord is lowest. In C minor: Fm – Cm/G – G – Cm. · e e.kind.progression
 0.00 progression:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½: Rhythm changes, beginning · the answer · The first bars of I Got Rhythm. In C major: C6 – A7 – Dm7 – G7 – Em7 – A7 – Dm7 – G7. · e e.kind.progression
-0.00 bass:ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2: Bass line of A minor third up · the answer · It ends in the key three half steps higher. In C minor: Dm7 – G7 – Cmaj7 – Fm7 – B♭7 – E♭maj7; its lowest notes D G C F B♭ E♭. · e e.kind.bass
+0.00 progression:i7*4-iv7*2-i7*2-♭VI7-V7-i7-V7: Minor blues · the answer · The blues in minor. In C minor: Cm7 – Fm7 – Cm7 – A♭7 – G7 – Cm7 – G7. · e e.kind.progression
 0.00 progression:I-V-vi-iii-IV-I-IV-V: Pachelbel's canon · the answer · The chords that go round in Pachelbel's canon. In C major: C – G – Am – Em – F – C – F – G. · e e.kind.progression
+0.00 bass:ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2: Bass line of A minor third up · the answer · It ends in the key three half steps higher. In C minor: Dm7 – G7 – Cmaj7 – Fm7 – B♭7 – E♭maj7; its lowest notes D G C F B♭ E♭. · e e.kind.bass
 0.00 progression:Imaj7*½-♭III7*½-♭VImaj7*½-VII7*½-IIImaj7*½-V7*½-Imaj7: Coltrane changes · the answer · Three keys, each four half steps from the next, as in Giant Steps. In C major: Cmaj7 – E♭7 – A♭maj7 – B7 – Emaj7 – G7 – Cmaj7. · e e.kind.progression
 0.00 progression:I-V-I-I7-IV*2: To the fourth · the answer · It ends in another key: that of IV. In C major: C – G – C – C7 – F. · e e.kind.progression
 0.00 progression:I-IV-I-III7-vi*2: To the relative minor · the answer · It ends in the minor key with the same signs. In C major: C – F – C – E7 – Am. · e e.kind.progression
@@ -301,23 +337,155 @@
 0.00 progression:Imaj7*2-♯ivø7-VII7-IIImaj7*2: A major third up · the answer · It ends in the key four half steps higher. In C major: Cmaj7 – F♯m7♭5 – B7 – Emaj7. · e e.kind.progression
 0.00 progression:I-V/3-vi-I/5-IV-I/3-ii-V: Falling bass · the answer · The lowest notes go down the scale. /3: the third of the chord is lowest. In C major: C – G/B – Am – C/G – F – C/E – Dm – G. · e e.kind.progression
 0.00 progression:I-IV-V-VI7-II*2: A whole step up · the answer · It ends in the key a whole step higher. In C major: C – F – G – A7 – D. · e e.kind.progression
-0.00 progression:I-I7/3-IV-♯iv°7-I/5-VI7-ii7-V7: Rising bass of gospel · the answer · The lowest notes climb from I to V. /3: the third of the chord is lowest. In C major: C – C7/E – F – F♯dim7 – C/G – A7 – Dm7 – G7. · e e.kind.progression
+0.00 progression:I-I7/3-IV-♯iv°7-I/5-VI7-ii7-V7: Rising bass · the answer · The lowest notes climb from I to V. /3: the third of the chord is lowest. In C major: C – C7/E – F – F♯dim7 – C/G – A7 – Dm7 – G7. · e e.kind.progression
 0.00 progression:I-IV-V-I-vi-II7-V*2: To the fifth · the answer · It ends in another key: that of V. In C major: C – F – G – C – Am – D7 – G. · e e.kind.progression
 0.00 progression:ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2: A minor third up · the answer · It ends in the key three half steps higher. In C minor: Dm7 – G7 – Cmaj7 – Fm7 – B♭7 – E♭maj7. · e e.kind.progression
 0.00 melody:1: Melodies, about level 0.5 by ear · the answer · nothing · b b.kind.melody
 0.00 melody:2: Melodies, about level 1.0 by ear · the answer · nothing · b b.kind.melody
 0.00 melody:3: Melodies, about level 1.5 by ear · the answer · nothing · b b.kind.melody
+0.00 whole:made-40: “Tune 40” · the answer · nothing · b b.kind.whole
 0.00 melody:4: Melodies, about level 2.2 by ear · the answer · nothing · b b.kind.melody
+0.00 whole:made-16: “Tune 16” · the answer · nothing · b b.kind.whole
+0.00 whole:made-4: “Tune 4” · the answer · nothing · b b.kind.whole
+0.00 whole:made-28: “Tune 28” · the answer · nothing · b b.kind.whole
+0.00 whole:made-52: “Tune 52” · the answer · nothing · b b.kind.whole
+0.00 whole:made-24: “Tune 24” · the answer · nothing · b b.kind.whole
+0.00 whole:made-22: “Tune 22” · the answer · nothing · b b.kind.whole
+0.00 whole:made-0: “Tune 0” · the answer · nothing · b b.kind.whole
+0.00 whole:made-21: “Tune 21” · the answer · nothing · b b.kind.whole
+0.00 whole:made-13: “Tune 13” · the answer · nothing · b b.kind.whole
 0.00 melody:5: Melodies, about level 2.8 by ear · the answer · nothing · b b.kind.melody
+0.00 roots:made-40: “Tune 40” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-25: “Tune 25” · the answer · nothing · b b.kind.whole
+0.00 roots:made-16: “Tune 16” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-6: “Tune 6” · the answer · nothing · b b.kind.whole
+0.00 roots:made-4: “Tune 4” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-54: “Tune 54” · the answer · nothing · b b.kind.whole
+0.00 roots:made-28: “Tune 28” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-9: “Tune 9” · the answer · nothing · b b.kind.whole
+0.00 roots:made-52: “Tune 52” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-45: “Tune 45” · the answer · nothing · b b.kind.whole
+0.00 roots:made-24: “Tune 24” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-27: “Tune 27” · the answer · nothing · b b.kind.whole
+0.00 roots:made-22: “Tune 22” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-1: “Tune 1” · the answer · nothing · b b.kind.whole
+0.00 roots:made-0: “Tune 0” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-51: “Tune 51” · the answer · nothing · b b.kind.whole
+0.00 roots:made-21: “Tune 21” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-48: “Tune 48” · the answer · nothing · b b.kind.whole
 0.00 melody:6: Melodies, about level 3.4 by ear · the answer · nothing · b b.kind.melody
+0.00 roots:made-13: “Tune 13” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-57: “Tune 57” · the answer · nothing · b b.kind.whole
+0.00 backed:made-40: “Tune 40” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-25: “Tune 25” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-37: “Tune 37” · the answer · nothing · b b.kind.whole
+0.00 hands:1: Both hands, level 1 · the answer · nothing · b b.kind.hands
+0.00 backed:made-16: “Tune 16” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-6: “Tune 6” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-30: “Tune 30” · the answer · nothing · b b.kind.whole
+0.00 backed:made-4: “Tune 4” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-54: “Tune 54” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-42: “Tune 42” · the answer · nothing · b b.kind.whole
+0.00 backed:made-28: “Tune 28” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-9: “Tune 9” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-49: “Tune 49” · the answer · nothing · b b.kind.whole
+0.00 backed:made-52: “Tune 52” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-45: “Tune 45” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-33: “Tune 33” · the answer · nothing · b b.kind.whole
+0.00 backed:made-24: “Tune 24” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-27: “Tune 27” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-15: “Tune 15” · the answer · nothing · b b.kind.whole
+0.00 backed:made-22: “Tune 22” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-1: “Tune 1” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-10: “Tune 10” · the answer · nothing · b b.kind.whole
+0.00 backed:made-0: “Tune 0” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-51: “Tune 51” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-46: “Tune 46” · the answer · nothing · b b.kind.whole
 0.00 melody:7: Melodies, about level 4.0 by ear · the answer · nothing · b b.kind.melody
+0.00 backed:made-21: “Tune 21” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-48: “Tune 48” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-39: “Tune 39” · the answer · nothing · b b.kind.whole
+0.00 backed:made-13: “Tune 13” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-57: “Tune 57” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-18: “Tune 18” · the answer · nothing · b b.kind.whole
+0.00 backed:made-25: “Tune 25” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-37: “Tune 37” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-43: “Tune 43” · the answer · nothing · b b.kind.whole
+0.00 backed:made-6: “Tune 6” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-30: “Tune 30” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-55: “Tune 55” · the answer · nothing · b b.kind.whole
+0.00 hands:2: Both hands, level 2 · the answer · nothing · b b.kind.hands
+0.00 backed:made-54: “Tune 54” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-42: “Tune 42” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-12: “Tune 12” · the answer · nothing · b b.kind.whole
+0.00 backed:made-9: “Tune 9” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-49: “Tune 49” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-3: “Tune 3” · the answer · nothing · b b.kind.whole
+0.00 backed:made-45: “Tune 45” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-33: “Tune 33” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-31: “Tune 31” · the answer · nothing · b b.kind.whole
+0.00 backed:made-27: “Tune 27” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-15: “Tune 15” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-58: “Tune 58” · the answer · nothing · b b.kind.whole
+0.00 backed:made-1: “Tune 1” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-10: “Tune 10” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-34: “Tune 34” · the answer · nothing · b b.kind.whole
 0.00 melody:8: Melodies, about level 4.7 by ear · the answer · nothing · b b.kind.melody
+0.00 backed:made-51: “Tune 51” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-46: “Tune 46” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-7: “Tune 7” · the answer · nothing · b b.kind.whole
+0.00 backed:made-48: “Tune 48” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-39: “Tune 39” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-19: “Tune 19” · the answer · nothing · b b.kind.whole
+0.00 backed:made-57: “Tune 57” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-18: “Tune 18” with its bass · the answer · nothing · b b.kind.roots
+0.00 whole:made-36: “Tune 36” · the answer · nothing · b b.kind.whole
+0.00 backed:made-37: “Tune 37” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-43: “Tune 43” with its bass · the answer · nothing · b b.kind.roots
+0.00 backed:made-30: “Tune 30” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-55: “Tune 55” with its bass · the answer · nothing · b b.kind.roots
+0.00 backed:made-42: “Tune 42” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-12: “Tune 12” with its bass · the answer · nothing · b b.kind.roots
+0.00 hands:3: Both hands, level 3 · the answer · nothing · b b.kind.hands
+0.00 backed:made-49: “Tune 49” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-3: “Tune 3” with its bass · the answer · nothing · b b.kind.roots
+0.00 backed:made-33: “Tune 33” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-31: “Tune 31” with its bass · the answer · nothing · b b.kind.roots
+0.00 backed:made-15: “Tune 15” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-58: “Tune 58” with its bass · the answer · nothing · b b.kind.roots
 0.00 melody:9: Melodies, about level 5.4 by ear · the answer · nothing · b b.kind.melody
+0.00 backed:made-10: “Tune 10” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-34: “Tune 34” with its bass · the answer · nothing · b b.kind.roots
+0.00 backed:made-46: “Tune 46” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-7: “Tune 7” with its bass · the answer · nothing · b b.kind.roots
+0.00 backed:made-39: “Tune 39” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-19: “Tune 19” with its bass · the answer · nothing · b b.kind.roots
+0.00 backed:made-18: “Tune 18” with chords · the answer · nothing · b b.kind.backed
+0.00 roots:made-36: “Tune 36” with its bass · the answer · nothing · b b.kind.roots
+0.00 backed:made-43: “Tune 43” with chords · the answer · nothing · b b.kind.backed
+0.00 backed:made-55: “Tune 55” with chords · the answer · nothing · b b.kind.backed
+0.00 backed:made-12: “Tune 12” with chords · the answer · nothing · b b.kind.backed
+0.00 backed:made-3: “Tune 3” with chords · the answer · nothing · b b.kind.backed
+0.00 hands:4: Both hands, level 4 · the answer · nothing · b b.kind.hands
+0.00 backed:made-31: “Tune 31” with chords · the answer · nothing · b b.kind.backed
 0.00 melody:10: Melodies, about level 6.3 by ear · the answer · nothing · b b.kind.melody
+0.00 backed:made-58: “Tune 58” with chords · the answer · nothing · b b.kind.backed
+0.00 backed:made-34: “Tune 34” with chords · the answer · nothing · b b.kind.backed
+0.00 backed:made-7: “Tune 7” with chords · the answer · nothing · b b.kind.backed
+0.00 backed:made-19: “Tune 19” with chords · the answer · nothing · b b.kind.backed
+0.00 backed:made-36: “Tune 36” with chords · the answer · nothing · b b.kind.backed
 0.00 melody:11: Melodies, about level 7.6 by ear · the answer · nothing · b b.kind.melody
+0.00 hands:5: Both hands, level 5 · the answer · nothing · b b.kind.hands
 0.00 melody:12: Melodies, about level 9.5 by ear · the answer · nothing · b b.kind.melody
-0.00 made:major:V7: V7 in real pieces in major · the answer · Each note once, close together, the lowest one at the bottom. On the 5th note of the major key: a major chord with a low seventh, a whole step below the octave. In C major: G7, G B D F. · y y.kind.made
-0.00 made:minor:iv: iv in real pieces in minor · the answer · Each note once, close together, the lowest one at the bottom. On the 4th note of the minor key: a minor chord. In C minor: Fm, F A♭ C. · y y.kind.made
+0.00 hands:6: Both hands, level 6 · the answer · nothing · b b.kind.hands
+0.00 hands:7: Both hands, level 7 · the answer · nothing · b b.kind.hands
+0.00 hands:8: Both hands, level 8 · the answer · nothing · b b.kind.hands
+0.00 hands:9: Both hands, level 9 · the answer · nothing · b b.kind.hands
+0.00 hands:10: Both hands, level 10 · the answer · nothing · b b.kind.hands
+0.00 hands:11: Both hands, level 11 · the answer · nothing · b b.kind.hands
+0.00 hands:12: Both hands, level 12 · the answer · nothing · b b.kind.hands
+0.00 made:major:V7: V7 in real pieces in major · the answer · Each note once, close together, the lowest at the bottom. On the 5th note of the major key: a major chord with a low seventh, a whole step below the octave. In C major: G7, G B D F. · y y.kind.made
+0.00 made:minor:iv: iv in real pieces in minor · the answer · Each note once, close together, the lowest at the bottom. On the 4th note of the minor key: a minor chord. In C minor: Fm, F A♭ C. · y y.kind.made
 0.00 leads:major:V7: Where V7 leads in major · the answer · V7 wants to go to I. Its third is a half step below the goal and goes up; its seventh goes a step down. · y y.kind.leads
 0.00 leads:minor:vii°7: Where vii°7 leads in minor · the answer · vii°7 wants to go to i. Its root is a half step below the goal and goes up; the others go down by step. · y y.kind.leads
 0.00 leads:major:vii°: Where vii° leads in major · the answer · vii° wants to go to I. Its root is a half step below the goal and goes up; the others go down by step. · y y.kind.leads
@@ -341,90 +509,132 @@
 0.00 made:none: no name · the answer · nothing · y y.kind.made
 0.00   in C and in C minor, side:12: - / -
 0.00   in C and in C minor, side:1: - / -
-0.00   in C and in C minor, degree:major0: The first note of the key, its home. In G major: G. / The first note of the key, its home. In C major: C.
-0.00   in C and in C minor, x2: - / -
-0.00   in C and in C minor, degree:major4: The 3rd note of the major scale, 4 half steps above the first. In G major: B. / The 3rd note of the major scale, 4 half steps above the first. In C major: E.
-0.00   in C and in C minor, bass:I*2-V*2: The numerals count the notes of the key. In G major: G – D; its lowest notes G D. / The numerals count the notes of the key. In C major: C – G; its lowest notes C G.
-0.00   in C and in C minor, interval:u1: From one key to the next, black or white. From G up to A♭. / From one key to the next, black or white. From G up to A♭.
-0.00   in C and in C minor, chord::1: 1 3 5, counted along the major scale from the root. G: G B D. Its third is lowest here: B D G. / 1 3 5, counted along the major scale from the root. C: C E G. Its third is lowest here: E G C.
-0.00   in C and in C minor, interval:u9: 9 half steps, 6 letters counting both ends. From G up to E. / 9 half steps, 6 letters counting both ends. From G up to E.
-0.00   in C and in C minor, degree:minor3: The 3rd note of the minor scale, 3 half steps above the first; ♭ because it is a half step lower than in major. In C minor: E♭. / The 3rd note of the minor scale, 3 half steps above the first; ♭ because it is a half step lower than in major. In G minor: B♭.
+0.00   in C and in C minor, interval:u1: From one key to the next, black or white. It is also called a minor second. From G up to A♭. / From one key to the next, black or white. It is also called a minor second. From G up to A♭.
 0.00   in C and in C minor, x4: - / -
-0.00   in C and in C minor, x6: - / -
-0.00   in C and in C minor, x8: - / -
-0.00   in C and in C minor, chord:aug:0: 1 3 ♯5, counted along the major scale from the root. Gaug: G B D♯. / 1 3 ♯5, counted along the major scale from the root. Caug: C E G♯.
-0.00   in C and in C minor, degree:minor5: The 4th note of the minor scale, 5 half steps above the first. In C minor: F. / The 4th note of the minor scale, 5 half steps above the first. In G minor: C.
-0.00   in C and in C minor, chord::2: 1 3 5, counted along the major scale from the root. G: G B D. Its fifth is lowest here: D G B. / 1 3 5, counted along the major scale from the root. C: C E G. Its fifth is lowest here: G C E.
-0.00   in C and in C minor, interval:u11: 11 half steps, 7 letters counting both ends. From G up to F♯. / 11 half steps, 7 letters counting both ends. From G up to F♯.
-0.00   in C and in C minor, interval:t5: 5 half steps, 4 letters counting both ends. G and C together. / 5 half steps, 4 letters counting both ends. G and C together.
-0.00   in C and in C minor, degree:minor10: The 7th note of the minor scale, 10 half steps above the first; ♭ because it is a half step lower than in major. In C minor: B♭. / The 7th note of the minor scale, 10 half steps above the first; ♭ because it is a half step lower than in major. In G minor: F.
-0.00   in C and in C minor, interval:u6: Six half steps, half an octave. From G up to C♯. / Six half steps, half an octave. From G up to C♯.
-0.00   in C and in C minor, bass:v7-I7-IVmaj7*2: The numerals count the notes of the key. Small ones are minor chords. In G major: Dm7 – G7 – Cmaj7; its lowest notes D G C. / The numerals count the notes of the key. Small ones are minor chords. In C major: Gm7 – C7 – Fmaj7; its lowest notes G C F.
-0.00   in C and in C minor, chord:m7:0: 1 ♭3 5 ♭7, counted along the major scale from the root. Cm7: C E♭ G B♭. / 1 ♭3 5 ♭7, counted along the major scale from the root. Gm7: G B♭ D F.
-0.00   in C and in C minor, interval:u16: An octave and a major third: 16 half steps. From G up to B. / An octave and a major third: 16 half steps. From G up to B.
+0.00   in C and in C minor, chord:m:0: 1 ♭3 5, counted along the major scale from the root. Cm: C E♭ G. / 1 ♭3 5, counted along the major scale from the root. Gm: G B♭ D.
+0.00   in C and in C minor, interval:d1: From one key to the next, black or white. It is also called a minor second. From G down to F♯. / From one key to the next, black or white. It is also called a minor second. From G down to F♯.
+0.00   in C and in C minor, degree:major5: The 4th note of the major scale, 5 half steps above the first. In G major: C. / The 4th note of the major scale, 5 half steps above the first. In C major: F.
+0.00   in C and in C minor, degree:major9: The 6th note of the major scale, 9 half steps above the first. In G major: E. / The 6th note of the major scale, 9 half steps above the first. In C major: A.
+0.00   in C and in C minor, chord:m:1: 1 ♭3 5, counted along the major scale from the root. Cm: C E♭ G. Its third is lowest here: E♭ G C. / 1 ♭3 5, counted along the major scale from the root. Gm: G B♭ D. Its third is lowest here: B♭ D G.
+0.00   in C and in C minor, p:third:2: - / -
+0.00   in C and in C minor, p:sixth:2: - / -
+0.00   in C and in C minor, p:octave:3: - / -
+0.00   in C and in C minor, p:third:4: - / -
+0.00   in C and in C minor, p:sixth:4: - / -
+0.00   in C and in C minor, p:mixed:3: - / -
+0.00   in C and in C minor, bass:i*2-iv*2: The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – Fm; its lowest notes C F. / The numerals count the notes of the key. Small ones are minor chords. In G minor: Gm – Cm; its lowest notes G C.
+0.00   in C and in C minor, mode:minor: The notes of the major scale that begins three half steps higher. From C: C D E♭ F G A♭ B♭ C. / The notes of the major scale that begins three half steps higher. From G: G A B♭ C D E♭ F G.
+0.00   in C and in C minor, interval:t4: 4 half steps, 3 letters counting both ends. G and B together. / 4 half steps, 3 letters counting both ends. G and B together.
+0.00   in C and in C minor, m:pair:3: - / -
+0.00   in C and in C minor, m:pair:4: - / -
+0.00   in C and in C minor, m:pair:6: - / -
+0.00   in C and in C minor, b:12:1: - / -
+0.00   in C and in C minor, b:22:1: - / -
+0.00   in C and in C minor, b:33:1: - / -
+0.00   in C and in C minor, b:13:2: - / -
+0.00   in C and in C minor, b:23:2: - / -
+0.00   in C and in C minor, b:12:3: - / -
+0.00   in C and in C minor, b:22:3: - / -
+0.00   in C and in C minor, b:33:3: - / -
+0.00   in C and in C minor, r:1: - / -
+0.00   in C and in C minor, r:4: - / -
+0.00   in C and in C minor, interval:u14: An octave and a whole step: 14 half steps. From G up to A. / An octave and a whole step: 14 half steps. From G up to A.
 0.00   in C and in C minor, mode:majorPentatonic: Five notes: 1 2 3 5 6, counted along the major scale. From G: G A B D E G. / Five notes: 1 2 3 5 6, counted along the major scale. From C: C D E G A C.
 0.00   in C and in C minor, chord:7:1: 1 3 5 ♭7, counted along the major scale from the root. G7: G B D F. Its third is lowest here: B D F G. / 1 3 5 ♭7, counted along the major scale from the root. C7: C E G B♭. Its third is lowest here: E G B♭ C.
-0.00   in C and in C minor, bass:i-♭VI-♭VII-i: The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – A♭ – B♭ – Cm; its lowest notes C A♭ B♭ C. / The numerals count the notes of the key. Small ones are minor chords. In G minor: Gm – E♭ – F – Gm; its lowest notes G E♭ F G.
-0.00   in C and in C minor, chord:dim7:0: 1 ♭3 ♭5 ♭♭7, counted along the major scale from the root. Cdim7: C E♭ G♭ B𝄫. / 1 ♭3 ♭5 ♭♭7, counted along the major scale from the root. Gdim7: G B♭ D♭ F♭.
-0.00   in C and in C minor, voices:2: - / -
 0.00   in C and in C minor, interval:t9: 9 half steps, 6 letters counting both ends. G and E together. / 9 half steps, 6 letters counting both ends. G and E together.
+0.00   in C and in C minor, chord:dim7:0: 1 ♭3 ♭5 ♭♭7, counted along the major scale from the root. Cdim7: C E♭ G♭ B𝄫. / 1 ♭3 ♭5 ♭♭7, counted along the major scale from the root. Gdim7: G B♭ D♭ F♭.
+0.00   in C and in C minor, bass:I-IV-vi-V: The numerals count the notes of the key. Small ones are minor chords. In G major: G – C – Em – D; its lowest notes G C E D. / The numerals count the notes of the key. Small ones are minor chords. In C major: C – F – Am – G; its lowest notes C F A G.
+0.00   in C and in C minor, progression:iiø7-V7♭9-i7*2: The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C minor: Dm7♭5 – G7♭9 – Cm7. / The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In G minor: Am7♭5 – D7♭9 – Gm7.
 0.00   in C and in C minor, progression:IV-I-V-vi: The numerals count the notes of the key. Small ones are minor chords. In G major: C – G – D – Em. / The numerals count the notes of the key. Small ones are minor chords. In C major: F – C – G – Am.
-0.00   in C and in C minor, mode:dorian: Natural minor with a high 6. The same notes as a major scale from its 2nd note. From C: C D E♭ F G A B♭ C. / Natural minor with a high 6. The same notes as a major scale from its 2nd note. From C: C D E♭ F G A B♭ C.
-0.00   in C and in C minor, progression:vi-IV-I-V: The numerals count the notes of the key. Small ones are minor chords. In G major: Em – C – G – D. / The numerals count the notes of the key. Small ones are minor chords. In C major: Am – F – C – G.
-0.00   in C and in C minor, progression:I-vi-IV-V: The chords of many songs of the 1950s. In G major: G – Em – C – D. / The chords of many songs of the 1950s. In C major: C – Am – F – G.
-0.00   in C and in C minor, chord:7:2: 1 3 5 ♭7, counted along the major scale from the root. G7: G B D F. Its fifth is lowest here: D F G B. / 1 3 5 ♭7, counted along the major scale from the root. C7: C E G B♭. Its fifth is lowest here: G B♭ C E.
-0.00   in C and in C minor, bass:I7*4-IV7*2-I7*2-V7-IV7-I7-V7: The blues: I7, IV7 and V7. In G major: G7 – C7 – G7 – D7 – C7 – G7 – D7; its lowest notes G C G D C G D. / The blues: I7, IV7 and V7. In C major: C7 – F7 – C7 – G7 – F7 – C7 – G7; its lowest notes C F C G F C G.
+0.00   in C and in C minor, chord:m7♭5:0: 1 ♭3 ♭5 ♭7, counted along the major scale from the root. Cm7♭5: C E♭ G♭ B♭. / 1 ♭3 ♭5 ♭7, counted along the major scale from the root. Gm7♭5: G B♭ D♭ F.
+0.00   in C and in C minor, bass:I-♭VII-IV-I: The numerals count the notes of the key. In G major: G – F – C – G; its lowest notes G F C G. / The numerals count the notes of the key. In C major: C – B♭ – F – C; its lowest notes C B♭ F C.
+0.00   in C and in C minor, bass:I-vi-ii-V: The numerals count the notes of the key. Small ones are minor chords. In G major: G – Em – Am – D; its lowest notes G E A D. / The numerals count the notes of the key. Small ones are minor chords. In C major: C – Am – Dm – G; its lowest notes C A D G.
+0.00   in C and in C minor, degree:major3: ♭: the 3rd note of the major scale, a half step lower. In G major: B♭ instead of B. / ♭: the 3rd note of the major scale, a half step lower. In C major: E♭ instead of E.
 0.00   in C and in C minor, bass:Imaj7-VI7-ii7-V7: The numerals count the notes of the key. Small ones are minor chords. In G major: Gmaj7 – E7 – Am7 – D7; its lowest notes G E A D. / The numerals count the notes of the key. Small ones are minor chords. In C major: Cmaj7 – A7 – Dm7 – G7; its lowest notes C A D G.
-0.00   in C and in C minor, interval:d14: An octave and a whole step: 14 half steps. From G down to F. / An octave and a whole step: 14 half steps. From G down to F.
+0.00   in C and in C minor, chord:add9:0: 1 3 5 9, counted along the major scale from the root. Gadd9: G B D A. / 1 3 5 9, counted along the major scale from the root. Cadd9: C E G D.
+0.00   in C and in C minor, interval:d16: An octave and a major third: 16 half steps. From G down to E♭. / An octave and a major third: 16 half steps. From G down to E♭.
 0.00   in C and in C minor, voices:3: - / -
-0.00   in C and in C minor, mode:hirajoshi: Five notes: 1 2 ♭3 5 ♭6, counted along the major scale. From C: C D E♭ G A♭ C. / Five notes: 1 2 ♭3 5 ♭6, counted along the major scale. From G: G A B♭ D E♭ G.
-0.00   in C and in C minor, bass:I-V-ii-IV: The numerals count the notes of the key. Small ones are minor chords. In G major: G – D – Am – C; its lowest notes G D A C. / The numerals count the notes of the key. Small ones are minor chords. In C major: C – G – Dm – F; its lowest notes C G D F.
+0.00   in C and in C minor, mode:hirajoshi: Five notes of a Japanese tuning: 1 2 ♭3 5 ♭6. Some books begin the same notes elsewhere under this name. From C: C D E♭ G A♭ C. / Five notes of a Japanese tuning: 1 2 ♭3 5 ♭6. Some books begin the same notes elsewhere under this name. From G: G A B♭ D E♭ G.
+0.00   in C and in C minor, bass:I-iii-IV-V: The numerals count the notes of the key. Small ones are minor chords. In G major: G – Bm – C – D; its lowest notes G B C D. / The numerals count the notes of the key. Small ones are minor chords. In C major: C – Em – F – G; its lowest notes C E F G.
 0.00   in C and in C minor, chord:7sus4:0: 1 4 5 ♭7, counted along the major scale from the root. G7sus4: G C D F. / 1 4 5 ♭7, counted along the major scale from the root. C7sus4: C F G B♭.
-0.00   in C and in C minor, degree:major6: ♯: the 4th note of the major scale, a half step higher. In G major: C♯ instead of C. / ♯: the 4th note of the major scale, a half step higher. In C major: F♯ instead of F.
-0.00   in C and in C minor, progression:Imaj7-vi7-ii7-V7: The last bars of a tune, leading back to its beginning. In G major: Gmaj7 – Em7 – Am7 – D7. / The last bars of a tune, leading back to its beginning. In C major: Cmaj7 – Am7 – Dm7 – G7.
+0.00   in C and in C minor, bass:i-iv-♭VII-♭III: The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – Fm – B♭ – E♭; its lowest notes C F B♭ E♭. / The numerals count the notes of the key. Small ones are minor chords. In G minor: Gm – Cm – F – B♭; its lowest notes G C F B♭.
+0.00   in C and in C minor, bass:iv7-♭VII7-Imaj7*2: Home from below: ♭VII7 instead of V7. In G major: Cm7 – F7 – Gmaj7; its lowest notes C F G. / Home from below: ♭VII7 instead of V7. In C major: Fm7 – B♭7 – Cmaj7; its lowest notes F B♭ C.
 0.00   in C and in C minor, mode:locrian: Natural minor with a low 2 and a low 5. The same notes as a major scale from its 7th note. From C: C D♭ E♭ F G♭ A♭ B♭ C. / Natural minor with a low 2 and a low 5. The same notes as a major scale from its 7th note. From C: C D♭ E♭ F G♭ A♭ B♭ C.
-0.00   in C and in C minor, progression:vi7-II7-ii7-V7: The numerals count the notes of the key. Small ones are minor chords. In G major: Em7 – A7 – Am7 – D7. / The numerals count the notes of the key. Small ones are minor chords. In C major: Am7 – D7 – Dm7 – G7.
-0.00   in C and in C minor, chord:m(maj7):0: 1 ♭3 5 7, counted along the major scale from the root. Cm(maj7): C E♭ G B. / 1 ♭3 5 7, counted along the major scale from the root. Gm(maj7): G B♭ D F♯.
+0.00   in C and in C minor, chord:9:0: 1 3 5 ♭7 9, counted along the major scale from the root. G9: G B D F A. / 1 3 5 ♭7 9, counted along the major scale from the root. C9: C E G B♭ D.
+0.00   in C and in C minor, chord:7:3: 1 3 5 ♭7, counted along the major scale from the root. G7: G B D F. Its seventh is lowest here: F G B D. / 1 3 5 ♭7, counted along the major scale from the root. C7: C E G B♭. Its seventh is lowest here: B♭ C E G.
 0.00   in C and in C minor, chord:maj9:0: 1 3 5 7 9, counted along the major scale from the root. Gmaj9: G B D F♯ A. / 1 3 5 7 9, counted along the major scale from the root. Cmaj9: C E G B D.
-0.00   in C and in C minor, mode:lydianDominant: Major with ♯4 and ♭7. The same notes as a rising melodic minor scale from its 4th note. From G: G A B C♯ D E F G. / Major with ♯4 and ♭7. The same notes as a rising melodic minor scale from its 4th note. From C: C D E F♯ G A B♭ C.
-0.00   in C and in C minor, progression:♭VI7-V7♭9-i7*2: The numerals count the notes of the key. Small ones are minor chords. In C minor: A♭7 – G7♭9 – Cm7. / The numerals count the notes of the key. Small ones are minor chords. In G minor: E♭7 – D7♭9 – Gm7.
-0.00   in C and in C minor, progression:i7-IV7: IV is major although the key is minor: that is the high 6 of the Dorian scale. In C minor: Cm7 – F7. / IV is major although the key is minor: that is the high 6 of the Dorian scale. In G minor: Gm7 – C7.
+0.00   in C and in C minor, chord:maj7:3: 1 3 5 7, counted along the major scale from the root. Gmaj7: G B D F♯. Its seventh is lowest here: F♯ G B D. / 1 3 5 7, counted along the major scale from the root. Cmaj7: C E G B. Its seventh is lowest here: B C E G.
+0.00   in C and in C minor, bass:i-♭VII-♭VI-V: Down step by step from i to V, as in flamenco. In C minor: Cm – B♭ – A♭ – G; its lowest notes C B♭ A♭ G. / Down step by step from i to V, as in flamenco. In G minor: Gm – F – E♭ – D; its lowest notes G F E♭ D.
+0.00   in C and in C minor, progression:i-♭VII-♭VI-♭VII: The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – B♭ – A♭ – B♭. / The numerals count the notes of the key. Small ones are minor chords. In G minor: Gm – F – E♭ – F.
 0.00   in C and in C minor, chord:m7:3: 1 ♭3 5 ♭7, counted along the major scale from the root. Cm7: C E♭ G B♭. Its seventh is lowest here: B♭ C E♭ G. / 1 ♭3 5 ♭7, counted along the major scale from the root. Gm7: G B♭ D F. Its seventh is lowest here: F G B♭ D.
-0.00   in C and in C minor, chord:m7♭5:2: 1 ♭3 ♭5 ♭7, counted along the major scale from the root. Cm7♭5: C E♭ G♭ B♭. Its fifth is lowest here: G♭ B♭ C E♭. / 1 ♭3 ♭5 ♭7, counted along the major scale from the root. Gm7♭5: G B♭ D♭ F. Its fifth is lowest here: D♭ F G B♭.
-0.00   in C and in C minor, bass:Imaj7-♭iii°7-ii7-V7: The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In G major: Gmaj7 – B♭dim7 – Am7 – D7; its lowest notes G B♭ A D. / The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C major: Cmaj7 – E♭dim7 – Dm7 – G7; its lowest notes C E♭ D G.
+0.00   in C and in C minor, bass:ii7-♭II7-Imaj7*2: ♭II7 instead of V7: the two share their third and seventh. In G major: Am7 – A♭7 – Gmaj7; its lowest notes A A♭ G. / ♭II7 instead of V7: the two share their third and seventh. In C major: Dm7 – D♭7 – Cmaj7; its lowest notes D D♭ C.
+0.00   in C and in C minor, progression:I-iii-IV-V: The numerals count the notes of the key. Small ones are minor chords. In G major: G – Bm – C – D. / The numerals count the notes of the key. Small ones are minor chords. In C major: C – Em – F – G.
 0.00   in C and in C minor, interval:t15: An octave and a minor third: 15 half steps. G and B♭ together. / An octave and a minor third: 15 half steps. G and B♭ together.
-0.00   in C and in C minor, chord:7♯9:0: 1 3 5 ♭7 ♯9, counted along the major scale from the root. G7♯9: G B D F A♯. / 1 3 5 ♭7 ♯9, counted along the major scale from the root. C7♯9: C E G B♭ D♯.
+0.00   in C and in C minor, chord:m(maj7):1: 1 ♭3 5 7, counted along the major scale from the root. Cm(maj7): C E♭ G B. Its third is lowest here: E♭ G B C. / 1 ♭3 5 7, counted along the major scale from the root. Gm(maj7): G B♭ D F♯. Its third is lowest here: B♭ D F♯ G.
 0.00   in C and in C minor, mode:halfWhole: A half step and a whole step in turn: eight notes. From G: G A♭ B♭ B C♯ D E F G. / A half step and a whole step in turn: eight notes. From C: C D♭ E♭ E F♯ G A B♭ C.
-0.00   in C and in C minor, voices:5: - / -
-0.00   in C and in C minor, progression:i-♭III-♭VII-♭VI: The numerals count the notes of the key. Small ones are minor chords. In C minor: Cm – E♭ – B♭ – A♭. / The numerals count the notes of the key. Small ones are minor chords. In G minor: Gm – B♭ – F – E♭.
+0.00   in C and in C minor, interval:t13: An octave and a half step: 13 half steps. G and A♭ together. / An octave and a half step: 13 half steps. G and A♭ together.
 0.00   in C and in C minor, progression:I-Imaj7/7-vi*2: The numerals count the notes of the key. Small ones are minor chords. /7: the seventh of the chord is lowest. In G major: G – Gmaj7/F♯ – Em. / The numerals count the notes of the key. Small ones are minor chords. /7: the seventh of the chord is lowest. In C major: C – Cmaj7/B – Am.
-0.00   in C and in C minor, chord:m7♭5:3: 1 ♭3 ♭5 ♭7, counted along the major scale from the root. Cm7♭5: C E♭ G♭ B♭. Its seventh is lowest here: B♭ C E♭ G♭. / 1 ♭3 ♭5 ♭7, counted along the major scale from the root. Gm7♭5: G B♭ D♭ F. Its seventh is lowest here: F G B♭ D♭.
+0.00   in C and in C minor, bass:IV-I/3-ii-V: The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In G major: C – G/B – Am – D; its lowest notes C B A D. / The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In C major: F – C/E – Dm – G; its lowest notes F E D G.
 0.00   in C and in C minor, progression:III7*2-VI7*2-II7*2-V7*2: The middle of I Got Rhythm: each root is a fifth below the one before. In G major: B7 – E7 – A7 – D7. / The middle of I Got Rhythm: each root is a fifth below the one before. In C major: E7 – A7 – D7 – G7.
-0.00   in C and in C minor, progression:ii7-♭II7-Imaj7*2: ♭II7 instead of V7: the two share their third and seventh. In G major: Am7 – A♭7 – Gmaj7. / ♭II7 instead of V7: the two share their third and seventh. In C major: Dm7 – D♭7 – Cmaj7.
+0.00   in C and in C minor, chord:9sus4:0: 1 4 5 ♭7 9, counted along the major scale from the root. G9sus4: G C D F A. / 1 4 5 ♭7 9, counted along the major scale from the root. C9sus4: C F G B♭ D.
 0.00   in C and in C minor, progression:i-i(maj7)-i7-i6: One chord stays while a note in it falls by half steps. In C minor: Cm – Cm(maj7) – Cm7 – Cm6. / One chord stays while a note in it falls by half steps. In G minor: Gm – Gm(maj7) – Gm7 – Gm6.
-0.00   in C and in C minor, bass:i7-viø7-iiø7-V7♭9: The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C minor: Cm7 – Am7♭5 – Dm7♭5 – G7♭9; its lowest notes C A D G. / The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In G minor: Gm7 – Em7♭5 – Am7♭5 – D7♭9; its lowest notes G E A D.
-0.00   in C and in C minor, progression:I-V/3-vi-V: The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In G major: G – D/F♯ – Em – D. / The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In C major: C – G/B – Am – G.
-0.00   in C and in C minor, progression:IV-I/3-ii-V: The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In G major: C – G/B – Am – D. / The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In C major: F – C/E – Dm – G.
-0.00   in C and in C minor, bass:i7*4-iv7*2-i7*2-♭VI7-V7-i7-V7: The blues in minor. In C minor: Cm7 – Fm7 – Cm7 – A♭7 – G7 – Cm7 – G7; its lowest notes C F C A♭ G C G. / The blues in minor. In G minor: Gm7 – Cm7 – Gm7 – E♭7 – D7 – Gm7 – D7; its lowest notes G C G E♭ D G D.
-0.00   in C and in C minor, bass:i-v/3-iv/3-V: The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In C minor: Cm – Gm/B♭ – Fm/A♭ – G; its lowest notes C B♭ A♭ G. / The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In G minor: Gm – Dm/F – Cm/E♭ – D; its lowest notes G F E♭ D.
-0.00   in C and in C minor, progression:IV-I/5-V-I: The numerals count the notes of the key. /5: the fifth of the chord is lowest. In G major: C – G/D – D – G. / The numerals count the notes of the key. /5: the fifth of the chord is lowest. In C major: F – C/G – G – C.
+0.00   in C and in C minor, bass:IV-I/5-V-I: The numerals count the notes of the key. /5: the fifth of the chord is lowest. In G major: C – G/D – D – G; its lowest notes C D D G. / The numerals count the notes of the key. /5: the fifth of the chord is lowest. In C major: F – C/G – G – C; its lowest notes F G G C.
+0.00   in C and in C minor, chord:maj13:0: 1 3 5 7 9 13, counted along the major scale from the root. Gmaj13: G B D F♯ A E. / 1 3 5 7 9 13, counted along the major scale from the root. Cmaj13: C E G B D A.
+0.00   in C and in C minor, progression:i-♭VII/3-♭III*2: The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In C minor: Cm – B♭/D – E♭. / The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In G minor: Gm – F/A – B♭.
+0.00   in C and in C minor, bass:I-IV-V7/7-I/3: The numerals count the notes of the key. /7: the seventh of the chord is lowest. In G major: G – C – D7/C – G/B; its lowest notes G C C B. / The numerals count the notes of the key. /7: the seventh of the chord is lowest. In C major: C – F – G7/F – C/E; its lowest notes C F F E.
+0.00   in C and in C minor, chord:maj9♯11:0: 1 3 5 7 9 ♯11, counted along the major scale from the root. Gmaj9♯11: G B D F♯ A C♯. / 1 3 5 7 9 ♯11, counted along the major scale from the root. Cmaj9♯11: C E G B D F♯.
+0.00   in C and in C minor, bass:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½: The first bars of I Got Rhythm. In G major: G6 – E7 – Am7 – D7 – Bm7 – E7 – Am7 – D7; its lowest notes G E A D B E A D. / The first bars of I Got Rhythm. In C major: C6 – A7 – Dm7 – G7 – Em7 – A7 – Dm7 – G7; its lowest notes C A D G E A D G.
+0.00   in C and in C minor, progression:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2: The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In G major: C♯m7♭5 – F♯7 – Bm7 – E7 – Am7 – D7 – Gmaj7. / The numerals count the notes of the key. Small ones are minor chords, ° and ø diminished ones. In C major: F♯m7♭5 – B7 – Em7 – A7 – Dm7 – G7 – Cmaj7.
 0.00   in C and in C minor, bass:I-IV-I-III7-vi*2: It ends in the minor key with the same signs. In G major: G – C – G – B7 – Em; its lowest notes G C G B E. / It ends in the minor key with the same signs. In C major: C – F – C – E7 – Am; its lowest notes C F C E A.
-0.00   in C and in C minor, bass:I-IV-V-♭VI7-♭II*2: It ends in the key a half step higher. In G major: G – C – D – E♭7 – A♭; its lowest notes G C D E♭ A♭. / It ends in the key a half step higher. In C major: C – F – G – A♭7 – D♭; its lowest notes C F G A♭ D♭.
+0.00   in C and in C minor, progression:I-IV-V7/7-I/3: The numerals count the notes of the key. /7: the seventh of the chord is lowest. In G major: G – C – D7/C – G/B. / The numerals count the notes of the key. /7: the seventh of the chord is lowest. In C major: C – F – G7/F – C/E.
 0.00   in C and in C minor, bass:I-IV-V-VI7-II*2: It ends in the key a whole step higher. In G major: G – C – D – E7 – A; its lowest notes G C D E A. / It ends in the key a whole step higher. In C major: C – F – G – A7 – D; its lowest notes C F G A D.
-0.00   in C and in C minor, progression:i-v/3-iv/3-V: The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In C minor: Cm – Gm/B♭ – Fm/A♭ – G. / The numerals count the notes of the key. Small ones are minor chords. /3: the third of the chord is lowest. In G minor: Gm – Dm/F – Cm/E♭ – D.
-0.00   in C and in C minor, progression:I-V-vi-iii-IV-I-IV-V: The chords that go round in Pachelbel's canon. In G major: G – D – Em – Bm – C – G – C – D. / The chords that go round in Pachelbel's canon. In C major: C – G – Am – Em – F – C – F – G.
+0.00   in C and in C minor, progression:iv-i/5-V-i: The numerals count the notes of the key. Small ones are minor chords. /5: the fifth of the chord is lowest. In C minor: Fm – Cm/G – G – Cm. / The numerals count the notes of the key. Small ones are minor chords. /5: the fifth of the chord is lowest. In G minor: Cm – Gm/D – D – Gm.
+0.00   in C and in C minor, bass:ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2: It ends in the key three half steps higher. In C minor: Dm7 – G7 – Cmaj7 – Fm7 – B♭7 – E♭maj7; its lowest notes D G C F B♭ E♭. / It ends in the key three half steps higher. In G minor: Am7 – D7 – Gmaj7 – Cm7 – F7 – B♭maj7; its lowest notes A D G C F B♭.
 0.00   in C and in C minor, progression:Imaj7*2-i7-IV7-♭VIImaj7*2: It ends in the key a whole step lower. In G major: Gmaj7 – Gm7 – C7 – Fmaj7. / It ends in the key a whole step lower. In C major: Cmaj7 – Cm7 – F7 – B♭maj7.
 0.00   in C and in C minor, progression:Imaj7*2-♯ivø7-VII7-IIImaj7*2: It ends in the key four half steps higher. In G major: Gmaj7 – C♯m7♭5 – F♯7 – Bmaj7. / It ends in the key four half steps higher. In C major: Cmaj7 – F♯m7♭5 – B7 – Emaj7.
 0.00   in C and in C minor, progression:I-IV-V-I-vi-II7-V*2: It ends in another key: that of V. In G major: G – C – D – G – Em – A7 – D. / It ends in another key: that of V. In C major: C – F – G – C – Am – D7 – G.
 0.00   in C and in C minor, melody:3: - / -
-0.00   in C and in C minor, melody:7: - / -
+0.00   in C and in C minor, whole:made-4: - / -
+0.00   in C and in C minor, whole:made-22: - / -
+0.00   in C and in C minor, melody:5: - / -
+0.00   in C and in C minor, whole:made-6: - / -
+0.00   in C and in C minor, whole:made-9: - / -
+0.00   in C and in C minor, whole:made-27: - / -
+0.00   in C and in C minor, whole:made-51: - / -
+0.00   in C and in C minor, roots:made-13: - / -
+0.00   in C and in C minor, whole:made-37: - / -
+0.00   in C and in C minor, whole:made-30: - / -
+0.00   in C and in C minor, backed:made-28: - / -
+0.00   in C and in C minor, roots:made-45: - / -
+0.00   in C and in C minor, whole:made-15: - / -
+0.00   in C and in C minor, backed:made-0: - / -
+0.00   in C and in C minor, backed:made-21: - / -
+0.00   in C and in C minor, roots:made-57: - / -
+0.00   in C and in C minor, whole:made-43: - / -
+0.00   in C and in C minor, hands:2: - / -
+0.00   in C and in C minor, backed:made-9: - / -
+0.00   in C and in C minor, roots:made-33: - / -
+0.00   in C and in C minor, whole:made-58: - / -
+0.00   in C and in C minor, melody:8: - / -
+0.00   in C and in C minor, backed:made-48: - / -
+0.00   in C and in C minor, roots:made-18: - / -
+0.00   in C and in C minor, backed:made-30: - / -
+0.00   in C and in C minor, hands:3: - / -
+0.00   in C and in C minor, roots:made-31: - / -
+0.00   in C and in C minor, backed:made-10: - / -
+0.00   in C and in C minor, backed:made-39: - / -
+0.00   in C and in C minor, backed:made-43: - / -
+0.00   in C and in C minor, hands:4: - / -
+0.00   in C and in C minor, backed:made-34: - / -
 0.00   in C and in C minor, melody:11: - / -
+0.00   in C and in C minor, hands:7: - / -
+0.00   in C and in C minor, hands:11: - / -
 0.00 beside I: V7/ii V I6 ii6
-0.00 beside I, all its notes: V7/ii I6 ii ii6
+0.00 beside I, all its notes: V7/ii I6 V7/V ii6
 0.00 beside I in minor: i6/4 ♭VImaj7 V4/3 vii°
 0.00 beside I in minor, all its notes: ♭VImaj7 i6/4 i V4/3
-0.00 beside V7: ii7 Imaj7 V7/ii V7/IV
-0.00 beside V7, all its notes: ii7 V I6 I6/4
+0.00 beside V7: ii Imaj7 V7/ii V7/IV
+0.00 beside V7, all its notes: ii V I6 I6/4
 0.00 beside V7 in minor: ii°6 V6/5 ♭III iv
 0.00 beside V7 in minor, all its notes: ♭VII V6 ♭VI i
 0.00 beside ii6: ii V7 iii7 Imaj7
@@ -435,11 +645,11 @@
 0.00 beside vii°7, all its notes: vii°6 V7 I6/4 IV6
 0.00 beside vii°7 in minor: vii°4/3 V4/3 i ♭VI
 0.00 beside vii°7 in minor, all its notes: vii°6 V6/5 ii° vii°7/V
-0.00 beside V/V: ii7 ii6 iii7 viiø7
-0.00 beside V/V, all its notes: viiø7 ii7 V7/IV iii7
+0.00 beside V/V: ii ii6 iii7 viiø7
+0.00 beside V/V, all its notes: viiø7 ii V7/IV iii7
 0.00 beside V/V in minor: vii°7/V iiø7 V7/♭VI vii°6/iv
 0.00 beside V/V in minor, all its notes: iiø6/5 ii° V6/5/iv vii°6/iv
-0.00 beside IV: ii6 V7/V I7 I
+0.00 beside IV: ii6 ii I7 I
 0.00 beside IV, all its notes: vi vi7 I I7
 0.00 beside IV in minor: iv6 iv7 v ♭VII
 0.00 beside IV in minor, all its notes: iiø7 iv7 V7/♭III ♭VI6

@@ -108,11 +108,8 @@ import Testing
         }
     }
 
-    /// What another thread does is over: waits until something is so, and no longer than it takes a program that hangs to be noticed.
-    static func until(_ isSo: () -> Bool) async {
-        let end = ContinuousClock.now + .seconds(20)
-        while !isSo(), ContinuousClock.now < end { await Task.yield() }
-    }
+    /// What another thread does is over.
+    static func until(_ isSo: () -> Bool) async { await comes(isSo) }
 
     /// As it lies in a folder.
     static func file(_ data: Data, _ name: String, in folder: String = "Files") throws -> URL {

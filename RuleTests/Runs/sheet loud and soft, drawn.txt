@@ -1,6 +1,6 @@
 0.00 lines [Range(0..<4), Range(4..<8), Range(8..<10)], missing [], reasons [], unread []
 spots 0.0.0.0 0.0.1.0 0.0.2.0 0.0.3.0 0.0.4.0 0.0.5.0 0.1.0.0 0.1.1.0 1.0.0.0 1.0.1.0 1.0.2.0 1.0.3.0 1.0.4.0 1.0.5.0 1.1.0.0 1.1.1.0 2.0.0.0 2.0.1.0 2.0.2.0 2.0.3.0 2.0.4.0 2.0.5.0 2.1.0.0 2.1.1.0 3.0.0.0 3.0.1.0 3.0.2.0 3.0.3.0 3.0.4.0 3.0.5.0 3.1.0.0 3.1.1.0 4.0.0.0 4.0.1.0 4.0.2.0 4.0.3.0 4.0.4.0 4.0.5.0 4.1.0.0 4.1.1.0 5.0.0.0 5.0.1.0 5.0.2.0 5.0.3.0 5.0.4.0 5.0.5.0 5.1.0.0 5.1.1.0 6.0.0.0 6.0.1.0 6.0.2.0 6.0.3.0 6.0.4.0 6.0.5.0 6.1.0.0 6.1.1.0 7.0.0.0 7.0.1.0 7.0.2.0 7.0.3.0 7.0.4.0 7.0.5.0 7.1.0.0 7.1.1.0 8.0.0.0 8.0.1.0 8.0.2.0 8.0.3.0 8.0.4.0 8.0.5.0 8.1.0.0 8.1.1.0 9.0.0.0 9.0.1.0 9.0.2.0 9.0.3.0 9.0.4.0 9.0.5.0 9.1.0.0 9.1.1.0
-C 4/4, exercise 0, upbeat 0, 19200 long, swings [], counted ["0 4/4", "1920 4/4", "3840 4/4", "5760 4/4", "7680 4/4", "9600 4/4", "11520 4/4", "13440 4/4", "15360 4/4", "17280 4/4"], signs ["level(2.0) 0 0-0", "louder 0 480-1440", "level(5.0) 0 1440-1440", "softer 0 1920-6720", "level(1.0) 1 2880-2880", "louder 0 5760-7680", "louder 0 7680-11520", "level(6.0) 0 9600-9600", "level(2.0) 0 10560-10560", "level(3.0) 1 12480-12480", "louder 1 12480-13440", "level(0.0) 0 13440-13440", "softer 0 15340-15360", "softer 0 15360-19200", "level(7.0) 0 15840-15840", "level(2.0) 0 16320-16320"], extras []
+C 4/4, exercise 0, upbeat 0, 19200 long, swings [], counted ["0 4/4", "1920 4/4", "3840 4/4", "5760 4/4", "7680 4/4", "9600 4/4", "11520 4/4", "13440 4/4", "15360 4/4", "17280 4/4"], signs ["level(2.0) 0 0-0", "louder 0 480-1440", "level(5.0) 0 1440-1440", "softer 0 1920-6720", "level(1.0) 1 2880-2880", "louder 0 5760-7680", "louder 0 7680-11520", "level(6.0) 0 9600-9600", "level(4.0) 0 10560-10560", "level(2.0) 0 10561-10561", "level(3.0) 1 12480-12480", "louder 1 12480-13440", "level(0.0) 0 13440-13440", "softer 0 15340-15360", "softer 0 15360-19200", "level(7.0) 0 15840-15840", "level(5.0) 0 16320-16320", "level(2.0) 0 16321-16321"], extras []
 note 0: 0+240:72 0.1 plain
 note 1: 240+240:74 0.1 plain
 note 2: 480+240:76 0.1 plain
@@ -16,7 +16,7 @@ note 11: 2640+240:77 0.1 plain
 note 12: 2880+480:79 0.1 plain accent
 note 13: 3360+480:77 0.1 plain
 note 14: 1920+960:48 1.5 plain
-note 15: 2880+960:55 1.5 plain
+note 15: 2880+960:55 1.5 plain accent
 note 16: 3840+240:72 0.1 plain
 note 17: 4080+240:74 0.1 plain
 note 18: 4320+240:76 0.1 plain
@@ -46,7 +46,7 @@ note 41: 9840+240:74 0.1 plain
 note 42: 10080+240:76 0.1 plain
 note 43: 10320+240:77 0.1 plain
 note 44: 10560+480:79 0.1 plain accent
-note 45: 11040+480:77 0.1 plain
+note 45: 11040+480:77 0.1 plain accent
 note 46: 9600+960:48 1.5 plain
 note 47: 10560+960:55 1.5 plain
 note 48: 11520+240:72 0.1 plain
@@ -70,7 +70,7 @@ note 65: 15600+240:74 0.1 plain
 note 66: 15840+240:76 0.1 plain
 note 67: 16080+240:77 0.1 plain
 note 68: 16320+480:79 0.1 plain accent
-note 69: 16800+480:77 0.1 plain
+note 69: 16800+480:77 0.1 plain accent
 note 70: 15360+960:48 1.5 plain
 note 71: 16320+960:55 1.5 plain
 note 72: 17280+240:72 0.1 plain
@@ -184,7 +184,7 @@ line 6: 11520 to 13440, 20 high, staves 3 13, 12 signs, 22 strokes, 5 curves, 0 
 line 7: 13440 to 15360, 20 high, staves 3 13, 12 signs, 22 strokes, 5 curves, 0 words, 11 lines 36daea4f839d3829
 line 8: 15360 to 17280, 20.1 high, staves 3 13.1, 14 signs, 22 strokes, 5 curves, 0 words, 11 lines afa2806820aa9ffb
 line 9: 17280 to 19200, 20 high, staves 3 13, 11 signs, 22 strokes, 5 curves, 0 words, 11 lines 6edd0b993ee4ad58
-notes 80 lines bf3e576a7e4fdeaf, spots 80 lines f8ffbbc88b327db1
+notes 80 lines 588ef588eccf48a9, spots 80 lines f8ffbbc88b327db1
 0.00 2 bars at the most: lines [Range(0..<2), Range(2..<3), Range(3..<5), Range(5..<7), Range(7..<9), Range(9..<10)], missing []
 line 0: 0 to 3840, 20 high, staves 3 13, 28 signs, 33 strokes, 8 curves, 0 words, 19 lines d6af4ed3d33027a5
 line 1: 3840 to 5760, 20 high, staves 3 13, 11 signs, 22 strokes, 5 curves, 0 words, 11 lines 89bb3d544008ffc3
@@ -192,15 +192,15 @@ line 2: 5760 to 9600, 20 high, staves 3 13, 20 signs, 33 strokes, 8 curves, 0 wo
 line 3: 9600 to 13440, 20 high, staves 3 13, 26 signs, 33 strokes, 8 curves, 0 words, 19 lines 4f98dc751ff1311b
 line 4: 13440 to 17280, 20.3 high, staves 3 13.4, 24 signs, 33 strokes, 6 curves, 0 words, 19 lines eb8a70f978c9c169
 line 5: 17280 to 19200, 20 high, staves 3 13, 11 signs, 22 strokes, 5 curves, 0 words, 11 lines 2f75d0437fb27f10
-notes 80 lines bf3e576a7e4fdeaf, spots 80 lines f8ffbbc88b327db1
+notes 80 lines 588ef588eccf48a9, spots 80 lines f8ffbbc88b327db1
 0.00 3 bars at the most, tolerant, with empty voices: lines [Range(0..<1), Range(1..<3), Range(3..<5), Range(5..<8), Range(8..<10)], missing []
 line 0: 0 to 1920, 20 high, staves 3 13, 17 signs, 22 strokes, 5 curves, 0 words, 11 lines 45238f97123a9cfc
 line 1: 1920 to 5760, 20 high, staves 3 13, 22 signs, 33 strokes, 6 curves, 0 words, 19 lines 1936b1bf22819be
 line 2: 5760 to 9600, 20 high, staves 3 13, 20 signs, 33 strokes, 8 curves, 0 words, 19 lines e12e755ba845595e
 line 3: 9600 to 15360, 20.8 high, staves 3 13.8, 36 signs, 44 strokes, 11 curves, 0 words, 27 lines c7ac2b63c2d48579
 line 4: 15360 to 19200, 20.2 high, staves 3 13.2, 23 signs, 33 strokes, 6 curves, 0 words, 19 lines 2efc886e6afb2921
-notes 80 lines bf3e576a7e4fdeaf, spots 80 lines f8ffbbc88b327db1
+notes 80 lines 588ef588eccf48a9, spots 80 lines f8ffbbc88b327db1
 0.00 8 bars at the most, tolerant, flowing: lines [Range(0..<6), Range(6..<10)], missing []
 line 0: 0 to 11520, 21.8 high, staves 3 14.9, 69 signs, 77 strokes, 14 curves, 0 words, 51 lines 15abc8082c0ba84b
 line 1: 11520 to 19200, 23.8 high, staves 3 16.9, 43 signs, 55 strokes, 10 curves, 0 words, 35 lines 9bbdd41a4f42b10f
-notes 80 lines bf3e576a7e4fdeaf, spots 80 lines f8ffbbc88b327db1
+notes 80 lines 588ef588eccf48a9, spots 80 lines f8ffbbc88b327db1

@@ -1,5 +1,3 @@
-    log 1000.000 list of pieces: 187 works, 6 bare titles, 93 with a score
-    log 1000.000 list of pieces: 0 works, 0 bare titles, 0 with a score
 0.00 nothing: around 3.00
 0.00   as it is (Your weakest areas): g152 “Leaps 2”, g164 “Dynamic control 0; also octaves”, g84 “Voicing 1; also dynamic control”, g18 at sight “Sight reading: read it once or twice, then comes another one”
 0.00   shifted by -3 (Your weakest areas): g128 “Leaps 2”, g125 “Octaves 3”

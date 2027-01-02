@@ -1,370 +1,336 @@
     log 1000.000 keys starts
-    log 1000.000 extract m34:13-4 in B: Romantic, level 5.4, 1.0 to 6.0 asked, search new
+    log 1000.000 extract m31:13-4 in D♯m: Folk, level 5.48, 1.0 to 6.0 asked, search new
     log 1000.000 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1000.000 exercise m34:13-4 in B at 1005.0 from 0: Made for the tests: Piece 34, bars 13 to 16
-B · level 5.5 to read · 40 dotted quarter notes a minute
-0.00 what to do, number 1: Sight reading | Play it in D♭, not in the written key, in time. Keep going if you make mistakes.
-  On the page: Music you have not seen before, so hard that you get 80 to 90% right. The easiest pieces are for one hand that stays in place: a finger for each of five notes. The upright bar shows where the music is.
-  In another key: All notes move by the same distance: the piece sounds the same, only higher or lower. Think in D♭, and of the steps between the notes.
+    log 1000.000 exercise m31:13-4 in D♯m at 1004.5 from 0: Made for the tests: Piece 31, bars 13 to 16
+D♯m · both hands: level 5.6 to read · 60 quarter notes a minute
+0.00 what to do, number 1: Sight reading | Play it in Fm, not in the written key, in time. Keep going if you make mistakes.
+  On the page: Music you have not seen before, so hard that you get 80 to 90% right. The easiest pieces are for one hand that stays in place: a finger for each of three to five notes. The upright bar shows where the music is.
+  In another key: All notes move by the same distance: the piece sounds the same, only higher or lower. Think in Fm, and of the steps between the notes.
   What the app plays: The other hand.
-  What counts: The right keys, on the beat, held as long as written. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  What counts: The right keys, on the beat, held as long as written. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound. Which hand plays a key cannot be checked.
   How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
   What helps: While it counts, look at signature, metre and the hardest bar. Keep your eyes ahead of your hands.
 0.00 playing, exercise 0, row 0 · 0 of 0
-0.50 playing, exercise 0, row 0 · count 3 · 0 of 0
-2.00 playing, exercise 0, row 0 · count 2 · 0 of 0
+0.50 playing, exercise 0, row 0 · count 4 · 0 of 0
+1.50 playing, exercise 0, row 0 · count 3 · 0 of 0
+2.50 playing, exercise 0, row 0 · count 2 · 0 of 0
 3.50 playing, exercise 0, row 0 · count 1 · 0 of 0
-    log 1004.600 the app plays 18 notes of m34:13-4 at 1005.0
-    log 1005.000 hit 63 0 ms at 0 staff 0, green, 100 ms allowed
-5.00 playing, exercise 0, row 0 · 0 of 0
-    log 1005.952 released 63 after 950 of 1000 ms, 575 asked at 0
-    log 1006.000 hit 63 0 ms at 480 staff 0, green, 100 ms allowed
-    log 1006.500 released 63 after 495 of 500 ms, 100 asked at 480
-    log 1006.500 hit 68 0 ms at 720 staff 0, green, 100 ms allowed
-    log 1007.500 released 68 after 995 of 1000 ms, 575 asked at 720
-    log 1007.500 hit 66 0 ms at 1200 staff 0, green, 100 ms allowed
-    log 1008.000 released 66 after 495 of 500 ms, 100 asked at 1200
-    log 1008.000 hit 64 0 ms at 1440 staff 0, green, 100 ms allowed
-8.00 playing, exercise 0, row 0 · share 1000 · 0 of 0
-    log 1009.000 released 64 after 995 of 1000 ms, 575 asked at 1440
-    log 1009.000 hit 63 0 ms at 1920 staff 0, green, 100 ms allowed
-    log 1009.500 released 63 after 495 of 500 ms, 100 asked at 1920
-    log 1009.500 hit 59 0 ms at 2160 staff 0, green, 100 ms allowed
-    log 1010.500 released 59 after 995 of 1000 ms, 575 asked at 2160
-    log 1010.500 hit 64 0 ms at 2640 staff 0, green, 100 ms allowed
-    log 1011.000 released 64 after 500 of 500 ms, 100 asked at 2640
-    log 1012.000 hit 66 0 ms at 3360 staff 0, green, 100 ms allowed
-    log 1012.500 released 66 after 495 of 500 ms, 100 asked at 3360
-    log 1012.500 hit 68 0 ms at 3600 staff 0, green, 100 ms allowed
-    log 1013.500 released 68 after 995 of 1000 ms, 575 asked at 3600
-    log 1013.500 hit 70 0 ms at 4080 staff 0, green, 100 ms allowed
-    log 1013.876 held too long 70 at 4080 staff 0, 375 ms allowed
-    log 1014.000 released 70 after 495 of 500 ms, 0 asked at 4080
-    log 1014.000 hit 59 0 ms at 4320 staff 0, green, 100 ms allowed
-14.00 playing, exercise 0, row 0 · share 955 · 0 of 0
-    log 1015.128 held too long 59 at 4320 staff 0, 1125 ms allowed
-    log 1015.500 released 59 after 1495 of 1500 ms, 0 asked at 4320
-    log 1015.500 hit 58 0 ms at 5040 staff 0, green, 100 ms allowed
-    log 1017.000 judged m34:13-4: 11 green, 2 yellow, 0 red of 13, 0 other keys; timing within 100 ms, 2 half steps from the page; 2 of 13 yellow for time or length, 10 % allowed; yellow at 4080 staff 0: A♯ long for staccato, held 495 ms where up to 375 ms is green; yellow at 4320 staff 0: B long for staccato, held 1.5 s where up to 1.12 s is green
-    log 1017.000 exercise m34:13-4 in B right 0.923 staves [0.923, 1.0] tempo 60
-    log 1017.000 new music m34:13-4, try 1 with the beat: 92 of 100; the next one comes
-    log 1017.000 report 92% right · bar 3 of 4: A♯ long for staccato, held 495 ms where up to 375 ms is green; bar 4 of 4: B long for staccato, held 1.5 s where up to 1.12 s is green
-    log 1017.000 ERROR extract m18:13-4/c in B: not four voices
-    log 1017.000 extract m30:13-4 in B: Classical, level 4.4, 1.0 to 6.0 asked, search new
-    log 1017.000 exercise m30:13-4 in B at 1020.0 from 0: Made for the tests: Piece 30, bars 13 to 16
-B · level 4.3 to read · 40 dotted quarter notes a minute
-    log 1017.000 line 2 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1017.000 2 beats counted before m30:13-4, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
-    log 1017.000 released 58 after 1500 of 1500 ms, 899 asked at 5040
-17.00 playing, exercise 1, row 1 · count 2 · share 955 · 0 of 0 · says 92% right · bar 3 of 4: A♯ long for staccato, held 495 ms where up to 375 ms is green; bar 4 of 4: B long for staccato, held 1.5 s where up to 1.12 s is green
-17.00 playing, exercise 1, row 1 · count 2 · share 923 · 0 of 0 · says 92% right · bar 3 of 4: A♯ long for staccato, held 495 ms where up to 375 ms is green; bar 4 of 4: B long for staccato, held 1.5 s where up to 1.12 s is green
-18.50 playing, exercise 1, row 1 · count 1 · share 923 · 0 of 0 · says 92% right · bar 3 of 4: A♯ long for staccato, held 495 ms where up to 375 ms is green; bar 4 of 4: B long for staccato, held 1.5 s where up to 1.12 s is green
-    log 1019.600 the app plays 8 notes of m30:13-4 at 1020.0
-    log 1020.000 hit 59 0 ms at 0 staff 0, green, 100 ms allowed
-20.00 playing, exercise 1, row 1 · share 923 · 0 of 0 · says 92% right · bar 3 of 4: A♯ long for staccato, held 495 ms where up to 375 ms is green; bar 4 of 4: B long for staccato, held 1.5 s where up to 1.12 s is green
-    log 1021.128 held too long 59 at 0 staff 0, 1125 ms allowed
-    log 1021.452 released 59 after 1450 of 1500 ms, 0 asked at 0
-    log 1021.500 hit 59 0 ms at 720 staff 0, green, 100 ms allowed
-23.00 playing, exercise 1, row 1 · share 900 · 0 of 0 · says 92% right · bar 3 of 4: A♯ long for staccato, held 495 ms where up to 375 ms is green; bar 4 of 4: B long for staccato, held 1.5 s where up to 1.12 s is green
-    log 1024.500 released 59 after 3000 of 3000 ms, 1800 asked at 720
-    log 1024.592 hit 63 89 ms at 2160 staff 0, green, 100 ms allowed
-    log 1026.000 released 63 after 1404 of 1500 ms, 300 asked at 2160
-    log 1026.000 hit 64 0 ms at 2880 staff 0, green, 100 ms allowed
-26.00 playing, exercise 1, row 1 · share 906 · 0 of 0 · says 92% right · bar 3 of 4: A♯ long for staccato, held 495 ms where up to 375 ms is green; bar 4 of 4: B long for staccato, held 1.5 s where up to 1.12 s is green
-    log 1027.500 released 64 after 1494 of 1500 ms, 300 asked at 2880
-    log 1027.500 hit 61 0 ms at 3600 staff 0, green, 100 ms allowed
-    log 1029.004 hit 59 0 ms at 4320 staff 0, green, 100 ms allowed
-    log 1029.376 held too long 61 at 3600 staff 0, 1875 ms allowed
-29.60 playing, exercise 1, row 1 · share 889 · 0 of 0 · says 92% right · bar 3 of 4: A♯ long for staccato, held 495 ms where up to 375 ms is green; bar 4 of 4: B long for staccato, held 1.5 s where up to 1.12 s is green
-    log 1030.352 released 61 after 2849 of 1500 ms, 300 asked at 3600
-    log 1030.504 wrong 71 at 5040; the nearest open note is 59 at 5040 staff 0, 0 ms
-    log 1030.804 missed 59 at 5040 staff 0, waited 300 ms
-    log 1030.876 held too long 59 at 4320 staff 0, 1875 ms allowed
-    log 1031.756 released 59 after 2755 of 1500 ms, 300 asked at 4320
-    log 1032.004 judged m30:13-4: 3 green, 3 yellow, 1 red of 7, 1 other keys; timing within 100 ms, 2 half steps from the page; 1 wrong, 3 of 7 yellow for time or length, 10 % allowed; yellow at 0 staff 0: B long for staccato, held 1.45 s where up to 1.12 s is green; yellow at 3600 staff 0: C♯ long, held 2.85 instead of 1.5 s, green up to 1.88 s; yellow at 4320 staff 0: B long, held 2.76 instead of 1.5 s, green up to 1.88 s; red at 5040 staff 0: D♭ played an octave too high (written B)
-    log 1032.004 exercise m30:13-4 in B right 0.642 staves [0.642, 1.0] tempo 60
-    log 1032.004 new music m30:13-4, try 1 with the beat: 64 of 100; it stays
-    log 1032.004 report 64% right · in free tempo, then once more in time · 3 notes held too long
-    log 1032.004 line 3 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1032.004 line 4 ready, in time; 2 exercises stood there, 12 s to play
-    log 1032.004 0 beats counted before m30:13-4, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
-    log 1032.004 practice round m30:13-4 in B at 0.0 from 0: Made for the tests: Piece 30, bars 13 to 16
-B · level 4.3 to read · Free tempo
-    log 1032.004 hit 59 at 0 staff 0, no beat
-32.00 what to do, number 2: Sight reading | No beat: play it as often as you like, then press Done. Look ahead.
-  Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
-  On the page: Harder music than in time. Bars in which you left out notes come back once.
-  In another key: All notes move by the same distance: the piece sounds the same, only higher or lower. Think in D♭, and of the steps between the notes.
-  What helps: While it counts, look at signature, metre and the hardest bar. Keep your eyes ahead of your hands.
-32.00 playing, exercise 2, row 2 · asks whether it is done · share 825 · 0 of 0 · says 64% right · in free tempo, then once more in time · 3 notes held too long
-    log 1032.308 hit 59 at 720 staff 0, no beat
-    log 1032.612 hit 63 at 2160 staff 0, no beat
-    log 1032.916 hit 64 at 2880 staff 0, no beat
-    log 1033.220 hit 61 at 3600 staff 0, no beat
-    log 1033.524 hit 59 at 4320 staff 0, no beat
-    log 1033.828 hit 59 at 5040 staff 0, no beat
-    log 1034.132 done with m30:13-4
-    log 1034.132 practice round m30:13-4 in B in free tempo
-    log 1034.132 exercise m30:13-4 in B at 1035.931 from 0: Made for the tests: Piece 30, bars 13 to 16
-B · level 4.3 to read · 40 dotted quarter notes a minute
-34.13 playing, exercise 2, row 2 · share 825 · 0 of 0 · says Free tempo: now in time
-    log 1034.436 1 beats counted before m30:13-4, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
-34.44 what to do: number 1
-34.44 playing, exercise 3, row 3 · count 1 · share 825 · 0 of 0 · says Free tempo: now in time
-    log 1035.536 the app plays 8 notes of m30:13-4 at 1035.931
-    log 1035.936 hit 59 0 ms at 0 staff 0, green, 100 ms allowed
-35.94 playing, exercise 3, row 3 · share 825 · 0 of 0 · says Free tempo: now in time
-    log 1037.060 held too long 59 at 0 staff 0, 1125 ms allowed
-    log 1037.384 released 59 after 1450 of 1500 ms, 0 asked at 0
-    log 1037.436 hit 59 0 ms at 720 staff 0, green, 100 ms allowed
-    log 1040.436 released 59 after 2994 of 3000 ms, 1800 asked at 720
-    log 1040.436 hit 63 0 ms at 2160 staff 0, green, 100 ms allowed
-    log 1041.936 released 63 after 1494 of 1500 ms, 300 asked at 2160
-    log 1041.936 hit 64 0 ms at 2880 staff 0, green, 100 ms allowed
-    log 1043.436 released 64 after 1494 of 1500 ms, 300 asked at 2880
-    log 1043.436 hit 61 0 ms at 3600 staff 0, green, 100 ms allowed
-    log 1044.936 released 61 after 1494 of 1500 ms, 300 asked at 3600
-    log 1044.936 hit 59 0 ms at 4320 staff 0, green, 100 ms allowed
-    log 1046.384 released 59 after 1450 of 1500 ms, 300 asked at 4320
-    log 1046.436 hit 59 0 ms at 5040 staff 0, green, 100 ms allowed
-    log 1047.936 judged m30:13-4: 6 green, 1 yellow, 0 red of 7, 0 other keys; timing within 100 ms, 2 half steps from the page; 1 of 7 yellow for time or length, 10 % allowed; yellow at 0 staff 0: B long for staccato, held 1.45 s where up to 1.12 s is green
-    log 1047.936 exercise m30:13-4 in B right 0.928 staves [0.928, 1.0] tempo 60
-    log 1047.936 new music m30:13-4, try 2 with the beat: 93 of 100; it stays
-    log 1047.936 report 93% right · in free tempo, then once more in time · bar 1 of 4: B long for staccato, held 1.45 s where up to 1.12 s is green
-    log 1047.936 line 5 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1047.936 line 6 ready, in time; 2 exercises stood there, 12 s to play
-    log 1047.936 0 beats counted before m30:13-4, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
-    log 1047.936 practice round m30:13-4 in B at 0.0 from 0: Made for the tests: Piece 30, bars 13 to 16
-B · level 4.3 to read · Free tempo
-    log 1047.936 released 59 after 1503 of 1500 ms, 300 asked at 5040
-    log 1047.936 hit 59 at 0 staff 0, no beat
-47.94 what to do: number 2
-47.94 playing, exercise 4, row 4 · asks whether it is done · share 825 · 0 of 0 · says 93% right · in free tempo, then once more in time · bar 1 of 4: B long for staccato, held 1.45 s where up to 1.12 s is green
-    log 1048.240 hit 59 at 720 staff 0, no beat
-    log 1048.544 hit 63 at 2160 staff 0, no beat
-    log 1048.848 hit 64 at 2880 staff 0, no beat
-    log 1049.152 hit 61 at 3600 staff 0, no beat
-    log 1049.456 hit 59 at 4320 staff 0, no beat
-    log 1049.760 hit 59 at 5040 staff 0, no beat
-    log 1050.064 done with m30:13-4
-    log 1050.064 practice round m30:13-4 in B in free tempo
-    log 1050.064 exercise m30:13-4 in B at 1051.863 from 0: Made for the tests: Piece 30, bars 13 to 16
-B · level 4.3 to read · 40 dotted quarter notes a minute
-50.06 playing, exercise 4, row 4 · share 825 · 0 of 0 · says Free tempo: now in time
-    log 1050.368 1 beats counted before m30:13-4, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
-50.37 what to do: number 1
-50.37 playing, exercise 5, row 5 · count 1 · share 825 · 0 of 0 · says Free tempo: now in time
-    log 1051.468 the app plays 8 notes of m30:13-4 at 1051.863
-    log 1051.868 hit 59 0 ms at 0 staff 0, green, 100 ms allowed
-51.87 playing, exercise 5, row 5 · share 825 · 0 of 0 · says Free tempo: now in time
-    log 1052.992 held too long 59 at 0 staff 0, 1125 ms allowed
-    log 1053.316 released 59 after 1450 of 1500 ms, 0 asked at 0
-    log 1053.368 hit 59 0 ms at 720 staff 0, green, 100 ms allowed
-    log 1056.368 released 59 after 2994 of 3000 ms, 1800 asked at 720
-    log 1056.368 hit 63 0 ms at 2160 staff 0, green, 100 ms allowed
-    log 1057.868 released 63 after 1494 of 1500 ms, 300 asked at 2160
-    log 1057.868 hit 64 0 ms at 2880 staff 0, green, 100 ms allowed
-    log 1059.368 released 64 after 1494 of 1500 ms, 300 asked at 2880
-    log 1059.368 hit 61 0 ms at 3600 staff 0, green, 100 ms allowed
-    log 1060.868 released 61 after 1494 of 1500 ms, 300 asked at 3600
-    log 1060.868 hit 59 0 ms at 4320 staff 0, green, 100 ms allowed
-    log 1062.316 released 59 after 1450 of 1500 ms, 300 asked at 4320
-    log 1062.368 hit 59 0 ms at 5040 staff 0, green, 100 ms allowed
-    log 1063.868 judged m30:13-4: 6 green, 1 yellow, 0 red of 7, 0 other keys; timing within 100 ms, 2 half steps from the page; 1 of 7 yellow for time or length, 10 % allowed; yellow at 0 staff 0: B long for staccato, held 1.45 s where up to 1.12 s is green
-    log 1063.868 exercise m30:13-4 in B right 0.928 staves [0.928, 1.0] tempo 60
-    log 1063.868 new music m30:13-4, try 3 with the beat: 93 of 100; it stays
-    log 1063.868 report 93% right · in free tempo, then once more in time · bar 1 of 4: B long for staccato, held 1.45 s where up to 1.12 s is green
-    log 1063.868 line 7 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1063.868 line 8 ready, in time; 2 exercises stood there, 12 s to play
-    log 1063.868 0 beats counted before m30:13-4, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
-    log 1063.868 practice round m30:13-4 in B at 0.0 from 0: Made for the tests: Piece 30, bars 13 to 16
-B · level 4.3 to read · Free tempo
-    log 1063.868 released 59 after 1503 of 1500 ms, 300 asked at 5040
-    log 1063.868 hit 59 at 0 staff 0, no beat
-63.87 what to do: number 2
-63.87 playing, exercise 6, row 6 · asks whether it is done · share 825 · 0 of 0 · says 93% right · in free tempo, then once more in time · bar 1 of 4: B long for staccato, held 1.45 s where up to 1.12 s is green
-    log 1064.172 hit 59 at 720 staff 0, no beat
-    log 1064.476 hit 63 at 2160 staff 0, no beat
-    log 1064.780 hit 64 at 2880 staff 0, no beat
-    log 1065.084 hit 61 at 3600 staff 0, no beat
-    log 1065.388 hit 59 at 4320 staff 0, no beat
-    log 1065.692 hit 59 at 5040 staff 0, no beat
-    log 1065.996 done with m30:13-4
-    log 1065.996 practice round m30:13-4 in B in free tempo
-    log 1065.996 exercise m30:13-4 in B at 1067.795 from 0: Made for the tests: Piece 30, bars 13 to 16
-B · level 4.3 to read · 40 dotted quarter notes a minute
-66.00 playing, exercise 6, row 6 · share 825 · 0 of 0 · says Free tempo: now in time
-    log 1066.300 1 beats counted before m30:13-4, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
-66.30 what to do: number 1
-66.30 playing, exercise 7, row 7 · count 1 · share 825 · 0 of 0 · says Free tempo: now in time
-    log 1067.400 the app plays 8 notes of m30:13-4 at 1067.795
-    log 1067.800 hit 59 0 ms at 0 staff 0, green, 100 ms allowed
-67.80 playing, exercise 7, row 7 · share 825 · 0 of 0 · says Free tempo: now in time
-    log 1068.924 held too long 59 at 0 staff 0, 1125 ms allowed
-    log 1069.248 released 59 after 1450 of 1500 ms, 0 asked at 0
-    log 1069.300 hit 59 0 ms at 720 staff 0, green, 100 ms allowed
-    log 1072.300 released 59 after 2994 of 3000 ms, 1800 asked at 720
-    log 1072.300 hit 63 0 ms at 2160 staff 0, green, 100 ms allowed
-    log 1073.800 hit 64 0 ms at 2880 staff 0, green, 100 ms allowed
-    log 1074.172 held too long 63 at 2160 staff 0, 1875 ms allowed
-    log 1075.148 released 63 after 2849 of 1500 ms, 300 asked at 2160
-    log 1075.300 released 64 after 1494 of 1500 ms, 300 asked at 2880
-    log 1075.300 wrong 73 at 3600; the nearest open note is 61 at 3600 staff 0, 0 ms
-    log 1075.600 missed 61 at 3600 staff 0, waited 300 ms
-    log 1076.800 wrong 71 at 4320; the nearest open note is 59 at 4320 staff 0, 0 ms
-    log 1077.100 missed 59 at 4320 staff 0, waited 300 ms
-    log 1078.300 hit 59 0 ms at 5040 staff 0, green, 100 ms allowed
-    log 1079.800 judged m30:13-4: 3 green, 2 yellow, 2 red of 7, 2 other keys; timing within 100 ms, 2 half steps from the page; 2 wrong, 2 of 7 yellow for time or length, 10 % allowed; yellow at 0 staff 0: B long for staccato, held 1.45 s where up to 1.12 s is green; yellow at 2160 staff 0: D♯ long, held 2.85 instead of 1.5 s, green up to 1.88 s; red at 3600 staff 0: E♭ played an octave too high (written C♯); red at 4320 staff 0: D♭ played an octave too high (written B)
-    log 1079.800 exercise m30:13-4 in B right 0.571 staves [0.571, 1.0] tempo 60
-    log 1079.800 new music m30:13-4, try 4 with the beat: 57 of 100; the next one comes
-    log 1079.800 report 57% right · 4 tries, on to the next one · 2 wrong notes
-    log 1079.800 extract m35:1-4 in A♭: Classical, level 1.32, 1.0 to 6.0 asked, search new
-    log 1079.800 exercise m35:1-4 in A♭ at 1081.795 from 0: Made for the tests: Piece 35, bars 1 to 4
-A♭ · level 0.7 to read · 60 quarter notes a minute
-    log 1079.800 line 9 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1079.800 2 beats counted before m35:1-4, 0 silent, 0 to look: it came late; set are 1 at 60 for another key
-    log 1079.800 released 59 after 1500 of 1500 ms, 300 asked at 5040
-79.80 what to do, number 3: Sight reading | Play it in B♭, not in the written key, in time. Keep going if you make mistakes.
-  On the page: Music you have not seen before, so hard that you get 80 to 90% right. The easiest pieces are for one hand that stays in place: a finger for each of five notes. The upright bar shows where the music is.
-  In another key: All notes move by the same distance: the piece sounds the same, only higher or lower. Think in B♭, and of the steps between the notes.
+    log 1004.100 the app plays 8 notes of m31:13-4 at 1004.5
+    log 1004.500 hit 65 0 ms at 0 staff 0, green, 100 ms allowed
+4.50 playing, exercise 0, row 0 · 0 of 0
+    log 1005.500 released 65 after 995 of 1000 ms, 600 asked at 0
+    log 1005.500 hit 68 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1006.500 released 68 after 995 of 1000 ms, 575 asked at 480
+    log 1006.500 hit 65 0 ms at 960 staff 0, green, 100 ms allowed
+6.50 playing, exercise 0, row 0 · share 1000 · 0 of 0
+    log 1008.000 released 65 after 1495 of 1500 ms, 900 asked at 960
+    log 1008.000 hit 68 0 ms at 1680 staff 0, green, 100 ms allowed
+    log 1008.500 released 68 after 500 of 500 ms, 100 asked at 1680
+    log 1009.500 hit 71 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1010.500 released 71 after 995 of 1000 ms, 575 asked at 2400
+    log 1010.500 hit 63 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1012.500 judged m31:13-4: 6 green, 0 yellow, 0 red of 6, 0 other keys; timing within 100 ms, 2 half steps from the page; clean
+    log 1012.500 report accents 2 softer
+    log 1012.500 exercise m31:13-4 in D♯m right 1.0 staves [1.0, 1.0] tempo 60
+    log 1012.500 new music m31:13-4, try 1 with the beat: 100 of 100; the next one comes
+    log 1012.500 report 100% right · accents 2 softer
+    log 1012.500 ERROR extract m3:1-4/c in D♯m: not four voices
+    log 1012.500 extract m31:9-4 in D♯m: Folk, level 3.48, 1.0 to 6.0 asked, search old
+    log 1012.500 exercise m31:9-4 in D♯m at 1014.5 from 0: Made for the tests: Piece 31, bars 9 to 12
+D♯m · both hands: level 3.3 to read · 60 quarter notes a minute
+    log 1012.500 line 2 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1012.500 2 beats counted before m31:9-4, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1012.500 released 63 after 2000 of 2000 ms, 1200 asked at 2880
+12.50 playing, exercise 1, row 1 · count 2 · share 1000 · 0 of 0 · says 100% right · accents 2 softer
+13.50 playing, exercise 1, row 1 · count 1 · share 1000 · 0 of 0 · says 100% right · accents 2 softer
+    log 1014.100 the app plays 4 notes of m31:9-4 at 1014.5
+    log 1014.500 hit 63 0 ms at 0 staff 0, green, 100 ms allowed
+14.50 playing, exercise 1, row 1 · share 1000 · 0 of 0 · says 100% right · accents 2 softer
+    log 1014.952 released 63 after 450 of 500 ms, 100 asked at 0
+    log 1015.000 hit 63 0 ms at 240 staff 0, green, 100 ms allowed
+    log 1015.452 released 63 after 450 of 500 ms, 100 asked at 240
+    log 1015.500 hit 63 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1015.876 held too long 63 at 480 staff 0, 375 ms allowed
+    log 1016.000 hit 66 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1016.452 released 63 after 950 of 500 ms, 0 asked at 480
+    log 1016.500 released 66 after 495 of 500 ms, 100 asked at 720
+    log 1016.500 hit 68 0 ms at 960 staff 0, green, 100 ms allowed
+16.50 playing, exercise 1, row 1 · share 950 · 0 of 0 · says 100% right · accents 2 softer
+    log 1018.500 released 68 after 1995 of 2000 ms, 1150 asked at 960
+    log 1018.500 hit 65 0 ms at 1920 staff 0, green, 100 ms allowed
+18.50 playing, exercise 1, row 1 · share 955 · 0 of 0 · says 100% right · accents 2 softer
+    log 1019.000 released 65 after 495 of 500 ms, 100 asked at 1920
+    log 1019.000 hit 66 0 ms at 2160 staff 0, green, 100 ms allowed
+    log 1019.500 released 66 after 495 of 500 ms, 100 asked at 2160
+    log 1019.500 hit 68 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1020.000 released 68 after 495 of 500 ms, 100 asked at 2400
+    log 1020.000 hit 66 0 ms at 2640 staff 0, green, 100 ms allowed
+    log 1020.500 released 66 after 495 of 500 ms, 100 asked at 2640
+    log 1020.500 hit 63 0 ms at 2880 staff 0, green, 100 ms allowed
+20.50 playing, exercise 1, row 1 · share 967 · 0 of 0 · says 100% right · accents 2 softer
+    log 1022.500 judged m31:9-4: 9 green, 1 yellow, 0 red of 10, 0 other keys; timing within 100 ms, 2 half steps from the page; clean; yellow at 480 staff 0: D♯ long for staccato, held 950 ms where up to 375 ms is green
+    log 1022.500 report dynamics 0 of 1 (p too loud) · accents 1 softer
+    log 1022.500 exercise m31:9-4 in D♯m right 0.95 staves [0.95, 1.0] tempo 60
+    log 1022.500 new music m31:9-4, try 1 with the beat: 95 of 100; the next one comes
+    log 1022.500 report 95% right · bar 1 of 4: D♯ long for staccato, held 950 ms where up to 375 ms is green · dynamics 0 of 1 (p too loud) · accents 1 softer
+    log 1022.500 extract m17:13-4 in Cm: Jazz, level 3.24, 1.0 to 6.0 asked, search new
+    log 1022.500 exercise m17:13-4 in Cm at 1024.5 from 0: Made for the tests: Piece 17, bars 13 to 16
+Cm · both hands: level 3.1 to read · 60 quarter notes a minute
+    log 1022.500 line 3 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1022.500 2 beats counted before m17:13-4, 0 silent, 0 to look: it came late; set are 1 at 60 for another key
+22.50 what to do, number 2: Sight reading | Play it in Dm, not in the written key, in time. Keep going if you make mistakes.
+  On the page: Music you have not seen before, so hard that you get 80 to 90% right. The easiest pieces are for one hand that stays in place: a finger for each of three to five notes. The upright bar shows where the music is.
+  In another key: All notes move by the same distance: the piece sounds the same, only higher or lower. Think in Dm, and of the steps between the notes.
   What the app plays: The other hand.
-  What counts: The right keys, on the beat, held as long as written. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  What counts: The right keys, on the beat, held as long as written. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound. Which hand plays a key cannot be checked.
   How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
   What helps: While it counts, look at signature, metre and the hardest bar. Keep your eyes ahead of your hands.
-79.80 playing, exercise 8, row 8 · count 2 · share 825 · 0 of 0 · says 57% right · 4 tries, on to the next one · 2 wrong notes
-80.80 playing, exercise 8, row 8 · count 1 · share 825 · 0 of 0 · says 57% right · 4 tries, on to the next one · 2 wrong notes
-    log 1081.400 the app plays 0 notes of m35:1-4 at 1081.795
-    log 1081.800 hit 68 0 ms at 0 staff 0, green, 100 ms allowed
-81.80 playing, exercise 8, row 8 · share 825 · 0 of 0 · says 57% right · 4 tries, on to the next one · 2 wrong notes
-    log 1083.800 released 68 after 1994 of 2000 ms, 1150 asked at 0
-    log 1083.800 hit 70 0 ms at 960 staff 0, green, 100 ms allowed
-83.80 playing, exercise 8, row 8 · share 833 · 0 of 0 · says 57% right · 4 tries, on to the next one · 2 wrong notes
-    log 1084.800 released 70 after 994 of 1000 ms, 200 asked at 960
-    log 1084.800 hit 73 0 ms at 1440 staff 0, green, 100 ms allowed
-    log 1085.800 released 73 after 994 of 1000 ms, 200 asked at 1440
-    log 1085.800 hit 75 0 ms at 1920 staff 0, green, 100 ms allowed
-85.80 playing, exercise 8, row 8 · share 848 · 0 of 0 · says 57% right · 4 tries, on to the next one · 2 wrong notes
-    log 1086.748 released 75 after 950 of 1000 ms, 200 asked at 1920
-    log 1086.800 hit 75 0 ms at 2400 staff 0, green, 100 ms allowed
-    log 1087.800 released 75 after 994 of 1000 ms, 200 asked at 2400
-    log 1087.800 hit 68 0 ms at 2880 staff 0, green, 100 ms allowed
-87.80 playing, exercise 8, row 8 · share 860 · 0 of 0 · says 57% right · 4 tries, on to the next one · 2 wrong notes
-    log 1089.800 judged m35:1-4: 6 green, 0 yellow, 0 red of 6, 0 other keys; timing within 100 ms, 2 half steps from the page; clean
-    log 1089.800 exercise m35:1-4 in A♭ right 1.0 staves [1.0, 1.0] tempo 60
-    log 1089.800 new music m35:1-4, try 1 with the beat: 100 of 100; the next one comes
-    log 1089.800 report 100% right
-    log 1089.800 extract m39:5-4 in A♭: Romantic, level 1.32, 1.0 to 6.0 asked, search new
-    log 1089.800 exercise m39:5-4 in A♭ at 1091.795 from 0: Made for the tests: Piece 39, bars 5 to 8
-A♭ · level 0.7 to read · 60 quarter notes a minute
-    log 1089.800 line 10 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1089.800 2 beats counted before m39:5-4, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
-    log 1089.800 released 68 after 2000 of 2000 ms, 1150 asked at 2880
-89.80 playing, exercise 9, row 9 · count 2 · share 860 · 0 of 0 · says 100% right
-89.80 playing, exercise 9, row 9 · count 2 · share 865 · 0 of 0 · says 100% right
-    log 1090.004 keys stops after 9 exercises
-90.00 stopped, exercise 9, row 9 · share 865 · 0 of 0 · says 100% right
-90.00 exercise 0: m34:13-4, B, 60 a minute, 5760 long, Made for the tests: Piece 34, bars 13 to 16
-B · level 5.5 to read · 40 dotted quarter notes a minute, The app plays the left hand, hand 0
-  notes 0+480:63 480+240:63 720+480:68 1200+240:66 0+720:49l 0+720:52l 0+720:56l 720+720:47l 1440+480:64 1920+240:63 2160+480:59 2640+240:64 1440+720:49l 1440+720:52l 1440+720:56l 2160+720:51l 2880+480:0 3360+240:66 3600+480:68 4080+240:70 2880+720:47l 3600+720:47l 3600+720:51l 3600+720:54l 4320+720:59 5040+720:58 4320+720:47l 4320+720:51l 4320+720:54l 5040+720:47l 5040+720:51l 5040+720:54l
-  marks gggg----gggg----gggy----yg------, 12.0 of 13
-  signs 
-  off at 4080: long | A♯ long for staccato, held 495 ms where up to 375 ms is green
-  off at 4320: long | B long for staccato, held 1.5 s where up to 1.12 s is green
-  wrong keys 
-  11 green, 2 yellow, 0 red of 13, 0 other keys; timing within 100 ms, 2 half steps from the page; 2 of 13 yellow for time or length, 10 % allowed; yellow at 4080 staff 0: A♯ long for staccato, held 495 ms where up to 375 ms is green; yellow at 4320 staff 0: B long for staccato, held 1.5 s where up to 1.12 s is green
-90.00 exercise 1: m30:13-4, B, 60 a minute, 5760 long, Made for the tests: Piece 30, bars 13 to 16
-B · level 4.3 to read · 40 dotted quarter notes a minute, The app plays the left hand, hand 0
-  notes 0+720:59 720+1440:59 0+720:47l 720+720:47l 720+0:59 2160+720:63 1440+720:49l 2160+720:52l 2880+720:64 3600+720:61 2880+720:51l 3600+720:52l 4320+720:59 5040+720:59 4320+720:47l 5040+720:47l
-  marks yg--gg--gy--yr--, 4.5 of 7
-  signs 
-  off at 0: long | B long for staccato, held 1.45 s where up to 1.12 s is green
-  off at 3600: long | C♯ long, held 2.85 instead of 1.5 s, green up to 1.88 s
-  off at 4320: long | B long, held 2.76 instead of 1.5 s, green up to 1.88 s
-  wrong at 5040: played D♭ | D♭ played an octave too high (written B)
-  wrong keys 71@5040
-  3 green, 3 yellow, 1 red of 7, 1 other keys; timing within 100 ms, 2 half steps from the page; 1 wrong, 3 of 7 yellow for time or length, 10 % allowed; yellow at 0 staff 0: B long for staccato, held 1.45 s where up to 1.12 s is green; yellow at 3600 staff 0: C♯ long, held 2.85 instead of 1.5 s, green up to 1.88 s; yellow at 4320 staff 0: B long, held 2.76 instead of 1.5 s, green up to 1.88 s; red at 5040 staff 0: D♭ played an octave too high (written B)
-90.00 exercise 2: m30:13-4, B, 60 a minute, 5760 long, Made for the tests: Piece 30, bars 13 to 16
-B · level 4.3 to read · Free tempo, all by the player, hand 0, in free tempo
-  notes 0+720:59 720+1440:59 0+720:47l 720+720:47l 720+0:59 2160+720:63 1440+720:49l 2160+720:52l 2880+720:64 3600+720:61 2880+720:51l 3600+720:52l 4320+720:59 5040+720:59 4320+720:47l 5040+720:47l
-  marks gg--gg--gg--gg--, 0.0 of 0
-  signs 
-
-  wrong keys 
-  7 green, 0 yellow, 0 red of 7, 0 other keys; no beat, 2 half steps from the page; clean
-90.00 exercise 3: m30:13-4, B, 60 a minute, 5760 long, Made for the tests: Piece 30, bars 13 to 16
-B · level 4.3 to read · 40 dotted quarter notes a minute, The app plays the left hand, hand 0
-  notes 0+720:59 720+1440:59 0+720:47l 720+720:47l 720+0:59 2160+720:63 1440+720:49l 2160+720:52l 2880+720:64 3600+720:61 2880+720:51l 3600+720:52l 4320+720:59 5040+720:59 4320+720:47l 5040+720:47l
-  marks yg--gg--gg--gg--, 6.5 of 7
-  signs 
-  off at 0: long | B long for staccato, held 1.45 s where up to 1.12 s is green
-  wrong keys 
-  6 green, 1 yellow, 0 red of 7, 0 other keys; timing within 100 ms, 2 half steps from the page; 1 of 7 yellow for time or length, 10 % allowed; yellow at 0 staff 0: B long for staccato, held 1.45 s where up to 1.12 s is green
-90.00 exercise 4: m30:13-4, B, 60 a minute, 5760 long, Made for the tests: Piece 30, bars 13 to 16
-B · level 4.3 to read · Free tempo, all by the player, hand 0, in free tempo
-  notes 0+720:59 720+1440:59 0+720:47l 720+720:47l 720+0:59 2160+720:63 1440+720:49l 2160+720:52l 2880+720:64 3600+720:61 2880+720:51l 3600+720:52l 4320+720:59 5040+720:59 4320+720:47l 5040+720:47l
-  marks gg--gg--gg--gg--, 0.0 of 0
-  signs 
-
-  wrong keys 
-  7 green, 0 yellow, 0 red of 7, 0 other keys; no beat, 2 half steps from the page; clean
-90.00 exercise 5: m30:13-4, B, 60 a minute, 5760 long, Made for the tests: Piece 30, bars 13 to 16
-B · level 4.3 to read · 40 dotted quarter notes a minute, The app plays the left hand, hand 0
-  notes 0+720:59 720+1440:59 0+720:47l 720+720:47l 720+0:59 2160+720:63 1440+720:49l 2160+720:52l 2880+720:64 3600+720:61 2880+720:51l 3600+720:52l 4320+720:59 5040+720:59 4320+720:47l 5040+720:47l
-  marks yg--gg--gg--gg--, 6.5 of 7
-  signs 
-  off at 0: long | B long for staccato, held 1.45 s where up to 1.12 s is green
-  wrong keys 
-  6 green, 1 yellow, 0 red of 7, 0 other keys; timing within 100 ms, 2 half steps from the page; 1 of 7 yellow for time or length, 10 % allowed; yellow at 0 staff 0: B long for staccato, held 1.45 s where up to 1.12 s is green
-90.00 exercise 6: m30:13-4, B, 60 a minute, 5760 long, Made for the tests: Piece 30, bars 13 to 16
-B · level 4.3 to read · Free tempo, all by the player, hand 0, in free tempo
-  notes 0+720:59 720+1440:59 0+720:47l 720+720:47l 720+0:59 2160+720:63 1440+720:49l 2160+720:52l 2880+720:64 3600+720:61 2880+720:51l 3600+720:52l 4320+720:59 5040+720:59 4320+720:47l 5040+720:47l
-  marks gg--gg--gg--gg--, 0.0 of 0
-  signs 
-
-  wrong keys 
-  7 green, 0 yellow, 0 red of 7, 0 other keys; no beat, 2 half steps from the page; clean
-90.00 exercise 7: m30:13-4, B, 60 a minute, 5760 long, Made for the tests: Piece 30, bars 13 to 16
-B · level 4.3 to read · 40 dotted quarter notes a minute, The app plays the left hand, hand 0
-  notes 0+720:59 720+1440:59 0+720:47l 720+720:47l 720+0:59 2160+720:63 1440+720:49l 2160+720:52l 2880+720:64 3600+720:61 2880+720:51l 3600+720:52l 4320+720:59 5040+720:59 4320+720:47l 5040+720:47l
-  marks yg--gy--gr--rg--, 4.0 of 7
-  signs 
-  off at 0: long | B long for staccato, held 1.45 s where up to 1.12 s is green
-  off at 2160: long | D♯ long, held 2.85 instead of 1.5 s, green up to 1.88 s
-  wrong at 3600: played E♭ | E♭ played an octave too high (written C♯)
-  wrong at 4320: played D♭ | D♭ played an octave too high (written B)
-  wrong keys 73@3600 71@4320
-  3 green, 2 yellow, 2 red of 7, 2 other keys; timing within 100 ms, 2 half steps from the page; 2 wrong, 2 of 7 yellow for time or length, 10 % allowed; yellow at 0 staff 0: B long for staccato, held 1.45 s where up to 1.12 s is green; yellow at 2160 staff 0: D♯ long, held 2.85 instead of 1.5 s, green up to 1.88 s; red at 3600 staff 0: E♭ played an octave too high (written C♯); red at 4320 staff 0: D♭ played an octave too high (written B)
-90.00 exercise 8: m35:1-4, A♭, 60 a minute, 3840 long, Made for the tests: Piece 35, bars 1 to 4
-A♭ · level 0.7 to read · 60 quarter notes a minute, The app plays the left hand, hand 0
-  notes 0+960:68 0+960:0l 960+480:70 1440+480:73 960+960:0l 1920+480:75 2400+480:75 1920+960:0l 2880+960:68 2880+960:0l
-  marks g-gg-gg-g-, 6.0 of 6
+22.50 playing, exercise 2, row 2 · count 2 · share 967 · 0 of 0 · says 95% right · bar 1 of 4: D♯ long for staccato, held 950 ms where up to 375 ms is green · dynamics 0 of 1 (p too loud) · accents 1 softer
+23.10 playing, exercise 2, row 2 · count 2 · share 969 · 0 of 0 · says 95% right · bar 1 of 4: D♯ long for staccato, held 950 ms where up to 375 ms is green · dynamics 0 of 1 (p too loud) · accents 1 softer
+23.50 playing, exercise 2, row 2 · count 1 · share 969 · 0 of 0 · says 95% right · bar 1 of 4: D♯ long for staccato, held 950 ms where up to 375 ms is green · dynamics 0 of 1 (p too loud) · accents 1 softer
+    log 1024.100 the app plays 11 notes of m17:13-4 at 1024.5
+    log 1024.300 released 63 after 3799 of 2000 ms, 1200 asked at 2880
+    log 1024.500 hit 74 0 ms at 0 staff 0, green, 100 ms allowed
+24.50 playing, exercise 2, row 2 · share 969 · 0 of 0 · says 95% right · bar 1 of 4: D♯ long for staccato, held 950 ms where up to 375 ms is green · dynamics 0 of 1 (p too loud) · accents 1 softer
+    log 1025.000 released 74 after 494 of 500 ms, 100 asked at 0
+    log 1025.000 hit 72 0 ms at 240 staff 0, green, 100 ms allowed
+    log 1025.500 released 72 after 494 of 500 ms, 100 asked at 240
+    log 1025.500 hit 74 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1026.000 released 74 after 494 of 500 ms, 100 asked at 480
+    log 1026.000 hit 72 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1026.500 released 72 after 494 of 500 ms, 100 asked at 720
+    log 1026.500 hit 75 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1028.500 released 75 after 1994 of 2000 ms, 1150 asked at 960
+    log 1028.500 hit 77 0 ms at 1920 staff 0, green, 100 ms allowed
+28.50 playing, exercise 2, row 2 · share 976 · 0 of 0 · says 95% right · bar 1 of 4: D♯ long for staccato, held 950 ms where up to 375 ms is green · dynamics 0 of 1 (p too loud) · accents 1 softer
+    log 1030.504 released 77 after 1994 of 2000 ms, 1150 asked at 1920
+    log 1030.504 hit 80 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1031.504 released 80 after 994 of 1000 ms, 575 asked at 2880
+    log 1031.504 hit 82 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1032.504 released 82 after 994 of 1000 ms, 575 asked at 3360
+    log 1032.504 hit 79 0 ms at 3840 staff 0, green, 100 ms allowed
+32.50 playing, exercise 2, row 2 · share 979 · 0 of 0 · says 95% right · bar 1 of 4: D♯ long for staccato, held 950 ms where up to 375 ms is green · dynamics 0 of 1 (p too loud) · accents 1 softer
+    log 1034.504 released 79 after 1994 of 2000 ms, 1200 asked at 3840
+    log 1034.504 hit 77 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1036.504 released 77 after 1994 of 2000 ms, 1150 asked at 4800
+    log 1036.504 hit 75 0 ms at 5760 staff 0, green, 100 ms allowed
+36.50 playing, exercise 2, row 2 · share 981 · 0 of 0 · says 95% right · bar 1 of 4: D♯ long for staccato, held 950 ms where up to 375 ms is green · dynamics 0 of 1 (p too loud) · accents 1 softer
+    log 1038.504 released 75 after 1994 of 2000 ms, 1150 asked at 5760
+    log 1038.504 hit 72 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1040.504 judged m17:13-4: 12 green, 0 yellow, 0 red of 12, 0 other keys; timing within 100 ms, 2 half steps from the page; clean
+    log 1040.504 report dynamics 0 of 1 (not louder at the crescendo)
+    log 1040.504 exercise m17:13-4 in Cm right 1.0 staves [1.0, 1.0] tempo 60
+    log 1040.504 new music m17:13-4, try 1 with the beat: 100 of 100; the next one comes
+    log 1040.504 report 100% right · dynamics 0 of 1 (not louder at the crescendo)
+    log 1040.504 extract m24:1-4 in Cm: Romantic, level 5.24, 1.0 to 6.0 asked, search new
+    log 1040.504 exercise m24:1-4 in Cm at 1042.5 from 0: Made for the tests: Piece 24, bars 1 to 4
+Cm · both hands: level 5.2 to read · 60 quarter notes a minute
+    log 1040.504 line 4 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1040.504 2 beats counted before m24:1-4, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1040.504 released 72 after 2000 of 2000 ms, 1150 asked at 6720
+40.50 playing, exercise 3, row 3 · count 2 · share 981 · 0 of 0 · says 100% right · dynamics 0 of 1 (not louder at the crescendo)
+40.51 playing, exercise 3, row 3 · count 2 · share 982 · 0 of 0 · says 100% right · dynamics 0 of 1 (not louder at the crescendo)
+41.50 playing, exercise 3, row 3 · count 1 · share 982 · 0 of 0 · says 100% right · dynamics 0 of 1 (not louder at the crescendo)
+    log 1042.104 the app plays 31 notes of m24:1-4 at 1042.5
+    log 1042.504 hit 74 0 ms at 0 staff 0, green, 100 ms allowed
+42.50 playing, exercise 3, row 3 · share 982 · 0 of 0 · says 100% right · dynamics 0 of 1 (not louder at the crescendo)
+    log 1044.004 released 74 after 1494 of 1500 ms, 900 asked at 0
+    log 1044.004 hit 77 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1044.504 released 77 after 494 of 500 ms, 100 asked at 720
+    log 1044.504 hit 75 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1044.876 held too long 75 at 960 staff 0, 375 ms allowed
+    log 1045.004 released 75 after 494 of 500 ms, 0 asked at 960
+    log 1045.004 hit 77 0 ms at 1200 staff 0, green, 100 ms allowed
+    log 1045.504 released 77 after 494 of 500 ms, 100 asked at 1200
+    log 1045.504 hit 79 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1046.504 released 79 after 1000 of 1000 ms, 575 asked at 1440
+46.51 playing, exercise 3, row 3 · share 970 · 0 of 0 · says 100% right · dynamics 0 of 1 (not louder at the crescendo)
+    log 1048.504 hit 79 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1049.504 released 79 after 994 of 1000 ms, 575 asked at 2880
+    log 1049.504 hit 77 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1050.004 released 77 after 494 of 500 ms, 300 asked at 3360
+    log 1050.004 hit 80 0 ms at 3600 staff 0, green, 100 ms allowed
+    log 1050.504 released 80 after 500 of 500 ms, 100 asked at 3600
+50.51 playing, exercise 3, row 3 · share 972 · 0 of 0 · says 100% right · dynamics 0 of 1 (not louder at the crescendo)
+    log 1051.004 hit 83 0 ms at 4080 staff 0, green, 100 ms allowed
+    log 1051.504 released 83 after 494 of 500 ms, 100 asked at 4080
+    log 1051.504 hit 84 0 ms at 4320 staff 0, green, 100 ms allowed
+    log 1052.252 held too long 84 at 4320 staff 0, 750 ms allowed
+    log 1052.504 released 84 after 994 of 1000 ms, 0 asked at 4320
+    log 1052.504 hit 82 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1053.504 released 82 after 994 of 1000 ms, 575 asked at 4800
+    log 1053.504 hit 78 0 ms at 5280 staff 0, green, 100 ms allowed
+    log 1054.004 released 78 after 494 of 500 ms, 100 asked at 5280
+    log 1054.004 hit 80 0 ms at 5520 staff 0, green, 100 ms allowed
+    log 1054.504 released 80 after 500 of 500 ms, 100 asked at 5520
+54.51 playing, exercise 3, row 3 · share 963 · 0 of 0 · says 100% right · dynamics 0 of 1 (not louder at the crescendo)
+    log 1055.504 hit 84 0 ms at 6240 staff 0, green, 100 ms allowed
+    log 1057.504 released 84 after 1994 of 2000 ms, 1200 asked at 6240
+    log 1057.504 hit 72 0 ms at 7200 staff 0, green, 100 ms allowed
+    log 1058.504 judged m24:1-4: 13 green, 2 yellow, 0 red of 15, 0 other keys; timing within 100 ms, 2 half steps from the page; 2 of 15 yellow for time or length, 10 % allowed; yellow at 960 staff 0: E♭ long for staccato, held 494 ms where up to 375 ms is green; yellow at 4320 staff 0: C long for staccato, held 0.99 s where up to 0.75 s is green
+    log 1058.504 exercise m24:1-4 in Cm right 0.933 staves [0.933, 1.0] tempo 60
+    log 1058.504 new music m24:1-4, try 1 with the beat: 93 of 100; the next one comes
+    log 1058.504 report 93% right · bar 1 of 4: E♭ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: C long for staccato, held 0.99 s where up to 0.75 s is green
+    log 1058.504 extract m38:5-4 in Em: Four parts, level 3.08, 1.0 to 6.0 asked, search new
+    log 1058.504 exercise m38:5-4 in Em at 1061.5 from 0: Made for the tests: Piece 38, bars 5 to 8
+Em · both hands: level 2.9 to read · 40 dotted quarter notes a minute
+    log 1058.504 line 5 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1058.504 2 beats counted before m38:5-4, 0 silent, 0 to look: it came late; set are 1 at 60 for another key
+    log 1058.504 released 72 after 1000 of 1000 ms, 575 asked at 7200
+58.50 what to do, number 3: Sight reading | Play it in F♯m, not in the written key, in time. Keep going if you make mistakes.
+  On the page: Music you have not seen before, so hard that you get 80 to 90% right. The easiest pieces are for one hand that stays in place: a finger for each of three to five notes. The upright bar shows where the music is.
+  In another key: All notes move by the same distance: the piece sounds the same, only higher or lower. Think in F♯m, and of the steps between the notes.
+  What the app plays: The other hand.
+  What counts: The right keys, on the beat, held as long as written. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound. Which hand plays a key cannot be checked.
+  How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
+  What helps: While it counts, look at signature, metre and the hardest bar. Keep your eyes ahead of your hands.
+58.50 playing, exercise 4, row 4 · count 2 · share 963 · 0 of 0 · says 93% right · bar 1 of 4: E♭ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: C long for staccato, held 0.99 s where up to 0.75 s is green
+58.51 playing, exercise 4, row 4 · count 2 · share 965 · 0 of 0 · says 93% right · bar 1 of 4: E♭ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: C long for staccato, held 0.99 s where up to 0.75 s is green
+60.00 playing, exercise 4, row 4 · count 1 · share 965 · 0 of 0 · says 93% right · bar 1 of 4: E♭ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: C long for staccato, held 0.99 s where up to 0.75 s is green
+    log 1061.104 the app plays 8 notes of m38:5-4 at 1061.5
+    log 1061.504 hit 64 0 ms at 0 staff 0, green, 100 ms allowed
+61.50 playing, exercise 4, row 4 · share 965 · 0 of 0 · says 93% right · bar 1 of 4: E♭ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: C long for staccato, held 0.99 s where up to 0.75 s is green
+    log 1062.952 released 64 after 1450 of 1500 ms, 300 asked at 0
+    log 1063.004 hit 64 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1064.452 released 64 after 1450 of 1500 ms, 300 asked at 720
+    log 1064.504 hit 64 0 ms at 1440 staff 0, green, 100 ms allowed
+64.50 playing, exercise 4, row 4 · share 967 · 0 of 0 · says 93% right · bar 1 of 4: E♭ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: C long for staccato, held 0.99 s where up to 0.75 s is green
+    log 1066.004 released 64 after 1494 of 1500 ms, 300 asked at 1440
+    log 1066.004 hit 66 0 ms at 2160 staff 0, green, 100 ms allowed
+    log 1067.504 released 66 after 1494 of 1500 ms, 300 asked at 2160
+    log 1067.504 hit 64 0 ms at 2880 staff 0, green, 100 ms allowed
+67.50 playing, exercise 4, row 4 · share 968 · 0 of 0 · says 93% right · bar 1 of 4: E♭ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: C long for staccato, held 0.99 s where up to 0.75 s is green
+    log 1069.004 released 64 after 1494 of 1500 ms, 300 asked at 2880
+    log 1069.004 hit 67 0 ms at 3600 staff 0, green, 100 ms allowed
+    log 1070.504 released 67 after 1494 of 1500 ms, 300 asked at 3600
+    log 1070.504 hit 64 0 ms at 4320 staff 0, green, 100 ms allowed
+70.50 playing, exercise 4, row 4 · share 969 · 0 of 0 · says 93% right · bar 1 of 4: E♭ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: C long for staccato, held 0.99 s where up to 0.75 s is green
+    log 1071.952 released 64 after 1450 of 1500 ms, 300 asked at 4320
+    log 1072.092 hit 64 89 ms at 5040 staff 0, green, 100 ms allowed
+    log 1073.504 judged m38:5-4: 8 green, 0 yellow, 0 red of 8, 0 other keys; timing within 100 ms, 2 half steps from the page; clean
+    log 1073.504 report accents 2 louder
+    log 1073.504 exercise m38:5-4 in Em right 1.0 staves [1.0, 1.0] tempo 60
+    log 1073.504 new music m38:5-4, try 1 with the beat: 100 of 100; the next one comes
+    log 1073.504 report 100% right · accents 2 louder
+    log 1073.504 extract m10:13-4 in Em: Classical, level 1.08, 1.0 to 6.0 asked, search new
+    log 1073.504 exercise m10:13-4 in Em at 1076.5 from 0: Made for the tests: Piece 10, bars 13 to 16
+Em · both hands: level 0.6 to read · 40 dotted quarter notes a minute
+    log 1073.504 line 6 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1073.504 2 beats counted before m10:13-4, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1073.504 released 64 after 1410 of 1500 ms, 300 asked at 5040
+73.50 playing, exercise 5, row 5 · count 2 · share 969 · 0 of 0 · says 100% right · accents 2 louder
+73.51 playing, exercise 5, row 5 · count 2 · share 971 · 0 of 0 · says 100% right · accents 2 louder
+75.00 playing, exercise 5, row 5 · count 1 · share 971 · 0 of 0 · says 100% right · accents 2 louder
+    log 1076.104 the app plays 0 notes of m10:13-4 at 1076.5
+    log 1076.504 hit 67 0 ms at 0 staff 0, green, 100 ms allowed
+76.50 playing, exercise 5, row 5 · share 971 · 0 of 0 · says 100% right · accents 2 louder
+    log 1078.004 released 67 after 1494 of 1500 ms, 300 asked at 0
+    log 1078.004 hit 69 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1079.504 released 69 after 1494 of 1500 ms, 300 asked at 720
+    log 1079.504 hit 67 0 ms at 1440 staff 0, green, 100 ms allowed
+79.50 playing, exercise 5, row 5 · share 972 · 0 of 0 · says 100% right · accents 2 louder
+    log 1081.004 released 67 after 1494 of 1500 ms, 300 asked at 1440
+    log 1081.004 hit 69 0 ms at 2160 staff 0, green, 100 ms allowed
+    log 1082.504 released 69 after 1494 of 1500 ms, 300 asked at 2160
+    log 1082.504 hit 71 0 ms at 2880 staff 0, green, 100 ms allowed
+82.50 playing, exercise 5, row 5 · share 973 · 0 of 0 · says 100% right · accents 2 louder
+    log 1084.004 released 71 after 1494 of 1500 ms, 300 asked at 2880
+    log 1084.004 hit 69 0 ms at 3600 staff 0, green, 100 ms allowed
+    log 1085.504 released 69 after 1494 of 1500 ms, 300 asked at 3600
+    log 1085.504 hit 64 0 ms at 4320 staff 0, green, 100 ms allowed
+85.50 playing, exercise 5, row 5 · share 974 · 0 of 0 · says 100% right · accents 2 louder
+    log 1086.952 released 64 after 1450 of 1500 ms, 300 asked at 4320
+    log 1087.004 hit 64 0 ms at 5040 staff 0, green, 100 ms allowed
+    log 1088.504 judged m10:13-4: 8 green, 0 yellow, 0 red of 8, 0 other keys; timing within 100 ms, 2 half steps from the page; clean
+    log 1088.504 report dynamics 0 of 1 (p too loud)
+    log 1088.504 exercise m10:13-4 in Em right 1.0 staves [1.0, 1.0] tempo 60
+    log 1088.504 new music m10:13-4, try 1 with the beat: 100 of 100; the next one comes
+    log 1088.504 report 100% right · dynamics 0 of 1 (p too loud)
+    log 1088.504 exercise 2-5 in Dm at 1090.5 from 0
+    log 1088.504 line 7 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1088.504 2 beats counted before 2-5, 0 silent, 0 to look: it came late; set are 1 at 60 for another key
+    log 1088.504 released 64 after 1500 of 1500 ms, 300 asked at 5040
+88.50 what to do, number 4: Sight reading | Play it in Em, not in the written key, in time. Keep going if you make mistakes.
+  On the page: Music you have not seen before, so hard that you get 80 to 90% right. The easiest pieces are for one hand that stays in place: a finger for each of three to five notes. The upright bar shows where the music is.
+  In another key: All notes move by the same distance: the piece sounds the same, only higher or lower. Think in Em, and of the steps between the notes.
+  What the app plays: The other hand.
+  What counts: The right keys, on the beat, held as long as written. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound. Which hand plays a key cannot be checked.
+  How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
+  What helps: While it counts, look at signature, metre and the hardest bar. Keep your eyes ahead of your hands.
+88.50 playing, exercise 6, row 6 · count 2 · share 974 · 0 of 0 · says 100% right · dynamics 0 of 1 (p too loud)
+88.51 playing, exercise 6, row 6 · count 2 · share 975 · 0 of 0 · says 100% right · dynamics 0 of 1 (p too loud)
+89.50 playing, exercise 6, row 6 · count 1 · share 975 · 0 of 0 · says 100% right · dynamics 0 of 1 (p too loud)
+    log 1090.004 keys stops after 6 exercises
+90.00 stopped, exercise 6, row 6 · share 975 · 0 of 0 · says 100% right · dynamics 0 of 1 (p too loud)
+90.00 exercise 0: m31:13-4, D♯m, 60 a minute, 3840 long, Made for the tests: Piece 31, bars 13 to 16
+D♯m · both hands: level 5.6 to read · 60 quarter notes a minute, The app plays the left hand, hand 0
+  notes 0+480:65 480+480:68 0+960:54l 960+720:65 1680+240:68 960+240:58l 1200+240:59l 1440+480:56l 1440+480:59l 1440+480:63l 1920+480:0 2400+480:71 1920+960:54l 2880+960:63 2880+960:51l
+  marks gg-gg-----gg-g-, 6.0 of 6
   signs 
 
   wrong keys 
   6 green, 0 yellow, 0 red of 6, 0 other keys; timing within 100 ms, 2 half steps from the page; clean
-90.00 exercise 9: m39:5-4, A♭, 60 a minute, 3840 long, Made for the tests: Piece 39, bars 5 to 8
-A♭ · level 0.7 to read · 60 quarter notes a minute, The app plays the left hand, hand 0
-  notes 0+480:72 480+480:73 0+960:0l 960+480:75 1440+480:73 960+960:0l 1920+480:75 2400+480:72 1920+960:0l 2880+960:68 2880+960:0l
-  marks -----------, 0.0 of 0
+90.00 exercise 1: m31:9-4, D♯m, 60 a minute, 3840 long, Made for the tests: Piece 31, bars 9 to 12
+D♯m · both hands: level 3.3 to read · 60 quarter notes a minute, The app plays the left hand, hand 0
+  notes 0+240:63 240+240:63 480+240:63 720+240:66 0+960:51l 960+960:68 960+960:51l 1920+240:65 2160+240:66 2400+240:68 2640+240:66 1920+960:53l 2880+960:63 2880+960:51l
+  marks ggyg-g-gggg-g-, 9.5 of 10
+  signs level(2.0)@0
+  off at 480: long | D♯ long for staccato, held 950 ms where up to 375 ms is green
+  wrong keys 
+  9 green, 1 yellow, 0 red of 10, 0 other keys; timing within 100 ms, 2 half steps from the page; clean; yellow at 480 staff 0: D♯ long for staccato, held 950 ms where up to 375 ms is green
+90.00 exercise 2: m17:13-4, Cm, 60 a minute, 7680 long, Made for the tests: Piece 17, bars 13 to 16
+Cm · both hands: level 3.1 to read · 60 quarter notes a minute, The app plays the left hand, hand 0
+  notes 0+240:74 240+240:72 480+240:74 720+240:72 960+960:75 0+480:48l 480+960:51l 1440+480:50l 1920+960:77 2880+480:80 3360+480:82 1920+480:48l 2400+480:48l 2880+480:50l 3360+480:48l 3840+960:79 4800+960:77 3840+960:48l 4800+960:48l 5760+960:75 6720+960:72 5760+960:48l 6720+960:48l
+  marks ggggg---ggg----gg--gg--, 12.0 of 12
+  signs level(2.0)@0 louder@0 level(5.0)@6720
+
+  wrong keys 
+  12 green, 0 yellow, 0 red of 12, 0 other keys; timing within 100 ms, 2 half steps from the page; clean
+90.00 exercise 3: m24:1-4, Cm, 60 a minute, 7680 long, Made for the tests: Piece 24, bars 1 to 4
+Cm · both hands: level 5.2 to read · 60 quarter notes a minute, The app plays the left hand, hand 0
+  notes 0+720:74 720+240:77 960+240:75 1200+240:77 1440+480:79 0+960:48l 0+960:51l 0+960:55l 960+480:51l 960+480:55l 960+480:58l 1440+240:53l 1680+240:51l 1920+960:0 2880+480:79 3360+240:77 3600+240:80 1920+240:48l 2160+240:48l 2400+240:51l 2640+240:53l 2880+240:55l 3120+240:51l 3360+480:53l 3360+480:56l 3360+480:60l 3840+240:0 4080+240:83 4320+480:84 4800+480:82 5280+240:78 5520+240:80 3840+240:55l 4080+240:51l 4320+480:48l 4800+240:48l 5040+240:51l 5280+480:55l 5280+480:58l 5280+480:62l 5760+480:0 6240+960:84 7200+480:72 5760+480:51l 6240+240:55l 6480+240:53l 6720+960:48l 6720+960:51l 6720+960:55l
+  marks ggygg--------gggg---------ggyggg--------ggg------, 14.0 of 15
+  signs 
+  off at 960: long | E♭ long for staccato, held 494 ms where up to 375 ms is green
+  off at 4320: long | C long for staccato, held 0.99 s where up to 0.75 s is green
+  wrong keys 
+  13 green, 2 yellow, 0 red of 15, 0 other keys; timing within 100 ms, 2 half steps from the page; 2 of 15 yellow for time or length, 10 % allowed; yellow at 960 staff 0: E♭ long for staccato, held 494 ms where up to 375 ms is green; yellow at 4320 staff 0: C long for staccato, held 0.99 s where up to 0.75 s is green
+90.00 exercise 4: m38:5-4, Em, 60 a minute, 5760 long, Made for the tests: Piece 38, bars 5 to 8
+Em · both hands: level 2.9 to read · 40 dotted quarter notes a minute, The app plays the left hand, hand 0
+  notes 0+720:64 720+720:64 0+720:54l 720+720:52l 1440+720:64 2160+720:66 1440+720:54l 2160+720:52l 2880+720:64 3600+720:67 2880+720:52l 3600+720:54l 4320+720:64 5040+720:64 4320+720:52l 5040+720:52l
+  marks gg--gg--gg--gg--, 8.0 of 8
   signs 
 
   wrong keys 
-  0 green, 0 yellow, 0 red of 7, 0 other keys; timing within 100 ms, 2 half steps from the page; not to its end
-90.00 the app played 18 8 8 8 8 0
-90.00 beats 0.50 2.00! 3.50 5.00! 6.50 8.00! 9.50 11.00! 12.50 14.00! 15.50 17.00! 18.50 20.00! 21.50 23.00! 24.50 26.00! 27.50 29.00! 30.50 34.43 35.93! 37.43 38.93! 40.43 41.93! 43.43 44.93! 46.43 50.36 51.86! 53.36 54.86! 56.36 57.86! 59.36 60.86! 62.36 66.30 67.80! 69.30 70.80! 72.30 73.80! 75.30 76.80! 78.30 79.80! 80.80 81.80! 82.80 83.80! 84.80 85.80! 86.80 87.80! 88.80 89.80!
+  8 green, 0 yellow, 0 red of 8, 0 other keys; timing within 100 ms, 2 half steps from the page; clean
+90.00 exercise 5: m10:13-4, Em, 60 a minute, 5760 long, Made for the tests: Piece 10, bars 13 to 16
+Em · both hands: level 0.6 to read · 40 dotted quarter notes a minute, The app plays the left hand, hand 0
+  notes 0+720:67 720+720:69 0+1440:0l 1440+720:67 2160+720:69 1440+1440:0l 2880+720:71 3600+720:69 2880+1440:0l 4320+720:64 5040+720:64 4320+1440:0l
+  marks gg-gg-gg-gg-, 8.0 of 8
+  signs level(2.0)@0
+
+  wrong keys 
+  8 green, 0 yellow, 0 red of 8, 0 other keys; timing within 100 ms, 2 half steps from the page; clean
+90.00 exercise 6: 2-5, Dm, 60 a minute, 7680 long, no caption, The app plays the left hand, hand 0
+  notes 0+960:62 960+960:62 0+1920:0l 1920+960:62 2880+960:64 1920+1920:0l 3840+960:65 4800+960:69 3840+1920:0l 5760+480:67 6240+480:64 6720+960:62 5760+1920:0l
+  marks -------------, 0.0 of 0
+  signs 
+
+  wrong keys 
+  0 green, 0 yellow, 0 red of 9, 0 other keys; timing within 100 ms, 2 half steps from the page; not to its end
+90.00 the app played 8 4 11 31 8 0
+90.00 beats 0.50! 1.50 2.50! 3.50 4.50! 5.50 6.50! 7.50 8.50! 9.50 10.50! 11.50 12.50! 13.50 14.50! 15.50 16.50! 17.50 18.50! 19.50 20.50! 21.50 22.50! 23.50 24.50! 25.50 26.50 27.50 28.50! 29.50 30.50 31.50 32.50! 33.50 34.50 35.50 36.50! 37.50 38.50 39.50 40.50! 41.50 42.50! 43.50 44.50 45.50 46.50! 47.50 48.50 49.50 50.50! 51.50 52.50 53.50 54.50! 55.50 56.50 57.50 58.50! 60.00 61.50! 63.00 64.50! 66.00 67.50! 69.00 70.50! 72.00 73.50! 75.00 76.50! 78.00 79.50! 81.00 82.50! 84.00 85.50! 87.00 88.50! 89.50 90.50!
 90.00 file /course/keys.json
-  {"asked":0,"items":{"2:7":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"2:22":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":["m30:13-4","m34:13-4","m35:1-4"],"times":[],"version":3}
+  {"asked":0,"items":{"2:7":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"2:22":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":["m31:13-4","m24:1-4","m31:9-4","m38:5-4","m10:13-4","m17:13-4"],"times":[],"version":3}
 90.00 file /course/keys.json.before
-  {"asked":0,"items":{"2:7":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"2:22":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":["m34:13-4"],"times":[],"version":3}
+  {"asked":0,"items":{"2:7":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"2:22":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":["m31:13-4"],"times":[],"version":3}
 90.00 file /notes/2026-11-06.jsonl
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"m34:13-4","figures":{"":[0.923,13]},"hand":0,"key":12,"kind":"reading","notes":[[0,63,0,2,0,950,66,0,0],[480,63,0,2,0,495,63,0,0],[720,68,0,2,0,995,60,0,0],[1200,66,0,2,0,495,60,0,0],[1440,64,0,2,0,995,63,0,0],[1920,63,0,2,0,495,66,0,0],[2160,59,0,2,0,995,63,0,-1],[2640,64,0,2,0,500,60,0,0],[3360,66,0,2,0,495,63,0,0],[3600,68,0,2,0,995,60,0,0],[4080,70,0,1,0,495,63,0,0],[4320,59,0,1,0,1495,63,0,-1],[5040,58,0,2,0,-1,66,0,-1]],"share":0.923,"tempo":60,"wrong":[]}
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"m30:13-4","figures":{"":[0.643,7]},"hand":0,"key":12,"kind":"reading","notes":[[0,59,0,1,0,1450,67,0,-1],[720,59,0,2,0,3000,64,0,-1],[2160,63,0,2,89,1404,64,0,0],[2880,64,0,2,0,1494,64,0,0],[3600,61,0,1,0,2849,61,0,-1],[4320,59,0,1,0,2755,61,0,-1],[5040,59,0,0,-9999,-1,-1,0,-1]],"share":0.642,"tempo":60,"wrong":[[5040,71,0]]}
-  {"at":1793966400,"automatic":true,"beat":480,"exercise":"m30:13-4","hand":0,"key":12,"kind":"practice round","notes":[[0,59,0,2,0,-1,65,0,-1],[720,59,0,2,0,-1,62,0,-1],[2160,63,0,2,0,-1,68,0,0],[2880,64,0,2,0,-1,68,0,0],[3600,61,0,2,0,-1,65,0,-1],[4320,59,0,2,0,-1,65,0,-1],[5040,59,0,2,0,-1,62,0,-1]],"tempo":60,"wrong":[]}
-  {"again":true,"at":1793966400,"automatic":false,"beat":480,"exercise":"m30:13-4","figures":{"":[0.929,7]},"hand":0,"key":12,"kind":"reading","notes":[[0,59,0,1,0,1450,60,0,-1],[720,59,0,2,0,2994,66,0,-1],[2160,63,0,2,0,1494,66,0,0],[2880,64,0,2,0,1494,66,0,0],[3600,61,0,2,0,1494,63,0,-1],[4320,59,0,2,0,1450,63,0,-1],[5040,59,0,2,0,-1,60,0,-1]],"share":0.928,"tempo":60,"wrong":[]}
-  {"at":1793966400,"automatic":true,"beat":480,"exercise":"m30:13-4","hand":0,"key":12,"kind":"practice round","notes":[[0,59,0,2,0,-1,67,0,-1],[720,59,0,2,0,-1,64,0,-1],[2160,63,0,2,0,-1,61,0,0],[2880,64,0,2,0,-1,61,0,0],[3600,61,0,2,0,-1,67,0,-1],[4320,59,0,2,0,-1,67,0,-1],[5040,59,0,2,0,-1,64,0,-1]],"tempo":60,"wrong":[]}
-  {"again":true,"at":1793966400,"automatic":false,"beat":480,"exercise":"m30:13-4","figures":{"":[0.929,7]},"hand":0,"key":12,"kind":"reading","notes":[[0,59,0,1,0,1450,62,0,-1],[720,59,0,2,0,2994,68,0,-1],[2160,63,0,2,0,1494,68,0,0],[2880,64,0,2,0,1494,68,0,0],[3600,61,0,2,0,1494,65,0,-1],[4320,59,0,2,0,1450,65,0,-1],[5040,59,0,2,0,-1,62,0,-1]],"share":0.928,"tempo":60,"wrong":[]}
-  {"at":1793966400,"automatic":true,"beat":480,"exercise":"m30:13-4","hand":0,"key":12,"kind":"practice round","notes":[[0,59,0,2,0,-1,60,0,-1],[720,59,0,2,0,-1,66,0,-1],[2160,63,0,2,0,-1,63,0,0],[2880,64,0,2,0,-1,63,0,0],[3600,61,0,2,0,-1,60,0,-1],[4320,59,0,2,0,-1,60,0,-1],[5040,59,0,2,0,-1,66,0,-1]],"tempo":60,"wrong":[]}
-  {"again":true,"at":1793966400,"automatic":false,"beat":480,"exercise":"m30:13-4","figures":{"":[0.570,7]},"hand":0,"key":12,"kind":"reading","notes":[[0,59,0,1,0,1450,64,0,-1],[720,59,0,2,0,2994,61,0,-1],[2160,63,0,1,0,2849,61,0,0],[2880,64,0,2,0,1494,61,0,0],[3600,61,0,0,-9999,-1,-1,0,-1],[4320,59,0,0,-9999,-1,-1,0,-1],[5040,59,0,2,0,-1,64,0,-1]],"share":0.571,"tempo":60,"wrong":[[3600,73,0],[4320,71,0]]}
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"m35:1-4","figures":{"":[1,6]},"hand":0,"key":3,"kind":"reading","notes":[[0,68,0,2,0,1994,62,0,0],[960,70,0,2,0,994,65,0,0],[1440,73,0,2,0,994,65,0,0],[1920,75,0,2,0,950,68,0,0],[2400,75,0,2,0,994,65,0,0],[2880,68,0,2,0,-1,62,0,0]],"share":1,"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,480]],"ends":[480,960,1680,1920,2880,3840],"exercise":"m31:13-4","figures":{"":[1,6]},"hand":0,"key":28,"kind":"reading","metre":[2,4,0],"notes":[[0,65,0,2,0,995,63,0,0],[480,68,0,2,0,995,60,0,0],[960,65,0,2,0,1495,60,0,0],[1680,68,0,2,0,500,66,0,0],[2400,71,0,2,0,995,63,0,0],[2880,63,0,2,0,-1,63,0,0]],"share":1,"tempo":60,"title":"Made for the tests: Piece 31, bars 13 to 16","wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,480]],"ends":[240,480,720,960,1920,2160,2400,2640,2880,3840],"exercise":"m31:9-4","figures":{"":[0.949,10]},"hand":0,"key":28,"kind":"reading","metre":[2,4,0],"notes":[[0,63,0,2,0,450,61,0,0],[240,63,0,2,0,450,61,0,0],[480,63,0,1,0,950,61,0,0],[720,66,0,2,0,495,61,0,0],[960,68,0,2,0,1995,64,0,0],[1920,65,0,2,0,495,61,0,0],[2160,66,0,2,0,495,64,0,0],[2400,68,0,2,0,495,61,0,0],[2640,66,0,2,0,495,61,0,0],[2880,63,0,2,0,-1,61,0,0]],"shade":"level:2-2:0","shaded":0,"share":0.949,"tempo":60,"title":"Made for the tests: Piece 31, bars 9 to 12","wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,480]],"ends":[240,480,720,960,1920,2880,3360,3840,4800,5760,6720,7680],"exercise":"m17:13-4","figures":{"":[1,12]},"hand":0,"key":19,"kind":"reading","metre":[4,4,0],"notes":[[0,74,0,2,0,494,65,0,0],[240,72,0,2,0,494,68,0,0],[480,74,0,2,0,494,65,0,0],[720,72,0,2,0,494,65,0,0],[960,75,0,2,0,1994,65,0,0],[1920,77,0,2,0,1994,68,0,0],[2880,80,0,2,0,994,65,0,1],[3360,82,0,2,0,994,62,0,1],[3840,79,0,2,0,1994,68,0,0],[4800,77,0,2,0,1994,65,0,0],[5760,75,0,2,0,1994,65,0,0],[6720,72,0,2,0,-1,62,0,0]],"shade":"growing:2-5:0","shaded":0,"share":1,"tempo":60,"title":"Made for the tests: Piece 17, bars 13 to 16","wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,480]],"ends":[720,960,1200,1440,1920,3360,3600,3840,4320,4800,5280,5520,5760,7200,7680],"exercise":"m24:1-4","figures":{"":[0.933,15]},"hand":0,"key":19,"kind":"reading","metre":[4,4,0],"notes":[[0,74,0,2,0,1494,63,0,0],[720,77,0,2,0,494,60,0,0],[960,75,0,1,0,494,63,0,0],[1200,77,0,2,0,494,60,0,0],[1440,79,0,2,0,1000,63,0,0],[2880,79,0,2,0,994,60,0,0],[3360,77,0,2,0,494,60,0,0],[3600,80,0,2,0,500,60,0,1],[4080,83,0,2,0,494,66,0,2],[4320,84,0,1,0,994,60,0,2],[4800,82,0,2,0,994,60,0,1],[5280,78,0,2,0,494,63,0,0],[5520,80,0,2,0,500,60,0,1],[6240,84,0,2,0,1994,63,0,2],[7200,72,0,2,0,-1,66,0,0]],"share":0.933,"tempo":60,"title":"Made for the tests: Piece 24, bars 1 to 4","wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,720]],"ends":[720,1440,2160,2880,3600,4320,5040,5760],"exercise":"m38:5-4","figures":{"":[1,8]},"hand":0,"key":23,"kind":"reading","metre":[6,8,0],"notes":[[0,64,0,2,0,1450,64,0,0],[720,64,0,2,0,1450,61,0,0],[1440,64,0,2,0,1494,67,0,0],[2160,66,0,2,0,1494,61,0,0],[2880,64,0,2,0,1494,61,0,0],[3600,67,0,2,0,1494,61,0,0],[4320,64,0,2,0,1450,64,0,0],[5040,64,0,2,89,-1,64,0,0]],"share":1,"tempo":60,"title":"Made for the tests: Piece 38, bars 5 to 8","wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,720]],"ends":[720,1440,2160,2880,3600,4320,5040,5760],"exercise":"m10:13-4","figures":{"":[1,8]},"hand":0,"key":23,"kind":"reading","metre":[6,8,0],"notes":[[0,67,0,2,0,1494,62,0,0],[720,69,0,2,0,1494,65,0,0],[1440,67,0,2,0,1494,65,0,0],[2160,69,0,2,0,1494,68,0,0],[2880,71,0,2,0,1494,62,0,0],[3600,69,0,2,0,1494,62,0,0],[4320,64,0,2,0,1450,62,0,0],[5040,64,0,2,0,-1,68,0,0]],"shade":"level:2-2:0","shaded":0,"share":1,"tempo":60,"title":"Made for the tests: Piece 10, bars 13 to 16","wrong":[]}
 90.00 file /statistics/2026-11-06.json
-  {"keys 3":{"count":6,"points":6},"keys 12":{"count":20,"points":16.5}}
+  {"keys 19":{"count":27,"points":26},"keys 23":{"count":16,"points":16},"keys 28":{"count":16,"points":15.5}}
+kept touch: 1.848

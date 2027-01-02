@@ -1,4 +1,3 @@
-    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
 0.00 the composer above, as it is:
     Friedrich Veldmann: Nocturne in E-flat major, op. 9 no. 2
     Friedrich Veldmann: Prelude in E minor, op. 28 no. 4

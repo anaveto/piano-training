@@ -50,7 +50,7 @@ import Testing
     }
 
     /// What is read or measured beside everything else says so whenever it is done: before or after a page's own lines, by chance.
-    private static let beside = #/ log [\d.]+ (list of pieces: |how far \d+ extracts go: |phrases of \d+ tunes ready |\d+ tunes read in |\d+ extracts of \d+ pieces in |\d+ of \d+ .* lie on .*, found in )/#
+    private static let beside = #/ log [\d.]+ (list of pieces: |how far \d+ extracts go: |phrases of \d+ tunes ready |\d+ tunes read in |\d+ extracts of \d+ pieces in |\d+ of \d+ .* lie on .*, found in |a new table of \d{4,} books: |a page of \d+ bars drawn in )/#
 
     /// Without what differs from run to run or from Mac to Mac: names that are drawn, the time that the Mac took, how much music the app has.
     private func plain() -> [String] {
@@ -63,8 +63,19 @@ import Testing
         }
     }
 
+    /// Why a text may not be kept: these texts stand in a public repository, and the app's own music is under copyright or gathered. With the made-up music in its place (MadeMusic.swift) none of it can come; the names of
+    /// its sources are looked for all the same, as a test may open a file of its own.
+    nonisolated static func refused(_ lines: [String], made: Bool) -> String? {
+        if !made { return "the app's own music is there: the suite begins with MadeMusic.takesPlace()" }
+        return lines.first { $0.contains(source) }.map { "it names a piece of the app's own music: " + $0.prefix(200) }
+    }
+    /// The simple kind of a word's beginning: the other one sees none after the colon of "whole:ms-12".
+    nonisolated(unsafe) private static let source = #/\b(ewld|irb|ms|pdmx|lieder)[-_][\w-]*\d|\b(irb|pdmx)-\w|_piano_sonatas_|__BWV/#.wordBoundaryKind(.simple)
+
     func compare(_ name: String, _ place: SourceLocation = #_sourceLocation) throws {
-        let own = plain(), tree = ProcessInfo.processInfo.environment["TREE"] ?? ".", file = URL(fileURLWithPath: tree).appending(path: "RuleTests/Runs/\(name).txt")
+        let own = plain()
+        if let why = Self.refused(own, made: Bundle.made != nil) { Issue.record("\(name) is not kept, \(why)", sourceLocation: place); return }
+        let tree = ProcessInfo.processInfo.environment["TREE"] ?? ".", file = URL(fileURLWithPath: tree).appending(path: "RuleTests/Runs/\(name).txt")
         if ProcessInfo.processInfo.environment["KEEP"] != nil {
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             return try (own.joined(separator: "\n") + "\n").write(to: file, atomically: true, encoding: .utf8)

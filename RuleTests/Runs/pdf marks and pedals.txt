@@ -27,8 +27,7 @@
 0.00 mark("staccato") at 3, two voices: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R D5/2<staccato> ; R F4/2 ; L D3/2
 0.00 mark("staccato") at 12, two voices: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R D5/2 ; R F4/2<staccato> ; L D3/2
 0.00 mark("staccato") between a note and a rest, at 150.00 to 162.00: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R A4/4<staccato> r/4 ; L D3/2
-0.00 mark("staccato") between a note and a rest, at 165.00 to 168.00: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R A4/4 r/4 ; L D3/2
-0.00 mark("staccato") between a note and a rest, at 171.00 to 186.00: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R A4/4 r/4<staccato> ; L D3/2
+0.00 mark("staccato") between a note and a rest, at 165.00 to 186.00: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R A4/4 r/4 ; L D3/2
 0.00 mark("accent") beside the first note by -25.00 to -15.00: 2 staffs, 1 bar, goes on in 4/4 => [4/4, 0 sharps] R A4/4 A4/4 A4/4 A4/4 ; L D3/1
 0.00 mark("accent") beside the first note by -10.00 to 10.00: 2 staffs, 1 bar, goes on in 4/4 => [4/4, 0 sharps] R A4/4<accent> A4/4 A4/4 A4/4 ; L D3/1
 0.00 mark("accent") beside the first note by 15.00 to 75.00: 2 staffs, 1 bar, goes on in 4/4 => [4/4, 0 sharps] R A4/4 A4/4 A4/4 A4/4 ; L D3/1
@@ -40,8 +39,7 @@
 0.00 mark("accent") at 3, two voices: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R D5/2<accent> ; R F4/2 ; L D3/2
 0.00 mark("accent") at 12, two voices: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R D5/2 ; R F4/2<accent> ; L D3/2
 0.00 mark("accent") between a note and a rest, at 150.00 to 162.00: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R A4/4<accent> r/4 ; L D3/2
-0.00 mark("accent") between a note and a rest, at 165.00 to 168.00: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R A4/4 r/4 ; L D3/2
-0.00 mark("accent") between a note and a rest, at 171.00 to 186.00: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R A4/4 r/4<accent> ; L D3/2
+0.00 mark("accent") between a note and a rest, at 165.00 to 186.00: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R A4/4 r/4 ; L D3/2
 0.00 mark("tenuto") beside the first note by -25.00 to -15.00: 2 staffs, 1 bar, goes on in 4/4 => [4/4, 0 sharps] R A4/4 A4/4 A4/4 A4/4 ; L D3/1
 0.00 mark("tenuto") beside the first note by -10.00 to 10.00: 2 staffs, 1 bar, goes on in 4/4 => [4/4, 0 sharps] R A4/4<tenuto> A4/4 A4/4 A4/4 ; L D3/1
 0.00 mark("tenuto") beside the first note by 15.00 to 75.00: 2 staffs, 1 bar, goes on in 4/4 => [4/4, 0 sharps] R A4/4 A4/4 A4/4 A4/4 ; L D3/1
@@ -53,8 +51,7 @@
 0.00 mark("tenuto") at 3, two voices: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R D5/2<tenuto> ; R F4/2 ; L D3/2
 0.00 mark("tenuto") at 12, two voices: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R D5/2 ; R F4/2<tenuto> ; L D3/2
 0.00 mark("tenuto") between a note and a rest, at 150.00 to 162.00: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R A4/4<tenuto> r/4 ; L D3/2
-0.00 mark("tenuto") between a note and a rest, at 165.00 to 168.00: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R A4/4 r/4 ; L D3/2
-0.00 mark("tenuto") between a note and a rest, at 171.00 to 186.00: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R A4/4 r/4<tenuto> ; L D3/2
+0.00 mark("tenuto") between a note and a rest, at 165.00 to 186.00: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R A4/4 r/4 ; L D3/2
 0.00 mark("turn") beside the first note by -25.00 to -15.00: 2 staffs, 1 bar, goes on in 4/4 => [4/4, 0 sharps] R A4/4 A4/4 A4/4 A4/4 ; L D3/1
 0.00 mark("turn") beside the first note by -10.00 to 10.00: 2 staffs, 1 bar, goes on in 4/4 => [4/4, 0 sharps] R A4/4<turn> A4/4 A4/4 A4/4 ; L D3/1
 0.00 mark("turn") beside the first note by 15.00 to 75.00: 2 staffs, 1 bar, goes on in 4/4 => [4/4, 0 sharps] R A4/4 A4/4 A4/4 A4/4 ; L D3/1
@@ -66,8 +63,7 @@
 0.00 mark("turn") at 3, two voices: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R D5/2<turn> ; R F4/2 ; L D3/2
 0.00 mark("turn") at 12, two voices: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R D5/2 ; R F4/2<turn> ; L D3/2
 0.00 mark("turn") between a note and a rest, at 150.00 to 162.00: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R A4/4<turn> r/4 ; L D3/2
-0.00 mark("turn") between a note and a rest, at 165.00 to 168.00: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R A4/4 r/4 ; L D3/2
-0.00 mark("turn") between a note and a rest, at 171.00 to 186.00: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R A4/4 r/4<turn> ; L D3/2
+0.00 mark("turn") between a note and a rest, at 165.00 to 186.00: 2 staffs, 1 bar, goes on in 2/4 => [2/4, 0 sharps] R A4/4 r/4 ; L D3/2
 0.00 over a small note: 2 staffs, 1 bar, goes on in 4/4 => [4/4, 0 sharps] R small A4/8 A4/4<staccato> A4/4 A4/4 A4/4 ; L D3/1
 0.00 a mark without notes: 2 staffs, 1 bar, goes on in 4/4 => [4/4, 0 sharps] R r/bar ; L D3/1
 0.00 the pedal down at 35.00 to 155.00: 2 staffs, 2 bars, goes on in 4/4 => [4/4, 0 sharps, 2880 long, pedal start at 0] R B4/1 A4/2 ; L D3/1 _960 | R B4/1 ; L D3/1

@@ -1,0 +1,219 @@
+0.00 “familiar:made-40”
+    Known tunes in another key | #1= Play the beginning of a tune in another key than you hear it, with the same five fingers.
+    What to do: #2= At the very beginning the first note in the new key is on the staff. Put your hand there as it was before: each finger does the same again. Which of them lie on black keys is new. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts. “Too easy” takes all of its level as known, and a harder one comes. “Too hard” goes back to the level before, and pressed again to the one before that.
+    What counts: #3= The right notes, in any octave that you stay in. The first try counts.
+    How often it sounds: #4= Twice until you got it right once, then once. You can answer before the second time.
+    After a mistake: #5= Play it in the key you heard, then in the new one. That is help and does not count.
+    words Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major
+0.00   waits: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   pushes: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   a piece: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   a piece that waits: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   a piece that is pushed: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   a practice round: Known tunes in another key | #1 ¦ Practice round: #6= Nothing of this round is graded or counted. After it the same music comes graded. ¦ What to do: #2 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ words Sharp ♯, flat ♭ and natural ♮, Key, as in C major ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake, words Sharp ♯, flat ♭ and natu
+0.00   a practice round that waits: Known tunes in another key | #7= Play the beginning of a tune in another key than you hear it, with the same five fingers. No beat: play it as often as you like, then press Done. ¦ Practice round: #6 ¦ What to do: #2 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ words Beat, Sharp ♯, flat ♭ and natural ♮, Key, as in C major ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake, words Sharp ♯, flat ♭ and natu
+0.00   in a check-up: Known tunes in another key | #1 | in a check-up ¦ What counts: #3 ¦ What passes: #8= Two right answers of a kind, and more right than wrong; three where there are only two or three answers to choose from, one where the kind has only one question. Do not guess: “I don’t know” brings an easier question. ¦ In a check-up: #9= Nothing is explained yet: what you do not know is explained when you work on it. ¦ words  ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake, words Sharp ♯, flat ♭ and natu
+0.00   in a check-up that waits: Known tunes in another key | #1 | in a check-up ¦ What counts: #3 ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake, words Sharp ♯, flat ♭ and natu
+0.00   the answer is there: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   asked in C: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   asked in A minor: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   with its keys: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   loud: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   loud, in free tempo: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   in another key: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   swung: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   either: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   with numerals: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   with its notes: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   with its notes, sought: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   in quarters: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   as a Charleston: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   broken: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   under a left hand: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   under a left hand that waits: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   everything by hand: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   each once: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   bars are scored: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   the octave counts: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   no bass is played: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   numbers: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   a beat: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   no beat: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   an echo: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   the page is empty: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   one key a day: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   the tune is played by the player: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   a line alone: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   only the copy: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   other bars: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   another rule: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   everything by hand, sought: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   each once, sought: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   bars are scored, sought: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   the octave counts, sought: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   no bass is played, sought: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   numbers, sought: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   a beat, sought: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   no beat, sought: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   an echo, sought: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   the page is empty, sought: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   one key a day, sought: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   the tune is played by the player, sought: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   a line alone, sought: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   only the copy, sought: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   other bars, sought: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00   another rule, sought: Known tunes in another key | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How often it sounds: #4 ¦ After a mistake: #5 ¦ without Known tunes in another key | #, What to do, What counts, How often it sounds, After a mistake
+0.00 “familiar:made-24”
+    Known tunes in another key | #1
+    What to do: #2
+    What counts: #3
+    How often it sounds: #4
+    After a mistake: #5
+    words Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major
+0.00   a practice round: Practice round: #6 ¦ words Sharp ♯, flat ♭ and natural ♮, Key, as in C major ¦ without What counts, words Sharp ♯, flat ♭ and natu
+0.00   a practice round that waits: Known tunes in another key | #7 ¦ Practice round: #6 ¦ words Beat, Sharp ♯, flat ♭ and natural ♮, Key, as in C major ¦ without Known tunes in another key | #, What counts, words Sharp ♯, flat ♭ and natu
+0.00   in a check-up: Known tunes in another key | #1 | in a check-up ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Known tunes in another key | #, What to do, How often it sounds, After a mistake, words Sharp ♯, flat ♭ and natu
+0.00   in a check-up that waits: Known tunes in another key | #1 | in a check-up ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Known tunes in another key | #, What to do, How often it sounds, After a mistake, words Sharp ♯, flat ♭ and natu
+0.00 “phrase:1”
+    New phrases in another key | #10= Play the phrase you hear in another key.
+    What to do: #11= At the very beginning the first note in the new key is on the staff. Think of the notes as numbers of the scale: 1 is home in both keys, and 5 leads to it in both. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts. “Too easy” takes all of its level as known, and a harder one comes. “Too hard” goes back to the level before, and pressed again to the one before that.
+    What counts: #3
+    How often it sounds: #4
+    After a mistake: #5
+    words Sharp ♯, flat ♭ and natural ♮, Octave, Scale, Key, as in C major
+0.00   waits: New phrases in another key | #10 ¦ What to do: #11 ¦ without New phrases in another key | #, What to do
+0.00   in a check-up: New phrases in another key | #10 | in a check-up ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without New phrases in another key | #, What to do, How often it sounds, After a mistake, words Sharp ♯, flat ♭ and natu
+0.00   the answer is there: New phrases in another key | #10 ¦ What to do: #11 ¦ without New phrases in another key | #, What to do
+0.00   with its notes: New phrases in another key | #10 ¦ What to do: #11 ¦ without New phrases in another key | #, What to do
+0.00   everything by hand: New phrases in another key | #10 ¦ What to do: #11 ¦ without New phrases in another key | #, What to do
+0.00 “memory:made-40”
+    Whole tunes in every key | #12= Learn a whole tune in another key than you hear it, phrase by phrase, then from memory.
+    What to do: #13= You hear the whole tune first; press a key when that is enough. Then it comes phrase by phrase, two in a row, four, and finally all of it. On another day you get only its name, in another key each time: play it before you hear it. The speaker button plays it, but then it does not count as known by heart. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts. “Too easy” takes all of its level as known, and a harder one comes. “Too hard” goes back to the level before, and pressed again to the one before that.
+    What counts: #14= One phrase by itself: the right notes, in any octave that you stay in. More than that: the tune can be recognised and no part of it is missing. In one or two bars eight notes of ten are enough, in sixteen or more two of three. A changed note, another rhythm, another tempo are no mistakes. It counts when the hands rest. The first try counts.
+    words Bar, Sharp ♯, flat ♭ and natural ♮, Octave
+0.00   waits: Whole tunes in every key | #12 ¦ What to do: #13 ¦ What counts: #14 ¦ without Whole tunes in every key | #12, What to do, What counts
+0.00   in a check-up: Whole tunes in every key | #12 | in a check-up ¦ What counts: #14 ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Whole tunes in every key | #12, What to do, What counts, words Bar, Sharp ♯, flat ♭ and
+0.00   the answer is there: Whole tunes in every key | #12 ¦ What to do: #13 ¦ What counts: #14 ¦ without Whole tunes in every key | #12, What to do, What counts
+0.00   with its notes: Whole tunes in every key | #12 ¦ What to do: #13 ¦ What counts: #14 ¦ without Whole tunes in every key | #12, What to do, What counts
+0.00   everything by hand: Whole tunes in every key | #12 ¦ What to do: #13 ¦ What counts: #14 ¦ without Whole tunes in every key | #12, What to do, What counts
+0.00 “memory:made-0”
+    Whole tunes in every key | #12
+    What to do: #13
+    What counts: #14
+    words Bar, Sharp ♯, flat ♭ and natural ♮, Octave
+0.00   in a check-up: Whole tunes in every key | #12 | in a check-up ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Whole tunes in every key | #12, What to do, words Bar, Sharp ♯, flat ♭ and
+0.00 “bassed:made-40/2”
+    Tunes with bass in another key | #15= Play four or eight bars of a tune in another key, with the bass.
+    What to do: #16= You hear all of it first; press a key when that is enough. For each half you play the tune, then its bass notes, then both together. The numbers name the chords by their place in the key: under I is 1, under V is 5, under IV is 4, in every key. “I over 3” has the third note of the key as its bass note. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts. “Too easy” takes all of its level as known, and a harder one comes. “Too hard” goes back to the level before, and pressed again to the one before that.
+    What counts: #17= One phrase by itself: the right notes, in any octave that you stay in. More than that: the tune can be recognised and no part of it is missing. In one or two bars eight notes of ten are enough, in sixteen or more two of three. Three of four chords have their bass note, as the first or the lowest one; of two or three chords one may lack it. A changed note, another rhythm, another tempo are no mistakes. It counts when the hands rest. The first try counts.
+    words Bar, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Third, fifth, seventh, ninth, Bass note
+0.00   waits: Tunes with bass in another key | #15 ¦ What to do: #16 ¦ What counts: #17 ¦ without Tunes with bass in another key, What to do, What counts
+0.00   in a check-up: Tunes with bass in another key | #15 | in a check-up ¦ What counts: #17 ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Tunes with bass in another key, What to do, What counts, words Bar, Sharp ♯, flat ♭ and
+0.00   the answer is there: Tunes with bass in another key | #15 ¦ What to do: #16 ¦ What counts: #17 ¦ without Tunes with bass in another key, What to do, What counts
+0.00   with its notes: Tunes with bass in another key | #15 ¦ What to do: #16 ¦ What counts: #17 ¦ without Tunes with bass in another key, What to do, What counts
+0.00   everything by hand: Tunes with bass in another key | #15 ¦ What to do: #16 ¦ What counts: #17 ¦ without Tunes with bass in another key, What to do, What counts
+0.00 “chorded:made-40/2”
+    Tunes with chords in another key | #18= Play four or eight bars of a tune in another key, with chords.
+    What to do: #19= The chords of a half come first, in any position. Then play with both hands: the tune, and under each new chord its bass note and its third or seventh. The numbers are the same in every key; find I, V and IV in the new one before you begin. “I over 3” has the third note of the key as its bass note. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts. “Too easy” takes all of its level as known, and a harder one comes. “Too hard” goes back to the level before, and pressed again to the one before that.
+    What counts: #20= One phrase by itself: the right notes, in any octave that you stay in. More than that: the tune can be recognised and no part of it is missing. In one or two bars eight notes of ten are enough, in sixteen or more two of three. Three of four chords have their bass note, as the first or the lowest one, and their third or seventh; of two or three chords one may lack it. A sus chord has its fourth or second in place of the third. In half of the chords the third or seventh is played besides the tune. A changed note, another rhythm, another tempo are no mistakes. It counts when the hands rest. The first try counts.
+    words Bar, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Third, fifth, seventh, ninth, Bass note, Position, inversion
+0.00   waits: Tunes with chords in another key | #18 ¦ What to do: #19 ¦ What counts: #20 ¦ without Tunes with chords in another k, What to do, What counts
+0.00   in a check-up: Tunes with chords in another key | #18 | in a check-up ¦ What counts: #20 ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Tunes with chords in another k, What to do, What counts, words Bar, Sharp ♯, flat ♭ and
+0.00   the answer is there: Tunes with chords in another key | #18 ¦ What to do: #19 ¦ What counts: #20 ¦ without Tunes with chords in another k, What to do, What counts
+0.00   with its notes: Tunes with chords in another key | #18 ¦ What to do: #19 ¦ What counts: #20 ¦ without Tunes with chords in another k, What to do, What counts
+0.00   everything by hand: Tunes with chords in another key | #18 ¦ What to do: #19 ¦ What counts: #20 ¦ without Tunes with chords in another k, What to do, What counts
+0.00 “bassed:made-6/2”
+    Tunes with bass in another key | #15
+    What to do: #16
+    What counts: #17
+    words Bar, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Third, fifth, seventh, ninth, Bass note
+0.00   in a check-up: Tunes with bass in another key | #15 | in a check-up ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Tunes with bass in another key, What to do, words Bar, Sharp ♯, flat ♭ and
+0.00 “row:I*2-V*2”
+    Chords in another key | #21= Play the chords you hear in another key, in any position.
+    What to do: #22= At the very beginning the first chord in the new key is on the staff. Name the chords by their numbers as you hear them, such as I V I, then play these numbers in the new key. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts. “Too easy” takes all of its level as known, and a harder one comes. “Too hard” goes back to the level before, and pressed again to the one before that.
+    What counts: #23= The right notes, in any octave. In a chord a note may be doubled in another octave. The ninth of V7 may be added. Three or more keys that you let go before the chord is complete are an answer. The first try counts.
+    How often it sounds: #4
+    After a mistake: #5
+    words Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Third, fifth, seventh, ninth, Position, inversion
+0.00   waits: Chords in another key | #21 ¦ What to do: #22 ¦ What counts: #23 ¦ without Chords in another key | #21= P, What to do, What counts
+0.00   in a check-up: Chords in another key | #21 | in a check-up ¦ What counts: #23 ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Chords in another key | #21= P, What to do, What counts, How often it sounds, After a mistake, words Sharp ♯, flat ♭ and natu
+0.00   the answer is there: Chords in another key | #21 ¦ What to do: #22 ¦ What counts: #23 ¦ without Chords in another key | #21= P, What to do, What counts
+0.00   with its notes: Chords in another key | #21 ¦ What to do: #22 ¦ What counts: #23 ¦ without Chords in another key | #21= P, What to do, What counts
+0.00   everything by hand: Chords in another key | #21 ¦ What to do: #22 ¦ What counts: #23 ¦ without Chords in another key | #21= P, What to do, What counts
+0.00 “chorded:made-6/2”
+    Tunes with chords in another key | #18
+    What to do: #19
+    What counts: #20
+    words Bar, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Third, fifth, seventh, ninth, Bass note, Position, inversion
+0.00   in a check-up: Tunes with chords in another key | #18 | in a check-up ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Tunes with chords in another k, What to do, words Bar, Sharp ♯, flat ♭ and
+0.00 “row:I-V-IV-I”
+    Chords in another key | #21
+    What to do: #22
+    What counts: #23
+    How often it sounds: #4
+    After a mistake: #5
+    words Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Third, fifth, seventh, ninth, Position, inversion
+0.00   in a check-up: Chords in another key | #21 | in a check-up ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Chords in another key | #21, What to do, How often it sounds, After a mistake, words Sharp ♯, flat ♭ and natu
+0.00 “phrase:7”
+    New phrases in another key | #10
+    What to do: #11
+    What counts: #3
+    How often it sounds: #4
+    After a mistake: #5
+    words Sharp ♯, flat ♭ and natural ♮, Octave, Scale, Key, as in C major
+0.00   in a check-up: New phrases in another key | #10 | in a check-up ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without New phrases in another key | #, What to do, How often it sounds, After a mistake, words Sharp ♯, flat ♭ and natu
+0.00 “both:1”
+    Both hands in another key | #24= Play back some bars of a real piece in another key, with both hands, in your own way.
+    What to do: #25= At the very beginning the first notes in the new key are on the staff. Follow the upper line, then the bass; what lies between them does not count. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts. “Too easy” takes all of its level as known, and a harder one comes. “Too hard” goes back to the level before, and pressed again to the one before that.
+    What counts: #26= One phrase by itself: the right notes, in any octave that you stay in. More than that: the tune can be recognised and no part of it is missing. In one or two bars eight notes of ten are enough, in sixteen or more two of three. The bass, too. A changed note, another rhythm, another tempo are no mistakes. It counts when the hands rest. The first try counts.
+    How often it sounds: #4
+    words Bar, Sharp ♯, flat ♭ and natural ♮, Octave
+0.00   waits: Both hands in another key | #24 ¦ What to do: #25 ¦ What counts: #26 ¦ without Both hands in another key | #2, What to do, What counts
+0.00   in a check-up: Both hands in another key | #24 | in a check-up ¦ What counts: #26 ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Both hands in another key | #2, What to do, What counts, How often it sounds, words Bar, Sharp ♯, flat ♭ and
+0.00   the answer is there: Both hands in another key | #24 ¦ What to do: #25 ¦ What counts: #26 ¦ without Both hands in another key | #2, What to do, What counts
+0.00   with its notes: Both hands in another key | #24 ¦ What to do: #25 ¦ What counts: #26 ¦ without Both hands in another key | #2, What to do, What counts
+0.00   everything by hand: Both hands in another key | #24 ¦ What to do: #25 ¦ What counts: #26 ¦ without Both hands in another key | #2, What to do, What counts
+0.00 “song:made-24”
+    Songs higher or lower | #27= Play a song with its chords, as much higher or lower as the page says.
+    What to do: #28= The page asks as a singer does: a whole step lower. Find the new tonic first; no note is given. The song comes phrase by phrase: the tune, its chords, then both hands. Once you know it, the key also goes up in the middle. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts. “Too easy” takes all of its level as known, and a harder one comes. “Too hard” goes back to the level before, and pressed again to the one before that.
+    What counts: #20
+    words Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Tonic, Chord, Third, fifth, seventh, ninth, Bass note
+0.00   waits: Songs higher or lower | #27 ¦ What to do: #28 ¦ without Songs higher or lower | #27= P, What to do
+0.00   in a check-up: Songs higher or lower | #27 | in a check-up ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Songs higher or lower | #27= P, What to do, words Bar, Half step, Sharp ♯,
+0.00   the answer is there: Songs higher or lower | #27 ¦ What to do: #28 ¦ without Songs higher or lower | #27= P, What to do
+0.00   with its notes: Songs higher or lower | #27 ¦ What to do: #28 ¦ without Songs higher or lower | #27= P, What to do
+0.00   everything by hand: Songs higher or lower | #27 ¦ What to do: #28 ¦ without Songs higher or lower | #27= P, What to do
+0.00 “song:made-6”
+    Songs higher or lower | #27
+    What to do: #28
+    What counts: #20
+    words Bar, Half step, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Tonic, Chord, Third, fifth, seventh, ninth, Bass note
+0.00   in a check-up: Songs higher or lower | #27 | in a check-up ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Songs higher or lower | #27, What to do, words Bar, Half step, Sharp ♯,
+0.00 “both:7”
+    Both hands in another key | #24
+    What to do: #25
+    What counts: #26
+    How often it sounds: #4
+    words Bar, Sharp ♯, flat ♭ and natural ♮, Octave
+0.00   in a check-up: Both hands in another key | #24 | in a check-up ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Both hands in another key | #2, What to do, How often it sounds, words Bar, Sharp ♯, flat ♭ and
+0.00 “none”
+    no guide
+0.00 about it
+    Transposing by ear | 
+    words 
+0.00 about it, everything by hand: Transposing by ear |  ¦ words 
+0.00 about it, each once: Transposing by ear |  ¦ words 
+0.00 about it, bars are scored: Transposing by ear |  ¦ words 
+0.00 about it, the octave counts: Transposing by ear |  ¦ words 
+0.00 about it, no bass is played: Transposing by ear |  ¦ words 
+0.00 about it, numbers: Transposing by ear |  ¦ words 
+0.00 about it, a beat: Transposing by ear |  ¦ words 
+0.00 about it, no beat: Transposing by ear |  ¦ words 
+0.00 about it, an echo: Transposing by ear |  ¦ words 
+0.00 about it, the page is empty: Transposing by ear |  ¦ words 
+0.00 about it, one key a day: Transposing by ear |  ¦ words 
+0.00 about it, the tune is played by the player: Transposing by ear |  ¦ words 
+0.00 about it, a line alone: Transposing by ear |  ¦ words 
+0.00 about it, only the copy: Transposing by ear |  ¦ words 
+0.00 about it, other bars: Transposing by ear |  ¦ words 
+0.00 about it, another rule: Transposing by ear |  ¦ words 

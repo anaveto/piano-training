@@ -1,0 +1,252 @@
+0.00 “which:missed”
+    Finding mistakes: which one is wrong | #1= The same music twice, once with a mistake. Say which one is wrong.
+    What to do: #2= Read along while it sounds. The answer need not wait for the end.
+    The pedals: #3= Left pedal: the first one. Right pedal: the second one. 
+    What counts: Which one is wrong.
+    After the answer: #4= The place sounds once more, first with the mistake and then as it is written.
+    What it is good for: #5= To hear in your own playing what went wrong, where, and what it was, so that you can practise it.
+    From easy to hard: #6= Which of two is wrong; where; what it is; two hands; how it is played; mistakes that are hard to notice; one version alone; without the page; your own playing of that day.
+    words 
+0.00   waits: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   pushes: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   a piece: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   a piece that waits: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   a piece that is pushed: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   a practice round: Finding mistakes: which one is wrong | #1 ¦ Practice round: #7= Nothing of this round is graded or counted. After it the same music comes graded. ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, What counts, After the answer, What it is good for, From easy to hard
+0.00   a practice round that waits: Finding mistakes: which one is wrong | #8= The same music twice, once with a mistake. Say which one is wrong. No beat: play it as often as you like, then press Done. ¦ Practice round: #7 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ words Beat ¦ without Finding mistakes, What to do, The pedals, What counts, After the answer, What it is good for, From easy to hard, words 
+0.00   in a check-up: Finding mistakes: which one is wrong | #1 | in a check-up ¦ What passes: #9= Two right answers of a kind, and more right than wrong; three where there are only two or three answers to choose from, one where the kind has only one question. Do not guess: “I don’t know” brings an easier question. ¦ In a check-up: #10= Nothing is explained yet: what you do not know is explained when you work on it. ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   in a check-up that waits: Finding mistakes: which one is wrong | #1 | in a check-up ¦ What passes: #9 ¦ In a check-up: #10 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   the answer is there: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   asked in C: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   asked in A minor: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   with its keys: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   loud: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   loud, in free tempo: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   in another key: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   swung: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   either: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   with numerals: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   with its notes: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   with its notes, sought: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   in quarters: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   as a Charleston: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   broken: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   under a left hand: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   under a left hand that waits: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   everything by hand: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   each once: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   bars are scored: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   the octave counts: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   no bass is played: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   numbers: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   a beat: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   no beat: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   an echo: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   the page is empty: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   one key a day: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   the tune is played by the player: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   a line alone: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   only the copy: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   other bars: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   another rule: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   everything by hand, sought: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   each once, sought: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   bars are scored, sought: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   the octave counts, sought: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   no bass is played, sought: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   numbers, sought: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   a beat, sought: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   no beat, sought: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   an echo, sought: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   the page is empty, sought: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   one key a day, sought: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   the tune is played by the player, sought: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   a line alone, sought: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   only the copy, sought: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   other bars, sought: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00   another rule, sought: Finding mistakes: which one is wrong | #1 ¦ What to do: #2 ¦ The pedals: #3 ¦ After the answer: #4 ¦ What it is good for: #5 ¦ From easy to hard: #6 ¦ without Finding mistakes, What to do, The pedals, After the answer, What it is good for, From easy to hard
+0.00 “place:missed”
+    Finding mistakes: where it is wrong | #11= The same music twice, once with a mistake. Say which one is wrong, and where.
+    What to do: #12= Read along while it sounds. The answer need not wait for the end. A mistake is pointed out with a tap on its note, or with its key on the piano; the same key again takes the next place where it stands.
+    The pedals: #3
+    What counts: #13= Which one, the place, all together. The place is right on the same beat in the same hand.
+    After the answer: #4
+    What it is good for: #5
+    From easy to hard: #6
+    words Beat
+0.00   waits: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   pushes: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   a piece: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   a piece that waits: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   a piece that is pushed: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   a practice round: Finding mistakes: where it is wrong | #11 ¦ Practice round: #7 ¦ What to do: #12 ¦ words  ¦ without Finding mistakes, What to do, What counts, words Beat
+0.00   a practice round that waits: Finding mistakes: where it is wrong | #14= The same music twice, once with a mistake. Say which one is wrong, and where. No beat: play it as often as you like, then press Done. ¦ Practice round: #7 ¦ What to do: #12 ¦ without Finding mistakes, What to do, What counts
+0.00   in a check-up: Finding mistakes: where it is wrong | #11 | in a check-up ¦ What counts: #13 ¦ What passes: #9 ¦ In a check-up: #10 ¦ words  ¦ without Finding mistakes, What to do, The pedals, What counts, After the answer, What it is good for, From easy to hard, words Beat
+0.00   in a check-up that waits: Finding mistakes: where it is wrong | #11 | in a check-up ¦ What counts: #13 ¦ What passes: #9 ¦ In a check-up: #10 ¦ words  ¦ without Finding mistakes, What to do, The pedals, What counts, After the answer, What it is good for, From easy to hard, words Beat
+0.00   the answer is there: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   asked in C: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   asked in A minor: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   with its keys: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   loud: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   loud, in free tempo: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   in another key: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   swung: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   either: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   with numerals: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   with its notes: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   with its notes, sought: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   in quarters: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   as a Charleston: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   broken: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   under a left hand: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   under a left hand that waits: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   everything by hand: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   each once: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   bars are scored: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   the octave counts: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   no bass is played: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   numbers: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   a beat: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   no beat: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   an echo: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   the page is empty: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   one key a day: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   the tune is played by the player: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   a line alone: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   only the copy: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   other bars: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   another rule: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   everything by hand, sought: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   each once, sought: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   bars are scored, sought: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   the octave counts, sought: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   no bass is played, sought: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   numbers, sought: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   a beat, sought: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   no beat, sought: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   an echo, sought: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   the page is empty, sought: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   one key a day, sought: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   the tune is played by the player, sought: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   a line alone, sought: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   only the copy, sought: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   other bars, sought: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00   another rule, sought: Finding mistakes: where it is wrong | #11 ¦ What to do: #12 ¦ What counts: #13 ¦ without Finding mistakes, What to do, What counts
+0.00 “what:missed”
+    Finding mistakes: what is wrong | #15= The same music twice, once with a mistake. Say which one is wrong, where, and what it is.
+    What to do: #12
+    The pedals: #16= Left pedal: the first one. Right pedal: the second one. After that the two go along the kinds of mistakes, and the middle pedal takes one.
+    The kinds of mistakes: #17= Missing note: one that is written did not sound. Extra note: one sounded that is not written. Wrong key: another note in place of the written one. Rhythm: a note too early or too late. Stop: the music stood still for a moment.
+    What counts: #18= Which one, the place and the kind, all together. The place is right on the same beat in the same hand.
+    After the answer: #19= The place sounds once more, first with the mistake and then as it is written. Then the beat can be played as it should be; that is not judged.
+    What it is good for: #5
+    From easy to hard: #6
+    words Beat
+0.00   waits: Finding mistakes: what is wrong | #15 ¦ The pedals: #16 ¦ The kinds of mistakes: #17 ¦ What counts: #18 ¦ After the answer: #19 ¦ without Finding mistakes, The pedals, The kinds of mistakes, What counts, After the answer
+0.00   in a check-up: Finding mistakes: what is wrong | #15 | in a check-up ¦ What counts: #18 ¦ What passes: #9 ¦ In a check-up: #10 ¦ words  ¦ without Finding mistakes, What to do, The pedals, The kinds of mistakes, What counts, After the answer, What it is good for, From easy to hard, words Beat
+0.00   the answer is there: Finding mistakes: what is wrong | #15 ¦ The pedals: #16 ¦ The kinds of mistakes: #17 ¦ What counts: #18 ¦ After the answer: #19 ¦ without Finding mistakes, The pedals, The kinds of mistakes, What counts, After the answer
+0.00   with its notes: Finding mistakes: what is wrong | #15 ¦ The pedals: #16 ¦ The kinds of mistakes: #17 ¦ What counts: #18 ¦ After the answer: #19 ¦ without Finding mistakes, The pedals, The kinds of mistakes, What counts, After the answer
+0.00   everything by hand: Finding mistakes: what is wrong | #15 ¦ The pedals: #16 ¦ The kinds of mistakes: #17 ¦ What counts: #18 ¦ After the answer: #19 ¦ without Finding mistakes, The pedals, The kinds of mistakes, What counts, After the answer
+0.00 “hands:missed”
+    Finding mistakes: two hands | #15
+    What to do: #12
+    The pedals: #16
+    The kinds of mistakes: #17
+    What counts: #18
+    After the answer: #19
+    What it is good for: #5
+    From easy to hard: #6
+    words Beat
+0.00   in a check-up: Finding mistakes: two hands | #15 | in a check-up ¦ What passes: #9 ¦ In a check-up: #10 ¦ words  ¦ without Finding mistakes, What to do, The pedals, The kinds of mistakes, After the answer, What it is good for, From easy to hard, words Beat
+0.00 “played:loud”
+    Finding mistakes: how it is played | #15
+    What to do: #12
+    The pedals: #16
+    The kinds of mistakes: #20= Missing note: one that is written did not sound. Extra note: one sounded that is not written. Wrong key: another note in place of the written one. Rhythm: a note too early or too late. Stop: the music stood still for a moment. Loud note: one note sticks out. Tune covered: the left hand is louder than the tune. Pedal: it stays down too long, and the harmonies run into each other. Tempo: it gets faster.
+    What counts: #18
+    After the answer: #19
+    What it is good for: #5
+    From easy to hard: #6
+    words Beat
+0.00   waits: The kinds of mistakes: #20 ¦ without The kinds of mistakes
+0.00   in a check-up: Finding mistakes: how it is played | #15 | in a check-up ¦ What passes: #9 ¦ In a check-up: #10 ¦ words  ¦ without Finding mistakes, What to do, The pedals, The kinds of mistakes, After the answer, What it is good for, From easy to hard, words Beat
+0.00   the answer is there: The kinds of mistakes: #20 ¦ without The kinds of mistakes
+0.00   with its notes: The kinds of mistakes: #20 ¦ without The kinds of mistakes
+0.00   everything by hand: The kinds of mistakes: #20 ¦ without The kinds of mistakes
+0.00 “hard:extra”
+    Finding mistakes: hardly noticeable | #15
+    What to do: #12
+    The pedals: #16
+    The kinds of mistakes: #20
+    What counts: #18
+    After the answer: #19
+    What it is good for: #5
+    From easy to hard: #6
+    words Beat
+0.00   in a check-up: Finding mistakes: hardly noticeable | #15 | in a check-up ¦ What passes: #9 ¦ In a check-up: #10 ¦ words  ¦ without Finding mistakes, What to do, The pedals, The kinds of mistakes, After the answer, What it is good for, From easy to hard, words Beat
+0.00 “alone:notes”
+    Finding mistakes: one version only | #21= Is it as it is written? If not, say what is wrong.
+    What to do: #22= Read along while it sounds. The answer need not wait for the end. A mistake is pointed out with a tap on its note, or with its key on the piano; the same key again takes the next place where it stands. There may be no mistake, one or several.
+    The pedals: #23= Left pedal: Incorrect. Right pedal: Correct. After that the two go along the kinds of mistakes, and the middle pedal takes one.
+    The kinds of mistakes: #20
+    What counts: #24= Whether it is right, each place and the kind, all together. The place is right on the same beat in the same hand.
+    After the answer: #19
+    What it is good for: #5
+    From easy to hard: #6
+    words Beat
+0.00   waits: Finding mistakes: one version only | #21 ¦ What to do: #22 ¦ The pedals: #23 ¦ What counts: #24 ¦ without Finding mistakes, What to do, The pedals, What counts
+0.00   in a check-up: Finding mistakes: one version only | #21 | in a check-up ¦ What counts: #24 ¦ What passes: #9 ¦ In a check-up: #10 ¦ words  ¦ without Finding mistakes, What to do, The pedals, The kinds of mistakes, What counts, After the answer, What it is good for, From easy to hard, words Beat
+0.00   the answer is there: Finding mistakes: one version only | #21 ¦ What to do: #22 ¦ The pedals: #23 ¦ What counts: #24 ¦ without Finding mistakes, What to do, The pedals, What counts
+0.00   with its notes: Finding mistakes: one version only | #21 ¦ What to do: #22 ¦ The pedals: #23 ¦ What counts: #24 ¦ without Finding mistakes, What to do, The pedals, What counts
+0.00   everything by hand: Finding mistakes: one version only | #21 ¦ What to do: #22 ¦ The pedals: #23 ¦ What counts: #24 ¦ without Finding mistakes, What to do, The pedals, What counts
+0.00 “heart:notes”
+    Finding mistakes: without the page | #25= First as it is written, then to be judged: is it the same? If not, say what is wrong.
+    What to do: #22
+    The pedals: #23
+    The kinds of mistakes: #20
+    What counts: #24
+    After the answer: #19
+    What it is good for: #5
+    From easy to hard: #6
+    words Beat
+0.00   waits: Finding mistakes: without the page | #25 ¦ without Finding mistakes
+0.00   in a check-up: Finding mistakes: without the page | #25 | in a check-up ¦ What passes: #9 ¦ In a check-up: #10 ¦ words  ¦ without Finding mistakes, What to do, The pedals, The kinds of mistakes, After the answer, What it is good for, From easy to hard, words Beat
+0.00   the answer is there: Finding mistakes: without the page | #25 ¦ without Finding mistakes
+0.00   with its notes: Finding mistakes: without the page | #25 ¦ without Finding mistakes
+0.00   everything by hand: Finding mistakes: without the page | #25 ¦ without Finding mistakes
+0.00 “own:today”
+    Finding mistakes: your own playing | #26= Something that you played yourself, as it sounded. Say what went wrong.
+    What to do: #22
+    The pedals: #27= After that the left or right pedal go along the kinds of mistakes, and the middle pedal takes one.
+    The kinds of mistakes: #20
+    What counts: #24
+    After the answer: #19
+    What it is good for: #5
+    From easy to hard: #6
+    words Beat
+0.00   waits: Finding mistakes: your own playing | #26 ¦ The pedals: #27 ¦ without Finding mistakes, The pedals
+0.00   in a check-up: Finding mistakes: your own playing | #26 | in a check-up ¦ What passes: #9 ¦ In a check-up: #10 ¦ words  ¦ without Finding mistakes, What to do, The pedals, The kinds of mistakes, After the answer, What it is good for, From easy to hard, words Beat
+0.00   the answer is there: Finding mistakes: your own playing | #26 ¦ The pedals: #27 ¦ without Finding mistakes, The pedals
+0.00   with its notes: Finding mistakes: your own playing | #26 ¦ The pedals: #27 ¦ without Finding mistakes, The pedals
+0.00   everything by hand: Finding mistakes: your own playing | #26 ¦ The pedals: #27 ¦ without Finding mistakes, The pedals
+0.00 “none”
+    no guide
+0.00 about it
+    Finding mistakes | 
+    words 
+0.00 about it, everything by hand: Finding mistakes |  ¦ words 
+0.00 about it, each once: Finding mistakes |  ¦ words 
+0.00 about it, bars are scored: Finding mistakes |  ¦ words 
+0.00 about it, the octave counts: Finding mistakes |  ¦ words 
+0.00 about it, no bass is played: Finding mistakes |  ¦ words 
+0.00 about it, numbers: Finding mistakes |  ¦ words 
+0.00 about it, a beat: Finding mistakes |  ¦ words 
+0.00 about it, no beat: Finding mistakes |  ¦ words 
+0.00 about it, an echo: Finding mistakes |  ¦ words 
+0.00 about it, the page is empty: Finding mistakes |  ¦ words 
+0.00 about it, one key a day: Finding mistakes |  ¦ words 
+0.00 about it, the tune is played by the player: Finding mistakes |  ¦ words 
+0.00 about it, a line alone: Finding mistakes |  ¦ words 
+0.00 about it, only the copy: Finding mistakes |  ¦ words 
+0.00 about it, other bars: Finding mistakes |  ¦ words 
+0.00 about it, another rule: Finding mistakes |  ¦ words 

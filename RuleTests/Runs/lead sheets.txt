@@ -1,8 +1,494 @@
     log 1000.000 leads starts
-    log 1000.000 ERROR Made.leads: DecodingError.dataCorrupted: Data was corrupted. Path: [11].extracts[2].bars[0].c[0][4]. Debug description: chord
-    log 1000.000 no exercise after the 0 on the page: nothing was found; the last one stands there
-    log 1000.000 leads does not begin: no exercise
-0.00 stopped, exercise 0, row 0 · 0 of 0
-0.00 stopped, exercise 0, row 0 · 0 of 0
-0.00 the app played 
-0.00 beats 
+    log 1000.000 next Accompany: bass notes, no signs: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was none
+    log 1000.000 tune made-50/3 for bass:0: level 1.0, 1.0 asked
+    log 1000.000 line 2 ready, in time; 0 exercises stood there, 0 s to play
+    log 1000.000 exercise bass:symbols:made-50/3 in C at 1004.5 from 0: Tune 50, Made for the tests
+C · accompany: bass notes · 60 quarter notes a minute · level 1.0 to read · new
+0.00 what to do, number 1: Lead sheets | Left hand: only the bass note of each symbol, not the chord: C for Cmaj7. Keep the bass note low, and near the one before. The app plays the tune.
+  What a lead sheet is: Just a tune with chord symbols above it. In sight reading every note is written; here you make the chords from the symbols.
+  On the page: The chord symbols over empty bars: the app plays the tune. Only the first note of the left hand is written out, to show where to begin. The right notes of a bar appear when the next one begins.
+  What to play: Left hand: only the bass note of each symbol, not the chord: C for Cmaj7. Keep the bass note low, and near the one before. The app plays the tune.
+  Where the bass note lies: A symbol names no octave, but the bass has its place: low, about from C2 to G3, and under all other notes. Begin where you like there. Then stay near the note before, measured from the one that you played: after C3 comes G2 or G3, not G1, G4 or G5. A step is played as a step, C3 D3, not C3 D2; a fourth or a fifth may go up or down. A seventh, or more than an octave, is too far.
+  What the app plays: The tune. You accompany it, as you would a singer. Switch it off under “App plays the tune” in the settings. The level above the music is that of your part, the symbols.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim: a low third and a low fifth. ø or m7♭5: dim with the seventh of 7, C E♭ G♭ B♭. dim7: dim with a seventh yet a half step lower, C E♭ G♭ and the key A. A letter after a slash, as in C/E, is the bass note. m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, dim7 °7, ø m7♭5. In some jazz books C° and Cdim alone mean Cdim7; here they are three notes. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number: that note a half step lower or higher. − and + say the same only behind another number: C7−9 has a ♭9, C7+9 a ♯9. Right after the letter − is m and + is aug: C−9 is Cm9, C+9 is C9 with a high fifth. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised.
+  What counts: The right keys, those of the chords the bass note low and near the one before, on the beat, and held until the next chord. What you play in another octave is drawn where you played it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
+  From easy to hard: Bass notes under a tune that the app plays; whole chords under it; the tune with bass notes, with chords, with shells; more notes under the tune; chords without their root; finally bass and chord in turn, a walking bass, and fills in the gaps of the tune. Once tune and chords go well, the left hand is free: you see only the tune and the symbols, first for eight bars, then for whole tunes, then you play from memory. The tunes get harder, too.
+0.00 playing, exercise 0, row 0 · 0 of 0
+0.50 playing, exercise 0, row 0 · count 4 · 0 of 0
+1.50 playing, exercise 0, row 0 · count 3 · 0 of 0
+2.50 playing, exercise 0, row 0 · count 2 · 0 of 0
+3.50 playing, exercise 0, row 0 · count 1 · 0 of 0
+    log 1004.100 the app plays 20 notes of bass:symbols:made-50/3 at 1004.5
+    log 1004.500 hit 48 0 ms at 0 staff 1, green, 120 ms allowed
+4.50 playing, exercise 0, row 0 · 0 of 0
+    log 1007.500 released 48 after 2995 of 3000 ms, 2150 asked at 0
+    log 1007.500 hit 45 0 ms at 1440 staff 1, green, 120 ms allowed
+7.50 playing, exercise 0, row 0 · share 1000 · 0 of 0
+    log 1010.500 released 45 after 2995 of 3000 ms, 2150 asked at 1440
+    log 1010.500 hit 50 0 ms at 2880 staff 1, green, 120 ms allowed
+    log 1013.500 released 50 after 2995 of 3000 ms, 2150 asked at 2880
+    log 1013.500 hit 43 0 ms at 4320 staff 1, green, 120 ms allowed
+    log 1016.500 released 43 after 2995 of 3000 ms, 2150 asked at 4320
+    log 1016.500 hit 48 0 ms at 5760 staff 1, green, 120 ms allowed
+16.50 playing, exercise 0, row 1 · share 1000 · 0 of 0
+    log 1019.500 released 48 after 2995 of 3000 ms, 2150 asked at 5760
+    log 1019.500 hit 45 0 ms at 7200 staff 1, green, 120 ms allowed
+    log 1022.500 released 45 after 2995 of 3000 ms, 2150 asked at 7200
+    log 1022.500 hit 50 0 ms at 8640 staff 1, green, 120 ms allowed
+    log 1025.500 released 50 after 2994 of 3000 ms, 2150 asked at 8640
+    log 1025.500 hit 48 0 ms at 10080 staff 1, green, 120 ms allowed
+    log 1028.500 judged bass:symbols:made-50/3: 8 green, 0 yellow, 0 red of 8, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean
+    log 1028.500 exercise bass:symbols:made-50/3 in C right 1.0 staves [1.0, 1.0] tempo 60
+    log 1028.500 new music bass:symbols:made-50/3, try 1 with the beat: 100 of 100; the next one comes
+    log 1028.500 report Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+    log 1028.500 tempo of bass:0 60.0 to 80.0: 1.0
+    log 1028.500 course Accompany: bass notes, no signs right: learning 2; learning ["Accompany: chords on their root, no signs", "Accompany: bass notes, 1 sharp", "Accompany: bass notes, no signs"] known 0
+    log 1028.500 next Accompany: chords on their root, no signs: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was bass:0
+    log 1028.500 tune made-43/3 for position:0: level 2.0, 1.599 asked
+    log 1028.500 exercise position:symbols:made-43/3 in Am at 1032.666 from 0: Tune 43, Made for the tests
+Am · accompany: chords on their root · 72 quarter notes a minute · level 2.9 to read · new
+    log 1028.500 line 4 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1028.500 5 beats counted before position:symbols:made-43/3, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1028.500 released 48 after 3000 of 3000 ms, 2150 asked at 10080
+28.50 what to do, number 2: Lead sheets | Left hand: each chord from its root up. A 9, 11 or 13 in the symbol may be left out. Stay near the chord before. The app plays the tune.
+  What a lead sheet is: Just a tune with chord symbols above it. In sight reading every note is written; here you make the chords from the symbols.
+  On the page: The chord symbols over empty bars: the app plays the tune. Only the first chord is written out, to show where to begin. The right notes of a bar appear when the next one begins.
+  What to play: Left hand: each chord from its root up. A 9, 11 or 13 in the symbol may be left out. Stay near the chord before. The app plays the tune.
+  Where the bass note lies: The root is the lowest note. A symbol names no octave; begin where you like. Then stay near the chord before, measured from root to root as you played them: after C E G on C3 comes G B D on G2 or G3, not on G1 or G4. A root a step away is played a step away, C3 D3, not C3 D2. A seventh, or more than an octave, is too far.
+  What the app plays: The tune. You accompany it, as you would a singer. Switch it off under “App plays the tune” in the settings. The level above the music is that of your part, the symbols.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim: a low third and a low fifth. ø or m7♭5: dim with the seventh of 7, C E♭ G♭ B♭. dim7: dim with a seventh yet a half step lower, C E♭ G♭ and the key A. A letter after a slash, as in C/E, is the bass note. m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, dim7 °7, ø m7♭5. In some jazz books C° and Cdim alone mean Cdim7; here they are three notes. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number: that note a half step lower or higher. − and + say the same only behind another number: C7−9 has a ♭9, C7+9 a ♯9. Right after the letter − is m and + is aug: C−9 is Cm9, C+9 is C9 with a high fifth. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised. Leave that bass note out here: a bass player would play it.
+  What counts: The right keys, those of the chords each chord near the one before, on the beat, and held until the next chord. In a chord a note may be doubled in another octave. What you play in another octave is drawn where you played it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
+  From easy to hard: Bass notes under a tune that the app plays; whole chords under it; the tune with bass notes, with chords, with shells; more notes under the tune; chords without their root; finally bass and chord in turn, a walking bass, and fills in the gaps of the tune. Once tune and chords go well, the left hand is free: you see only the tune and the symbols, first for eight bars, then for whole tunes, then you play from memory. The tunes get harder, too.
+28.50 playing, exercise 1, row 2 · share 1000 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+28.50 playing, exercise 1, row 2 · count 5 · share 1000 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+29.34 playing, exercise 1, row 2 · count 4 · share 1000 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+30.17 playing, exercise 1, row 2 · count 3 · share 1000 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+31.00 playing, exercise 1, row 2 · count 2 · share 1000 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+31.84 playing, exercise 1, row 2 · count 1 · share 1000 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+    log 1032.268 the app plays 23 notes of position:symbols:made-43/3 at 1032.666
+    log 1032.668 hit 45 0 ms at 0 staff 1, green, 120 ms allowed
+    log 1032.668 hit 48 0 ms at 0 staff 1, green, 120 ms allowed
+    log 1032.668 hit 52 0 ms at 0 staff 1, green, 120 ms allowed
+    log 1032.668 hit 55 0 ms at 0 staff 1, green, 120 ms allowed
+    log 1032.668 not in position, over, at 0 staff 1: [43, 45, 48, 52], 0 half steps; [33, 36, 40, 43] is 12
+32.67 playing, exercise 1, row 2 · share 1000 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+    log 1034.336 released 45 after 1661 of 1666 ms, 958 asked at 0
+    log 1034.336 released 48 after 1661 of 1666 ms, 958 asked at 0
+    log 1034.336 released 52 after 1661 of 1666 ms, 958 asked at 0
+    log 1034.336 released 55 after 1661 of 1666 ms, 958 asked at 0
+    log 1034.336 hit 50 0 ms at 960 staff 1, green, 120 ms allowed
+    log 1034.336 hit 53 0 ms at 960 staff 1, green, 120 ms allowed
+    log 1034.336 hit 57 0 ms at 960 staff 1, green, 120 ms allowed
+    log 1034.336 hit 60 0 ms at 960 staff 1, green, 120 ms allowed
+    log 1036.004 released 50 after 1661 of 1666 ms, 958 asked at 960
+    log 1036.004 released 53 after 1661 of 1666 ms, 958 asked at 960
+    log 1036.004 released 60 after 1661 of 1666 ms, 958 asked at 960
+    log 1036.004 hit 52 0 ms at 1920 staff 1, green, 120 ms allowed
+    log 1036.004 hit 56 0 ms at 1920 staff 1, green, 120 ms allowed
+    log 1036.004 hit 62 0 ms at 1920 staff 1, green, 120 ms allowed
+    log 1036.092 hit 59 89 ms at 1920 staff 1, green, 120 ms allowed
+    log 1036.420 held too long 57 at 960 staff 1, 2083 ms allowed
+36.60 playing, exercise 1, row 2 · share 719 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+    log 1037.504 released 57 after 3166 of 1666 ms, 958 asked at 960
+    log 1037.620 released 52 after 1616 of 1666 ms, 958 asked at 1920
+    log 1037.668 released 56 after 1661 of 1666 ms, 958 asked at 1920
+    log 1037.668 released 62 after 1661 of 1666 ms, 958 asked at 1920
+    log 1037.668 released 59 after 1571 of 1666 ms, 958 asked at 1920
+    log 1037.668 hit 45 0 ms at 2880 staff 1, green, 120 ms allowed
+    log 1037.668 hit 48 0 ms at 2880 staff 1, green, 120 ms allowed
+    log 1037.668 hit 52 0 ms at 2880 staff 1, green, 120 ms allowed
+    log 1037.668 hit 55 0 ms at 2880 staff 1, green, 120 ms allowed
+    log 1039.336 released 48 after 1661 of 1666 ms, 958 asked at 2880
+    log 1039.336 released 52 after 1661 of 1666 ms, 958 asked at 2880
+    log 1039.336 released 55 after 1661 of 1666 ms, 958 asked at 2880
+    log 1039.336 hit 50 0 ms at 3840 staff 1, green, 120 ms allowed
+    log 1039.336 hit 53 0 ms at 3840 staff 1, green, 120 ms allowed
+    log 1039.336 hit 57 0 ms at 3840 staff 1, green, 120 ms allowed
+    log 1039.336 hit 60 0 ms at 3840 staff 1, green, 120 ms allowed
+    log 1039.752 held too long 45 at 2880 staff 1, 2083 ms allowed
+39.94 playing, exercise 1, row 2 · share 792 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+    log 1040.836 released 45 after 3166 of 1666 ms, 958 asked at 2880
+    log 1041.004 released 50 after 1661 of 1666 ms, 958 asked at 3840
+    log 1041.004 released 53 after 1661 of 1666 ms, 958 asked at 3840
+    log 1041.004 released 57 after 1661 of 1666 ms, 958 asked at 3840
+    log 1041.004 released 60 after 1661 of 1666 ms, 958 asked at 3840
+    log 1041.004 hit 52 0 ms at 4800 staff 1, green, 120 ms allowed
+    log 1041.004 hit 56 0 ms at 4800 staff 1, green, 120 ms allowed
+    log 1041.004 hit 59 0 ms at 4800 staff 1, green, 120 ms allowed
+    log 1041.004 hit 62 0 ms at 4800 staff 1, green, 120 ms allowed
+    log 1042.620 released 52 after 1616 of 1666 ms, 958 asked at 4800
+    log 1042.668 released 56 after 1661 of 1666 ms, 958 asked at 4800
+    log 1042.668 released 59 after 1661 of 1666 ms, 958 asked at 4800
+    log 1042.668 released 62 after 1661 of 1666 ms, 958 asked at 4800
+    log 1042.668 hit 45 0 ms at 5760 staff 1, green, 120 ms allowed
+    log 1042.668 hit 48 0 ms at 5760 staff 1, green, 120 ms allowed
+    log 1042.668 hit 52 0 ms at 5760 staff 1, green, 120 ms allowed
+42.67 playing, exercise 1, row 2 · share 844 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+    log 1042.760 hit 55 89 ms at 5760 staff 1, green, 120 ms allowed
+    log 1044.336 released 45 after 1661 of 1666 ms, 958 asked at 5760
+    log 1044.336 released 48 after 1661 of 1666 ms, 958 asked at 5760
+    log 1044.336 released 52 after 1661 of 1666 ms, 958 asked at 5760
+    log 1044.336 released 55 after 1571 of 1666 ms, 958 asked at 5760
+    log 1044.336 hit 50 0 ms at 6720 staff 1, green, 120 ms allowed
+    log 1044.336 hit 53 0 ms at 6720 staff 1, green, 120 ms allowed
+    log 1044.336 hit 57 0 ms at 6720 staff 1, green, 120 ms allowed
+    log 1044.336 hit 60 0 ms at 6720 staff 1, green, 120 ms allowed
+    log 1046.004 released 50 after 1661 of 1666 ms, 958 asked at 6720
+    log 1046.004 released 53 after 1661 of 1666 ms, 958 asked at 6720
+    log 1046.004 released 57 after 1661 of 1666 ms, 958 asked at 6720
+    log 1046.004 released 60 after 1661 of 1666 ms, 958 asked at 6720
+    log 1046.004 hit 52 0 ms at 7680 staff 1, green, 120 ms allowed
+    log 1046.004 hit 56 0 ms at 7680 staff 1, green, 120 ms allowed
+    log 1046.004 hit 59 0 ms at 7680 staff 1, green, 120 ms allowed
+    log 1046.004 hit 62 0 ms at 7680 staff 1, green, 120 ms allowed
+46.00 playing, exercise 1, row 2 · share 875 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+46.01 playing, exercise 1, row 3 · share 875 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+    log 1047.620 released 52 after 1616 of 1666 ms, 958 asked at 7680
+    log 1047.668 released 56 after 1661 of 1666 ms, 958 asked at 7680
+    log 1047.668 released 59 after 1661 of 1666 ms, 958 asked at 7680
+    log 1047.668 released 62 after 1661 of 1666 ms, 958 asked at 7680
+    log 1047.668 hit 45 0 ms at 8640 staff 1, green, 120 ms allowed
+    log 1047.668 hit 48 0 ms at 8640 staff 1, green, 120 ms allowed
+    log 1047.668 hit 52 0 ms at 8640 staff 1, green, 120 ms allowed
+    log 1047.668 hit 55 0 ms at 8640 staff 1, green, 120 ms allowed
+    log 1049.336 released 45 after 1661 of 1666 ms, 958 asked at 8640
+    log 1049.336 released 48 after 1661 of 1666 ms, 958 asked at 8640
+    log 1049.336 released 52 after 1661 of 1666 ms, 958 asked at 8640
+    log 1049.336 released 55 after 1661 of 1666 ms, 958 asked at 8640
+    log 1049.336 hit 50 0 ms at 9600 staff 1, green, 120 ms allowed
+    log 1049.336 hit 53 0 ms at 9600 staff 1, green, 120 ms allowed
+    log 1049.336 hit 57 0 ms at 9600 staff 1, green, 120 ms allowed
+    log 1049.336 hit 60 0 ms at 9600 staff 1, green, 120 ms allowed
+49.34 playing, exercise 1, row 3 · share 896 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+    log 1051.004 released 50 after 1661 of 1666 ms, 958 asked at 9600
+    log 1051.004 released 57 after 1661 of 1666 ms, 958 asked at 9600
+    log 1051.004 released 60 after 1661 of 1666 ms, 958 asked at 9600
+    log 1051.004 hit 52 0 ms at 10560 staff 1, green, 120 ms allowed
+    log 1051.004 hit 56 0 ms at 10560 staff 1, green, 120 ms allowed
+    log 1051.004 hit 59 0 ms at 10560 staff 1, green, 120 ms allowed
+    log 1051.004 not in position, over, at 10560 staff 1: [47, 52, 56], 2 half steps; [40, 44, 47, 50] is 10
+    log 1051.004 hit 62 0 ms at 10560 staff 1, green, 120 ms allowed
+    log 1051.420 held too long 53 at 9600 staff 1, 2083 ms allowed
+    log 1052.504 released 53 after 3166 of 1666 ms, 958 asked at 9600
+    log 1052.620 released 52 after 1616 of 1666 ms, 958 asked at 10560
+    log 1052.668 released 56 after 1661 of 1666 ms, 958 asked at 10560
+    log 1052.668 released 59 after 1661 of 1666 ms, 958 asked at 10560
+    log 1052.668 released 62 after 1661 of 1666 ms, 958 asked at 10560
+    log 1052.668 hit 45 0 ms at 11520 staff 1, green, 120 ms allowed
+    log 1052.668 hit 48 0 ms at 11520 staff 1, green, 120 ms allowed
+    log 1052.668 hit 52 0 ms at 11520 staff 1, green, 120 ms allowed
+    log 1052.668 hit 55 0 ms at 11520 staff 1, green, 120 ms allowed
+52.67 playing, exercise 1, row 3 · share 830 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+    log 1054.336 released 45 after 1661 of 1666 ms, 958 asked at 11520
+    log 1054.336 released 48 after 1661 of 1666 ms, 958 asked at 11520
+    log 1054.336 released 52 after 1661 of 1666 ms, 958 asked at 11520
+    log 1054.336 released 55 after 1661 of 1666 ms, 958 asked at 11520
+    log 1054.336 hit 50 0 ms at 12480 staff 1, green, 120 ms allowed
+    log 1054.336 hit 53 0 ms at 12480 staff 1, green, 120 ms allowed
+    log 1054.336 hit 57 0 ms at 12480 staff 1, green, 120 ms allowed
+    log 1054.336 hit 60 0 ms at 12480 staff 1, green, 120 ms allowed
+    log 1056.004 released 50 after 1661 of 1666 ms, 958 asked at 12480
+    log 1056.004 released 53 after 1661 of 1666 ms, 958 asked at 12480
+    log 1056.004 released 57 after 1661 of 1666 ms, 958 asked at 12480
+    log 1056.004 released 60 after 1661 of 1666 ms, 958 asked at 12480
+    log 1056.004 hit 45 0 ms at 13440 staff 1, green, 120 ms allowed
+    log 1056.004 hit 48 0 ms at 13440 staff 1, green, 120 ms allowed
+    log 1056.004 hit 52 0 ms at 13440 staff 1, green, 120 ms allowed
+    log 1056.004 hit 55 0 ms at 13440 staff 1, green, 120 ms allowed
+56.00 playing, exercise 1, row 3 · share 852 · 0 of 0 · says Tune 50 in C: 100% right · on the beat on average · ± 0 ms
+    log 1059.336 judged position:symbols:made-43/3: 49 green, 3 yellow, 8 red of 60, 0 other keys; timing within 120 ms, 100 % of the way to the next note; 8 wrong; red at 0 staff 1: The right notes, but the bass note is the lowest of all. A1 C2 E2 G2 is right, not G2 A2 C3 E3; red at 0 staff 1: ; red at 0 staff 1: ; red at 0 staff 1: ; yellow at 960 staff 1: A long, held 3.17 instead of 1.67 s, green up to 2.08 s; yellow at 2880 staff 1: A long, held 3.17 instead of 1.67 s, green up to 2.08 s; yellow at 9600 staff 1: F long, held 3.17 instead of 1.67 s, green up to 2.08 s; red at 10560 staff 1: The right notes, but the bass note is the lowest of all. E2 G♯2 B2 D3 is right, not B2 E3 G♯3 D4; red at 10560 staff 1: ; red at 10560 staff 1: ; red at 10560 staff 1: 
+    log 1059.336 exercise position:symbols:made-43/3 in Am right 0.841 staves [1.0, 0.841] tempo 72
+    log 1059.336 new music position:symbols:made-43/3, try 1 with the beat: 84 of 100; the next one comes
+    log 1059.336 report Tune 43 in Am: 84% right · on the beat on average · ± 17 ms · 2 bass notes that were not the lowest
+    log 1059.336 tempo of position:0 72.0 to 71.416: 0.841
+    log 1059.336 course Accompany: chords on their root, no signs right: learning 1; learning ["Accompany: chords on their root, no signs", "Accompany: bass notes, 1 sharp", "Accompany: bass notes, no signs"] known 0
+    log 1059.336 next Accompany: bass notes, 1 sharp: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was position:0
+    log 1059.336 tune made-16/1 for bass:1: level 1.0, 1.566 asked
+    log 1059.336 exercise bass:symbols:made-16/1 in G at 1067.583 from 0: Tune 16, Made for the tests
+G · accompany: bass notes · 80 quarter notes a minute · level 0.9 to read · new
+    log 1059.336 line 6 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1059.336 11 beats counted before bass:symbols:made-16/1, 0 silent, 0 to look: it came late; set are 8 at 60 for another key
+    log 1059.336 released 45 after 3333 of 3333 ms, 2500 asked at 13440
+    log 1059.336 released 48 after 3333 of 3333 ms, 2500 asked at 13440
+    log 1059.336 released 52 after 3333 of 3333 ms, 2500 asked at 13440
+    log 1059.336 released 55 after 3333 of 3333 ms, 2500 asked at 13440
+59.34 what to do, number 3: Lead sheets | Left hand: only the bass note of each symbol, not the chord: G for G. Keep the bass note low, and near the one before. The app plays the tune.
+  What a lead sheet is: Just a tune with chord symbols above it. In sight reading every note is written; here you make the chords from the symbols.
+  On the page: The chord symbols over empty bars: the app plays the tune. Only the first note of the left hand is written out, to show where to begin. The right notes of a bar appear when the next one begins.
+  What to play: Left hand: only the bass note of each symbol, not the chord: G for G. Keep the bass note low, and near the one before. The app plays the tune.
+  Where the bass note lies: A symbol names no octave, but the bass has its place: low, about from C2 to G3, and under all other notes. Begin where you like there. Then stay near the note before, measured from the one that you played: after C3 comes G2 or G3, not G1, G4 or G5. A step is played as a step, C3 D3, not C3 D2; a fourth or a fifth may go up or down. A seventh, or more than an octave, is too far.
+  What the app plays: The tune. You accompany it, as you would a singer. Switch it off under “App plays the tune” in the settings. The level above the music is that of your part, the symbols.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim: a low third and a low fifth. ø or m7♭5: dim with the seventh of 7, C E♭ G♭ B♭. dim7: dim with a seventh yet a half step lower, C E♭ G♭ and the key A. A letter after a slash, as in C/E, is the bass note. m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, dim7 °7, ø m7♭5. In some jazz books C° and Cdim alone mean Cdim7; here they are three notes. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number: that note a half step lower or higher. − and + say the same only behind another number: C7−9 has a ♭9, C7+9 a ♯9. Right after the letter − is m and + is aug: C−9 is Cm9, C+9 is C9 with a high fifth. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised.
+  What counts: The right keys, those of the chords the bass note low and near the one before, on the beat, and held until the next chord. What you play in another octave is drawn where you played it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
+  From easy to hard: Bass notes under a tune that the app plays; whole chords under it; the tune with bass notes, with chords, with shells; more notes under the tune; chords without their root; finally bass and chord in turn, a walking bass, and fills in the gaps of the tune. Once tune and chords go well, the left hand is free: you see only the tune and the symbols, first for eight bars, then for whole tunes, then you play from memory. The tunes get harder, too.
+59.34 playing, exercise 2, row 4 · count 11 · share 852 · 0 of 0 · says Tune 43 in Am: 84% right · on the beat on average · ± 17 ms · 2 bass notes that were not the lowest
+59.34 playing, exercise 2, row 4 · count 11 · share 860 · 0 of 0 · says Tune 43 in Am: 84% right · on the beat on average · ± 17 ms · 2 bass notes that were not the lowest
+60.08 playing, exercise 2, row 4 · count 10 · share 860 · 0 of 0 · says Tune 43 in Am: 84% right · on the beat on average · ± 17 ms · 2 bass notes that were not the lowest
+60.84 playing, exercise 2, row 4 · count 9 · share 860 · 0 of 0 · says Tune 43 in Am: 84% right · on the beat on average · ± 17 ms · 2 bass notes that were not the lowest
+61.58 playing, exercise 2, row 4 · count 8 · share 860 · 0 of 0 · says Tune 43 in Am: 84% right · on the beat on average · ± 17 ms · 2 bass notes that were not the lowest
+62.34 playing, exercise 2, row 4 · count 7 · share 860 · 0 of 0 · says Tune 43 in Am: 84% right · on the beat on average · ± 17 ms · 2 bass notes that were not the lowest
+63.08 playing, exercise 2, row 4 · count 6 · share 860 · 0 of 0 · says Tune 43 in Am: 84% right · on the beat on average · ± 17 ms · 2 bass notes that were not the lowest
+63.84 playing, exercise 2, row 4 · count 5 · share 860 · 0 of 0 · says Tune 43 in Am: 84% right · on the beat on average · ± 17 ms · 2 bass notes that were not the lowest
+64.58 playing, exercise 2, row 4 · count 4 · share 860 · 0 of 0 · says Tune 43 in Am: 84% right · on the beat on average · ± 17 ms · 2 bass notes that were not the lowest
+65.34 playing, exercise 2, row 4 · count 3 · share 860 · 0 of 0 · says Tune 43 in Am: 84% right · on the beat on average · ± 17 ms · 2 bass notes that were not the lowest
+66.08 playing, exercise 2, row 4 · count 2 · share 860 · 0 of 0 · says Tune 43 in Am: 84% right · on the beat on average · ± 17 ms · 2 bass notes that were not the lowest
+66.84 playing, exercise 2, row 4 · count 1 · share 860 · 0 of 0 · says Tune 43 in Am: 84% right · on the beat on average · ± 17 ms · 2 bass notes that were not the lowest
+    log 1067.184 the app plays 25 notes of bass:symbols:made-16/1 at 1067.583
+    log 1067.584 hit 43 0 ms at 0 staff 1, green, 120 ms allowed
+67.58 playing, exercise 2, row 4 · share 860 · 0 of 0 · says Tune 43 in Am: 84% right · on the beat on average · ± 17 ms · 2 bass notes that were not the lowest
+    log 1070.584 released 43 after 2994 of 3000 ms, 2250 asked at 0
+    log 1070.584 hit 38 0 ms at 1920 staff 1, green, 120 ms allowed
+70.58 playing, exercise 2, row 4 · share 862 · 0 of 0 · says Tune 43 in Am: 84% right · on the beat on average · ± 17 ms · 2 bass notes that were not the lowest
+    log 1073.584 released 38 after 2994 of 3000 ms, 2250 asked at 1920
+    log 1073.584 hit 43 0 ms at 3840 staff 1, green, 120 ms allowed
+73.58 playing, exercise 2, row 4 · share 864 · 0 of 0 · says Tune 43 in Am: 84% right · on the beat on average · ± 17 ms · 2 bass notes that were not the lowest
+    log 1076.584 released 43 after 2994 of 3000 ms, 2250 asked at 3840
+    log 1076.584 hit 38 0 ms at 5760 staff 1, green, 120 ms allowed
+76.58 playing, exercise 2, row 4 · share 866 · 0 of 0 · says Tune 43 in Am: 84% right · on the beat on average · ± 17 ms · 2 bass notes that were not the lowest
+    log 1079.584 released 38 after 2994 of 3000 ms, 2250 asked at 5760
+    log 1079.584 hit 43 0 ms at 7680 staff 1, green, 120 ms allowed
+79.58 playing, exercise 2, row 5 · share 868 · 0 of 0 · says Tune 43 in Am: 84% right · on the beat on average · ± 17 ms · 2 bass notes that were not the lowest
+    log 1082.584 released 43 after 2994 of 3000 ms, 2250 asked at 7680
+    log 1082.584 hit 38 0 ms at 9600 staff 1, green, 120 ms allowed
+82.58 playing, exercise 2, row 5 · share 870 · 0 of 0 · says Tune 43 in Am: 84% right · on the beat on average · ± 17 ms · 2 bass notes that were not the lowest
+    log 1085.584 released 38 after 2994 of 3000 ms, 2250 asked at 9600
+    log 1085.584 hit 43 0 ms at 11520 staff 1, green, 120 ms allowed
+85.58 playing, exercise 2, row 5 · share 872 · 0 of 0 · says Tune 43 in Am: 84% right · on the beat on average · ± 17 ms · 2 bass notes that were not the lowest
+    log 1088.536 released 43 after 2950 of 3000 ms, 2250 asked at 11520
+    log 1088.584 hit 43 0 ms at 13440 staff 1, green, 120 ms allowed
+88.58 playing, exercise 2, row 5 · share 873 · 0 of 0 · says Tune 43 in Am: 84% right · on the beat on average · ± 17 ms · 2 bass notes that were not the lowest
+    log 1091.584 judged bass:symbols:made-16/1: 8 green, 0 yellow, 0 red of 8, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean
+    log 1091.584 exercise bass:symbols:made-16/1 in G right 1.0 staves [1.0, 1.0] tempo 80
+    log 1091.584 new music bass:symbols:made-16/1, try 1 with the beat: 100 of 100; the next one comes
+    log 1091.584 report Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+    log 1091.584 tempo of bass:1 80.0 to 100.0: 1.0
+    log 1091.584 course Accompany: bass notes, 1 sharp right: learning 2; learning ["Accompany: chords on their root, no signs", "Accompany: bass notes, 1 flat", "Accompany: bass notes, no signs", "Accompany: bass notes, 1 sharp"] known 0
+    log 1091.584 next Accompany: bass notes, 1 flat: new; 0 of 3 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was bass:1
+    log 1091.584 tune made-38/2 for bass:-1: level 2.0, 2.166 asked
+    log 1091.584 exercise bass:symbols:made-38/2 in F at 1099.983 from 0: Tune 38, Made for the tests
+F · accompany: bass notes · 100 quarter notes a minute · level 1.0 to read · new
+    log 1091.584 line 8 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1091.584 14 beats counted before bass:symbols:made-38/2, 0 silent, 0 to look: it came late; set are 8 at 60 for another key
+    log 1091.584 released 43 after 3000 of 3000 ms, 2250 asked at 13440
+91.58 what to do, number 4: Lead sheets | Left hand: only the bass note of each symbol, not the chord: G for Gm7. Keep the bass note low, and near the one before. The app plays the tune.
+  What a lead sheet is: Just a tune with chord symbols above it. In sight reading every note is written; here you make the chords from the symbols.
+  On the page: The chord symbols over empty bars: the app plays the tune. Only the first note of the left hand is written out, to show where to begin. The right notes of a bar appear when the next one begins.
+  What to play: Left hand: only the bass note of each symbol, not the chord: G for Gm7. Keep the bass note low, and near the one before. The app plays the tune.
+  Where the bass note lies: A symbol names no octave, but the bass has its place: low, about from C2 to G3, and under all other notes. Begin where you like there. Then stay near the note before, measured from the one that you played: after C3 comes G2 or G3, not G1, G4 or G5. A step is played as a step, C3 D3, not C3 D2; a fourth or a fifth may go up or down. A seventh, or more than an octave, is too far.
+  What the app plays: The tune. You accompany it, as you would a singer. Switch it off under “App plays the tune” in the settings. The level above the music is that of your part, the symbols.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim: a low third and a low fifth. ø or m7♭5: dim with the seventh of 7, C E♭ G♭ B♭. dim7: dim with a seventh yet a half step lower, C E♭ G♭ and the key A. A letter after a slash, as in C/E, is the bass note. m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, dim7 °7, ø m7♭5. In some jazz books C° and Cdim alone mean Cdim7; here they are three notes. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number: that note a half step lower or higher. − and + say the same only behind another number: C7−9 has a ♭9, C7+9 a ♯9. Right after the letter − is m and + is aug: C−9 is Cm9, C+9 is C9 with a high fifth. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised.
+  “Swing” over the music: Of two eighths, or of two sixteenths where it says 16ths, play the first one longer: about 2 : 1 at slow tempos, closer to even at fast ones. Players differ much in it. Above 140 beats a minute even ones are right, too. To play a tune without it: Tunes, on the page of Lead sheets.
+  What counts: The right keys, those of the chords the bass note low and near the one before, on the beat, and held until the next chord. What you play in another octave is drawn where you played it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
+  From easy to hard: Bass notes under a tune that the app plays; whole chords under it; the tune with bass notes, with chords, with shells; more notes under the tune; chords without their root; finally bass and chord in turn, a walking bass, and fills in the gaps of the tune. Once tune and chords go well, the left hand is free: you see only the tune and the symbols, first for eight bars, then for whole tunes, then you play from memory. The tunes get harder, too.
+91.58 playing, exercise 3, row 6 · share 873 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+91.59 playing, exercise 3, row 6 · count 14 · share 875 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+92.18 playing, exercise 3, row 6 · count 13 · share 875 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+92.78 playing, exercise 3, row 6 · count 12 · share 875 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+93.38 playing, exercise 3, row 6 · count 11 · share 875 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+93.98 playing, exercise 3, row 6 · count 10 · share 875 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+94.58 playing, exercise 3, row 6 · count 9 · share 875 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+95.18 playing, exercise 3, row 6 · count 8 · share 875 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+95.78 playing, exercise 3, row 6 · count 7 · share 875 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+96.38 playing, exercise 3, row 6 · count 6 · share 875 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+96.98 playing, exercise 3, row 6 · count 5 · share 875 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+97.58 playing, exercise 3, row 6 · count 4 · share 875 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+98.18 playing, exercise 3, row 6 · count 3 · share 875 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+98.78 playing, exercise 3, row 6 · count 2 · share 875 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+99.38 playing, exercise 3, row 6 · count 1 · share 875 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+    log 1099.584 the app plays 17 notes of bass:symbols:made-38/2 at 1099.983
+    log 1099.984 hit 43 0 ms at 0 staff 1, green, 120 ms allowed
+99.98 playing, exercise 3, row 6 · share 875 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+    log 1101.784 released 43 after 1794 of 1799 ms, 1320 asked at 0
+    log 1101.784 hit 48 0 ms at 1440 staff 1, green, 120 ms allowed
+101.78 playing, exercise 3, row 6 · share 877 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+    log 1103.584 released 48 after 1794 of 1799 ms, 1320 asked at 1440
+    log 1103.584 hit 41 0 ms at 2880 staff 1, green, 120 ms allowed
+103.58 playing, exercise 3, row 6 · share 878 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+    log 1105.384 released 41 after 1795 of 1800 ms, 1320 asked at 2880
+    log 1105.384 hit 43 0 ms at 4320 staff 1, green, 120 ms allowed
+105.38 playing, exercise 3, row 6 · share 880 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+    log 1107.184 released 43 after 1794 of 1799 ms, 1320 asked at 4320
+    log 1107.184 hit 48 0 ms at 5760 staff 1, green, 120 ms allowed
+107.18 playing, exercise 3, row 7 · share 881 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+    log 1108.984 released 48 after 1794 of 1799 ms, 1320 asked at 5760
+    log 1108.984 hit 41 0 ms at 7200 staff 1, green, 120 ms allowed
+108.98 playing, exercise 3, row 7 · share 883 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+    log 1110.784 released 41 after 1794 of 1799 ms, 1320 asked at 7200
+    log 1110.784 hit 43 0 ms at 8640 staff 1, green, 120 ms allowed
+110.78 playing, exercise 3, row 7 · share 884 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+    log 1112.584 released 43 after 1794 of 1799 ms, 1320 asked at 8640
+    log 1112.584 hit 41 0 ms at 10080 staff 1, green, 120 ms allowed
+112.58 playing, exercise 3, row 7 · share 886 · 0 of 0 · says Tune 16 in G: 100% right · on the beat on average · ± 0 ms
+    log 1114.384 judged bass:symbols:made-38/2: 8 green, 0 yellow, 0 red of 8, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean
+    log 1114.384 exercise bass:symbols:made-38/2 in F right 1.0 staves [1.0, 1.0] tempo 100
+    log 1114.384 new music bass:symbols:made-38/2, try 1 with the beat: 100 of 100; the next one comes
+    log 1114.384 report Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+    log 1114.384 tempo of bass:-1 100.0 to 120.0: 1.0
+    log 1114.384 course Accompany: bass notes, 1 flat right: learning 2; learning ["Accompany: chords on their root, no signs", "Accompany: bass notes, 2 flats", "Accompany: bass notes, no signs", "Accompany: bass notes, 1 sharp", "Accompany: bass notes, 1 flat"] known 0
+    log 1114.384 next Accompany: bass notes, 2 flats: new; 0 of 4 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was bass:-1
+    log 1114.384 tune made-18/1 for bass:-2: level 3.0, 2.766 asked
+    log 1114.384 exercise bass:symbols:made-18/1 in B♭ at 1122.383 from 0: Tune 18, Made for the tests
+B♭ · accompany: bass notes · 120 quarter notes a minute · level 0.9 to read · new
+    log 1114.384 line 10 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1114.384 16 beats counted before bass:symbols:made-18/1, 0 silent, 0 to look: it came late; set are 8 at 60 for another key
+    log 1114.384 released 41 after 1800 of 1800 ms, 1320 asked at 10080
+114.38 what to do, number 5: Lead sheets | Left hand: only the bass note of each symbol, not the chord: C for Cm7. Keep the bass note low, and near the one before. The app plays the tune.
+  What a lead sheet is: Just a tune with chord symbols above it. In sight reading every note is written; here you make the chords from the symbols.
+  On the page: The chord symbols over empty bars: the app plays the tune. Only the first note of the left hand is written out, to show where to begin. The right notes of a bar appear when the next one begins.
+  What to play: Left hand: only the bass note of each symbol, not the chord: C for Cm7. Keep the bass note low, and near the one before. The app plays the tune.
+  Where the bass note lies: A symbol names no octave, but the bass has its place: low, about from C2 to G3, and under all other notes. Begin where you like there. Then stay near the note before, measured from the one that you played: after C3 comes G2 or G3, not G1, G4 or G5. A step is played as a step, C3 D3, not C3 D2; a fourth or a fifth may go up or down. A seventh, or more than an octave, is too far.
+  What the app plays: The tune. You accompany it, as you would a singer. Switch it off under “App plays the tune” in the settings. The level above the music is that of your part, the symbols.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim: a low third and a low fifth. ø or m7♭5: dim with the seventh of 7, C E♭ G♭ B♭. dim7: dim with a seventh yet a half step lower, C E♭ G♭ and the key A. A letter after a slash, as in C/E, is the bass note. m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, dim7 °7, ø m7♭5. In some jazz books C° and Cdim alone mean Cdim7; here they are three notes. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number: that note a half step lower or higher. − and + say the same only behind another number: C7−9 has a ♭9, C7+9 a ♯9. Right after the letter − is m and + is aug: C−9 is Cm9, C+9 is C9 with a high fifth. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised.
+  What counts: The right keys, those of the chords the bass note low and near the one before, on the beat, and held until the next chord. What you play in another octave is drawn where you played it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
+  From easy to hard: Bass notes under a tune that the app plays; whole chords under it; the tune with bass notes, with chords, with shells; more notes under the tune; chords without their root; finally bass and chord in turn, a walking bass, and fills in the gaps of the tune. Once tune and chords go well, the left hand is free: you see only the tune and the symbols, first for eight bars, then for whole tunes, then you play from memory. The tunes get harder, too.
+114.38 playing, exercise 4, row 8 · count 16 · share 886 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+114.39 playing, exercise 4, row 8 · count 16 · share 887 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+114.88 playing, exercise 4, row 8 · count 15 · share 887 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+115.38 playing, exercise 4, row 8 · count 14 · share 887 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+115.88 playing, exercise 4, row 8 · count 13 · share 887 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+116.38 playing, exercise 4, row 8 · count 12 · share 887 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+116.88 playing, exercise 4, row 8 · count 11 · share 887 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+117.38 playing, exercise 4, row 8 · count 10 · share 887 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+117.88 playing, exercise 4, row 8 · count 9 · share 887 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+118.38 playing, exercise 4, row 8 · count 8 · share 887 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+118.88 playing, exercise 4, row 8 · count 7 · share 887 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+119.38 playing, exercise 4, row 8 · count 6 · share 887 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+119.88 playing, exercise 4, row 8 · count 5 · share 887 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+120.38 playing, exercise 4, row 8 · count 4 · share 887 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+120.88 playing, exercise 4, row 8 · count 3 · share 887 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+121.38 playing, exercise 4, row 8 · count 2 · share 887 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+121.88 playing, exercise 4, row 8 · count 1 · share 887 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+    log 1121.984 the app plays 33 notes of bass:symbols:made-18/1 at 1122.383
+    log 1122.384 hit 36 0 ms at 0 staff 1, green, 120 ms allowed
+122.38 playing, exercise 4, row 8 · share 887 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+    log 1124.384 released 36 after 1994 of 2000 ms, 1500 asked at 0
+    log 1124.384 hit 41 0 ms at 1920 staff 1, green, 120 ms allowed
+124.38 playing, exercise 4, row 8 · share 888 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+    log 1126.384 released 41 after 1994 of 2000 ms, 1500 asked at 1920
+    log 1126.384 hit 46 0 ms at 3840 staff 1, green, 120 ms allowed
+126.38 playing, exercise 4, row 8 · share 890 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+    log 1128.384 released 46 after 1994 of 2000 ms, 1500 asked at 3840
+    log 1128.384 hit 48 0 ms at 5760 staff 1, green, 120 ms allowed
+    log 1128.384 not in position, leap, at 5760 staff 1: [36], 10 half steps; [48] is 2
+128.38 playing, exercise 4, row 8 · share 891 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+    log 1130.384 released 48 after 1994 of 2000 ms, 1500 asked at 5760
+    log 1130.384 hit 41 0 ms at 7680 staff 1, green, 120 ms allowed
+130.38 playing, exercise 4, row 9 · share 881 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+    log 1132.384 released 41 after 1994 of 2000 ms, 1500 asked at 7680
+    log 1132.384 hit 46 0 ms at 9600 staff 1, green, 120 ms allowed
+132.38 playing, exercise 4, row 9 · share 882 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+    log 1134.384 released 46 after 2000 of 2000 ms, 1500 asked at 9600
+134.39 playing, exercise 4, row 9 · share 883 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+    log 1134.476 hit 48 89 ms at 11520 staff 1, green, 120 ms allowed
+    log 1136.384 released 48 after 1904 of 2000 ms, 1500 asked at 11520
+    log 1136.384 hit 46 0 ms at 13440 staff 1, green, 120 ms allowed
+136.38 playing, exercise 4, row 9 · share 885 · 0 of 0 · says Tune 38 in F: 100% right · on the beat on average · ± 0 ms
+    log 1138.384 judged bass:symbols:made-18/1: 7 green, 0 yellow, 1 red of 8, 0 other keys; timing within 120 ms, 100 % of the way to the next note; 1 wrong; red at 5760 staff 1: The right note, but C2 is a seventh from the bass note before, B♭2. C3 is 2 half steps away
+    log 1138.384 exercise bass:symbols:made-18/1 in B♭ right 0.875 staves [1.0, 0.875] tempo 120
+    log 1138.384 new music bass:symbols:made-18/1, try 1 with the beat: 88 of 100; the next one comes
+    log 1138.384 report Tune 18 in B♭: 88% right · 13 ms late on average · ± 31 ms · bar 4 of 8: The right note, but C2 is a seventh from the bass note before
+    log 1138.384 tempo of bass:-2 120.0 to 120.0: 0.875
+    log 1138.384 course Accompany: bass notes, 2 flats right: learning 1; learning ["Accompany: chords on their root, no signs", "Accompany: bass notes, 2 flats", "Accompany: bass notes, no signs", "Accompany: bass notes, 1 sharp", "Accompany: bass notes, 1 flat"] known 0
+    log 1138.384 next Accompany: chords on their root, no signs: its turn; 1 of 4 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was bass:-2
+    log 1138.384 tune made-15/2 for position:0: level 3.0, 2.866 asked
+    log 1138.384 exercise position:symbols:made-15/2 in Am at 1146.834 from 0: Tune 15, Made for the tests
+Am · accompany: chords on their root · 71 quarter notes a minute · level 1.1 to read
+    log 1138.384 line 12 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1138.384 10 beats counted before position:symbols:made-15/2, 0 silent, 0 to look: it came late; set are 8 at 60 for another key
+    log 1138.384 released 46 after 2000 of 2000 ms, 1500 asked at 13440
+138.38 what to do: number 2
+138.38 playing, exercise 5, row 10 · share 885 · 0 of 0 · says Tune 18 in B♭: 88% right · 13 ms late on average · ± 31 ms · bar 4 of 8: The right note, but C2 is a seventh from the bass note before
+138.39 playing, exercise 5, row 10 · count 10 · share 886 · 0 of 0 · says Tune 18 in B♭: 88% right · 13 ms late on average · ± 31 ms · bar 4 of 8: The right note, but C2 is a seventh from the bass note before
+139.23 playing, exercise 5, row 10 · count 9 · share 886 · 0 of 0 · says Tune 18 in B♭: 88% right · 13 ms late on average · ± 31 ms · bar 4 of 8: The right note, but C2 is a seventh from the bass note before
+140.08 playing, exercise 5, row 10 · count 8 · share 886 · 0 of 0 · says Tune 18 in B♭: 88% right · 13 ms late on average · ± 31 ms · bar 4 of 8: The right note, but C2 is a seventh from the bass note before
+140.92 playing, exercise 5, row 10 · count 7 · share 886 · 0 of 0 · says Tune 18 in B♭: 88% right · 13 ms late on average · ± 31 ms · bar 4 of 8: The right note, but C2 is a seventh from the bass note before
+141.76 playing, exercise 5, row 10 · count 6 · share 886 · 0 of 0 · says Tune 18 in B♭: 88% right · 13 ms late on average · ± 31 ms · bar 4 of 8: The right note, but C2 is a seventh from the bass note before
+142.61 playing, exercise 5, row 10 · count 5 · share 886 · 0 of 0 · says Tune 18 in B♭: 88% right · 13 ms late on average · ± 31 ms · bar 4 of 8: The right note, but C2 is a seventh from the bass note before
+143.46 playing, exercise 5, row 10 · count 4 · share 886 · 0 of 0 · says Tune 18 in B♭: 88% right · 13 ms late on average · ± 31 ms · bar 4 of 8: The right note, but C2 is a seventh from the bass note before
+144.30 playing, exercise 5, row 10 · count 3 · share 886 · 0 of 0 · says Tune 18 in B♭: 88% right · 13 ms late on average · ± 31 ms · bar 4 of 8: The right note, but C2 is a seventh from the bass note before
+145.14 playing, exercise 5, row 10 · count 2 · share 886 · 0 of 0 · says Tune 18 in B♭: 88% right · 13 ms late on average · ± 31 ms · bar 4 of 8: The right note, but C2 is a seventh from the bass note before
+145.99 playing, exercise 5, row 10 · count 1 · share 886 · 0 of 0 · says Tune 18 in B♭: 88% right · 13 ms late on average · ± 31 ms · bar 4 of 8: The right note, but C2 is a seventh from the bass note before
+    log 1146.436 the app plays 33 notes of position:symbols:made-15/2 at 1146.834
+    log 1146.836 hit 57 0 ms at 0 staff 1, green, 120 ms allowed
+    log 1146.836 hit 60 0 ms at 0 staff 1, green, 120 ms allowed
+    log 1146.836 hit 64 0 ms at 0 staff 1, green, 120 ms allowed
+146.84 playing, exercise 5, row 10 · share 886 · 0 of 0 · says Tune 18 in B♭: 88% right · 13 ms late on average · ± 31 ms · bar 4 of 8: The right note, but C2 is a seventh from the bass note before
+    log 1150.004 leads stops after 5 exercises
+150.00 stopped, exercise 5, row 10 · share 886 · 0 of 0 · says Tune 18 in B♭: 88% right · 13 ms late on average · ± 31 ms · bar 4 of 8: The right note, but C2 is a seventh from the bass note before
+150.00 exercise 0: bass:symbols:made-50/3, C, 60 a minute, 11520 long, Tune 50, Made for the tests
+C · accompany: bass notes · 60 quarter notes a minute · level 1.0 to read · new, The app plays the tune, hand both
+  notes 0+1440:0 0+1440:48l 1440+1440:0 1440+1440:45l 2880+1440:0 2880+1440:50l 4320+1440:0 4320+1440:43l 5760+1440:0 5760+1440:48l 7200+1440:0 7200+1440:45l 8640+1440:0 8640+1440:50l 10080+1440:0 10080+1440:48l
+  marks -g-g-g-g-g-g-g-g, 8.0 of 8
+  signs 
+
+  wrong keys 
+  8 green, 0 yellow, 0 red of 8, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean
+150.00 exercise 1: position:symbols:made-43/3, Am, 72 a minute, 15360 long, Tune 43, Made for the tests
+Am · accompany: chords on their root · 72 quarter notes a minute · level 2.9 to read · new, The app plays the tune, hand both
+  notes 0+960:0 960+960:0 0+960:45l 0+960:48l 0+960:52l 0+960:55l 960+960:50l 960+960:53l 960+960:57l 960+960:60l 1920+960:0 2880+960:0 1920+960:52l 1920+960:56l 1920+960:59l 1920+960:62l 2880+960:45l 2880+960:48l 2880+960:52l 2880+960:55l 3840+960:0 4800+960:0 3840+960:50l 3840+960:53l 3840+960:57l 3840+960:60l 4800+960:52l 4800+960:56l 4800+960:59l 4800+960:62l 5760+960:0 6720+960:0 5760+960:45l 5760+960:48l 5760+960:52l 5760+960:55l 6720+960:50l 6720+960:53l 6720+960:57l 6720+960:60l 7680+960:0 8640+960:0 7680+960:52l 7680+960:56l 7680+960:59l 7680+960:62l 8640+960:45l 8640+960:48l 8640+960:52l 8640+960:55l 9600+960:0 10560+960:0 9600+960:50l 9600+960:53l 9600+960:57l 9600+960:60l 10560+960:52l 10560+960:56l 10560+960:59l 10560+960:62l 11520+960:0 12480+960:0 11520+960:45l 11520+960:48l 11520+960:52l 11520+960:55l 12480+960:50l 12480+960:53l 12480+960:57l 12480+960:60l 13440+1920:0 13440+1920:45l 13440+1920:48l 13440+1920:52l 13440+1920:55l
+  marks --rrrrggyg--ggggyggg--gggggggg--gggggggg--gggggggg--gyggrrrr--gggggggg-gggg, 50.5 of 60
+  signs 
+  wrong at 0: not the lowest note | The right notes, but the bass note is the lowest of all. A1 C2 E2 G2 is right, not G2 A2 C3 E3
+  wrong at 0: not the lowest note | 
+  wrong at 0: not the lowest note | 
+  wrong at 0: not the lowest note | 
+  off at 960: long | A long, held 3.17 instead of 1.67 s, green up to 2.08 s
+  off at 2880: long | A long, held 3.17 instead of 1.67 s, green up to 2.08 s
+  off at 9600: long | F long, held 3.17 instead of 1.67 s, green up to 2.08 s
+  wrong at 10560: not the lowest note | The right notes, but the bass note is the lowest of all. E2 G♯2 B2 D3 is right, not B2 E3 G♯3 D4
+  wrong at 10560: not the lowest note | 
+  wrong at 10560: not the lowest note | 
+  wrong at 10560: not the lowest note | 
+  wrong keys 
+  49 green, 3 yellow, 8 red of 60, 0 other keys; timing within 120 ms, 100 % of the way to the next note; 8 wrong; red at 0 staff 1: The right notes, but the bass note is the lowest of all. A1 C2 E2 G2 is right, not G2 A2 C3 E3; red at 0 staff 1: ; red at 0 staff 1: ; red at 0 staff 1: ; yellow at 960 staff 1: A long, held 3.17 instead of 1.67 s, green up to 2.08 s; yellow at 2880 staff 1: A long, held 3.17 instead of 1.67 s, green up to 2.08 s; yellow at 9600 staff 1: F long, held 3.17 instead of 1.67 s, green up to 2.08 s; red at 10560 staff 1: The right notes, but the bass note is the lowest of all. E2 G♯2 B2 D3 is right, not B2 E3 G♯3 D4; red at 10560 staff 1: ; red at 10560 staff 1: ; red at 10560 staff 1: 
+150.00 exercise 2: bass:symbols:made-16/1, G, 80 a minute, 15360 long, Tune 16, Made for the tests
+G · accompany: bass notes · 80 quarter notes a minute · level 0.9 to read · new, The app plays the tune, hand both
+  notes 0+1920:0 0+1920:43l 1920+1920:0 1920+1920:38l 3840+1920:0 3840+1920:43l 5760+1920:0 5760+1920:38l 7680+1920:0 7680+1920:43l 9600+1920:0 9600+1920:38l 11520+1920:0 11520+1920:43l 13440+1920:0 13440+1920:43l
+  marks -g-g-g-g-g-g-g-g, 8.0 of 8
+  signs 
+
+  wrong keys 
+  8 green, 0 yellow, 0 red of 8, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean
+150.00 exercise 3: bass:symbols:made-38/2, F, 100 a minute, 11520 long, Tune 38, Made for the tests
+F · accompany: bass notes · 100 quarter notes a minute · level 1.0 to read · new, The app plays the tune, hand both
+  notes 0+1440:0 0+1440:43l 1440+1440:0 1440+1440:48l 2880+1440:0 2880+1440:41l 4320+1440:0 4320+1440:43l 5760+1440:0 5760+1440:48l 7200+1440:0 7200+1440:41l 8640+1440:0 8640+1440:43l 10080+1440:0 10080+1440:41l
+  marks -g-g-g-g-g-g-g-g, 8.0 of 8
+  signs 
+
+  wrong keys 
+  8 green, 0 yellow, 0 red of 8, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean
+150.00 exercise 4: bass:symbols:made-18/1, B♭, 120 a minute, 15360 long, Tune 18, Made for the tests
+B♭ · accompany: bass notes · 120 quarter notes a minute · level 0.9 to read · new, The app plays the tune, hand both
+  notes 0+1920:0 0+1920:36l 1920+1920:0 1920+1920:41l 3840+1920:0 3840+1920:46l 5760+1920:0 5760+1920:48l 7680+1920:0 7680+1920:41l 9600+1920:0 9600+1920:46l 11520+1920:0 11520+1920:48l 13440+1920:0 13440+1920:46l
+  marks -g-g-g-r-g-g-g-g, 7.0 of 8
+  signs 
+  wrong at 5760: a seventh from the bass note before | The right note, but C2 is a seventh from the bass note before, B♭2. C3 is 2 half steps away
+  wrong keys 
+  7 green, 0 yellow, 1 red of 8, 0 other keys; timing within 120 ms, 100 % of the way to the next note; 1 wrong; red at 5760 staff 1: The right note, but C2 is a seventh from the bass note before, B♭2. C3 is 2 half steps away
+150.00 exercise 5: position:symbols:made-15/2, Am, 71 a minute, 15360 long, Tune 15, Made for the tests
+Am · accompany: chords on their root · 71 quarter notes a minute · level 1.1 to read, The app plays the tune, hand both
+  notes 0+1920:0 0+1920:57l 0+1920:60l 0+1920:64l 1920+1920:0 1920+1920:52l 1920+1920:56l 1920+1920:59l 1920+1920:62l 3840+1920:0 3840+1920:57l 3840+1920:60l 3840+1920:64l 5760+1920:0 5760+1920:52l 5760+1920:56l 5760+1920:59l 5760+1920:62l 7680+1920:0 7680+1920:57l 7680+1920:60l 7680+1920:64l 9600+1920:0 9600+1920:52l 9600+1920:56l 9600+1920:59l 9600+1920:62l 11520+1920:0 11520+1920:45l 11520+1920:48l 11520+1920:52l 13440+1920:0 13440+1920:45l 13440+1920:48l 13440+1920:52l
+  marks -----------------------------------, 3.0 of 3
+  signs 
+
+  wrong keys 
+  3 green, 0 yellow, 0 red of 27, 0 other keys; timing within 120 ms, 100 % of the way to the next note; not to its end
+150.00 the app played 20 23 25 17 33 33
+150.00 beats 0.50 1.50! 2.50 3.50 4.50! 5.50 6.50 7.50! 8.50 9.50 10.50! 11.50 12.50 13.50! 14.50 15.50 16.50! 17.50 18.50 19.50! 20.50 21.50 22.50! 23.50 24.50 25.50! 26.50 27.50 28.50! 29.33! 30.17 31.00 31.83 32.67! 33.50 34.33 35.17 36.00! 36.83 37.67 38.50 39.33! 40.17 41.00 41.83 42.67! 43.50 44.33 45.17 46.00! 46.83 47.67 48.50 49.33! 50.17 51.00 51.83 52.67! 53.50 54.33 55.17 56.00! 56.83 57.67 58.50 59.33! 60.08 60.83 61.58! 62.33 63.08 63.83 64.58! 65.33 66.08 66.83 67.58! 68.33 69.08 69.83 70.58! 71.33 72.08 72.83 73.58! 74.33 75.08 75.83 76.58! 77.33 78.08 78.83 79.58! 80.33 81.08 81.83 82.58! 83.33 84.08 84.83 85.58! 86.33 87.08 87.83 88.58! 89.33 90.08 90.83 91.58! 92.18 92.78! 93.38 93.98 94.58! 95.18 95.78 96.38! 96.98 97.58 98.18! 98.78 99.38 99.98! 100.58 101.18 101.78! 102.38 102.98 103.58! 104.18 104.78 105.38! 105.98 106.58 107.18! 107.78 108.38 108.98! 109.58 110.18 110.78! 111.38 111.98 112.58! 113.18 113.78 114.38! 114.88 115.38 115.88 116.38! 116.88 117.38 117.88 118.38! 118.88 119.38 119.88 120.38! 120.88 121.38 121.88 122.38! 122.88 123.38 123.88 124.38! 124.88 125.38 125.88 126.38! 126.88 127.38 127.88 128.38! 128.88 129.38 129.88 130.38! 130.88 131.38 131.88 132.38! 132.88 133.38 133.88 134.38! 134.88 135.38 135.88 136.38! 136.88 137.38 137.88 138.38! 139.23 140.07! 140.92 141.76 142.61 143.45! 144.30 145.14 145.99 146.83! 147.68 148.52 149.37 150.21!
+150.00 file /course/leads.json
+  {"asked":5,"day":{"day":309,"done":[],"parts":{"bass":4,"position":1},"tries":{}},"fails":{"bass":0,"position":0},"items":{"bass:-1":{"due":0,"firm":4,"gap":0,"misses":0,"shown":true,"since":3,"stage":"learning","steps":2,"when":9},"bass:-2":{"due":0,"gap":0,"misses":0,"shown":true,"since":4,"stage":"learning","steps":1,"when":7},"bass:0":{"due":0,"firm":1,"gap":0,"misses":0,"shown":true,"since":0,"stage":"learning","steps":2,"when":6},"bass:1":{"due":0,"firm":3,"gap":0,"misses":0,"shown":true,"since":1,"stage":"learning","steps":2,"when":9},"position:0":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"learning","steps":1,"when":5}},"levels":{"~tune":2.866,"bass":140,"position":71.416},"seen":["tune:made-43","tune:made-50","tune:made-16","tune:made-38","tune:made-18"],"times":[],"version":3}
+150.00 file /course/leads.json.before
+  {"asked":0,"items":{"bass:0":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"position:0":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":["tune:made-50"],"times":[],"version":3}
+150.00 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":true,"beat":480,"beats":[[0,480]],"ends":[1440,2880,4320,5760,7200,8640,10080,11520],"exercise":"bass:symbols:made-50\/3","figures":{"c.7":[1,1],"c.m7":[1,4],"c.maj7":[1,3]},"key":7,"kind":"lead","metre":[3,4,0],"notes":[[0,48,1,2,0,2995,66,1,0],[1440,45,1,2,0,2995,60,1,0],[2880,50,1,2,0,2995,60,1,0],[4320,43,1,2,0,2995,60,1,0],[5760,48,1,2,0,2995,63,1,0],[7200,45,1,2,0,2995,66,1,0],[8640,50,1,2,0,2994,66,1,0],[10080,48,1,2,0,-1,63,1,0]],"share":1,"tempo":60,"title":"Tune 50, Made for the tests","wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"beats":[[0,480]],"ends":[960,960,960,960,1920,1920,1920,1920,2880,2880,2880,2880,3840,3840,3840,3840,4800,4800,4800,4800,5760,5760,5760,5760,6720,6720,6720,6720,7680,7680,7680,7680,8640,8640,8640,8640,9600,9600,9600,9600,10560,10560,10560,10560,11520,11520,11520,11520,12480,12480,12480,12480,13440,13440,13440,13440,15360,15360,15360,15360],"exercise":"position:symbols:made-43\/3","figures":{"c.7":[0.843,32],"c.m7":[0.841,60]},"key":22,"kind":"lead","metre":[4,4,0],"notes":[[0,45,1,0,0,1661,61,1,0],[0,48,1,0,0,1661,61,1,0],[0,52,1,0,0,1661,67,1,0],[0,55,1,0,0,1661,67,1,0],[960,50,1,2,0,1661,64,1,0],[960,53,1,2,0,1661,64,1,0],[960,57,1,1,0,3166,61,1,0],[960,60,1,2,0,1661,61,1,1],[1920,52,1,2,0,1616,67,1,0],[1920,56,1,2,0,1661,61,1,0],[1920,59,1,2,89,1571,64,1,0],[1920,62,1,2,0,1661,64,1,1],[2880,45,1,1,0,3166,61,1,0],[2880,48,1,2,0,1661,61,1,0],[2880,52,1,2,0,1661,64,1,0],[2880,55,1,2,0,1661,64,1,0],[3840,50,1,2,0,1661,64,1,0],[3840,53,1,2,0,1661,64,1,0],[3840,57,1,2,0,1661,67,1,0],[3840,60,1,2,0,1661,67,1,1],[4800,52,1,2,0,1616,67,1,0],[4800,56,1,2,0,1661,61,1,0],[4800,59,1,2,0,1661,61,1,0],[4800,62,1,2,0,1661,61,1,1],[5760,45,1,2,0,1661,67,1,0],[5760,48,1,2,0,1661,67,1,0],[5760,52,1,2,0,1661,61,1,0],[5760,55,1,2,89,1571,64,1,0],[6720,50,1,2,0,1661,61,1,0],[6720,53,1,2,0,1661,61,1,0],[6720,57,1,2,0,1661,64,1,0],[6720,60,1,2,0,1661,67,1,1],[7680,52,1,2,0,1616,64,1,0],[7680,56,1,2,0,1661,67,1,0],[7680,59,1,2,0,1661,67,1,0],[7680,62,1,2,0,1661,61,1,1],[8640,45,1,2,0,1661,64,1,0],[8640,48,1,2,0,1661,67,1,0],[8640,52,1,2,0,1661,61,1,0],[8640,55,1,2,0,1661,61,1,0],[9600,50,1,2,0,1661,61,1,0],[9600,53,1,1,0,3166,61,1,0],[9600,57,1,2,0,1661,64,1,0],[9600,60,1,2,0,1661,64,1,1],[10560,52,1,0,0,1616,61,1,0],[10560,56,1,0,0,1661,67,1,0],[10560,59,1,0,0,1661,67,1,0],[10560,62,1,0,0,1661,67,1,1],[11520,45,1,2,0,1661,64,1,0],[11520,48,1,2,0,1661,64,1,0],[11520,52,1,2,0,1661,67,1,0],[11520,55,1,2,0,1661,67,1,0],[12480,50,1,2,0,1661,67,1,0],[12480,53,1,2,0,1661,67,1,0],[12480,57,1,2,0,1661,61,1,0],[12480,60,1,2,0,1661,61,1,1],[13440,45,1,2,0,-1,64,1,0],[13440,48,1,2,0,-1,67,1,0],[13440,52,1,2,0,-1,61,1,0],[13440,55,1,2,0,-1,61,1,0]],"share":0.841,"tempo":72,"title":"Tune 43, Made for the tests","wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"beats":[[0,480]],"ends":[1920,3840,5760,7680,9600,11520,13440,15360],"exercise":"bass:symbols:made-16\/1","figures":{"c.":[1,5],"c.7":[1,3]},"key":8,"kind":"lead","metre":[4,4,0],"notes":[[0,43,1,2,0,2994,62,1,0],[1920,38,1,2,0,2994,65,1,-1],[3840,43,1,2,0,2994,65,1,0],[5760,38,1,2,0,2994,68,1,-1],[7680,43,1,2,0,2994,68,1,0],[9600,38,1,2,0,2994,62,1,-1],[11520,43,1,2,0,2950,62,1,0],[13440,43,1,2,0,-1,65,1,0]],"share":1,"tempo":80,"title":"Tune 16, Made for the tests","wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"beats":[[0,480]],"ends":[1440,2880,4320,5760,7200,8640,10080,11520],"exercise":"bass:symbols:made-38\/2","figures":{"c.7":[1,2],"c.m7":[1,3],"c.maj7":[1,3]},"key":6,"kind":"lead","metre":[3,4,0],"notes":[[0,43,1,2,0,1794,66,1,0],[1440,48,1,2,0,1794,60,1,0],[2880,41,1,2,0,1795,60,1,0],[4320,43,1,2,0,1794,60,1,0],[5760,48,1,2,0,1794,60,1,0],[7200,41,1,2,0,1794,60,1,0],[8640,43,1,2,0,1794,60,1,0],[10080,41,1,2,0,-1,60,1,0]],"share":1,"tempo":100,"title":"Tune 38, Made for the tests","wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"beats":[[0,480]],"ends":[1920,3840,5760,7680,9600,11520,13440,15360],"exercise":"bass:symbols:made-18\/1","figures":{"c.7":[1,2],"c.m7":[0.667,3],"c.maj7":[1,3]},"key":5,"kind":"lead","metre":[4,4,0],"notes":[[0,36,1,2,0,1994,67,1,-2],[1920,41,1,2,0,1994,67,1,0],[3840,46,1,2,0,1994,67,1,0],[5760,48,1,0,0,1994,67,1,0],[7680,41,1,2,0,1994,64,1,0],[9600,46,1,2,0,2000,64,1,0],[11520,48,1,2,89,1904,64,1,0],[13440,46,1,2,0,-1,67,1,0]],"share":0.875,"tempo":120,"title":"Tune 18, Made for the tests","wrong":[]}
+150.00 file /statistics/2026-11-06.json
+  {"leads bass":{"count":32,"points":31},"leads position":{"count":63,"points":53.5}}
