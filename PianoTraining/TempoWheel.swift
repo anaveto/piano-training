@@ -56,7 +56,8 @@ struct Spinner: View {
     let name: String, stops: Stops
     @Binding var value: Int
     /// By how much the number changes with the nearest button, and what stands on the wheel and, for VoiceOver, for the number that is set.
-    private let one: Double, label: (Int) -> String, text: (Int) -> String
+    private let one: Double
+    let label: (Int) -> String, text: (Int) -> String
     @ScaledMetric(relativeTo: .title3) private var width: CGFloat = 44
     /// Two of its numbers, or nothing would tell that it turns.
     @ScaledMetric(relativeTo: .title3) private var least: CGFloat = 72

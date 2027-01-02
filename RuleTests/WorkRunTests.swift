@@ -71,7 +71,8 @@ import Testing
         let desk = try Bench(own.subject, own.saved), reader = try #require(desk.reader)
         desk.pedal()
         await desk.fails { reader.asksDone }
-        try #require(reader.asksDone && desk.passage().isFree)
+        #expect(reader.asksDone)
+        try #require(desk.passage().isFree)
         return desk
     }
 

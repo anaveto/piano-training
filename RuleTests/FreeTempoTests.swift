@@ -219,7 +219,7 @@ import Testing
         // C D E F G: until the G, and with a wrong key between, the pedal pauses.
         for key in [72, 74, 75, 76, 77, 79] {
             #expect(rounds.awaitsNotes)
-            rounds.key(key, true, at: Clock.now)
+            rounds.key(key, true, at: Clock.now, velocity: 64)
         }
         #expect(!rounds.awaitsNotes)
     }

@@ -119,7 +119,8 @@ import Testing
         // From 60 % of the limit, by 10 to the end; the next one from there by 10 as well, since nothing went wrong, and the last one by 5.
         #expect(days[1] == ["48", "58", "68", "78", "88", "98", "108", "118", "120"])
         #expect(days[2] == ["72", "82x", "72"])
-        #expect(days[3].count > 2 && days[3].last.map { !$0.hasSuffix("x") } == true && zip(days[3], days[3].dropFirst()).first.map { Int($1.replacing("x", with: ""))! - Int($0)! } == 5, "\(days[3])")
+        let last = days[3].compactMap { Int($0.replacing("x", with: "")) }
+        #expect(last.count > 2 && last.count == days[3].count && last[1] - last[0] == 5 && days[3].last?.hasSuffix("x") == false, "\(days[3])")
     }
 
     /// Kept by version 39, which did not count the days: one whose last day ended at a mistake had one try, one that never failed had none. What was open there after a mistake ends with its clean round.
@@ -188,7 +189,7 @@ import Testing
     /// The bars of a rhythm in real pieces have no climb of their own: no faster again on the day on which one was too fast.
     @Test func rhythmsWithoutAClimb() {
         let course = Course(.rhythm, Settings(), scratch.appending(path: UUID().uuidString)), item = "eighths:3"
-        func tempos(on day: Int, _ shares: [Double]) -> [Double] { course.today = { day }; return shares.map { course.played(rhythm: item, share: $0); return course.tempo(rhythm: item) } }
+        func tempos(on day: Int, _ shares: [Double]) -> [Double] { course.today = { day }; return shares.map { course.played(rhythm: item, share: $0, staves: [$0, $0], alone: false); return course.tempo(rhythm: item) } }
         let first = tempos(on: 1, [1, 0.3, 1]), next = tempos(on: 2, [1])
         #expect(first[1] < first[0] && first[2] == first[1] && next[0] > first[2], "\(first) \(next)")
     }

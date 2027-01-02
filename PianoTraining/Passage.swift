@@ -1918,7 +1918,8 @@ final class Passage {
     /// What was struck in its place at any time, however often it was begun again.
     @ObservationIgnored private var everStruck: Set<Int> = []
     /// How far its notes were struck one after the other, and by which key each one is known.
-    @ObservationIgnored private var order = InOrder([]), names: [Int] = []
+    @ObservationIgnored private var order = InOrder([])
+    @ObservationIgnored private var names: [Int] = []
     /// All of them were: it can be ended.
     private(set) var isThrough = false
     /// The last note that counted was struck with the key of one before it that may be left out: from this tick on those are still to come.

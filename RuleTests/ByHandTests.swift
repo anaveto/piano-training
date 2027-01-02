@@ -155,7 +155,7 @@ import Testing
         try own.until { _ in Speeds.shared.climbs.values.contains(where: \.isOver) || reader.phase == .stopped }
         let rounds = reader.passages.prefix(reader.answered).filter { !$0.isBefore }.map { $0.isPractice || $0.isFree ? "free" : "\($0.beatsAMinute)" }.drop { $0 == "free" }, slow = "\(first ?? 0)"
         #expect(rounds.count == 7 && Int(rounds.dropFirst().first ?? "") ?? 0 > first ?? 0, "\(Array(rounds))")
-        #expect([rounds.first] + rounds.dropFirst(2) == [slow, "free", "free", "free", "free", slow], "\(Array(rounds))")
+        #expect(rounds.first == slow && Array(rounds.dropFirst(2)) == ["free", "free", "free", "free", slow], "\(Array(rounds))")
         reader.stop()
     }
 
