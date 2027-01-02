@@ -80,7 +80,7 @@ final class Notices {
         (open, holds) = (notice, false)
         log.notice("notice \(notice.id, privacy: .public): \(notice.text, privacy: .public)")
         task = Task {
-            guard (try? await Task.sleep(for: .seconds(max(5, settings.noticeSeconds)))) != nil, !Task.isCancelled else { return }
+            guard (try? await Clock.wait(Double(max(5, settings.noticeSeconds)))) != nil, !Task.isCancelled else { return }
             dismiss()
         }
     }
