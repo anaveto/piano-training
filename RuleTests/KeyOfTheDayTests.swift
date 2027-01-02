@@ -372,14 +372,13 @@ import Testing
     /// From the first level of the syllabus to the last and back, press by press, none left out: each brings another exercise, never the same one faster or slower, and no tempo changes.
     @Test(arguments: ["C", "Am"]) func pressByPress(_ name: String) throws {
         let learner = Learner(), course = learner.course, speeds = "\(Speeds.shared.last) \(Speeds.shared.best)", key = try #require(Syllabus.keys.first { $0.name == name })
-        // The first exercise of the key, whatever key the day has.
-        var item = try #require(Syllabus.steps[key.rawValue]?[.legato]?.first).name
+        // The first exercise of the key, whatever key the day has; then what stands on the page.
+        var own = try #require(now(learner, try #require(Syllabus.steps[key.rawValue]?[.legato]?.first).name))
         func press(_ level: Level) throws -> (from: String, to: String)? {
-            let own = try #require(now(learner, item)), said = course.say(level, of: own.exercise, own.climb.key)
-            guard let next = said.next else { return nil }
-            let came = try #require(now(learner))
+            guard let next = course.say(level, of: own.exercise, own.climb.key).next else { return nil }
+            let came = try #require(now(learner), "\(next) does not come")
+            defer { own = came }
             #expect(came.exercise.id != own.exercise.id, "\(own.exercise.id) again")
-            item = next
             return (own.exercise.level ?? "", came.exercise.level ?? "")
         }
         var up = [Syllabus.Level.preparatoryA.name], down: [String] = []
@@ -428,10 +427,13 @@ import Testing
         if level == .hard { let first = try #require(now(learner)); _ = course.say(.easy, of: first.exercise, first.climb.key) }
         func all() -> String { "\(course.visits) \(course.held) \(course.wanted ?? "") \(Syllabus.Line.allCases.map { course.step($0, Syllabus.keys[0]) }) \(Speeds.shared.last.sorted { $0.key < $1.key })" }
         let own = try #require(now(learner)), old = all(), back = course.wayBack()
-        _ = course.say(level, of: own.exercise, own.climb.key)
+        let said = course.say(level, of: own.exercise, own.climb.key)
         #expect(all() != old)
         back()
         #expect(all() == old)
+        // The app asks for what was left: that exercise stands there again, not another one of its level.
+        course.wanted = said.item
+        #expect(now(learner)?.exercise.id == own.exercise.id)
     }
 
     /// Switched off, or with exercises that are chosen by hand, Technique is as it was.

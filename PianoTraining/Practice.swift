@@ -369,7 +369,7 @@ final class Practice {
 
     /// "Too hard" on the easiest of a training, or "Too easy" on the hardest: another training has what is easier or harder, and comes next. What leads back from there.
     private func pass(to subject: Subject, _ level: Level) -> (() -> Void)? {
-        guard stage == .training, let block, var next = choice.first(of: subject) else { return nil }
+        guard stage == .training, let block, var next = choice.first(of: subject, below: level == .hard ? courses[block.subject]?.levelOf.values.min() : nil) else { return nil }
         next.reason = "\(level == .hard ? "Easier" : "Harder") than \(block.subject.title)"
         beside = next
         let own = need(block), id = block.id
