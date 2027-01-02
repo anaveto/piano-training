@@ -67,7 +67,9 @@ import Testing
         try await app.wait(3, "line \(middle)") { place(app, middle).map { abs($0 - top) < 0.5 } == true }
         for (points, line, isThere) in [(900.0, 0, { place(app, 0).map { abs($0 - top) < 1 } == true }), (-900, last, { place(app, last).map { abs($0 + Page.heights[last % 3] - bottom) < 1 } == true })] as [(Double, Int, () -> Bool)] {
             for _ in 0..<12 { if isThere() { break }; try await draw(app, points, size) }
-            #expect(isThere() && isWhole(app), "line \(line) at \(place(app, line) ?? .nan), the page from \(top) to \(bottom): \(app.all.compactMap(\.label))")
+            // After so quick a finger it glides past its end and comes back.
+            try await app.wait(3, "the page rests with line \(line) at its edge") { isThere() && isWhole(app) }
+            #expect(isWhole(app), "line \(line) at \(place(app, line) ?? .nan), the page from \(top) to \(bottom): \(app.all.map { "\($0.label ?? "") at \($0.frame.minY)" })")
         }
         music.now = middle + 1
         try await app.wait(3, "the music takes the page back") { place(app, middle + 1).map { abs($0 - top) < 0.5 } == true }
