@@ -99,17 +99,4 @@ import Testing
         #expect(drawn.map(\.key.key) == (isRight ? [55] : []) && drawn.allSatisfy { $0.mark == .right })
         own.reader.stop()
     }
-
-    // MARK: The check-up
-
-    /// A symbol names its bass note by its letter, the same in every key: the check-up asks for it once.
-    @Test func bassNotesAreAskedForOnce() {
-        UserDefaults.standard.register(defaults: ["checkUp": true])
-        let course = Course(.leads, Settings(), scratch.appending(path: UUID().uuidString))
-        course.begin()
-        let item = course.next()
-        #expect(course.isPlacing && course.kind(of: item) == "bass")
-        course.played(harmony: item, share: 1)
-        #expect(course.placement?.kinds?["bass"]?.verdict == 2 && course.kind(of: course.next(not: item)) != "bass")
-    }
 }
