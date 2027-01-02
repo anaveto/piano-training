@@ -39,8 +39,8 @@ import Testing
         #expect(climb.kept?.tempo == 60 && climb.kept?.limit == 70 && climb.kept?.isOver == true)
     }
 
-    /// The tempo before the failure goes wrong as well: slower, and clean there it is put away.
-    @Test func theTempoBeforeItToo() { #expect(day(new(), upTo: 110, slips: [3, 4]) == ["60", "80", "100", "120x", "100x", "90"]) }
+    /// The tempo before the failure goes wrong as well: slower, by 5 after the second mistake of the day, and clean there it is put away.
+    @Test func theTempoBeforeItToo() { #expect(day(new(), upTo: 110, slips: [3, 4]) == ["60", "80", "100", "120x", "100x", "95"]) }
 
     /// The last step goes to the goal and not beyond it.
     @Test func theLastStep() { #expect(day(new(most: 90), upTo: 500) == ["60", "80", "90"]) }

@@ -144,7 +144,8 @@ import Testing
     /// "after the failure point is reached in an exercise, you do four free tempo rounds, get one clean round at the pre-failure tempo, and then put it away for the day": in each training that gets faster, in
     /// Automatic practice and chosen. All that is faster than the first round goes wrong.
     @Test(arguments: [Kind.scales, .scalesChosen, .rhythms, .rhythmsChosen, .progressions, .progressionsChosen, .pieceFaster, .passage]) func putAwayAfterTheFailure(_ kind: Kind) throws {
-        let own = try sitting(kind), reader = own.reader
+        // By themselves the chosen rhythms get no faster than the 60 at which they begin.
+        let own = try kind == .rhythmsChosen ? Sitting(.rhythm, #"{"autoRhythm":false,"rhythm":{"skills":["eighths"],"tempo":120}}"#) : sitting(kind), reader = own.reader
         var first: Int?
         own.hand.change = { number, tick, _, hit in
             let now = reader.passages[number]
@@ -153,7 +154,7 @@ import Testing
             // One moment in three is left out.
             return now.beatsAMinute > first! && Set(now.piece.notes.filter { $0.key > 0 }.map(\.start)).sorted().firstIndex(of: tick).map { $0 % 3 == 1 } == true ? [] : [hit]
         }
-        try own.until { _ in Speeds.shared.climbs.values.contains(where: \.isOver) || reader.phase == .stopped }
+        try own.until { _ in Speeds.shared.climbs.values.contains(where: \.isOver) || reader.phase == .stopped || reader.answered > 20 }
         let rounds = reader.passages.prefix(reader.answered).filter { $0.tapping?.isHeard != true }.map { $0.isPractice || $0.isFree ? "free" : "\($0.beatsAMinute)" }.drop { $0 == "free" }, slow = "\(first ?? 0)"
         #expect(rounds.count == 7 && Int(rounds.dropFirst().first ?? "") ?? 0 > first ?? 0, "\(Array(rounds))")
         #expect(rounds.first == slow && Array(rounds.dropFirst(2)) == ["free", "free", "free", "free", slow], "\(Array(rounds))")

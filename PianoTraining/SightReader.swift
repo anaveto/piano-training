@@ -1736,6 +1736,8 @@ final class SightReader {
                 log.notice("no effect \(key): \(Int((opening.at - time) * 1000)) ms before the music begins")
             } else {
                 own.add(press: key, at: time, as: own.follow(own.own(key, at: time), at: time, velocity: statistics.notes.velocities([key])[0]))
+                // With its last note the pedal ends it, from that key on.
+                tellDone()
             }
             return
         }
