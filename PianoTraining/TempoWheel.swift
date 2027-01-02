@@ -92,6 +92,7 @@ struct Spinner: View {
 /// A row with a spinner: beside the name and its explanation, or under them where that is too narrow. The number above it can be typed.
 struct Spun: View {
     let words: Words, typed: TypedNumber, spinner: Spinner
+    @Environment(\.dynamicTypeSize) private var type
     @ScaledMetric(relativeTo: .title3) private var least: CGFloat = 250
     @ScaledMetric(relativeTo: .title3) private var width: CGFloat = 310
 
@@ -102,7 +103,8 @@ struct Spun: View {
                 VStack(spacing: 4) { typed.spoken; spinner }.frame(width: width)
             }
             VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .firstTextBaseline) { Text(words.name); Spacer(minLength: 12); typed.spoken }
+                // With large text a word of the name would break beside the number.
+                if type.isAccessibilitySize { Text(words.name); typed.spoken } else { HStack(alignment: .firstTextBaseline) { Text(words.name); Spacer(minLength: 12); typed.spoken } }
                 Explanation(about: words.about)
                 spinner
             }

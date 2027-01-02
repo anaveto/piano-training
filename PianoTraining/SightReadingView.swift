@@ -73,29 +73,41 @@ struct SightSetupView: View {
 
 struct SightKeyPicker: Part {
     @Binding var keys: Set<MusicKey>
+    /// Under that a name of a key breaks: then there are more lines.
+    @ScaledMetric(relativeTo: .body) private var least: CGFloat = 38
 
     var nodes: [Leaf] { (0..<30).map { MusicKey(rawValue: $0).name }.map { Leaf($0, also: Self.said($0)) } }
 
     var body: some View {
-        HStack(spacing: 24) {
-            Button("All") { keys = MusicKey.major.union(MusicKey.minor) }
-            Button("Major") { keys = MusicKey.major }
-            Button("Minor") { keys = MusicKey.minor }
-            Button("None") { keys = [] }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 24) { several }
+            VStack(alignment: .leading, spacing: 12) { several }
         }
         .buttonStyle(.borderless)
         .padding(.vertical, 6)
         VStack(spacing: 6) {
             ForEach([0, 15], id: \.self) { first in
-                HStack(spacing: 6) {
-                    ForEach(first..<first + 15, id: \.self) { number in
-                        let key = MusicKey(rawValue: number)
-                        Chip(title: key.name, on: keys.contains(key)) { keys.formSymmetricDifference([key]) }.spot(key.name)
-                    }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 6) { chips(first).frame(minWidth: least) }
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: least), spacing: 6)], spacing: 6) { chips(first) }.padding(.bottom, 6)
                 }
             }
         }
         .padding(.vertical, 6)
+    }
+
+    @ViewBuilder private var several: some View {
+        Button("All") { keys = MusicKey.major.union(MusicKey.minor) }
+        Button("Major") { keys = MusicKey.major }
+        Button("Minor") { keys = MusicKey.minor }
+        Button("None") { keys = [] }
+    }
+
+    private func chips(_ first: Int) -> some View {
+        ForEach(first..<first + 15, id: \.self) { number in
+            let key = MusicKey(rawValue: number)
+            Chip(title: key.name, on: keys.contains(key)) { keys.formSymmetricDifference([key]) }.spot(key.name)
+        }
     }
 
     /// "C sharp minor" for C♯m.
