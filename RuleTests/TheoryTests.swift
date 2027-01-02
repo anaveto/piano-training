@@ -236,4 +236,26 @@ import Testing
         sheet.bars = Array(repeating: Sheet.Bar(voices: [Sheet.Voice(staff: 0, events: Array(repeating: Sheet.Event(pitches: [Sheet.Pitch(step: 35, alter: 0)]), count: 4))]), count: bars)
         #expect(sheet.struck(at: tick, staff: 0).count == notes)
     }
+
+    // MARK: Questions on a tune
+
+    /// What a tune repeats is asked from its page, as it is written: with the signs of its repeats, its endings and its jumps, each at its bar.
+    @Test func aTuneStandsAsItIsWritten() throws {
+        var song = try #require(SongPassage(try MadeTunes.tune("ABCDABCD"), 0..<8))
+        song.first = 0
+        let signs: [[Any]] = [[0, "segno", ""], [1, "opens", ""], [2, "ending", "1"], [2, "closes", ""], [3, "ending", "2"], [3, "jump", "D.S. al Fine"], [9, "opens", ""]]
+        song.page = try #require(SongPassage.Page(["", 0, 0, [0, 1, 2, 3], signs]))
+        let bars = try song.sheet(in: MusicKey(rawValue: 7)).bars
+        #expect(bars.map { $0.opens == true } == [false, true, false, false] && bars.map { $0.closes ?? 0 } == [0, 0, 2, 0])
+        #expect(bars.map { $0.ending ?? "" } == ["", "", "1", "2"])
+        #expect(bars.map { ($0.signs ?? []).filter { $0.name != "harmony" }.map { "\($0.name) \($0.text ?? "")" } } == [["segno "], [], [], ["jump D.S. al Fine"]])
+    }
+
+    /// A scale is asked for over a chord whose scale has every note that the tune holds there for a beat; a shorter one may pass through it. F♯ is in no scale of G7, F and C are.
+    @Test(arguments: [("F♯ for an eighth", [[38, 0, 4], [38, 1, 8], [39, 0, 8], [39, 0, 2]], true), ("F♯ for a beat less a sixteenth", [[38, 0, 4], [38, 1, 8, 1], [39, 0, 16], [39, 0, 2]], true), ("F♯ for a beat", [[38, 0, 4], [38, 1, 4], [39, 0, 2]], false),
+                      ("F♯ for half a bar", [[38, 1, 2], [39, 0, 2]], false), ("all in it", [[38, 0, 4], [35, 0, 4], [39, 0, 2]], true)])
+    func aScaleHasWhatTheTuneHolds(_ what: String, _ notes: [[Int]], _ suits: Bool) throws {
+        let song = try #require(SongPassage(try MadeTunes.tune("X", chords: "G", notes: ["X": notes]), 0..<1))
+        #expect(Question.suits(.init(id: "made@0-1", level: 1, isMinor: false, from: 0, to: 1920, more: [4, 7, "7"]), song, in: MusicKey(rawValue: 7)) == suits)
+    }
 }
