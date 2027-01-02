@@ -578,8 +578,8 @@ import Testing
         #expect(course.strength(part) > 0)
     }
 
-    /// Where the progressions before went below the first tempo, a new one begins below what was clean there. None has its turn in two keys on a day.
-    @Test(arguments: [(30, 24), (50, 40), (100, 60)]) func aNewProgressionBeginsWhereOthersWereClean(_ clean: Int, _ wanted: Int) throws {
+    /// Where the progressions before went below the first tempo, a new one begins below what was clean there: failed at 60 they were put away clean at 20 or at 40. None has its turn in two keys on a day.
+    @Test(arguments: [(30, 16), (50, 32), (100, 60)]) func aNewProgressionBeginsWhereOthersWereClean(_ clean: Int, _ wanted: Int) throws {
         begin()
         var settings = Settings(); settings.harmony.isFree = false
         let course = Course(.harmony, settings, scratch.appending(path: UUID().uuidString)), push = settings.push
