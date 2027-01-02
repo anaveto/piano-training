@@ -43,7 +43,7 @@ extension UITests {
         let second = colours(2), share = accuracy()
         XCTAssertGreaterThan(second.dropFirst(2).first ?? 0, 0)
         shot("paused")
-        sleep(1)
+        Turns.pass(1)
         XCTAssertEqual(colours(2), second)
         // In a break the present line stands at the top, and a finger brings back the one before it.
         scroll(to: line(1), above: true)
@@ -83,7 +83,7 @@ extension UITests {
             see(sign, 5)
             step("pedal")
             XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5), "training \(number) begins")
-            sleep(3)
+            Turns.pass(3)
             shot("training \(number)")
             if number < 3 { app.buttons["Next training"].tap(); see("Next", 5) }
         }
@@ -205,7 +205,7 @@ extension UITests {
         // The page of the file has a Done, too, until it is gone.
         XCTAssertTrue(app.buttons["Undo"].waitForExistence(timeout: 30))
         let done = app.buttons.matching(identifier: "Done")
-        for _ in 0..<20 { if done.count == 1 { break }; usleep(500_000) }
+        for _ in 0..<20 { if done.count == 1 { break }; Turns.pass(0.5) }
         done.firstMatch.tap()
         XCTAssertTrue(app.buttons["Practise in every key"].waitForExistence(timeout: 30))
         shot("a piece")
@@ -232,7 +232,7 @@ extension UITests {
             XCTAssertTrue(own.waitForExistence(timeout: 10))
             // A tap while the sheet is still coming is lost.
             var place = CGRect.null
-            for _ in 0..<20 { if own.frame == place { break }; place = own.frame; usleep(500_000) }
+            for _ in 0..<20 { if own.frame == place { break }; place = own.frame; Turns.pass(0.5) }
             own.tap()
             print("SHARED \(turn)")
             if app.wait(for: .runningForeground, timeout: 15) { break }

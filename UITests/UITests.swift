@@ -38,10 +38,9 @@ final class UITests: XCTestCase {
     func outside(_ name: String, line: UInt = #line) {
         guard let file = ProcessInfo.processInfo.environment["STEPS"] else { return XCTFail("tools/test.sh does this step", line: line) }
         func done() -> Int { ((try? String(contentsOfFile: file, encoding: .utf8)) ?? "").components(separatedBy: "\n").filter { $0.hasPrefix("STEP \(name)") }.count }
-        let before = done(), end = Date.now + 60
+        let before = done()
         step(name)
-        while done() == before, .now < end { usleep(200_000) }
-        XCTAssertGreaterThan(done(), before, "\(name) was not done", line: line)
+        XCTAssertTrue(Turns.wait(60) { done() > before }, "\(name) was not done", line: line)
     }
 
     /// How many lines of the test piano's log have been read.
@@ -50,13 +49,13 @@ final class UITests: XCTestCase {
     /// judged late (5 of 10 runs, 1 January 2027): while time is judged, nothing looks.
     func said(_ text: String, _ most: Double = 60, line: UInt = #line) {
         guard let file = ProcessInfo.processInfo.environment["PIANO"] else { return XCTFail("tools/test.sh keeps this log", line: line) }
-        let end = Date.now + most
-        repeat {
+        let isSaid = Turns.wait(most) {
             let all = ((try? String(contentsOfFile: file, encoding: .utf8)) ?? "").components(separatedBy: "\n")
-            if let found = all.indices.dropFirst(read).first(where: { all[$0].contains("  " + text) }) { read = found + 1; return }
-            usleep(200_000)  // fixed wait: between two looks at the log, in a loop that asks
-        } while .now < end
-        XCTFail("not said within \(most) s: \(text)", line: line)
+            guard let found = all.indices.dropFirst(read).first(where: { all[$0].contains("  " + text) }) else { return false }
+            read = found + 1
+            return true
+        }
+        if !isSaid { XCTFail("not said within \(most) s: \(text)", line: line) }
     }
 
     /// The keyboard is new after a fresh install: the first page offers it.
@@ -81,13 +80,13 @@ final class UITests: XCTestCase {
 
     /// Waits until the page stands still after a tap, a swipe or a turn, so many seconds at the longest. What waits for the piano, for music or for a sound takes `sleep`.
     func settled(_ most: Double) {
-        let end = Date.now + most
-        func picture() -> Data { RunLoop.current.run(until: .now + 0.15); return XCUIScreen.main.screenshot().pngRepresentation }
+        func picture() -> Data { Turns.pass(0.15); return XCUIScreen.main.screenshot().pngRepresentation }
         // What a tap opens begins to move a moment later: two equal pictures are not enough.
-        var last = picture(), since = Date.now
-        while Date.now < end {
+        let end = Turns.now + most
+        var last = picture(), since = Turns.now
+        while Turns.now < end {
             let now = picture()
-            if now != last { (last, since) = (now, .now) } else if Date.now.timeIntervalSince(since) > 0.6 { return }
+            if now != last { (last, since) = (now, Turns.now) } else if Turns.now - since > 0.6 { return }
         }
     }
 
@@ -111,11 +110,8 @@ final class UITests: XCTestCase {
     /// Into a training; one that asks begins there and then, the others have a page with settings first.
     func enter(_ button: XCUIElement) {
         button.tap()
-        for _ in 0..<20 {
-            if app.buttons["Begin"].exists { return app.buttons["Begin"].tap() }
-            if app.buttons["Start"].exists { return }
-            usleep(250_000)
-        }
+        _ = Turns.wait(5) { app.buttons["Begin"].exists || app.buttons["Start"].exists }
+        if app.buttons["Begin"].exists { app.buttons["Begin"].tap() }
     }
 
     func home(_ change: () -> Void) {
@@ -132,7 +128,7 @@ final class UITests: XCTestCase {
         lead(to: name)
         change()
         app.navigationBars[name].buttons.firstMatch.tap()
-        sleep(1)
+        Turns.pass(1)
     }
 
     /// To a page of the menu; the links to the shared ones stand at the end of the page of a training.
@@ -162,7 +158,7 @@ final class UITests: XCTestCase {
     /// Writes into the search field, once it has the keyboard: on iPadOS 27 the first tap may only open it.
     func write(_ text: String) {
         let field = app.searchFields.firstMatch
-        for _ in 0..<4 { if field.value(forKey: "hasKeyboardFocus") as? Bool == true { break }; field.tap(); sleep(1) }
+        for _ in 0..<4 { if field.value(forKey: "hasKeyboardFocus") as? Bool == true { break }; field.tap(); Turns.pass(1) }
         field.typeText(text)
     }
 
@@ -182,7 +178,7 @@ final class UITests: XCTestCase {
             guard isLow || own.midY < area.minY + 25 else { break }
             let from = page.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: isLow ? 0.75 : 0.25))
             from.press(forDuration: 0.01, thenDragTo: from.withOffset(CGVector(dx: 0, dy: (isLow ? -0.45 : 0.45) * area.height)))
-            usleep(600_000)
+            Turns.pass(0.6)
         }
         var free = CGVector(dx: 0.5, dy: 0.5)
         for place in [free, CGVector(dx: 0.96, dy: 0.5), CGVector(dx: 0.75, dy: 0.5), CGVector(dx: 0.96, dy: 0.97), CGVector(dx: 0.5, dy: 0.02)] where !bar(first).isSelected {
@@ -193,7 +189,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(bar(first).isSelected, "bar \(first) is chosen", line: line)
         guard let last else { return }
         bar(first).coordinate(withNormalizedOffset: free).press(forDuration: 0.6, thenDragTo: bar(last).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)))
-        sleep(1)
+        Turns.pass(1)
         XCTAssertTrue(bar(last).isSelected, "bars \(first) to \(last) are chosen", line: line)
     }
 
@@ -208,7 +204,7 @@ final class UITests: XCTestCase {
     /// Looks so many times at most, as long as it is so.
     func hold(_ most: Int, while goes: () -> Bool) {
         var turns = 0
-        while turns < most, goes() { turns += 1; usleep(300_000) }
+        while turns < most, goes() { turns += 1; Turns.pass(0.3) }
     }
 
     func accuracy(within most: Double = 5) -> Int {
@@ -251,10 +247,10 @@ final class UITests: XCTestCase {
                 return photo.label.contains("\(hour):\(minute)") || photo.label.contains("\((hour + 11) % 12 + 1):\(minute)")
             }
         }
-        for _ in 0..<60 { if isOwn() { break }; sleep(1) }
+        for _ in 0..<60 { if isOwn() { break }; Turns.pass(1) }
         print("PICTURE \(photo.label)")
         XCTAssertTrue(isOwn(), "\(photo.label) is not the picture of this test", line: line)
-        sleep(2)
+        Turns.pass(2)
         return photo
     }
 
@@ -269,7 +265,7 @@ final class UITests: XCTestCase {
     @discardableResult func bars(_ first: Int, _ last: Int, at place: CGVector = CGVector(dx: 0.5, dy: 0.5), _ name: String, line: UInt = #line) -> Int {
         func bar(_ number: Int) -> XCUIElement { app.descendants(matching: .any)["Bar \(number) in the picture"].firstMatch }
         XCTAssertTrue(bar(1).waitForExistence(timeout: 60), "the bars of the picture", line: line)
-        sleep(1)
+        Turns.pass(1)
         shot("\(name), the picture")
         for _ in 0..<12 { if app.windows.firstMatch.frame.insetBy(dx: 0, dy: 130).contains(CGPoint(x: bar(last).frame.midX, y: bar(last).frame.midY)) { break }; app.swipeUp(velocity: 300) }
         let from = bar(first).coordinate(withNormalizedOffset: place)
@@ -283,7 +279,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 240), "the editor", line: line)
         print("READ in \(Date.now.timeIntervalSince(began)) s after the tap")
         XCTAssertTrue(self.line(1).waitForExistence(timeout: 30), line: line)
-        sleep(2)
+        Turns.pass(2)
         shot("\(name), to correct")
         XCTAssertTrue(self.bar(count).exists, "\(count) bars", line: line)
         XCTAssertFalse(self.bar(count + 1).exists, "only \(count) bars", line: line)
@@ -294,7 +290,7 @@ final class UITests: XCTestCase {
     func dialogue(_ button: XCUIElement) {
         button.tap()
         let isOpen = app.staticTexts["Copies"].firstMatch.waitForExistence(timeout: 30)
-        sleep(4)
+        Turns.pass(4)
         shot("print dialogue")
         print("DIALOGUE \(isOpen)")
         XCTAssertTrue(isOpen, "iPadOS's print dialogue")
@@ -302,6 +298,27 @@ final class UITests: XCTestCase {
         settled(2)
     }
 
+}
+
+/// Waits by the time that the app, the test and the iPad's own programs between them had (`Patience`): on a full Mac a limit by the clock fails what the app does right.
+enum Turns {
+    nonisolated(unsafe) private static var clock = { var own = Patience(); own.names.formUnion(["PianoTraining", "testmanagerd", "SpringBoard"]); return own }()
+    static var now: Double { clock.look() }
+
+    /// So much of this time goes by.
+    static func pass(_ seconds: Double) {
+        var left = seconds
+        while left > 0 { let before = now; RunLoop.current.run(until: .now + left); left -= max(0.01, min(now - before, left + Patience.turn)) }
+    }
+    /// Until it is so, at most for so many seconds of this time; a look does not count. Back: whether it is so.
+    static func wait(_ most: Double, until isSo: () -> Bool) -> Bool {
+        var left = most
+        while !isSo() {
+            if left <= 0 { return false }
+            pass(min(0.2, left)); left -= 0.2
+        }
+        return true
+    }
 }
 
 /// In place of XCTest's own, which look for the first time after a second and then write a description of the page before each further look.
@@ -313,12 +330,7 @@ extension XCUIElement {
     func waitForPlace(timeout: TimeInterval) -> Bool { comes(timeout) { isHittable } }
 
     private func comes(_ timeout: TimeInterval, _ isSo: () -> Bool) -> Bool {
-        var left = timeout
-        while !isSo() {
-            if left <= 0 { return false }
-            RunLoop.current.run(until: .now + 0.2); left -= 0.2
-        }
-        return true
+        Turns.wait(timeout, until: isSo)
     }
 }
 

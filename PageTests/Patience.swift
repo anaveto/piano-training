@@ -8,7 +8,7 @@ struct Patience {
     @MainActor static var now: Double { shared.look() }
 
     /// What may count of a turn in which the app did nothing: a Mac that stands still, or that lets the app stand still, is not waited for.
-    private static let turn = 0.5
+    static let turn = 0.5
     private static var work: Double { Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)) / 1e9 }
 
     /// Waits until it is so, at most for so many seconds of this time. Only the turns count, not the look at the page, which took 8 s on a full Mac. Back: whether it is so.
@@ -50,23 +50,26 @@ struct Patience {
         var all = [UInt64](repeating: 0, count: 64)   // rusage_info_v4: a name of 16 bytes, the processor time of the program and of the system for it, 32 other numbers, the time it was ready
         return ask(program, 4, &all) == 0 ? (Double(all[2] + all[3]) * tick, Double(all[36]) * tick) : nil
     }
-    /// The app and the programs of this iPad that it waits for.
-    private static func find() -> [Int32] {
+    /// The programs of this iPad that the app waits for; of a test by taps the app itself, too.
+    var names: Set<String> = ["fakepiano", "log", "MIDIServer"]
+    /// This program and those.
+    private func find() -> [Int32] {
         var all = [Int32](repeating: 0, count: 2000)
-        let count = Int(children(getppid(), &all, Int32(all.count * MemoryLayout<Int32>.size)))
+        let count = Int(Self.children(getppid(), &all, Int32(all.count * MemoryLayout<Int32>.size)))
         return [getpid()] + all.prefix(max(0, min(count, all.count))).filter { one in
             var text = [CChar](repeating: 0, count: 128)
-            guard one != getpid(), name(one, &text, 128) > 0 else { return false }
+            guard one != getpid(), Self.name(one, &text, 128) > 0 else { return false }
             let name = String(cString: text)
-            return ["fakepiano", "log", "MIDIServer"].contains(name) || name.hasPrefix("com.apple.WebKit")
+            return names.contains(name) || name.hasPrefix("com.apple.WebKit")
         }
     }
 
+    init() {}
     private var programs: [Int32] = [], found = -Double.infinity, at = ProcessInfo.processInfo.systemUptime, times: [Int32: Time] = [:], sum = 0.0
 
     mutating func look() -> Double {
         let clock = ProcessInfo.processInfo.systemUptime, went = clock - at
-        if clock - found > 1 { (programs, found) = (Self.find(), clock) }
+        if clock - found > 1 { (programs, found) = (find(), clock) }
         var new: [Int32: Time] = [:], least = 1.0
         for one in programs {
             guard let time = Self.time(one) else { continue }
