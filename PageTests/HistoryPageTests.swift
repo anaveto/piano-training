@@ -44,7 +44,7 @@ import Testing
         #expect(app.says("94% right") && app.says("62% right"))
         app.isClear()
         try await app.press("Practise it")
-        try await app.wait(20, "the piece") { app.bar == "A small waltz" && app.one("Side by side", .button) != nil }
+        try await app.wait(20, "the piece") { app.bar?.hasPrefix("A small waltz") == true && app.one("Side by side", .button) != nil }
         try await app.close()
     }
 
@@ -66,7 +66,7 @@ import Testing
     @Test func aQuestionThatWasMissedIsAskedAgain() async throws {
         try record()
         let app = try await open()
-        try await enter("Fifth up", app)
+        try await enter("Perfect fifth up", app)
         try await app.tap("Ask me again")
         try await app.wait(10, "its training") { app.bar == Subject.notes.title }
         try await app.back()
@@ -100,7 +100,7 @@ import Testing
         try await app.scroll(to: Subject.keys.title, .button)
         try await app.tap(Subject.keys.title)
         try await app.tap("History")
-        try await app.wait(5, "the waltz alone") { row("A small waltz", app) != nil && row("Fifth up", app) == nil }
+        try await app.wait(5, "the waltz alone") { row("A small waltz", app) != nil && row("Perfect fifth up", app) == nil }
         try await app.close()
     }
 

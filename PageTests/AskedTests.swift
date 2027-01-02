@@ -16,6 +16,15 @@ extension Visit {
     func press(_ name: String, _ place: SourceLocation = #_sourceLocation) async throws {
         guard drawn.size.width > drawn.size.height else { return try await tap(name, .button, place) }
         try await wait(5, "\(name) is not there", place) { one(name, .button) != nil }
+        // The bar's own buttons do nothing for VoiceOver's way from here: the page is turned for the finger, and back.
+        if let bar = drawn.bar, let own = one(name, .button), bar.convert(bar.bounds, to: drawn.window).intersects(own.frame) {
+            let size = drawn.size
+            drawn.turn(to: CGSize(width: size.height, height: size.width))
+            try await drawn.settle()
+            try await tap(name, .button, place)
+            drawn.turn(to: size)
+            return try await drawn.settle()
+        }
         try activate(name, place)
         try await drawn.settle()
     }

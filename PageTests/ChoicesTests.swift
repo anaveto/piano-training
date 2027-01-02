@@ -115,29 +115,27 @@ import Testing
         try await app.close()
     }
 
-    /// A learned piece comes back after a week: its hard spots stand first, the next one is marked, and after them the whole piece.
+    /// A learned piece comes back on its day: the page says so, and its cycle begins with the whole piece in free tempo. A bar that goes wrong again and again is named below its steps, and the next step stays the same.
     @Test func aPieceComesBack() async throws {
         let today = Date.days(since: 2026)
         var work = Made.piece(8)
         defer { Pieces.shared.delete(work.id) }
         work.way = Way(readings: Array(repeating: .init(day: today - 20, share: 1, slow: 0), count: 2), wholes: [.init(day: today - 7, share: 1, slow: 0)])
-        func plays(_ shares: Double..., day: Int) -> [Work.Play] { shares.map { .init(share: $0, day: day) } }
-        work.plays = Dictionary(uniqueKeysWithValues: (0..<8).map { ($0, plays([1, 2, 5].contains($0) ? 0 : 1, 1, 1, day: today - 7)) })
-        // The first of the spots was played today.
-        for bar in 1...2 { work.plays[bar]! += plays(1, day: today) }
+        work.plays = Dictionary(uniqueKeysWithValues: (0..<8).map { ($0, [Work.Play(share: 1, day: today - 7)]) })
         Pieces.shared.save(work)
         let app = try await Visit()
         try await app.tap("Learn a piece")
         try await app.scroll(to: "Little tune", begins: true)
         try await app.tap("Little tune", begins: true)
         try await app.tap("Step by step")
-        try await app.see("It comes back today")
+        try await app.see("Put away for now, back today")
         func row(_ name: String) -> ElementSnapshot? { app.all.filter { $0.traits.contains(.button) && $0.label!.hasPrefix(name) }.min { $0.frame.minY < $1.frame.minY } }
-        #expect(row("Bars 2 to 3")?.label?.contains("Played today") == true && row("Bars 2 to 3")?.traits.contains(.selected) == false)
-        #expect(row("Bar 6")?.label?.contains("Once right, or three tries") == true && row("Bar 6")?.traits.contains(.selected) == true)
-        #expect(row("The whole piece with the metronome")?.traits.contains(.selected) == false)
-        for _ in 0..<3 { Pieces.shared[work.id].map { var own = $0; own.plays[5]! += plays(0, day: today); Pieces.shared.save(own) } }
-        try await app.wait(5, "the whole piece is not next") { row("The whole piece with the metronome")?.traits.contains(.selected) == true }
+        func marked() -> [String] { app.all.filter { $0.traits.contains([.button, .selected]) }.compactMap(\.label) }
+        #expect(marked().count == 1 && marked().first?.hasPrefix("The whole piece in free tempo, ") == true, "\(marked())")
+        #expect(row("The whole piece with the metronome") != nil && row("Bar 6") == nil)
+        for _ in 0..<3 { Pieces.shared[work.id].map { var own = $0; own.plays[5]! += [.init(share: 0, day: today)]; Pieces.shared.save(own) } }
+        try await app.wait(5, "the bar is not named") { row("Bar 6")?.label == "Bar 6, Goes wrong again and again" }
+        #expect(marked().first?.hasPrefix("The whole piece in free tempo, ") == true, "\(marked())")
         try await app.close()
     }
 
@@ -289,7 +287,7 @@ import Testing
         }
         let app = try await Visit("{\"waitForPedal\":false,\(chosen)}"), words = "Nothing of what is chosen can be"
         /// The app plays, or the player has a turn; in Improvisation an exercise stands there.
-        func asks() -> Bool { subject == .solo ? app.one("Skip", .button) != nil : [Turn.listen, .play].contains { app.says($0.words) } || app.one("I don’t know", .button)?.traits.contains(.notEnabled) == false }
+        func asks() -> Bool { subject == .solo ? app.one("Skip", .button) != nil : [Turn.listen, .play].contains { app.one($0.words) != nil } || app.one("I don’t know", .button)?.traits.contains(.notEnabled) == false }
         try await app.tap(subject.title)
         if subject != .shift { try await app.tap("Start") }
         try await app.wait(20, "\(item) is not asked: \(app.all.compactMap(\.label))") { asks() }

@@ -34,7 +34,7 @@ extension Visit {
     /// The page of the web is loaded and was drawn: before that it takes no touch, and on a full Mac the first one was lost.
     func site(_ seconds: Double, _ what: String, _ place: SourceLocation = #_sourceLocation, _ page: () -> WKWebView?) async throws {
         guard try await wait(seconds, what, place, until: { page().map { $0.estimatedProgress == 1 && !$0.isLoading && $0.url == Web.page } ?? false }) else { return }
-        _ = try await page()?.callAsyncJavaScript("await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))", contentWorld: .defaultClient)
+        try await page()?.isDrawn()
     }
 }
 
@@ -43,6 +43,8 @@ extension URLSessionConfiguration {
     @objc fileprivate class var answered: URLSessionConfiguration { let own = answered; own.protocolClasses = [Web.self]; return own }
 }
 extension WKWebView {
+    /// Waits until what has loaded stands on the screen: before that no touch reaches it.
+    func isDrawn() async throws { _ = try await callAsyncJavaScript("await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))", contentWorld: .defaultClient) }
     @objc fileprivate func loadPlace(_ request: URLRequest) -> WKNavigation? {
         Web.asked.append(request.url!)
         return loadPlace(request.url!.host() == "localhost" ? request : URLRequest(url: Web.page ?? URL(string: "about:blank")!))

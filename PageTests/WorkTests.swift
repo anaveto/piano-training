@@ -133,6 +133,8 @@ import Testing
         try await menu(app, nil, 4)
         #expect(app.one("Begin now") != nil && app.one("Next training") == nil)
         try await app.see("Next training", within: 10)
+        // While the training still comes in, "End" can stand where "Settings" was.
+        try await app.drawn.settle()
         try await menu(app)
         try await app.see("Next training")
         try await app.close()

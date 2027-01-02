@@ -61,9 +61,7 @@ import Testing
         try await app.tap("Tell my fingers")
         try await tell(log, app)
         // A tap on a note takes its finger back, one of the drawn keys says another one.
-        let page = try #require(app.one("Passage")).frame
-        for place in stride(from: 0.3, to: 0.9, by: 0.04) where isDone(app) { try await app.touch(CGPoint(x: page.minX + place * page.width, y: page.midY)) }
-        if isDone(app) { Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "no note was hit in \(page).png") }
+        try await touchNotes(app) { !isDone(app) }
         #expect(!isDone(app), "no note was hit")
         try await app.tap("Finger 3 on E")
         #expect(isDone(app), "the finger is not taken")
@@ -111,19 +109,24 @@ import Testing
         try await app.close()
     }
 
+    /// Touches the music where the notes of the upper staff stand, one place after the other, until a note was hit; that place comes back. The music stands in the middle of its room, which is higher than it.
+    @discardableResult private func touchNotes(_ app: Visit, until isHit: () -> Bool) async throws -> CGPoint {
+        let music = try #require(app.drawn.picture.ink(in: try #require(app.one("Passage")).frame))
+        for high in [0.25, 0.35, 0.15, 0.45] { for place in stride(from: 0.12, to: 0.96, by: 0.03) {
+            let hit = CGPoint(x: music.minX + place * music.width, y: music.minY + high * music.height)
+            try await app.touch(hit)
+            if isHit() { return hit }
+        } }
+        return .zero
+    }
+
     /// For both hands: a tap gives a note to the other hand, another one takes it back, and then the fingers of each hand are asked for.
     @Test(.enabled(if: Fingering.isThere, "this copy of the app has no passages")) func bothHands() async throws {
-        let log = Told(), app = try await open("both"), page = try #require(app.one("Passage")).frame
+        let log = Told(), app = try await open("both")
         #expect(app.says("A tap on a note gives it to the other hand."))
         func isMoved() -> Bool { app.one("Passage")?.value?.contains("in the other hand") == true }
         #expect(!isMoved())
-        var hit = CGPoint.zero
-        search: for high in [0.3, 0.2, 0.4, 0.7] { for place in stride(from: 0.2, to: 0.95, by: 0.04) {
-            hit = CGPoint(x: page.minX + place * page.width, y: page.minY + high * page.height)
-            try await app.touch(hit)
-            if isMoved() { break search }
-        } }
-        if !isMoved() { Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "no note goes over in \(page).png") }
+        let hit = try await touchNotes(app, until: isMoved)
         #expect(isMoved(), "no note goes to the other hand")
         app.isClear()
         try await app.touch(hit)
@@ -185,8 +188,7 @@ import Testing
         app.isClear()
         Drawn.step("pedal left")
         try await app.see("Where was it? Tap the place, or play its key")
-        let page = try #require(app.one("Passage")).frame
-        for place in stride(from: 0.3, to: 0.9, by: 0.04) where app.one("1 place marked") == nil { try await app.touch(CGPoint(x: page.minX + place * page.width, y: page.midY)) }
+        try await touchNotes(app) { app.one("1 place marked") != nil }
         try await app.see("1 place marked")
         app.isClear()
         Drawn.step("pedal")

@@ -83,7 +83,10 @@ import WebKit
         // Over it the pedals press nothing on the page below.
         Drawn.step("pedal")
         try await app.wait(long, "the second window has its place") { pages(app).last.map { $0.bounds.width > 300 && !$0.isLoading } ?? false }
-        try await app.touch(middle(app, try #require(pages(app).last)))
+        let second = try #require(pages(app).last)
+        try await second.isDrawn()
+        try await app.drawn.settle()
+        try await app.touch(middle(app, second))
         try await wait(app, "the sign-in") { $0.last?.hasPrefix("signed in") == true }
         #expect(try await said(app) == ["pressed", "signed in, undefined undefined"])
         try await app.gone("Close")

@@ -29,7 +29,8 @@ import Testing
         try await app.wait(5, "its page") { app.one("Automatic practice") == nil }
         try await app.drawn.settle()
         if app.one("Start", .button) != nil { try app.activate("Start") }
-        try await app.wait(20, "\(subject) does not begin") { Self.runs(subject, app) && app.one("Too easy", .button)?.isHittable == true }
+        // By ear the buttons stand there before the first melody is asked.
+        try await app.wait(20, "\(subject) does not begin") { Self.runs(subject, app) && app.one("Too easy", .button)?.isHittable == true && (subject != .byEar || app.one("Hear it again") != nil) }
         // While the page still comes in, no finger arrives.
         try await app.drawn.settle()
         return app
