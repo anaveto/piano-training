@@ -29,12 +29,18 @@ import Testing
     /// What a pedal does with a word that waits for nobody. While music is played the right one belongs to the music and the left one may be a note, too; the middle one takes the word away and does not pause. Before the start the middle one begins as well.
     @Test(arguments: [
         (.right, true, nil, false, true, 0), (.right, true, "Practise now", false, true, 0), (.left, true, nil, false, false, 0), (.middle, true, nil, true, false, 0), (.middle, true, "Practise now", true, false, 0),
-        (.right, false, nil, false, true, 0), (.right, false, "Practise now", true, false, 1), (.left, false, nil, true, false, 0), (.middle, false, nil, false, false, 0),
+        (.right, false, nil, false, true, 0), (.right, false, "Practise now", true, false, 1), (.left, false, nil, true, false, 0), (.middle, false, nil, true, false, 0),
     ] as [([Act], Bool, String?, Bool, Bool, Int)]) func aPedalUnderAWordAtTheTop(_ acts: [Act], _ isAtWork: Bool, _ button: String?, _ isTaken: Bool, _ stays: Bool, _ done: Int) {
         var count = 0
         let notices = notices(button, waits: false) { count += 1 }
         notices.isAtWork = isAtWork
         #expect(notices.act(acts).isUsed == isTaken && (notices.open != nil) == stays && count == done)
+    }
+    /// A page that waits for the pedal begins with the press that takes the word away; while music is played the same press does not pause it.
+    @Test(arguments: [false, true]) func theMiddlePedalBeginsThePageBelow(_ isAtWork: Bool) {
+        let notices = notices(nil, waits: false)
+        notices.isAtWork = isAtWork
+        #expect(notices.act(.middle).rest.contains(.start) != isAtWork && notices.open == nil)
     }
     @Test func withoutAWordEveryPedalIsThePages() { for act in Act.allCases { let found = Notices().act([act]); #expect(!found.isUsed && found.rest == [act]) } }
 

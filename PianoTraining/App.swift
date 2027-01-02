@@ -634,9 +634,10 @@ struct EarQuestion: View {
             if let given = trainer.given {
                 PlayedView(answer: given, verdict: trainer.verdict, settings: settings, room: trainer.room(settings)).staffFirst()
             } else {
-                // Only what was played, and how it was; before it, the first note of a kind that was never right.
-                NotationView(moments: trainer.tries.isEmpty && trainer.row.isGiven ? [[trainer.row.moments[0][0]]] : trainer.tries.map { $0.map { Written(key: $0.key) } }, room: trainer.room(settings), size: Double(settings.staffSize) / 100,
-                             colors: trainer.tries.map { $0.map { settings.color($0.isRight ? .right : .wrong) } })
+                // Only what was played, and how it was; before it, the first note of a kind that was never right; after two wrong answers the right one.
+                let staff = trainer.staff
+                NotationView(moments: staff.map { $0.map(\.note) }, room: trainer.room(settings), size: Double(settings.staffSize) / 100,
+                             colors: staff.map { $0.map { $0.isRight.map { settings.color($0 ? .right : .wrong) } ?? .primary } })
                     .staffFirst()
             }
             // While the player's own verdict is asked for, its room belongs to the notes.
@@ -1130,7 +1131,8 @@ struct NoteAsks: Rowed {
 
     var rows: some Part {
             Seconds("Length of each note", "How long each note of a question sounds. Shorter is harder.", usual: Settings.first.duration, $settings.duration, least: 0.1)
-            Seconds("Silence after each note", "The silence between the notes of a question, and before the next question. Shorter is harder.", usual: Settings.first.spacing, $settings.spacing, least: 0)
+            Seconds("Silence after each note", "The silence between the notes of a question, and before it is heard again. Shorter is harder.", usual: Settings.first.spacing, $settings.spacing, least: 0)
+            Seconds(.nextAfter, usual: Settings.first.nextAfter, $settings.nextAfter, least: 0)
     }
 }
 
@@ -1140,7 +1142,6 @@ struct NoteAnswers: Rowed {
 
     var rows: some Part {
             Toggle(.playAnswer, isOn: $settings.repeatCorrect)
-            Toggle(.tellAnswer, isOn: $settings.showAnswer)
         
     }
 }

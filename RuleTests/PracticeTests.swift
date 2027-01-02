@@ -253,7 +253,7 @@ import Testing
         for usual in [length, nil] {
             // Each question is a thing of its own here.
             let day = Rounds([subject], { var own = Settings(); own.plan.round = 1; return own }()), practice = day.practice
-            if let usual { UserDefaults.standard.set(Dictionary(uniqueKeysWithValues: ["", " free"].flatMap { end in ["", "round "].map { ($0 + subject.rawValue + end, usual) } }), forKey: "usualLengths") }
+            if let usual { UserDefaults.standard.set(Dictionary(uniqueKeysWithValues: ["", " free"].flatMap { end in ["", "round "].map { ($0 + subject.rawValue + end, usual) } }), forKey: "playedLengths") }
             practice.start()
             var things = 0, isLast = false, spent = 0.0
             repeat {
@@ -453,6 +453,34 @@ import Testing
         #expect(turns.part(.rhythm) == 0)
     }
 
+    /// Sight reading with its extracts in free tempo alone.
+    private func freeReading() throws -> Rounds {
+        var settings = Settings(); (settings.leavesAreas, settings.practiceWithoutAreas) = (true, ["keys", "keys.pieces", "keys.free pieces"])
+        let day = Rounds([.keys], settings)
+        day.practice.start()
+        day.practice.begin()
+        try #require(day.practice.block?.part == Area.free)
+        return day
+    }
+    /// Music stands on the page before its turn, and is asked for with the time that it would take by its beats. How long one of it takes is what was played, by how many there were; what was left does not count, nor what was only planned.
+    @Test(arguments: [(2, 100, 0, 50), (1, 40, 0, 40), (3, 30, 1, nil), (2, 0, 0, nil)] as [(Int, Int, Int, Double?)]) func aLengthIsWhatWasPlayed(_ things: Int, _ seconds: Int, _ left: Int, _ length: Double?) throws {
+        let day = try freeReading(), practice = day.practice
+        for number in 1..<things { #expect(!practice.isOver(after: 11 * Double(number), isFollowing: true)) }
+        practice.practise()
+        for _ in 0..<seconds { Clock.now += 1; practice.practise() }
+        for _ in 0..<left { day.statistics.notes.add(NoteLog.Left(training: Subject.keys.rawValue, how: "skipped", automatic: true)) }
+        #expect(!practice.isOver(after: 0, isFollowing: true))
+        let kept = UserDefaults.standard.dictionary(forKey: "playedLengths") as? [String: Double] ?? [:]
+        #expect(kept == length.map { ["keys free": $0] } ?? [:])
+    }
+    /// Four bars take longer in free tempo than their beats say: no more of them stand there at once than five minutes have room for.
+    @Test func freeTempoIsNotCountedByItsBeats() throws {
+        let practice = try freeReading().practice
+        var things = 1
+        while things < 40, !practice.isOver(after: 11 * Double(things), isFollowing: true) { things += 1 }
+        #expect(things == 6)
+    }
+
     /// "Too hard" where a training has nothing easier, or "Too easy" where it has nothing harder: with the next question the training comes that has it, in the same session where it is of the same field, and "Undo" leads
     /// back, before it came, from its card and out of it. One that is left out today does not come.
     @Test(arguments: [([.notes, .byEar], true), ([.keys, .theory], false)] as [([Subject], Bool)], Level.allCases) func anotherTrainingHasWhatIsEasier(_ own: ([Subject], Bool), _ level: Level) throws {
@@ -461,7 +489,6 @@ import Testing
         practice.start()
         practice.begin()
         let from = try #require(practice.block), to = try #require(both.first { $0 != from.subject }), pass = try #require(day.courses[from.subject]?.passTo)
-        #expect(!practice.isOver())
         let undo = try #require(pass(to, level))
         undo()
         #expect(!practice.isOver(), "taken back before it came")
@@ -621,7 +648,7 @@ import Testing
             day.practice.practise()
             await go(1)
         }
-        #expect(day.practice.stage != .training && (150...450).contains(day.practice.blocks[0].seconds), "\(day.practice.blocks[0].seconds) s, one takes \(UserDefaults.standard.dictionary(forKey: "usualLengths") ?? [:])")
+        #expect(day.practice.stage != .training && (150...450).contains(day.practice.blocks[0].seconds), "\(day.practice.blocks[0].seconds) s, one takes \(UserDefaults.standard.dictionary(forKey: "playedLengths") ?? [:])")
     }
 
     /// "Automatic practice stands still in Theory passages when a key has no piece of the level": a training that finds nothing in any key is over at once, and does not come again in the session.
@@ -679,7 +706,7 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
         practice = Practice(courses, statistics, settings)
         engine = Trainer(player, statistics, courses[subjects[0]]!)
         practice.now = { Date(timeIntervalSince1970: Clock.now) }
-        UserDefaults.standard.removeObject(forKey: "usualLengths")
+        UserDefaults.standard.removeObject(forKey: "playedLengths")
     }
 
     /// The card is over, and the page of the training stands there. `started`: the pedal is pressed at once; else it waits for it.

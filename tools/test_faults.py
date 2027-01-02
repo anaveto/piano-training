@@ -17,6 +17,25 @@ enum Planted {
 '''
 
 
+class Each(unittest.TestCase):
+    """What a run has found stands in its file when it is ended before the last fault."""
+    FAULTS = [["1", "A.swift", "3", "left out", "a"], ["2", "A.swift", "4", "left out", "b"], ["3", "B.swift", "5", "not done", "c()"]]
+
+    def test_what_was_found_before_the_end_stays(self):
+        with tempfile.TemporaryDirectory() as d:
+            def work(fault):
+                if fault[0] == "3": raise KeyboardInterrupt
+                return "found by test" + fault[0]
+            with self.assertRaises(KeyboardInterrupt): faults.each(d + "/faults.tsv", self.FAULTS, work, 1)
+            self.assertEqual(Path(d + "/faults.tsv").read_text(), "1\tA.swift\t3\tleft out\ta\tfound by test1\n2\tA.swift\t4\tleft out\tb\tfound by test2\n")
+
+    def test_a_run_begins_with_an_empty_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            Path(d + "/faults.tsv").write_text("of the run before\n")
+            self.assertEqual(faults.each(d + "/faults.tsv", self.FAULTS[:1], lambda _: "found by none", 2), [(self.FAULTS[0], "found by none")])
+            self.assertEqual(Path(d + "/faults.tsv").read_text(), "1\tA.swift\t3\tleft out\ta\tfound by none\n")
+
+
 class Plant(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

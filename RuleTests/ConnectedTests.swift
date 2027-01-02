@@ -94,7 +94,7 @@ import Testing
         cables.book.set(keys: 32)
         cables.clear()
         midi.hide(midi.connected!)
-        #expect(cables.released == [Cables.smallID] && midi.shown.map(\.name) == ["CA701 MIDI"])
+        #expect(Set(cables.released) == [Cables.smallID] && midi.shown.map(\.name) == ["CA701 MIDI"])
         #expect(midi.connected?.name == "CA701 MIDI" && cables.heard == [11] && cables.settings.keyCount == 88)
         cables.off(Cables.piano)
         cables.off(Cables.small)

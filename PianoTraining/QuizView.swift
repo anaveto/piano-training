@@ -439,7 +439,8 @@ struct QuizAsks: Rowed {
 
     var rows: some Part {
             Tempo(.tempo, usual: nil, own.tempo, 30...240) { "\($0)" }
-            Seconds(.pause, usual: Settings.first[quiz: subject].spacing, own.spacing, least: 0)
+            Only(subject == .notes) { Seconds(.nextAfter, usual: Settings.first.nextAfter, $settings.nextAfter, least: 0) }
+            Only(subject != .notes) { Seconds(.pause, usual: Settings.first[quiz: subject].spacing, own.spacing, least: 0) }
             Only(subject == .notes) {
                 Toggle(.seeks, isOn: own.isFree)
                 When(!own.wrappedValue.isFree, "Free tempo", "off") { Toggle(.earMetronome, isOn: $settings.earMetronome) }
@@ -456,7 +457,8 @@ struct QuizAnswers: Rowed {
 
     var rows: some Part {
             Toggle(.playAnswer, isOn: own.repeats)
-            Toggle(subject == .theory ? .showAnswer : .tellAnswer, isOn: own.shows)
+            // There it always stands after the second mistake.
+            Only(subject != .notes) { Toggle(subject == .theory ? .showAnswer : .tellAnswer, isOn: own.shows) }
         
     }
 }

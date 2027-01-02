@@ -100,6 +100,17 @@ import Testing
         reader.stop()
     }
 
+    /// The page of a tune is made once to see whether it lies on the keys, and anew for other keys, another way and another key.
+    @Test func aTuneIsLookedAtOnce() {
+        var looked = 0
+        func lies(_ keys: Int, _ way: LeadWay = .heart, sharps: Int = 0, moved: Int = 0) -> Bool {
+            LeadBook.shared.lies(.init(place: .init(tune: -1, extract: 1), way: way, sharps: sharps, style: nil, up: 0, room: Room(keys: keys), moved: moved)) { looked += 1; return keys > 30 }
+        }
+        #expect(!lies(25) && !lies(25) && looked == 1)
+        #expect(lies(37) && !lies(25, .bass) && !lies(25, sharps: 1) && !lies(25, moved: 12) && looked == 5)
+        #expect(lies(37) && !lies(25) && looked == 5)
+    }
+
     /// Before all of the music was measured, too, each passage goes as far as its own notes.
     @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces")) func eachTellsItsReach() throws {
         let library = Library()
@@ -188,9 +199,10 @@ import Testing
     /// Theory: the answer sounds on the keys; a note that is read from its clef stays on its line.
     @Test(arguments: sizes) func everyAnswerOfTheorySoundsThere(_ keys: Int) throws {
         let settings = settings(keys), room = settings.room
-        for item in settings.theory.path {
+        // A passage of a real piece has a test of its own: to read each piece in each key and leave it out again took 14 of 31 minutes of all tests (version 39).
+        for item in settings.theory.path where Quiz.kind(item)?.isExample == false {
             for key in MusicKey.major.union(MusicKey.minor) {
-                guard let plain = Question.theory(item, in: key, tempo: 90, most: 10), plain.fits(room), plain.tune == nil, plain.example == nil else { continue }
+                guard let plain = Question.theory(item, in: key, tempo: 90, most: 10), plain.fits(room), plain.tune == nil else { continue }
                 let question = plain.lying(on: room)
                 try #require(question.sounds.allSatisfy { room.range.contains($0.key) }, "\(item) in \(key.name) sounds \(question.sounds.map(\.key))")
                 try #require(question.clef == nil || question.answer == plain.answer, "\(item) is read elsewhere")
