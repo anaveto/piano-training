@@ -296,7 +296,7 @@ final class Practice {
             (leads.later, leads.knows) = chords.awaitsPlacement ? ([], nil) : (Together.later(chords, leads: leads, harmony: first), Together.knows(chords))
         }
         guard let harmony = courses[.harmony] else { return }
-        let isBoth = !without.contains(.chords) && !without.contains(.harmony) && !harmony.awaitsPlacement && !waits(.harmony, courses)
+        let isBoth = !without.contains(.chords) && !without.contains(.harmony) && !harmony.awaitsPlacement
         (chords.later, harmony.later) = isBoth ? Together.later(chords, harmony) : ([], [])
         // Beside the songs whose chords are not firm yet.
         if let solo = courses[.solo], !without.contains(.chords), !without.contains(.solo), !solo.awaitsPlacement, !waits(.solo, courses) { solo.later.formUnion(Together.waiting(chords, solo)) }
