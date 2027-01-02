@@ -104,7 +104,8 @@ import Testing
     enum Touch: CaseIterable { case upward, downward, broken }
     /// Every way with a free left hand, for a round in free tempo: what the page names, and of each symbol when it comes and all notes of its chord, the bass note an octave below them.
     private func round(_ way: LeadWay) throws -> (passage: Passage, chords: [(tick: Int, keys: [Int])], tune: [(tick: Int, key: Int)]) {
-        let (settings, _) = try chosen(way), (reader, _, _, _) = session(.leads, settings)
+        // A whole tune, sixteen bars with triads, sevenths and a diminished chord.
+        let (settings, _) = try chosen(way, "Nearer, My God, to Thee"), (reader, _, _, _) = session(.leads, settings)
         reader.start(settings, waiting: false)
         reader.stop()
         let own = try #require(reader.passages.first).practice(isFree: true, keepsSecret: true), unders = try #require(own.tapping?.unders), types = try #require(own.music?.chords.flatMap { $0 })
@@ -277,9 +278,9 @@ import Testing
 private func tune(_ title: String) throws -> Tune { try #require(LeadBook.shared.tunes.first { $0.title == title }) }
 
 /// One tune by hand, in C, one way.
-private func chosen(_ way: LeadWay) throws -> (settings: Settings, tune: Tune) {
+private func chosen(_ way: LeadWay, _ title: String = "America the Beautiful") throws -> (settings: Settings, tune: Tune) {
     var settings = Settings()
-    let own = try tune("America the Beautiful")
+    let own = try tune(title)
     (settings.autoLeads, settings.leads.ways, settings.leads.keys, settings.leads.tunes) = (false, [way], [0], [own.id])
     settings.once = true
     return (settings, own)

@@ -182,17 +182,17 @@ struct Evenly: Rowed {
 /// How a session pushes the speed.
 struct Pushing: Rowed {
     @Binding var push: Push
-    static let about = "You work on one passage until it is done for the day. A new one: you read it once in free tempo, then it comes at the first tempo. After a mistake you play it in free tempo, so that your hands learn it right, and then slower: a new one at two thirds and at one third of the first tempo, one that you could play before at the tempo that was perfect. When it is perfect, it gets faster, in large steps until the first mistake and in smaller ones after it, up to 120 beats a minute, a real piece up to its own tempo. The fastest tempo below the mistake is the last one of the day. After three failures in a row it rests until tomorrow."
+    static let about = "You work on one passage until it is done for the day. A new one: you read it once in free tempo, then it comes at the first tempo. After a mistake you play it in free tempo, so that your hands learn it right, and then slower: a new one at two thirds and at one third of the first tempo, one that you could play before at the tempo that was perfect. When it is perfect, it gets faster until the first mistake of the day, up to 120 beats a minute, a real piece up to its own tempo. After the mistake it is over for the day as soon as it is perfect once at the slower tempo. In large steps as long as no day ended at a mistake, in smaller ones after that. After three failures in a row it rests until tomorrow."
 
     var rows: some Part {
         let first = Settings.first.push
         Number("The next day begins at", "How slowly an exercise begins, measured from the tempo of its last mistake. Lower is easier and takes longer.", usual: first.begins, $push.begins, 30...100, step: 5) { "\($0)% of the last limit" }
-        Number("Faster until the first mistake by", "How much faster an exercise comes each time that it was perfect, as long as nothing went wrong in it today. The last step ends at its goal.", usual: first.steps.first, $push.steps.first, 1...60) { "\($0) beats a minute" }
-        Number("After one mistake by", "Then it goes on from the tempo that was perfect in these steps, up to the last one below the mistake.", usual: first.steps.second, $push.steps.second, 1...60) { "\($0) beats a minute" }
-        Number("After more mistakes by", "From the second mistake of the day on.", usual: first.steps.third, $push.steps.third, 1...60) { "\($0) beats a minute" }
+        Number("Faster until the first mistake by", "How much faster an exercise comes each time that it was perfect, as long as it never went wrong. The last step ends at its goal.", usual: first.steps.first, $push.steps.first, 1...60) { "\($0) beats a minute" }
+        Number("After one day with a mistake by", "A mistake ends the climb of the day. On the next day the exercise gets faster in these steps.", usual: first.steps.second, $push.steps.second, 1...60) { "\($0) beats a minute" }
+        Number("After more such days by", "Once an exercise ended at a mistake on two days or more.", usual: first.steps.third, $push.steps.third, 1...60) { "\($0) beats a minute" }
         Number("Rounds in free tempo after a mistake", "How often you play an exercise without a beat before it comes again in tempo.", usual: first.freeRounds, $push.freeRounds, 1...10) { "\($0)" }
         Number("Longest time for one exercise", "After so many minutes on one day the next mistake is the last: you play the exercise in free tempo, and it rests until tomorrow. While it is perfect, it goes on.", usual: first.minutes, $push.minutes, 0...60) { $0 == 0 ? "no limit" : "\($0) min a day" }
-        Number("Perfect times before it rests", "How often an exercise has to be perfect at the fastest tempo below its mistake. Then it rests until tomorrow.", usual: first.again, $push.again, 1...10) { "\($0)" }
+        Number("Perfect times before it rests", "How often an exercise has to be perfect after the mistake of the day, at the tempo that was perfect before it. Then it rests until tomorrow.", usual: first.again, $push.again, 1...10) { "\($0)" }
         Number("Bad days before it gets slower", "A mistake at a tempo that you already played perfectly is taken as a slip: the next day begins as before. After this many slips in a row in one key, that key gets slower.", usual: first.slips, $push.slips, 1...20) { "\($0)" }
     }
 }
@@ -780,7 +780,7 @@ struct LineView: View {
             context.scaleBy(x: scale, y: scale)
             context.translateBy(x: Drawing.margin, y: 0)
             WayMarks.grounds(row).forEach { context.fill(Path(roundedRect: $0, cornerRadius: Drawing.space / 2), with: .color(.way.opacity(0.6))) }
-            row.drawing.draw(in: context, with: (isEnd ? row.closing : []) + row.drawing.around.filter { passage.isSeen($0.note) }.flatMap(\.paths)) { note in
+            row.drawing.draw(in: context, with: (isEnd ? row.closing : []) + row.drawing.around.filter { passage.isSeen($0.note) && passage.elsewhere($0.note) == nil }.flatMap(\.paths)) { note in
                 switch row.look(of: note, colored: colored) {
                 case nil: nil
                 case .mark(let mark): .color(settings.color(mark))
@@ -788,6 +788,9 @@ struct LineView: View {
                 case .aside: .color(Color.aside)
                 case .grey: .color(Color.track)
                 }
+            }
+            for (key, mark) in row.elsewhere(colored: colored) {
+                row.drawing.paths(of: key, in: row).forEach { context.fill($0, with: mark.map { .color(settings.color($0)) } ?? .foreground) }
             }
             for extra in row.extras(colored: colored) {
                 row.drawing.paths(of: extra, in: row).forEach { context.fill($0, with: .color(settings.color(.wrong))) }

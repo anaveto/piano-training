@@ -469,7 +469,7 @@ import Testing
         own.solo.stop()
     }
 
-    /// The pedal pauses until a key was struck; then it says that the round is over.
+    /// The pedal pauses until the whole line was played; then it says that the round is over.
     @Test func doneIsOfferedInFreeTempoAlone() async throws {
         let own = try piece()
         own.isAstray = true
@@ -480,8 +480,13 @@ import Testing
         await RuleTests.go(60) { own.solo.asksDone }
         let done = try #require(look(own).done)
         #expect(done.keys == own.settings[act: .done] && !done.isPedal)
-        own.solo.key(60, true, at: Clock.now, velocity: 60)
-        #expect(try look(own).done?.isPedal == true)
+        let line = try #require(own.solo.exercise).line
+        for note in line {
+            #expect(try look(own).done?.isPedal == false)
+            own.solo.key(note.key, true, at: Clock.now, velocity: 60)
+            own.solo.key(note.key, false, at: Clock.now, velocity: 0)
+        }
+        #expect(try !line.isEmpty && look(own).done?.isPedal == true)
         own.solo.stop()
     }
 }

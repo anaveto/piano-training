@@ -422,6 +422,10 @@ struct HarmonyExercise {
     let symbols: [(tick: Int, name: String, numeral: String, form: String)]
     /// What may be added to each.
     let tensions: [(tick: Int, keys: Set<Int>)]
+    /// Where the left hand has the bass notes, which have their place (`BassLine`).
+    let basses: BassLine.Left?
+    /// Where only the bass note of each chord is played: its symbol and its tones.
+    let chordal: [(tick: Int, name: String, keys: Set<Int>)]
     /// The roots, for the app to play: key, beginning and end.
     let bass: [(key: Int, start: Int, end: Int)]
     /// In a style: what the hands do, and the drums.
@@ -435,8 +439,17 @@ struct HarmonyExercise {
     /// however many bars it has, and one chord alone does not come again.
     init?(_ progression: Progression, _ voicing: Voicing, in key: MusicKey, tempo: Int, rounds: Int = 2, pattern: Harmony.Pattern = .held, own accompaniment: Accompaniment? = nil, start: Int = 0, isFree: Bool = false, on room: Room = .whole) {
         let chords = Self.chords(progression, rounds, endsHome: false, isFree: isFree), bars = Self.bars(chords)
-        guard let first = voicing.voiced(progression.chords + [chords.last!], in: key, start: start, bars: Self.bars(progression.chords + [chords.last!]), on: room) else { return nil }
+        guard var first = voicing.voiced(progression.chords + [chords.last!], in: key, start: start, bars: Self.bars(progression.chords + [chords.last!]), round: progression.chords.count, on: room) else { return nil }
         begins = voicing.begins(first[0], progression.chords[0], in: key)
+        // The bass as one line, the same in each round.
+        let once = progression.chords + [chords.last!], inBars = Self.bars(once), isLone = [.root, .close, .guide].contains(voicing)
+        func line(_ chords: [Numeral], under staves: ClosedRange<Int>, on keys: ClosedRange<Int>, middle: Int) -> [Sheet.Pitch] {
+            BassLine.line(chords.map { let own = $0.low(in: key); return Sheet.Pitch(step: own.letter, alter: own.alter) },
+                          under: once.indices.map { index in once.indices.filter { inBars[$0].overlaps(inBars[index]) }.flatMap { first[$0][staves].joined().map(\.key) }.min() ?? 128 }, on: keys, middle: middle, round: progression.chords.count)
+        }
+        if isLone, room.isWhole { for (index, own) in line(once, under: 0...0, on: BassLine.keys, middle: 45).enumerated() { first[index][1] = [own] } }
+        let played = line(once, under: 0...1, on: 28...50, middle: 39)
+        basses = accompaniment == nil ? voicing.basses : nil
         // Each round has the same notes.
         let voiced = chords.indices.map { index in index == chords.count - 1 && chords.last!.text != progression.chords.last!.text ? first.last! : first[index % progression.chords.count] }
         (self.progression, self.voicing, self.key, style, drums) = (progression, voicing, key, nil, [])
@@ -447,8 +460,7 @@ struct HarmonyExercise {
             symbols.append((tick, chord.symbol(in: key), chord.text, voicing.shown(hands, chord, in: key)))
             tensions.append((tick, Voicing.tensions(chord, in: key)))
             if !voicing.near.isEmpty { positions.append(.init(tick: tick, staves: voicing.near, forms: voicing.positions(hands, chord, in: key), isNamed: index == 0 && begins != nil, way: ways[index])) }
-            let root = chord.low(in: key), low = 36 + (Sheet.Pitch(step: root.letter, alter: root.alter).key + 8) % 12 - 8
-            bass.append((low < 33 ? low + 12 : low, tick, tick + 480 * chord.beats))
+            bass.append(((index == chords.count - 1 && chord.text != progression.chords.last!.text ? played.last! : played[index % progression.chords.count]).key, tick, tick + 480 * chord.beats))
             // The hand that has the chord; roots are held.
             let own = hands[0].isEmpty ? 1 : 0
             for part in 0..<max(1, chord.beats / 4) {
@@ -467,6 +479,7 @@ struct HarmonyExercise {
             }
         }
         (self.sheet, self.symbols, self.tensions, self.bass, self.positions) = (sheet, symbols, tensions, bass, positions)
+        chordal = voicing == .root ? zip(symbols, chords).map { ($0.0, $0.1, Voicing.keys($1, in: key)) } : []
     }
 
     /// The chords as they are played: a short progression several times, and the way home where it does not end there; `endsHome`: the home chord once more in any case.
@@ -504,7 +517,7 @@ struct HarmonyExercise {
         (self.progression, voicing, self.key, self.style, begins) = (progression, style.voicing, key, style, nil)
         // On the held chord at the end there is one stroke of the drums.
         (self.sheet, self.symbols, bass, positions) = (sheet, symbols, own.bass, [])
-        drums = own.drums.filter { $0.tick <= tick - whole }
+        (drums, chordal, basses) = (own.drums.filter { $0.tick <= tick - whole }, [], style.basses)
         tensions = symbols.indices.map { (symbols[$0].0, Voicing.tensions(chords[$0], in: key)) }
     }
 

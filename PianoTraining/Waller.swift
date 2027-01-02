@@ -547,6 +547,7 @@ final class Waller {
     /// Of the place by itself after a mistake: the rounds in free tempo before it is graded again.
     var free: String? { rounds.isLoose ? "in free tempo" : phase == .place ? climb?.free : nil }
     var asksDone: Bool { rounds.isFree }
+    var awaitsNotes: Bool { rounds.awaitsNotes }
     func done() {
         guard asksDone else { return }
         rounds.done()

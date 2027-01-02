@@ -257,6 +257,8 @@ import Vision
         try await app.tap("Automatic practice")
         try await app.tap("Begin now")
         try await app.see(subject.title)
+        // It stands there paused until it is started.
+        try await app.tap("Begin")
         try await app.see("Pause")
         try await app.tap("What to do")
         func explains() -> Bool { app.all.contains { one in ["What ", "On the page", "1. Listen"].contains { one.label!.hasPrefix($0) } && one.label != "What to do" } }

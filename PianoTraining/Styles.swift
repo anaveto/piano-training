@@ -86,6 +86,8 @@ struct Style: Identifiable {
     /// With so many keys at least one tune in twenty lies there in it, by 47 to 114 of them for each (31 December 2026).
     var least: Int { ["reggae": 25, "swing": 25, "montuno": 25, "bossa": 29, "ballad": 37, "tenths": 44, "threes": 44][id] ?? 32 }
     /// What the hands do, as a sentence. Songs have chords without a seventh, too.
+    /// Where the left hand has the bass.
+    var basses: BassLine.Left? { left.isEmpty ? nil : .all }
     var task: String { details.prefix(1).uppercased() + details.dropFirst() + "." + (voicing == .guide ? " A chord of three notes has its fifth in place of the seventh." : "") }
     /// How it is counted aloud: as fine as the strokes of the hands are.
     var counted: String {
@@ -240,25 +242,26 @@ extension Style {
         return all.min { (abs($0.key - low.key - far), $0.key) < (abs($1.key - low.key - far), $1.key) } ?? low
     }
 
-    /// The bass note of a chord between F2 and E3, as in the other ways of playing.
-    private static func bass(_ low: (letter: Int, alter: Int)) -> Sheet.Pitch {
-        var own = Sheet.Pitch(step: low.letter + 14, alter: low.alter)
-        while own.key < 41 { own.step += 7 }
-        return own
+    /// The bass notes as in the other ways of playing, low enough for all that goes up from them in a pattern to stay under the right hand.
+    private func basses(_ changes: [Change], _ pattern: String, under high: [Int]) -> [Sheet.Pitch] {
+        let reach = pattern.compactMap { ["3": 4, "5": 7, "6": 9, "7": 10, "8": 12, "0": 16, "a": 7, "b": 9][$0] }.max() ?? 0
+        return BassLine.line(changes.map { Sheet.Pitch(step: $0.low.letter, alter: $0.low.alter) }, under: high.map { $0 - reach })
     }
 
     /// The notes of both hands for these chords, and of the app's bass and drums. `isLast`: the last chord is held to its end, for an exercise that ends there.
     /// Nil where a chord has no such form.
     func bars(_ changes: [Change], count: Int, in key: MusicKey, start: Int = 0, endsHeld: Bool = false) -> Bars? {
-        guard !changes.isEmpty, let voiced = voicing.voiced(changes.map(\.chord), in: key, start: start, mixed: true, bass: changes.map { Self.bass($0.low).key }) else { return nil }
-        let whole = ticks
+        guard !changes.isEmpty, let voiced = voicing.voiced(changes.map(\.chord), in: key, start: start, mixed: true, bass: changes.map { Sheet.Pitch(step: $0.low.letter, alter: $0.low.alter).key }) else { return nil }
+        let whole = ticks, pattern = left.isEmpty ? bass : left, lows = basses(changes, pattern, under: voiced.map { $0[0][0].key })
         var hands = [[[Sheet.Event]]](repeating: [[Sheet.Event]](repeating: [], count: count), count: 2), marked: Set<[Int]> = [], played: [(key: Int, start: Int, end: Int)] = []
         var placed: [[(at: Int, length: Int, pitches: [Sheet.Pitch])]] = [[], []]
         var last: Sheet.Pitch?
         for (index, change) in changes.enumerated() {
             let chord = change.chord, high = voiced[index][0], tones = Voicing.tones(chord, in: key).filter { $0.degree < 7 }.map { Sheet.Pitch(step: $0.letter, alter: $0.alter) }
             let isEnd = endsHeld && index == changes.count - 1, long = [Stroke(at: (change.from % whole) / 120, length: (change.to - change.from) / 120, sign: "1")]
-            var low = Self.bass(change.low), next = Self.bass(changes[index + 1 < changes.count ? index + 1 : index].low)
+            var low = lows[index], next = lows[min(index + 1, lows.count - 1)]
+            // A walking line ends where it has led to.
+            if pattern == "walk", isEnd, let last { low = LeadExercise.walk(chord, in: key, from: low, to: next, 1, under: high[0].key, after: last)[0] }
             let from = change.from / whole * whole
             // The right hand.
             let way = high.count == 3 ? [0, 1, 2, 1] : high.count == 2 ? [0, 1, 0, 1] : [0, 1, 2, 3]
@@ -267,10 +270,9 @@ extension Style {
                 placed[0].append((from + 120 * stroke.at, 120 * stroke.length, own))
             }
             // The left hand, or the app in its place. What goes higher than the right hand's lowest note goes down by an octave.
-            let pattern = left.isEmpty ? bass : left
             var line: [(at: Int, length: Int, pitches: [Sheet.Pitch])] = []
             if pattern == "walk", !isEnd {
-                let count = max(1, (change.to - change.from) / 480), notes = LeadExercise.walk(chord, in: key, from: low, to: next, count, under: high[0].key, after: last)
+                let count = max(1, (change.to - change.from) / 480), notes = LeadExercise.walk(chord, in: key, from: low, to: next, count, under: high[0].key, then: voiced[min(index + 1, voiced.count - 1)][0][0].key, after: last)
                 line = notes.indices.map { (change.from + 480 * $0, 480, [notes[$0]]) }
                 last = notes.last
             } else {

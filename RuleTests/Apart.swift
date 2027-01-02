@@ -44,6 +44,12 @@ extension Date {
     while !own.knows(items, on: room) { await withCheckedContinuation { told in own.measure(items, on: room) { told.resume() } } }
 }
 
+/// All that is looked for on the keys that are set.
+@MainActor func known(_ settings: Settings) async {
+    await known(.technique, settings.technique.items + Settings().technique.items, on: settings.room)
+    await known(.harmony, settings.harmony.items(settings.chordSource), on: settings.room)
+}
+
 /// As at the first start of the app: nothing is kept, no check-up comes first, and what the test before left playing has stopped: with the time set back it held the thread for minutes. The same draws come in each run.
 @MainActor func begin() {
     if let lacking { print("error: wrong start: \(lacking)"); exit(2) }

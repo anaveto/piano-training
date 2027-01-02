@@ -62,6 +62,8 @@ final class Passage {
         var secret: Set<Int> = []
         /// From each tick on the tones, 0 to 11, that are neither asked for nor wrong: those of the symbol that the form leaves out.
         var tensions: [(tick: Int, keys: Set<Int>)] = []
+        /// Where only the bass note of each symbol is asked for: from each tick on the symbol and the tones of its chord. A key that is one of them is wrong, and it is said why.
+        var chordal: [(tick: Int, name: String, keys: Set<Int>)] = []
         /// A left hand that is free: what it has to play to each symbol. The notes on its staff only show how it could.
         var unders: [Under] = []
         /// In a style each stroke has its place: a tone of the chord at another moment is wrong. Below this key, where the app has the bass, it is not.
@@ -76,6 +78,8 @@ final class Passage {
         var hidden: Set<Int> = []
         /// Where any octave is right, the one with the least way from the chord before is.
         var positions: [Positions] = []
+        /// Where any octave is right, a bass note in the left hand still has its place.
+        var basses: BassLine.Left?
         /// The part of a beat that the first of two eighths has.
         var swing = 0.5
         /// Where the tempo changes, in order; the metronome counts only strong beats there if `isSparse`.
@@ -808,6 +812,12 @@ final class Passage {
     }
     /// The wrong keys, as far as they are shown.
     var shownExtras: [Extra] { isPractice || isOpenEnded && !isSought || tapping?.isByEar == true ? [] : extras }
+    /// The key that was struck for a note, where the page writes it in another octave than the player took: a chord symbol names none, and the page shows what was played. Nothing for a note that stood there to be read,
+    /// nor for a chord whose place was wrong: that one shows where it belongs.
+    func elsewhere(_ note: Int) -> Int? {
+        guard let tapping, tapping.isAnywhere, !tapping.isByEar, tapping.secret.contains(note), told(note) != nil, let due = dues.firstIndex(where: { $0.notes.contains(note) }), astray[due] == nil, let key = dues[due].struck, key != dues[due].key else { return nil }
+        return key
+    }
     private func told(_ note: Int) -> Mark? { isScored(at: Double(piece.notes[note].start)) ? marks[note] : nil }
     /// The note is not hidden, or not any longer.
     func isSeen(_ note: Int) -> Bool {
@@ -1075,7 +1085,8 @@ final class Passage {
     /// Notes of one tone in both hands whose keys were each taken for the other's.
     @ObservationIgnored private var crossed: [Int: Int] = [:]
     /// Notes of chords that lie elsewhere: how far the hand moved, in half steps of all fingers, and the nearest position.
-    struct Far: Equatable { let near: [Int], least: Int, keys: [Int], moved: Int, isFirst: Bool, fault: Positions.Fault; let was: Mark? }
+    /// Of a bass note: how far it is from the one before, and that one (`from`).
+    struct Far: Equatable { let near: [Int], least: Int, keys: [Int], moved: Int, isFirst: Bool, fault: Positions.Fault; let was: Mark?; var from: Int? }
     private(set) var astray: [Int: Far] = [:]
     /// So many notes had come, or were missed, when that was found.
     @ObservationIgnored private var looked = -1
@@ -1101,7 +1112,7 @@ final class Passage {
 
     /// The notes of each chord whose position does not follow from the chord before, as that was played: `Positions.right`. The first one may lie anywhere, unless the page names its lowest note. After one that was not right
     /// the position on the page is right, too, in any octave; and as long as the hands are where the page has them, what it writes next.
-    private func far() -> [Int: Far] {
+    private func apart() -> [Int: Far] {
         guard let own = tapping?.positions else { return [:] }
         var out: [Int: Far] = [:], hands: [Int]?, isRight = true, page: [Int] = [], open: [[Int]] = [], last = -1
         for (index, chord) in chords.enumerated() {
@@ -1144,9 +1155,50 @@ final class Passage {
         return out
     }
 
+    /// The bass notes of the left hand that do not lie where a bass does (`BassLine`), each measured from the one before as that was played. The first one may begin in any octave up to G3. As the page goes on is right, too, and
+    /// after one that was not right also what follows from the last right one, and the key of the page. Where the one before did not come, nothing tells how far it is. By ear the tone alone is asked for.
+    private func basses() -> [Int: Far] {
+        guard let tapping, let left = tapping.basses, tapping.isAnywhere, !tapping.isByEar else { return [:] }
+        let all = Dictionary(grouping: dues.indices.filter { isAnywhere(dues[$0]) }) { begin(dues[$0]) }, room = settings.room, moved = Room.moved
+        let keys = room.isWhole ? 21...108 : room.range.lowerBound + moved - shift...room.range.upperBound + moved - shift
+        var out: [Int: Far] = [:], last: (key: Int, page: Int)?, right: Int?
+        for (tick, strokes) in all.sorted(by: { $0.key < $1.key }) {
+            let own = strokes.filter { dues[$0].staff == 1 }.sorted { dues[$0].key < dues[$1].key }
+            guard let first = own.first, left != .alone || own.count == 1 else { continue }
+            guard let key = dues[first].struck else {
+                if dues[first].state == .waiting, !isOpenEnded { break }
+                (last, right) = (nil, nil)
+                continue
+            }
+            let page = dues[first].key, struck = own.filter { dues[$0].struck != nil }
+            // What is struck with it, and the tune that the app plays over it.
+            let others = dues.indices.filter { $0 != first && begin(dues[$0]) == tick }.compactMap { dues[$0].struck } + tapping.bass.filter { $0.start <= tick && $0.end > tick && $0.key > page }.map(\.key)
+            let most = (others.min() ?? 128) - 1, top = left == .chord ? most : min(max(BassLine.top, page), most)
+            var fits = BassLine.right(page, after: last?.key, upTo: top, on: keys)
+            if let last {
+                fits += [last.key + page - last.page]
+                if last.key != right { fits += [page] + (right.map { BassLine.right(page, after: $0, upTo: top, on: keys) } ?? []) }
+            }
+            fits = fits.filter { $0 <= top && keys.contains($0) && ($0 - page) % 12 == 0 }
+            let from = last?.key ?? key
+            // On so few keys that none of them is low enough each octave is right.
+            if !fits.isEmpty, !fits.contains(key), let near = fits.min(by: { abs($0 - from) < abs($1 - from) }) {
+                let far = abs(key - from), fault: Positions.Fault = key > most ? .over : key > top ? .high : far == 10 || far == 11 ? .leap : .wide
+                for (number, due) in struck.enumerated() {
+                    out[due] = Far(near: own.map { dues[$0].key + near - page }, least: abs(near - from), keys: struck.compactMap { dues[$0].struck }.sorted(), moved: far, isFirst: number == 0, fault: fault, was: astray[due]?.was ?? marks[dues[due].notes[0]], from: last?.key)
+                }
+            } else { right = key }
+            last = (key, page)
+        }
+        return out
+    }
+
+    /// The notes that are right, but not where they belong: chords that do not follow from the one before, and bass notes.
+    private func far() -> [Int: Far] { apart().merging(basses()) { own, _ in own } }
+
     /// Marks the chords that lie elsewhere; one that was taken for such, before all its keys had come, has its colour again.
     private func lookAtChords() {
-        guard !chords.isEmpty, !isOpenEnded else { return }
+        guard !chords.isEmpty || tapping?.basses != nil, !isOpenEnded else { return }
         let old = astray, met = dues.reduce(0) { $0 + ($1.state == .waiting ? 0 : 1) } + doubled.values.reduce(0) { $0 + $1.count }
         // It is asked with every look at the clock.
         if met != looked { (astray, looked) = (far(), met) }
@@ -1514,7 +1566,11 @@ final class Passage {
             let missed = all.filter { $0.note != nil && $0.slips.contains(.missed) }.count
             return missed == 0 ? [] : ["\(missed) note\(missed == 1 ? "" : "s") missed"]
         }
-        func said(_ own: Reason) -> String? { own.info.first?.components(separatedBy: ", ").prefix(2).joined(separator: ", ") }
+        func said(_ own: Reason) -> String? {
+            // Of a key that belongs to the symbol, where only its bass note is asked for, that is the reason.
+            if let extra = own.extra, let chord = chordal(extra), let name = own.info.first?.prefix(while: { $0 != " " }) { return "\(name) belongs to \(chord), and only the bass note is asked for" }
+            return own.info.first?.components(separatedBy: ", ").prefix(2).joined(separator: ", ")
+        }
         let told = all.map { own in [bar(own.tick), said(own)].compactMap { $0 }.joined(separator: ": ") }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
         return told + (next == nil ? [] : ["not played to its end"]) + (told.isEmpty ? evenly?.problems ?? [] : [])
     }
@@ -1553,7 +1609,7 @@ final class Passage {
             case .key(let name, _): "played \(name)"
             case .missed: "missed"
             case .bare(let name): "without its \(name)"
-            case .far(let fault): switch fault { case .far: "not the nearest position"; case .along: "with the bass, not against it"; case .seventh: "seventh not down"; case .shared: "shared note not kept"; case .start: "not from the note named" }
+            case .far(let fault): switch fault { case .far: "not the nearest position"; case .along: "with the bass, not against it"; case .seventh: "seventh not down"; case .shared: "shared note not kept"; case .start: "not from the note named"; case .leap: "a seventh from the bass note before"; case .wide: "over an octave from the bass note before"; case .high: "too high for the bass"; case .over: "not the lowest note" }
             case .rest: "held into rest"
             case .apart: "not together"
             case .loud: "loud"
@@ -1610,13 +1666,19 @@ final class Passage {
                 // Of the whole chord once.
                 func names(_ keys: [Int]) -> String { keys.map { name($0, at: at) }.joined(separator: " ") }
                 let own = names(far.keys), by = far.near.count == far.keys.count ? far.keys[0] - far.near[0] : 0, isShifted = by != 0 && zip(far.keys, far.near).allSatisfy { $0 - $1 == by }
-                if far.isFirst { info = ["The right notes, but " + {
+                func placed(_ keys: [Int]) -> String { keys.map { name($0, at: at) + "\(written($0, near: at).step / 7)" }.joined(separator: " ") }
+                let before = far.from.map { placed([$0]) } ?? ""
+                if far.isFirst { info = [(far.keys.count == 1 ? "The right note, but " : "The right notes, but ") + {
                     switch far.fault {
                     case .far: "not the position nearest to the chord before: \(names(far.near)) is \(Self.steps(far.least)) away, \(isShifted ? "\(Self.steps(abs(by) / 12, "octave")) \(by > 0 ? "higher" : "lower") it is" : own) \(far.moved)"
                     case .along: "the hand went with the bass, in octaves or fifths beside it. Against the bass it is \(names(far.near)), not \(own)"
                     case .seventh: "of two equally near positions the one in which the seventh goes down is right: \(names(far.near)), not \(own)"
                     case .shared: "a note that both chords have left its place: \(names(far.near)) keeps it, \(own) does not"
                     case .start: "it begins from \(name(far.near[0], at: at)) up, as the page says: \(names(far.near)), not \(own)"
+                    case .leap: "\(placed([far.keys[0]])) is a seventh from the bass note before, \(before). \(placed(far.near)) is \(Self.steps(far.least)) away"
+                    case .wide: "\(placed([far.keys[0]])) is more than an octave from the bass note before, \(before). \(placed(far.near)) is \(Self.steps(far.least)) away"
+                    case .high: "too high for a bass note: G3 is the highest. \(placed(far.near)) is right"
+                    case .over: "the bass note is the lowest of all. \(placed(far.near)) is right, not \(placed(far.keys))"
                     }
                 }()] }
             } else if mark == .wrong, let own = alone[note] {
@@ -1693,10 +1755,15 @@ final class Passage {
             // The head of a tied note stands there, and is not struck.
             let isTied = piece.notes.contains { $0.key == extra.key && $0.ties.contains { abs(sounds($0) - extra.after) * tick < reach } }
             all.append(Reason(note: nil, staff: extra.staff, tick: extra.tick, mark: .wrong, slips: [isSpare ? .extra : .wrong],
-                              info: [isSpare && isTied && extra.rest == nil ? "\(name) struck again: it is tied to the note before it" : isSpare ? "\(name) extra: \(extra.rest == nil ? "there is no note there" : "there is a rest there")" : "\(name) is not asked for here"], extra: extra))
+                              info: [isSpare && isTied && extra.rest == nil ? "\(name) struck again: it is tied to the note before it" : isSpare ? "\(name) extra: \(extra.rest == nil ? "there is no note there" : "there is a rest there")" : "\(name) is not asked for here"] + (chordal(extra).map { ["it belongs to \($0), and only the bass note is asked for here"] } ?? []), extra: extra))
         }
         return all
     }
+
+    /// The symbol to whose chord a wrong key belongs, where only the bass note is asked for.
+    func chordal(_ extra: Extra) -> String? { tapping?.chordal.last { Double($0.tick) <= max(0, extra.tick + reach / tick) }.flatMap { $0.keys.contains((extra.key % 12 + 12) % 12) ? $0.name : nil } }
+    /// So many of the wrong keys are such.
+    var chordals: Int { extras.count { chordal($0) != nil } }
 
     /// For the log, when it is over: what it was judged by, and each note that is not green with its reason.
     var account: String {
@@ -1726,12 +1793,14 @@ final class Passage {
         var cost: [String: (points: Double, count: Int)] = [:]
         for reason in reasons {
             let place = reason.slips.compactMap { slip -> String? in if case .far = slip { slip.words } else { nil } }.first
-            let word = reason.words == ["held into rest"] ? "held into rest" : place ?? (reason.mark == .wrong ? "wrong" : reason.words.first ?? ""), old = cost[word] ?? (0, 0)
+            let word = reason.extra.flatMap(chordal) != nil ? "of the chord" : reason.words == ["held into rest"] ? "held into rest" : place ?? (reason.mark == .wrong ? "wrong" : reason.words.first ?? ""), old = cost[word] ?? (0, 0)
             cost[word] = (old.points + (reason.mark == .wrong ? 1 : part), old.count + (reason.info.isEmpty ? 0 : 1))
         }
-        let names = ["wrong": ("wrong note", "wrong notes"), "held into rest": ("rest with a key in it", "rests with a key in them"), "short": ("note let go too soon", "notes let go too soon"),
+        let names = ["wrong": ("wrong note", "wrong notes"), "of the chord": ("note of the chord too many: only the bass note is asked for", "notes of the chords too many: only the bass notes are asked for"), "held into rest": ("rest with a key in it", "rests with a key in them"), "short": ("note let go too soon", "notes let go too soon"),
                      "long": ("note held too long", "notes held too long"), "not the nearest position": ("chord not in the nearest position", "chords not in the nearest position"), "with the bass, not against it": ("chord with the bass, not against it", "chords with the bass, not against it"),
                      "seventh not down": ("chord in which the seventh did not go down", "chords in which the seventh did not go down"), "shared note not kept": ("chord with a shared note moved", "chords with a shared note moved"), "not from the note named": ("first chord not from the note named", "first chords not from the note named"),
+                     "a seventh from the bass note before": ("bass note a seventh from the one before", "bass notes a seventh from the one before"), "over an octave from the bass note before": ("bass note more than an octave from the one before", "bass notes more than an octave from the one before"),
+                     "too high for the bass": ("bass note too high", "bass notes too high"), "not the lowest note": ("bass note that was not the lowest", "bass notes that were not the lowest"),
                      "pedal up early": ("note let go by the pedal too soon", "notes let go by the pedal too soon"), "pedal up late": ("note held too long by the pedal", "notes held too long by the pedal"),
                      "pedal down late": ("note that the pedal came too late for", "notes that the pedal came too late for"), "not together": ("note not together", "notes not together")]
         guard let most = cost.max(by: { ($0.value.points, $1.key) < ($1.value.points, $0.key) }), most.key != "" else { return nil }
@@ -1917,6 +1986,13 @@ final class Passage {
     @ObservationIgnored private var struck: [(time: Double, run: Int)?] = []
     /// What was struck in its place at any time, however often it was begun again.
     @ObservationIgnored private var everStruck: Set<Int> = []
+    /// How far its notes were struck one after the other, and by which key each one is known.
+    @ObservationIgnored private var order = InOrder([])
+    /// When a free left hand last struck one of its chords.
+    @ObservationIgnored private var stroke = -Double.infinity
+    @ObservationIgnored private var names: [Int] = []
+    /// All of them were: it can be ended.
+    private(set) var isThrough = false
     /// The last note that counted was struck with the key of one before it that may be left out: from this tick on those are still to come.
     @ObservationIgnored private var ahead: Int?
     /// Every place takes the same key, so that no key says where the hands are.
@@ -1942,7 +2018,7 @@ final class Passage {
             if now != bar { starts.insert(step) }
             bar = now
         }
-        let names = dues.map { isAnywhere($0) || $0.notes.contains(where: isLow) || isAfloat && tapping?.isAnywhere == true ? Follower.anywhere + $0.key % 12 : $0.key }
+        names = dues.map { isAnywhere($0) || $0.notes.contains(where: isLow) || isAfloat && tapping?.isAnywhere == true ? Follower.anywhere + $0.key % 12 : $0.key }
         (early, ahead) = ([], nil)
         // A free left hand plays any tones of its chord, as many as it likes: not one of them leads on.
         let free = dues.indices.filter { !dues[$0].tones.isEmpty }.map { ($0, Follower.Free(tones: dues[$0].tones, isLow: dues[$0].isLow, top: dues[$0].top)) }
@@ -1950,6 +2026,10 @@ final class Passage {
         hands = Follower(steps, names: names, sides: dues.map(\.staff), starts: starts, free: Dictionary(uniqueKeysWithValues: free), chords: chords)
         isBlind = steps.count > 1 && Set(steps.map { $0.map { names[$0] }.sorted() }).count == 1
         (struck, everStruck, over) = (Array(repeating: nil, count: steps.count), [], steps.isEmpty ? 0 : nil)
+        stroke = -.infinity
+        // Of a free left hand nobody asks for all tones: one of them will do where nothing else is struck.
+        order = InOrder(steps.map { step in let own = step.filter { dues[$0].tones.isEmpty }; return own.isEmpty ? [step[0]] : own })
+        isThrough = order.isThrough
     }
 
     /// As if it had not begun: it is counted off once more.
@@ -2038,6 +2118,7 @@ final class Passage {
         guard isScheduled, over == nil, var hands else { return nil }
         if spare != nil { (hasBegun, pressed) = (true, pressed + 1) }
         let now = Double(place), before = step > 0 ? Double(begin(dues[steps[step - 1][0]])) : now, names = [key, Follower.anywhere + key % 12]
+        hear(key, as: names, at: time)
         // The keys of an ornament and those beside its note, and grace notes. Their hand does not go on with them while a note of its own is still to come: the next ones may have the same keys.
         let strokes = ornaments.filter { isNear(key, $0) && lasts($0) }
         let busy = Set(strokes.map { dues[$0.due].staff } + graces.filter { $0.key == key && isNext($0.start) }.map(\.staff))
@@ -2115,6 +2196,19 @@ final class Passage {
         if again != nil || !strokes.isEmpty && !isBegun { early.formUnion(new.filter { dues[$0].key == key && !strokes.map(\.due).contains($0) }) }
         for index in new { log.notice("hit \(self.dues[index].key) \(self.place(index), privacy: .public), no beat") }
         return isBlind ? nil : .right
+    }
+
+    /// Whether all of it was played now, which opens its end.
+    private func hear(_ key: Int, as names: [Int], at time: Double) {
+        var isStroke = false
+        order.hear { dues[$0].staff } isIt: { note in
+            guard !dues[note].tones.isEmpty else { return names.contains(self.names[note]) }
+            // The keys of one chord are one stroke, and not the strokes after it as well.
+            isStroke = time - stroke > 0.1 && key < dues[note].top && dues.contains { $0.on == dues[note].on && $0.tones.contains(key % 12) }
+            return isStroke
+        }
+        if isStroke { stroke = time }
+        if order.isThrough, !isThrough { isThrough = true }
     }
 
     /// A key in the search for what was heard. Nobody has to say that it is found.
@@ -2594,8 +2688,8 @@ struct Follower {
     struct Free { let tones: Set<Int>, isLow: Bool, top: Int }
     /// From this step on all keys below `top` with one of the tones `fits` belong to one chord.
     struct Chord { let from: Int, fits: Set<Int>, top: Int }
-    /// What a free left hand struck of a chord: the lowest and the highest key, and when it struck the last one. `bound`: it went on to this chord with a key that belongs to the one before, too,
-    /// whose highest key this was. `lost`: what it left out of the chords before.
+    /// What a free left hand struck of a chord: the lowest and the highest key, and when it struck the last one. `bound`: it went on to this chord from a whole one, whose highest key this was.
+    /// `lost`: what it left out of the chords before.
     private struct Left { var low = Int.max, high = Int.min, time = -Double.infinity, bound: Int?, lost = 0 }
     /// Keys so many seconds apart are one chord.
     private static let together = 0.05
@@ -2647,7 +2741,9 @@ struct Follower {
             var worth = worth, hand = hand
             let left = left.filter { $0 != due }
             if isMore || due.map({ free[$0] != nil }) == true {
-                (hand.low, hand.high, hand.time) = (min(hand.low, keys[0]), max(hand.high, keys[0]), time)
+                // A bass note that comes by itself, below all that is there, begins its chord: those keys belonged to the chord before, too.
+                let begins = time - hand.time > Self.together && due.map { free[$0]?.isLow == true } == true
+                (hand.low, hand.high, hand.time) = (min(hand.low, keys[0]), begins ? keys[0] : max(hand.high, keys[0]), time)
                 // The bass and another tone are there, not above all that was struck before: a new chord began.
                 if let bound = hand.bound, hand.low <= bound, !isOpen(left) { (worth, hand.bound) = (worth + 1, nil) }
             }
@@ -2678,7 +2774,7 @@ struct Follower {
                         // What is struck together is one chord. A tone that this one lacks does not lead on, and of those that belong to both only a bass note does before this one is complete.
                         let lacks = isOpen(place.left)
                         if time - place.hand.time <= Self.together || own != nil || fits && lacks && found.map({ free[$0]!.isLow }) != true { gain = 0 }
-                        if fits, gain > 0, !lacks { hand.bound = place.hand.high }
+                        if gain > 0, !lacks { hand.bound = place.hand.high }
                     }
                     offer(next, place.worth + gain, isSame ? steps[next] + place.left.filter { free[$0] != nil } : all(next), found, place.last, hand: hand, isMore: found == nil)
                     if found != nil { break }

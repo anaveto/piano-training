@@ -42,7 +42,7 @@ struct LearningView: OpenPage {
         .onPaper()
         .navigationTitle("Learn it step by step")
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(item: $turn.part) { Same(SightReadingView(player, statistics, course, settings, waiting: false, part: $0)) }
+        .navigationDestination(item: $turn.part) { Same(SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal, part: $0)) }
         .modifier(ReturnCount(work: id, isPlayed: turn.part != nil))
         .sheet(isPresented: $changes) { SectionsView(id: id) }
         .onAppear { turn.finish(settings) }

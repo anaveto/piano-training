@@ -71,10 +71,11 @@ import Testing
         #expect(signs == [false: [true], true: [false]])
     }
 
-    @Test func thePedalStartsItAtOnce() throws {
-        let practice = session().practice
+    /// "every session starts paused and you press the middle pedal to start a session": the pedal on the card opens it, and it waits for the next one; where nothing is to wait for the pedal it runs.
+    @Test(arguments: [true, false]) func thePedalOpensItPaused(_ waits: Bool) throws {
+        let practice = session { $0.waitForPedal = waits }.practice
         try card(practice).pedal()
-        #expect(practice.stage == .training && !practice.waits)
+        #expect(practice.stage == .training && practice.waits == waits)
     }
 
     enum Over: CaseIterable { case keyboard, settings, background }

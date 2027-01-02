@@ -324,8 +324,8 @@ final class Practice {
     /// Only a new session waits for the pedal: what follows in one comes as the next exercise of a training does.
     var asksPedal: Bool { settings.waitForPedal && !(blocks.count > 1 && block?.goesOn == true) }
 
-    /// The card was seen: the training stands there, and begins with the pedal unless this has `started` it on the card.
-    func begin(started: Bool = false) {
+    /// The card was seen: the training stands there, and begins with the pedal. "every session starts paused and you press the middle pedal to start a session": also where the pedal has opened it.
+    func begin() {
         guard stage == .card, let block, let course = courses[block.subject] else { return }
         part = block.piece.flatMap { PieceTurns.shared.part(of: $0, settings) }
         if let step = block.piece {
@@ -333,7 +333,7 @@ final class Practice {
             Pieces.shared.stepped = nil
             stood = (Pieces.shared[step.id]?.plays ?? [:], PieceTurns.shared.turns[step.id])
         }
-        waits = asksPedal && !started
+        waits = asksPedal
         course.adopt(settings)
         course.focus(on: block.piece == nil ? block.part : nil)
         course.turnTo = { [weak self] in self?.turn(to: $0) ?? false }

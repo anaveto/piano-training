@@ -63,8 +63,8 @@ import Testing
         #expect(["~tune", "~yours"].contains { own.level(named: $0) ?? 0 > 1 })
     }
 
-    /// Only after a mistake of today: on the next day, and where it was clean today and is taken up again, the first steps are the large ones.
-    @Test func inLargeStepsOnTheNextDay() throws {
+    /// What was clean today and is taken up again goes on in the large steps.
+    @Test func inLargeStepsWhereItWasClean() throws {
         let speeds = Speeds(isKept: false), push = Settings().push
         speeds.today = { 100 }
         func step(_ verdict: [Climb.Turn]) throws -> Int {

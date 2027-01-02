@@ -56,8 +56,42 @@ import Testing
         try await app.close()
     }
 
-    /// Done ends a round in free tempo, and the beat follows; Skip brings another exercise.
-    @Test func doneAndSkip() async throws {
+    private func isOff(_ app: Visit, _ button: String) -> Bool { app.one(button, .button)?.traits.contains(.notEnabled) == true }
+
+    /// "the button should also be disabled until you've played it through": until then the pedal pauses a round in free tempo and goes on with it; after the last note it ends the round, and the beat follows.
+    @Test func aFreeRoundEndsOnceItWasPlayed() async throws {
+        Drawn.step("silent")
+        Made.begin()
+        var piece = Made.piece(2, hasLeft: false)
+        piece.excerpts = [Excerpt(id: piece.id + "/1", bars: 0..<2)]
+        Pieces.shared.save(piece)
+        let keys = piece.sheet.bars.flatMap { $0.voices[0].events.flatMap(\.pitches).map(\.key) }
+        try #require(keys.count == 8)
+        let app = try await Visit()
+        try await app.scroll(to: "Learn a piece", .button)
+        try await app.tap("Learn a piece")
+        try await app.tap("Start")
+        try await app.see("Begin")
+        Drawn.step("pedal")
+        try await app.wait(15, "Done") { app.one("Done", .button)?.isHittable == true }
+        #expect(isOff(app, "Done"))
+        try await app.strike(keys.dropLast().map { [$0] })
+        Drawn.step("pedal")
+        try await app.see("Continue")
+        Drawn.step("pedal")
+        try await app.see("Pause")
+        #expect(isOff(app, "Done"))
+        try await app.strike([[keys[7]]])
+        try await app.wait(5, "all was played") { app.one("Done", .button) != nil && !isOff(app, "Done") }
+        app.isClear()
+        Drawn.step("pedal")
+        try await app.gone("Done")
+        #expect(app.says("Free tempo: ") && app.one("Pause") != nil)
+        try await app.close()
+    }
+
+    /// "there are skip buttons anyway": Skip brings another exercise where Done is still grey.
+    @Test func skipBringsAnother() async throws {
         Drawn.step("silent")
         let app = try await Visit(#"{"waitForPedal":false}"#)
         func name() -> String? { app.all.compactMap(\.label).first { $0.contains("Free tempo, round 1") }?.components(separatedBy: "\n")[0] }
@@ -65,12 +99,9 @@ import Testing
         try await app.tap("Start")
         try await app.wait(15, "Done") { app.one("Done", .button)?.isHittable == true }
         let first = try #require(name())
-        try await app.tap("Done")
-        try await app.gone("Done")
-        #expect(app.says("Free tempo: "))
+        #expect(isOff(app, "Done"))
         try await app.tap("Skip")
-        try await app.wait(15, "another exercise") { app.one("Done", .button)?.isHittable == true }
-        #expect(try #require(name()) != first)
+        try await app.wait(15, "another exercise") { name().map { $0 != first } == true && app.one("Done", .button)?.isHittable == true }
         try await app.close()
     }
 

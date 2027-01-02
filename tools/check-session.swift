@@ -1758,7 +1758,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         found.run.reader.stop()
         start()
         found = play(subject, first, upTo: 70)
-        tell("\(subject.rawValue), fails above 70", found, found.way == "f 60+ 80- f f f f 60+ 70+")
+        tell("\(subject.rawValue), fails above 70", found, found.way == "f 60+ 80- f f f f 60+")
         found.run.reader.stop()
         start()
         found = play(subject, first, upTo: 0, pauses: true)
@@ -2574,7 +2574,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     func name(_ practice: Practice) -> String { practice.stage == .done ? "the end" : practice.block.map { "\($0.subject.rawValue).\($0.part ?? "") \($0.kind)" } ?? "none" }
     /// Left after some seconds, or worked until it ends by itself.
     func work(_ practice: Practice, isSkipped: Bool) {
-        practice.begin(started: true); practice.practise()
+        practice.begin(); practice.practise()
         for _ in 0..<200 where isSkipped || !practice.isOver() { Clock.now += isSkipped ? 0.02 : 20; practice.practise() }
         practice.finish(share: nil)
     }
@@ -2596,14 +2596,14 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     }
     do {
         let (practice, courses) = begun([.chords], checkUp: true), first = practice.block!
-        practice.begin(started: true); courses[.chords]!.begin()
+        practice.begin(); courses[.chords]!.begin()
         let isPlacing = courses[.chords]!.isPlacing; practice.finish(share: nil)
         expect("a check-up that is skipped: then \(name(practice)), off today \(practice.without.map(\.rawValue))", first.kind == .checkUp && isPlacing && !courses[.chords]!.awaitsPlacement && practice.block?.subject == .chords && practice.block?.kind == .area && practice.without.isEmpty)
         practice.leave(Settings())
     }
     do {
         let (practice, courses) = begun([.chords, .theory], checkUp: true), first = practice.block!.subject
-        practice.begin(started: true); courses[first]!.begin(); practice.leaveOut(); practice.finish(share: nil)
+        practice.begin(); courses[first]!.begin(); practice.leaveOut(); practice.finish(share: nil)
         expect("“Not today” at a check-up: it stays for another day, then \(name(practice))", courses[first]!.awaitsPlacement && practice.without == [first] && practice.block?.subject != first)
         practice.leave(Settings())
     }

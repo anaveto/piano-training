@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); TREE = os.path.dirname(HERE)
 XCODE = "/Applications/Xcode-27.2.0.app/Contents/Developer"
 CHAIN = XCODE + "/Toolchains/XcodeDefault.xctoolchain/usr"; PLATFORM = XCODE + "/Platforms/MacOSX.platform/Developer"
 ENV = dict(os.environ, DEVELOPER_DIR=XCODE)
+LONG = 20   # seconds
 system, base = ctypes.CDLL(None), (ctypes.c_uint32 * 2)(); system.mach_timebase_info(ctypes.byref(base))
 
 
@@ -146,12 +147,17 @@ def apart(names):
     return [own for own in (made, [n for n in names if n not in made]) if own]
 
 
-def groups(names, seconds, count):
-    """The longest ones, as the last run measured them, begin first, each in the group that has the least until then."""
-    if len(both := apart(names)) > 1: return both[:1] + groups(both[1], seconds, count)
+def groups(names, seconds, count, text=""):
+    """The longest ones, as the last run measured them, begin first, each in the group that has the least until then. A suite of more than LONG seconds is asked for test by test: one of 557 stayed alone when all others had ended (2 January 2027)."""
+    if len(both := apart(names)) > 1: return both[:1] + groups(both[1], seconds, count, text)
+    parts = {name: [f"{name}/{test}" for test in tests(name, text)] if text and "/" not in name and seconds.get(name, 0) > LONG else [] for name in names}
+    # Measured by suites alone, as before 2 January, it stays whole: nothing tells its long tests from the short ones.
+    names = [part for name in names for part in (parts[name] if any(one in seconds for one in parts[name]) else [name])]
+    # A new test of a suite that is known takes as long as one of the others.
+    def time(name): suite = name.split("/")[0]; return seconds.get(name, seconds.get(suite, 0) / max(1, len(parts.get(suite, []))))
     out = [[0.0, []] for _ in range(max(1, min(count, len(names))))]
-    for name in sorted(names, key=lambda n: (-seconds.get(n.split("/")[0], 0), n)):
-        own = min(out, key=lambda g: g[0]); own[0] += seconds.get(name.split("/")[0], 0) + 0.1; own[1].append(name)
+    for name in sorted(names, key=lambda n: (-time(n), n)):
+        own = min(out, key=lambda g: g[0]); own[0] += time(name) + 0.1; own[1].append(name)
     return [own for _, own in out if own]
 
 
@@ -171,8 +177,8 @@ def plain(said):
 
 
 def read(text):
-    """Of what the runner said: each failure once with what stands beside it, how many passed and failed, the seconds of each suite, and the tests that began and never ended."""
-    lines = plain(text).splitlines(); told, passed, failed, seconds, open_ = [], 0, set(), {}, []
+    """Of what the runner said: each failure once with what stands beside it, how many passed and failed, the seconds of each suite and of each of its tests, and the tests that began and never ended."""
+    lines = plain(text).splitlines(); told, passed, failed, seconds, open_, suite = [], 0, set(), {}, [], None
     for n, l in enumerate(lines):
         if re.search(r"✘ Test .*(recorded an issue|Caught error)|Fatal error|error:", l):
             own = [l[max(0, l.find("✘")):][:330]] + ["    " + m[2:400].strip() for m in lines[n + 1:n + 4] if m.startswith("↳ ") and not m.startswith("↳  ") and "→ false" not in m and "///" not in m]
@@ -184,6 +190,9 @@ def read(text):
             if m[2] in open_: open_.remove(m[2])
             if m[1] == "✔": passed += 1
             else: failed.add(m[2])
+            # One that is named by a sentence is not asked for by it: it goes with what is left of its suite.
+            if suite and (took := re.search(r"after ([\d.]+) seconds", l)) and (own := re.match(r"(\w+)\(", m[2])): seconds[f"{suite}/{own[1]}"] = float(took[1])
+        if m := re.search(r"◇ Suite (\w+) started", l): suite = m[1]
         if m := re.search(r"Suite (\w+) .*after ([\d.]+) seconds", l): seconds[m[1]] = float(m[2])
     return told, passed, failed, seconds, open_
 
@@ -250,13 +259,16 @@ def main():
                     ends.append((None, "✘ Not run after three that hang: " + " ".join(left))); own = [name for name in own if name not in left]
         return said, ends, 1
 
-    passed, failed, bad = 0, set(), False; ways = list(enumerate(groups(wanted, seconds, int(os.environ.get("AT_ONCE", "4"))), 1))
+    passed, failed, bad = 0, set(), False; ways = list(enumerate(groups(wanted, seconds, int(os.environ.get("AT_ONCE", "4")), text), 1))
     with concurrent.futures.ThreadPoolExecutor(len(ways)) as pool:
         for said, ends, code in pool.map(lambda way: follow(*way), ways):
             told, good, wrong, took, _ = read(said)
             for lines in told[:60]: print(*lines, sep="\n")
             for test, line in ends: print(line); failed |= {test} - {None}
-            passed += good; failed |= wrong; new.update((n, t) for n, t in took.items() if n in wanted); bad |= code != 0 or bool(ends)
+            # The parts of a suite that ran in several programs are one.
+            for n, t in took.items():
+                if n.split("/")[0] in wanted: new[n] = new.get(n, 0) + t
+            passed += good; failed |= wrong; bad |= code != 0 or bool(ends)
     # Of some tests of a suite the time says nothing of all; and another run may have written since.
     open(f"{kept}.{os.getpid()}", "w").writelines(f"{n} {t}\n" for n, t in sorted({**known(kept), **new}.items())); os.replace(f"{kept}.{os.getpid()}", kept)
     print(f"{passed} passed, {len(failed)} failed; built in {built - began:.0f} s, run in {time.time() - built:.0f} s")
