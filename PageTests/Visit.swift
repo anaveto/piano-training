@@ -215,8 +215,8 @@ private struct Acts: ViewModifier {
         func button() -> CGRect? {
             guard let it = one(row, .button, begins: true) ?? one(row, begins: true) else { return nil }
             return it.traits.contains(.button) ? drawn.views(UIButton.self).map { $0.convert($0.bounds, to: drawn.window) }.first { it.frame.contains(CGPoint(x: $0.midX, y: $0.midY)) }
-                // At the end of the row, or under a long explanation.
-                : all.filter { $0.traits.contains(.button) && $0.frame.midY > it.frame.minY }.map(\.frame).min { $0.minY < $1.minY }
+                // At the end of the row, or under a long explanation. What lies behind the settings is there, too, and a finger does not reach it.
+                : all.filter { $0.traits.contains(.button) && $0.isHittable && $0.frame.midY > it.frame.minY }.map(\.frame).min { $0.minY < $1.minY }
         }
         // The menu of a row that is a button itself comes after its name, on a full Mac a second and more.
         if one(row, .button, begins: true) != nil { guard try await wait(5, "\(row) has no menu", place, until: { button() != nil }) else { return } }
