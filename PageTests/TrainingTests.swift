@@ -182,6 +182,47 @@ import Vision
         try await app.close()
     }
 
+    /// What the app works until the next picture goes to the screen, in seconds of its own processor: a busy Mac makes that no longer.
+    private func untilDrawn(_ act: () -> Void) async -> Double {
+        func work() -> Double { Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)) / 1e9 }
+        let start = work()
+        act()
+        return await withCheckedContinuation { done in
+            // After the last one of the system, which hands the picture over.
+            let observer = CFRunLoopObserverCreateWithHandler(nil, CFRunLoopActivity.beforeWaiting.rawValue, false, .max) { _, _ in done.resume(returning: work() - start) }
+            CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
+        }
+    }
+
+    /// "what you play should be shown instantly (red if wrong, green if correct)": the next picture has it, and what is counted does not keep that one waiting.
+    @Test(arguments: [Subject.rapid, .notes], [false, true]) func whatIsPlayedIsShownInstantly(_ subject: Subject, _ isAutomatic: Bool) async throws {
+        let log = Told(), own = #""waitForPedal":false,"firstWait":0,"showAnswer":true,"repeatCorrect":false,"heard":{"limited":true,"kinds":[],"showNew":false},"showNew":false,"rapid":{"answer":10}"#
+        let app: Visit
+        if isAutomatic {
+            let others = Subject.allCases.filter { $0 != subject }.map { #""\#($0.rawValue)""# }.joined(separator: ",")
+            app = try await Visit("{\(own),\"practiceWithout\":[\(others)]}")
+            try await app.tap("Automatic practice")
+            try await app.tap("Begin now")
+        } else { app = try await open(subject, "{\(own)}") }
+        func asked() -> [Int] { log.lines.compactMap { $0.firstMatch(of: #/(?:heard|sound) \[?([0-9]+)\]? /#).flatMap { Int($0.1) } } }
+        func key(_ key: Int, _ down: Bool) { Drawn.midi.onKey?(key, down, SightReader.now, 64) }
+        var times: [Mark: [Double]] = [:]
+        for round in 0..<8 {
+            let count = asked().count, mark = round % 2 == 0 ? Mark.wrong : .right
+            try await app.wait(20, "no question \(round)") { asked().count > (round == 0 ? 0 : count - 1) }
+            try await Task.sleep(for: .seconds(1.2))   // fixed wait: nothing else is under way when the key comes
+            let note = try #require(asked().last), struck = mark == .right ? note : note + 1
+            times[mark, default: []].append(await untilDrawn { key(struck, true) })
+            #expect(app.points(mark, on: "Sheet music") > 0, "\(struck) for \(note)")
+            try await Task.sleep(for: .seconds(0.15))   // fixed wait: a finger holds the key
+            key(struck, false)
+            try await Task.sleep(for: .seconds(1))   // fixed wait: what follows begins
+        }
+        for (mark, all) in times { print("SHOWN \(subject.rawValue) \(isAutomatic ? "automatic" : "by hand") \(mark): \(all.map { Int(1000 * $0) }) ms") }
+        fflush(stdout)
+        try await app.close()
+    }
+
     /// The switch on the page of the training: with it off the metronome, the count-off and the strictness stand there; it stays as it is set.
     @Test func freeTempoIsSwitched() async throws {
         let app = try await Visit()
