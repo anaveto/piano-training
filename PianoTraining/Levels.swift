@@ -523,9 +523,11 @@ struct Swaps {
             next = all.firstIndex(of: own).flatMap { at in said.level == .easy ? all[(at + 1)...].first : all[..<at].last }
         // Steps are chosen, not single passages or kinds of mistakes.
         case .fingers, .mistakes: (own, next) = (course.part(of: item), next.map(course.part))
-        case .notes where item.hasPrefix("x"):
-            more += said.level == .easy ? 1 : -1
-            return nil
+        // Which other kinds come is chosen: several notes get one more or one less, and where no note is harder alone, two of the chosen ones follow each other.
+        case .notes where Int(item) == nil || next.map { Int($0) == nil } == true:
+            let old = Int(item) == nil ? Int(String(item.reversed().prefix { $0.isNumber }.reversed())) ?? 1 : 1, new = min(item.hasPrefix("r:") ? 8 : .max, max(1, old + (said.level == .easy ? 1 : -1)))
+            (more, places, left) = (more + new - old, [:], [])
+            return new == old || new == 1 ? nil : (Int(item) == nil ? String(item.prefix(item.count - "\(old)".count)) : "x") + "\(new)"
         default: break
         }
         put(next, for: own, said.level)

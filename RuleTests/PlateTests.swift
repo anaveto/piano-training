@@ -40,6 +40,12 @@ import Testing
         }
     }
 
+    /// The stem of a chord that goes through the whole staff is none of them: the bars were told by their notes then, and the indicator stood still at it.
+    @Test(arguments: ["D4+F#4+A4", "G4+B4+G5", "C4+G4+E5"]) func aStemIsNoBarLine(_ chord: String) throws {
+        let line = PlateLine(plate: try Plate(sheet([(0, "D4:2 \(chord):2 | \(chord):2 \(chord):2 | \(chord):2. r:4")])), number: 0)
+        #expect(line.bars == 0..<3 && line.line.edges.count == 3, "\(line.line.edges)")
+    }
+
     /// The signs of a bar stand in it, those of its neighbours do not.
     @Test(arguments: 0..<6) func eachNoteStandsInItsBar(_ bar: Int) {
         let line = bar < 4 ? top : below, inside = line.line.glyphs.filter { $0.note >= 0 && line.span(bar).contains(Double($0.x)) }

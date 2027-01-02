@@ -113,6 +113,11 @@ In every training in which the app plays what is to be answered, a sign at the t
 
 The app plays something, and the player plays it back, in every key. The staff shows only what was played, each note green or red, never what is asked. At the very beginning the first note stands there, until the first answer of a kind was right; a setting shows it always or never. The speaker button plays it again.
 
+- **After a right answer** the next question comes half a second after the last key was let go; that pause is a setting.
+- **After a wrong one** the same question sounds again, for a second try. After a second wrong one the answer stands on the staff and sounds, and the player has two seconds to play it; then the next question comes in the same way. Only the first answer counts. A key that is played while the question sounds again belongs to that question, never to the next one; and where the answer that stood there was not played, a key in the first quarter of a second of the next question counts for nothing, as nobody can answer so soon. The same holds in the other trainings with questions.
+
+What it asks:
+
 - one note, or several in a row;
 - several notes at once: rows of thirds, sixths and octaves, notes and chords mixed in one hand, both hands, and one, two and four bars of real pieces;
 - higher, lower or the same;
@@ -137,15 +142,26 @@ Here and in the other trainings with questions, "I don't know" shows the answer 
 
 ### Rapid fire by ear
 
-As many questions as a few minutes can hold. A note sounds for 0.1 seconds and is played at once; in the moment in which the right key is lifted, the next one sounds. It stands beside the other trainings by ear, which take their time.
+As many questions as a few minutes can hold. A note sounds for 0.1 seconds and is played at once; half a second after the right key was let go the next one sounds. It stands beside the other trainings by ear, which take their time.
 
-- **The time:** 2 seconds from the end of the sound. Wrong or too late: the question sounds once more, with another 2 seconds. After the second miss the answer stands on the staff and sounds, and the player plays it, without a limit. Both times and the minutes of a round, 5 at first, are settings.
-- **What is right:** the very keys that sounded, those of a chord down together. Keys within a tenth of a second are struck as one: one more key then makes it another chord. After a wrong answer the staff shows which keys were right and which wrong. On a keyboard with fewer than 49 keys any octave is right.
+- **The time:** 2 seconds from the end of the sound. Wrong or too late: the question sounds once more, with another 2 seconds. After the second miss the answer stands on the staff and sounds, and there are 2 seconds to play it. These times, the pause before the next question and the minutes of a round, 5 at first, are settings. Where no key was struck in two questions in a row, the shown answer waits.
+- **What is right:** the very keys that sounded, those of a chord down together. Keys within a tenth of a second are struck as one: one more key then makes it another chord. Each key stands on the staff as it goes down, green or red, in every try. On a keyboard with fewer than 49 keys any octave is right.
 - **The order:** C4 to G4, the other white keys up to C5, the black ones, then the octaves from C3 to B5. After them two notes at once, chords of three, four and more notes, and between these the farthest octaves. A new one comes when all but one of those at work were right three times. A chord lies on white keys around C4 at first, and after two right answers anywhere.
 - **How hard:** so that 80 to 90% are right, by hand as in Automatic practice, with the same setting. Only the first answer counts.
 - **The end:** the page says how many questions there were and how many were right at once; the button begins another round. In Automatic practice something else follows.
 
 There is no check-up, and the page tells nothing of a question before its answer.
+
+### Which question comes next
+
+In every training with questions no row of them can be played from memory:
+
+- never one of the last two, so that any three in a row are three different ones;
+- no two and no three in an order in which they came lately: from eight items at work on not within about twenty questions, from twelve on not within sixty. Longer groups hold these, and stay away with them. Five items have only twenty orders of two; there the one that was longest away comes;
+- a missed one comes back after two or three others, by chance and not in a fixed turn: of 100 questions 40 go to what was missed, 20 while too much goes wrong, and after twelve questions more than its distance it comes in any case, later where more than three are missed;
+- where too much goes wrong, the firm ones come more often, but all that were right once take part, not only the firmest one or two.
+
+The second try and the shown answer belong to their question. `Mixing.swift` holds the rule, `MixingTests` the long runs in which one or three items always go wrong.
 
 ### Playing by ear
 
@@ -275,7 +291,7 @@ Exercises for the hands, in every key. [How it judges](how-it-judges.md#scales-a
 - **Beat:** with the metronome, or in free tempo, until the player presses Done. 1 to 9 notes to a beat, dotted, swung or repeated.
 - **Touch:** each hand with a touch and a loudness of its own.
 - **From your own music:** some bars of a page in a photo, of one of your pieces, or written by hand become an exercise in every key. Only the chosen bars are read and corrected, and no piece is added. (Photos need the photo reader; see [Build](../README.md#build).)
-- **In real pieces:** bars of real pieces that have the pattern, easy ones first, harder ones as they go well. In the automatic mode they come right after an exercise that is fast enough; by hand, in place of the exercises. They need a file for Sight reading and one of their own; see [music-files.md](music-files.md).
+- **In real pieces:** bars of real pieces that have the pattern, easy ones first, harder ones as they go well. In the automatic mode they come right after an exercise that is fast enough; by hand, in place of the exercises. Like the extracts of Sight reading, bars that were below the range that is aimed at stay, in free tempo and in time in turn, until enough of them is right. They need a file for Sight reading and one of their own; see [music-files.md](music-files.md).
 
 In the automatic mode one key a day has its scale, chords and arpeggios, by the levels of a piano syllabus; see [Key of the day](automatic-practice.md#what-comes-next). Of the other groups a new exercise begins in one key, and the next key comes once that one goes; see [Automatic practice](automatic-practice.md#what-has-to-be-perfect). Perfect at 120 in quarter notes, an exercise rests and comes back in eighth and later in sixteenth notes; see [Shorter notes](automatic-practice.md#shorter-notes). The tempo follows how well it goes, and the groups (octaves, double notes, fingers, leaps, left hand) take turns from day to day.
 

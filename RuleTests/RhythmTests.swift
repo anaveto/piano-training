@@ -208,6 +208,27 @@ import Testing
         }
     }
 
+    /// Learned on three days, and today one slip: the tempo stays, and the same bars come again. Once they are clean at that tempo there are others.
+    @Test(arguments: [false, true]) func barsStayUntilTheyAreClean(_ isClean: Bool) throws {
+        let item = "syncopes:1", id = Course.id(rhythm: item), skill = try #require(Skill.named["syncopes"]), settings = Settings()
+        let bars = Rhythm.exercise(skill, with: [], in: skill.metres, bars: 4, .left, on: .tap, key: MusicKey(rawValue: 7), tempo: 60, seed: 5)
+        let goal = Course(.rhythm, settings, scratch.appending(path: UUID().uuidString)).goal(rhythm: item)
+        UserDefaults.standard.set(try JSONSerialization.data(withJSONObject: ["\(id):0": ["tempo": goal, "day": 3, "isOver": true, "goals": 3] as [String: Any]]), forKey: "lastSpeeds")
+        UserDefaults.standard.set(try JSONSerialization.data(withJSONObject: [id: ["turns": [Int](), "isDone": true, "due": 5, "gap": 2, "atGoal": 3] as [String: Any]]), forKey: "records")
+        Speeds.shared = Speeds()
+        let course = Course(.rhythm, settings, scratch.appending(path: UUID().uuidString))
+        (Speeds.shared.today, course.today) = ({ 5 }, { 5 })
+        Speeds.shared.keep(bars, of: item)
+        try #require(course.step(rhythm: item) == nil)
+        var climb = try #require(course.climb(rhythm: item))
+        for _ in 0..<40 where !climb.isOver { _ = climb.count(climb.free != nil ? .free : isClean ? .clean : .mistake, settings.push, isLate: true) }
+        try #require(climb.isOver && climb.isLearned == isClean)
+        _ = Speeds.shared.keep(climb, of: id, clean: isClean ? goal : nil)
+        course.climbed(rhythm: item, climb)
+        #expect(Speeds.shared.records[id]?.isDone == true)
+        #expect((Speeds.shared.bars[item] == bars) != isClean)
+    }
+
     /// What an older version kept: bars that are worked go on until they are learned; what was learned, or taken by the check-up, does not begin at beat 1; what was begun and has no bars does, at its tempo.
     @Test func whatWasBegunStays() throws {
         let skill = try #require(Skill.named["syncopes"]), old = Rhythm.exercise(skill, with: [], in: skill.metres, bars: 4, .left, on: .tap, key: MusicKey(rawValue: 7), tempo: 60, seed: 5)

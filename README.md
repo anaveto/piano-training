@@ -29,7 +29,7 @@ This page describes version 39 (January 2027). The results in the pictures are m
 **Listening**
 
 - **Notes and chords by ear.** The app plays notes, intervals, chords, scales, bass lines, progressions or bars of real pieces, and you find them.
-- **Rapid fire by ear.** Five minutes of notes a tenth of a second long, answered at once: lift the right key, and the next one sounds. From C4–G4 to all keys and to chords.
+- **Rapid fire by ear.** Five minutes of notes a tenth of a second long, answered at once: half a second after you let go of the right key the next one sounds. From C4–G4 to all keys and to chords.
 - **Playing by ear.** The app plays a phrase of a tune, and you find it, at your own pace or in time. Later come whole tunes, with your own bass and chords.
 - **Transposing by ear.** You hear something in one key and play it in another.
 - **Finding mistakes.** You find the mistake in what you hear.

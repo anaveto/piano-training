@@ -603,7 +603,7 @@ struct Question {
             }
             (given, hand) = (isGiven ? [answer[0]] : [], kind == .bass ? 1 : 0)
             // A ninth is not among the notes that sound; who adds it is right.
-            func plain(_ name: String) -> String { name.replacingOccurrences(of: "7♭9", with: "7") }
+            func plain(_ name: String) -> String { name.replacing("7♭9", with: "7") }
             if kind == .progression { may = progression.chords.map { Voicing.tensions($0, in: key) } }
             names = progression.chords.map { plain($0.text) }
             says = (progression.name.map { "\($0): " } ?? "") + progression.chords.map { plain($0.symbol(in: key)) }.joined(separator: " – ")
