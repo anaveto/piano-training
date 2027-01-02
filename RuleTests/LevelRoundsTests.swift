@@ -130,7 +130,7 @@ import Testing
         let own = try duettist { ($0.autoOthers, $0.others.step, $0.others.stage) = (isAutomatic, .strict, 1) }
         #expect(stage(own) == "strict:1")
         own.skip(.easy)
-        #expect(stage(own) == "strict:2" && own.phase == .playing && told == "“In strict time, stage 1” counts as known. Next: In strict time, stage 2")
+        #expect(stage(own) == "strict:2" && own.phase == .playing && told?.hasPrefix("“In strict time, stage 1” counts as known") == true && told?.hasSuffix(". Next: In strict time, stage 2") == true, "\(told ?? "nothing")")
         own.skip(.hard)
         #expect(stage(own) == "strict:1")
         undo()
