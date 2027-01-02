@@ -30,6 +30,14 @@ final class Web: URLProtocol {
     override func stopLoading() {}
 }
 
+extension Visit {
+    /// The page of the web is loaded and was drawn: before that it takes no touch, and on a full Mac the first one was lost.
+    func site(_ seconds: Double, _ what: String, _ place: SourceLocation = #_sourceLocation, _ page: () -> WKWebView?) async throws {
+        guard try await wait(seconds, what, place, until: { page().map { $0.estimatedProgress == 1 && !$0.isLoading && $0.url == Web.page } ?? false }) else { return }
+        _ = try await page()?.callAsyncJavaScript("await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))", contentWorld: .defaultClient)
+    }
+}
+
 extension URLSessionConfiguration {
     /// Under this name lies the app's own one once they have changed places.
     @objc fileprivate class var answered: URLSessionConfiguration { let own = answered; own.protocolClasses = [Web.self]; return own }

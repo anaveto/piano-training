@@ -133,14 +133,10 @@ import WebKit
         Web.page = try await served.address("/")
         let app = try await open()
         try await finder(app, "Mutopia")
-        try await app.wait(10, "the page of the web") { app.drawn.views(WKWebView.self).first.map { $0.estimatedProgress == 1 && !$0.isLoading && $0.url == Web.page } ?? false }
+        try await app.site(10, "the page of the web") { app.drawn.views(WKWebView.self).first }
         #expect(Web.asked.first?.host()?.contains("mutopia") == true)
         let page = try #require(app.drawn.views(WKWebView.self).first), frame = page.convert(page.bounds, to: app.drawn.window)
-        // A second tap on a link stops what the first one loads.
-        for _ in 0..<3 {
-            try await app.touch(CGPoint(x: frame.midX, y: frame.midY))
-            if try await Patience.wait(5, until: { app.one("Choose") != nil }) { break }
-        }
+        try await app.touch(CGPoint(x: frame.midX, y: frame.midY))
         try await app.see("Choose")
         try await app.tap("Done")
         #expect(Originals.shared.all.first?.kind == .pages && Originals.shared.all.first?.count == 3)

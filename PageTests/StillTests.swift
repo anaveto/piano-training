@@ -3,27 +3,33 @@ import SwiftUI
 import Testing
 @testable import PianoTraining
 
-/// How long the main thread did not answer, as the app itself asks it (`Watch.beat`), but in the time that its processor worked: a busy Mac makes that no longer.
+/// How much the main thread did before it answered again, as the app itself asks it (`Watch.beat`). Counted are its instructions: the same work took the processor 272 ms or 425 on a full Mac, and 7 % more of them at most.
 @MainActor final class Standstill {
-    private final class Asked: @unchecked Sendable {
-        let main = pthread_mach_thread_np(pthread_self()), lock = NSLock()
-        var sent: (work: Double, clock: Double)?, longest = (work: 0.0, clock: 0.0), isOver = false, busy = ProcessInfo.processInfo.systemUptime
-        /// Seconds that the main thread has worked.
-        var work: Double {
-            var info = thread_extended_info(), count = mach_msg_type_number_t(MemoryLayout<thread_extended_info>.size / MemoryLayout<natural_t>.size)
-            _ = withUnsafeMutablePointer(to: &info) { $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { thread_info(main, thread_flavor_t(THREAD_EXTENDED_INFO), $0, &count) } }
-            return Double(info.pth_user_time + info.pth_system_time) / 1e9
+    /// Of what the main thread did until now: thousand million instructions, and seconds on a processor.
+    private struct Work {
+        var count = 0.0, time = 0.0
+        private typealias Counts = @convention(c) (Int32, UnsafeMutableRawPointer, Int) -> Int32
+        /// A call of the Mac's own system: instructions and cycles of the thread that asks.
+        private static let counts = unsafeBitCast(dlsym(dlopen(nil, RTLD_NOW), "thread_selfcounts"), to: Counts.self)
+        static var now: Work {
+            var all: [UInt64] = [0, 0]
+            guard counts(1, &all, 16) == 0 else { fatalError("no instructions are counted here") }
+            return Work(count: Double(all[0]) / 1e9, time: Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)) / 1e9)
         }
+    }
+    private final class Asked: @unchecked Sendable {
+        let lock = NSLock()
+        var last = Work.now, sent: Double?, longest = (count: 0.0, time: 0.0, clock: 0.0), isOver = false, busy = ProcessInfo.processInfo.systemUptime
         func ask() {
-            guard lock.withLock({ if sent != nil || isOver { return false }; sent = (work, ProcessInfo.processInfo.systemUptime); return true }) else { return }
+            guard lock.withLock({ if sent != nil || isOver { return false }; sent = ProcessInfo.processInfo.systemUptime; return true }) else { return }
             DispatchQueue.main.async { [self] in
                 lock.withLock {
                     guard let asked = sent else { return }
-                    let one = (work: work - asked.work, clock: ProcessInfo.processInfo.systemUptime - asked.clock)
-                    if one.work > longest.work { longest = one }
+                    let work = Work.now, one = (count: work.count - last.count, time: work.time - last.time, clock: ProcessInfo.processInfo.systemUptime - asked)
+                    (last, sent) = (work, nil)
+                    if one.count > longest.count { longest = one }
                     // Less than three pictures of the screen: what goes on at rest, a beat or a cursor.
-                    if one.work > 0.05 { busy = ProcessInfo.processInfo.systemUptime }
-                    sent = nil
+                    if one.time > 0.05 { busy = ProcessInfo.processInfo.systemUptime }
                 }
             }
         }
@@ -37,8 +43,8 @@ import Testing
     }
     /// When something kept the main thread last.
     var busy: Double { asked.lock.withLock { asked.busy } }
-    /// The longest one: how long the main thread worked, and how long it took by the clock.
-    func end() -> (work: Double, clock: Double) {
+    /// The longest one: how many thousand million instructions, how long on a processor, and how long by the clock.
+    func end() -> (count: Double, time: Double, clock: Double) {
         timer.cancel()
         return asked.lock.withLock { asked.isOver = true; return asked.longest }
     }
@@ -61,8 +67,8 @@ import Testing
             return Patience.now - since >= seconds
         }
         let one = watch.end()
-        print("STILL \(Int(1000 * one.work)) ms, by the clock \(Int(1000 * one.clock)) ms: \(what)"); fflush(stdout)
-        #expect(one.work < Self.most, "\(what): the app did not answer for \(one.work) s")
+        print("STILL \(Int(1000 * one.count)) M instructions, \(Int(1000 * one.time)) ms, by the clock \(Int(1000 * one.clock)) ms: \(what)"); fflush(stdout)
+        #expect(one.count < Self.most, "\(what): \(one.count) thousand million instructions before the app answered, \(one.time) s")
         try await app.drawn.settle()
     }
     private func tap(_ name: String, _ app: Visit, begins: Bool = false, calm seconds: Double = 1, as what: String? = nil) async throws {

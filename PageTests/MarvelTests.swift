@@ -160,7 +160,7 @@ import WebKit
         SiteBrowser.close()
         let app = try await Visit()
         try await app.tap("Piano Marvel")
-        try await app.wait(long, "the site") { page(app).map { $0.estimatedProgress == 1 && !$0.isLoading && $0.url == Web.page } ?? false }
+        try await app.site(long, "the site") { page(app) }
         #expect(Web.asked == [URL(string: "https://pianomarvel.com/en/nextgen/dashboard")!])
         return app
     }

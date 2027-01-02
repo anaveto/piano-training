@@ -178,7 +178,13 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
     }
 
     /// The iPad is turned, or the window gets smaller, while the page is larger: what was in the middle of it is there again. With the picture beside the notes, too.
-    @Test(arguments: [Drawn.across, CGSize(width: 375, height: 1000)], [false, true]) func theMiddleStays(_ size: CGSize, _ isScan: Bool) async throws {
+    @Test(arguments: [Drawn.across, CGSize(width: 375, height: 1000)], [false, true]) func theMiddleStays(_ size: CGSize, _ isScan: Bool) async throws { try await turned(size, isScan) }
+
+    /// The same while the iPad is busy: each of the first steps takes longer than the app waits before it lets go of the page.
+    @Test(arguments: [false, true]) func theMiddleStaysOnABusyIPad(_ isScan: Bool) async throws { try await turned(Drawn.across, isScan, busy: 0.35) }
+
+    /// `busy`: so many seconds the app does not get on, four times.
+    private func turned(_ size: CGSize, _ isScan: Bool, busy: Double = 0) async throws {
         let own = isScan ? EditorTests.page.read() : nil, sheet = own?.sheet ?? Self.long, bar = isScan ? 5 : 65, page = try await Page(sheet, picture: own?.picture, bars: bar..<bar + 1), app = page.app
         let spot = Spot(bar: bar, voice: 0, event: 1, pitch: 0)
         /// How far from the middle, in heads.
@@ -202,7 +208,8 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
             // Each step of the way, for whoever looks for the cause when it ends elsewhere.
             var steps = [stands()]
             app.drawn.turn(to: size)
-            for _ in 0..<60 {
+            for step in 0..<60 {
+                if step < 4, busy > 0 { Thread.sleep(forTimeInterval: busy) }   // fixed wait: the app does something else
                 let now = stands()
                 if now != steps.last { steps.append(now) }
                 try await Patience.wait(0.016)   // fixed wait: one picture of the screen
@@ -233,7 +240,7 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
         for (spot, rests, dx, dy) in [(own, 0.0, 0.0, -30.0), (own, 0, 60, 0), (other, 0.6, 0, 0), (other, 0.6, 60, 0), (other, 0, 0, 0)] {
             let at = try page.head(spot), moved = CGPoint(x: at.x + dx, y: at.y + dy)
             try await app.hand.fingerDown([fingers[0]], at: [at])
-            try await app.hand.wait(rests)
+            try await app.rest(rests, at: at)
             if dx != 0 || dy != 0 { try await app.hand.fingerMove([fingers[0]], to: [moved], duration: 0.2) }
             try await app.hand.fingerDown([fingers[1]], at: [CGPoint(x: moved.x, y: moved.y + 100)])
             try await app.hand.fingerMove(fingers, to: [moved, CGPoint(x: moved.x, y: moved.y + 260)], duration: 0.3)
@@ -257,7 +264,7 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
         #expect(app.said == "Tap the note where it ends.")
         let at = try page.head(last), fingers: [FingerIndex] = [.rightThumb, .rightIndex]
         try await app.hand.fingerDown([fingers[0]], at: [at])
-        try await app.hand.wait(rests)
+        try await app.rest(rests, at: at)
         try await app.hand.fingerDown([fingers[1]], at: [CGPoint(x: at.x, y: at.y + 60)])
         try await app.hand.fingerMove(fingers, to: [CGPoint(x: at.x, y: at.y - 40), CGPoint(x: at.x, y: at.y + 140)], duration: 0.3)
         try await app.hand.fingerUp(fingers)
@@ -274,7 +281,7 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
         try await app.touch(page.head(own))
         let state = app.state, bar = try app.middle("Bar 7"), fingers: [FingerIndex] = [.rightThumb, .rightIndex]
         try await app.hand.fingerDown([fingers[0]], at: [bar])
-        try await app.hand.wait(0.6)
+        try await app.rest(0.6, at: bar)
         #expect(app.state != state)
         try await app.hand.fingerDown([fingers[1]], at: [CGPoint(x: bar.x, y: bar.y + 60)])
         try await app.hand.fingerMove(fingers, to: [CGPoint(x: bar.x, y: bar.y - 40), CGPoint(x: bar.x, y: bar.y + 140)], duration: 0.3)

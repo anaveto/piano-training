@@ -14,6 +14,13 @@ import Testing
         UserDefaults.standard.register(defaults: ["checkUp": false])
     }
 
+    /// At work a training has "Pause". One take has none: on a stage there is no pause.
+    private static func runs(_ subject: Subject, _ app: Visit) -> Bool { subject == .performing || app.one("Pause") != nil }
+    /// What goes on without a verdict. With others the other part goes on by itself, and one take ends where the player ends it.
+    private static func skip(_ subject: Subject) -> String? { switch subject { case .fingers: "Another passage"; case .others, .performing: nil; default: "Skip" } }
+    /// What "Too hard" says: in Performing there is one thing to do, and nothing below it.
+    private static func easier(_ subject: Subject) -> String { switch subject { case .keys: "Easier music"; case .performing: "begins anew: nothing is easier here"; default: "waits. Next: " } }
+
     /// From the first page to where the training runs.
     private func open(_ subject: Subject, _ size: CGSize = Drawn.upright, _ type: DynamicTypeSize = .large) async throws -> Visit {
         let app = try await Visit(#"{"waitForPedal":false,"noticeSeconds":30}"#, size, type: type)
@@ -22,7 +29,7 @@ import Testing
         try await app.wait(5, "its page") { app.one("Automatic practice") == nil }
         try await app.drawn.settle()
         if app.one("Start", .button) != nil { try app.activate("Start") }
-        try await app.wait(20, "\(subject) does not begin") { app.one("Pause") != nil && app.one("Too easy", .button)?.isHittable == true }
+        try await app.wait(20, "\(subject) does not begin") { Self.runs(subject, app) && app.one("Too easy", .button)?.isHittable == true }
         // While the page still comes in, no finger arrives.
         try await app.drawn.settle()
         return app
@@ -36,12 +43,12 @@ import Testing
         try await app.wait(5, "it does not say what comes") { app.says(said) }
         try await app.tap("Undo")
         try await app.wait(5, "the message stays") { !app.says(said) }
-        for name in ["Too easy", "Too hard", "Skip"] {
+        for name in ["Too easy", "Too hard"] + [Self.skip(subject)].compactMap({ $0 }) {
             try await app.wait(20, "\(name) cannot be touched") { app.one(name, .button)?.isHittable == true }
             try await app.tap(name)
-            if name == "Too hard" { try await app.wait(5, "it does not say what comes") { app.says(subject == .keys ? "Easier music" : "waits. Next: ") } }
+            if name == "Too hard" { try await app.wait(5, "it does not say what comes") { app.says(Self.easier(subject)) } }
         }
-        #expect(app.one("Pause") != nil)
+        #expect(Self.runs(subject, app))
         try await app.close()
     }
 

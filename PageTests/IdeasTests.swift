@@ -76,9 +76,9 @@ import Testing
         ("varied", ["The tune", "Play the tune as it is", "Now change all of it: keep going"], Drawn.upright), ("chorus", ["Its first bars", "Play its first bars back", "Improvise: bar 1 of [0-9]+"], Drawn.across)])
     func overASong(_ way: String, _ steps: [String], _ size: CGSize) async throws {
         let own = try song(), app = try await open(#""progressions":[],"ways":["\#(way)"],"songs":["\#(own.id)"],"tempo":240,"first":240,"writes":true"#, automatic: way == "half", size)
-        try await app.says(steps[0], within: 30)
+        // The first bars of a chorus go by in two seconds, and come again with each chorus: both are looked for at once.
+        try await app.wait(90, "\(steps[0]), with the tune") { app.says(steps[0]) && app.one("Tune") != nil }
         #expect(app.says(own.title))
-        try await app.wait(10, "the tune is not written") { app.one("Tune") != nil }
         app.isClear()
         try await app.says(steps[1], within: 90)
         #expect(app.one("Tune") == nil && (way != "half" || marked(app).isEmpty), "\(marked(app))")

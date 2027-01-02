@@ -54,6 +54,8 @@ import Testing
         step("add A")
         return .shared
     }()
+    /// What the test does stands among what the app tells: a touch that brought nothing can be found there.
+    static func tell(_ what: String) { steps.notice("TEST \(what, privacy: .public)") }
     /// A step of the test piano, which reads it in the app's log, so that it comes to it after what the app said before, and before what it says after; printed for whoever reads the test's.
     static func step(_ name: String) {
         if name.hasSuffix(" A") { isAway = name == "remove A" }

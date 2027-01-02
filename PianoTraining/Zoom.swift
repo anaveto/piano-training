@@ -70,7 +70,8 @@ import SwiftUI
     private func rest() {
         resting?.cancel()
         resting = Task { [weak self] in
-            do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
+            // In small steps: while the iPad is busy the time passes, but no line comes to its place, and the page would stay at its left edge.
+            for _ in 0..<20 { do { try await Task.sleep(for: .milliseconds(15)) } catch { return } }
             guard let self else { return }
             if isTurning, let page { log.detail("zoom: rests at \(Int(page.bounds.minX)) and \(Int(page.bounds.minY)) of \(Int(page.contentSize.width)) x \(Int(page.contentSize.height))") }
             (held, isTurning) = (nil, false)

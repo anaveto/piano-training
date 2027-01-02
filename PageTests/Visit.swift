@@ -105,6 +105,7 @@ private struct Acts: ViewModifier {
     /// `at`: where on it, from 0 to 1 across; the switch of a row and the plus of a stepper stand at its right end.
     func tap(_ name: String, _ traits: UIAccessibilityTraits = .button, at share: Double = 0.5, begins: Bool = false, _ place: SourceLocation = #_sourceLocation) async throws {
         guard try await wait(5, "\(name) cannot be tapped", place, until: { isReached(one(name, traits, begins: begins)) }), let it = one(name, traits, begins: begins) else { return }
+        Drawn.tell("a tap on \(name)")
         try await hand.fingerTap(at: CGPoint(x: it.frame.minX + share * it.frame.width, y: it.frame.midY))
         try await drawn.settle()
     }
@@ -228,7 +229,7 @@ private struct Acts: ViewModifier {
     /// Draws the finger from one point of the page to another in so many seconds; before that it rests, as on a handle.
     func drag(_ from: CGPoint, _ to: CGPoint, _ seconds: Double, after rest: Double = 0) async throws {
         try await hand.fingerDown(at: from)
-        if rest > 0 { try await Task.sleep(for: .seconds(rest)) }   // fixed wait: the finger rests
+        try await self.rest(rest, at: from)
         try await hand.fingerMove(to: to, duration: seconds)
         try await hand.fingerUp()
         try await drawn.settle()
@@ -264,6 +265,7 @@ private struct Acts: ViewModifier {
     }
     /// A tap at a point, on what tells nothing of itself.
     func touch(_ point: CGPoint) async throws {
+        Drawn.tell("a touch at \(Int(point.x)) \(Int(point.y))")
         try await hand.fingerTap(at: point)
         try await drawn.settle()
     }
@@ -278,10 +280,20 @@ private struct Acts: ViewModifier {
     }
     private final class Least { var height: CGFloat; init(_ height: CGFloat) { self.height = height } }
 
+    /// The finger that is down rests so long, and until the page has taken it for one that rests: by the clock alone the next move reached a busy app before its own time was over, and the page scrolled in place of it.
+    func rest(_ seconds: Double, at point: CGPoint) async throws {
+        guard seconds > 0 else { return }
+        try await Patience.wait(seconds)   // fixed wait: the finger rests
+        var views = drawn.window.hitTest(point, with: nil).map { [$0] } ?? []
+        while let next = views.last?.superview { views.append(next) }
+        let all = views.flatMap { $0.gestureRecognizers ?? [] }.compactMap { $0 as? UILongPressGestureRecognizer }
+        try await Patience.wait(5) { !all.contains { $0.state == .possible && $0.numberOfTouches > 0 && $0.minimumPressDuration <= seconds } }
+    }
+
     /// A finger that comes down, rests so many seconds, is drawn from point to point and stays so long at the last one.
     func draw(_ points: [CGPoint], rests: Double = 0, stays: Double = 0) async throws {
         try await hand.fingerDown(at: points[0])
-        try await hand.wait(rests)
+        try await rest(rests, at: points[0])
         for point in points.dropFirst() { try await hand.fingerMove(to: point, duration: 0.4) }
         // Here the app goes on by itself, which the wait of the hand does not let it.
         if stays > 0 { try await Task.sleep(for: .seconds(stays)) }   // fixed wait: the finger stays
@@ -301,7 +313,7 @@ private struct Acts: ViewModifier {
     /// From one place to another. `rests`: the finger stays before it moves, as it does to choose; else it moves at once.
     func draw(_ from: CGPoint, _ to: CGPoint, rests: Bool = false) async throws {
         try await hand.fingerDown(at: from)
-        if rests { try await hand.wait(0.45) }
+        if rests { try await rest(0.45, at: from) }
         try await hand.fingerMove(to: to, duration: 0.25)
         try await hand.fingerUp()
         try await drawn.settle()

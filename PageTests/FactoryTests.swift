@@ -45,7 +45,7 @@ import WebKit
         try await app.see("The page has lost its sound, and an exercise may not start.")
         try await app.tap("Load it again")
         try await app.gone("The page has lost its sound, and an exercise may not start.")
-        try await app.wait(long, "the page") { page(app).map { $0.estimatedProgress == 1 && !$0.isLoading && $0.url == Web.page } ?? false }
+        try await app.site(long, "the page") { page(app) }
         try await app.close()
     }
 
@@ -127,7 +127,7 @@ import WebKit
         SiteBrowser.close()
         let app = try await Visit()
         try await app.tap("Sight Reading Factory")
-        try await app.wait(long, "the site") { page(app).map { $0.estimatedProgress == 1 && !$0.isLoading && $0.url == Web.page } ?? false }
+        try await app.site(long, "the site") { page(app) }
         #expect(Web.asked == [URL(string: "https://www.sightreadingfactory.com/sight-reading")!])
         return app
     }

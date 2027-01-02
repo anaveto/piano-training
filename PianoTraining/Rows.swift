@@ -491,6 +491,7 @@ struct MetronomeListenTempoRow: Row {
 /// The time signature of the listen button.
 struct MetronomeListenTimeSignatureRow: Row {
     @Environment(Player.self) private var player
+    @Environment(\.dynamicTypeSize) private var type
     @State private var isOpen = false
     let words = Words("Listen time signature", "How many beats a bar the listen metronome has. “Other…” takes any time signature. In 3/8 the whole bar is one beat; in 6/8, 9/8 and 12/8 a beat is a dotted note. The beats subdivide in two, or in three for dotted beats, up to 600 clicks a minute; in the trainings only slow beats do.")
     var said: [String] { MetronomeMetre.all.map(\.name) }
@@ -506,7 +507,8 @@ struct MetronomeListenTimeSignatureRow: Row {
             ForEach(MetronomeMetre.all) { Text($0.name).tag(Optional($0)) }
         } label: { Named(words) }
             .pickerStyle(.menu)
-            .popover(isPresented: $isOpen) { TypedMetre(name: words.name, metre: $player.listenMetre, isOpen: $isOpen) }
+            // With the largest text the row is so high that beside the whole of it the keyboard leaves no room for the button.
+            .popover(isPresented: $isOpen, attachmentAnchor: type.isAccessibilitySize ? .point(.bottom) : .rect(.bounds)) { TypedMetre(name: words.name, metre: $player.listenMetre, isOpen: $isOpen) }
     }
     #endif
 }

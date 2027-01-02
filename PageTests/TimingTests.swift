@@ -66,11 +66,11 @@ import Testing
         let first = try #require(tempo(app)), wheel = try #require(app.wheel("Tempo")), button = try #require(app.one("Tempo, 10 more", .button)).frame
         var seen: [String] = [], times: [Int] = []
         for _ in 0..<6 {
-            let from = ContinuousClock.now
+            let from = Patience.now
             try await app.hand.fingerTap(at: CGPoint(x: button.midX, y: button.midY))
             try await Task.sleep(for: .milliseconds(40))   // fixed wait: so soon after the press the number has to stand there
             seen.append(app.middle(wheel) ?? "none")
-            times.append(Int((ContinuousClock.now - from) / .milliseconds(1)))
+            times.append(Int(1000 * (Patience.now - from)))
         }
         print("pressed rapidly: \(seen), a press and its look took \(times) ms")
         #expect(seen == (1...6).map { "\(first + 10 * $0)" })
