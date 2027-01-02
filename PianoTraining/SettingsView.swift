@@ -1223,7 +1223,7 @@ struct DoneButton: View {
     let keys: [Int], isPedal: Bool
     let action: () -> Void
 
-    /// `isPedal`: the pedal says the same now. Where it does not yet, its name keeps its place.
+    /// `isPedal`: it can be ended now, by the pedal too. Until then the button is grey, and says what it waits for.
     init(_ title: String = "Done", keys: [Int], isPedal: Bool = true, action: @escaping () -> Void) { (self.title, self.keys, self.isPedal, self.action) = (title, keys, isPedal, action) }
 
     #if !RULES
@@ -1231,12 +1231,17 @@ struct DoneButton: View {
         Button(action: action) {
             VStack(spacing: 0) {
                 Text(title).font(.title3.bold())
-                if !keys.isEmpty { Text("or \(Act.names(keys))").font(.footnote).opacity(isPedal ? 1 : 0) }
+                ZStack {
+                    if !keys.isEmpty { Text("or \(Act.names(keys))").opacity(isPedal ? 1 : 0) }
+                    Text(Self.waits).opacity(isPedal ? 0 : 1)
+                }
+                .font(.footnote)
             }
             .fixedSize().frame(minWidth: 130, minHeight: 44)
         }
-        .buttonStyle(.main).accessibilityLabel(title)
+        .buttonStyle(.main).disabled(!isPedal).accessibilityLabel(title).accessibilityHint(isPedal ? "" : Self.waits)
     }
+    private static let waits = "after all notes"
     #endif
 }
 

@@ -202,23 +202,18 @@ import Testing
 
     // MARK: How the work begins
 
-    @Test(arguments: [(true, true, false), (true, false, true), (false, true, false), (false, false, false)]) func thePedalThatOpensThePageStartsTheWork(_ waitsForPedal: Bool, _ byPedal: Bool, _ waits: Bool) throws {
-        var opens = StartOpens()
-        #expect(!opens.isBegun)
-        opens.start(byPedal: byPedal)
-        #expect(try opens.isBegun && !opens.anyway && opens.waits(settings(#"{"waitForPedal":\#(waitsForPedal)}"#)) == waits)
-    }
-
-    /// 28 December: what rests is played all the same, once; the next start by the pedal is as before.
+    /// 28 December: what rests is played all the same, once; the next start is as before.
     @Test func whatRestsIsPlayedAnyway() {
         var opens = StartOpens()
-        opens.start(byPedal: true)
+        #expect(!opens.isBegun)
+        opens.start()
+        #expect(opens.isBegun && !opens.anyway)
         opens.isBegun = false
         opens.playAnyway()
-        #expect(opens.isBegun && opens.anyway && opens.waits(Settings()))
+        #expect(opens.isBegun && opens.anyway)
         opens.isBegun = false
-        opens.start(byPedal: true)
-        #expect(!opens.anyway && !opens.waits(Settings()))
+        opens.start()
+        #expect(opens.isBegun && !opens.anyway)
     }
 
     @Test func underAnotherPageThePedalDoesNotStart() {

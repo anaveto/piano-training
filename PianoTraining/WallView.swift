@@ -227,7 +227,7 @@ struct WallStage: View {
             }
         case .trial, .ways, .place:
             VStack(spacing: 10) {
-                if waller.asksDone { DoneButton(keys: settings[act: .done], action: waller.done) } else { Text(waller.beat.map { $0 < 0 ? "\(-$0)" : " " } ?? " ").font(.largeTitle.bold()).monospacedDigit() }
+                if waller.asksDone { DoneButton(keys: settings[act: .done], isPedal: !waller.awaitsNotes, action: waller.done) } else { Text(waller.beat.map { $0 < 0 ? "\(-$0)" : " " } ?? " ").font(.largeTitle.bold()).monospacedDigit() }
                 Text(counted).foregroundStyle(.secondary)
                 LeaveButtons("Not now") { waller.skip($0) }
             }

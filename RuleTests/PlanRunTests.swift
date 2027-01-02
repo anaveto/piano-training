@@ -141,7 +141,7 @@ import Testing
             run.say("day \(day)")
             while practice.stage != .done, practice.total < player.minutes * 60, practice.blocks.count < 30 {
                 guard let block = practice.block, let course = courses[block.subject] else { break }
-                practice.begin(started: true)
+                practice.begin()
                 practice.practise()
                 blocks += 1
                 let isSkipped = player.skips > 0 && blocks % player.skips == 0, isLeft = player.leaves > 0 && blocks % player.leaves == 0
@@ -183,7 +183,7 @@ import Testing
     // MARK: One session
 
     /// What the player does in one.
-    enum Deed: Sendable { case begin, pedal, wait(Double), play(Int, Bool), rest, more, leaveOut, skip, end, set(@Sendable (inout Settings) -> Void), finish(Double?), empty, closed }
+    enum Deed: Sendable { case begin, wait(Double), play(Int, Bool), rest, more, leaveOut, skip, end, set(@Sendable (inout Settings) -> Void), finish(Double?), empty, closed }
     struct Plan: Sendable, CustomTestStringConvertible {
         let name: String, saved: String, subjects: [Subject], deeds: [Deed]
         var hasCheckUps = false
@@ -192,7 +192,7 @@ import Testing
 
     nonisolated static let plans: [Plan] = [
         Plan(name: "one after the other", saved: #"{"practiceBlock":2,"practiceShort":1,"practiceStall":1,"practiceLength":9}"#, subjects: [.notes, .theory, .rhythm, .solo],
-             deeds: [.begin, .play(12, true), .pedal, .play(12, false), .begin, .wait(20), .rest, .wait(90), .play(4, true), .finish(0.7), .begin, .play(30, true), .begin, .play(30, true), .begin, .play(30, true)]),
+             deeds: [.begin, .play(12, true), .begin, .play(12, false), .begin, .wait(20), .rest, .wait(90), .play(4, true), .finish(0.7), .begin, .play(30, true), .begin, .play(30, true), .begin, .play(30, true)]),
         Plan(name: "more of this and less of that", saved: #"{"practiceBlock":3,"practiceShort":1,"practiceStall":2}"#, subjects: [.chords, .byEar, .transposing, .theory],
              deeds: [.begin, .play(5, true), .more, .play(14, true), .more, .play(9, false), .skip, .begin, .play(1, true), .skip, .begin, .leaveOut, .skip, .begin, .play(3, true), .empty, .begin, .play(20, true), .begin, .play(30, false), .end]),
         Plan(name: "its settings are changed", saved: #"{"practiceBlock":4}"#, subjects: [.notes, .chords, .rhythm, .technique],
@@ -226,8 +226,7 @@ import Testing
         run.say("first " + state())
         for deed in plan.deeds {
             switch deed {
-            case .begin: practice.begin(started: true); practice.practise()
-            case .pedal: practice.begin(); practice.practise()
+            case .begin: practice.begin(); practice.practise()
             case .wait(let seconds): Today.held! += seconds; practice.practise()
             case .play(let most, let isRight):
                 guard let block = practice.block, let course = courses[block.subject], practice.stage == .training else { break }
@@ -660,11 +659,10 @@ import Testing
             for isEmpty in [false, true] { let page = StartPage(course: course, settings: settings, statistics: statistics, isEmpty: isEmpty); run.say("\(saved) \(subject.rawValue): off \(page.isOff), lacks \(page.lacks ?? "-"), levels \(page.levels != nil), errors \(page.hasErrors)") }
             statistics.begin(.theory); statistics.add(.theory, [("above:u4", false)])
         } }
-        var opens = StartOpens(), settings = Settings()
-        for waits in [true, false] { for step in 0..<4 {
-            settings.waitForPedal = waits
-            if step == 1 { opens.start(byPedal: false) } else if step == 2 { opens.start(byPedal: true) } else if step == 3 { opens.playAnyway(); opens.showsSettings = waits }
-            run.say("waits \(waits), step \(step): begun \(opens.isBegun), anyway \(opens.anyway), waits \(opens.waits(settings)), covered \(opens.isCovered(false)) \(opens.isCovered(true))")
+        var opens = StartOpens()
+        for shows in [true, false] { for step in 0..<3 {
+            if step == 1 { opens.start() } else if step == 2 { opens.playAnyway(); opens.showsSettings = shows }
+            run.say("settings \(shows), step \(step): begun \(opens.isBegun), anyway \(opens.anyway), covered \(opens.isCovered(false)) \(opens.isCovered(true))")
         } }
         try run.compare("plan start pages")
     }
@@ -1024,7 +1022,7 @@ import Testing
             // How much music the app has is no work of the training.
             Log.lines.removeAll { $0.contains(" extracts of ") }
             let state = "\(work.button(now).rawValue), sign \(work.sign(now).map { "\($0)" } ?? "none")\(work.isOn ? ", on" : "")\(work.running ? ", runs" : "")\(work.isReady ? ", ready" : "")\(work.began ? ", began" : "")\(work.canStart(now) ? ", can start" : "")\(work.isOver(now) ? ", over" : "")\(work.isAway(now) ? ", away" : "")\(work.isAbove(now) ? ", above" : "")"
-            let more = "turn \(engine.turn.map { "\($0)" } ?? "-")\(engine.asksDone ? ", asks done" : "")\(engine.awaitsKey ? ", awaits a key" : "")\(engine.asksAgain ? ", asks again" : "")\(engine.isAtEnd ? ", at its end" : "")\(engine.isBetween ? ", between" : "")\(engine.verdict.isOpen ? ", verdict" : ""), sounds \(desk.sounds), \(Int(desk.statistics.today(own.subject, now: Date(timeIntervalSince1970: Clock.now)))) s, notices \(Notices.shared.isAtWork) \(Notices.shared.breakAfter)"
+            let more = "turn \(engine.turn.map { "\($0)" } ?? "-")\(engine.asksDone ? ", asks done" : "")\(engine.awaitsNotes ? ", awaits a key" : "")\(engine.asksAgain ? ", asks again" : "")\(engine.isAtEnd ? ", at its end" : "")\(engine.isBetween ? ", between" : "")\(engine.verdict.isOpen ? ", verdict" : ""), sounds \(desk.sounds), \(Int(desk.statistics.today(own.subject, now: Date(timeIntervalSince1970: Clock.now)))) s, notices \(Notices.shared.isAtWork) \(Notices.shared.breakAfter)"
             run.say("\(what): " + (state + "; " + more == last ? "the same" : state + "; " + more))
             last = state + "; " + more
         }

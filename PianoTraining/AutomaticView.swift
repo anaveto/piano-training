@@ -135,7 +135,7 @@ private struct SessionView: View {
         }
     }
 
-    /// What comes next, and why. It goes by itself, and the training stands ready; the pedal starts it at once.
+    /// What comes next, and why. It goes by itself, and the training stands ready; the pedal opens it at once.
     private struct Card: View {
         @Environment(Midi.self) private var midi
         @Environment(\.scenePhase) private var scenePhase
@@ -152,7 +152,7 @@ private struct SessionView: View {
                 Text(block.title).font(.system(size: 64, weight: .bold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.5).padding(.horizontal, 32)
                 Text(card.reason).font(.title2)
                 HStack(spacing: 24) {
-                    Button("Begin now") { practice.begin(started: true) }.buttonStyle(.main).disabled(!card.hasKeyboard)
+                    Button("Begin now") { practice.begin() }.buttonStyle(.main).disabled(!card.hasKeyboard)
                     Button("End") { practice.end() }
                 }
                 .font(.title3).padding(.top, 16)

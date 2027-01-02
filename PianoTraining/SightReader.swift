@@ -270,8 +270,8 @@ final class SightReader {
     let course: Course
     /// A round in free tempo runs: it has no end but the player's word, `done()`.
     private(set) var asksDone = false
-    /// It waits for its first key: until then the pedal pauses, as before any other round, and only after it says that the round is over.
-    private(set) var awaitsKey = false
+    /// Not all of its notes were struck in order yet: until then the pedal pauses, as in any other round, and only after that it says that the round is over.
+    private(set) var awaitsNotes = false
     /// What was heard is looked for, or sounds before that: at the player's word it is heard once more, `replay()`. Nobody has to say that it is found.
     private(set) var asksAgain = false
     /// Under which training its errors are counted.
@@ -1549,8 +1549,8 @@ final class SightReader {
         let isThere = phase == .playing && passages.indices.contains(playing), isSought = isThere && passages[playing].isSought
         let own = isThere && !isSought && ((isFree || passages[playing].isFree) && passages[playing].isScheduled && !passages[playing].isDone || isMovementPlayed)
         if own != asksDone { asksDone = own }
-        let awaits = own && !isFree && passages[playing].isFree && passages[playing].heard.isEmpty
-        if awaits != awaitsKey { awaitsKey = awaits }
+        let awaits = own && (isFree || passages[playing].isFree) && !passages[playing].isThrough
+        if awaits != awaitsNotes { awaitsNotes = awaits }
         let hears = phase == .playing && willAskAgain == true
         if hears != asksAgain { asksAgain = hears }
     }

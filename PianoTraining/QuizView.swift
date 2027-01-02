@@ -31,7 +31,6 @@ struct ByEarView: View {
     @State private var showsSettings = false
     @State private var chooses = false
     @State private var started = false
-    @State private var byPedal = false
     @Stored var settings
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
@@ -46,7 +45,7 @@ struct ByEarView: View {
                 ByEarBeat()
             }
             .font(.title3)
-            StartButton(settings: settings, isDisabled: settings.lacksQuestions(.byEar), isCovered: showsProgress || showsSettings || chooses, subject: .byEar) { (byPedal, started) = ($0, true) }
+            StartButton(settings: settings, isDisabled: settings.lacksQuestions(.byEar), isCovered: showsProgress || showsSettings || chooses, subject: .byEar) { started = true }
         }
         .onPaper()
         .navigationTitle(Subject.byEar.title)
@@ -57,7 +56,7 @@ struct ByEarView: View {
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .byEar, color: settings.color(.wrong)) }
         .sheet(isPresented: $chooses) { QuizChoice(settings: $settings, subject: .byEar, chooses: $chooses) }
         .navigationDestination(isPresented: $started) {
-            let waiting = settings.waitForPedal && !byPedal
+            let waiting = settings.waitForPedal
             if settings.asksTunes { Same(HeardPage(player, statistics, course, settings, waiting: waiting)) } else { Same(SightReadingView(player, statistics, course, settings, waiting: waiting)) }
         }
         // Another training may have changed them since this page was made.

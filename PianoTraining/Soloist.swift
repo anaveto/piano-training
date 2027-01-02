@@ -34,9 +34,11 @@ final class Soloist {
     /// A round in free tempo: the app plays what it has to play, and then the player has all the time.
     private(set) var isFree = false
     private(set) var asksDone = false
-    private(set) var awaitsKey = false
+    private(set) var awaitsNotes = false
     /// What is to be copied or answered stays until it is right once.
     @ObservationIgnored private var reading: AtSight?
+    /// How much of that line was struck in order; of bars of the player's own nothing is written.
+    @ObservationIgnored private var order = InOrder([])
     /// The line that is looked for in free tempo.
     @ObservationIgnored private var follower: Follower?
 
@@ -244,7 +246,7 @@ final class Soloist {
         task?.cancel()
         player.stop()
         player.stopClicks()
-        (beat, left, sounding, pressed, asksDone, awaitsKey) = (from - 1, nil, [], [:], false, false)
+        (beat, left, sounding, pressed, asksDone, awaitsNotes) = (from - 1, nil, [], [:], false, false)
     }
 
     func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int = 0) {
@@ -255,7 +257,6 @@ final class Soloist {
         if gone != nil { gone = nil }
         if asksDone {
             struck.append((time, note, velocity, 0, nil))
-            awaitsKey = false
             return follow(note, at: time, velocity, exercise)
         }
         let at = place(time)
@@ -270,11 +271,14 @@ final class Soloist {
     /// In free tempo only what fits has a colour: the line where the hands are in it, in any octave, or what goes with a chord of the player's bars.
     private func follow(_ note: Int, at time: Double, _ velocity: Int, _ exercise: SoloExercise) {
         guard follower != nil else {
+            awaitsNotes = false
             let own = exercise.moments.filter { $0.from >= exercise.opens && exercise.isUsers($0.from) }
             if own.contains(where: { $0.scale.union($0.more).contains(note % 12) }) { pressed[note] = .right }
             return
         }
         follower!.hear([note % 12], at: time, velocity: velocity)
+        order.hear { _ in 0 } isIt: { exercise.line[$0].key % 12 == note % 12 }
+        awaitsNotes = !order.isThrough
         guard follower!.isSure else { return }
         if follower!.fits { pressed[note] = .right }
         beat = exercise.line[min(follower!.next, exercise.line.count - 1)].on
@@ -468,8 +472,9 @@ final class Soloist {
         }
         try await pause(begin + seconds(end) - now)
         if isFree {
-            (phase, beat, left, sounding, asksDone, awaitsKey) = (.playing, end, nil, [], true, struck.isEmpty)
+            (phase, beat, left, sounding, asksDone, awaitsNotes) = (.playing, end, nil, [], true, true)
             let line = exercise.line
+            order = InOrder(line.indices.map { [$0] })
             if !line.isEmpty { follower = Follower(line.indices.map { [$0] }, names: line.map { $0.key % 12 }, sides: line.map { _ in 0 }, starts: Set(line.indices.filter { $0 == 0 || Int(line[$0].on / 4) > Int(line[$0 - 1].on / 4) })) }
             // Whoever began a little before the app was done is in it already.
             for own in struck {

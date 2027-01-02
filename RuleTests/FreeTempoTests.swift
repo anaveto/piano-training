@@ -89,23 +89,6 @@ import Testing
         reader.stop()
     }
 
-    /// Before its first key the pedal pauses it, as it did while a count-off stood there; after the first key it says that the round is over. The button can say so at any time.
-    @Test(arguments: [Subject.rhythm, .technique, .harmony]) func thePedalBeforeTheFirstKey(_ subject: Subject) throws {
-        let own = try Sitting(subject, #"{"harmony":{"isFree":false}}"#), reader = own.reader
-        own.hand.due = .infinity
-        own.hand.go(Clock.now + 5)
-        try #require(reader.passages[0].isFree)
-        #expect(reader.asksDone && reader.awaitsKey)
-        let first = try #require(reader.passages[0].piece.notes.first { $0.key > 0 }).key
-        reader.key(first, true, Clock.now)
-        own.hand.go(Clock.now + 0.1)
-        #expect(reader.asksDone && !reader.awaitsKey)
-        reader.done()
-        #expect(!reader.awaitsKey)
-        reader.stop()
-        #expect(!reader.asksDone && !reader.awaitsKey)
-    }
-
     /// The player's own verdict came between: once both were seen the round is there.
     @Test func afterTheOwnVerdict() throws {
         let own = try failing(.technique, #"{"verdictEverywhere":true}"#), reader = own.reader
@@ -213,8 +196,12 @@ import Testing
         #expect(own.player.clicks.count == ticks, "\(own.player.clicks.count - ticks) ticks")
         #expect(Array(own.turns[from...]) == [.listen, .play], "\(own.turns[from...])")
         #expect(solo.pressed[first] == .right)
-        // It was begun: the pedal ends it, and does not pause.
-        #expect(!solo.awaitsKey)
+        // The line that is copied is played to its end, in any octave and with other keys between; of bars of one's own nobody knows where they end, and one key was struck.
+        let rest = exercise.line.dropFirst()
+        #expect(way == "fours" || !rest.isEmpty)
+        #expect(solo.awaitsNotes == !rest.isEmpty)
+        for key in rest.flatMap({ [$0.key + 1, $0.key - 12] }) { solo.key(key, true, at: Clock.now); solo.key(key, false, at: Clock.now) }
+        #expect(!solo.awaitsNotes)
         solo.stop()
     }
 
@@ -229,6 +216,12 @@ import Testing
         let (rounds, player, passage) = try round(60)
         try await rounds.wait(passage.practice(isFree: true, keepsSecret: true), Settings(), look: 2)
         #expect(rounds.isFree && rounds.beat == nil && player.clicks.isEmpty && Clock.now == 1000)
+        // C D E F G: until the G, and with a wrong key between, the pedal pauses.
+        for key in [72, 74, 75, 76, 77, 79] {
+            #expect(rounds.awaitsNotes)
+            rounds.key(key, true, at: Clock.now)
+        }
+        #expect(!rounds.awaitsNotes)
     }
 
     /// Switched on, three beats at 60 tick there, a second apart, and a key counts when they are over.

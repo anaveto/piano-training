@@ -235,7 +235,7 @@ struct HistoryDrill: OpenPage {
         case .mistakes: HistoryQuestions(MistakeFinder(player, statistics, course), exercise) { FoundView(finder: $0, settings: settings) }
         case .solo: SoloPage(player, statistics, course, settings, waiting: waiting)
         case .others: OthersPage(player, statistics, course, settings, waiting: waiting)
-        default: SightReadingView(player, statistics, course, settings, waiting: false)
+        default: SightReadingView(player, statistics, course, settings, waiting: waiting)
         }
     }
 }

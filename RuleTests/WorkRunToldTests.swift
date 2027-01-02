@@ -78,7 +78,7 @@ import Testing
     }
 
     @Test func beforeTheFirstKeyOfTheRoundItPauses() {
-        let table = Table(atOnce) { _, stand in (stand.asksDone, stand.awaitsKey) = (true, true) }
+        let table = Table(atOnce) { _, stand in (stand.asksDone, stand.awaitsNotes) = (true, true) }
         _ = table.told
         #expect(table.pedal() && table.told == ["holds"] && !table.run.running)
     }
@@ -371,7 +371,7 @@ import Testing
 /// A training that only writes down what it is told.
 @MainActor final class Stand: Engine {
     let course: Course, verdict = OwnVerdict()
-    var isAttended = true, isAtEnd = false, usesRightPedal = false, isTapped = false, asksDone = false, awaitsKey = false, asksAgain = false, isBetween = false
+    var isAttended = true, isAtEnd = false, usesRightPedal = false, isTapped = false, asksDone = false, awaitsNotes = false, asksAgain = false, isBetween = false
     var answersByTap = false, dropsVerdict = false
     var told: [String] = []
     init(_ course: Course) { self.course = course }
