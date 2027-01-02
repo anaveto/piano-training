@@ -108,6 +108,12 @@ import Testing
                       (["Prelude in C, BWV 924", "Fughetta in C, BWV 924a"], ["bach-bwv924", "Fughetta in C, BWV 924a"]), (["Prelude in C, BWV 924", "Prelude in D, BWV 925a"], ["bach-bwv924", "bach-bwv925"])] as [([String], [String])])
     func anotherWayToPlayAPiece(_ lines: [String], _ found: [String]) throws { #expect(try there(lines, by: "Bach", in: list) == found) }
 
+    /// A composer whose name was printed or read with one wrong letter is found, if nothing else stands there and a first letter of another name is his. Asked again it is the same.
+    @Test(arguments: [("Beethoven", 2), ("Beethoxen", 2), ("Beethoxen, L.", 2), ("Beethoxen, F.", nil), ("Beathoxen", nil), ("Beethoxen Sonata", nil), ("", nil)] as [(String, Int?)]) func aNameWithAWrongLetter(_ text: String, _ place: Int?) {
+        let reader = BookReader(list)
+        #expect([reader.near(text), reader.near(text)] == [place, place])
+    }
+
     /// A piece that the line names without its number is that piece alone: neither its movement nor the other one of the same opus comes along.
     @Test func aPieceByItsNameIsItAlone() { #expect(BookReader(list).line("Sonata in G minor", 2).map(\.id) == ["beethoven-op49-1"]) }
 
