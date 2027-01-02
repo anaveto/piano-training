@@ -62,10 +62,10 @@ import Testing
         try await app.wait(5, "no scale") { app.all.contains { $0.label == "C major" && $0.value == "1 C, 2 D, 3 E, 4 F, 5 G, 6 A, 7 B" } }
         try await app.tap("Chord shapes")
         try await app.scroll(to: "C7: C E G B♭")
-        #expect(!app.says("C13: "))
+        #expect(!app.says("C13♭9♯11: "))
         try await app.scroll(to: "All \(FreeCharts.kinds.count) kinds", .button)
         try await app.tap("All \(FreeCharts.kinds.count) kinds")
-        try await app.scroll(to: "C13: ", begins: true)
+        try await app.scroll(to: "C13♭9♯11: ", begins: true)
         try await app.close()
     }
 
@@ -91,6 +91,10 @@ import Testing
             try await turn(chart.rawValue)
             try await app.drawn.settle()
             picture(app, "charts \(Int(size.width)) only \(chart.rawValue)")
+            // The circle alone takes the room that the page has for it.
+            if chart == .fifths, let circle = app.all.first(where: { $0.label == "Circle of fifths" && !$0.traits.contains(.button) })?.frame {
+                #expect(size.height - circle.maxY < 130 || circle.width > 0.8 * (isBeside ? 0.5 : 1) * size.width, "\(circle) in \(size)")
+            }
             try await turn(chart.rawValue)
         }
         try await app.close()

@@ -58,7 +58,8 @@ struct ChartsView: View {
                     ForEach(0..<columns, id: \.self) { column in
                         VStack(spacing: 16) {
                             ForEach(stride(from: column, to: all.count, by: columns).map { all[$0] }, id: \.self) { chart in
-                                VStack(spacing: 8) { view(chart, max(320, area.size.height - 90)) }
+                                // Alone it fills the page; of several the next one shows its upper edge.
+                                VStack(spacing: 8) { view(chart, max(320, area.size.height - (all.count > 1 ? 90 : 24))) }
                                     .frame(maxWidth: .infinity).padding(12).background(Color.card, in: .rect(cornerRadius: 16))
                             }
                         }
