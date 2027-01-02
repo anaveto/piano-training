@@ -2659,8 +2659,8 @@ struct Follower {
     struct Free { let tones: Set<Int>, isLow: Bool, top: Int }
     /// From this step on all keys below `top` with one of the tones `fits` belong to one chord.
     struct Chord { let from: Int, fits: Set<Int>, top: Int }
-    /// What a free left hand struck of a chord: the lowest and the highest key, and when it struck the last one. `bound`: it went on to this chord with a key that belongs to the one before, too,
-    /// whose highest key this was. `lost`: what it left out of the chords before.
+    /// What a free left hand struck of a chord: the lowest and the highest key, and when it struck the last one. `bound`: it went on to this chord from a whole one, whose highest key this was.
+    /// `lost`: what it left out of the chords before.
     private struct Left { var low = Int.max, high = Int.min, time = -Double.infinity, bound: Int?, lost = 0 }
     /// Keys so many seconds apart are one chord.
     private static let together = 0.05
@@ -2712,7 +2712,9 @@ struct Follower {
             var worth = worth, hand = hand
             let left = left.filter { $0 != due }
             if isMore || due.map({ free[$0] != nil }) == true {
-                (hand.low, hand.high, hand.time) = (min(hand.low, keys[0]), max(hand.high, keys[0]), time)
+                // A bass note that comes by itself, below all that is there, begins its chord: those keys belonged to the chord before, too.
+                let begins = time - hand.time > Self.together && due.map { free[$0]?.isLow == true } == true
+                (hand.low, hand.high, hand.time) = (min(hand.low, keys[0]), begins ? keys[0] : max(hand.high, keys[0]), time)
                 // The bass and another tone are there, not above all that was struck before: a new chord began.
                 if let bound = hand.bound, hand.low <= bound, !isOpen(left) { (worth, hand.bound) = (worth + 1, nil) }
             }
@@ -2743,7 +2745,7 @@ struct Follower {
                         // What is struck together is one chord. A tone that this one lacks does not lead on, and of those that belong to both only a bass note does before this one is complete.
                         let lacks = isOpen(place.left)
                         if time - place.hand.time <= Self.together || own != nil || fits && lacks && found.map({ free[$0]!.isLow }) != true { gain = 0 }
-                        if fits, gain > 0, !lacks { hand.bound = place.hand.high }
+                        if gain > 0, !lacks { hand.bound = place.hand.high }
                     }
                     offer(next, place.worth + gain, isSame ? steps[next] + place.left.filter { free[$0] != nil } : all(next), found, place.last, hand: hand, isMore: found == nil)
                     if found != nil { break }
