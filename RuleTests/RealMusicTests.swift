@@ -133,6 +133,12 @@ import Testing
         reader.stop()
     }
 
+    /// The piece gives the tempo and is always worked up from there: what would say otherwise is grey.
+    @Test(arguments: [(false, false, []), (true, false, ["Tempo", "Get faster when perfect"]), (true, true, ["Get faster when perfect"])] as [(Bool, Bool, [String])]) func whatThePieceGivesIsGrey(_ inPieces: Bool, _ isFree: Bool, _ grey: [String]) {
+        let menu = OpenMenu { ($0.autoTechnique, $0.technique.inPieces, $0.technique.isFree) = (false, inPieces, isFree) }
+        #expect(menu.start(TechniqueTempo()).filter(\.isGrey).map(\.name) == grey)
+    }
+
     /// Asked for once more they are still bars of a real piece; and at the next start an exercise in their place is one.
     @Test(.enabled(if: hasFigures, "this copy of the app has no pieces for the exercises")) func whatIsSaidOfThemGoesWithThem() throws {
         let (own, first) = try patterns(.byHand), reader = own.reader

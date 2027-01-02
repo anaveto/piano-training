@@ -113,7 +113,7 @@ struct TechniqueTempo: Rowed {
     var rows: some Part {
         When(!settings.autoTechnique, "Automatic", "off") {
                         // A real piece has its own tempo, and is always worked up from there.
-                        Tempo(.tempo, usual: nil, $settings.technique.tempo, 20...300) { "\($0) quarter notes a minute" }.padding(.vertical, 6).disabled(own.inPieces && !own.isFree)
+                        Tempo(.tempo, usual: nil, $settings.technique.tempo, 20...300) { "\($0) quarter notes a minute" }.disabled(own.inPieces && !own.isFree).padding(.vertical, 6)
                         Toggle(.free, isOn: $settings.technique.isFree).padding(.vertical, 6)
                         Toggle(.pushes, isOn: $settings.technique.pushes).disabled(own.isFree || own.inPieces)
         }
