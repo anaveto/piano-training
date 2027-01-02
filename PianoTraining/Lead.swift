@@ -539,20 +539,20 @@ struct LeadExercise {
         return all.min { abs(Double($0.map(\.key).reduce(0, +)) / Double($0.count) - middle) < abs(Double($1.map(\.key).reduce(0, +)) / Double($1.count) - middle) } ?? hand
     }
 
-    /// A note on each beat of a chord: its root, notes of the chord, and a step below or above the next root before that comes.
-    static func walk(_ chord: Numeral, in key: MusicKey, from root: Sheet.Pitch, to next: Sheet.Pitch, _ count: Int, under top: Int, after last: Sheet.Pitch?) -> [Sheet.Pitch] {
+    /// A note on each beat of a chord: its root, notes of the chord, and a step below or above the next root before that comes. `top`: the keys that they stay under, `following`: those of the next root.
+    static func walk(_ chord: Numeral, in key: MusicKey, from root: Sheet.Pitch, to next: Sheet.Pitch, _ count: Int, under top: Int, then following: Int? = nil, after last: Sheet.Pitch?) -> [Sheet.Pitch] {
         let tones = Voicing.tones(chord, in: key).filter { $0.degree < 7 }
         /// The one that lies nearest to where the hand is.
-        func near(_ letter: Int, _ alter: Int, _ to: Int) -> Sheet.Pitch {
+        func near(_ letter: Int, _ alter: Int, _ to: Int, under top: Int = top, else other: Sheet.Pitch = root) -> Sheet.Pitch {
             let all = (1...5).map { Sheet.Pitch(step: 7 * $0 + letter, alter: alter) }.filter { (33...BassLine.top).contains($0.key) && $0.key < top }
-            return all.min { (abs($0.key - to), $0.key) < (abs($1.key - to), $1.key) } ?? root
+            return all.min { (abs($0.key - to), $0.key) < (abs($1.key - to), $1.key) } ?? other
         }
         var out = [near(root.step % 7, root.alter, (last ?? root).key)]
         for step in 1..<max(1, count) {
             let before = out.last!
             if step == count - 1, count > 1 {
                 // From the side on which the line is.
-                let goal = near(next.step % 7, next.alter, before.key), side = before.key > goal.key ? 1 : -1
+                let goal = near(next.step % 7, next.alter, before.key, under: following ?? top, else: next), side = before.key > goal.key ? 1 : -1
                 let all = [side, -side].map { side in
                     let (letter, alter) = Numeral.spelled((goal.step + side + 7) % 7, ((goal.key + side) % 12 + 12) % 12, most: 1)
                     return near(letter, alter, goal.key + side)
@@ -742,7 +742,7 @@ struct LeadExercise {
                 let count = (change.to - change.from) / beat
                 // A chord that comes within a beat: held, as it is.
                 guard count > 0, (change.to - change.from) % beat == 0, change.from % beat == 0 else { return nil }
-                let next = bass[(index + 1) % bass.count], line = way == .walking ? Self.walk(numerals[index], in: key, from: bass[index], to: next, count, under: lowest[index], after: index == 0 ? nil : last) : []
+                let next = bass[(index + 1) % bass.count], line = way == .walking ? Self.walk(numerals[index], in: key, from: bass[index], to: next, count, under: lowest[index], then: lowest[(index + 1) % bass.count], after: index == 0 ? nil : last) : []
                 for step in 0..<count {
                     let place = (change.from % whole) / beat + step, isStrong = step == 0 || (time.beats == 3 && beat != 720 ? place == 0 : place % 2 == 0)
                     let pitches = way == .walking ? [line[step]] : isStrong ? [bass[index]] : hands[index][1]

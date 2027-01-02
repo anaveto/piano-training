@@ -272,7 +272,7 @@ extension Style {
             // The left hand, or the app in its place. What goes higher than the right hand's lowest note goes down by an octave.
             var line: [(at: Int, length: Int, pitches: [Sheet.Pitch])] = []
             if pattern == "walk", !isEnd {
-                let count = max(1, (change.to - change.from) / 480), notes = LeadExercise.walk(chord, in: key, from: low, to: next, count, under: high[0].key, after: last)
+                let count = max(1, (change.to - change.from) / 480), notes = LeadExercise.walk(chord, in: key, from: low, to: next, count, under: high[0].key, then: voiced[min(index + 1, voiced.count - 1)][0][0].key, after: last)
                 line = notes.indices.map { (change.from + 480 * $0, 480, [notes[$0]]) }
                 last = notes.last
             } else {
