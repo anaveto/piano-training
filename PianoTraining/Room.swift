@@ -7,7 +7,7 @@ struct Room: Equatable, Hashable {
     private let own: Int?, built: Int
 
     /// No fewer than the smallest keyboard has.
-    init(keys: Int) { (self.keys, own, built) = (max(Keyboard.sizes[0], keys), nil, max(Keyboard.sizes[0], keys)) }
+    init(keys: Int) { (self.keys, own, built) = (max(Paired.sizes[0], keys), nil, max(Paired.sizes[0], keys)) }
     /// `only`: nothing beyond these keys either.
     init(keys: Int, only: ClosedRange<Int>?) {
         let all = Room(keys: keys)
