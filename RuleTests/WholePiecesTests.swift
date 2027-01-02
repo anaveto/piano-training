@@ -309,7 +309,7 @@ import Testing
         for part in ["", Area.free] { turns.spend(100, .reading, today, part: part) }
         turns.begin(.reading, "transposing", "transposing", isNew: true, today)
         let session = try #require(turns.sessions(today).last), rota = Rota(courses: [.keys: course], all: [.keys: course], turns: turns, settings: Settings(), without: [])
-        func time(_ need: Practice.Need) -> Double { Rota.usual[need.part == "" ? "keys" : "keys \(need.part ?? "")"] ?? 0 }
+        func time(_ need: Practice.Need) -> Double { ["": 147, Area.free: 52, Area.pieces: 600, Area.freePieces: 240][need.part ?? ""]! }
         #expect(rota.follow(session, spent, most: 300, but: nil, length: time)?.part == wanted)
         let own = Practice.Need(subject: .keys, part: "", kind: .free, strength: 0, reason: "", last: 0)
         #expect(rota.shortest(.reading, after: own, but: nil, length: time) == 52)
