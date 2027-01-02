@@ -125,7 +125,7 @@ struct Spinner: View {
 
 #if !RULES
 /// A spinner beside other words: as wide as its buttons and numbers are with the text size of the page. `least`: the width of one with a single button on each side.
-struct Beside: View {
+struct SizedSpinner: View {
     let spinner: Spinner
     var least: CGFloat?
     @ScaledMetric(relativeTo: .title3) private var scale: CGFloat = 1

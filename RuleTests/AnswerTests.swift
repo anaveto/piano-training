@@ -68,7 +68,7 @@ import Testing
 
     /// "Play the answer": what was heard in one key and played in another sounds once more in the one in which it was played; switched off, as it is at first, nothing of it sounds.
     @Test(arguments: [true, false]) func aMovedAnswerSoundsWhereItWasPlayed(_ plays: Bool) async throws {
-        let item = try #require(Settings().shifted.items(.row).first), settings = try Settings(saved: Data(#"{"autoShift":false,"shifted":{"kinds":["row"],"chosen":["\#(item)"],"repeats":\#(plays)}}"#.utf8))
+        let item = try #require(Settings().shifted.items(.familiar).first), settings = try Settings(saved: Data(#"{"autoShift":false,"shifted":{"kinds":["familiar"],"chosen":["\#(item)"],"repeats":\#(plays)}}"#.utf8))
         let (reader, player, statistics, _) = session(.shift, settings), own = Asker(player, statistics, reader.course)
         own.enter(); own.start(settings)
         await go(20) { own.takesAnswer }
@@ -87,8 +87,10 @@ import Testing
 
     /// After a wrong answer the first key of the right one was struck, by chance or to go on: who goes on slowly is not interrupted, and after ten seconds without a key the question is heard again. It was not, and the app waited for ever.
     @Test func afterAWrongAnswerItIsHeardAgain() async throws {
-        let item = try #require(Settings().shifted.items(.row).first), settings = try Settings(saved: Data(#"{"autoShift":false,"shifted":{"kinds":["row"],"chosen":["\#(item)"]}}"#.utf8))
+        let item = try #require(Settings().shifted.items(.familiar).first), settings = try Settings(saved: Data(#"{"autoShift":false,"shifted":{"kinds":["familiar"],"chosen":["\#(item)"]}}"#.utf8))
         let (reader, player, statistics, _) = session(.shift, settings), own = Asker(player, statistics, reader.course)
+        (Log.on, Log.lines) = (true, [])
+        defer { (Log.on, Log.lines) = (false, []) }
         own.enter(); own.start(settings)
         await go(20) { own.takesAnswer }
         let first = try #require(own.question?.moments.first?.first)
@@ -99,7 +101,7 @@ import Testing
         await go(0.3)
         await strike(first)
         await go(8)
-        #expect(player.performed.count == before, "interrupted after 8 s")
+        #expect(player.performed.count == before, "interrupted after 8 s, \(own.question!.moments), \(first):\n\(Log.lines.joined(separator: "\n"))")
         await go(4)
         #expect(player.performed.count == before + 1, "not heard again")
         own.stop()
