@@ -455,13 +455,15 @@ import Testing
 
     /// "Too hard" where a training has nothing easier, or "Too easy" where it has nothing harder: with the next question the training comes that has it, in the same session where it is of the same field, and "Undo" leads
     /// back, before it came, from its card and out of it. One that is left out today does not come.
-    @Test(arguments: [([.notes, .byEar], true), ([.keys, .theory], false)] as [([Subject], Bool)], Level.allCases) func anotherTrainingHasWhatIsEasier(_ both: [Subject], _ isOneField: Bool, _ level: Level) throws {
+    @Test(arguments: [([.notes, .byEar], true), ([.keys, .theory], false)] as [([Subject], Bool)], Level.allCases) func anotherTrainingHasWhatIsEasier(_ own: ([Subject], Bool), _ level: Level) throws {
+        let (both, isOneField) = own
         let day = Rounds(both), practice = day.practice
         practice.start()
         practice.begin()
         let from = try #require(practice.block), to = try #require(both.first { $0 != from.subject }), pass = try #require(day.courses[from.subject]?.passTo)
         #expect(!practice.isOver())
-        try #require(pass(to, level))()
+        let undo = try #require(pass(to, level))
+        undo()
         #expect(!practice.isOver(), "taken back before it came")
         func goOn() throws -> () -> Void {
             let back = try #require(day.courses[from.subject]?.passTo?(to, level))
