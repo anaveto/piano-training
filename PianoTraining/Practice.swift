@@ -69,6 +69,8 @@ final class Practice {
     private static let late = "its time is over"
     /// What follows in the same session, once the block ended for it.
     @ObservationIgnored private var ahead: Need?
+    /// The training with easier or harder things, asked for with "Too hard" or "Too easy": it comes as soon as what stands open is done with.
+    @ObservationIgnored private var beside: Need?
     /// How often it was asked for something new, and how long the session had gone before the block.
     @ObservationIgnored private var asked = 0
     @ObservationIgnored private var before = 0.0
@@ -272,7 +274,7 @@ final class Practice {
             log.notice("no further block: \(over ? "the time is over" : "nothing waits", privacy: .public); \(Int(self.total)) s of \(self.settings.practiceLength) min, left out \(self.without.map(\.rawValue).sorted(), privacy: .public)")
             return end()
         }
-        blocks.append(Block(id: blocks.count, subject: own.subject, part: own.part, kind: own.kind, reason: own.reason, goesOn: next != nil || own.goesOn, piece: own.piece))
+        blocks.append(Block(id: blocks.count, subject: own.subject, part: own.part, kind: own.kind, reason: own.reason, goesOn: next.map { Field($0.area) == blocks.last?.field } ?? own.goesOn, piece: own.piece))
         stage = .card
         keep()
         let all = waiting.map { (Area(subject: $0.subject, part: $0.part ?? "").id, $0.strength) }
@@ -332,11 +334,12 @@ final class Practice {
         course.adopt(settings)
         course.focus(on: block.piece == nil ? block.part : nil)
         course.turnTo = { [weak self] in self?.turn(to: $0) ?? false }
+        course.passTo = { [weak self] in self?.pass(to: $0, $1) }
         course.steer(Double(settings.practiceLow) / 100...Double(settings.practiceHigh) / 100, gently: blocks.count == 1)
         firm = Set(course.path.filter(course.isFirm))
         _ = course.takeCall()
         isLeft = false
-        (more, turns, ending, climb, ahead, asked, begun) = (0, course.turnsDone, nil, nil, nil, 0, block.seconds)
+        (more, turns, ending, climb, ahead, beside, asked, begun) = (0, course.turnsDone, nil, nil, nil, nil, 0, block.seconds)
         if !resumes { turnsOfDay.begin(block.field, line(block), Area(subject: block.subject, part: block.part ?? "").id, isNew: !block.goesOn, day) }
         resumes = false
         before = (turnsOfDay.sessions(day).last?.seconds ?? block.seconds) - block.seconds
@@ -362,6 +365,27 @@ final class Practice {
         keep()
         write("turn", reason: "nothing harder was left in \(block.part ?? "it")")
         return true
+    }
+
+    /// "Too hard" on the easiest of a training, or "Too easy" on the hardest: another training has what is easier or harder, and comes next. What leads back from there.
+    private func pass(to subject: Subject, _ level: Level) -> (() -> Void)? {
+        guard stage == .training, let block, var next = choice.first(of: subject) else { return nil }
+        next.reason = "\(level == .hard ? "Easier" : "Harder") than \(block.subject.title)"
+        beside = next
+        let own = need(block), id = block.id
+        return { [weak self] in self?.goBack(to: own, id) }
+    }
+    private func goBack(to own: Need, _ id: Int) {
+        if block?.id == id { return beside = nil }
+        switch stage {
+        case .card:
+            blocks.removeLast()
+            go(own)
+        case .training:
+            beside = own
+            skip(statistics)
+        case .done: break
+        }
     }
 
     /// A sign of practice: the time since the last one counts for the block as it does for the day.
@@ -407,7 +431,7 @@ final class Practice {
     private func step(_ block: Block) -> Int { block.kind != .checkUp && Rota.isBrief(block.subject, settings) ? max(1, settings.plan.round) : 1 }
 
     private func ends(_ block: Block, _ course: Course, _ time: Double) -> Bool {
-        if over(isLeft, "it was switched off") { return true }
+        if over(isLeft, "it was switched off") || over(beside != nil, "another training has what was asked for") { return true }
         // Asked only when all of it was played.
         if block.subject == .performing { return over(true, "it was played") && follows(time) }
         if block.subject == .rapid { return over(before + time >= end(block), "its minutes are over") && follows(time) }
@@ -477,7 +501,7 @@ final class Practice {
     private func look() {
         shortest = nil
         guard let block, block.kind != .checkUp, let session = turnsOfDay.sessions(day).last else { return }
-        shortest = following.shortest(session.field, but: [.rhythm, .performing, .rapid].contains(block.subject) ? need(block) : nil, length: length)
+        shortest = following.shortest(session.field, after: need(block), but: [.rhythm, .performing, .rapid].contains(block.subject) ? need(block) : nil, length: length)
     }
 
     /// How much of the block is left.
@@ -540,10 +564,10 @@ final class Practice {
         } else if block.kind == .area, !isEmpty || isOwn(block) { course.train(block.part ?? "") }
         course.steer(nil)
         course.focus(on: nil)
-        course.turnTo = nil
+        (course.turnTo, course.passTo) = (nil, nil)
         write("end", reason: ending ?? "skipped", seconds: block.seconds, share: share, learned: blocks[blocks.count - 1].learned)
         // Skipped, or left out for today: another field.
-        go(ending == nil || isEmpty || isLeft ? nil : ahead.flatMap { comes($0.area) ? $0 : nil })
+        go(isLeft ? nil : beside ?? (ending == nil || isEmpty ? nil : ahead.flatMap { comes($0.area) ? $0 : nil }))
     }
 
     /// Asked before each question whether its time is over; and where the training has nothing that could be asked, the next one comes.
@@ -600,7 +624,7 @@ final class Practice {
             $0.steer(nil)
             $0.focus(on: nil)
         }
-        courses.values.forEach { ($0.arrange, $0.later, $0.knows, $0.sequences, $0.hasOneKey, $0.turnTo) = (nil, [], nil, nil, false, nil) }
+        courses.values.forEach { ($0.arrange, $0.later, $0.knows, $0.sequences, $0.hasOneKey, $0.turnTo, $0.passTo) = (nil, [], nil, nil, false, nil, nil) }
         if stage != .done { write("over", seconds: total, strengths: strengths) }
         stage = .done
         keep()

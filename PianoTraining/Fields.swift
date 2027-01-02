@@ -229,7 +229,9 @@ struct Rota {
     static func line(_ need: Practice.Need) -> String { need.subject.rawValue + (need.piece != nil ? " whole" : need.area.readsFree ? " free" : need.subject == .passages && need.area.home == .technique ? " made" : "") }
 
     /// Of each training of a field what waited longest. `rests`: what was worked yesterday does not come, nor what was skipped, nor what was learned and comes back once that had its share of the day.
-    private func lines(_ field: Field, rests: Bool, but done: Practice.Need? = nil) -> [(line: String, need: Practice.Need)] {
+    /// `least`: of extracts and whole pieces the one with less of it comes.
+    private func lines(_ field: Field, rests: Bool, but done: Practice.Need? = nil, least: ((Practice.Need) -> Double)? = nil) -> [(line: String, need: Practice.Need)] {
+        let least = least ?? { turns.time($0.part ?? "") }
         var out: [(line: String, need: Practice.Need)] = []
         for own in field.subjects.flatMap({ open($0, field) }) where done.map({ ($0.subject, $0.part) != (own.subject, own.part) }) ?? true {
             if rests, own.last >= Turns.number(today - 1), !own.isNew, !Self.isEndless(own.subject, own.part ?? ""), own.part != Area.keys, own.kind == .area, !own.isMidway { continue }
@@ -238,7 +240,7 @@ struct Rota {
             let line = Self.line(own)
             if let at = out.firstIndex(where: { $0.line == line }) {
                 // Extracts and whole pieces have one turn together, and as much time: what had less of it in the last days comes.
-                if own.subject == .keys { if turns.time(own.part ?? "") < turns.time(out[at].need.part ?? "") { out[at].need = own }; continue }
+                if own.subject == .keys { if least(own) < least(out[at].need) { out[at].need = own }; continue }
                 if (own.isMidway ? -3 : own.last) < (out[at].need.isMidway ? -3 : out[at].need.last) { out[at].need = own }
             } else { out.append((line, own)) }
         }
@@ -253,11 +255,15 @@ struct Rota {
 
     /// What follows in the same session after `spent` seconds: of the training that had the fewest turns in it, as long as that brings the end nearer to `most`.
     /// `but`: the one that is put away.
-    func follow(_ session: Turns.Session, _ spent: Double, most: Double, but done: Practice.Need?, length: (Practice.Need) -> Double) -> Practice.Need? {
+    func follow(_ session: Turns.Session, _ spent: Double, most: Double, but done: Practice.Need?, length: @escaping (Practice.Need) -> Double) -> Practice.Need? {
         // The run with the metronome follows the free one at once: it takes its tempo.
         func turn(_ own: (line: String, need: Practice.Need)) -> Int { own.need.piece?.kind == .metronome ? -1 : session.lines[own.line] ?? 0 }
+        func sorted(_ all: [(line: String, need: Practice.Need)]) -> [Practice.Need] {
+            all.enumerated().sorted { (turn($0.element), waited($0.element.line, $0.element.need), $0.offset) < (turn($1.element), waited($1.element.line, $1.element.need), $1.offset) }.map(\.element.need)
+        }
         for rests in [true, false] {
-            let all = lines(session.field, rests: rests, but: done).enumerated().sorted { (turn($0.element), waited($0.element.line, $0.element.need), $0.offset) < (turn($1.element), waited($1.element.line, $1.element.need), $1.offset) }.map(\.element.need)
+            // Is a whole piece too long for the rest of the time, an extract comes in its place.
+            let all = sorted(lines(session.field, rests: rests, but: done)) + sorted(lines(session.field, rests: rests, but: done, least: length))
             if let own = all.first(where: { spent + length($0) / 2 < most }) { return told(own) }
             // What waits and is too long for the rest of the time begins the next session of the field: nothing of yesterday comes in its place.
             if !all.isEmpty { return nil }
@@ -265,7 +271,21 @@ struct Rota {
         return nil
     }
 
-    func shortest(_ field: Field, but done: Practice.Need?, length: (Practice.Need) -> Double) -> Double? { lines(field, rests: false, but: done).map { length($0.need) }.min() }
+    /// What comes of one training when it is asked for, whether or not it had its turn: what waited longest. Nothing where it is switched off or left out today.
+    func first(of subject: Subject) -> Practice.Need? {
+        for rests in [true, false] {
+            let all = lines(Field(Area(subject: subject, part: "")), rests: rests).filter { $0.need.subject == subject }
+            if let own = all.enumerated().min(by: { (waited($0.element.line, $0.element.need), $0.offset) < (waited($1.element.line, $1.element.need), $1.offset) }) { return told(own.element.need) }
+        }
+        return nil
+    }
+
+    /// The shortest of what can follow in the same session after `own`.
+    func shortest(_ field: Field, after own: Practice.Need, but done: Practice.Need?, length: @escaping (Practice.Need) -> Double) -> Double? {
+        let all = lines(field, rests: true, but: done, least: length)
+        // What was worked yesterday comes only where nothing else waits.
+        return (all.contains { $0.need.id != own.id } ? all : lines(field, rests: false, but: done, least: length)).map { length($0.need) }.min()
+    }
 
     /// All that waits for its turn, without what never runs out.
     var waiting: [Practice.Need] { Field.allCases.flatMap { field in field.subjects.flatMap { open($0, field) } }.filter { $0.kind != .free }.enumerated().sorted { ($0.element.last, $0.offset) < ($1.element.last, $1.offset) }.map { told($0.element) } }

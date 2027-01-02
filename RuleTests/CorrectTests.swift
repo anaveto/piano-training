@@ -268,6 +268,15 @@ import Testing
         #expect(page == old)
     }
 
+    /// With only its first note chosen the button of a hairpin is lit and takes it away; on a note under it, and for the other hand, it is not.
+    @Test(arguments: ["crescendo", "diminuendo"]) mutating func aHairpinAtItsFirstNote(_ id: String) throws {
+        let old = page
+        _ = try page.put(id, on: from(2, 1, to: 2, 4))
+        #expect([at(2, 1), at(2, 2), at(2, 4), at(2, 1, left: true)].map { page.has(id, $0) } == [true, false, false, false])
+        _ = try page.put(id, on: at(2, 1))
+        #expect(page == old)
+    }
+
     /// Each hand has its own at the same time, one over the end of a line: both stand on the page, and one goes without the other.
     @MainActor @Test mutating func louderInOneHandAndSofterInTheOther() throws {
         let right = from(1, 1, to: 1, 3), left = from(1, 1, to: 5, 1, left: true), old = page

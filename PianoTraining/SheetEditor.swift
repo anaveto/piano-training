@@ -863,7 +863,7 @@ struct SheetEditor: View {
             Sideways(isOn: width < 700) {
                 ForEach(NoteSign.Group.allCases, id: \.self) { own in
                     Button { group = group == own ? nil : own } label: {
-                        Text(own.rawValue).font(.callout.weight(group == own ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.8).padding(.horizontal, width < 700 ? 12 : 0).frame(maxWidth: .infinity, minHeight: 34).background(group == own ? Color.button : Color.track.opacity(0.4), in: .capsule).contentShape(.capsule)
+                        Text(own.rawValue).font(.callout.weight(group == own ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, width < 700 ? 12 : 0).frame(maxWidth: .infinity, minHeight: 34).background(group == own ? Color.button : Color.track.opacity(0.4), in: .capsule).contentShape(.capsule)
                     }
                     .buttonStyle(.plain).accessibilityAddTraits(group == own ? .isSelected : [])
                 }

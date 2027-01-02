@@ -204,7 +204,7 @@ class Run(unittest.TestCase):
 
     def test_what_require_gives_is_not_called_at_once(self):
         """Each of these aborted the compiler on 2 January 2027, and its message named no line; the forms of `fine` did not."""
-        bad = ["try #require(pass(to, level))()", "_ = try #require(c.g)(1)", "#expect(try #require(c.g)(1) == 1)", "(try #require(c.f))()", "try #require(\n            c.f, \"it has (none\")()"]
+        bad = ["try #require(pass(to, level))()", "_ = try #require(c.g)(1)", "#expect(try #require(c.g)(1) == 1)", "(try #require(c.f))()", "try #require(c.o)?(1)", "try #require(c.o)!(1)", "try #require(c.g).self(1)", "try #require(\n            c.f, \"it has (none\")()"]
         fine = ["let back = try #require(c.f); back()", "_ = try #require(c.a)[0]", "_ = try #require(c.a).count { $0 > 1 }", "try #require(c.k)[0]()", "try made(try #require(c.a))()", "try #require(c.f)\n        (1, 2)"]
         for line in bad + fine:
             with self.subTest(line):

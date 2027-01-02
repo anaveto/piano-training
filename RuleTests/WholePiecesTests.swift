@@ -302,6 +302,18 @@ import Testing
         let session = try #require(turns.sessions(today).last), rota = Rota(courses: [.keys: course], all: [.keys: course], turns: turns, settings: Settings(), without: [])
         #expect(rota.follow(session, 150, most: 300, but: nil) { Rota.usual["keys \($0.part ?? "")"] ?? 120 }?.part == Area.freePieces)
     }
+    /// Both whole pieces wait and are too long for the rest of the session: extracts come until its five minutes are about over, and the page counts on them.
+    @Test(arguments: [(200, ""), (220, ""), (250, Area.free), (280, nil)] as [(Double, String?)]) func anExtractFillsTheRestOfASession(_ spent: Double, _ wanted: String?) throws {
+        Library.given = try Self.library([Made()])
+        let course = course(), turns = Turns(isKept: false), today = course.today()
+        for part in ["", Area.free] { turns.spend(100, .reading, today, part: part) }
+        turns.begin(.reading, "transposing", "transposing", isNew: true, today)
+        let session = try #require(turns.sessions(today).last), rota = Rota(courses: [.keys: course], all: [.keys: course], turns: turns, settings: Settings(), without: [])
+        func time(_ need: Practice.Need) -> Double { Rota.usual[need.part == "" ? "keys" : "keys \(need.part ?? "")"] ?? 0 }
+        #expect(rota.follow(session, spent, most: 300, but: nil, length: time)?.part == wanted)
+        let own = Practice.Need(subject: .keys, part: "", kind: .free, strength: 0, reason: "", last: 0)
+        #expect(rota.shortest(.reading, after: own, but: nil, length: time) == 52)
+    }
     /// The time of eight days ago no longer counts.
     @Test func theTimeIsSharedOverAWeek() {
         let turns = Turns(isKept: false)

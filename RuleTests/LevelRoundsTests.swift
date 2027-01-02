@@ -85,17 +85,19 @@ import Testing
         try #require(own.line != nil)
         return own
     }
-    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces")) func aPassageOfFingering() throws {
+    @Test(.enabled(if: Fingering.isThere, "this copy of the app has no passages")) func aPassageOfFingering() throws {
         let own = try fingerer(), first = own.line?.source, before = own.course["five:2"].stage
         own.skip(.easy)
-        #expect(told == "“Five keys, passage 1” counts as known. Next: Five keys, passage 2")
-        #expect(own.course["five:1"].stage == .known && own.line?.stage == .five && own.line?.source != first && own.phase == .find)
+        // All passages of that stage: the next stage comes.
+        let all = own.course.path.filter { $0.hasPrefix("five:") }, next = try #require(own.line?.stage)
+        #expect(told?.hasPrefix("“Five keys, passage 1” counts as known, with all of its level: \(all.count - 1) more. Next: \(next.name)") == true && next.place == 1, "\(told ?? "")")
+        #expect(all.allSatisfy { own.course[$0].stage == .known } && own.line?.source != first && own.phase == .find)
         undo()
         #expect(own.course["five:1"].stage != .known && own.course["five:2"].stage == before)
         own.stop()
     }
     /// A step that is chosen by hand gives its place to the next one, and that one to the step before.
-    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces")) func stepsOfFingeringByHand() throws {
+    @Test(.enabled(if: Fingering.isThere, "this copy of the app has no passages")) func stepsOfFingeringByHand() throws {
         let own = try fingerer { ($0.autoFingers, $0.fingering.stages) = (false, [.turn]) }, music = own.line?.source
         own.skip(.easy)
         for _ in 0..<5 {
@@ -167,11 +169,12 @@ import Testing
         undo()
         #expect(Speeds.shared.stops["major:run"]?.step == .groups)
     }
-    @Test func aPlaceThatIsTooFast() throws {
-        let own = try waller(.groups), before = try #require(own.timing?.tempo)
+    /// It comes tomorrow, from the same step and at the same tempo.
+    @Test func aPlaceThatIsTooHard() throws {
+        let own = try waller(.groups), before = own.wall
         own.skip(.hard)
-        #expect(own.timing?.tempo == before * 2 / 3 && own.phase == .place && !own.isDone)
-        own.stop()
+        let after = try #require(Speeds.shared.stops["major:run"])
+        #expect(own.isDone && after.step == .groups && after.tempo == before.tempo && after.due == own.course.today() + 1)
     }
 
     /// While both ways are tried a leap lies between two groups: one ends with the note before it, the next begins with the note it reaches.
@@ -198,7 +201,7 @@ import Testing
         let before = course["take"].stage
         var steps: [Performing.Step] = []
         own.say(.easy) { steps.append($0) }
-        #expect(steps == [.start] && course["on"].stage == .known && told == "“Going on” counts as known, with 2 easier ones. Next: Starting anywhere")
+        #expect(steps == [.start] && course["on"].stage == .known && told == "“Going on” counts as known, with all of its level: 2 more. Next: Starting anywhere")
         undo()
         #expect(steps == [.start, .on] && course["on"].stage == .waiting && course["take"].stage == before && before != .known)
     }
