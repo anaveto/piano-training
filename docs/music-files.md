@@ -54,7 +54,7 @@ Little-endian: "SRW1", UInt32 number of movements, UInt32 offset of the names, U
 | 6 | UInt16 | as in NAME.scores: 0 to 9 difficulties, 13 and 14 swing, 15 the metre changes inside |
 | 8, 10 | UInt16 | tenths of a second at the full tempo, with the repeats and with each bar once; 65535: that or more |
 | 12, 13 | UInt8 | beats, beat type; 0: no metre |
-| 14 | UInt8 | bit 0 minor; the other bits the widest chord of one hand in half steps |
+| 14 | UInt8 | bit 0 minor, by the last chord where it stands on the keynote of the major or the minor key, or else by all notes; the other bits the widest chord of one hand in half steps |
 | 15 | UInt8 | signature of the first bar, sharps + 7 |
 | 16 to 19 | UInt8 | lowest and highest key of the right hand, of the left hand; 127 and 0 without notes |
 | 20 | UInt8 | 25 x (the level that nine of ten stretches of four bars do not pass, less the mean), in the movement's own key |
