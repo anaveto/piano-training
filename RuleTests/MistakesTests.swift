@@ -23,6 +23,18 @@ import Testing
         own.stop()
     }
 
+    /// An excerpt of the piece that was asked last does not come while there is one of another piece, though each question is made by itself.
+    @Test func noPieceComesTwiceInARow() throws {
+        let library = try ReadingRowsTests.library([("Baroque", "Bach", "Notebook", [10, 10, 10, 10]), ("Baroque", "Bach", "Chorales", [10])])
+        let works = (0..<20).compactMap { _ in SlipShelf.of(library).take(0...10, []) }.map { library.extracts[$0].work }
+        #expect(works.count == 20 && zip(works, works.dropFirst()).allSatisfy { $0 != $1 }, "\(works)")
+    }
+    /// Where there is no other piece it comes again.
+    @Test func theOnlyPieceComesAgain() throws {
+        let library = try ReadingRowsTests.library([("Baroque", "Bach", "Notebook", [10])])
+        #expect((0..<3).map { _ in SlipShelf.of(library).take(0...10, []) } == [0, 0, 0])
+    }
+
     /// A mistake is marked by its key: with fewer than twelve there is nothing to ask, and it says so.
     @Test(arguments: [true, false]) func onTooFewKeysItEnds(_ isPlacing: Bool) async {
         var settings = Settings()
