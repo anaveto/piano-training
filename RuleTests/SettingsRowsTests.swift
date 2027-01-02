@@ -11,8 +11,8 @@ import Testing
             Automatic | off | autoNotes
             Length of each note | 0.5 | duration
             Silence after each note | 0.4 | spacing
+            Pause after you let go | 1.5 | nextAfter
             Play the answer | off | repeatCorrect
-            Play the answer when incorrect | on | showAnswer
             Known after | 9 | noteRule
             Notes in a row, at most | 5 | autoCount
             Introduce a new note by itself | off | showNew
@@ -22,10 +22,9 @@ import Testing
         Change.on("Notes and chords by ear", after: "Automatic = off", lines: "What is asked | Intervals, chords and more | asksNotes"),
         Change.on("Notes and chords by ear › Intervals, chords and more", lines: """
             Tempo | 120 | heard.tempo
-            Pause between questions | 1.5 | heard.spacing
+            Pause after you let go | 1.5 | nextAfter
             Free tempo | off | heard.isFree
             Play the answer | on | heard.repeats
-            Play the answer when incorrect | on | heard.shows
             Known after | 6 | heardRule
             Show the first note | Always | heard.first
             Introduce something new | off | heard.showNew
@@ -78,6 +77,7 @@ import Testing
         Change.on("Rapid fire by ear", lines: """
             Length of the question | 0.3 | rapid
             Time to answer | 1.5 | rapid
+            Pause after you let go | 1.5 | rapid
             Length of a round | 8 | rapid
             Known after | 6 | rapidRule
             """),

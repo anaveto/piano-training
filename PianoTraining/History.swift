@@ -29,6 +29,8 @@ enum History {
             (wrong, again, step, piece, work, bars) = (read(.wrong) ?? [], read(.again), read(.step), read(.piece), read(.work), read(.bars))
             (title, ends, metre, source, says) = (read(.title), read(.ends), read(.metre), read(.source), read(.says))
             (training, how, automatic) = (read(.training), read(.how), read(.automatic))
+            // The practice round of a question by ear names its item as an exercise and has a row for each note.
+            if kind == "practice round", let item = exercise, Quiz.kind(item) != nil { (chord, asked, exercise) = (item, notes.compactMap { $0.count > 1 ? $0[1] : nil }, nil) }
         }
 
         /// The key of a question stands where a chord has its symbol.
@@ -91,7 +93,7 @@ enum History {
         case "left": line.training.flatMap(Subject.init)
         case "ear": .notes
         case "rapid": .rapid
-        case "byear": line.chord.flatMap(Quiz.kind).map { [.notes: .notes, .shift: .shift, .theory: .theory][$0.place] ?? .byEar } ?? .byEar
+        case "byear": byEar(line)
         case "theory": .theory
         case "chord": .chords
         case "finding": .mistakes
@@ -107,11 +109,13 @@ enum History {
         case "fingers": .fingers
         case "others": .others
         case "take": .performing
-        case "practice round": line.exercise.map { subject(of: $0) }
+        case "practice round": line.exercise.map { subject(of: $0) } ?? (line.chord == nil ? nil : byEar(line))
         // The wall before a tempo is a part of the exercise that stands behind it.
         default: nil
         }
     }
+
+    private static func byEar(_ line: Line) -> Subject { line.chord.flatMap(Quiz.kind).map { [.notes: .notes, .shift: .shift, .theory: .theory][$0.place] ?? .byEar } ?? .byEar }
 
     /// A practice round does not say what it was for: the form of its name does.
     static func subject(of exercise: String) -> Subject {
@@ -152,23 +156,21 @@ enum History {
 
     /// The entries of a day, the last one first.
     static func entries(_ data: Data, day: String) -> [Entry] {
-        var all: [String: Entry] = [:], unread = 0
-        for text in data.split(separator: UInt8(ascii: "\n")) {
-            guard let line = try? JSONDecoder().decode(Line.self, from: Data(text)) else { unread += 1; continue }
-            add(line, day, &all)
-        }
-        if unread > 0 { log.error("history: \(unread) lines of \(day, privacy: .public) not read") }
-        return sorted(settled(Array(all.values)))
+        let texts = data.split(separator: UInt8(ascii: "\n")), lines = texts.compactMap { try? JSONDecoder().decode(Line.self, from: Data($0)) }
+        if lines.count < texts.count { log.error("history: \(texts.count - lines.count) lines of \(day, privacy: .public) not read") }
+        return entries(lines, day: day)
     }
     static func entries(_ lines: [Line], day: String) -> [Entry] {
         var all: [String: Entry] = [:]
-        for line in lines { add(line, day, &all) }
+        // The practice round of a question by ear comes before its answer or after it.
+        let answered = Set(lines.lazy.filter { $0.right != nil }.map(\.question))
+        for line in lines { add(line, day, &all, isAnswered: answered.contains(line.question)) }
         return sorted(settled(Array(all.values)))
     }
 
     private static func sorted(_ all: [Entry]) -> [Entry] { all.sorted { ($1.last.at, $0.id) < ($0.last.at, $1.id) } }
 
-    private static func add(_ line: Line, _ day: String, _ all: inout [String: Entry]) {
+    private static func add(_ line: Line, _ day: String, _ all: inout [String: Entry], isAnswered: Bool) {
         guard let subject = subject(line) else { return }
         let end: Try.End = switch line.kind {
         case "left": .left(line.how ?? "")
@@ -176,8 +178,8 @@ enum History {
         case "free", "spare, no beat": .free
         default: .graded
         }
-        // An interval comes in many keys and is one thing; a scale in each key is another. A question by ear that is still to be answered stands by itself: beside earlier answers to the same thing its name would be told.
-        let isOpen = subject.isByEar && line.kind == "left", what = isOpen ? "open \(line.question)" : thing(line, subject), entry = Entry(day: day, subject: subject, what: what, key: isOpen ? nil : key(line, subject, what), tries: [])
+        // An interval comes in many keys and is one thing; a scale in each key is another. A question by ear that is still to be answered stands by itself, also after its practice round: beside earlier answers to the same thing its name would be told.
+        let isOpen = subject.isByEar && (line.kind == "left" || line.kind == "practice round" && !isAnswered), what = isOpen ? "open \(line.question)" : thing(line, subject), entry = Entry(day: day, subject: subject, what: what, key: isOpen ? nil : key(line, subject, what), tries: [])
         all[entry.id, default: entry].tries.append(Try(line: line, end: end, isOpen: isOpen))
     }
 

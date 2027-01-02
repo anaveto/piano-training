@@ -42,7 +42,8 @@ struct RapidAsks: Rowed {
 
     var rows: some Part {
         Seconds("Length of the question", "How long the note or the chord sounds. Shorter is harder.", usual: first.sound, $settings.rapid.sound, least: 0.1, most: 2)
-        Seconds("Time to answer", "How long you have after the sound. Then the question comes once more, and after that the answer.", usual: first.answer, $settings.rapid.answer, least: 0.5)
+        Seconds("Time to answer", "How long you have after the sound. Then the question comes once more, and after that the answer, for you to play.", usual: first.answer, $settings.rapid.answer, least: 0.5)
+        Seconds(.nextAfter, usual: first.nextAfter, $settings.rapid.nextAfter, least: 0)
         Number("Length of a round", "So many minutes of questions, here and in Automatic practice.", usual: first.minutes, $settings.rapid.minutes, 1...30) { "\($0) min" }
     }
 }

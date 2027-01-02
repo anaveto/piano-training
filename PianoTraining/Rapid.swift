@@ -1,17 +1,21 @@
 import Foundation
 
-/// Rapid fire by ear: a note sounds for a moment and is to be played at once, and lifting the right keys brings the next one: as many questions as a few minutes can hold.
+/// Rapid fire by ear: a note sounds for a moment and is to be played at once, and soon after the right keys are let go the next one comes: as many questions as a few minutes can hold.
 struct Rapid: Codable, Equatable {
     /// Seconds: so long a question sounds, and so long after its end its answer may take.
     var sound = 0.1
     var answer = 2.0
+    /// So long after the last key was let go the next question comes.
+    var nextAfter = 0.5
     /// Of one round, also in Automatic practice.
     var minutes = 5
 
     /// Keys so near to each other, in seconds, are struck as one.
     static let together = 0.1
-    /// So long at most the keys of a missed answer may sound on before the question is heard again.
+    /// So long at most the keys of a missed answer may sound on before the question is heard again, and so long a second wrong one stands there before the answer does.
     static let lifting = 0.3
+    /// After so many questions in a row without any key nobody sits there: the shown answer waits.
+    static let silent = 2
 
     // MARK: What is asked
 

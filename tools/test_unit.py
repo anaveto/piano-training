@@ -136,6 +136,15 @@ class Run(unittest.TestCase):
         code, said = self.rules(AT_ONCE="4")
         self.assertEqual((code, said[-1].split(";")[0]), (0, "2 passed, 0 failed")); self.assertEqual(sorted(l.split("--filter ")[1] for l in self.asked()), [r"\.ATests/", r"\.BTests/"])
 
+    def test_what_one_tree_has_measured_serves_all_trees_of_its_clone(self):
+        """Of some tests of a suite nothing is kept, and a build of another kind, in a folder of its own, leaves the times as they are."""
+        subprocess.run(["git", "init", "-q", self.top], check=True); there = Path(self.top, ".git/rules.seconds"); there.write_text("ATests 9.0\nCTests 5.0\n")
+        self.says("ATests", "✔ Test first() passed after 0.001 seconds.", "✔ Suite ATests passed after 3.000 seconds."); self.says("ATests/first", "✔ Test first() passed after 0.001 seconds.", "✔ Suite ATests passed after 1.000 seconds.")
+        self.rules("ATests/first"); self.assertEqual(there.read_text(), "ATests 9.0\nCTests 5.0\n")
+        self.rules("ATests", UNIT=self.top + "/build/other"); self.assertEqual(there.read_text(), "ATests 9.0\nCTests 5.0\n")
+        self.rules("ATests"); self.assertEqual(there.read_text(), "ATests 3.0\nCTests 5.0\n")
+        self.assertEqual([f.name for f in there.parent.glob("rules.seconds*")], ["rules.seconds"])
+
     def test_a_failure_is_told_once_with_what_stands_beside_it(self):
         issue = ["✘ Test first() recorded an issue at ATests.swift:3:5: Expectation failed: (a → 1) == 2", "↳ the left hand alone", "↳ a → false"]
         self.says("ATests", "◇ Test first() started.", *issue, *issue, "✘ Test first() failed after 0.002 seconds with 2 issues.", "✔ Test second() passed after 0.001 seconds.", "✘ Test run with 2 tests in 1 suite failed after 0.003 seconds with 2 issues.", does="code=1")

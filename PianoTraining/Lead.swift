@@ -65,6 +65,18 @@ final class LeadBook {
         func id(tonic: Int) -> String { "\((tonic + semitones) % 12):\(type.rawValue)" + (bass.map { "|\($0)" } ?? "") }
     }
 
+    /// A tune in one way and key on the keys that there are, moved by so many.
+    struct Lying: Hashable { let place: Place, way: LeadWay, sharps: Int, style: String?, up: Int, room: Room, moved: Int }
+    /// On few keys hundreds of tunes are looked through for each exercise, the same ones again and again, and the page of each has to be made for it: what was found stays.
+    @MainActor private var lying: [Lying: Bool] = [:]
+    @MainActor func lies(_ own: Lying, _ look: () -> Bool) -> Bool {
+        if let known = lying[own] { return known }
+        let found = look()
+        if lying.count > 100_000 { lying = [:] }
+        lying[own] = found
+        return found
+    }
+
     static let shared = LeadBook()
     /// The public repository has none.
     static let isThere = Bundle.main.url(forResource: nil, withExtension: "leads") != nil
@@ -568,8 +580,8 @@ struct LeadExercise {
     }
 
     /// Any bars of it, also those of the whole song.
-    /// `style`: root and chord, or what belongs to the style, in its rhythm.
-    init?(_ tune: Tune, _ own: Tune.Extract, _ way: LeadWay, sharps: Int, tempo: Int, swings: Bool? = nil, own accompaniment: Accompaniment? = nil, start: Int = 0, on room: Room = .whole, style: Style? = nil) {
+    /// `style`: root and chord, or what belongs to the style, in its rhythm. `waits`: the left hand may rest until a first chord that comes later, as in a whole song.
+    init?(_ tune: Tune, _ own: Tune.Extract, _ way: LeadWay, sharps: Int, tempo: Int, swings: Bool? = nil, own accompaniment: Accompaniment? = nil, start: Int = 0, on room: Room = .whole, style: Style? = nil, waits: Bool = false) {
         let time = Sheet.Time(beats: own.time[0], unit: own.time[1]), whole = time.ticks
         (self.tune, self.way, self.style, key) = (tune, way, style, MusicKey(rawValue: sharps + (tune.minor ? 22 : 7)))
         guard var sheet = try? tune.line(own, tempo: tempo, swings: swings).transposed(to: sharps) else {
@@ -584,7 +596,7 @@ struct LeadExercise {
         let isFree = way.isFree, line = Self.line(sheet, whole), changes = isFree ? Self.symbols(own, whole) : Self.changes(own, whole)
         var symbols: [(Int, String, String)] = []
         // A free left hand and chords without the tune can wait for the first chord.
-        guard !changes.isEmpty, isFree || way.group == .accompany || changes[0].from == 0 else { return nil }
+        guard !changes.isEmpty, isFree || waits || way.group == .accompany || changes[0].from == 0 else { return nil }
         let numerals = Numeral.linked(changes.map { Numeral(letter: $0.chord.letter, semitones: $0.chord.semitones, type: $0.chord.type) }), key = key
         func name(_ change: Tune.Change) -> String {
             let chord = Numeral(letter: change.letter, semitones: change.semitones, type: change.type)
