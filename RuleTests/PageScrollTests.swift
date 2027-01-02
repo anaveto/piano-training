@@ -79,6 +79,16 @@ import Testing
         #expect(page.at == 1.25)
     }
 
+    /// The page goes with the finger from the touch on, not from the moment when it was clear that it is no tap: or each finger would leave it a little behind, and the first line out of reach.
+    @Test(arguments: [(2, 1.5), (3, 2.5)] as [(Int, Double)]) func fromTheTouchOn(_ top: Int, _ at: Double) {
+        let page = PageScroll()
+        page.touches(top: 2, offset: 300)
+        // Where the next line was played in between, the page has moved by that, and the finger counts from there.
+        page.begins(top: top, offset: top == 2 ? 280 : 225)
+        page.moves(to: 200, lines, height: 300)
+        #expect(page.at == at)
+    }
+
     /// A line counts as high as it was drawn; before that, and after the page has become wider, as it is reckoned.
     @Test func asHighAsItWasDrawn() {
         let page = PageScroll()

@@ -50,6 +50,8 @@ struct LineStack {
     @ObservationIgnored private(set) var isHeld = false
     /// What stood at the top when the finger came, and how far the scroll view was scrolled then.
     @ObservationIgnored private var start = (place: 0.0, offset: 0.0)
+    /// The same of a finger that may still be a tap.
+    @ObservationIgnored private var touch: (top: Int, offset: Double)?
 
     func lines(_ count: Int, _ high: @escaping (Int) -> Double) -> LineStack { LineStack(count: count) { self.heights[$0] ?? high($0) } }
 
@@ -58,10 +60,12 @@ struct LineStack {
     /// Another width, or other music under the same numbers.
     func forgets() { if !heights.isEmpty { heights = [:] } }
 
-    /// A finger begins to draw the page on which the line `top` stands at the top.
+    /// A finger lies on the page on which the line `top` stands at the top.
+    func touches(top: Int, offset: Double) { if !isHeld { touch = (top, offset) } }
+    /// It begins to draw the page, which has gone a few points with it by then. Where the music turned the page since the touch, it counts from here.
     func begins(top: Int, offset: Double) {
         guard !isHeld else { return }
-        (isHeld, start) = (true, (at ?? Double(top), offset))
+        (isHeld, start) = (true, (at ?? Double(top), touch.flatMap { $0.top == top ? $0.offset : nil } ?? offset))
     }
     func moves(to offset: Double, _ lines: LineStack, height: Double) {
         guard isHeld else { return }
@@ -70,7 +74,7 @@ struct LineStack {
         if seen != own { seen = own }
     }
     /// The finger is gone and the page stands.
-    func rests() { isHeld = false }
+    func rests() { (isHeld, touch) = (false, nil) }
 
     /// The music has come to another line. Whether the page goes back to it now.
     func follows() -> Bool {
