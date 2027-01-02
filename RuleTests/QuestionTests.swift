@@ -18,6 +18,8 @@ import Testing
         let asked = try #require(trainer.question.first)
         trainer.key(asked + 1, true); trainer.key(asked + 1, false)
         #expect(trainer.incorrect)
+        // It is counted once the picture stands.
+        await go(0.06)
         #expect((trainer.score.right, trainer.score.answers) == (0, 1))
         await go(10) { trainer.phase == .answering }
         #expect(trainer.question == [asked])
@@ -27,6 +29,7 @@ import Testing
         await go(10) { trainer.phase == .answering }
         #expect(trainer.question.first != asked)
         trainer.key(trainer.question[0], true)
+        await go(0.06)
         #expect((trainer.score.right, trainer.score.answers) == (1, 2))
         trainer.stop()
     }
