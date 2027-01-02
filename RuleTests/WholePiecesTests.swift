@@ -230,7 +230,7 @@ import Testing
     // MARK: Drawn beside the main thread
 
     /// What is to be drawn waits until the test lets it be drawn.
-    private final class Held {
+    @MainActor private final class Held {
         private(set) var all: [@Sendable () -> Void] = []
         init() { PageDrawing.runs = { [unowned self] in all.append($0) } }
         func draw() { let own = all; all = []; own.forEach { $0() } }

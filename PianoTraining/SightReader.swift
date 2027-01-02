@@ -353,16 +353,16 @@ final class SightReader {
         (voiced, facts) = ([:], [:])
         (pages, following, toPlay, went, shelves, choosing, moves, move) = ([:], [], [], ([], .init(), []), [:], nil, [:], nil)
         (asked, repeated, deck) = ([:], nil, [])
-        open()
+        layOut()
         if passages.isEmpty, coming == nil { log.notice("\(self.course.subject.rawValue, privacy: .public) does not begin: no exercise") }
     }
 
     /// The first exercises are laid out, and it begins, or stands ready.
-    private func open() {
+    private func layOut() {
         while passages.count < ahead, more() {}
         if coming != nil { return coming!.then = { [weak self] in
             guard let self else { return }
-            open()
+            layOut()
             // Nothing else fits: whoever waits for it goes on.
             if passages.isEmpty, coming == nil { onEnd?() }
         } }
@@ -502,9 +502,9 @@ final class SightReader {
         guard new != handed else { return }
         settle()
         guard phase != .stopped else { return }
-        let was = isAtOnce
+        let atOnce = isAtOnce
         isAtOnce = true
-        defer { isAtOnce = was }
+        defer { isAtOnce = atOnce }
         let paths = new.changes(since: handed), old = (settings: settings, isFree: isFree), wasAutomatic = isAutomatic
         course.adopt(new)
         take(new)
@@ -915,9 +915,9 @@ final class SightReader {
         if isOpening { isToWait = true }
         guard phase == .playing else { return }
         settle()
-        let was = isAtOnce
+        let atOnce = isAtOnce
         isAtOnce = true
-        defer { isAtOnce = was }
+        defer { isAtOnce = atOnce }
         advance(to: Self.now)
         guard phase == .playing else { return }
         if judging, stops(passages[playing]), Self.now > passages[playing].end { return halt(goesOn: false) }
