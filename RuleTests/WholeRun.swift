@@ -49,9 +49,12 @@ import Testing
         return line.prefix(1000) + " … \(line.count) signs, all of them: " + SHA256.hash(data: Data(line.utf8)).prefix(8).map { String(format: "%02x", $0) }.joined()
     }
 
+    /// What is read or measured beside everything else says so whenever it is done: before or after a page's own lines, by chance.
+    private static let beside = #/ log [\d.]+ (list of pieces: |how far \d+ extracts go: |phrases of \d+ tunes ready |\d+ tunes read in |\d+ extracts of \d+ pieces in |\d+ of \d+ .* lie on .*, found in )/#
+
     /// Without what differs from run to run or from Mac to Mac: names that are drawn, the time that the Mac took, how much music the app has.
     private func plain() -> [String] {
-        lines.flatMap { $0.components(separatedBy: "\n") }.filter { !$0.contains(#/ log .* extracts of \d+ pieces in /#) }.map { line in
+        lines.flatMap { $0.components(separatedBy: "\n") }.filter { !$0.contains(Self.beside) }.map { line in
             var line = line
             for (name, own) in hides { line = line.replacingOccurrences(of: name, with: own) }
             return Self.short(line.replacing(#/[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/#, with: "a drawn name")
@@ -66,7 +69,7 @@ import Testing
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             return try (own.joined(separator: "\n") + "\n").write(to: file, atomically: true, encoding: .utf8)
         }
-        let kept = try String(contentsOf: file, encoding: .utf8).split(separator: "\n", omittingEmptySubsequences: false).dropLast().map(String.init)
+        let kept = try String(contentsOf: file, encoding: .utf8).components(separatedBy: "\n").dropLast()
         guard let first = zip(own, kept).enumerated().first(where: { $0.element.0 != $0.element.1 })?.offset ?? (own.count == kept.count ? nil : min(own.count, kept.count)) else { return }
         func around(_ lines: [String]) -> String { lines[max(0, first - 3)..<min(lines.count, first + 4)].map { String($0.prefix(300)) }.joined(separator: "\n") }
         Issue.record("\(name), line \(first + 1) is different. Kept:\n\(around(kept))\nNow:\n\(around(own))", sourceLocation: place)

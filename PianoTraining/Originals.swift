@@ -13,7 +13,7 @@ struct ScorePiece: Hashable {
 /// A score that came in: pages as they were published, a file with notes, or the notes that the app read from pages. None takes the place of another.
 struct Taken: Codable, Identifiable, Hashable {
     enum Kind: String, Codable { case pages, file, reading }
-    var id = String(UUID().uuidString.prefix(8)).lowercased()
+    var id = Pieces.newID()
     var kind: Kind
     var piece: String?, title: String, composer: String
     /// Where it is from, and what the file was called there.
@@ -73,7 +73,7 @@ final class Originals {
 
     /// A whole book, however large: it is copied from file to file and never read as a whole. The same file again is the one that is there.
     func take(book url: URL, moves: Bool) async throws -> Taken {
-        let (folder, books) = (folder, all.filter { $0.isBook == true }), id = String(UUID().uuidString.prefix(8)).lowercased(), place = folder.appending(path: id + ".pdf")
+        let (folder, books) = (folder, all.filter { $0.isBook == true }), id = Pieces.newID(), place = folder.appending(path: id + ".pdf")
         let (same, count) = try await Task.detached(priority: .userInitiated) { () -> (Taken?, Int) in
             guard let own = PDFDocument(url: url), own.pageCount > 0, !own.isLocked else { throw Sheet.Unfit("the pages cannot be opened") }
             if let same = books.first(where: { $0.count == own.pageCount && FileManager.default.contentsEqual(atPath: folder.appending(path: $0.id + ".pdf").path, andPath: url.path) }) {

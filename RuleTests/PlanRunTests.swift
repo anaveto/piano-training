@@ -124,15 +124,17 @@ import Testing
         return (seconds, isGood)
     }
 
-    @Test(arguments: players) func daysOfPractice(_ player: Player) throws {
+    @Test(arguments: players) func daysOfPractice(_ player: Player) async throws {
         UserDefaults.standard.register(defaults: ["checkUp": player.hasCheckUps])
         var settings = try Settings(saved: Data(player.saved.utf8)), run = WholeRun(), number = 0, blocks = 0
         let home = scratch.appending(path: UUID().uuidString), statistics = Statistics(home.appending(path: "statistics")), map = SkillMap(home)
         let courses: [Subject: Course] = Dictionary(uniqueKeysWithValues: player.subjects.map { ($0, Course($0, settings, home.appending(path: "course"))) })
+        await known(settings)
         for day in 0..<player.days where !player.away.contains(day) {
             Today.held = Self.noon + Double(day) * 86400
             if let change = player.changes[day] {
                 change(&settings)
+                await known(settings)
                 courses.values.forEach { $0.adopt(settings) }
             }
             let practice = Practice(courses, statistics, settings)
@@ -612,10 +614,12 @@ import Testing
 
     // MARK: The home screen and the start pages
 
-    @Test func theHomeScreen() throws {
+    @Test func theHomeScreen() async throws {
         var run = WholeRun()
         for saved in ["{}", #"{"hidden":["keys","leads","transposing","freePlay"]}"#, #"{"practiceWithout":["notes","chords","keys","leads"]}"#, #"{"technique":{"chosen":true,"materials":["major"],"keys":[15]}}"#, #"{"keyCount":25,"mostKeys":25,"technique":{"chosen":true,"materials":["major"],"forms":["Scale or arpeggio"],"keys":[9]},"rhythm":{"chosen":true,"skills":[]}}"#] {
-            let settings = try Settings(saved: Data(saved.utf8)), courses = Courses(settings, scratch.appending(path: UUID().uuidString)), offer = courses.offer(settings)
+            let settings = try Settings(saved: Data(saved.utf8))
+            await known(settings)
+            let courses = Courses(settings, scratch.appending(path: UUID().uuidString)), offer = courses.offer(settings)
             run.say("\(saved): offer \(offer.isOpen) \(offer.words ?? "-"); notices \(courses.notices(settings, lost: ["lost: one"])); empty \(courses.empty(settings).map(\.rawValue)); shown \(settings.shown.map(\.rawValue))")
             for (hasTunes, hasMusic) in [(true, true), (false, true), (true, false)] { run.say("  tunes \(hasTunes) music \(hasMusic): \(courses.all(settings, hasTunes: hasTunes, hasMusic: hasMusic).keys.map(\.rawValue).sorted())") }
             for columns in 1...3 { let cards = Category.cards(settings, columns: columns); run.say("  \(columns) columns: " + (0..<columns).map { Category.column($0, of: columns, cards).map { "\($0.rawValue) (\($0.places(settings).map { "\($0.id) \($0.title)" }.joined(separator: ", ")))" }.joined(separator: " ") }.joined(separator: " / ")) }
