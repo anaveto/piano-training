@@ -517,10 +517,9 @@ struct PageView<Content: View>: View {
                     .searchable(text: $typed, isPresented: $isSearching, placement: .navigationBarDrawer(displayMode: .always), prompt: "All settings")
                     .autocorrectionDisabled().textInputAutocapitalization(.never)
                     .background {
-                        // Not while a line of the settings waits for a key.
-                        ForEach(Listening.shared.typing == nil ? Store.shared.settings[typing: .search] : [], id: \.self) { stroke in
-                            if let key = stroke.equivalent { Button("Search") { isSearching = true }.keyboardShortcut(key, modifiers: stroke.modifiers).hidden() }
-                        }
+                        // Not while a line of the settings waits for a key, which leaves nobody listening when it has one: a `keyboardShortcut` is not heard then.
+                        KeystrokeKeys(isOn: Listening.shared.typing == nil && !isSearching, all: Dictionary(Store.shared.settings[typing: .search].map { ($0, .search) }) { first, _ in first }) { _ in isSearching = true }
+                            .frame(width: 0, height: 0).accessibilityHidden(true)
                     }
                     .modifier(Led(place: place, light: $light, scroll: scroll))
             } else { content().modifier(Led(place: place, light: $light, scroll: scroll)) }

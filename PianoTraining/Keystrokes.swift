@@ -165,14 +165,8 @@ extension Keystroke {
     private static let inputs: [String: String] = ["up": UIKeyCommand.inputUpArrow, "down": UIKeyCommand.inputDownArrow, "left": UIKeyCommand.inputLeftArrow, "right": UIKeyCommand.inputRightArrow, "delete": UIKeyCommand.inputDelete,
         "return": "\r", "space": " ", "home": UIKeyCommand.inputHome, "end": UIKeyCommand.inputEnd, "page up": UIKeyCommand.inputPageUp, "page down": UIKeyCommand.inputPageDown]
         .merging(zip(1..., [UIKeyCommand.f1, UIKeyCommand.f2, UIKeyCommand.f3, UIKeyCommand.f4, UIKeyCommand.f5, UIKeyCommand.f6, UIKeyCommand.f7, UIKeyCommand.f8, UIKeyCommand.f9, UIKeyCommand.f10, UIKeyCommand.f11, UIKeyCommand.f12]).map { ("f\($0)", $1) }) { $1 }
-    /// As UIKit and as SwiftUI name it.
+    /// As UIKit names it.
     var input: String { Self.inputs[key] ?? key }
-    var equivalent: KeyEquivalent? {
-        let own: [String: KeyEquivalent] = ["up": .upArrow, "down": .downArrow, "left": .leftArrow, "right": .rightArrow, "delete": .delete, "return": .return, "space": .space, "home": .home, "end": .end, "page up": .pageUp, "page down": .pageDown]
-        // AppKit's numbers of the keys F1 to F12.
-        return own[key] ?? (key.count == 1 ? KeyEquivalent(Character(key)) : Int(key.dropFirst()).flatMap { UnicodeScalar(0xF703 + $0) }.map { KeyEquivalent(Character($0)) })
-    }
-    var modifiers: EventModifiers { [(Held.shift, EventModifiers.shift), (.control, .control), (.option, .option), (.command, .command)].reduce(into: []) { if held.contains($1.0) { $0.insert($1.1) } } }
 
     /// One that came from the keyboard; none for a key that is only held with others.
     init?(_ key: UIKey) {
@@ -225,7 +219,9 @@ struct KeystrokeKeys: UIViewRepresentable {
             }
         }
         override func didMoveToWindow() { listen() }
-        func listen() { if isOn, window != nil, !isFirstResponder { becomeFirstResponder() } }
+        /// Never while something is typed: a field that stands open keeps the keys.
+        func listen() { if isOn, let window, !isFirstResponder, !Self.isTyping(in: window) { becomeFirstResponder() } }
+        private static func isTyping(in view: UIView) -> Bool { view.isFirstResponder ? view is UITextInput : view.subviews.contains(where: isTyping) }
         @objc private func pressed(_ own: UIKeyCommand) {
             guard isOn, let list = own.propertyList as? [Any], let key = list.first as? String, let held = list.last as? Int, let typing = all[Keystroke(key, .init(rawValue: held))] else { return }
             press(typing)
