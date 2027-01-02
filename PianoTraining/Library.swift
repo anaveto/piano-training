@@ -47,6 +47,8 @@ final class Library {
         /// Half steps between the outer notes of the widest chord that one hand strikes at once; 0 where the file does not say it: a ninth at most.
         let reach: Int
         fileprivate let levels: Int
+        /// Where the levels of each hand alone stand, if the file has them.
+        fileprivate let alone: Int?
         /// Music for four voices comes on two staves, then on three and four.
         var layout = Music.Layout.two
     }
@@ -67,6 +69,8 @@ final class Library {
     /// The widest chord that comes for one hand, in half steps.
     var reach = Settings().handReach { didSet { if reach != oldValue { sort() } } }
     private var files: [Data] = [], levels: [UInt8] = []
+    /// Of each hand alone, made by tools/sight-reading/one-hand.py: for an extract the right hand in 15 keys, then the left; 0 where it has fewer than four notes.
+    private var alone: [UInt8] = []
     /// The first piece of each file.
     private var firsts: [Int] = []
     /// Of whole pieces (Wholes.swift) how long each is.
@@ -88,14 +92,14 @@ final class Library {
         self.halves = Set(halves.flatMap { try? String(contentsOf: $0, encoding: .utf8) }?.split(separator: "\n") ?? [])
         let began = ProcessInfo.processInfo.systemUptime
         // The names take the most time: those of all files at once.
-        var read = [(data: Data, works: [Work])?](repeating: nil, count: files.count)
+        var read = [(data: Data, works: [Work], alone: [UInt8])?](repeating: nil, count: files.count)
         read.withUnsafeMutableBufferPointer { read in
             DispatchQueue.concurrentPerform(iterations: files.count) { number in
                 do { read[number] = try Self.names(files[number]) } catch { log.error("extracts not read: \(files[number].lastPathComponent, privacy: .public) \(error, privacy: .public)") }
             }
         }
         extracts.reserveCapacity(read.reduce(0) { $0 + ($1.map { Self.long($0.data, 4) } ?? 0) })
-        for own in read { if let own { add(own.data, own.works) } }
+        for own in read { if let own { add(own.data, own.works, own.alone) } }
         sort()
         log.notice("\(self.extracts.count) extracts of \(self.works.count) pieces in \(Int(1000 * (ProcessInfo.processInfo.systemUptime - began))) ms")
     }
@@ -114,11 +118,19 @@ final class Library {
 
     private static func long(_ data: Data, _ offset: Int) -> Int { Int(UInt32(littleEndian: data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset, as: UInt32.self) })) }
 
-    private static func names(_ url: URL) throws -> (data: Data, works: [Work]) {
+    private static func names(_ url: URL) throws -> (data: Data, works: [Work], alone: [UInt8]) {
         let data = try Data(contentsOf: url, options: .mappedIfSafe)
         guard [Data("SRB3".utf8), Data("SRB4".utf8), whole].contains(data.prefix(4)) else { throw CocoaError(.fileReadCorruptFile) }
         let end = long(data, 8)
-        return (data, try JSONDecoder().decode([Work].self, from: unpacked(data[end..<end + long(data, 12)])))
+        return (data, try JSONDecoder().decode([Work].self, from: unpacked(data[end..<end + long(data, 12)])), try hands(data))
+    }
+
+    /// What stands behind the names: the levels of each hand alone, of as many extracts as the file has.
+    private static func hands(_ data: Data) throws -> [UInt8] {
+        let at = long(data, 8) + long(data, 12)
+        guard data.count > at + 8, data[at..<at + 4] == Data("HND1".utf8), long(data, at + 4) == long(data, 4) else { return [] }
+        let own = [UInt8](try unpacked(data[(at + 8)...]))
+        return own.count == 30 * long(data, 4) ? own : []
     }
 
     /// With this a file of whole pieces begins.
@@ -131,7 +143,7 @@ final class Library {
             for at in stride(from: 16, to: 16 + 36 * Self.long(data, 4), by: 36) {
                 func short(_ offset: Int) -> Int { Int(UInt16(littleEndian: bytes.loadUnaligned(fromByteOffset: at + offset, as: UInt16.self))) }
                 extracts.append(Extract(file: file, work: first + short(0), line: 0, bar: short(2), bars: short(4), isMinor: bytes[at + 14] & 1 == 1, metre: "\(bytes[at + 12])/\(bytes[at + 13])",
-                                        marks: short(6) & 0x1FFF, swing: short(6) >> 13 & 3, changes: short(6) >> 15 == 1, isFree: bytes[at + 13] == 0, reach: Int(bytes[at + 14] >> 1), levels: levels.count))
+                                        marks: short(6) & 0x1FFF, swing: short(6) >> 13 & 3, changes: short(6) >> 15 == 1, isFree: bytes[at + 13] == 0, reach: Int(bytes[at + 14] >> 1), levels: levels.count, alone: nil))
                 levels += bytes[at + 21..<at + 36]
                 lengths.append(Length(printed: Double(short(8)) / 10, once: Double(short(10)) / 10))
                 own.append(Reach(kept: [UInt8](bytes[at + 15..<at + 20])[...]))
@@ -140,12 +152,14 @@ final class Library {
         reaches = (reaches ?? []) + own
     }
 
-    private func add(_ data: Data, _ own: [Work]) {
+    private func add(_ data: Data, _ own: [Work], _ hands: [UInt8]) {
         let count = Self.long(data, 4), first = works.count, file = files.count
         works += own
         files.append(data)
         firsts.append(first)
         if data.prefix(4) == Self.whole { return add(movements: data, first, file) }
+        let begin = alone.count
+        alone += hands
         var metres: [Int: String] = [:]
         data.withUnsafeBytes { bytes in
             for index in 0..<count {
@@ -154,7 +168,7 @@ final class Library {
                 let kind = short(11)
                 if metres[kind] == nil { metres[kind] = "\(bytes[at + 11])/\(bytes[at + 12])" }
                 extracts.append(Extract(file: file, work: first + short(0), line: short(6), bar: short(2), bars: Int(bytes[at + 8]), isMinor: bytes[at + 9] & 1 == 1,
-                                        metre: metres[kind]!, marks: short(4) & 0x1FFF, swing: short(4) >> 13 & 3, changes: short(4) >> 15 == 1, isFree: bytes[at + 12] == 0, reach: Int(bytes[at + 9] >> 1), levels: levels.count))
+                                        metre: metres[kind]!, marks: short(4) & 0x1FFF, swing: short(4) >> 13 & 3, changes: short(4) >> 15 == 1, isFree: bytes[at + 12] == 0, reach: Int(bytes[at + 9] >> 1), levels: levels.count, alone: hands.isEmpty ? nil : begin + 30 * index))
                 levels += bytes[at + 13..<at + 28]
             }
         }
@@ -163,7 +177,7 @@ final class Library {
             for layout in Music.Layout.allCases.dropFirst() {
                 let own = extracts[index]
                 extracts.append(Extract(file: own.file, work: own.work, line: own.line, bar: own.bar, bars: own.bars, isMinor: own.isMinor, metre: own.metre,
-                                        marks: own.marks | 1 << (9 + layout.rawValue), swing: own.swing, changes: own.changes, isFree: own.isFree, reach: own.reach, levels: own.levels, layout: layout))
+                                        marks: own.marks | 1 << (9 + layout.rawValue), swing: own.swing, changes: own.changes, isFree: own.isFree, reach: own.reach, levels: own.levels, alone: nil, layout: layout))
             }
         }
     }
@@ -175,11 +189,17 @@ final class Library {
     /// Freed as soon as it is read, not at the end of the turn: a search through many works held all their texts at once, a check without turns 26 GB.
     private static func unpacked(_ data: Data) throws -> Data { try autoreleasepool { try (Data(data) as NSData).decompressed(using: .lzma) as Data } }
 
-    /// 1 to 10; it is another one in each key.
-    func level(_ index: Int, sharps: Int) -> Double {
+    /// 1 to 10; it is another one in each key. `hand`: of what this one plays by itself, where that is known (`hasLevel`); else of the page with both.
+    func level(_ index: Int, sharps: Int, hand: Int? = nil) -> Double {
         let extract = extracts[index]
+        if let hand, let own = own(extract, sharps, hand) { return min(10, max(1, own)) }
         return min(10, max(1, Double(levels[extract.levels + sharps + 7]) / 25) + Double(extract.layout.rawValue))
     }
+
+    private func own(_ extract: Extract, _ sharps: Int, _ hand: Int) -> Double? { extract.alone.map { alone[$0 + 15 * hand + sharps + 7] }.flatMap { $0 > 0 ? Double($0) / 25 : nil } }
+
+    /// What this hand plays alone has a level of its own.
+    func hasLevel(_ index: Int, hand: Int) -> Bool { own(extracts[index], 0, hand) != nil }
 
     /// A whole piece lies on the piano in this key: one that goes over nearly all keys does not in each.
     func lies(_ index: Int, sharps: Int) -> Bool { lengths.isEmpty || levels[extracts[index].levels + sharps + 7] < 255 }
@@ -506,6 +526,8 @@ struct Shelf {
     var signs: Int?
     /// The keys that there are, and how many half steps above the page it is played.
     var room = Room.whole, by = 0
+    /// Only this hand plays: the levels are those of what it plays.
+    var alone: Int?
     /// Only extracts in which these hands keep their place, once all are measured.
     var inPlace: [Int]?
 
@@ -566,9 +588,9 @@ struct Shelf {
         return turn.removeLast()
     }
 
-    /// The level of an extract for this reader; `isKnown`: also by how it went itself, if it was read before.
-    func level(_ index: Int, sharps: Int, isKnown: Bool = false) -> Double {
-        let own = library.level(index, sharps: sharps)
+    /// The level of an extract for this reader, of one `hand` or of those that play; `isKnown`: also by how it went itself, if it was read before.
+    func level(_ index: Int, sharps: Int, isKnown: Bool = false, hand: Int? = nil) -> Double {
+        let own = library.level(index, sharps: sharps, hand: hand ?? alone)
         guard let fit else { return own }
         return min(10, max(1, own + fit.off(library.extracts[index].marks, sharps: sharps, id: isKnown ? library.id(index) : nil)))
     }

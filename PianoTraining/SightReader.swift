@@ -2992,6 +2992,7 @@ final class SightReader {
 
     private func page(_ shelf: inout Shelf, _ step: SpareStep, _ key: MusicKey, _ level: ClosedRange<Double>) -> Passage? {
         let library = shelf.library, first = shelf.style(), styles = [first] + shelf.styles.filter { $0 != first }.shuffled(), hand = alone(step)
+        shelf.alone = hand
         func find() -> Int? {
             for search in Shelf.Search.allCases {
                 for style in styles {
@@ -3008,7 +3009,7 @@ final class SightReader {
             guard let index = find() else { break }
             if step == .stage {
                 // A whole page: the longest that goes on, up to sixteen bars; every line of it is of about the same level.
-                let more = library.following(index, most: 3).prefix { library.extracts[$0].isMinor == key.isMinor && library.extracts[$0].metre == library.extracts[index].metre && library.level($0, sharps: key.sharps) < level.upperBound + 1 && shelf.fits($0, key: key, hand: hand) }
+                let more = library.following(index, most: 3).prefix { library.extracts[$0].isMinor == key.isMinor && library.extracts[$0].metre == library.extracts[index].metre && library.level($0, sharps: key.sharps, hand: hand) < level.upperBound + 1 && shelf.fits($0, key: key, hand: hand) }
                 if longest == nil || more.count > longest!.more.count { longest = (index, Array(more)) }
                 if more.count == 3 { break }
                 continue
@@ -3037,13 +3038,13 @@ final class SightReader {
         let library = Library.shared, id = library.id(index)
         do {
             let hand = alone(step), isFree = settings.spare.isFree && !course.isPlacing
-            let (piece, shade) = shaded(try library.piece(index, in: key), hand), spare = Spare(piece, step, line: TuneLine.all[id]), level = library.level(index, sharps: key.sharps)
+            let (piece, shade) = shaded(try library.piece(index, in: key), hand), spare = Spare(piece, step, line: TuneLine.all[id]), level = library.level(index, sharps: key.sharps, hand: hand)
             guard spare.parts.values.contains(.bass), !spare.kinds.isEmpty || step == .stage, spare.parts.keys.contains(where: { hand == nil || piece.notes[$0].staff == hand }) else { return nil }
             var judged = judged(settings)
             (judged.options.hands, judged.options.sings) = (hand ?? 2, settings.options.sings && step.sings)
             if shift != 0 { judged.options.shift = shift }
             if isFree { (judged.options.accompanied, judged.options.sings, judged.options.rhythmOnly) = (false, false, false) }
-            let parts: [String?] = [step.name, key.name, Scale.ofBoth(Scale.reading.words(level), hand), isFree ? "in free tempo" : piece.tempo(settings.tempo), hand.map { $0 == 0 ? "right hand alone" : "left hand alone" },
+            let parts: [String?] = [step.name, key.name, Scale.words(level, hand, isOwn: hand.map { library.hasLevel(index, hand: $0) } == true), isFree ? "in free tempo" : piece.tempo(settings.tempo), hand.map { $0 == 0 ? "right hand alone" : "left hand alone" },
                          isAutomatic && course.isPlacing ? "check-up" : nil]
             let next = Passage(piece, judged, tempo: settings.tempo, caption: library.title(index) + "\n" + parts.compactMap { $0 }.joined(separator: " · "), item: step.rawValue,
                                extract: ("\(step.rawValue):\(id)", library.work(index).style, level), shade: shade, spare: spare)
@@ -3536,15 +3537,16 @@ final class SightReader {
         // Transposed, one hand alone stands there alone.
         let step = move?.step, isAlone = step != nil && hand != nil
         let one = hand ?? (settings.options.hands < 2 ? settings.options.hands : nil)
-        (shelf.room, shelf.by) = (settings.room, settings.options.transposes ? settings.options.shift : 0)
+        // A step of Transposing at sight is as hard as its page.
+        (shelf.room, shelf.by, shelf.alone) = (settings.room, settings.options.transposes ? settings.options.shift : 0, step == nil ? one : nil)
         for _ in 0..<(step?.kind == .five || !settings.room.isWhole ? 60 : step?.isLine == true ? 20 : 5) {
             guard let index = shelf.pop(style, key: key, level: level, slack: slack, search, hand: one) else { return nil }
             guard shelf.fits(index, key: key, hand: one) else { continue }
             if let step, step.isLine, !shelf.library.isLine(index, hand.map { [$0] } ?? [0, 1], inPlace: step.kind == .five) { continue }
             do {
-                let page = isWhole ? try shelf.library.page(index, in: key, asPrinted: settings.playing.asPrinted) : nil, library = shelf.library, own = library.level(index, sharps: key.sharps), here = shelf.level(index, sharps: key.sharps)
+                let page = isWhole ? try shelf.library.page(index, in: key, asPrinted: settings.playing.asPrinted) : nil, library = shelf.library, own = library.level(index, sharps: key.sharps, hand: shelf.alone), here = shelf.level(index, sharps: key.sharps)
                 // Transposed, it is as hard to read as in the key that is played.
-                let played = move.map { MusicKey(rawValue: $0.there + (key.isMinor ? 22 : 7)) } ?? key, words = Scale.ofBoth(Scale.reading.words(shelf.level(index, sharps: played.sharps, isKnown: true)), one)
+                let played = move.map { MusicKey(rawValue: $0.there + (key.isMinor ? 22 : 7)) } ?? key, words = Scale.words(shelf.level(index, sharps: played.sharps, isKnown: true, hand: one), one, isOwn: one.map { library.hasLevel(index, hand: $0) } == true)
                 /// As it stands on the page; nothing where a hand has hardly anything to do.
                 func made(_ drawn: Piece) throws -> Passage? {
                     let (piece, shade) = shaded(drawn, hand)

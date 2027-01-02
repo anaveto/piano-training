@@ -34,6 +34,9 @@ enum Scale {
     /// "level 3.5 to read", "about level 3.5 by ear".
     func words(_ own: Double) -> String { [.reading, .lead, .accompanied, .symbols].contains(self) ? "level \(number(own)) to read" : "about level \(number(own)) by ear" }
 
+    /// The level to read of what one `hand` or both play. `isOwn`: it is that of the hand alone.
+    static func words(_ own: Double, _ hand: Int?, isOwn: Bool) -> String { ofBoth(reading.words(own), isOwn ? nil : hand) }
+
     /// The level is that of the page with both hands: where one of them is played alone this is said beside it.
     static func ofBoth(_ words: String, _ hand: Int?) -> String { hand == nil ? words : "both hands: " + words }
 

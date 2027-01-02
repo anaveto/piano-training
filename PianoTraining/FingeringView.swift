@@ -174,10 +174,15 @@ private struct FingerList: OpenPage {
         switch one {
         case .row(let row, _):
             let isMoved = !own.keys.contains(row.key) && own.keys.contains { $0.isMinor == row.key.isMinor }
-            return [hands[hand(row) ?? 2], (isMoved ? "moved from " : "in ") + row.key.name, Scale.ofBoth(Scale.reading.words(row.level), hand(row)), row.printed.isEmpty || isMoved ? nil : "with printed fingers"].compactMap { $0 }.joined(separator: " · ")
+            return [hands[hand(row) ?? 2], (isMoved ? "moved from " : "in ") + row.key.name, level(row), row.printed.isEmpty || isMoved ? nil : "with printed fingers"].compactMap { $0 }.joined(separator: " · ")
         case .own: return own.alone.map { hands[$0] } ?? "as it is written"
         case .found(let item, let found): return [Fingering.split(item)?.stage.name, hands[found.hand ?? 2], "\(found.tempo) quarter notes a minute"].compactMap { $0 }.joined(separator: " · ")
         }
+    }
+    /// That of the hand that plays, where the extract has it.
+    private func level(_ row: RhythmBook.Row) -> String {
+        let hand = hand(row), library = Library.shared, isOwn = hand.map { library.hasLevel(row.extract, hand: $0) } == true
+        return Scale.words(isOwn ? library.level(row.extract, sharps: row.key.sharps, hand: hand) : row.level, hand, isOwn: isOwn)
     }
     private func hand(_ row: RhythmBook.Row) -> Int? { row.hands == 3 ? settings.fingering.alone : row.hands - 1 }
     private func isFound(_ one: Fingering.Listed, _ found: Set<String>) -> Bool {

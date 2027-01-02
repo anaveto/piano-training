@@ -34,6 +34,7 @@ The author's copy of the app holds about 72,000 extracts from 10,000 pieces for 
 - Clefs as on a page for the piano: treble and bass, one at a time, each at its note, none hidden and none that holds already. `tools/sight-reading/clefs.py` sets them so, and `hands.py` holds the rule for exercises and whole pieces alike; your own scores stay as you wrote them.
 - Songs, operas and musicals keep the singers' notes for the app to play.
 - `tools/sight-reading/slurs.py` reads the slurs of a finished file again from the same MusicXML files and changes nothing else in it.
+- `tools/sight-reading/one-hand.py` writes the level of each hand alone behind the names of a finished file, with the same model. It runs last: the other tools leave it out. Without it the app shows and chooses by the level of both hands, and says so.
 - `Halves.list` names the extracts in 4/4 that their page counts in halves, by the sign for it or by a tempo mark. `tools/sight-reading/halves.py` makes it from the same MusicXML files; make it again when a `.scores` file changes.
 - Music for four voices (hymns, chorales) comes on two staves and, set by the app, on three and four, also with alto and tenor clefs. `tools/sight-reading/parts.py` prepares it.
 

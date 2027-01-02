@@ -48,16 +48,23 @@ struct ReadingRows {
         let isSpare = course.subject == .spare
         if isSpare ? settings.autoSpare : settings.autoKeys {
             guard isSpare else { return course.range(style, whole: isWhole) }
-            let level = course.pageLevel(SpareStep.allCases.first { !course.isFirm($0.rawValue) } ?? .stage)
+            let level = course.pageLevel(step(settings, course))
             return level - 0.5...level + 0.5
         }
         let (low, high) = isSpare ? (settings.spare.levelLow, settings.spare.levelHigh) : (settings.levelLow, settings.levelHigh)
         return Double(low) / 10...Double(max(low, high)) / 10
     }
 
+    /// What Leaving notes out asks for now.
+    @MainActor private static func step(_ settings: Settings, _ course: Course) -> SpareStep {
+        settings.autoSpare ? SpareStep.allCases.first { !course.isFirm($0.rawValue) } ?? .stage : settings.spare.step
+    }
+
     /// The rows with what is left to read under the filters, whatever is chosen. `wholes`: whole pieces, which are counted where they are what is read.
     @MainActor mutating func count(_ settings: Settings, _ course: Course, _ extracts: Library, _ wholes: Library? = nil, hasBook: Bool) {
         let isSpare = course.subject == .spare, isWhole = wholes != nil && !isSpare && settings.readsWhole, library = isWhole ? wholes! : extracts
+        // The bass alone is always of the left hand, whichever is chosen.
+        let hand = settings.options.hands < 2 && (!isSpare || Self.step(settings, course).hasTune) ? settings.options.hands : nil
         library.reach = settings.handReach
         var filters = isSpare ? settings.spare.reading : settings.reading
         (filters.chosen, filters.others) = (nil, true)
@@ -73,7 +80,7 @@ struct ReadingRows {
         for (style, extracts) in fitting {
             let level = Self.near(style, settings, course, isWhole)
             for index in extracts where !isWhole || library.lengths[index].seconds(asPrinted: settings.playing.asPrinted) <= Double(settings.wholeMost) {
-                let work = library.work(index), unread = !seen.contains(library.id(index)), near = unread && level.contains(library.level(index, sharps: 0))
+                let work = library.work(index), unread = !seen.contains(library.id(index)), near = unread && level.contains(library.level(index, sharps: 0, hand: hand))
                 for id in [style, "\(style)/\(work.composer)", work.place] {
                     found[id]!.all += 1
                     if unread { found[id]!.unread += 1 }
