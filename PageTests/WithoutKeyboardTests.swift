@@ -74,7 +74,7 @@ import Testing
         try await without(#"{"practiceCard":1}"#) { app in
             try await app.tap("Automatic practice")
             try await app.see("Keyboard disconnected")
-            try await Task.sleep(for: .seconds(2))   // fixed wait: the card would be over after one second
+            try await Patience.wait(2)   // fixed wait: the card would be over after one second
             #expect(app.one("Begin now", .button)?.traits.contains(.notEnabled) == true && app.one("Next training") == nil)
             Drawn.step("add A")
             try await app.see("Next training", within: 15)

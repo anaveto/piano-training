@@ -35,8 +35,8 @@ import Testing
         timer.setEventHandler { [asked] in asked.ask() }
         timer.resume()
     }
-    /// How long nothing has kept the main thread.
-    var calm: Double { asked.lock.withLock { ProcessInfo.processInfo.systemUptime - asked.busy } }
+    /// When something kept the main thread last.
+    var busy: Double { asked.lock.withLock { asked.busy } }
     /// The longest one: how long the main thread worked, and how long it took by the clock.
     func end() -> (work: Double, clock: Double) {
         timer.cancel()
@@ -53,9 +53,13 @@ import Testing
 
     /// It is watched until nothing has kept the app for `calm` seconds, and nothing is asked of the page meanwhile: what a test reads of it takes time, too.
     private func still(_ what: String, _ app: Visit, calm seconds: Double = 1, _ act: () async throws -> Void) async throws {
-        let watch = Standstill(), start = ContinuousClock.now
+        let watch = Standstill()
         try await act()
-        while watch.calm < seconds, ContinuousClock.now - start < .seconds(60) { try await Task.sleep(for: .milliseconds(20)) }
+        var busy = watch.busy, since = Patience.now
+        try await Patience.wait(60) {
+            if watch.busy != busy { (busy, since) = (watch.busy, Patience.now) }
+            return Patience.now - since >= seconds
+        }
         let one = watch.end()
         print("STILL \(Int(1000 * one.work)) ms, by the clock \(Int(1000 * one.clock)) ms: \(what)"); fflush(stdout)
         #expect(one.work < Self.most, "\(what): the app did not answer for \(one.work) s")

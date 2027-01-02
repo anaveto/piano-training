@@ -140,11 +140,11 @@ import Testing
         // The music waits from here on, and the lines come to rest where it stands. On a full Mac the page is behind the music: read before it waited, the line was often the one before.
         Clock.now = Clock.now; defer { Clock.release() }
         func rest() async throws -> (line: Int, at: CGFloat) {
-            var stands = top(), since = Date.now, looks = 0
+            var stands = top(), since = Patience.now, looks = 0
             try await app.wait(3, "the lines rest") {
-                let now = top(); if now != stands { (stands, since, looks) = (now, .now, 0) }
+                let now = top(); if now != stands { (stands, since, looks) = (now, Patience.now, 0) }
                 looks += 1
-                return looks > 8 && since.timeIntervalSinceNow < -0.4
+                return looks > 8 && Patience.now > since + 0.4
             }
             return stands
         }
@@ -341,7 +341,7 @@ import Testing
             #expect(abs(asked.midY - row.midY) < 160, "\(asked) beside \(row)")
             if isMeant { try await app.tap("Delete") } else { try await app.touch(CGPoint(x: 410, y: 1140)) }
             try await app.gone(question)
-            try await Task.sleep(for: .seconds(1))   // fixed wait: long enough for the question to come again, which it may not
+            try await Patience.wait(1)   // fixed wait: long enough for the question to come again, which it may not
             #expect(app.one(question) == nil && (app.one(goes) == nil) == isMeant && app.one(stays) != nil)
         }
         #expect(Pieces.shared.all.map(\.title) == ["The one that stays"])

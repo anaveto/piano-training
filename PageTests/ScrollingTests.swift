@@ -52,7 +52,7 @@ import Testing
         #expect(now * points > 0 && abs(now) <= 151 && abs(now) > 120, "drawn by \(points), the lines went by \(now)")
         #expect(isWhole(app), "\(app.all.compactMap(\.label))")
         #expect(music.taps == 0)
-        try await Task.sleep(for: .seconds(1))   // fixed wait: long enough for the page to go back by itself, which it may not
+        try await Patience.wait(1)   // fixed wait: long enough for the page to go back by itself, which it may not
         #expect(try #require(place(app, 6)) - Page.heights[2] - top == now)
         music.now = 6
         try await app.wait(3, "the music takes the page back") { place(app, 6).map { abs($0 - top) < 0.5 } == true }
@@ -84,7 +84,7 @@ import Testing
         let before = try #require(place(app, 5))
         #expect(before > top + 150)
         music.now = 6
-        try await Task.sleep(for: .seconds(0.6))   // fixed wait: three times as long as the page would take to go back
+        try await Patience.wait(0.6)   // fixed wait: three times as long as the page would take to go back
         #expect(place(app, 5) == before)
         try await app.hand.fingerUp()
         try await app.drawn.settle()

@@ -17,18 +17,14 @@ import Testing
 
     // MARK: Sight reading
 
-    /// The pieces of composers whom no list knows have a tick of their own, the reach of one hand goes for all trainings, and changing metres are one of the metres; the row before it names what is chosen.
+    /// The reach of one hand goes for all trainings, and changing metres are one of the metres; the row before it names what is chosen. Every piece has a composer that a list knows, so that no row “Other pieces” stands there (its tick: ReadingRowsTests).
     @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces")) func whatToRead() async throws {
-        let app = try await Visit(#"{"autoKeys":false}"#), others = "Other pieces"
-        func isOn() -> Bool { app.all.contains { $0.label == others && $0.value == "on" } }
+        let app = try await Visit(#"{"autoKeys":false}"#)
         try await app.tap(Subject.keys.title)
         try await app.scroll(to: "What to read", .button, begins: true)
         try await app.tap("What to read", begins: true)
         #expect(app.bar == "What to read")
-        try await app.scroll(to: others, .button)
-        #expect(!isOn())
-        try await app.tap(others)
-        #expect(isOn())
+        #expect(app.one("Everything") != nil && !Library.shared.works.contains { $0.style == Reading.unknown })
         try await app.scroll(to: Reading.changing, .button)
         try await app.tap(Reading.changing)
         #expect(Store.shared.settings.reading.metres == [Reading.changing])
@@ -37,7 +33,7 @@ import Testing
         try await app.tap("Tenth")
         #expect(app.one("Tenth", .selected) != nil && Store.shared.settings.handReach == 16)
         try await app.back()
-        try await app.see("What to read, Everything, other pieces, too with \(Reading.changing)")
+        try await app.see("What to read, Everything with \(Reading.changing)")
         try await app.close()
     }
 

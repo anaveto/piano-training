@@ -49,7 +49,7 @@ private struct Acts: ViewModifier {
         drawn.close()
         if keepsKeys { return Drawn.midi.onKey = nil }
         // A page gives the keys back when it is gone. The next one has to take them after that, or it hears nothing.
-        for _ in 0..<100 { if Drawn.midi.onKey == nil { break }; try await Task.sleep(for: .milliseconds(20)) }
+        try await Patience.wait(2) { Drawn.midi.onKey == nil }
     }
 
     /// A page alone, with its data given. Across it hears a keyboard, but feels no touch. `kept`: as for `Drawn`.
@@ -89,19 +89,10 @@ private struct Acts: ViewModifier {
 
     /// Waits until it is so: at most as long as nobody would wait for the app.
     @discardableResult func wait(_ seconds: Double = 5, _ what: String, _ place: SourceLocation = #_sourceLocation, until isSo: () -> Bool) async throws -> Bool {
-        // Only what the app had counts, not the look at the page, which took 8 s on a full Mac, nor the Mac's own standstills of up to 26 s: of a turn at most half a second and what the app computed in it.
-        var left = seconds
-        while !isSo() {
-            guard left > 0 else {
-                Issue.record("not within \(seconds) s: \(what); there: \(all.filter(\.isHittable).compactMap(\.label).prefix(60))", sourceLocation: place)
-                if let picture = drawn.picture.pngData() { Attachment.record([UInt8](picture), named: "not there.png") }
-                return false
-            }
-            let turn = Date.now, worked = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
-            try await Task.sleep(for: .milliseconds(20))
-            left -= min(-turn.timeIntervalSinceNow, 0.5 + Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - worked) / 1e9)
-        }
-        return true
+        if try await Patience.wait(seconds, until: isSo) { return true }
+        Issue.record("not within \(seconds) s: \(what); there: \(all.filter(\.isHittable).compactMap(\.label).prefix(60))", sourceLocation: place)
+        if let picture = drawn.picture.pngData() { Attachment.record([UInt8](picture), named: "not there.png") }
+        return false
     }
 
     func see(_ name: String, begins: Bool = false, within seconds: Double = 5, _ place: SourceLocation = #_sourceLocation) async throws { try await wait(seconds, name, place) { one(name, begins: begins) != nil } }
@@ -228,7 +219,7 @@ private struct Acts: ViewModifier {
     /// Draws the finger from one point of the page to another in so many seconds; before that it rests, as on a handle.
     func drag(_ from: CGPoint, _ to: CGPoint, _ seconds: Double, after rest: Double = 0) async throws {
         try await hand.fingerDown(at: from)
-        if rest > 0 { try await Task.sleep(for: .seconds(rest)) }
+        if rest > 0 { try await Task.sleep(for: .seconds(rest)) }   // fixed wait: the finger rests
         try await hand.fingerMove(to: to, duration: seconds)
         try await hand.fingerUp()
         try await drawn.settle()
@@ -284,7 +275,7 @@ private struct Acts: ViewModifier {
         try await hand.wait(rests)
         for point in points.dropFirst() { try await hand.fingerMove(to: point, duration: 0.4) }
         // Here the app goes on by itself, which the wait of the hand does not let it.
-        if stays > 0 { try await Task.sleep(for: .seconds(stays)) }
+        if stays > 0 { try await Task.sleep(for: .seconds(stays)) }   // fixed wait: the finger stays
         try await hand.fingerUp()
         try await drawn.settle()
     }

@@ -20,8 +20,7 @@ import Testing
         for step in steps {
             let words = "step \(step)\n", before = Visit.told(words)
             Drawn.step(step)
-            for _ in 0..<400 where Visit.told(words) == before { try await Task.sleep(for: .milliseconds(50)) }
-            #expect(Visit.told(words) > before, "the test piano has not read \(step)")
+            #expect(try await Patience.wait(20, every: 0.05) { Visit.told(words) > before }, "the test piano has not read \(step)")
         }
     }
 

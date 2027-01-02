@@ -106,7 +106,7 @@ import Testing
         let search = PieceSearch()
         search.look(at: picture)
         #expect(search.phase == .reading(0))
-        for _ in 0..<600 { if search.phase == .done { break }; try await Task.sleep(for: .milliseconds(100)) }
+        try await Patience.wait(60) { search.phase == .done }
         #expect(search.named?.work.id == "beethoven-op27-2" && search.named?.fits == false && search.matches.isEmpty)
         #expect(search.problem == "No music was found in the picture.")
         search.leave()
