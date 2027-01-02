@@ -187,9 +187,8 @@ extension Sheet {
             let fuller = above.flatMap { crowd($0, bar) > crowd(self, bar) ? $0 : nil } ?? self, edges = [0] + fuller.breaks(bar, count) + [ticks(of: bar)]
             return try zip(edges, edges.dropFirst()).map { from, to in
                 let own = part(bar, from, to)
-                func isIn(_ spot: Engraving.Spot, _ sheet: Sheet) -> Bool { spot.bar == bar && !sheet.bars[bar].voices[spot.voice].events[spot.event].pitches.isEmpty }
-                var (music, notes) = try own.music(bar..<bar + 1, ties: held.filter { isIn($0.key, own) && isIn($0.value, own) }, slurs: self.slurs(slurs, of: bar, from: from, in: own), empty: empty, isPlain: above != nil, continues: from > 0)
-                if let theirs = above?.part(bar, from, to) { try own.add(theirs, others.filter { isIn($0.key, theirs) && isIn($0.value, theirs) }, bar..<bar + 1, to: music, &notes) }
+                var (music, notes) = try own.music(bar..<bar + 1, ties: held, slurs: self.slurs(slurs, of: bar, from: from, in: own), empty: empty, isPlain: above != nil, continues: from > 0)
+                if let theirs = above?.part(bar, from, to) { try own.add(theirs, others, bar..<bar + 1, to: music, &notes) }
                 return (try engraver.engrave(single ? music.alone() : music, exercise: exercise, key: key(at: bar), keeps: empty, checks: checks), notes)
             }
         }
@@ -860,13 +859,13 @@ extension Sheet {
                     if last == 0 { continue }
                     let longest = own.parts.indices.max { own.parts[$0].length < own.parts[$1].length }
                     mark.attributes["open"] = mark.attributes["bracket"] ?? "yes"
-                    end.attributes["bracket"] = "no"
+                    if mark.text("tuplet-actual/tuplet-type") == nil, let unit = unit(own) { mark.attributes["unit"] = "\(unit)" }
                     let isOpen = mark.attributes["open"] == "yes", shows = mark.attributes["show-number"] ?? "actual"
                     let actual = mark.text("tuplet-actual/tuplet-number") ?? own.parts[0].first.text("time-modification/actual-notes"), normal = mark.text("tuplet-normal/tuplet-number") ?? own.parts[0].first.text("time-modification/normal-notes")
                     for (place, part) in own.parts.enumerated().reversed() {
                         let start = place > 0 ? mark.copy() : mark
                         if place > 0 { add(start, to: part.first) }
-                        if place < last { add(end.copy(), to: part.last) }
+                        if place < last { add(end.copy(), to: part.last) }   // no fault: Verovio and the reader end each group with its bar
                         start.attributes["over"] = "\((place < last ? 1 : 0) + (place > 0 ? 2 : 0))"
                         start.attributes["bracket"] = "no"
                         if isOpen || place != longest { start.attributes["show-number"] = "none" }
