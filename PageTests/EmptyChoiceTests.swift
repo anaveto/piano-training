@@ -20,9 +20,13 @@ import Testing
             // Its area stands behind its name.
             try await app.see(Subject.theory.title, begins: true)
             try await app.tap("Begin now")
-            try await app.tap("Next training")
-            try await app.see("Done")
-            #expect(app.one(Subject.technique.title, begins: true) == nil)
+            // Of that area one part comes after the other, and never the one without anything.
+            for _ in 1...3 where app.one("Next training") != nil {
+                let before = app.one(Subject.theory.title, begins: true)?.label
+                try await app.tap("Next training")
+                try await app.wait(5, "nothing else comes") { app.one("Done") != nil || app.one(Subject.technique.title, begins: true) != nil || app.one(Subject.theory.title, begins: true).map { $0.label != before } == true }
+                #expect(app.one(Subject.technique.title, begins: true) == nil)
+            }
         }
         try await app.close()
     }

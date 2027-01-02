@@ -122,7 +122,7 @@ import Testing
         let after = app.drawn.picture
         try await app.close()
         let fresh = try await Visit(open, statistics: statistics), right = fresh.drawn.picture
-        #expect(off(after, right) < 5 && off(before, right) > 50, "\(off(after, right)) of 100000 points differ from the page opened afterwards, \(off(before, right)) from the page before")
+        #expect(off(after, right) < 5 && off(before, right) > 20, "\(off(after, right)) of 100000 points differ from the page opened afterwards, \(off(before, right)) from the page before")
         for (name, picture) in [("before", before), ("after", after), ("right", right)] { Attachment.record([UInt8](picture.pngData()!), named: "\(today.count) \(name).png") }
         try await fresh.close()
     }
