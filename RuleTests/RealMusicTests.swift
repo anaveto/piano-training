@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// Music that is not made for the exercise: a rhythm in real pieces, a page that is played in another key, and a learned piece that comes back.
+/// Music that is not made for the exercise: a rhythm and the pattern of an exercise in real pieces, a page that is played in another key, and a learned piece that comes back.
 @MainActor struct RealMusicTests {
     init() { begin() }
 
@@ -39,6 +39,76 @@ import Testing
         let report = try own.report("% right")
         #expect(report.hasPrefix("\(name): 100% right"), "\(report), \(first.id)")
         own.reader.stop()
+    }
+
+    // MARK: Scales and exercises
+
+    /// Bars of a real piece in Scales and exercises: after the first exercise that is fast enough, as Automatic practice has them, or chosen by hand in place of the exercises.
+    enum Chooser: CaseIterable { case byItself, byHand }
+
+    private nonisolated static func chosen(_ forms: String = #""Scale or arpeggio""#, timing: Int = 100) -> String {
+        #"{"autoTechnique":false,"gap":4,"gapSame":4,"timing":\#(timing),"technique":{"materials":["major"],"forms":[\#(forms)],"inPieces":true}}"#
+    }
+
+    /// With its first real piece on the page, and the number of that.
+    private func patterns(_ way: Chooser) throws -> (own: Sitting, first: Int) {
+        let own = try sitting(.technique, way == .byItself ? "{}" : Self.chosen())
+        func found() -> Int? { own.reader.passages.firstIndex { $0.caption?.contains(" in a real piece\n") == true } }
+        try own.until(3600) { _ in found() != nil }
+        return (own, found()!)
+    }
+
+    /// "It didn't trigger a replay, it just continued on to the next one": below the range that is aimed at the same bars come again, in free tempo and then in time, and once that was right the next exercise comes. How hard the
+    /// next ones are the first time alone tells: it was no reason for harder ones.
+    @Test(.enabled(if: hasFigures, "this copy of the app has no pieces for the exercises"), arguments: Chooser.allCases) func barsWithAPatternStay(_ way: Chooser) throws {
+        let (own, first) = try patterns(way), reader = own.reader, group = try #require(reader.passages[first].item.flatMap(Drill.split)?.group), figure = try #require(Figures.name(group))
+        let plays = own.hand.change, moments = Set(reader.passages[first].piece.notes.filter { $0.key > 0 }.map(\.start)).sorted()
+        // Of every three moments the last one is left out, in the first round alone.
+        own.hand.change = { number, tick, key, hit in number == first && moments.firstIndex(of: tick)! % 3 == 2 ? [] : plays(number, tick, key, hit) }
+        try own.until { _ in reader.answered > first }
+        #expect(reader.report?.contains("in free tempo, then once more in time") == true, "\(reader.report ?? "nothing")")
+        #expect(reader.guide?.rows.first { $0.head == "How it goes on" }?.text.contains("Otherwise it stays") == true)
+        try own.until { _ in reader.answered > first + 2 && reader.passages.count > first + 3 }
+        let came = reader.passages[first...(first + 3)]
+        #expect(came.map(\.id).map { $0 == reader.passages[first].id } == [true, true, true, false] && came.prefix(3).map(\.isFree) == [false, true, false], "\(came.map(\.id))")
+        #expect(reader.report?.contains("on to the next one") == true, "\(reader.report ?? "nothing")")
+        #expect(reader.course.pieceLevel(figure: figure) == 1)
+        reader.stop()
+    }
+
+    /// With one moment left out it is within the range or above it: the next exercise comes at once.
+    @Test(.enabled(if: hasFigures, "this copy of the app has no pieces for the exercises"), arguments: Chooser.allCases) func barsWithAPatternComeOnceWhenTheyGoWell(_ way: Chooser) throws {
+        let (own, first) = try patterns(way), reader = own.reader, plays = own.hand.change, last = try #require(reader.passages[first].piece.notes.filter { $0.key > 0 }.map(\.start).max())
+        own.hand.change = { number, tick, key, hit in number == first && tick == last ? [] : plays(number, tick, key, hit) }
+        try own.until { _ in reader.answered > first && reader.passages.count > first + 1 }
+        #expect(reader.passages[first].score.points < Double(reader.passages[first].score.count) && reader.passages[first + 1].id != reader.passages[first].id)
+        reader.stop()
+    }
+
+    /// A setting that is changed on the way leaves the bars on the page, and they are judged as music that is read, not as strictly as an exercise.
+    @Test(.enabled(if: hasFigures, "this copy of the app has no pieces for the exercises"), arguments: [chosen(timing: 80), chosen(#""Scale or arpeggio","Broken chords""#)])
+    func barsWithAPatternStayThroughNewSettings(_ changed: String) throws {
+        let (own, first) = try patterns(.byHand), reader = own.reader, was = reader.passages[first]
+        try own.until { _ in Clock.now > was.start + 1 }
+        reader.adopt(try Settings(saved: Data(changed.utf8)))
+        #expect(reader.passages[first].id == was.id && reader.passages[first].strict == nil, "\(reader.report ?? "nothing")")
+        #expect(reader.guide?.title == "Scales and exercises: in a real piece")
+        reader.stop()
+    }
+
+    /// Asked for once more they are still bars of a real piece; and at the next start an exercise in their place is one.
+    @Test(.enabled(if: hasFigures, "this copy of the app has no pieces for the exercises")) func whatIsSaidOfThemGoesWithThem() throws {
+        let (own, first) = try patterns(.byHand), reader = own.reader
+        try own.until { _ in reader.playing > first && Clock.now > reader.passages[reader.playing].start + 1 }
+        reader.pause()
+        reader.onceMore(reader.passages[first])
+        #expect(reader.passages[reader.playing].id == reader.passages[first].id && reader.guide?.title == "Scales and exercises: in a real piece")
+        reader.stop()
+        var settings = own.settings
+        settings.technique.inPieces = false
+        reader.start(settings, waiting: false)
+        #expect(reader.guide.map { $0.title != "Scales and exercises: in a real piece" } == true)
+        reader.stop()
     }
 
     // MARK: Transposing

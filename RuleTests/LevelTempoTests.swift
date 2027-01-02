@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// "Too easy" and "Too hard" where the player chose the tempo, or free tempo, above the music, and with a slowest tempo that is set.
+/// ""Too hard" goes down to your slowest tempo" the too hard and too easy buttons were for the category of exercise, not the tempo" (1 January 2027): no press changes a tempo, neither the app's own nor one that the player chose.
 @MainActor struct LevelTempoTests {
     init() { begin(); Speeds.shared = Speeds(isKept: false); Pieces.shared = Pieces(scratch.appending(path: UUID().uuidString)) }
 
@@ -11,71 +11,46 @@ import Testing
         own.begin()
         return own
     }
-    /// Beats a minute at which this comes next; nothing where it rests.
-    private func tempo(_ course: Course, _ item: String) -> Double? {
-        guard let (id, climb) = climb(course, item) else { return [.rhythm, .harmony].contains(course.subject) ? nil : course.tempo(harmony: course.group(item)) }
-        // As its page leaves it.
-        _ = Speeds.shared.keep(climb, of: id, clean: nil)
-        return Double(climb.tempo) / climb.per
-    }
-    private func climb(_ course: Course, _ item: String) -> (id: String, climb: Climb)? {
-        switch course.subject {
-        case .rhythm: course.climb(rhythm: item).map { (Course.id(rhythm: item), $0) }
-        case .harmony: (course.climb(wanted: item)?.climb ?? course.climb(harmony: course.group(item))).map { (Course.id(harmony: course.group(item)), $0) }
-        default: nil
+    /// Beats a minute at which each of these comes next.
+    private func tempos(_ own: Course) -> [String] {
+        own.ladder.map { thing in
+            let item = own.things[thing]![0], climb: Climb? = switch own.subject {
+            case .rhythm: own.climb(rhythm: item)
+            case .harmony: own.climb(harmony: own.group(item))
+            default: nil
+            }
+            guard [.rhythm, .harmony].contains(own.subject) else { return "\(thing) \(own.tempo(harmony: own.group(item)))" }
+            return "\(thing) \(climb.map { "\($0.tempo)" } ?? "rests")"
         }
     }
 
-    /// "configurable min tempo for everything. default 60 for rhythm exercises": the very first step is too hard again and again. It gets slower each time that it says so, and never slower than that.
-    @Test(arguments: [(Subject.rhythm, nil as Int?, 60.0), (.rhythm, 50, 50), (.rhythm, 0, 20), (.harmony, 50, 50), (.harmony, nil, 20), (.solo, 50, 50), (.solo, nil, 20), (.leads, 50, 50), (.transposing, 50, 50)])
-    func noSlowerThanWhatIsSet(_ subject: Subject, _ set: Int?, _ least: Double) throws {
+    /// Pressed again and again, from the easiest thing, from the hardest and from one that was played faster or slower before: everything comes at the tempo at which it would have come.
+    @Test(arguments: [Subject.rhythm, .harmony, .solo], Level.allCases) func noPressChangesATempo(_ subject: Subject, _ level: Level) {
         var settings = Settings()
         settings.harmony.isFree = false
-        if let set { settings[slowest: subject] = set }
-        let own = course(subject, settings), item = own.path[0]
-        var row = [(try #require(tempo(own, item)), own.tuneLevel)], said = Said(level: .hard, item: item, isAgain: true)
-        while row.count < 40 {
-            said = own.say(.hard, of: item)
-            guard said.isAgain else { break }
-            row.append((try #require(tempo(own, item), "it does not come again"), own.tuneLevel))
+        let own = course(subject, settings), all = own.ladder.sorted { own.levelOf[$0]! < own.levelOf[$1]! }, first = own.things[level == .easy ? all.first! : all.last!]![0]
+        own.set(tempo: 85, for: first)
+        let before = tempos(own), last = "\(Speeds.shared.last) \(Speeds.shared.best)"
+        var item = first, presses = 0
+        while presses < 20 {
+            presses += 1
+            let said = own.say(level, of: item)
+            #expect(tempos(own) == before, "after press \(presses), on \(item)")
+            guard let next = said.next else { break }
+            item = next
         }
-        #expect(said.next == nil && !said.isAgain, "\(row)")
-        #expect(row.allSatisfy { $0.0 >= least } && row.last!.0 < least + 1, "\(row)")
-        #expect(zip(row, row.dropFirst()).allSatisfy { $1.0 < $0.0 || $1.1 < $0.1 }, "\(row)")
+        #expect(presses > 2 && "\(Speeds.shared.last) \(Speeds.shared.best)" == last)
     }
 
-    /// The same for the first exercise of Technique, whose tempo is one of its notes.
+    /// The easiest exercise of Technique is too hard, again and again: it comes at its tempo each time, and does not rest.
     @Test func inTechniqueToo() throws {
-        var settings = Settings.byGroups
-        settings.technique.slowest = 50
-        let own = course(.technique, settings), first = own.exercises(in: "Scales")[0], key = first.keys[0]
-        var row: [Int] = [], said: Said?
-        while row.count < 40, case .climb(let exercise, let climb) = own.nextTurn(settings.push), exercise.id == first.id {
-            row.append(climb.say(climb.tempo))
-            _ = Speeds.shared.keep(climb, of: first.id, clean: nil)
-            said = own.say(.hard, of: first, key)
-            guard said?.isAgain == true else { break }
-        }
-        #expect(row == [60, 50], "\(row)")
-        #expect(own.words(try #require(said)).contains("comes again tomorrow: nothing is easier here"))
-        #expect(Speeds.shared.rests(first.id, key))
-    }
-
-    /// "second try by 10s": what was too hard at 60 and is clean at 40 is not at 60 again at once.
-    @Test(arguments: [Subject.rhythm, .harmony, .solo]) func upAgainInSmallerSteps(_ subject: Subject) throws {
-        var settings = Settings()
-        settings.harmony.isFree = false
-        (settings.rhythm.slowest, settings.solo.first) = (0, 60)
-        let own = course(subject, settings), item = own.path[0]
-        #expect(tempo(own, item) == 60 && own.say(.hard, of: item).isAgain && tempo(own, item) == 40)
-        if subject == .solo {
-            own.played(harmony: item, share: 1)
-            #expect(tempo(own, item) == 50)
-        } else {
-            var climb = try #require(climb(own, item)).climb
-            climb.beginBeat()
-            _ = climb.count(.clean, settings.push)
-            #expect(climb.tempo == 50)
+        let own = course(.technique, .byGroups), all = own.parts.flatMap(own.exercises), first = try #require(all.min { own.height(ofGroup: $0.group) < own.height(ofGroup: $1.group) }), key = first.keys[0]
+        func tempo() throws -> Int { try #require(Speeds.shared.climb(first.id, [key], start: Int(own.start(first).rounded()), most: first.goal, limit: own.limit(first), least: own.least, per: own.per(first), reads: false, own.settings.push.once)).tempo }
+        let before = try tempo()
+        for _ in 0..<5 {
+            let said = own.say(.hard, of: first, key)
+            #expect(said.next == nil && own.words(said).contains("begins anew: nothing is easier here"), "\(own.words(said))")
+            #expect(try tempo() == before && !Speeds.shared.rests(first.id, key))
         }
     }
 
@@ -88,26 +63,21 @@ import Testing
         #expect(["~tune", "~yours"].contains { own.level(named: $0) ?? 0 > 1 })
     }
 
-    /// What was clean today and is taken up again goes on in the large steps; what was too hard goes in smaller ones, on the next day too: "second try by 10s".
-    @Test func inSmallerStepsOnTheNextDayToo() throws {
+    /// What was clean today and is taken up again goes on in the large steps.
+    @Test func inLargeStepsWhereItWasClean() throws {
         let speeds = Speeds(isKept: false), push = Settings().push
         speeds.today = { 100 }
-        func stepUp() throws -> Int {
+        func step(_ verdict: [Climb.Turn]) throws -> Int {
             var climb = try #require(speeds.climb("a", [0], start: 60, push))
             climb.beginBeat()
             let from = climb.tempo
-            _ = climb.count(.clean, push)
-            _ = speeds.keep(climb, of: "a", clean: from)
+            for own in verdict { _ = climb.count(own, push) }
+            _ = speeds.keep(climb, of: "a", clean: verdict == [.clean] ? from : nil)
             return climb.tempo - from
         }
-        #expect(try stepUp() == 20)
+        #expect(try step([.clean]) == 20)
         speeds.rework("a", [0])
-        #expect(try stepUp() == 20)
-        speeds.slow("a", 0, from: 60)
-        #expect(try stepUp() == 10)
-        speeds.slow("a", 0, from: 60)
-        speeds.today = { 101 }
-        #expect(try stepUp() == 10)
+        #expect(try step([.clean]) == 20)
     }
 
     // MARK: A piece
@@ -131,36 +101,27 @@ import Testing
     }
     private func press(_ level: Level, _ own: Sitting) -> String { own.reader.skip(level); own.hand.skipped(); return now(own) }
 
-    /// From the tempo that was set above the music one step down or up, not from the one at which the piece was opened; and "Undo" brings that one back.
-    @Test(arguments: [false, true]) func fromTheTempoByHand(_ getsFaster: Bool) {
+    /// The tempo that was set above the music stays with one hand, with the other and with both; "Undo" leads back, and keeps it, too.
+    @Test(arguments: [false, true]) func atTheTempoByHand(_ getsFaster: Bool) {
         let own = open { $0.pushes = getsFaster }
         own.reader.set(tempo: 80); own.hand.again()
         #expect(now(own) == "80")
-        #expect(press(.hard, own) == "70")
+        #expect(press(.hard, own) == "right 80")
         Notices.shared.accept(); own.hand.skipped()
         #expect(now(own) == "80")
-        #expect(press(.easy, own) == "90")
+        #expect([press(.hard, own), press(.easy, own), press(.easy, own)] == ["right 80", "left 80", "80"])
         own.reader.stop()
     }
 
-    /// Too hard in free tempo, which the player chose: the right hand alone. Too easy there: with the metronome. "Undo": in free tempo again.
-    @Test(arguments: [(Level.hard, "right free"), (.easy, "60")]) func inFreeTempoByHand(_ level: Level, _ next: String) {
+    /// In free tempo, which the player chose, it stays so. "Undo": both hands again, in free tempo.
+    @Test func inFreeTempoByHand() {
         let own = open()
         own.reader.set(free: true); own.hand.again()
         #expect(now(own) == "free")
-        #expect(press(level, own) == next)
+        #expect(press(.hard, own) == "right free")
         Notices.shared.accept(); own.hand.skipped()
         #expect(now(own) == "free" && own.reader.timing == Timing(tempo: 100, isFree: true))
-        own.reader.stop()
-    }
-
-    /// Below the slowest tempo of Pieces that is set comes free tempo, and up from there it begins at that tempo.
-    @Test func aPieceNoSlowerThanWhatIsSet() {
-        var settings = Settings()
-        settings.playing.slowest = 75
-        let own = open(with: settings)
-        #expect([press(.hard, own), press(.hard, own), press(.hard, own), press(.easy, own), press(.easy, own)] == ["90", "80", "free", "75", "85"])
-        own.reader.stop()
+        #expect(press(.easy, own) == "over")
     }
 
     // MARK: In a session
@@ -200,51 +161,46 @@ import Testing
         reader.stop()
     }
 
-    /// With things that are chosen by hand: two thirds of the tempo after "Too hard", and then the tempo that the player sets, as it was set.
-    @Test(arguments: [Subject.leads, .transposing]) func theTempoByHandAfterIt(_ subject: Subject) throws {
+    /// With things that are chosen by hand: the tempo that the player set, whatever is pressed, and the next one that is set.
+    @Test(arguments: [Subject.leads, .transposing], Level.allCases) func theTempoByHandStays(_ subject: Subject, _ level: Level) throws {
         guard subject != .leads || LeadBook.isThere else { return }
         var settings = try Settings(saved: Data((subject == .leads ? #"{"autoLeads":false}"# : #"{"autoTransposing":false}"#).utf8))
         if subject == .leads { settings.leads.tempo = 90 } else { settings.transposing.tempo = 90 }
         // In quarter notes, as it is set: what comes may have another metre.
         let own = Sitting(subject, with: settings), reader = own.reader
         var tempo: Int { reader.passages[reader.playing].tempo }
-        #expect(tempo == 90)
-        for _ in 0..<12 where tempo == 90 { reader.skip(.hard); own.hand.skipped() }
-        #expect(tempo == 60, "\(Notices.shared.open?.text ?? "")")
+        for _ in 0..<8 {
+            #expect(tempo == 90)
+            reader.skip(level); own.hand.skipped()
+        }
         reader.set(tempo: try #require(reader.timing).tempo + 15); own.hand.again()
         let set = tempo
-        #expect(set > 60)
-        reader.skip(); own.hand.skipped()
-        #expect(tempo == set)
+        #expect(set > 90)
+        for _ in 0..<3 { reader.skip(level); own.hand.skipped(); #expect(tempo == set) }
         reader.stop()
     }
 
-    /// Chosen by hand there may be nothing else: it gets slower down to the slowest tempo, and stays there.
-    @Test(arguments: [(Subject.rhythm, #"{"autoRhythm":false}"#, 60), (.rhythm, #"{"autoRhythm":false,"rhythm":{"slowest":0}}"#, 20), (.harmony, #"{"autoHarmony":false,"harmony":{"isFree":false,"slowest":50}}"#, 50)])
-    func chosenByHand(_ subject: Subject, _ saved: String, _ least: Int) throws {
-        let own = try Sitting(subject, saved), reader = own.reader
-        var row: [Int] = []
-        for _ in 0..<12 {
-            reader.skip(.hard); own.hand.skipped()
-            try #require(reader.phase == .playing, "nothing comes after \(row)")
-            row.append(try #require(reader.timing).tempo)
+    /// Chosen by hand there may be nothing easier: it comes again at the same tempo. Up from there comes what was too hard, although it had its turn today.
+    @Test(arguments: [(Subject.rhythm, #"{"autoRhythm":false}"#), (.technique, #"{"autoTechnique":false}"#), (.harmony, #"{"autoHarmony":false,"harmony":{"isFree":false}}"#)]) func chosenByHand(_ subject: Subject, _ saved: String) throws {
+        let own = try Sitting(subject, saved), reader = own.reader, first = try #require(reader.timing).tempo
+        for number in 1...15 {
+            reader.skip(number <= 12 ? .hard : .easy); own.hand.skipped()
+            try #require(reader.phase == .playing, "nothing comes after \(number)")
+            #expect(reader.timing?.tempo == first, "after \(number)")
         }
-        #expect(row.last == least && row.allSatisfy { $0 >= least }, "\(row)")
         reader.stop()
     }
 
-    /// The same in Improvisation, and never below the slowest tempo that is set.
-    @Test(arguments: [(0, 60), (80, 80)]) func improvisation(_ slowest: Int, _ then: Int) async throws {
+    /// The same in Improvisation.
+    @Test(arguments: Level.allCases) func improvisation(_ level: Level) async throws {
         var settings = try Settings(saved: Data(#"{"autoSolo":false}"#.utf8))
-        (settings.solo.tempo, settings.solo.slowest) = (90, slowest)
+        settings.solo.tempo = 90
         let (reader, player, statistics, _) = session(.solo, settings), solo = Soloist(player, statistics, reader.course)
         solo.enter()
         solo.start(settings, waiting: false)
-        for _ in 0..<12 where solo.timing?.tempo == 90 { solo.skip(.hard) }
-        #expect(solo.timing?.tempo == then)
+        for _ in 0..<8 { solo.skip(level); #expect(solo.timing?.tempo == 90) }
         solo.set(tempo: 75)
-        solo.skip()
-        #expect(solo.timing?.tempo == 75)
+        for _ in 0..<3 { solo.skip(level); #expect(solo.timing?.tempo == 75) }
         solo.stop()
     }
 }

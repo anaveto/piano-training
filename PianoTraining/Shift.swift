@@ -4,7 +4,10 @@ import Foundation
 enum Shift {
     /// Tunes that begin within five fingers, the first forty; phrases by their level; whole tunes within an octave; eight bars with I and V, then with IV; rows of
     /// chords; both hands; and songs.
-    static let items: [String] = {
+    static let items = ranked.map(\.item)
+    /// How hard each of them is.
+    static let heights = Dictionary(ranked.map { ($0.item, $0.level) }) { one, _ in one }
+    private static let ranked: [(level: Double, item: String)] = {
         var all: [(level: Double, item: String)] = []
         for (rank, own) in openings.prefix(40).enumerated() { all.append((1 + 0.12 * Double(rank), "familiar:\(own.id)")) }
         for level in 1...Phrase.levels { all.append((1.5 + 0.9 * Double(level), "phrase:\(level)")) }
@@ -13,7 +16,7 @@ enum Shift {
         for (rank, id) in rows.enumerated() { all.append((7 + 0.12 * Double(rank), "row:\(id)")) }
         for level in stride(from: 1, through: both, by: 1) { all.append((8 + 1.1 * Double(level), "both:\(level)")) }
         for (rank, id) in songs.enumerated() { all.append((10 + 0.1 * Double(rank), "song:\(id)")) }
-        return all.enumerated().sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element.item)
+        return all.enumerated().sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element)
     }()
 
     // MARK: The music for it

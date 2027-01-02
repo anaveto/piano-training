@@ -82,8 +82,6 @@ final class SightReader {
     /// The chosen rhythms that are still to come in real pieces.
     @ObservationIgnored private var things: [String] = []
     @ObservationIgnored private var heard: Passage?
-    /// Of Scales and exercises: the pattern for which a real piece came, by the number of the passage.
-    @ObservationIgnored private var pieced: [Int: String] = [:]
     /// The extract that Rhythm took last.
     @ObservationIgnored private var lastPiece: String?
     @ObservationIgnored private var beaten: [Int: (exercise: RhythmExercise, variation: String?, isPushed: Bool)] = [:]
@@ -580,7 +578,10 @@ final class SightReader {
             guard !settings.autoKeys else { return isThere && isKnown && (settings.firstSteps || !FirstSteps.isOne(passage.id)) }
             let level = passage.level.map { $0 > Double(settings.levelLow) / 10 - 0.05 && $0 < Double(max(settings.levelLow, settings.levelHigh)) / 10 + 0.05 } ?? (passage.grade == grade)
             return hasKey && isThere && level
-        case .technique: return settings.autoTechnique ? isKnown : settings.technique.list.contains { "\($0.drill.group):\($0.key.rawValue)" == played[number]?.item }
+        case .technique:
+            guard !settings.autoTechnique else { return isKnown }
+            if let figure = facts[number]?.figure { return settings.technique.groups.contains(figure) }
+            return settings.technique.list.contains { "\($0.drill.group):\($0.key.rawValue)" == played[number]?.item }
         case .rhythm:
             guard let exercise = beaten[number]?.exercise else { return true }
             guard exercise.on == .tap || settings.rhythm.keys.isEmpty || settings.rhythm.keys.contains(key) else { return false }
@@ -730,7 +731,11 @@ final class SightReader {
             judged = self.judged(settings, isPedalled: own.isPedalled)
             judged.judgeRests = false
         case .technique:
-            if let own = played[number]?.drill { judged = fitted(judged, own) }
+            guard let own = played[number]?.drill else {
+                judged = whole(judged)
+                break
+            }
+            judged = fitted(judged, own)
             strict = judged.strict
         case .spare: (judged.options.hands, judged.options.sings) = (passage.hand ?? 2, passage.spare?.step.sings == true && settings.options.sings && !passage.isFree)
         case .passages: strict = part?.isFree == true || !settings.playing.isStrict && (part == nil || !passage.isPushed) ? nil : shaped
@@ -845,7 +850,7 @@ final class SightReader {
         let passage = passages[playing]
         var facts = facts[playing] ?? .init()
         (facts.isCheckUp, facts.isPractice) = (isAutomatic && course.isPlacing, passage.isPractice)
-        (facts.waits, facts.pushes, facts.isPiece) = (isFree || passage.isFree, isAutomatic || !runs.isEmpty, part != nil || pieced[playing] != nil)
+        (facts.waits, facts.pushes, facts.isPiece) = (isFree || passage.isFree, isAutomatic || !runs.isEmpty, part != nil || facts.figure != nil)
         (facts.hasKeys, facts.loudness, facts.key) = (passage.tapping?.split == nil, passage.shade?.name, passage.target?.name)
         (facts.isSwung, facts.isEither) = (!isFree && passage.piece.swings.contains { $0.unit > 0 }, !isFree && passage.isEither)
         facts.isFirst = FirstSteps.isOne(passage.id)
@@ -1038,7 +1043,6 @@ final class SightReader {
     /// `isLoose`: the player plays it in free tempo instead.
     private func step(_ level: Level, _ waits: Bool, _ isLoose: Bool) {
         guard var part, let top, let piece = Pieces.shared[part.id] else { return }
-        func real(_ part: Part) -> Int { max(10, Int(piece.sheet.speed(at: part.bars.lowerBound).rounded())) }
         // The tempo of the movement at hand, as it would be at the beginning.
         let here = movements[movement], climb = pace == nil ? nil : runs.last?.climb
         let now = Int((Double(climb?.tempo ?? here.tempo) * Double(part.tempo) / Double(max(1, here.tempo))).rounded()), title = part.stage.map(piece.name) ?? parts[playing]?.name ?? piece.title
@@ -1050,12 +1054,12 @@ final class SightReader {
             Pieces.shared.stepped = (nil, piece.plays)
             said = Said(level: level, item: piece.title)
             go(to: nil, 0, from: 0, waits)
-        } else if let next = part.stepped(level, at: now, real: real(part), top: top, hasBoth: piece.hasBoth(part.bars), least: settings.playing.slowest) {
-            said = Said(level: level, item: part.words(at: now, real: real(part)), next: next.words(at: next.tempo, real: real(part)))
+        } else if let next = part.stepped(level, hasBoth: piece.hasBoth(part.bars)) {
+            said = Said(level: level, item: part.words, next: next.words)
             if part.stage != nil { Pieces.shared.stepped = (next == top ? top.stage : nil, piece.plays) }
-            go(to: next, movement, from: next.tempo, waits)
+            go(to: next, movement, from: now, waits)
         } else if level == .hard {
-            said = Said(level: level, item: part.words(at: now, real: real(part)))
+            said = Said(level: level, item: part.words)
             go(to: part, movement, from: now, waits)
         } else if let stage = part.stage {
             let turns = PieceTurns.shared, next = turns.know(stage, of: part.id)
@@ -1135,7 +1139,7 @@ final class SightReader {
         return course.say(level, of: .init(id: group, group: group, keys: course.keysOf[group] ?? [key.rawValue], goal: course.goal(group)), key.rawValue)
     }
 
-    /// By hand what comes next takes the place of what was too easy or too hard, for this session; what is worked up to a tempo keeps that as well.
+    /// By hand what comes next takes the place of what was too easy or too hard, for this session.
     private func change(_ said: Said, _ number: Int) {
         if course.subject == .keys {
             course.swaps.move(said.level)
@@ -1143,15 +1147,18 @@ final class SightReader {
             return
         }
         let next = course.swaps.put(said, course)
-        if let run = turns[number].map({ runs[$0] }) {
-            // On another day it begins where it is now.
-            if said.level == .easy { Speeds.shared.know(run.id, [run.climb.key], of: [], goal: run.climb.end, days: 1, gap: 1, onAll: true, settings.push) } else if next == nil { Speeds.shared.slow(run.id, run.climb.key, from: run.climb.tempo) }
-        }
+        // What comes had its turn today, perhaps.
+        func open(_ id: String, _ keys: [Int], _ climb: Climb?) { if climb == nil { Speeds.shared.rework(id, keys) } }
+        // Nothing is easier: it begins anew, and may be all that there is.
+        if next == nil, said.level == .hard, let run = turns[number].map({ runs[$0] }) { Speeds.shared.rework(run.id, [run.climb.key]) }
         switch course.subject {
         case .harmony:
             let own = next ?? course.group(said.item)
             chords = worked.reversed()
-            if next != nil || said.level == .hard, let index = chords.firstIndex(where: { "\($0.progression.id):\($0.style?.id ?? $0.voicing.rawValue)" == own }) { chords.append(chords.remove(at: index)) }
+            if next != nil || said.level == .hard, let index = chords.firstIndex(where: { "\($0.progression.id):\($0.style?.id ?? $0.voicing.rawValue)" == own }) {
+                chords.append(chords.remove(at: index))
+                open(chords.last!.id, chords.last!.keys, chords.last!.climb(settings.harmony.tempo, settings.push))
+            }
         case .technique:
             guard let (group, key) = Drill.split(said.item), said.level == .easy || next != nil else { return }
             // In the other keys it goes on, after that.
@@ -1161,10 +1168,14 @@ final class SightReader {
             }
             drills.removeAll { $0.drill.group == group && $0.key == key }
             guard let next = next.flatMap(settings.technique.exercise) else { return }
-            if worksTechnique { exercises.append(next) } else { drills.append((next.drill, next.keys[0])) }
+            if worksTechnique {
+                exercises.append(next)
+                open(next.id, next.keys.map(\.rawValue), next.climb(settings.technique, settings.push))
+            } else { drills.append((next.drill, next.keys[0])) }
         case .rhythm:
             let own = next ?? (said.level == .hard ? String(said.item.prefix { $0 != ":" }) : nil)
             (skills, things) = (course.swaps.of(settings.rhythm).works.filter { $0.skill?.id == own }, own.map { [$0] } ?? [])
+            skills.forEach { open($0.id, $0.keys, $0.climb(settings.rhythm.tempo, settings.push)) }
         case .leads: sheets = next.flatMap { name in Leads.split("\(name):0").map { [($0.way, Leads.style(name), Leads.split(said.next ?? said.item)?.sharps ?? 0, nil, nil)] } } ?? []
         case .transposing: settings.transposing.music = Set(course.swaps.of(settings.transposing.list).compactMap(Transposing.kind))
         case .byEar, .notes: deck = next.map { [$0] } ?? []
@@ -1353,7 +1364,6 @@ final class SightReader {
     /// Where nothing is worked up a ladder, the course goes on from this tempo, or the one that is set in the training is changed.
     private func goOn(from tempo: Int, _ number: Int, _ scale: Double) {
         func set(_ change: @escaping (inout Settings) -> Void) { change(&handed); change(&settings); onSetting?(change) }
-        course.swaps.setTempo()
         let own = Double(tempo) / scale
         switch course.subject {
         case .rhythm: if settings.autoRhythm { item(of: number).map { course.set(tempo: own, for: $0) } } else { set { $0.rhythm.tempo = Int(own.rounded()) } }
@@ -1875,7 +1885,8 @@ final class SightReader {
             passage = next
         } else if course.subject == .technique {
             guard let next = exercise() else { return false }
-            passage = next
+            // A real piece is music to read; an exercise is worked up to its tempo.
+            (passage, isNew) = (next, facts[passages.count]?.figure != nil)
         } else if course.subject == .passages {
             guard let next = part == nil ? excerpt() : whole() else { return false }
             passage = next
@@ -2145,17 +2156,22 @@ final class SightReader {
         guard let figure = Figures.name(group), let row = Figures.row(group, course.pieceLevel(figure: figure), in: course.fast(group), not: lastPiece, on: settings.room), let drill = Drill(group) else { return nil }
         do {
             let library = Library.shared, piece = try library.piece(row.extract, in: row.key), tempo = settings.autoTechnique ? Figures.tempo(Syllabus.lines[group] == nil ? course.speed(group) : Double(course.reached(inKeys: group).speed), row) : settings.technique.tempo, free = isFree
-            var own = settings
-            (own.options.rhythmOnly, own.options.hands, own.options.transposes, own.options.sings) = (false, 2, false, false)
             let named = Figures.isOwn(group) ? "\(drill.name.capitalizedFirst) in a real piece" : "Like “\(drill.name)”, in a real piece"
             let caption = "\(named)\n\(library.title(row.extract)) · \(free ? "in free tempo" : "\(tempo) quarter notes a minute")"
-            let passage = try lying(Passage(piece, own, tempo: tempo, caption: caption, item: "\(group):\(row.key.rawValue)", extract: (row.id, library.work(row.extract).style, row.level)))
-            (lastPiece, pieced[passages.count]) = (row.id, group)
+            let passage = try lying(Passage(piece, whole(settings), tempo: tempo, caption: caption, item: "\(group):\(row.key.rawValue)", extract: (row.id, library.work(row.extract).style, row.level)))
+            (lastPiece, facts[passages.count]) = (row.id, .init(figure: group))
             return passage
         } catch {
             log.error("piece \(row.id, privacy: .public): \(error, privacy: .public)")
             return nil
         }
+    }
+
+    /// A real piece in Scales and exercises has both hands as they are written, whatever is set for the exercises.
+    private func whole(_ settings: Settings) -> Settings {
+        var own = settings
+        (own.options.rhythmOnly, own.options.hands, own.options.transposes, own.options.sings) = (false, 2, false, false)
+        return own
     }
 
     /// What cannot be drawn makes room for another one: it would be the same again.
@@ -2691,7 +2707,7 @@ final class SightReader {
                 guard let next = sheets.popLast() else { return nil }
                 guard let tune = next.tune ?? any(next.way, next.sharps, nil, next.style), lies(tune, next.way, next.sharps, next.style) else { continue }
                 (way, sharps, place, style) = (next.way, next.sharps, tune, next.style)
-                (item, tempo, listens, turn) = ("\(style?.id ?? way.rawValue):\(sharps)", course.swaps.tempo(own.tempo, course.least), settings.listens, next.turn)
+                (item, tempo, listens, turn) = ("\(style?.id ?? way.rawValue):\(sharps)", own.tempo, settings.listens, next.turn)
                 showsNotes = !way.isFree && way != .chart && (own.showsNotes || turn != nil && settings.showsNew && course[item].steps == 0)
             }
             recent = (recent + [place]).suffix(60)
@@ -2880,7 +2896,7 @@ final class SightReader {
                 (move, series) = ((item, step, next.sharps, next.by, next.there, isMinor, modes), (item, perKey))
             }
             guard let (item, step, sharps, by, there, isMinor, _) = move else { return nil }
-            (settings.options.shift, settings.options.into, settings.tempo) = (by, there, !isAutomatic ? course.swaps.tempo(own.tempo, course.least) : own.fixed > 0 ? own.fixed : Int(course.tempo(harmony: item).rounded()))
+            (settings.options.shift, settings.options.into, settings.tempo) = (by, there, !isAutomatic ? own.tempo : own.fixed > 0 ? own.fixed : Int(course.tempo(harmony: item).rounded()))
             if step.isKnown, !course.isPlacing, let next = known(step, item, sharps, by) { return heard == nil ? asSet(next) : inTime(next) }
             if let next = step.kind == .own ? harmonised(item, sharps) : [.leads, .chords].contains(step.kind) ? lead((item, sharps, step)) : music(of: step, item, MusicKey(rawValue: sharps + (isMinor ? 22 : 7))) { return asSet(inRow(next)) }
             series.left = 0
@@ -3833,10 +3849,10 @@ final class SightReader {
             if isAutomatic, course.isPlacing { course.placed(drill: Drill.split(own.item)!.group, share(score)) } else if settings.autoTechnique { course.played(loudness: own.item, isRight: loud ?? 1 >= 0.9 && share(score) >= 0.9, seconds: passage.sounds(passage.piece.ticks) * passage.pace) }
             return
         }
-        if let group = pieced[answered - 1] {
-            report = ["\(AtSight.percent(share(score)))% right", flawed(passage, part), expression.text].compactMap { $0 }.joined(separator: " · ")
+        if let group = facts[answered - 1]?.figure {
+            report = ["\(AtSight.percent(share(score)))% right", climbed, flawed(passage, part), expression.text].compactMap { $0 }.joined(separator: " · ")
             log.notice("report \(self.report!, privacy: .public)")
-            course.played(piece: group, settings.autoTechnique ? passage.item : nil, share: share(score))
+            if isFirst { course.played(piece: group, settings.autoTechnique ? passage.item : nil, share: share(score)) }
             return
         }
         if isFree { return read(freely: passage, share(score)) }
@@ -4347,7 +4363,7 @@ final class SightReader {
         if course.subject == .transposing && passages[number].shift == 0 || isLeft(number) || passages[number].isAgain { return }
         let passage = passages[number], score = passage.score, step = course.subject == .transposing ? passage.item : nil
         let own: String? = pages[number]?.item ?? beaten[number]?.exercise.item ?? voiced[number].map { Harmony.group($0.item) } ?? led[number].map { Leads.group($0.item) }
-        let other: String? = own ?? played[number].map { "\($0.drill.material):\($0.drill.form.short)" } ?? pieced[number] ?? parts[number]?.name
+        let other: String? = own ?? played[number].map { "\($0.drill.material):\($0.drill.form.short)" } ?? facts[number]?.figure ?? parts[number]?.name
         let item = step ?? other ?? "\(passage.piece.key.rawValue)"
         if score.count > 0 { tallies[item] = tallies[item, default: Tally()] + Tally(points: score.points, count: score.count) }
     }
