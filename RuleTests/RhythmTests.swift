@@ -92,6 +92,52 @@ import Testing
         reader.stop()
     }
 
+    /// The area of what is played is switched off: from the beat at hand it is played to its end, and nothing of that area comes after it.
+    @Test func itsAreaIsSwitchedOffInTheMiddle() throws {
+        let own = try Sitting(.rhythm, #"{"leavesAreas":true}"#), reader = own.reader, course = reader.course
+        try own.until { !$0.reader.passages[$0.reader.playing].isPractice && $0.reader.count == nil }
+        let number = reader.playing, now = reader.passages[number], part = course.part(of: try #require(now.item))
+        try #require(now.bars.count > 2)
+        own.hand.go(now.start + now.sounds(now.bars[1] + Piece.quarter / 2) * now.tick)
+        var settings = own.settings
+        settings.practiceWithoutAreas.insert(Area(subject: .rhythm, part: part).id)
+        reader.adopt(settings); own.hand.again()
+        #expect(reader.playing == number && reader.passages[number] === now)
+        #expect((now.bars[1]..<now.bars[2]).contains(reader.from), "goes on from \(reader.from)")
+        try own.until { $0.reader.phase == .stopped || $0.reader.answered > number }
+        #expect(reader.passages.dropFirst(number + 1).allSatisfy { $0.item.map(course.part) != part }, "\(reader.passages.map { $0.item ?? "nothing" })")
+        reader.stop()
+    }
+
+    /// After mistakes new music comes again, in free tempo and then with its beat. What is changed in the first of these rounds holds for the second, too.
+    @Test(.enabled("this copy of the app has no exercises of the book") { await Bank.isThere }) func theRoundAfterItIsByTheNewRules() throws {
+        let own = try Sitting(.keys, "{}"), reader = own.reader, first = reader.passages[0]
+        own.hand.change = { number, _, _, hit in [number == 0 ? Hit(key: hit.key + 1, on: hit.on, off: hit.off) : hit] }
+        try own.until { $0.reader.playing == 1 }
+        try #require(reader.passages[1].isPractice && reader.passages[1].isFree)
+        own.hand.go(Clock.now + 1)
+        var settings = own.settings
+        settings.timing += 25
+        reader.adopt(settings); own.hand.again()
+        try own.until { $0.reader.playing > 1 }
+        let next = reader.passages[reader.playing]
+        #expect(!next.isPractice && next.piece.notes.map(\.key) == first.piece.notes.map(\.key) && next.settings.timing == settings.timing)
+        reader.stop()
+    }
+
+    /// Technique asks for evenness, and music does not; no rule that is changed while it is played makes another thing of it.
+    @Test(arguments: [(.technique, true), (.harmony, false), (.leads, false), (.keys, false)] as [(Subject, Bool)]) func evennessIsAskedForWhereItWas(_ subject: Subject, _ isAsked: Bool) async throws {
+        guard subject != .leads || LeadBook.isThere else { return }
+        if subject == .keys { guard await Bank.isThere else { return } }
+        let own = try Sitting(subject, #"{"technique":{"isFree":false,"practice":"Off"}}"#), reader = own.reader
+        #expect((reader.passages[0].strict != nil) == isAsked)
+        var settings = own.settings
+        settings.countdown += 1
+        reader.adopt(settings); own.hand.again()
+        #expect((reader.passages[reader.playing].strict != nil) == isAsked)
+        reader.stop()
+    }
+
     // MARK: A figure from beat to beat
 
     /// A bar of one hand by its beats: at which of them something else stands than the plain beat.
