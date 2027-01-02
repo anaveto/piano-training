@@ -109,19 +109,25 @@ import Testing
         reader.stop()
     }
 
-    /// After mistakes new music comes again, in free tempo and then with its beat. What is changed in the first of these rounds holds for the second, too.
-    @Test(.enabled("this copy of the app has no exercises of the book") { await Bank.isThere }) func theRoundAfterItIsByTheNewRules() throws {
-        let own = try Sitting(.keys, "{}"), reader = own.reader, first = reader.passages[0]
-        own.hand.change = { number, _, _, hit in [number == 0 ? Hit(key: hit.key + 1, on: hit.on, off: hit.off) : hit] }
-        try own.until { $0.reader.playing == 1 }
-        try #require(reader.passages[1].isPractice && reader.passages[1].isFree)
-        own.hand.go(Clock.now + 1)
+    /// After mistakes a tune is heard once more and played in free tempo, and then the same with its beat. What is changed in the round in free tempo holds for the one with the beat, too, which does not stand on the page yet.
+    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces")) func theRoundAfterItIsByTheNewRules() throws {
+        let own = try Sitting(.transposing, #"{"autoTransposing":false,"ahead":2,"transposing":{"isFree":false,"listens":true,"music":["tunes"]}}"#), reader = own.reader
+        func isGraded(_ passage: Passage) -> Bool { !passage.isPractice && passage.tapping?.isHeard != true }
+        func keys(_ passage: Passage) -> [Int] { passage.piece.notes.map(\.key) }
+        own.hand.change = { _, _, _, hit in [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] }
+        try own.until { own in
+            let now = own.reader.passages[own.reader.playing]
+            return now.isPractice && now.isFree && now.tapping?.isHeard != true && own.reader.passages.prefix(own.reader.playing).contains { isGraded($0) && keys($0) == keys(now) }
+        }
+        own.hand.change = { _, _, _, hit in [hit] }
+        let number = reader.playing, now = reader.passages[number]
+        try #require(reader.passages.dropFirst(number).allSatisfy { !isGraded($0) })
         var settings = own.settings
         settings.timing += 25
         reader.adopt(settings); own.hand.again()
-        try own.until { $0.reader.playing > 1 }
+        try own.until { $0.reader.playing > number && isGraded($0.reader.passages[$0.reader.playing]) }
         let next = reader.passages[reader.playing]
-        #expect(!next.isPractice && next.piece.notes.map(\.key) == first.piece.notes.map(\.key) && next.settings.timing == settings.timing)
+        #expect(keys(next) == keys(now) && next.settings.timing == settings.timing)
         reader.stop()
     }
 
