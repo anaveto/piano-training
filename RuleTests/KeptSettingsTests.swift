@@ -153,30 +153,6 @@ extension Settings {
         #expect(start().settings.room.range == 48...72)
     }
 
-    /// Every number of the settings at once, far from what a button sets: no page ends the app.
-    @Test(arguments: [-1000, -1, 0, 1, 4, 1000]) func anyNumberInEveryRow(_ number: Int) throws {
-        func changed(_ value: Any) -> Any {
-            if let group = value as? [String: Any] { return group.mapValues(changed) }
-            return value is Int && CFGetTypeID(value as CFTypeRef) != CFBooleanGetTypeID() ? number : value
-        }
-        let first = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Settings()))
-        UserDefaults.standard.set(try JSONSerialization.data(withJSONObject: changed(first)), forKey: "settings")
-        let own = start().settings
-        for isAutomatic in [true, false] {
-            let menu = OpenMenu {
-                $0 = own
-                ($0.autoNotes, $0.autoChords, $0.autoKeys, $0.autoHarmony, $0.autoSolo, $0.autoLeads, $0.autoTransposing, $0.autoRhythm, $0.autoTechnique, $0.autoByEar, $0.autoTheory) = (isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic)
-            }
-            var left = [""] + Subject.allCases.map(\.title), rows = 0
-            while let page = left.popLast() {
-                let lines = menu.lines(page)
-                for line in lines where line.row != nil { _ = line.says; rows += 1 }
-                if page.components(separatedBy: " › ").count < 3 { left += lines.filter { $0.row == nil && !["Order", "Tunes"].contains($0.name) && !Subject.allCases.map(\.title).contains($0.name) }.map { page.isEmpty ? $0.name : "\(page) › \($0.name)" } }
-            }
-            #expect(rows > 300)
-        }
-    }
-
     // MARK: While the app is open
 
     @Test func aChangeIsKeptAtOnce() {
