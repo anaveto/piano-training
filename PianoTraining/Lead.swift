@@ -568,8 +568,8 @@ struct LeadExercise {
     }
 
     /// Any bars of it, also those of the whole song.
-    /// `style`: root and chord, or what belongs to the style, in its rhythm.
-    init?(_ tune: Tune, _ own: Tune.Extract, _ way: LeadWay, sharps: Int, tempo: Int, swings: Bool? = nil, own accompaniment: Accompaniment? = nil, start: Int = 0, on room: Room = .whole, style: Style? = nil) {
+    /// `style`: root and chord, or what belongs to the style, in its rhythm. `waits`: the left hand may rest until a first chord that comes later, as in a whole song.
+    init?(_ tune: Tune, _ own: Tune.Extract, _ way: LeadWay, sharps: Int, tempo: Int, swings: Bool? = nil, own accompaniment: Accompaniment? = nil, start: Int = 0, on room: Room = .whole, style: Style? = nil, waits: Bool = false) {
         let time = Sheet.Time(beats: own.time[0], unit: own.time[1]), whole = time.ticks
         (self.tune, self.way, self.style, key) = (tune, way, style, MusicKey(rawValue: sharps + (tune.minor ? 22 : 7)))
         guard var sheet = try? tune.line(own, tempo: tempo, swings: swings).transposed(to: sharps) else {
@@ -584,7 +584,7 @@ struct LeadExercise {
         let isFree = way.isFree, line = Self.line(sheet, whole), changes = isFree ? Self.symbols(own, whole) : Self.changes(own, whole)
         var symbols: [(Int, String, String)] = []
         // A free left hand and chords without the tune can wait for the first chord.
-        guard !changes.isEmpty, isFree || way.group == .accompany || changes[0].from == 0 else { return nil }
+        guard !changes.isEmpty, isFree || waits || way.group == .accompany || changes[0].from == 0 else { return nil }
         let numerals = Numeral.linked(changes.map { Numeral(letter: $0.chord.letter, semitones: $0.chord.semitones, type: $0.chord.type) }), key = key
         func name(_ change: Tune.Change) -> String {
             let chord = Numeral(letter: change.letter, semitones: change.semitones, type: change.type)

@@ -73,29 +73,41 @@ struct SightSetupView: View {
 
 struct SightKeyPicker: Part {
     @Binding var keys: Set<MusicKey>
+    /// Under that a name of a key breaks: then there are more lines.
+    @ScaledMetric(relativeTo: .body) private var least: CGFloat = 38
 
     var nodes: [Leaf] { (0..<30).map { MusicKey(rawValue: $0).name }.map { Leaf($0, also: Self.said($0)) } }
 
     var body: some View {
-        HStack(spacing: 24) {
-            Button("All") { keys = MusicKey.major.union(MusicKey.minor) }
-            Button("Major") { keys = MusicKey.major }
-            Button("Minor") { keys = MusicKey.minor }
-            Button("None") { keys = [] }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 24) { several }
+            VStack(alignment: .leading, spacing: 12) { several }
         }
         .buttonStyle(.borderless)
         .padding(.vertical, 6)
         VStack(spacing: 6) {
             ForEach([0, 15], id: \.self) { first in
-                HStack(spacing: 6) {
-                    ForEach(first..<first + 15, id: \.self) { number in
-                        let key = MusicKey(rawValue: number)
-                        Chip(title: key.name, on: keys.contains(key)) { keys.formSymmetricDifference([key]) }.spot(key.name)
-                    }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 6) { chips(first).frame(minWidth: least) }
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: least), spacing: 6)], spacing: 6) { chips(first) }.padding(.bottom, 6)
                 }
             }
         }
         .padding(.vertical, 6)
+    }
+
+    @ViewBuilder private var several: some View {
+        Button("All") { keys = MusicKey.major.union(MusicKey.minor) }
+        Button("Major") { keys = MusicKey.major }
+        Button("Minor") { keys = MusicKey.minor }
+        Button("None") { keys = [] }
+    }
+
+    private func chips(_ first: Int) -> some View {
+        ForEach(first..<first + 15, id: \.self) { number in
+            let key = MusicKey(rawValue: number)
+            Chip(title: key.name, on: keys.contains(key)) { keys.formSymmetricDifference([key]) }.spot(key.name)
+        }
     }
 
     /// "C sharp minor" for C♯m.
@@ -260,7 +272,7 @@ struct MusicPage: View {
             if reader.phase == .playing {
                 // Laid out from its first row on: a page that scrolls goes no further than there is music below, and what comes next may not be there yet.
                 let all = reader.rows, rows = open(page.size.height, width)
-                Lines(top: rows.startIndex, end: rows.endIndex, seconds: settings.scroll) { line(all[$0], in: all, width).modifier(ComesIn(passage: all[$0].passage, height: page.size.height, seconds: settings.scroll)) }
+                Lines(top: rows.startIndex, end: rows.endIndex, now: reader.current, count: all.count, seconds: settings.scroll, high: { high(all[$0], width) }) { line(all[$0], in: all, width).modifier(ComesIn(passage: all[$0].passage, height: page.size.height, seconds: settings.scroll)) }
                     .frame(width: page.size.width, height: page.size.height)
                     .clipped()
             } else {
@@ -508,29 +520,84 @@ struct CountBadge: View {
 }
 
 /// Lines of music under each other, from the one with the number `top` on. When a later one takes its place, all scroll up together, as one page.
+/// A finger scrolls through all of them at any time; with the next line that is played the page goes back to the music (PageScroll.swift).
 struct Lines<Line: View>: View {
     let top: Int
     let end: Int
+    /// The line that is played, which may stand below the top; and how many lines there are.
+    let now: Int
+    let count: Int
     /// How long it scrolls.
     let seconds: Double
+    /// How high a line is, as long as it was not drawn.
+    let high: (Int) -> Double
     @ViewBuilder let line: (Int) -> Line
-    /// The last scroll: what stood at the top before it, and what stands there since.
-    @State private var turn: (from: Int, to: Int)?
+    /// The last scroll: what stood at the top before it, what stands there since, and how far the lines went that were seen before.
+    @State private var turn: (from: Int, to: Int, end: Int)?
+    @State private var hand = PageScroll()
+    @State private var page = CGSize.zero
 
     var body: some View {
         // The lines that go stay until the next scroll, to move with the others.
-        let from = turn.map { $0.to == top ? $0.from : $0.to } ?? top
-        Scrolled(top: Double(top)) {
-            ForEach(min(from, top)..<max(end, top), id: \.self) { number in
+        let from = turn.map { $0.to == top ? $0.from : $0.to } ?? top, last = max(end, top), first = hand.seen?.lowerBound ?? top
+        // Drawn by hand: the next one on each side, too, so that its height is known before it is seen.
+        let drawn = hand.seen.map { min(count, max(0, $0.lowerBound - 1))..<min(count, $0.upperBound + 1) } ?? min(from, top)..<max(last, min(count, turn?.end ?? 0))
+        AtPlace(hand: hand, top: top) {
+            ForEach(drawn, id: \.self) { number in
                 line(number)
-                    .accessibilityHidden(number < top)
+                    .accessibilityHidden(number < first)
+                    .onGeometryChange(for: Double.self) { $0.size.height } action: { hand.measures(number, $0) }
                     .transition(.identity)
                     .layoutValue(key: Scrolled.Place.self, value: number)
             }
         }
         // Back to the beginning goes at once.
         .animation(seconds > 0 && top > from ? .easeInOut(duration: seconds) : nil, value: top)
-        .onChange(of: top, initial: true) { turn = ($0, $1) }
+        .overlay { Finger(hand: hand, top: top, lines: hand.lines(count, high), height: page.height) }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { if page.width != $0.width { hand.forgets() }; page = $0 }
+        .onChange(of: [top, now, count], initial: true) { old, new in
+            if new[1] < old[1] { hand.forgets() }
+            guard let place = hand.at else { if turn == nil || old[0] != new[0] { turn = (old[0], top, 0) }; return }
+            // Lines that come below are no reason to go back.
+            guard new[0] != old[0] || new[1] != old[1] || new[2] < old[2] else { return }
+            // From farther than two pages it would only flicker.
+            let isNear = seconds > 0 && abs(hand.lines(count, high).way(from: place, to: Double(top))) < 2 * page.height, until = drawn.upperBound
+            withAnimation(isNear ? .easeInOut(duration: seconds) : nil) { if hand.follows() { turn = isNear ? (Int(place), top, until) : (top, top, 0) } }
+        }
+    }
+}
+
+/// The lines where the page stands now. Apart from them, so that none is made again while a finger draws them.
+private struct AtPlace<Content: View>: View {
+    let hand: PageScroll, top: Int
+    @ViewBuilder let content: Content
+
+    var body: some View { Scrolled(top: hand.at ?? Double(top)) { content } }
+}
+
+/// Takes the finger that scrolls: a scroll view over the lines, as long as they are and empty, so that the page glides and stops as any other. A tap goes on to the page.
+private struct Finger: View {
+    let hand: PageScroll, top: Int, lines: LineStack, height: Double
+    @State private var position = ScrollPosition(edge: .top)
+
+    var body: some View {
+        let all = lines.way(from: 0, to: Double(lines.count)), above = lines.way(from: 0, to: Double(top)), isAway = hand.seen != nil
+        // Where only the gap under the last line goes over the edge there is nothing to scroll to.
+        if height > 0, all > height + 10 {
+            ScrollView { Color.clear.contentShape(.rect).frame(height: max(all, above + height)) }
+                .scrollIndicators(.hidden)
+                .scrollPosition($position)
+                .onScrollGeometryChange(for: Double.self) { $0.contentOffset.y } action: { hand.moves(to: $1, lines, height: height) }
+                .onScrollPhaseChange { _, phase, scroll in
+                    if phase == .interacting { hand.begins(top: top, offset: scroll.geometry.contentOffset.y) }
+                    if phase == .idle { hand.rests() }
+                }
+                // Unseen it goes along with the music, so that it ends where the lines do.
+                .onScrollGeometryChange(for: Double.self) { $0.contentSize.height } action: { _, _ in if !isAway { position.scrollTo(y: above) } }
+                .onChange(of: isAway ? nil : above, initial: true) { if !isAway { position.scrollTo(y: above) } }
+                .onDisappear { hand.rests() }
+                .accessibilityHidden(true)
+        }
     }
 }
 

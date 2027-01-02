@@ -252,7 +252,8 @@ import Vision
         let others = Subject.allCases.filter { $0 != subject }.map { #""\#($0.rawValue)""# }.joined(separator: ",")
         // The page of a case before may have left it switched off.
         Courses.shared.adopt(try Settings(saved: Data(#"{"practiceWithout":["\#(subject.rawValue)"]}"#.utf8)))
-        let app = try await Visit(#"{"heard":{},"practiceWithout":[\#(others)]}"#)
+        // The card stays until it is tapped: on a full Mac its few seconds were over before.
+        let app = try await Visit(#"{"heard":{},"practiceCard":120,"practiceWithout":[\#(others)]}"#)
         try await app.tap("Automatic practice")
         try await app.tap("Begin now")
         try await app.see(subject.title)

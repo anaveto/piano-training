@@ -106,7 +106,7 @@ struct SoloStage: View {
                     // Each as high as the highest, so that one stands there alone.
                     let room = Color.clear.aspectRatio(SheetLine.width / Double(plate.engraving.piece.lines.map(\.height).max() ?? 1), contentMode: .fit)
                     // What is played from memory is not there then; its room stays.
-                    if look.isHidden { room.frame(maxWidth: 760, maxHeight: 240) } else { room.overlay { Lines(top: number, end: plate.engraving.lines.count, seconds: settings.scroll) { number in room.overlay { SheetLine(plate: plate, number: number) }.transaction { $0.animation = nil } } }
+                    if look.isHidden { room.frame(maxWidth: 760, maxHeight: 240) } else { room.overlay { Lines(top: number, end: plate.engraving.lines.count, now: number, count: plate.engraving.lines.count, seconds: settings.scroll, high: { _ in 240 }) { number in room.overlay { SheetLine(plate: plate, number: number) }.transaction { $0.animation = nil } } }
                         .clipped().frame(maxWidth: 760, maxHeight: 240)
                         .opacity(look.isPale ? 0.3 : 1)
                         .accessibilityElement().accessibilityLabel(exercise.tune == nil ? "Line" : "Tune")
@@ -159,7 +159,7 @@ struct SoloStage: View {
             if isOpen, rows > seen {
                 ScrollView { VStack(spacing: 0) { ForEach(0..<rows, id: \.self) { row(chart, $0) } } }
             } else {
-                Lines(top: top, end: rows, seconds: settings.scroll) { row(chart, $0) }
+                Lines(top: top, end: rows, now: top, count: rows, seconds: settings.scroll, high: { _ in 60 }) { row(chart, $0) }
             }
         }
         .clipped()

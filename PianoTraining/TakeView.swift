@@ -280,12 +280,12 @@ private struct TakeStage: View {
                     }
                     .padding(32)
                 } else if let plate {
-                    let lines = plate.engraving.lines, begin = performer.place?.bar ?? performer.music.bars.lowerBound, first = line(begin, lines), now = line(performer.bar, lines)
+                    let lines = plate.engraving.lines, begin = performer.place?.bar ?? performer.music.bars.lowerBound, first = line(begin, lines), now = line(performer.bar, lines), width = max(1, (area.size.width - 40) * Double(settings.lineSize) / 100)
                     // The line before the one that is played stays.
-                    Lines(top: performer.landmark == nil ? max(first, now - 1) : now, end: lines.count, seconds: settings.scroll) { number in
+                    Lines(top: performer.landmark == nil ? max(first, now - 1) : now, end: lines.count, now: now, count: lines.count, seconds: settings.scroll, high: { Double(plate.engraving.piece.lines[$0].height) * width / SheetLine.width + 14 }) { number in
                         SheetLine(plate: plate, number: number, tint: { $0 == begin && (begin > 0 || performer.place != nil) && performer.phase == .ready ? Color.accentColor.opacity(0.18) : nil }).padding(.bottom, 14)
                     }
-                    .frame(width: max(1, (area.size.width - 40) * Double(settings.lineSize) / 100)).padding(.top, 16)
+                    .frame(width: width).padding(.top, 16)
                 } else { ProgressView() }
                 if performer.isDark { Color(hex: 0x2B2823).accessibilityElement().accessibilityLabel("The page is dark") }
             }

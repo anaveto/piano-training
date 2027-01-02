@@ -5,7 +5,8 @@ import Testing
 /// The one menu of the settings: how each page leads to it, and what it does with what is changed there.
 @MainActor @Suite(.serialized) struct SettingsTests {
     /// From each training, the pieces and the repertoire it opens at the page of that one, from Free play at the sound, from Sight Reading Factory and Piano Marvel at the pedals, and leads up to the whole menu.
-    @Test(arguments: Category.allCases.flatMap(\.places)) func opensAtItsTraining(_ place: Place) async throws {
+    /// Great performances has nothing of its own to set: from there the whole menu opens, without a way up.
+    @Test(arguments: Category.allCases.flatMap(\.places).filter { $0 != .performances }) func opensAtItsTraining(_ place: Place) async throws {
         let app = try await Visit()
         try await app.tap(place.title)
         try await app.tap("Settings")
