@@ -90,6 +90,17 @@ import Testing
         #expect(reader.phase == .stopped && reader.accuracy == 1, "\(next.account)")
     }
 
+    /// The next one is drawn while the player rests, and waits; the pedal before that begins it all the same.
+    @Test(arguments: [false, true]) func theNextOneIsDrawnInThePause(_ isPressed: Bool) {
+        let held = HeldPages(), own = sitting([Self.seconds[0]]), reader = own.reader
+        held.draw()
+        own.hand.go(Clock.now + 60) { reader.phase != .playing }
+        #expect(reader.passages.count == 1 && reader.phase == .ready && reader.isBetween && held.all.count == 1)
+        if isPressed { reader.resume() } else { held.draw() }
+        #expect(reader.passages.count == 2 && reader.playing == 1 && reader.isBetween == !isPressed && reader.phase == (isPressed ? .playing : .ready))
+        reader.stop()
+    }
+
     /// Three movements: each one waits for the pedal, and after the last one it is over.
     @Test func eachWaits() throws {
         let own = sitting([Self.seconds[0], Self.seconds[1]]), reader = own.reader

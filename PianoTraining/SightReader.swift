@@ -3338,6 +3338,19 @@ final class SightReader {
         return isAll
     }
 
+    /// The music of a piece to learn. It is drawn beside: nothing yet, and what it is for is asked for once more when it is there. The next round has the same page.
+    private func engraved(_ sheet: Sheet) throws -> Piece? {
+        let page = learned.flatMap { $0.sheet == sheet ? $0 : nil } ?? PageDrawing(sheet) { [weak self] own in if self?.coming?.page === own { self?.takeDrawn() } }
+        learned = page
+        guard isAtOnce || page.isDone else {
+            coming = (page, { _ in nil }, {})
+            return nil
+        }
+        return try page.piece.get()
+    }
+    /// The page of the piece to learn that was drawn last.
+    @ObservationIgnored private var learned: PageDrawing?
+
     /// A piece by itself, or its movement at hand: once, or again and again.
     private func whole() -> Passage? {
         guard movements.indices.contains(movement), case let part = movements[movement] else { return nil }
@@ -3346,7 +3359,6 @@ final class SightReader {
         let title = movements.count > 1 ? own.flatMap(piece.sheet.name(ofMovement:)).map { "\(piece.title) · \($0)" } ?? piece.title : piece.title
         let name = isWhole || movements.count > 1 && own == part.bars ? title : "\(title), \(piece.sheet.name(part.bars))"
         do {
-            guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
             let written = part.asPrinted && piece.sheet.hasRepeats(part.bars) ? piece.sheet.writtenOut(part.bars) : nil, pages = written?.bars ?? Array(part.bars.lowerBound - (part.from == nil ? 0 : 1)..<part.bars.upperBound + (part.to == nil ? 0 : 1))
             var sheet = written?.sheet ?? piece.sheet.excerpt(part.bars, from: part.from, to: part.to)
             if let sharps = part.sharps { sheet = try sheet.transposed(to: sharps) }
@@ -3355,7 +3367,7 @@ final class SightReader {
             if shade != nil { for bar in sheet.bars.indices { sheet.bars[bar].signs?.removeAll(where: \.isLoudness) } }
             let begins = sheet.begins
             parts[passages.count] = (nil, "\(part.id)/", isWhole || movements.count > 1 ? piece.title : name, part.id, part.bars.lowerBound, begins, part.hand == nil, pages)
-            let music = try sheet.engraved(engraver, tolerant: true, flows: true).piece
+            guard let music = try engraved(sheet) else { return nil }
             if pace != nil { pace!.climb.per = music.metre.quarters }
             func heading(_ tempo: Int, _ more: String?) -> String {
                 let words = [sheet.key(at: 0).name, part.hand.map { $0 == 0 ? "right hand alone" : "left hand alone" }, part.isFree ? "in free tempo" : music.tempo(tempo), more]
