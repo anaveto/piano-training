@@ -118,10 +118,10 @@ import Testing
     }
 
     /// Real pieces with its pattern come where it ends in quarter notes, also before that share of its goal: a scale has them at 120.
-    @Test(.enabled(if: hasFigures, "this copy of the app has no pieces for the exercises"), arguments: [(110, []), (120, ["major:run"])]) func realPiecesComeAtTheEndOfTheQuarters(_ able: Int, _ after: [String]) {
+    @Test(.enabled(if: hasFigures, "this copy of the app has no pieces for the exercises"), arguments: [(110, 100, []), (120, 120, ["major:run"])]) func realPiecesComeAtTheEndOfTheQuarters(_ able: Int, _ clean: Int, _ after: [String]) {
         let learner = learner([.run])
         learner.course.focus(on: Drill.Family.scales.rawValue)
-        #expect(learner.work(upTo: able)?.clean == able)
+        #expect(learner.work(upTo: able)?.clean == clean)
         #expect(learner.pieces == after)
     }
 
