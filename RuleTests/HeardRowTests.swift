@@ -83,7 +83,7 @@ import Testing
 
     /// The last note is played: the row and what it brought stand there for as long as is set between two questions, and only then the next one is asked.
     @Test(arguments: rows, [0.5, 1, 2.5]) func theResultStaysUntilTheNextQuestion(_ row: (String, String), _ spacing: Double) async throws {
-        let (own, _, hand) = try trainer(row.0, row.1, #","spacing":\#(spacing)"#)
+        let (own, _, hand) = try trainer(row.0, row.1, "", besides: #","nextAfter":\#(spacing)"#)
         await go(10) { own.takesAnswer }
         let asked = try #require(own.rows.passages.first)
         hand.go(Clock.now + 200) { own.rows.phase == .stopped }

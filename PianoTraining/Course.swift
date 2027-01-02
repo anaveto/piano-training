@@ -199,7 +199,9 @@ final class Course {
     @ObservationIgnored private(set) var learned: [String: MusicKey] = [:]
     /// Notes that were played for others, with the question at which they come back.
     @ObservationIgnored private var back: [String: Int] = [:]
-    @ObservationIgnored private var last: String?
+    @ObservationIgnored private var last: String? { didSet { if let last { mixing.add(last) } } }
+    /// The last questions, also those of the round before: what may come next goes by them.
+    @ObservationIgnored private var mixing = Mixing()
     /// Of Leaving notes out: Sight reading, whose level its pages go by; the last page came to a stop; and what stood before the last page was counted.
     @ObservationIgnored var reading: Course?
     @ObservationIgnored private(set) var hasStopped = false
@@ -828,13 +830,25 @@ final class Course {
     /// Nothing where nothing is left: no training knows that one, and each leaves it out as it does one without music.
     func next(not other: String? = nil) -> String {
         guard !path.isEmpty else { return "" }
-        func free(_ items: [String]) -> [String] { items.filter { $0 != last && $0 != other && !pending.contains($0) && isInTurn($0) } }
+        func mayCome(_ item: String) -> Bool { item != other && !pending.contains(item) && isInTurn(item) }
+        func met() -> [String] { subject.isPlayed ? [] : (items(.learning) + items(.known)).filter(mayCome) }
+        // With three notes the same row would come for ever.
+        if [.notes, .rapid].contains(subject), placement == nil { while met().count < 4, let item = upcoming, mayCome(item) { bring(item) } }
+        let all = met(), barred = Set(all).subtracting(mixing.fresh(all))
+        func free(_ items: [String]) -> [String] { items.filter { $0 != last && mayCome($0) && !barred.contains($0) } }
         // The most overdue for its distance: a missed one after three questions goes before one that is to rest for thirty.
         func urgency(_ item: String) -> Double {
             Double(saved.asked - self[item].when + 1) / max(1, rule(item).questions(after: self[item].steps))
         }
         // What the check-up took as learned is equally overdue, and comes in the order of its days.
         func longest(_ items: [String]) -> String? { items.max { (urgency($0), self[$1].due) < (urgency($1), self[$0].due) } }
+        // Of questions the most overdue one comes most often, not always: else the next one could be told.
+        func pick(_ items: [String]) -> String? { subject.isPlayed ? longest(items) : Steps.draw(items) { max(0.2, min(4, urgency($0))) } }
+        func take(_ item: String, _ why: String) -> String {
+            log.notice("next \(self.name(item), privacy: .public): \(why, privacy: .public); pace \("\(self.pace)", privacy: .public), \(barred.count) of \(all.count) came too lately, the last was \(self.last ?? "none", privacy: .public)")
+            (back[item], isTwin, last) = (nil, false, item)
+            return item
+        }
         if let item = nextPlaced(last) {
             last = item
             return item
@@ -853,12 +867,17 @@ final class Course {
         let known = free(items(.known)), due = free(due), comesBack = Returning.shared.isOpen, overdue = !comesBack ? nil : band == nil ? due.randomElement() : due.min { self[$0].due < self[$1].due }
         // Too easy: what is new comes at once, more of it than otherwise. Too hard: nothing new, mostly what is firm.
         if pace == .harder, drilled.count < 2 * rule.most, !learning.contains(where: isNew), let item = further, item != other { bring(item) }
-        if pace == .easier, Int.random(in: 0..<100) < 75 {
-            let firm = free(due.isEmpty ? items(.learning).filter { !isDrilled($0) } + known : due)
-            if let item = firm.randomElement() ?? free(drilled).filter({ self[$0].steps > 0 }).max(by: { self[$0].steps < self[$1].steps }) {
-                log.notice("next \(self.name(item), privacy: .public): a firm one, as it was too hard; \(firm.count) to choose from, the last was \(self.last ?? "none", privacy: .public)")
-                (back[item], last) = (nil, item)
-                return item
+        // A missed one comes back often, with changing ones between.
+        if !subject.isPlayed, gentle == 0 {
+            let all = items(.learning).filter { self[$0].steps == 0 && !isNew($0) }, missed = free(all).filter { saved.asked >= self[$0].when }, patience = Mixing.patience(all.count)
+            if let item = longest(missed.filter { saved.asked >= self[$0].when + patience }) ?? (Int.random(in: 0..<100) < (pace == .easier ? Mixing.share.easier : Mixing.share.usual) ? pick(missed) : nil) {
+                return take(item, "it was missed")
+            }
+        }
+        if pace == .easier {
+            let firm = free(due.isEmpty ? items(.learning).filter { !isDrilled($0) } + known : due), begun = free(drilled).filter { self[$0].steps > 0 }
+            if let item = (gentle > 0 ? firm.randomElement() : nil) ?? Steps.draw(firm + begun, { 1 + Double(self[$0].stage == .known ? needed($0) : self[$0].steps) }) {
+                return take(item, "a firm one, as it was too hard")
             }
         }
         // Of progressions with the metronome all that are at work take turns.
@@ -875,8 +894,8 @@ final class Course {
         let between = comesBack && subject == .harmony && settings.harmony.isFree && saved.asked % 2 == 1 ? due.min { self[$0].due < self[$1].due } : nil
         // With the metronome one at work comes in its turn alone, and is not drawn between the others.
         let turn = inTurn(learning), drawn = turn != nil && mixed.map(learning.contains) == true ? nil : mixed
-        let item = taken.first ?? twin ?? drawn ?? between ?? (pace == .harder ? learning.first(where: isNew) : nil) ?? turn ?? longest(ready) ?? learning.first(where: isNew) ?? due.randomElement() ?? known.randomElement()
-            ?? longest(old) ?? self.any
+        let item = taken.first ?? twin ?? drawn ?? between ?? (pace == .harder ? learning.first(where: isNew) : nil) ?? turn ?? pick(ready) ?? learning.first(where: isNew) ?? due.randomElement() ?? known.randomElement()
+            ?? pick(old) ?? free(all).randomElement() ?? self.any
         let why = item == taken.first ? "it comes back" : item == twin ? "much like the one before" : item == drawn ? "one that is known, between the others" : ready.contains(item) ? "its turn" : learning.contains { $0 == item && isNew($0) } ? "new" : due.contains(item) ? "due" : known.contains(item) ? "known, as nothing waits" : old.contains(item) ? "before its turn, as nothing waits" : "nothing else is left"   // no fault: these are words of the log
         log.notice("next \(self.name(item), privacy: .public): \(why, privacy: .public); \(ready.count) of \(learning.count) being learned have their turn, \(due.count) due, \(known.count) known, \(self.pending.count) on the page, pace \("\(self.pace)", privacy: .public), the last was \(self.last ?? "none", privacy: .public)")
         (back[item], isTwin, last) = (nil, item == twin, item)
@@ -890,6 +909,13 @@ final class Course {
         let days = Speeds.shared.days
         return items.filter { self[$0].isTaken != true || self[$0].due <= today() }
             .map { (item: $0, day: self[$0].isTaken == true ? self[$0].due - 1 : days[Self.id(harmony: unit($0))] ?? (isNew($0) ? 0 : today() - 1)) }.min { $0.day < $1.day }?.item
+    }
+
+    /// By hand, and out of what was chosen elsewhere: one of these, mixed in the same way.
+    func another(of items: [String]) -> String? {
+        let item = mixing.fresh(items).randomElement()
+        if let item { mixing.add(item) }
+        return item
     }
 
     /// The next one of a part of them: the others wait, and new ones of these come in.
@@ -1413,8 +1439,13 @@ extension Course {
     func row(after previous: [Int]) -> EarRow {
         for kind in settings.rowKinds.shuffled() {
             if kind == EarRow.single { break }
-            for item in settings.rowItems.filter({ $0.hasPrefix(kind) }).shuffled() { if let own = EarMusic.shared.row(item, from: swaps.of(settings.notes), most: most(item)) { return own } }
+            var items = settings.rowItems.filter { $0.hasPrefix(kind) }
+            while let item = another(of: items) {
+                if let own = EarMusic.shared.row(item, from: swaps.of(settings.notes), most: most(item)) { return own }
+                items.removeAll { $0 == item }
+            }
         }
+        if swaps.count(settings.count) == 1, let note = another(of: swaps.of(settings.notes).map(String.init)).flatMap({ Int($0) }) { return EarRow([note]) }
         return EarRow(nextQuestion(from: swaps.of(settings.notes), count: swaps.count(settings.count), after: previous))
     }
 
