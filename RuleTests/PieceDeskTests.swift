@@ -437,8 +437,7 @@ import Testing
 
     @Test func howFarItIsIsShown() async throws {
         PhotoReader.reader = { _, _, _, progress in
-            let end = ContinuousClock.now + .seconds(20)
-            while progress(0.25), ContinuousClock.now < end, !Task.isCancelled { await Task.yield() }
+            await comes { !progress(0.25) || Task.isCancelled }
             throw CancellationError()
         }
         let desk = try old()

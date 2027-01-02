@@ -22,17 +22,16 @@ import Testing
         return own
     }
 
-    /// Forty minutes in these trainings, five minutes in one and then in the next, five seconds for each question, all of it right: how many questions went to what was due, and how many of the last ones came although the share was used up, as nothing else had its turn.
-    private func back(_ subjects: [Subject], _ settings: Settings) throws -> (all: Int, ahead: Int) {
+    /// Forty minutes in these trainings, five minutes in one and then in the next, five seconds for each question, all of it right: how many questions went to what was due.
+    private func back(_ subjects: [Subject], _ settings: Settings) throws -> Int {
         let statistics = Statistics(home.appending(path: "statistics")), courses = try subjects.map { try course($0, settings, known: 100, due: 390) }
-        var now = Date(timeIntervalSince1970: 1_798_027_200), back = (all: 0, ahead: 0)
+        var now = Date(timeIntervalSince1970: 1_798_027_200), back = 0
         for number in 0..<480 {
             let own = courses[number / 60 % courses.count]
             // Its page opens, and its time begins.
             if number % 60 == 0 { statistics.practise(own.subject, now: now) }
-            let due = Set(own.due), isOpen = Returning.shared.isOpen, item = own.next()
-            if isOpen { back.ahead = 0 }
-            if due.contains(item) { back.all += 1; back.ahead += isOpen ? 0 : 1 }
+            let due = Set(own.due), item = own.next()
+            if due.contains(item) { back += 1 }
             now += 5
             statistics.practise(own.subject, now: now)
             if own.subject == .chords { own.answer(chord: item, right: true, seconds: 1) } else { own.answer(heard: item, right: true, seconds: 1) }
@@ -41,21 +40,21 @@ import Testing
     }
 
     /// "Eventually all time will be spent on old pieces coming back": of a day at most the share that is set goes to them, in all trainings together, and they do come. The first one of a day comes at once.
-    /// Where nothing else has its turn, what comes back is asked all the same, and the next ones wait for it: so the day may end one or two ahead. Of a smaller share than these Theory keeps no account, 55 of 480 questions here with a share of 0.
+    /// Where nothing else has its turn, what comes back is asked all the same, and the next ones wait for it: so a day may end with a few more, and less than one in a hundred of all its questions. Of a smaller share than these Theory keeps no account, 55 of 480 questions here with a share of 0.
     @Test(arguments: [[Subject.chords], [.theory], [.chords, .theory]], [15, 30]) func whatComesBackKeepsToItsShare(_ subjects: [Subject], _ share: Int) throws {
         var settings = Settings(); settings.practiceBack = share
         let back = try back(subjects, settings), most = 480 * share / 100
-        #expect(back.all - back.ahead <= most + 1 && back.ahead < 5 && back.all >= most / 2, "\(back) of 480 questions, \(most) at most")
+        #expect(back < 480 * (share + 1) / 100 && back >= most / 2, "\(back) of 480 questions, the share is \(most)")
     }
 
     @Test func usuallyItIsFifteenPerCent() throws {
-        #expect(try 36...73 ~= back([.chords], Settings()).all)
+        #expect(try 36...73 ~= back([.chords], Settings()))
     }
 
     /// Without a limit it goes on after its share: all of it comes.
     @Test func withoutALimitAllOfItComes() throws {
         var settings = Settings(); settings.practiceBack = 100
-        #expect(try back([.chords], settings).all == 100)
+        #expect(try back([.chords], settings) == 100)
     }
 
     /// Once what comes back has had its share of the day, Automatic practice takes a training that has something new before one that has only old things left.

@@ -1084,7 +1084,7 @@ import Testing
                 let books = Books(root.appending(path: UUID().uuidString), Self.list(), Self.table([Row("Nocturnes", "Friedrich Veldmann", ["op. 9 no. 1", "op. 9 no. 2"], edition: "NP 9")]), all)
                 books.add(number: number)
                 await go(60) { books.asked.isEmpty }
-                for _ in 0..<200 where !books.asked.isEmpty { try await Task.sleep(for: .milliseconds(5)) }
+                await comes { books.asked.isEmpty }
                 say("  on the shelf: " + told(books, number))
             }
             let words = Catalogues { url in

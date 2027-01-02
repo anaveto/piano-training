@@ -202,6 +202,13 @@ def read(text):
     return told, passed, failed, seconds, open_
 
 
+def skipped(text):
+    """What a run left out because this copy of the app lacks something for it, by the reason that stands there: {reason: [test or suite]}. Eleven tests of the real pieces did not run in a whole run that said nothing of it (2 January 2027)."""
+    out = collections.defaultdict(list)
+    for name, why in re.findall(r"➜ ((?:Test|Suite) .+?) skipped(?:: \"(.*)\")?", plain(text)): out[why or "no reason given"].append(name.partition(" ")[2])
+    return dict(out)
+
+
 def ended(code, said):
     """Nothing where a run came to its end and said so. Else the test that the program was at, or the last one before, if one had begun; and in words what became of it."""
     said = plain(said); left = read(said)[4]
@@ -264,7 +271,7 @@ def main():
                     ends.append((None, "✘ Not run after three that hang: " + " ".join(left))); own = [name for name in own if name not in left]
         return said, ends, 1
 
-    passed, failed, bad = 0, set(), False; ways = list(enumerate(groups(wanted, seconds, int(os.environ.get("AT_ONCE", "4")), text), 1))
+    passed, failed, bad, missing = 0, set(), False, collections.defaultdict(list); ways = list(enumerate(groups(wanted, seconds, int(os.environ.get("AT_ONCE", "4")), text), 1))
     with concurrent.futures.ThreadPoolExecutor(len(ways)) as pool:
         for said, ends, code in pool.map(lambda way: follow(*way), ways):
             told, good, wrong, took, _ = read(said)
@@ -273,10 +280,12 @@ def main():
             # The parts of a suite that ran in several programs are one.
             for n, t in took.items():
                 if n.split("/")[0] in wanted: new[n] = new.get(n, 0) + t
+            for why, names in skipped(said).items(): missing[why] += names
             passed += good; failed |= wrong; bad |= code != 0 or bool(ends)
     # Of some tests of a suite the time says nothing of all; and another run may have written since.
     open(f"{kept}.{os.getpid()}", "w").writelines(f"{n} {t}\n" for n, t in sorted({**known(kept), **new}.items())); os.replace(f"{kept}.{os.getpid()}", kept)
-    print(f"{passed} passed, {len(failed)} failed; built in {built - began:.0f} s, run in {time.time() - built:.0f} s")
+    for why, names in sorted(missing.items()): print(f"NOT RUN, {why}: {' '.join(sorted(names))}")
+    count = sum(map(len, missing.values())); print(f"{passed} passed, {len(failed)} failed{f', {count} NOT RUN' if count else ''}; built in {built - began:.0f} s, run in {time.time() - built:.0f} s")
     if not passed + len(failed): print("NO TEST WAS RUN"); bad = True
     return 1 if bad or failed else 0
 

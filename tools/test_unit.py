@@ -167,6 +167,11 @@ class Run(unittest.TestCase):
         code, said = self.rules("ATests")
         self.assertEqual((code, said[:-1], said[-1].split(";")[0]), (1, [issue[0], "    the left hand alone"], "1 passed, 1 failed"))
 
+    def test_what_this_copy_of_the_app_has_nothing_for_is_named_and_counted(self):
+        self.says("ATests", *PASSES, '➜ Test second(_:) skipped: "this copy of the app has no pieces for the exercises"'); self.says("BTests", '➜ Suite BTests skipped: "no scans here"', *PASSES)
+        code, said = self.rules("ATests", "BTests")
+        self.assertEqual((code, said[:-1], said[-1].split(";")[0]), (0, ["NOT RUN, no scans here: BTests", "NOT RUN, this copy of the app has no pieces for the exercises: second(_:)"], "2 passed, 0 failed, 2 NOT RUN"))
+
     def test_a_case_of_a_test_does_not_count_as_a_test(self):
         self.says("ATests", "◇ Test case passing 1 argument a → 1 to first(_:) started.", "✔ Test case passing 1 argument a → 1 to first(_:) passed after 0.001 seconds.", "✔ Test first(_:) with 2 test cases passed after 0.002 seconds.", "✔ Test run with 1 test in 1 suite passed after 0.003 seconds.")
         self.assertEqual(self.rules("ATests")[1][-1].split(";")[0], "1 passed, 0 failed")

@@ -1118,11 +1118,15 @@ final class Books {
         }
     }
 
-    /// With a new table, once: beside the page, as it takes half a second to read.
+    /// With a new table, once: beside the page, as it takes half a second to read. A shelf that is gone by then reads nothing any more.
     private func compare() {
         let mark = given?.mark ?? BookTable.mark(BookTable.own)
         guard !mark.isEmpty, mark != seen.table else { return }
-        Task { renew(await Task.detached { [given] in given ?? .shared }.value) }
+        Task { [weak self, given] in
+            guard self != nil else { return }
+            let table = await Task.detached { given ?? .shared }.value
+            self?.renew(table)
+        }
     }
 
     /// What the table knows better than an old copy takes its place, and the books that it gives come in. Pieces put in by hand stay.

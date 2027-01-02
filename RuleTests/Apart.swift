@@ -75,6 +75,18 @@ extension Date {
     noNotices()
 }
 
+/// Something beside the test has its part in it: waits until it is so, and no longer than it takes to see that it never comes. What counts is the time in which the others had their turn, and not the clock: on a full Mac one piece
+/// of work on the main thread took all of the twenty seconds, and the test gave up before its own work had begun (2 January 2027).
+@discardableResult func comes(within seconds: Double = 20, isolation: isolated (any Actor)? = #isolation, _ isSo: () -> Bool) async -> Bool {
+    var left = seconds, last = ProcessInfo.processInfo.systemUptime
+    while !isSo(), left > 0 {
+        await Task.yield()
+        let now = ProcessInfo.processInfo.systemUptime
+        (left, last) = (left - min(0.001, now - last), now)
+    }
+    return isSo()
+}
+
 /// No message stands or waits of the test before, and none of its practice counts towards a break.
 @MainActor func noNotices() {
     let all = Notices.shared

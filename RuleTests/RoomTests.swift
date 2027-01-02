@@ -649,7 +649,7 @@ import Testing
             own.tick()
             // One that has not come to its end is ended by "Done".
             own.close()
-            for _ in 0..<1000 where own.phase != .over { try await Task.sleep(for: .milliseconds(10)) }
+            await comes { own.phase == .over }
             return (try #require(own.entries.first, "it does not end"), told)
         }
     }

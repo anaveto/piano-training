@@ -111,8 +111,7 @@ import Testing
         let began = Questions()
         PhotoReader.reader = { _, _, _, progress in
             began.add(URL(string: "began:")!)
-            let end = ContinuousClock.now + .seconds(20)
-            while progress(0.5), ContinuousClock.now < end { await Task.yield() }
+            await comes { !progress(0.5) }
             throw CancellationError()
         }
         let desk = desk(Scores.picture()), looks = Task { await desk.look() }
@@ -249,8 +248,7 @@ import Testing
     /// For as long as the page is open.
     @Test func howFarTheReadingIsIsShown() async {
         PhotoReader.reader = { _, _, _, progress in
-            let end = ContinuousClock.now + .seconds(20)
-            while progress(0.25), ContinuousClock.now < end { await Task.yield() }
+            await comes { !progress(0.25) }
             throw CancellationError()
         }
         let desk = desk(page(), bars: Self.lines)
