@@ -150,6 +150,12 @@ class Run(unittest.TestCase):
         self.rules("ATests"); self.assertEqual(there.read_text(), "ATests 3.0\nATests/first 0.001\nCTests 5.0\n")
         self.assertEqual([f.name for f in there.parent.glob("rules.seconds*")], ["rules.seconds"])
 
+    def test_a_test_named_by_a_sentence_stands_among_the_seconds(self):
+        """Another tree keeps the seconds of single tests in the same file, and some of them are named in words."""
+        subprocess.run(["git", "init", "-q", self.top], check=True); there = Path(self.top, ".git/rules.seconds"); there.write_text('ATests 9.0\nCTests/"The page goes past its edges" 0.5\n')
+        self.says("ATests", "✔ Test first() passed after 0.001 seconds.", "✔ Suite ATests passed after 3.000 seconds.")
+        self.assertEqual(self.rules("ATests")[1][-1].split(";")[0], "1 passed, 0 failed"); self.assertEqual(there.read_text(), 'ATests 3.0\nCTests/"The page goes past its edges" 0.5\n')
+
     def test_a_failure_is_told_once_with_what_stands_beside_it(self):
         issue = ["✘ Test first() recorded an issue at ATests.swift:3:5: Expectation failed: (a → 1) == 2", "↳ the left hand alone", "↳ a → false"]
         self.says("ATests", "◇ Test first() started.", *issue, *issue, "✘ Test first() failed after 0.002 seconds with 2 issues.", "✔ Test second() passed after 0.001 seconds.", "✘ Test run with 2 tests in 1 suite failed after 0.003 seconds with 2 issues.", does="code=1")

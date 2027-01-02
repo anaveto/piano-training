@@ -168,7 +168,8 @@ def measured():
 
 
 def known(path):
-    return {l.split()[0]: float(l.split()[1]) for l in open(path)} if os.path.exists(path) else {}
+    """A test can be named by a sentence, so the seconds are what stands after the last space."""
+    return {name: float(time) for name, _, time in (l.rpartition(" ") for l in open(path))} if os.path.exists(path) else {}
 
 
 def plain(said):
