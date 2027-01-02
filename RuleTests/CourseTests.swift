@@ -20,12 +20,15 @@ import Testing
         #expect(course.path.first == last && course.learning == first + [last])
     }
 
-    /// An answer whose time was not taken counts, and it is there after the app was closed: a time without an end cannot be written, and all that was learned would be lost with it.
+    /// An answer whose time was not taken counts, and what is learned after it is there when the app was closed: a time without an end cannot be written, and nothing of that course would be any more.
     @Test func aRightAnswerWithoutItsTimeIsKept() throws {
-        let folder = scratch.appending(path: UUID().uuidString), own = Course(.chords, Settings(), folder), item = try #require(own.learning.first)
-        own.answer(chord: item, right: true, seconds: nil)
+        let folder = scratch.appending(path: UUID().uuidString), own = Course(.chords, Settings(), folder), items = own.learning
+        try #require(items.count > 1)
+        own.answer(chord: items[0], right: true, seconds: nil)
+        own.answer(chord: items[1], right: true, seconds: 1)
         own.flush()
-        #expect(own[item].steps > 0 && Course(.chords, Settings(), folder)[item] == own[item])
+        let again = Course(.chords, Settings(), folder)
+        #expect(items.prefix(2).allSatisfy { own[$0].steps > 0 && again[$0] == own[$0] })
     }
 
     /// The first steps count at any tempo. The last two need about the tempo with which everything begins, and the very last one another day.
