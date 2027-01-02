@@ -108,8 +108,9 @@ import Testing
     /// Lines that are taken off the page while it is drawn to them leave no empty page.
     @Test func linesThatGo() async throws {
         let size = Self.sizes[0], music = Music(), (app, top) = try await open(music, size)
+        // By 21 lines.
         for _ in 0..<3 { try await draw(app, -800, size) }
-        #expect(app.one("Line 20") != nil)
+        #expect(app.one("Line 28") != nil && app.one("Line 9") == nil, "\(app.all.compactMap(\.label))")
         music.count = 9
         try await app.wait(3, "the line that is played") { place(app, 5).map { abs($0 - top) < 0.5 } == true }
         #expect(isWhole(app))
@@ -132,11 +133,13 @@ import Testing
         Clock.now = Clock.now; defer { Clock.release() }
         try await app.drawn.settle()
         let now = top()
+        var before = now
         for points in line == 1 ? [-300.0] : [300, -300] {
             try await app.draw([CGPoint(x: 410, y: 500 - points / 2), CGPoint(x: 410, y: 500 + points / 2)], stays: 0.3)
             let drawn = top()
-            #expect(points > 0 ? drawn.line < now.line : drawn.line > now.line || drawn.at < now.at - 100, "line \(now.line) at \(now.at), drawn by \(points): line \(drawn.line) at \(drawn.at)")
+            #expect(points > 0 ? drawn.line < before.line : drawn.line > before.line || drawn.at < before.at - 100, "line \(before.line) at \(before.at), drawn by \(points): line \(drawn.line) at \(drawn.at)")
             #expect(app.one("Pause") != nil)
+            before = drawn
         }
         Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "scrolled at line \(line).png")
         var next = 0
