@@ -1411,11 +1411,14 @@ extension Course {
 
     /// By hand: one of the chosen kinds by chance; notes one after the other where the chosen notes give none of them.
     func row(after previous: [Int]) -> EarRow {
-        for kind in settings.rowKinds.shuffled() {
+        // After "Too easy" and "Too hard" so many more or fewer at once.
+        var chosen = settings
+        (chosen.count, chosen.rowBars) = (swaps.count(settings.count), swaps.count(settings.rowBars))
+        for kind in chosen.rowKinds.shuffled() {
             if kind == EarRow.single { break }
-            for item in settings.rowItems.filter({ $0.hasPrefix(kind) }).shuffled() { if let own = EarMusic.shared.row(item, from: swaps.of(settings.notes), most: most(item)) { return own } }
+            for item in chosen.rowItems.filter({ $0.hasPrefix(kind) }).shuffled() { if let own = EarMusic.shared.row(item, from: swaps.of(settings.notes), most: most(item)) { return own } }
         }
-        return EarRow(nextQuestion(from: swaps.of(settings.notes), count: swaps.count(settings.count), after: previous))
+        return EarRow(nextQuestion(from: swaps.of(settings.notes), count: chosen.count, after: previous))
     }
 
     /// Bars of a piece have more notes with each step.

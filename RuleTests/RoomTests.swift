@@ -100,6 +100,17 @@ import Testing
         reader.stop()
     }
 
+    /// The page of a tune is made once to see whether it lies on the keys, and anew for other keys, another way and another key.
+    @Test func aTuneIsLookedAtOnce() {
+        var looked = 0
+        func lies(_ keys: Int, _ way: LeadWay = .heart, sharps: Int = 0, moved: Int = 0) -> Bool {
+            LeadBook.shared.lies(.init(place: .init(tune: -1, extract: 1), way: way, sharps: sharps, style: nil, up: 0, room: Room(keys: keys), moved: moved)) { looked += 1; return keys > 30 }
+        }
+        #expect(!lies(25) && !lies(25) && looked == 1)
+        #expect(lies(37) && !lies(25, .bass) && !lies(25, sharps: 1) && !lies(25, moved: 12) && looked == 5)
+        #expect(lies(37) && !lies(25) && looked == 5)
+    }
+
     /// Before all of the music was measured, too, each passage goes as far as its own notes.
     @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces")) func eachTellsItsReach() throws {
         let library = Library()

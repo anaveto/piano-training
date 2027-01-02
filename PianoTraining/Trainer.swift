@@ -398,8 +398,9 @@ final class Trainer {
         // Once it was answered it is not left.
         if asked != nil { leave(level.how) }
         if let level {
-            let item = item, undo = course.wayBack(), said = course.say(level, of: item)
-            if !settings.autoNotes { _ = course.swaps.put(said, course) }
+            let item = item, undo = course.wayBack()
+            var said = course.say(level, of: item)
+            if !settings.autoNotes, let own = course.swaps.put(said, course) { said.next = own }
             statistics.note(said, course)
             course.tell(said) { [weak self] in
                 undo()
