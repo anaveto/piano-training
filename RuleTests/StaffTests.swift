@@ -92,7 +92,7 @@ struct StaffTests {
     /// Settings of the first version: what they hold stays, the rest is as it is by itself.
     @Test func settingsOfTheFirstVersion() throws {
         let kept = try Settings(saved: Data(#"{"duration":0.2,"low":60,"high":71,"keys":[0,2,4,5,7,9,11],"count":1}"#.utf8))
-        #expect(kept.duration == 0.2 && kept.spacing == Settings().spacing && kept.keys == [0, 2, 4, 5, 7, 9, 11] && kept.repeatCorrect && kept.chords.count == ChordType.allCases.count)
+        #expect(kept.duration == 0.2 && kept.spacing == Settings().spacing && kept.keys == [0, 2, 4, 5, 7, 9, 11] && kept.rowBars == Settings().rowBars && kept.chords.count == ChordType.allCases.count)
         #expect(try Settings(saved: JSONEncoder().encode(kept)) == kept)
     }
 }

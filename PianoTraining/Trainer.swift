@@ -69,6 +69,8 @@ final class Trainer {
     @ObservationIgnored private let counts = AfterPicture()
     /// Until then a key belongs to the answer that stood there before.
     @ObservationIgnored private var early = -Double.infinity
+    /// An answer stood there and was not played, and the question after it is not open yet. Handed on where the other trainer asks that one.
+    @ObservationIgnored var isUnplayed = false
     /// All keys since the question came.
     @ObservationIgnored private var all: [EarRow.Stroke] = []
     /// The question sounds, for the first time or again, or the answer. The keys may answer already; the first one ends it.
@@ -174,7 +176,7 @@ final class Trainer {
         task?.cancel()
         hush()
         kept = open ?? kept
-        (phase, incorrect, row.isNew, isNamed, row.isGiven, isAsked, given) = (.stopped, false, false, false, false, false, nil)
+        (phase, incorrect, row.isNew, isNamed, row.isGiven, isAsked, given, isUnplayed) = (.stopped, false, false, false, false, false, nil, false)
     }
 
     /// What was heard and not answered stands in the record, too; on a page that is left and opened again only once.
@@ -534,6 +536,7 @@ final class Trainer {
 
     private func ask(_ again: (row: EarRow, isCounted: Bool)? = nil, item: String? = nil) async throws {
         counts.settle()
+        if phase == .told || phase == .shown && tries.isEmpty { isUnplayed = true }
         if again == nil, item == nil {
             if isOver?() == true { return stop() }
             // A message holds the work: when it is gone the page starts it again.
@@ -557,7 +560,6 @@ final class Trainer {
             return stop()
         }
         kept = nil
-        early = phase == .told || phase == .shown && tries.isEmpty ? now + KeysDown.reaction : -.infinity
         phase = .playing
         (strokes, given) = ([], nil)
         (incorrect, isShifted, isApart, isNamed, tries) = (false, false, false, false, [])
@@ -572,6 +574,8 @@ final class Trainer {
         if course.wantsPieces { EarMusic.shared.prepare(pieces: true); course.lookAhead() }
         try await pause(times.lastStart)
         if asked != nil { asked = now }
+        early = isUnplayed ? now + KeysDown.reaction : -.infinity
+        isUnplayed = false
         phase = .answering
         guard row.isTwice else { return }
         // Once more for whoever has not begun; the time counts from there.

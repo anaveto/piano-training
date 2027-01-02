@@ -333,7 +333,7 @@ struct Settings: Codable, Equatable {
     /// The kinds of rows that are asked by hand (EarRow.together), and how many bars of a piece at once.
     var rowKinds: Set = ["x"]
     var rowBars = 1
-    var repeatCorrect = true
+    var repeatCorrect = false
     var roots = Set(0..<12)
     var chords = Set(ChordType.allCases)
     /// Time that a correct chord's sheet music stands before the next one; where the app plays the chord, before and
@@ -659,6 +659,25 @@ struct Settings: Codable, Equatable {
 
     init() {}
 
+    /// What is kept can hold a number that no button sets: it goes to the nearest one that has a word or a place, and two that end each other's row to their first values where they have changed places.
+    private mutating func fit() {
+        func within(_ path: WritableKeyPath<Settings, Int>, _ range: ClosedRange<Int>) { self[keyPath: path] = min(range.upperBound, max(range.lowerBound, self[keyPath: path])) }
+        within(\.solo.notes, 1...3)
+        within(\.technique.drill.repeats, 1...4)
+        for hands in [\Settings.options.hands, \.playing.options.hands, \.spare.options.hands, \.technique.drill.hands, \.fingering.hands] { within(hands, 0...2) }
+        within(\.autoFrequent, 1...Int.max)
+        for most in [\Settings.harmony.most, \.rhythm.most] { within(most, 20...300) }
+        let first = Settings(), pairs: [(low: WritableKeyPath<Settings, Int>, high: WritableKeyPath<Settings, Int>, range: ClosedRange<Int>, apart: Int)] = [
+            (\.autoLow, \.autoHigh, 21...108, 0), (\.practiceLow, \.practiceHigh, 10...100, 2), (\.pieces.bars, \.pieces.longer, 8...400, 0),
+            (\.performing.shortest, \.performing.longest, 4...32, 0), (\.performing.few, \.performing.many, 2...12, 0), (\.technique.first, \.technique.most, 20...1200, 0),
+            (\.solo.first, \.solo.most, 20...300, 0), (\.leads.first, \.leads.most, 20...300, 0), (\.transposing.first, \.transposing.most, 20...240, 0),
+        ]
+        for pair in pairs {
+            for path in [pair.low, pair.high] { within(path, pair.range) }
+            if self[keyPath: pair.low] + pair.apart > self[keyPath: pair.high] { for path in [pair.low, pair.high] { self[keyPath: path] = first[keyPath: path] } }
+        }
+    }
+
     /// Values that an earlier version did not save keep their defaults.
     init(saved data: Data) throws {
         func merge(_ saved: Any, into standard: Any) -> Any {
@@ -695,6 +714,7 @@ struct Settings: Codable, Equatable {
         let first = Settings()
         // The levels of loudness are taken by their number, and each is above the one before.
         if levels.count != first.levels.count || zip(levels, levels.dropFirst()).contains(where: { $0 >= $1 }) { levels = first.levels }
+        fit()
         // Before progressions came in free tempo what grows by itself went on up to 200 and 160: beyond 120 there is nothing to learn. A limit that the user set stays.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["harmony"] as? [String: Any])?["isFree"] == nil {
             if harmony.most == 200 { harmony.most = first.harmony.most }

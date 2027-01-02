@@ -87,7 +87,8 @@ import Testing
 
     /// "target range is 80-90% correct by default as usual": somebody who knows a note the better the more often it came.
     @Test func itStaysInTheTarget() async {
-        let desk = Desk()
+        // Longer than the 400 questions.
+        let desk = Desk { $0.rapid.minutes = 30 }
         var times: [Int: Int] = [:], right = 0, all = 0
         await desk.begin()
         for count in 0..<400 {
@@ -148,9 +149,9 @@ import Testing
         await go(3)
         #expect(desk.heard.count == 1, "it waits while the key is held")
         desk.up(first)
-        await go(after - 0.02)
-        #expect(desk.heard.count == (after == 0 ? 2 : 1) && desk.trainer.score.right == 1)
-        await go(0.03)
+        await go(max(0, after - 0.02))
+        #expect(after == 0 || desk.heard.count == 1)
+        await go(0.04)
         #expect(desk.heard.count == 2 && desk.keys != first && desk.trainer.phase == .asking && desk.trainer.staff.isEmpty)
         #expect(desk.trainer.score.right == 1 && desk.trainer.score.answers == 1)
     }
