@@ -137,17 +137,21 @@ final class Player: PlayerRun {
     override func startEngine() throws {
         #if !targetEnvironment(simulator) // The simulator plays on the Mac's speakers.
         guard !engine.isRunning else { return }
-        let session = AVAudioSession.sharedInstance()
+        let session = AVAudioSession.sharedInstance(), clock = ContinuousClock(), begun = clock.now
+        var active = begun
         do {
             try session.setCategory(.playback)
             try session.setPreferredIOBufferDuration(0.005)
             try session.setActive(true)
+            active = clock.now
             try engine.start()
         } catch {
             tell("does not begin")
             throw error
         }
-        log.notice("engine on \(session.currentRoute.outputs.map { "\($0.portType.rawValue) \($0.portName)" }, privacy: .public) latency=\(session.outputLatency) buffer=\(session.ioBufferDuration)")
+        // Which of the two holds the page for half a second at the first sound (the iPad's log, 31 December and 1 January 2027).
+        let ofSession = Int((active - begun) / .milliseconds(1)), ofEngine = Int((clock.now - active) / .milliseconds(1))
+        log.notice("engine on \(session.currentRoute.outputs.map { "\($0.portType.rawValue) \($0.portName)" }, privacy: .public) latency=\(session.outputLatency) buffer=\(session.ioBufferDuration) session=\(ofSession) engine=\(ofEngine) ms")
         #endif
     }
 }

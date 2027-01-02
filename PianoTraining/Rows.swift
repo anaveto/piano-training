@@ -22,8 +22,9 @@ struct Named: View {
     var body: some View { if stacked { VStack(alignment: .leading, spacing: 2) { lines } } else { lines } }
 
     @ViewBuilder private var lines: some View {
-        Text(words.name)
-        if let about = words.about { Text(about).font(.callout).foregroundStyle(.secondary) }
+        // Where a page has little height, each goes on in as many lines as it needs: none ends with "…".
+        Text(words.name).fixedSize(horizontal: false, vertical: true)
+        if let about = words.about { Text(about).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
     }
     #endif
 }
