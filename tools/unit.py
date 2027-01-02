@@ -190,7 +190,8 @@ def read(text):
             if m[2] in open_: open_.remove(m[2])
             if m[1] == "✔": passed += 1
             else: failed.add(m[2])
-            if suite and (took := re.search(r"after ([\d.]+) seconds", l)): seconds[f"{suite}/{m[2].split('(')[0]}"] = float(took[1])
+            # One that is named by a sentence is not asked for by it: it goes with what is left of its suite.
+            if suite and (took := re.search(r"after ([\d.]+) seconds", l)) and (own := re.match(r"(\w+)\(", m[2])): seconds[f"{suite}/{own[1]}"] = float(took[1])
         if m := re.search(r"◇ Suite (\w+) started", l): suite = m[1]
         if m := re.search(r"Suite (\w+) .*after ([\d.]+) seconds", l): seconds[m[1]] = float(m[2])
     return told, passed, failed, seconds, open_

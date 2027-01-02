@@ -141,6 +141,11 @@ class Run(unittest.TestCase):
         for name, seconds in [("first", 3), ("second", 2)]: self.says(f"ATests/{name}", "◇ Suite ATests started.", f"◇ Test {name}() started.", f"✔ Test {name}() passed after {seconds}.000 seconds.", f"✔ Suite ATests passed after {seconds}.000 seconds.")
         code, said = self.rules("ATests", AT_ONCE="2"); self.assertEqual((code, said[-1].split(";")[0]), (0, "2 passed, 0 failed")); self.assertEqual(kept.read_text(), "ATests 5.0\nATests/first 3.0\nATests/second 2.0\n")
 
+    def test_nothing_is_kept_of_a_test_that_is_named_by_a_sentence(self):
+        """Each tree reads the file by its own rule, and older ones take the second word for the seconds: no run of theirs got past its build (2 January 2027)."""
+        self.says("ATests", "◇ Suite ATests started.", "◇ Test \"Its name has words\" started.", "✔ Test \"Its name has words\" passed after 3.000 seconds.", "✔ Suite ATests passed after 3.000 seconds.")
+        self.assertEqual(self.rules("ATests")[0], 0); self.assertEqual(Path(self.top, "build/rules.seconds").read_text(), "ATests 3.0\n")
+
     def test_what_one_tree_has_measured_serves_all_trees_of_its_clone(self):
         """Of some tests of a suite nothing is kept, and a build of another kind, in a folder of its own, leaves the times as they are."""
         subprocess.run(["git", "init", "-q", self.top], check=True); there = Path(self.top, ".git/rules.seconds"); there.write_text("ATests 9.0\nCTests 5.0\n")
