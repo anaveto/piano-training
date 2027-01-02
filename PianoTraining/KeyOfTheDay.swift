@@ -250,7 +250,7 @@ extension Course {
         return said
     }
 
-    /// What the player asked for by a press: that step of its line, also where the same exercise as before, only faster, would stand before it. After "Undo" it is the exercise alone that is named.
+    /// What the player asked for by a press: that step of its line, also where the same exercise as before, only faster, would stand before it. After "Undo" the exercise has no step in its name: another one of its level may stand before it.
     func turn(inKeys name: String, _ push: Push) -> Turn? {
         guard goesByKeys, focus == nil || focus == Area.keys, let (line, key) = place(name), case let there = open(line, key, isAsked: true), !there.isEmpty,
               case let own = exercise((there.firstIndex { $0.name == name } ?? there.firstIndex { $0.item == name }).map { Array(there[$0...]) } ?? there, nil),
