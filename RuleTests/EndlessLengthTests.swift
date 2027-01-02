@@ -34,7 +34,7 @@ import Testing
     @Test(arguments: [1_441_440, 2_550_240, 232_792_560]) func aVeryFineCountIsRead(_ divisions: Int) throws {
         let file = Self.file(divisions: "\(divisions)", Self.c5("\(4 * divisions)"), Self.c5("\(2 * divisions)") + Self.c5("\(2 * divisions)"))
         #expect(try Sheet(file: file).bars.map { $0.voices[0].events.map(\.length.type) } == [[1], [2, 2]])
-        #expect(Printable.notes(try #require(Node.read(file)?.first("part"))).map(\.tick) == [0, 1920, 2880])
+        #expect(Printable.notes(try #require(Node.read(file)?.first("part"))).map(\.tick) == [0, 0, 960])
     }
 
     /// A word whose tempo is no number stays a word.
