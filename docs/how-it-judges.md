@@ -97,7 +97,21 @@ In Progressions and Lead sheets most ways of playing ask for each chord close to
 - What counts is the chord as it was played. After a wrong one the position on the page is right as well.
 - The first chord may lie in any position, unless the page names its lowest note: “right hand from B up”. As long as the hands lie as on the page, or whole octaves away, what the page writes is right.
 - In another position the whole chord is red. The app says once which position is right and why: how far both were, or that the hand went with the bass.
-- A bass note by itself may lie in any octave. A chord on its root has one position. "The octave has to be right" asks for the very keys of the page.
+- A chord on its root has its root at the bottom. "The octave has to be right" asks for the very keys of the page.
+
+## Where a bass note lies
+
+A chord symbol names no octave, but the bass has its place. Books on lead sheets put it low, about from C2 to G3 and under all other notes, and lead it from note to note: a step is played as a step, a fourth or a fifth goes up or down, a seventh is not leapt, and nothing goes farther than an octave. Progressions, Lead sheets and the styles follow this wherever the left hand has the bass and its notes are not on the page:
+
+- After C3 the G of the next chord is right as G2 or G3; G1, G4 and G5 are red. After E2 comes D2, not D3.
+- It is measured from the bass note that was played, not from the one on the page. The first one may begin in any octave up to G3.
+- A note above G3, or one that is not the lowest of what is struck with it, is red. A chord on its root may lie higher.
+- After a wrong one the octave of the page is right as well, and what follows from the last right one. Where the note before was missed, its distance does not count.
+- On a small keyboard another octave is right where the near one has no key.
+- Where the left hand is free, and by ear, only the note counts.
+- What is right in another octave than the page has it is drawn where it was played.
+
+The bass lines that the app writes and plays keep the same rule.
 
 ## Progressions
 

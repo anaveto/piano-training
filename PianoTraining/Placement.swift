@@ -404,7 +404,9 @@ extension Course {
     /// guessed, or be a slip: two have to be right, and two wrong. `isNear`: an exercise of the harder ones that was nearly right.
     private func verdict(_ own: Placement.Kind, of name: String, isUnknown: Bool = false, isNear: Bool = false) -> Int? {
         let right = own.easyRight + own.hardRight, wrong = own.easy + own.hard - right, isOnly = path.lazy.filter { self.kind(of: $0) == name }.prefix(2).count < 2
-        if isSure { return wrong > 0 ? own.easyRight > 0 || isNear ? 1 : 0 : own.hardRight > 0 || isOnly ? 2 : nil }
+        // A chord symbol names its bass note by its letter, the same in every key: found in one key they are found in all.
+        let isNamed = subject == .leads && name == LeadWay.bass.rawValue && own.easyRight > 0
+        if isSure { return wrong > 0 ? own.easyRight > 0 || isNear ? 1 : 0 : own.hardRight > 0 || isOnly || isNamed ? 2 : nil }
         // One of three answers, and one of the two keys of a signature, is guessed too easily: there it takes three right ones. Where one of five is tapped, the only question of a kind comes twice.
         let quiz = Quiz.Kind(rawValue: name), isGuessed = quiz == .side || quiz == .home, isTapped = [.made, .ending, .foreign].contains(quiz)
         if isGuessed ? right > wrong + 2 : right > wrong && (right > 1 || isOnly && subject != .notes && !isTapped) { return 2 }

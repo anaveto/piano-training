@@ -18,7 +18,7 @@ import Testing
     @Test(arguments: [("position", Harmony.Shown.notes, "The chord symbols and the notes: the app plays the tune. The chords are written out."),
                       ("position", .symbols, "The chord symbols over empty bars: the app plays the tune. Only the first chord is written out, to show where to begin. Each note appears when its time is over."),
                       ("roots", .notes, "The tune, with the chord symbols above it. The chords are written out."),
-                      ("roots", .symbols, "The tune, with the chord symbols above it. Only the first chord is written out, to show where to begin. Each note appears when its time is over."),
+                      ("roots", .symbols, "The tune, with the chord symbols above it. Only the first note of the left hand is written out, to show where to begin. Each note appears when its time is over."),
                       ("walking", .notes, "The tune, with the chord symbols above it. The chords are written out. The bass line is written."),
                       ("fills", .notes, "The tune, with the chord symbols above it. The chords are written out. The fills are written out.")])
     func thePageOfALeadSheet(_ way: String, _ shown: Harmony.Shown, _ text: String) { #expect(row("On the page", .leads, way, settings(), .init(shown: shown)) == text) }
@@ -30,8 +30,8 @@ import Testing
         #expect(row("On the page", .leads, "position", own, .init(shown: .notes)) == "The chord symbols and the notes. The chords are written out.")
         #expect(row("On the page", .leads, "position", own) == "The chord symbols over empty bars. Only the first chord is written out, to show where to begin. Each note appears when its time is over.")
         #expect(row("What the app plays", .leads, "position", own) == "Only the metronome.")
-        #expect(row("What the app plays", .leads, "position", settings()) == "The tune.")
-        #expect(row("What the app plays", .leads, "spread", settings()) == "The tune, and the bass note of each chord.", "a chord without its root")
+        #expect(row("What the app plays", .leads, "position", settings())?.hasPrefix("The tune. You accompany it, as you would a singer.") == true)
+        #expect(row("What the app plays", .leads, "spread", settings())?.hasPrefix("The tune, and the bass note of each chord. You accompany it") == true, "a chord without its root")
     }
 
     // MARK: Progressions
@@ -61,7 +61,7 @@ import Testing
     @Test func aCheckUpExplainsNothing() throws {
         let open = try #require(Guide.of(.leads, "position", settings())), asked = try #require(Guide.of(.leads, "position", settings(), .init(isCheckUp: true)))
         #expect(open.rows.contains { $0.head == "Chord symbols" } && !open.words.isEmpty)
-        #expect(asked.rows.map(\.head) == ["On the page", "What to play", "What the app plays", "What counts", "In a check-up"] && asked.words.isEmpty)
+        #expect(asked.rows.map(\.head) == ["On the page", "What to play", "Where the bass note lies", "What the app plays", "What counts", "In a check-up"] && asked.words.isEmpty)
     }
 
     /// An exercise that is not there, or nothing at all, has no text.
