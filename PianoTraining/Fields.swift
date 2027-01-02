@@ -142,9 +142,9 @@ struct Rota {
     /// The steps of pieces that were played in this session.
     var steps: [PieceTurns.Step] = []
 
-    /// How long one thing takes with all its tries, in seconds: as the logs of December 2026 have it, until this player's own time is known.
+    /// How long one thing takes with all its tries, in seconds: as the logs up to 2 January 2027 have it, until this player's own time is known.
     /// A whole piece as an extract, by its bars: half of those of up to three minutes have more than 18 to 20 in place of four.
-    static let usual: [String: Double] = ["round notes": 64, "round chords": 49, "round theory": 192, "byEar": 57, "round byEar": 100, "keys": 147, "keys free": 52, "keys \(Area.pieces)": 600, "keys \(Area.freePieces)": 240, "transposing": 147, "rhythm": 222, "technique": 240, "technique Dynamics": 240, "technique \(Area.keys)": 240, "passages": 220, "harmony": 300, "round harmony": 300]
+    static let usual: [String: Double] = ["round notes": 64, "round chords": 49, "round theory": 192, "byEar": 57, "round byEar": 100, "keys": 55, "keys free": 52, "keys \(Area.pieces)": 600, "keys \(Area.freePieces)": 240, "transposing": 100, "rhythm": 222, "technique": 240, "technique Dynamics": 240, "technique \(Area.keys)": 90, "passages": 220, "harmony": 300, "round harmony": 300]
 
     private var today: Int { courses.values.first?.today() ?? 0 }
     /// Other music or other questions each time: it may come again on the same day.
