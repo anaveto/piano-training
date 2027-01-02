@@ -189,9 +189,10 @@ import Testing
         #expect(page.isOff && page.lacks == nil)
     }
     /// The same on a piano of which only five keys are to be used.
-    @Test func onAPartOfTheKeysItSaysWhichAreSet() throws {
+    @Test func onAPartOfTheKeysItSaysWhichAreSet() async throws {
         var own = try settings(#"{"technique":{"chosen":true,"materials":["major"],"keys":[7]}}"#)
         own.keyRange = 60...64
+        await known(.technique, own.technique.items, on: own.room)
         let page = StartPage(course: course(.technique, own), settings: own, statistics: Statistics(scratch.appending(path: UUID().uuidString)))
         #expect(page.lacks == "Waits for more keys: only the keys from C4 to E4 are set for the keyboard in use" && page.isOff)
     }
