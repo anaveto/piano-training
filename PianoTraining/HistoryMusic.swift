@@ -116,6 +116,8 @@ struct HistoryThing {
         if subject == .notes, let item = line(\.chord) { return Quiz.name(item) ?? EarRow.name(item) }
         if entry.what.hasPrefix("row "), let count = Int(entry.what.dropFirst(4)) { return count == 1 ? "Single notes" : "\(count) notes in a row" }
         if let item = line(\.chord), let name = subject.name(item) { return name }
+        // The record of earlier versions has only the number of a piece.
+        if subject == .passages || Extract(inner ?? "") != nil { return "A piece that is no longer in the app" }
         return subject.name(entry.what) ?? subject.title
     }
     private var place: String? { Extract(entry.what).flatMap { own in Self.works[own.work].map { "\($0.composer): \($0.title), \(own.bars)" } } }
@@ -161,7 +163,7 @@ struct HistoryThing {
     var result: String {
         let graded = entry.graded, left = entry.tries.compactMap { if case .left(let how) = $0.end { how } else { nil } }
         if entry.isQuestion {
-            guard !graded.isEmpty else { return Self.left(left.last ?? "") }
+            guard !graded.isEmpty else { return left.last.map(Self.left) ?? "Practice round only" }
             let right = graded.count { $0.share! == 1 }
             return graded.count == 1 ? right == 1 ? "Right" : "Wrong" : "\(right) of \(graded.count) right"
         }
@@ -187,6 +189,8 @@ struct HistoryThing {
             own = nil
         }
         guard var found = own.map({ Notes(sheet: $0) }) ?? recorded else { return nil }
+        // An exercise comes in several rhythms, rounds and positions: where what was played is not on its page, the page is what was played.
+        if own != nil, entry.graded.contains(where: { !$0.line.notes.isEmpty }), plays(on: found.sheet).isEmpty, let recorded, !plays(on: recorded.sheet).isEmpty { found = recorded }
         if found.sheet.title.isEmpty || origin != nil { found.sheet.title = name + (bars.map { ", \($0)" } ?? "") }
         return found
     }
@@ -231,7 +235,7 @@ struct HistoryThing {
         }
     }
     private static func way(_ what: String) -> LeadWay { LeadWay(rawValue: Leads.group(what)) ?? .block }
-    private static func twoStaves(_ sheet: Sheet) -> Sheet {
+    fileprivate static func twoStaves(_ sheet: Sheet) -> Sheet {
         var own = sheet
         for bar in own.bars.indices where !own.bars[bar].voices.contains(where: { $0.staff == 1 }) { own.bars[bar].voices.append(Sheet.Voice(staff: 1)) }
         return own
@@ -320,6 +324,28 @@ struct HistoryThing {
         }
     }
 
+    /// The same with its name on the button; each of the first tunes that a melody of an earlier version may be from.
+    var wholes: [(word: String, open: @MainActor () throws -> Work)] {
+        if let whole { return [(heard.isEmpty && !isTune ? "The whole piece" : "The whole tune", whole.open)] }
+        guard !entry.isOpen, origin == nil else { return [] }
+        return heard.prefix(3).compactMap { one in Self.place(one.source ?? "").flatMap { WholeScore.of($0.tune) } }.map { ("All of “\($0.title)”", $0.open) }
+    }
+    private var isTune: Bool { if case .tune = origin { true } else { false } }
+
+    /// Of Playing with others: the piece, or the tune with the band, where the app still has it. "goesOn:1 w:diabelli_149_03/upper:16" says the step, the piece and the bar.
+    private var partnered: (piece: String?, tune: String?)? {
+        guard subject == .others, let at = entry.what.range(of: " w:"), let end = entry.what.lastIndex(of: ":"), at.upperBound < end else { return nil }
+        let id = String(entry.what[at.upperBound..<end])
+        if entry.what.hasPrefix("\(OthersStep.band.rawValue):") { return Self.tunes[id] == nil ? nil : (nil, id) }
+        return Duets.shared.pieces.contains { $0.id == id } ? (id, nil) : nil
+    }
+    /// All of it, with the one who plays the other part.
+    func wholeWithOthers(_ settings: Settings) -> PieceDesk.Exercise? {
+        guard !entry.isOpen, partnered != nil, var own = exercise(settings)?.settings else { return nil }
+        own.others.bars = Others.whole
+        return .init(settings: own, subject: .others)
+    }
+
     /// The training that asked it, with nothing but this in it. The settings of the user stay as they are.
     func exercise(_ settings: Settings) -> PieceDesk.Exercise? {
         var own = settings, keys = entry.key.map { [$0] as Set }
@@ -395,6 +421,7 @@ struct HistoryThing {
             guard let (step, stage) = OthersStep.split(String(entry.what.prefix { $0 != " " })) else { return nil }
             own.autoOthers = false
             (own.others.step, own.others.stage) = (step, stage)
+            if let (piece, tune) = partnered { (own.others.pieces, own.others.tunes) = (Set([piece].compactMap { $0 }), Set([tune].compactMap { $0 })) }
         // What is read stands there as music: it opens as a piece.
         default: return nil
         }
@@ -416,7 +443,7 @@ struct HistoryThing {
         case .performing: line(\.step)
         default: line(\.chord) ?? entry.what
         }
-        return Guide.of(subject, item ?? "", settings, .init(isOpen: true, asked: entry.key))
+        return Guide.of(subject, item ?? "", settings, .init(isOpen: true, asked: entry.key, drill: subject == .technique ? Drill(entry.what) : nil))
     }
     /// Where to read on: the sources of what it is, then those of what its training explains; each once.
     func sources(_ settings: Settings) -> [(title: String, page: URL?)] {
@@ -472,7 +499,8 @@ enum WholeScore {
         return (own.title, {
             let id = HistoryThing.id("tune \(own.id)")
             if let there = Pieces.shared[id] { return there }
-            guard let sheet = LeadExercise(own, song.extract(0..<song.count, level: own.level), .left, sharps: song.sharps, tempo: 90)?.sheet else { throw Music.Unfit("no page of \(own.title)") }
+            // Without chords it is the tune alone.
+            let all = song.extract(0..<song.count, level: own.level), sheet = try LeadExercise(own, all, .left, sharps: song.sharps, tempo: 90, waits: true)?.sheet ?? HistoryThing.twoStaves(own.line(all, tempo: 90))
             let work = Work(id: id, sheet: sheet, source: .file, isPast: true)
             Pieces.shared.save(work)
             return work
