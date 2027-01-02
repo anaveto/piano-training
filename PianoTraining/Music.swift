@@ -322,8 +322,10 @@ struct Settings: Codable, Equatable {
     var autoTransposing = true
     var autoOthers = true
     var duration = 0.2
-    /// Time between two notes: in a sequence, from an answer to its replay, and from there to the next question.
+    /// Time between two notes: in a sequence, and from an answer to its replay.
     var spacing = 0.2
+    /// Notes and chords by ear: so long after the last key was let go the next question comes.
+    var nextAfter = 0.5
     var low = 60
     var high = 71
     var keys = Set(0..<12)
@@ -332,8 +334,6 @@ struct Settings: Codable, Equatable {
     var rowKinds: Set = ["x"]
     var rowBars = 1
     var repeatCorrect = true
-    /// After a wrong answer the question is shown and played, and the next one follows; otherwise it is asked again.
-    var showAnswer = false
     var roots = Set(0..<12)
     var chords = Set(ChordType.allCases)
     /// Time that a correct chord's sheet music stands before the next one; where the app plays the chord, before and
@@ -879,7 +879,7 @@ enum Steps {
     static let shares: [Double] = [14, 16, 26, 11, 7, 8, 1, 5, 2, 3, 1, 0.3, 3]
     private static func weight(_ from: Int, _ to: Int) -> Double { abs(to - from) < shares.count ? shares[abs(to - from)] : 0.05 }
 
-    static func draw(_ notes: [Int], _ weight: (Int) -> Double) -> Int? {
+    static func draw<Note>(_ notes: [Note], _ weight: (Note) -> Double) -> Note? {
         let weights = notes.map(weight), sum = weights.reduce(0, +)
         guard sum > 0 else { return notes.randomElement() }
         var place = Double.random(in: 0..<sum)

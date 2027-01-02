@@ -38,6 +38,16 @@ import Testing
             await go(0.15)
             up(keys)
         }
+        /// The keys are let go, and the pause before the next question is over.
+        func lift(_ keys: [Int]) async {
+            up(keys)
+            await go(settings.rapid.nextAfter + 0.01)
+        }
+        /// The same of a whole answer, to the next question or the end of the round.
+        func answer(_ keys: [Int]) async {
+            await strike(keys)
+            await go(5) { [.asking, .stopped].contains(self.trainer.phase) }
+        }
         /// Missed twice, by time: the answer stands there.
         func missTwice() async { await go(10) { self.trainer.phase == .told } }
     }
@@ -69,7 +79,7 @@ import Testing
         await desk.begin()
         for _ in 0..<60 {
             await go(0.4)
-            await desk.strike(desk.keys)
+            await desk.answer(desk.keys)
         }
         let met = desk.course.path.filter { desk.course[$0].stage != .waiting }
         #expect(met.count > 8 && met == Array(desk.course.path.prefix(met.count)), "\(met)")
@@ -90,7 +100,7 @@ import Testing
                 await desk.strike([desk.wrong])
                 await go(0.5)
             }
-            await desk.strike(keys)
+            await desk.answer(keys)
         }
         let share = Double(right) / Double(all)
         #expect((0.78...0.93).contains(share), "\(share)")
@@ -113,7 +123,7 @@ import Testing
     /// "the duration of the question note should be short (default 0.1s) and the amount of time you have to answer should also be short (default 2s)".
     @Test func theDefaults() async {
         let desk = Desk()
-        #expect((desk.settings.rapid.sound, desk.settings.rapid.answer, desk.settings.rapid.minutes) == (0.1, 2, 5))
+        #expect((desk.settings.rapid.sound, desk.settings.rapid.answer, desk.settings.rapid.nextAfter, desk.settings.rapid.minutes) == (0.1, 2, 0.5, 5))
         await desk.begin()
         #expect(desk.player.lengths.last == 0.1)
     }
@@ -127,9 +137,9 @@ import Testing
         #expect(desk.trainer.phase == .asking && desk.heard == [desk.keys] && desk.trainer.staff.isEmpty && desk.trainer.prompt == "Play the note")
     }
 
-    /// "the instant that you lift off of the correct note(s), the next question is asked".
-    @Test func theNextOneComesWithTheLifting() async {
-        let desk = Desk()
+    /// "it should be half a second after you let go (adjustable. 0.5s default)".
+    @Test(arguments: [0.5, 0, 0.1, 2]) func theNextOneComesSoLongAfterTheLifting(_ after: Double) async {
+        let desk = Desk { $0.rapid.nextAfter = after }
         await desk.begin()
         let first = desk.keys
         await go(0.5)
@@ -137,10 +147,79 @@ import Testing
         #expect(desk.trainer.isCorrect == true && desk.heard.count == 1)
         await go(3)
         #expect(desk.heard.count == 1, "it waits while the key is held")
-        let time = Clock.now
         desk.up(first)
-        #expect(desk.heard.count == 2 && Clock.now == time && desk.keys != first && desk.trainer.phase == .asking)
+        await go(after - 0.02)
+        #expect(desk.heard.count == (after == 0 ? 2 : 1) && desk.trainer.score.right == 1)
+        await go(0.03)
+        #expect(desk.heard.count == 2 && desk.keys != first && desk.trainer.phase == .asking && desk.trainer.staff.isEmpty)
         #expect(desk.trainer.score.right == 1 && desk.trainer.score.answers == 1)
+    }
+
+    /// The same after a second try and after the answer that was shown, for one note and for several.
+    @Test(arguments: [("60", 1), ("60", 2), ("interval:t7", 1), ("interval:t7", 2), ("chord::0", 1), ("chord::0", 2)]) func halfASecondAfterEveryAnswer(_ item: String, _ misses: Int) async {
+        let desk = Desk()
+        await desk.begin(item)
+        let asked = desk.keys
+        await go(10) { desk.trainer.misses == misses && desk.trainer.phase != .missed }
+        let count = desk.heard.count
+        #expect(count == misses + 1 && desk.trainer.phase == (misses == 1 ? .asking : .told))
+        await go(0.5)
+        desk.down(asked)
+        await go(0.3)
+        desk.up(asked)
+        await go(0.48)
+        #expect(desk.heard.count == count && desk.trainer.phase == .resting && desk.trainer.staff.allSatisfy { $0.mark == .right })
+        await go(0.03)
+        #expect(desk.heard.count == count + 1 && desk.trainer.phase == .asking && desk.trainer.misses == 0)
+    }
+
+    /// A key that comes down in that pause is none of the next question: it is seen, and the question waits for it.
+    @Test func aKeyInThePauseIsNoAnswer() async {
+        let desk = Desk()
+        await desk.begin()
+        let asked = desk.keys, other = desk.wrong
+        await go(0.5)
+        await desk.strike(asked)
+        await go(0.2)
+        desk.down([other])
+        #expect(desk.trainer.staff.map(\.mark) == [.right, .wrong])
+        await go(1)
+        #expect(desk.heard.count == 1)
+        desk.up([other])
+        await go(0.48)
+        #expect(desk.heard.count == 1)
+        await go(0.03)
+        #expect(desk.heard.count == 2 && desk.trainer.misses == 0 && desk.trainer.score.right == 1 && desk.trainer.score.answers == 1)
+    }
+
+    /// "what you play should be shown instantly (red if wrong, green if correct)": with the key itself, in every try.
+    @Test func whatIsPlayedStandsThereAtOnce() async {
+        let desk = Desk()
+        await desk.begin("chord::0")
+        let asked = desk.keys, wrong = asked[1] + 1
+        func marks() -> [Int: RapidTrainer.Mark] { Dictionary(uniqueKeysWithValues: desk.trainer.staff.map { ($0.note.key, $0.mark) }) }
+        await go(0.5)
+        desk.down([asked[0]])
+        #expect(marks() == [asked[0]: .right])
+        desk.down([wrong])
+        #expect(marks() == [asked[0]: .right, wrong: .wrong])
+        desk.up([asked[0], wrong])
+        #expect(desk.heard.count == 2 && marks() == [asked[0]: .right, wrong: .wrong], "they stand there until the next key")
+        await go(0.5)
+        desk.down([asked[2]])
+        #expect(marks() == [asked[2]: .right])
+        // The second wrong one is seen before the answer takes its place.
+        desk.down([wrong])
+        #expect(marks() == [asked[2]: .right, wrong: .wrong])
+        await go(0.28)
+        #expect(desk.trainer.phase == .missed && marks() == [asked[2]: .right, wrong: .wrong])
+        desk.up([asked[2], wrong])
+        await go(0.04)
+        #expect(desk.trainer.phase == .told && marks() == [asked[0]: .plain, asked[1]: .plain, asked[2]: .plain])
+        desk.down([wrong])
+        #expect(marks() == [asked[0]: .plain, asked[1]: .plain, asked[2]: .plain, wrong: .wrong])
+        desk.down(asked)
+        #expect(marks() == [asked[0]: .right, asked[1]: .right, asked[2]: .right])
     }
 
     /// "if you get the note wrong …, it gets replayed and you have another 2s to retry".
@@ -158,7 +237,7 @@ import Testing
         #expect(desk.trainer.phase == .asking, "another two seconds after the sound")
         desk.down(asked)
         #expect(desk.trainer.isCorrect == true && desk.trainer.staff.map(\.note.key) == asked && desk.trainer.staff.map(\.mark) == [.right])
-        desk.up(asked)
+        await desk.lift(asked)
         #expect(desk.heard.count == 3 && desk.trainer.score.right == 0 && desk.trainer.score.answers == 1, "only the first answer counts")
     }
 
@@ -173,7 +252,7 @@ import Testing
         #expect(desk.heard == [asked, asked])
         await go(0.5)
         desk.down(asked)
-        desk.up(asked)
+        await desk.lift(asked)
         #expect(desk.heard.count == 3 && desk.trainer.phase == .asking, "the key that is still down keeps nothing back")
     }
 
@@ -188,17 +267,54 @@ import Testing
         #expect(desk.heard == [asked, asked] && desk.trainer.phase == .asking)
         await go(2.1)
         #expect(desk.heard == [asked, asked, asked] && desk.trainer.phase == .told && desk.trainer.staff.map(\.note.key) == asked && desk.trainer.prompt == "Play this note")
-        // There is no limit for playing it, and a wrong key is none of its end.
-        await go(60)
+        // A wrong key is none of its end.
+        await go(1)
         await desk.strike([desk.wrong])
         #expect(desk.trainer.phase == .told && desk.trainer.staff.last?.mark == .wrong && desk.heard.count == 3)
+        await go(1)
         desk.down(asked)
         #expect(desk.heard.count == 3)
-        desk.up(asked)
+        await desk.lift(asked)
         #expect(desk.heard.count == 4 && desk.trainer.phase == .asking && desk.trainer.score.right == 0 && desk.trainer.score.answers == 1)
     }
 
-    /// While a try is open the page tells nothing of it; then each key that was struck is right or wrong.
+    /// "gives you two seconds to play it yourself": from the end of its sound, then the next one comes. The time is the one that is set for an answer.
+    @Test(arguments: [2.0, 1.0]) func theShownAnswerHasItsTime(_ answer: Double) async {
+        let desk = Desk { $0.rapid.answer = answer }
+        await desk.begin()
+        await desk.missTwice()
+        let sound = desk.player.lengths.last!
+        await go(sound + answer - 0.05)
+        #expect(desk.trainer.phase == .told && desk.heard.count == 3)
+        await go(0.1 + 0.5)
+        #expect(desk.trainer.phase == .asking && desk.heard.count == 4 && desk.trainer.misses == 0)
+        #expect(desk.trainer.score.answers == 1 && desk.trainer.score.right == 0)
+    }
+
+    /// Played too late, just as the next question comes: nobody can answer that one so soon, and the key counts for nothing.
+    @Test func aKeyTooLateForTheShownAnswer() async {
+        let desk = Desk()
+        await desk.begin()
+        await desk.missTwice()
+        await go(10) { desk.trainer.phase == .asking }
+        await go(0.15)
+        await desk.strike([desk.wrong])
+        #expect(desk.trainer.phase == .asking && desk.trainer.misses == 0 && desk.heard.count == 4)
+        await desk.answer(desk.keys)
+        #expect(desk.trainer.score.right == 1 && desk.trainer.score.answers == 2)
+    }
+
+    /// Nobody sits there: at the second question without a key the answer waits, and goes on with the next one.
+    @Test func whereNobodySitsItWaits() async {
+        let desk = Desk()
+        await desk.begin()
+        await go(600)
+        #expect(desk.trainer.phase == .told && desk.heard.count == 6 && desk.trainer.score.answers == 1)
+        await desk.answer(desk.keys)
+        #expect(desk.trainer.phase == .asking && desk.heard.count == 7)
+    }
+
+    /// While a try is open the page tells nothing of what is still missing.
     @Test func nothingTellsTheAnswer() async {
         let desk = Desk()
         await desk.begin("chord::0")
@@ -206,12 +322,12 @@ import Testing
         #expect(desk.trainer.staff.isEmpty && !desk.trainer.isTold)
         await go(0.5)
         desk.down([asked[0], asked[1]])
-        #expect(desk.trainer.staff.allSatisfy { $0.mark == .plain })
+        #expect(desk.trainer.staff.map(\.mark) == [.right, .right] && desk.trainer.isCorrect == nil)
         desk.down([asked[1] + 1])
         #expect(desk.trainer.staff.map(\.mark) == [.right, .right, .wrong] && !desk.trainer.isTold)
         desk.up([asked[0], asked[1], asked[1] + 1])
         desk.down([asked[2]])
-        #expect(desk.trainer.staff.map(\.note.key) == [asked[2]] && desk.trainer.staff.map(\.mark) == [.plain])
+        #expect(desk.trainer.staff.map(\.note.key) == [asked[2]] && desk.trainer.staff.map(\.mark) == [.right] && !desk.trainer.isTold)
     }
 
     /// The shortest and the longest times, and the longest sound.
@@ -246,7 +362,7 @@ import Testing
         desk.up([asked[2]]); await go(0.3)
         desk.up([asked[0]]); await go(0.3)
         #expect(desk.heard.count == 1, "one of its keys is still down")
-        desk.up([asked[1]])
+        await desk.lift([asked[1]])
         #expect(desk.heard.count == 2 && desk.trainer.score.right == 1)
     }
 
@@ -285,8 +401,10 @@ import Testing
         await go(after)
         desk.down([more])
         #expect(desk.trainer.misses == 1 - right)
-        desk.up(asked + [more])
-        #expect(desk.trainer.score.right == right && desk.trainer.score.answers == 1 && desk.heard.count == 2)
+        await desk.lift(asked + [more])
+        #expect(desk.heard.count == 2)
+        desk.trainer.stop()
+        #expect(desk.trainer.score.right == right && desk.trainer.score.answers == 1)
     }
 
     /// With the shown answer the keys that are right turn green one by one.
@@ -302,7 +420,7 @@ import Testing
         #expect(desk.trainer.staff.map(\.mark) == [.right, .right, .right])
         desk.up([asked[0], asked[1]])
         #expect(desk.heard.count == 3)
-        desk.up([asked[2]])
+        await desk.lift([asked[2]])
         #expect(desk.heard.count == 4)
     }
 
@@ -312,7 +430,7 @@ import Testing
         await desk.begin(item)
         #expect(desk.keys.count > 5)
         await go(0.8)
-        await desk.strike(desk.keys)
+        await desk.answer(desk.keys)
         #expect(desk.trainer.score.right == 1 && desk.heard.count == 2)
     }
 
@@ -351,10 +469,10 @@ import Testing
         var count = 0
         while !desk.trainer.isAtEnd, count < 2000 {
             await go(0.5)
-            await desk.strike(desk.keys)
+            await desk.answer(desk.keys)
             count += 1
         }
-        #expect((298...301).contains(Clock.now - start) && count > 400, "\(count) questions in \(Clock.now - start) s")
+        #expect((298...301).contains(Clock.now - start) && count > 250, "\(count) questions in \(Clock.now - start) s")
         #expect(desk.trainer.phase == .stopped && desk.trainer.prompt == "\(count) questions in 5 minutes, 100% right at once")
         await desk.begin()
         #expect(!desk.trainer.isAtEnd && desk.trainer.score.answers == 0 && desk.trainer.phase == .asking)
@@ -389,9 +507,9 @@ import Testing
         let desk = Desk()
         await desk.begin()
         desk.trainer.pass()
-        #expect(desk.trainer.phase == .told && desk.trainer.score.answers == 1 && desk.trainer.score.right == 0)
-        await desk.strike(desk.keys)
-        #expect(desk.trainer.phase == .asking && desk.trainer.misses == 0)
+        #expect(desk.trainer.phase == .told)
+        await desk.answer(desk.keys)
+        #expect(desk.trainer.phase == .asking && desk.trainer.misses == 0 && desk.trainer.score.answers == 1 && desk.trainer.score.right == 0)
     }
 
     /// "Too hard" brings something else at once and does not count.

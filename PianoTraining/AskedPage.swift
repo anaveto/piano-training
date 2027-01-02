@@ -55,6 +55,7 @@ extension Settings {
 
     var shown: [[Written]] {
         guard let question = trainer.question else { return [] }
+        if let told = trainer.told { return before + told.map { $0.map(\.note) } }
         // After what is given all that was played.
         if isByEar { return question.given + trainer.tried.map { $0.map { question.key.written($0.key).note } } }
         if question.side != nil { return question.given + (isOpen ? question.answer : []) }
@@ -62,7 +63,7 @@ extension Settings {
     }
 
     /// Of each note that stands there, whether it is right; nothing of what was given. In Theory all of them are black.
-    var colors: [[Bool?]] { !isByEar ? [] : (trainer.question?.given ?? []).map { $0.map { _ in nil } } + trainer.tried.map { $0.map(\.isRight) } }
+    var colors: [[Bool?]] { !isByEar ? [] : (trainer.told == nil ? trainer.question?.given ?? [] : before).map { $0.map { _ in nil } } + (trainer.told?.map { $0.map(\.isRight) } ?? trainer.tried.map { $0.map(\.isRight) }) }
 
     /// The rows of errors stand beside the question only where that leaves it the width for its words: 400 points are for the rows, 72 for the space around both. In a window
     /// that is hardly wider than high they stand under it.
@@ -133,6 +134,7 @@ extension Settings {
             if question.side != nil { return check + "Higher: any key to the right of it. Lower: any key to the left. The same: the same key" }
             return check + (count == 1 ? question.answer[0].count == 1 ? "Play the note" : question.kind == .interval ? "Play both notes" : "Play the chord"
                 : "Play the \(count) \(question.answer.contains { $0.count > 1 } ? "chords" : question.kind == .voices ? "places" : "notes"): \(trainer.reached) of \(count)")
+        case .told: return question.answer.count == 1 && question.answer[0].count == 1 ? "Play this note" : "Play these notes"
         case .stopped: return " "
         case .playing: return check.isEmpty ? " " : trainer.course.placingText
         }
@@ -141,7 +143,7 @@ extension Settings {
     /// What is played in one's own way: what to do, and what it lacked.
     private func recalled(_ question: Question) -> String {
         switch trainer.phase {
-        case .stopped: return " "
+        case .stopped, .told: return " "
         case .playing: return question.part?.form == .listen ? "Listen to all of it, or play a key when that is enough" : "Listen"
         case .answering where trainer.verdict.isOpen: return " "
         case .answering where trainer.done > 0: return "It counts when the hands rest"
