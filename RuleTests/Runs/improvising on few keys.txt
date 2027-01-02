@@ -7,17 +7,19 @@
   16.00 to 24.00 C I tones 7+9 guide 4 scale 7+9 altered 
   24.00 to 32.00 C I tones 7+9 guide 4 scale 7+9 altered 
   the app: 48@-21.00--17.10 0.80 52@-21.00--17.10 0.80 55@-21.00--17.10 0.80 48@-17.00--13.10 0.80 52@-17.00--13.10 0.80 55@-17.00--13.10 0.80 48@-13.00--9.10 0.80 52@-13.00--9.10 0.80 55@-13.00--9.10 0.80 48@-9.00--5.10 0.80 52@-9.00--5.10 0.80 55@-9.00--5.10 0.80 36@-21.00--19.10 1.00 43@-19.00--17.10 1.00 36@-17.00--15.10 1.00 43@-15.00--13.10 1.00 36@-13.00--11.10 1.00 43@-11.00--9.10 1.00 36@-9.00--7.10 1.00 43@-7.00--5.10 1.00 48@0.00-3.90 0.80 52@0.00-3.90 0.80 55@0.00-3.90 0.80 48@4.00-7.90 0.80 52@4.00-7.90 0.80 55@4.00-7.90 0.80 48@8.00-11.90 0.80 52@8.00-11.90 0.80 55@8.00-11.90 0.80 48@12.00-15.90 0.80 52@12.00-15.90 0.80 55@12.00-15.90 0.80 48@16.00-19.90 0.80 52@16.00-19.90 0.80 55@16.00-19.90 0.80 48@20.00-23.90 0.80 52@20.00-23.90 0.80 55@20.00-23.90 0.80 48@24.00-27.90 0.80 52@24.00-27.90 0.80 55@24.00-27.90 0.80 48@28.00-31.90 0.80 52@28.00-31.90 0.80 55@28.00-31.90 0.80 36@0.00-1.90 1.00 43@2.00-3.90 1.00 36@4.00-5.90 1.00 43@6.00-7.90 1.00 36@8.00-9.90 1.00 43@10.00-11.90 1.00 36@12.00-13.90 1.00 43@14.00-15.90 1.00 36@16.00-17.90 1.00 43@18.00-19.90 1.00 36@20.00-21.90 1.00 43@22.00-23.90 1.00 36@24.00-25.90 1.00 43@26.00-27.90 1.00 36@28.00-29.90 1.00 43@30.00-31.90 1.00
-  the line: 69@0.00-1.00 1.25 69@1.00-1.50 1.25 69@1.50-2.50 1.25 67@2.50-4.00 1.25 67@4.00-5.00 1.25 67@5.00-5.50 1.25 67@5.50-6.50 1.25 69@6.50-8.00 1.25 69@8.00-9.00 1.25 69@9.00-9.50 1.25 69@9.50-10.50 1.25 67@10.50-12.00 1.25 67@12.00-16.00 1.25
-0.00 what to do, number 1: Improvisation: two notes | Only two notes: make the line interesting by its rhythm.
-  What it is: Making up a line while the chords go by. You learn it like a language: first copy, then speak.
-  1. Listen: The app plays a short line over the chords, once round. Then it counts you in: “Your turn in 4, 3, 2, 1” at the top of the page.
-  2. Copy: Play the same line together with the app. You find it by ear. Any octave will do.
-  3. Your own: The chords go on, and the line is yours. Keep going: a simple line without a gap is better than a clever one with holes. Repeat a bit of the line you copied, change its rhythm, turn it round.
+  the line: 69@0.00-2.00 1.25 69@2.00-4.00 1.25 69@4.00-6.00 1.25 69@6.00-8.00 1.25 69@8.00-10.00 1.25 69@10.00-12.00 1.25 69@12.00-14.00 1.25 69@14.00-16.00 1.25
+0.00 what to do, number 1: Improvisation: two notes | Copy it.
+  What it is: Making up a line while the chords go by. You learn it like a language: first copy, then change what you copied, then speak.
+  1. Listen: The app plays a short idea over the chords, once round. Then it counts you in: “Your turn in 4, 3, 2, 1” at the top of the page.
+  2. Copy: Play the same line together with the app. You find it by ear. Any octave will do. This time does not count yet.
+  3. Alone: Once more, without the app.
   How it goes on: If the line you copied was 80% right or more the first time, the next one comes. Otherwise the same stays, in free tempo and in time in turn, until it is 95% right in time, for 4 rounds in time at most. Skip leaves it.
-  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note. m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, ø m7♭5. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number, or − or +: that note a half step lower or higher. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised.
-  Which notes: Only two notes, the same over all chords: you only choose the rhythm. They are marked in blue on the keyboard on the page; the dark ones belong to the current chord. Orange is what the app plays, green a key you play that fits, red one that does not.
-  What counts: How much of the line was right; whether your own went on without a gap; and how many of its notes fit. There are no marks for taste.
-  From easy to hard: One chord, two chords, whole progressions; first two notes and a rhythm, then the notes of the chord, its scale, thirds and sevenths that lead from chord to chord, trading fours, a motif, altered scales.
+  On the page: The chords bar by bar. A / means that the chord before goes on.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim: a low third and a low fifth. ø or m7♭5: dim with the seventh of 7, C E♭ G♭ B♭. dim7: dim with a seventh yet a half step lower, C E♭ G♭ and the key A. A letter after a slash, as in C/E, is the bass note. m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, dim7 °7, ø m7♭5. In some jazz books C° and Cdim alone mean Cdim7; here they are three notes. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number: that note a half step lower or higher. − and + say the same only behind another number: C7−9 has a ♭9, C7+9 a ♯9. Right after the letter − is m and + is aug: C−9 is Cm9, C+9 is C9 with a high fifth. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised.
+  Which notes: Ideas of two notes, the same over nearly all chords. They are marked in blue on the keyboard on the page; the dark ones belong to the current chord. A half step on the way to a note that fits is red at first and counts when that one comes. A note up to half a beat before a new chord may belong to it already. Orange is what the app plays, green a key you play that fits, yellow a note of the line that is early or late, red one that does not fit.
+  What counts: The right notes at the right time.
+  Where the ideas come from: From the tunes of the app, those first that many tunes have.
+  From easy to hard: Each progression in each key: copy, change, and twice one like it. Once that goes well, your own ideas come there, while the next progression begins with copying. Then tunes that are changed, and whole songs. “What you do with an idea” on the page keeps to one of these.
 0.00 playing, beat -22, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray
 0.50 playing, beat -21, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray
 1.36 playing, beat -20, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray
@@ -42,151 +44,134 @@
 17.64 playing, beat -1, count · tempo 70 · 1 left · turn soon(1) · 0.0 of 0, 0 stray
 18.50 playing, beat 0, copy · tempo 70 · turn play · 0.0 of 0, 0 stray
 18.50 playing, beat 0, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · down 69 right
-19.31 playing, beat 0, copy · tempo 70 · turn play · 0.0 of 0, 0 stray
-19.36 playing, beat 1, copy · tempo 70 · turn play · 0.0 of 0, 0 stray
 19.36 playing, beat 1, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · down 69 right
-19.74 playing, beat 1, copy · tempo 70 · turn play · 0.0 of 0, 0 stray
-19.79 playing, beat 1, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · down 69 right
-20.04 the player: free
-    log 1020.036 by hand: I*2 in free tempo
-    log 1020.036 solo in free tempo I*2:few in C bars=8 tempo=70 from=-16.0 counted=0.0 swing=50
-20.04 exercise I*2 few in C, 8 bars, even, 16.0 copied, 16.0 a round, 16.0 before, 0 counted
+20.05 the player: free
+    log 1020.050 by hand: I*2 in free tempo
+    log 1020.050 solo in free tempo I*2:few in C bars=8 tempo=70 from=-16.0 counted=0.0 swing=50
+20.05 exercise I*2 few in C, 8 bars, even, 16.0 copied, 16.0 a round, 16.0 before, 0 counted
   0.00 to 8.00 C I tones 7+9 guide 4 scale 7+9 altered 
   8.00 to 16.00 C I tones 7+9 guide 4 scale 7+9 altered 
   16.00 to 24.00 C I tones 7+9 guide 4 scale 7+9 altered 
   24.00 to 32.00 C I tones 7+9 guide 4 scale 7+9 altered 
   the app: 48@-16.00--12.10 0.80 52@-16.00--12.10 0.80 55@-16.00--12.10 0.80 48@-12.00--8.10 0.80 52@-12.00--8.10 0.80 55@-12.00--8.10 0.80 48@-8.00--4.10 0.80 52@-8.00--4.10 0.80 55@-8.00--4.10 0.80 48@-4.00--0.10 0.80 52@-4.00--0.10 0.80 55@-4.00--0.10 0.80 36@-16.00--14.10 1.00 43@-14.00--12.10 1.00 36@-12.00--10.10 1.00 43@-10.00--8.10 1.00 36@-8.00--6.10 1.00 43@-6.00--4.10 1.00 36@-4.00--2.10 1.00 43@-2.00--0.10 1.00 48@0.00-3.90 0.80 52@0.00-3.90 0.80 55@0.00-3.90 0.80 48@4.00-7.90 0.80 52@4.00-7.90 0.80 55@4.00-7.90 0.80 48@8.00-11.90 0.80 52@8.00-11.90 0.80 55@8.00-11.90 0.80 48@12.00-15.90 0.80 52@12.00-15.90 0.80 55@12.00-15.90 0.80 48@16.00-19.90 0.80 52@16.00-19.90 0.80 55@16.00-19.90 0.80 48@20.00-23.90 0.80 52@20.00-23.90 0.80 55@20.00-23.90 0.80 48@24.00-27.90 0.80 52@24.00-27.90 0.80 55@24.00-27.90 0.80 48@28.00-31.90 0.80 52@28.00-31.90 0.80 55@28.00-31.90 0.80 36@0.00-1.90 1.00 43@2.00-3.90 1.00 36@4.00-5.90 1.00 43@6.00-7.90 1.00 36@8.00-9.90 1.00 43@10.00-11.90 1.00 36@12.00-13.90 1.00 43@14.00-15.90 1.00 36@16.00-17.90 1.00 43@18.00-19.90 1.00 36@20.00-21.90 1.00 43@22.00-23.90 1.00 36@24.00-25.90 1.00 43@26.00-27.90 1.00 36@28.00-29.90 1.00 43@30.00-31.90 1.00
-  the line: 69@0.00-1.00 1.25 69@1.00-1.50 1.25 69@1.50-2.50 1.25 67@2.50-4.00 1.25 67@4.00-5.00 1.25 67@5.00-5.50 1.25 67@5.50-6.50 1.25 69@6.50-8.00 1.25 69@8.00-9.00 1.25 69@9.00-9.50 1.25 69@9.50-10.50 1.25 67@10.50-12.00 1.25 67@12.00-16.00 1.25
-20.04 playing, beat -17, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
-20.54 playing, beat -16, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
-21.39 playing, beat -15, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
-22.25 playing, beat -14, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
-23.11 playing, beat -13, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
-23.96 playing, beat -12, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
-24.82 playing, beat -11, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
-25.68 playing, beat -10, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
-26.54 playing, beat -9, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
-27.39 playing, beat -8, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
-28.25 playing, beat -7, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
-29.11 playing, beat -6, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
-29.96 playing, beat -5, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
-30.82 playing, beat -4, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
-31.68 playing, beat -3, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
-32.54 playing, beat -2, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
-33.39 playing, beat -1, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
-34.25 playing, beat 0, copy · tempo 70 free · asks whether it is done · waits for a key · turn play · 0.0 of 0, 0 stray
-34.25 playing, beat 1, copy · tempo 70 free · asks whether it is done · turn play · 0.0 of 0, 0 stray · down 69 right
-35.06 playing, beat 1, copy · tempo 70 free · asks whether it is done · turn play · 0.0 of 0, 0 stray
-35.11 playing, beat 1, copy · tempo 70 free · asks whether it is done · turn play · 0.0 of 0, 0 stray · down 69 right
-35.49 playing, beat 1, copy · tempo 70 free · asks whether it is done · turn play · 0.0 of 0, 0 stray
-35.54 playing, beat 2, copy · tempo 70 free · asks whether it is done · turn play · 0.0 of 0, 0 stray · down 69 right
-36.34 playing, beat 2, copy · tempo 70 free · asks whether it is done · turn play · 0.0 of 0, 0 stray
-37.68 playing, beat 4, copy · tempo 70 free · asks whether it is done · turn play · 0.0 of 0, 0 stray · down 67 right
-38.49 playing, beat 4, copy · tempo 70 free · asks whether it is done · turn play · 0.0 of 0, 0 stray
-38.54 playing, beat 5, copy · tempo 70 free · asks whether it is done · turn play · 0.0 of 0, 0 stray · down 67 right
-38.91 playing, beat 5, copy · tempo 70 free · asks whether it is done · turn play · 0.0 of 0, 0 stray
-38.96 playing, beat 5, copy · tempo 70 free · asks whether it is done · turn play · 0.0 of 0, 0 stray · down 67 right
-39.77 playing, beat 5, copy · tempo 70 free · asks whether it is done · turn play · 0.0 of 0, 0 stray
-41.96 playing, beat 1, copy · tempo 70 free · asks whether it is done · turn play · 0.0 of 0, 0 stray · down 69 right
-42.34 playing, beat 1, copy · tempo 70 free · asks whether it is done · turn play · 0.0 of 0, 0 stray
-42.39 playing, beat 2, copy · tempo 70 free · asks whether it is done · turn play · 0.0 of 0, 0 stray · down 69 right
-43.20 playing, beat 2, copy · tempo 70 free · asks whether it is done · turn play · 0.0 of 0, 0 stray
-44.54 playing, beat 4, copy · tempo 70 free · asks whether it is done · turn play · 0.0 of 0, 0 stray · down 67 right
-47.91 playing, beat 4, copy · tempo 70 free · asks whether it is done · turn play · 0.0 of 0, 0 stray
-48.82 playing, beat 1, copy · tempo 70 free · asks whether it is done · turn play · 0.0 of 0, 0 stray · down 69 right
-49.20 playing, beat 1, copy · tempo 70 free · asks whether it is done · turn play · 0.0 of 0, 0 stray
-50.05 the player: done
-    log 1050.050 done with it in free tempo, 16 notes
-    log 1050.050 next Two chords: I V in C, two notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2:few:7
-    log 1050.050 solo I*2-V*2:few in C bars=8 tempo=70 from=-21.0 counted=0.0 swing=50
-50.05 exercise I*2-V*2 few in C, 8 bars, even, 16.0 copied, 16.0 a round, 21.0 before, 5 counted
+  the line: 69@0.00-2.00 1.25 69@2.00-4.00 1.25 69@4.00-6.00 1.25 69@6.00-8.00 1.25 69@8.00-10.00 1.25 69@10.00-12.00 1.25 69@12.00-14.00 1.25 69@14.00-16.00 1.25
+20.05 playing, beat -17, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
+20.55 playing, beat -16, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
+21.41 playing, beat -15, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
+22.26 playing, beat -14, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
+23.12 playing, beat -13, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
+23.98 playing, beat -12, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
+24.84 playing, beat -11, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
+25.69 playing, beat -10, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
+26.55 playing, beat -9, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
+27.41 playing, beat -8, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
+28.26 playing, beat -7, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
+29.12 playing, beat -6, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
+29.98 playing, beat -5, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
+30.84 playing, beat -4, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
+31.69 playing, beat -3, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
+32.55 playing, beat -2, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
+33.41 playing, beat -1, listen · tempo 70 free · turn listen · 0.0 of 0, 0 stray
+34.26 playing, beat 0, copy · tempo 70 free · asks whether it is done · waits for a key · turn play · 0.0 of 0, 0 stray
+34.26 playing, beat 2, copy · tempo 70 free · asks whether it is done · waits for a key · turn play · 0.0 of 0, 0 stray · down 69 right
+35.93 playing, beat 2, copy · tempo 70 free · asks whether it is done · waits for a key · turn play · 0.0 of 0, 0 stray
+35.98 playing, beat 4, copy · tempo 70 free · asks whether it is done · waits for a key · turn play · 0.0 of 0, 0 stray · down 69 right
+37.64 playing, beat 4, copy · tempo 70 free · asks whether it is done · waits for a key · turn play · 0.0 of 0, 0 stray
+37.69 playing, beat 6, copy · tempo 70 free · asks whether it is done · waits for a key · turn play · 0.0 of 0, 0 stray · down 69 right
+39.36 playing, beat 6, copy · tempo 70 free · asks whether it is done · waits for a key · turn play · 0.0 of 0, 0 stray
+41.12 playing, beat 8, copy · tempo 70 free · asks whether it is done · waits for a key · turn play · 0.0 of 0, 0 stray · down 69 right
+42.79 playing, beat 8, copy · tempo 70 free · asks whether it is done · waits for a key · turn play · 0.0 of 0, 0 stray
+42.84 playing, beat 10, copy · tempo 70 free · asks whether it is done · waits for a key · turn play · 0.0 of 0, 0 stray · down 69 right
+44.50 playing, beat 10, copy · tempo 70 free · asks whether it is done · waits for a key · turn play · 0.0 of 0, 0 stray
+44.55 playing, beat 12, copy · tempo 70 free · asks whether it is done · waits for a key · turn play · 0.0 of 0, 0 stray · down 69 right
+46.21 playing, beat 12, copy · tempo 70 free · asks whether it is done · waits for a key · turn play · 0.0 of 0, 0 stray
+47.98 playing, beat 14, copy · tempo 70 free · asks whether it is done · waits for a key · turn play · 0.0 of 0, 0 stray · down 69 right
+49.64 playing, beat 14, copy · tempo 70 free · asks whether it is done · waits for a key · turn play · 0.0 of 0, 0 stray
+49.69 playing, beat 14, copy · tempo 70 free · asks whether it is done · turn play · 0.0 of 0, 0 stray · down 69 right
+50.04 the player: done
+    log 1050.043 done with it in free tempo, 10 notes
+    log 1050.043 next Two chords: I V in C, two notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2:few:7
+    log 1050.043 solo I*2-V*2:few in C bars=8 tempo=70 from=-21.0 counted=0.0 swing=50
+50.04 exercise I*2-V*2 few in C, 8 bars, even, 16.0 copied, 16.0 a round, 21.0 before, 5 counted
   0.00 to 8.00 C I tones 7+9 guide 4 scale 7+9 altered 
   8.00 to 16.00 G V tones 7+9 guide 11 scale 7+9 altered 
   16.00 to 24.00 C I tones 7+9 guide 4 scale 7+9 altered 
   24.00 to 32.00 G V tones 7+9 guide 11 scale 7+9 altered 
   the app: 48@-21.00--17.10 0.80 52@-21.00--17.10 0.80 55@-21.00--17.10 0.80 48@-17.00--13.10 0.80 52@-17.00--13.10 0.80 55@-17.00--13.10 0.80 47@-13.00--9.10 0.80 50@-13.00--9.10 0.80 55@-13.00--9.10 0.80 47@-9.00--5.10 0.80 50@-9.00--5.10 0.80 55@-9.00--5.10 0.80 36@-21.00--19.10 1.00 43@-19.00--17.10 1.00 36@-17.00--15.10 1.00 43@-15.00--13.10 1.00 43@-13.00--11.10 1.00 50@-11.00--9.10 1.00 43@-9.00--7.10 1.00 50@-7.00--5.10 1.00 48@0.00-3.90 0.80 52@0.00-3.90 0.80 55@0.00-3.90 0.80 48@4.00-7.90 0.80 52@4.00-7.90 0.80 55@4.00-7.90 0.80 47@8.00-11.90 0.80 50@8.00-11.90 0.80 55@8.00-11.90 0.80 47@12.00-15.90 0.80 50@12.00-15.90 0.80 55@12.00-15.90 0.80 48@16.00-19.90 0.80 52@16.00-19.90 0.80 55@16.00-19.90 0.80 48@20.00-23.90 0.80 52@20.00-23.90 0.80 55@20.00-23.90 0.80 47@24.00-27.90 0.80 50@24.00-27.90 0.80 55@24.00-27.90 0.80 47@28.00-31.90 0.80 50@28.00-31.90 0.80 55@28.00-31.90 0.80 36@0.00-1.90 1.00 43@2.00-3.90 1.00 36@4.00-5.90 1.00 43@6.00-7.90 1.00 43@8.00-9.90 1.00 50@10.00-11.90 1.00 43@12.00-13.90 1.00 50@14.00-15.90 1.00 36@16.00-17.90 1.00 43@18.00-19.90 1.00 36@20.00-21.90 1.00 43@22.00-23.90 1.00 43@24.00-25.90 1.00 50@26.00-27.90 1.00 43@28.00-29.90 1.00 50@30.00-31.90 1.00
-  the line: 69@0.00-1.00 1.25 69@1.00-2.00 1.25 67@2.00-4.00 1.25 67@4.00-5.00 1.25 67@5.00-6.00 1.25 69@6.00-8.00 1.25 69@8.00-9.00 1.25 69@9.00-10.00 1.25 67@10.00-12.00 1.25 67@12.00-16.00 1.25
-50.05 said, beat -22, listen · tempo 70 · 0.0 of 0, 0 stray · says Free tempo
-52.05 playing, beat -21, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
-52.91 playing, beat -20, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
+  the line: 69@0.00-2.00 1.25 69@2.00-4.00 1.25 69@4.00-6.00 1.25 69@6.00-8.00 1.25 69@8.00-10.00 1.25 69@10.00-12.00 1.25 69@12.00-14.00 1.25 69@14.00-16.00 1.25
+50.04 said, beat -22, listen · tempo 70 · 0.0 of 0, 0 stray · says Free tempo
+52.04 playing, beat -21, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
+52.90 playing, beat -20, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
 53.76 playing, beat -19, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
-54.62 playing, beat -18, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
-55.48 playing, beat -17, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
-56.34 playing, beat -16, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
+54.61 playing, beat -18, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
+55.47 playing, beat -17, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
+56.33 playing, beat -16, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
 57.19 playing, beat -15, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
-58.05 playing, beat -14, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
-58.91 playing, beat -13, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
+58.04 playing, beat -14, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
+58.90 playing, beat -13, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
 59.76 playing, beat -12, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
-60.05 the player: timed
-60.62 playing, beat -11, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
-61.48 playing, beat -10, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
-62.34 playing, beat -9, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
+60.04 the player: timed
+60.61 playing, beat -11, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
+61.47 playing, beat -10, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
+62.33 playing, beat -9, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
 63.19 playing, beat -8, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
-64.05 playing, beat -7, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
-64.91 playing, beat -6, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
+64.04 playing, beat -7, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
+64.90 playing, beat -6, listen · tempo 70 · turn listen · 0.0 of 0, 0 stray · says Free tempo
 65.76 playing, beat -5, count · tempo 70 · 5 left · turn soon(5) · 0.0 of 0, 0 stray · says Free tempo
-66.62 playing, beat -4, count · tempo 70 · 4 left · turn soon(4) · 0.0 of 0, 0 stray · says Free tempo
-67.48 playing, beat -3, count · tempo 70 · 3 left · turn soon(3) · 0.0 of 0, 0 stray · says Free tempo
-68.34 playing, beat -2, count · tempo 70 · 2 left · turn soon(2) · 0.0 of 0, 0 stray · says Free tempo
+66.61 playing, beat -4, count · tempo 70 · 4 left · turn soon(4) · 0.0 of 0, 0 stray · says Free tempo
+67.47 playing, beat -3, count · tempo 70 · 3 left · turn soon(3) · 0.0 of 0, 0 stray · says Free tempo
+68.33 playing, beat -2, count · tempo 70 · 2 left · turn soon(2) · 0.0 of 0, 0 stray · says Free tempo
 69.19 playing, beat -1, count · tempo 70 · 1 left · turn soon(1) · 0.0 of 0, 0 stray · says Free tempo
-70.05 playing, beat 0, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-70.05 playing, beat 0, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
-70.86 playing, beat 0, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-70.91 playing, beat 1, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-70.91 playing, beat 1, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
+70.04 playing, beat 0, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
+70.04 playing, beat 0, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
+70.90 playing, beat 1, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
 71.71 playing, beat 1, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
 71.76 playing, beat 2, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-71.76 playing, beat 2, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 67 right
-72.62 playing, beat 3, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 67 right
-73.43 playing, beat 3, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-73.48 playing, beat 4, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-73.48 playing, beat 4, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 68 wrong
-74.29 playing, beat 4, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-74.34 playing, beat 5, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-74.34 playing, beat 5, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 67 right
+71.76 playing, beat 2, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
+72.61 playing, beat 3, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
+73.42 playing, beat 3, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
+73.47 playing, beat 4, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
+73.47 playing, beat 4, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
+74.33 playing, beat 5, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
 75.14 playing, beat 5, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
 75.19 playing, beat 6, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-75.19 playing, beat 6, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
-76.05 playing, beat 7, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
-76.86 playing, beat 7, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-76.91 playing, beat 8, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-76.91 playing, beat 8, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
-77.71 playing, beat 8, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-77.76 playing, beat 9, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-77.76 playing, beat 9, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 70 wrong
-78.57 playing, beat 9, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-78.62 playing, beat 10, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-78.62 playing, beat 10, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 67 right
-79.48 playing, beat 11, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 67 right
-80.29 playing, beat 11, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-80.34 playing, beat 12, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-80.34 playing, beat 12, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 67 right
-81.19 playing, beat 13, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 67 right
-82.05 playing, beat 14, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 67 right
-82.91 playing, beat 15, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 67 right
+75.19 playing, beat 6, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 70 wrong
+76.04 playing, beat 7, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 70 wrong
+76.85 playing, beat 7, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
+76.90 playing, beat 8, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
+76.90 playing, beat 8, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
+77.76 playing, beat 9, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
+78.56 playing, beat 9, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
+78.61 playing, beat 10, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
+78.61 playing, beat 10, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
+79.47 playing, beat 11, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
+80.28 playing, beat 11, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
+80.33 playing, beat 12, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
+80.33 playing, beat 12, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
+81.19 playing, beat 13, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
+81.99 playing, beat 13, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
+82.04 playing, beat 14, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
+82.04 playing, beat 14, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 70 wrong
+82.90 playing, beat 15, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 70 wrong
 83.71 playing, beat 15, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-83.76 playing, beat 16, own · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-83.76 playing, beat 16, own · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
-84.57 playing, beat 16, own · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-84.62 playing, beat 17, own · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-84.62 playing, beat 17, own · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 70 wrong
-85.43 playing, beat 17, own · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-85.48 playing, beat 18, own · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-85.48 playing, beat 18, own · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 67 right
-86.34 playing, beat 19, own · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 67 right
-87.14 playing, beat 19, own · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-87.19 playing, beat 20, own · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-87.19 playing, beat 20, own · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 67 right
-88.00 playing, beat 20, own · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-88.05 playing, beat 21, own · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-88.05 playing, beat 21, own · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 67 right
-88.86 playing, beat 21, own · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-88.91 playing, beat 22, own · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
-88.91 playing, beat 22, own · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 70 wrong
-89.76 playing, beat 23, own · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 70 wrong
-    log 1090.007 improvisation stops
-90.01 stopped, beat -22, listen · tempo 70 · 0.0 of 0, 0 stray · says Free tempo
-90.01 the app played 86 33 80
-90.01 beats 14.21 15.07! 15.93 16.79 17.64 65.76 66.62! 67.48 68.34 69.19
-90.01 file /notes/2026-11-06.jsonl
-  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I*2:few:notes","key":7,"kind":"practice round","notes":[[0,69,0,-1,0,0,80],[0,69,0,-1,0,0,80],[0,69,0,-1,0,0,80],[0,68,0,-1,0,0,80],[0,67,0,-1,0,0,80],[0,67,0,-1,0,0,80],[0,67,0,-1,0,0,80],[0,70,0,-1,0,0,80],[0,69,0,-1,0,0,80],[0,69,0,-1,0,0,80],[0,69,0,-1,0,0,80],[0,68,0,-1,0,0,80],[0,67,0,-1,0,0,80],[0,69,0,-1,0,0,80],[0,69,0,-1,0,0,80],[0,70,0,-1,0,0,80]],"tempo":70,"wrong":[]}
+83.76 playing, beat 16, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
+83.76 playing, beat 16, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
+84.61 playing, beat 17, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
+85.42 playing, beat 17, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
+85.47 playing, beat 18, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
+85.47 playing, beat 18, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
+86.33 playing, beat 19, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
+87.14 playing, beat 19, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
+87.19 playing, beat 20, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
+87.19 playing, beat 20, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
+88.04 playing, beat 21, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 69 right
+88.85 playing, beat 21, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
+88.90 playing, beat 22, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo
+88.90 playing, beat 22, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 70 wrong
+89.76 playing, beat 23, copy · tempo 70 · turn play · 0.0 of 0, 0 stray · says Free tempo · down 70 wrong
+    log 1090.050 improvisation stops
+90.05 stopped, beat -22, listen · tempo 70 · 0.0 of 0, 0 stray · says Free tempo
+90.05 the app played 76 28 76
+90.05 beats 14.21 15.07! 15.93 16.79 17.64 65.76 66.61! 67.47 68.33 69.19
+90.05 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I*2:few:notes","key":7,"kind":"practice round","notes":[[0,69,0,-1,0,0,80],[0,69,0,-1,0,0,80],[0,69,0,-1,0,0,80],[0,70,0,-1,0,0,80],[0,69,0,-1,0,0,80],[0,69,0,-1,0,0,80],[0,69,0,-1,0,0,80],[0,70,0,-1,0,0,80],[0,69,0,-1,0,0,80],[0,69,0,-1,0,0,80]],"tempo":70,"wrong":[]}

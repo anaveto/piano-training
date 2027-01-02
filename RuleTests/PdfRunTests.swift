@@ -6,7 +6,8 @@ import Testing
 /// It is compared line by line with what stands in RuleTests/Runs/, as in RunTests.swift: whether the app is right is what EngravedTests and KnownPieceTests say.
 /// Where a place or a size is moved step by step, all steps in a row with the same result stand in one line.
 @MainActor @Suite(.enabled("the order of sets is the same in each run only so") { ProcessInfo.processInfo.environment["SWIFT_DETERMINISTIC_HASHING"] != nil }) struct PdfRunTests {
-    init() {
+    init() throws {
+        try MadeMusic.takesPlace()
         begin()
         Today.held = Date(timeIntervalSince1970: 1_793_966_400)
         (Log.on, Log.lines) = (true, [])

@@ -1,153 +1,156 @@
 0.00 that wait, at first: none, 0 s, done 0
 0.00 that wait, a gap: none, 0 s, done 0
     log 1000.000 notice due, waits: Something else is due
-0.00 that wait, gap true: due “Something else is due” bell ["Not now left", "Now right"], holds, 0 s, done 0
-0.00 that wait, gap again true: due “Something else is due” bell ["Not now left", "Now right"], holds, 0 s, done 0
+0.00 that wait, gap true: due “Something else is due” bell ["Not now away", "Now accept"], holds, 0 s, done 0
+0.00 that wait, gap again true: due “Something else is due” bell ["Not now away", "Now accept"], holds, 0 s, done 0
     log 1000.000 notice due goes
-0.00 that wait, left true: none, 0 s, done 0
+0.00 that wait, the left pedal used, left for the page []: none, 0 s, done 0
 0.00 that wait, gap after it false: none, 0 s, done 0
     log 1000.000 notice more, waits: One more
-0.00 that wait, and after that true: more “One more” star ["Go on confirm"], holds, 0 s, done 0
-0.00 that wait, drawn a little: more “One more” star ["Go on confirm"], holds, 0 s, done 0
+0.00 that wait, and after that true: more “One more” star ["Go on away"], holds, 0 s, done 0
+0.00 that wait, drawn a little: more “One more” star ["Go on away"], holds, 0 s, done 0
     log 1000.000 notice more goes
 0.00 that wait, drawn away: none, 0 s, done 0
 0.00 that wait, a key: none, 0 s, done 0
     log 1000.000 notice due, waits: Something else is due
-0.00 that wait, gap true: due “Something else is due” bell ["Not now left", "Now right"], holds, 0 s, done 0
-0.00 that wait, gap again true: due “Something else is due” bell ["Not now left", "Now right"], holds, 0 s, done 0
+0.00 that wait, gap true: due “Something else is due” bell ["Go on away"], holds, 0 s, done 0
+0.00 that wait, gap again true: due “Something else is due” bell ["Go on away"], holds, 0 s, done 0
     log 1000.000 notice due goes
-0.00 that wait, right true: none, 0 s, done 10
-0.00 that wait, gap after it false: none, 0 s, done 10
+0.00 that wait, the middle pedal used, left for the page []: none, 0 s, done 0
+0.00 that wait, gap after it false: none, 0 s, done 0
     log 1000.000 notice more, waits: One more
-0.00 that wait, and after that true: more “One more” star ["Go on confirm"], holds, 0 s, done 10
-0.00 that wait, drawn a little: more “One more” star ["Go on confirm"], holds, 0 s, done 10
+0.00 that wait, and after that true: more “One more” star ["Go on away"], holds, 0 s, done 0
+0.00 that wait, drawn a little: more “One more” star ["Go on away"], holds, 0 s, done 0
     log 1000.000 notice more goes
-0.00 that wait, drawn away: none, 0 s, done 10
-0.00 that wait, a key: none, 0 s, done 10
+0.00 that wait, drawn away: none, 0 s, done 0
+0.00 that wait, a key: none, 0 s, done 0
     log 1000.000 notice due, waits: Something else is due
-0.00 that wait, gap true: due “Something else is due” bell ["Go on confirm"], holds, 0 s, done 10
-0.00 that wait, gap again true: due “Something else is due” bell ["Go on confirm"], holds, 0 s, done 10
+0.00 that wait, gap true: due “Something else is due” bell ["Not now away", "Now accept"], holds, 0 s, done 0
+0.00 that wait, gap again true: due “Something else is due” bell ["Not now away", "Now accept"], holds, 0 s, done 0
     log 1000.000 notice due goes
-0.00 that wait, confirm true: none, 0 s, done 10
+0.00 that wait, the right pedal used, left for the page []: none, 0 s, done 10
 0.00 that wait, gap after it false: none, 0 s, done 10
     log 1000.000 notice more, waits: One more
-0.00 that wait, and after that true: more “One more” star ["Go on confirm"], holds, 0 s, done 10
-0.00 that wait, drawn a little: more “One more” star ["Go on confirm"], holds, 0 s, done 10
+0.00 that wait, and after that true: more “One more” star ["Go on away"], holds, 0 s, done 10
+0.00 that wait, drawn a little: more “One more” star ["Go on away"], holds, 0 s, done 10
     log 1000.000 notice more goes
 0.00 that wait, drawn away: none, 0 s, done 10
 0.00 that wait, a key: none, 0 s, done 10
 0.00 that wait, after 0 min, gap false: none, 60 s, done 10
     log 1000.000 notice break, waits: 5 min of practice: time for a short break
-0.00 that wait, after 4 min, gap true: break “5 min of practice: time for a short break” cup.and.saucer ["Go on confirm"], holds, 0 s, done 10
+0.00 that wait, after 4 min, gap true: break “5 min of practice: time for a short break” cup.and.saucer ["Go on away"], holds, 0 s, done 10
     log 1000.000 notice break goes
 0.00 that wait, after 8 min, gap false: none, 240 s, done 10
     log 1000.000 notice break, waits: 8 min of practice: time for a short break
-0.00 that wait, after 12 min, gap true: break “8 min of practice: time for a short break” cup.and.saucer ["Go on confirm"], holds, 0 s, done 10
+0.00 that wait, after 12 min, gap true: break “8 min of practice: time for a short break” cup.and.saucer ["Go on away"], holds, 0 s, done 10
     log 1000.000 notice break goes
 0.00 that wait, after a rest: none, 5 s, done 10
 0.00 that wait, gap false: none, 95 s, done 10
 7.50 that wait, nearly its time: none, 95 s, done 10
 8.50 that wait, its time: none, 95 s, done 10
-8.50 that wait, no act false false: none, 95 s, done 10
+8.50 that wait, no message, the left pedal not used, left for the page ["no", "back", "earlier", "mine", "away", "factoryRetry", "marvelAgain"]: none, 95 s, done 10
+8.50 that wait, no message, the right pedal not used, left for the page ["yes", "later", "confirm", "goOn", "accept", "factoryNext", "marvelNext"]: none, 95 s, done 10
 8.50 that go, at first: none, 0 s, done 0
 8.50 that go, a gap: none, 0 s, done 0
     log 1008.500 notice due: Something else is due
-8.50 that go, gap false: due “Something else is due” bell ["Not now left", "Now right"], 0 s, done 0
-8.50 that go, gap again false: due “Something else is due” bell ["Not now left", "Now right"], 0 s, done 0
+8.50 that go, gap false: due “Something else is due” bell ["Not now away", "Now accept"], 0 s, done 0
+8.50 that go, gap again false: due “Something else is due” bell ["Not now away", "Now accept"], 0 s, done 0
     log 1008.500 notice due goes
-8.50 that go, left true: none, 0 s, done 0
+8.50 that go, the left pedal used, left for the page ["away"]: none, 0 s, done 0
     log 1008.500 notice more: One more
-8.50 that go, gap after it false: more “One more” star ["Go on confirm"], 0 s, done 0
-8.50 that go, and after that false: more “One more” star ["Go on confirm"], 0 s, done 0
-8.50 that go, drawn a little: more “One more” star ["Go on confirm"], 0 s, done 0
+8.50 that go, gap after it false: more “One more” star ["Go on away"], 0 s, done 0
+8.50 that go, and after that false: more “One more” star ["Go on away"], 0 s, done 0
+8.50 that go, drawn a little: more “One more” star ["Go on away"], 0 s, done 0
     log 1008.500 notice more goes
 8.50 that go, drawn away: none, 0 s, done 0
 8.50 that go, a key: none, 0 s, done 0
     log 1008.500 notice due: Something else is due
-8.50 that go, gap false: due “Something else is due” bell ["Not now left", "Now right"], 0 s, done 0
-8.50 that go, gap again false: due “Something else is due” bell ["Not now left", "Now right"], 0 s, done 0
-8.50 that go, right false: due “Something else is due” bell ["Not now left", "Now right"], 0 s, done 0
-8.50 that go, gap after it false: due “Something else is due” bell ["Not now left", "Now right"], 0 s, done 0
-8.50 that go, and after that false: due “Something else is due” bell ["Not now left", "Now right"], 0 s, done 0
-8.50 that go, drawn a little: due “Something else is due” bell ["Not now left", "Now right"], 0 s, done 0
+8.50 that go, gap false: due “Something else is due” bell ["Go on away"], 0 s, done 0
+8.50 that go, gap again false: due “Something else is due” bell ["Go on away"], 0 s, done 0
     log 1008.500 notice due goes
+8.50 that go, the middle pedal used, left for the page ["take", "done", "again", "pause", "start", "away"]: none, 0 s, done 0
+    log 1008.500 notice more: One more
+8.50 that go, gap after it false: more “One more” star ["Go on away"], 0 s, done 0
+8.50 that go, and after that false: more “One more” star ["Go on away"], 0 s, done 0
+8.50 that go, drawn a little: more “One more” star ["Go on away"], 0 s, done 0
+    log 1008.500 notice more goes
 8.50 that go, drawn away: none, 0 s, done 0
 8.50 that go, a key: none, 0 s, done 0
-    log 1008.500 notice more: One more
-    log 1008.500 notice more goes
     log 1008.500 notice due: Something else is due
-8.50 that go, gap false: due “Something else is due” bell ["Go on confirm"], 0 s, done 0
-8.50 that go, gap again false: due “Something else is due” bell ["Go on confirm"], 0 s, done 0
+8.50 that go, gap false: due “Something else is due” bell ["Not now away", "Now accept"], 0 s, done 0
+8.50 that go, gap again false: due “Something else is due” bell ["Not now away", "Now accept"], 0 s, done 0
+8.50 that go, the right pedal not used, left for the page ["yes", "later", "confirm", "goOn", "accept", "factoryNext", "marvelNext"]: due “Something else is due” bell ["Not now away", "Now accept"], 0 s, done 0
+8.50 that go, gap after it false: due “Something else is due” bell ["Not now away", "Now accept"], 0 s, done 0
+8.50 that go, and after that false: due “Something else is due” bell ["Not now away", "Now accept"], 0 s, done 0
+8.50 that go, drawn a little: due “Something else is due” bell ["Not now away", "Now accept"], 0 s, done 0
     log 1008.500 notice due goes
-8.50 that go, confirm false: none, 0 s, done 0
-    log 1008.500 notice more: One more
-8.50 that go, gap after it false: more “One more” star ["Go on confirm"], 0 s, done 0
-8.50 that go, and after that false: more “One more” star ["Go on confirm"], 0 s, done 0
-8.50 that go, drawn a little: more “One more” star ["Go on confirm"], 0 s, done 0
-    log 1008.500 notice more goes
 8.50 that go, drawn away: none, 0 s, done 0
 8.50 that go, a key: none, 0 s, done 0
+    log 1008.500 notice more: One more
+    log 1008.500 notice more goes
 8.50 that go, after 0 min, gap false: none, 60 s, done 0
     log 1008.500 notice break: 5 min of practice: time for a short break
-8.50 that go, after 4 min, gap false: break “5 min of practice: time for a short break” cup.and.saucer ["Go on confirm"], 0 s, done 0
+8.50 that go, after 4 min, gap false: break “5 min of practice: time for a short break” cup.and.saucer ["Go on away"], 0 s, done 0
     log 1008.500 notice break goes
 8.50 that go, after 8 min, gap false: none, 240 s, done 0
     log 1008.500 notice break: 8 min of practice: time for a short break
-8.50 that go, after 12 min, gap false: break “8 min of practice: time for a short break” cup.and.saucer ["Go on confirm"], 0 s, done 0
+8.50 that go, after 12 min, gap false: break “8 min of practice: time for a short break” cup.and.saucer ["Go on away"], 0 s, done 0
     log 1008.500 notice break goes
 8.50 that go, after a rest: none, 5 s, done 0
     log 1008.500 notice break: 2 min of practice: time for a short break
-8.50 that go, gap false: break “2 min of practice: time for a short break” cup.and.saucer ["Go on confirm"], 0 s, done 0
-16.00 that go, nearly its time: break “2 min of practice: time for a short break” cup.and.saucer ["Go on confirm"], 0 s, done 0
+8.50 that go, gap false: break “2 min of practice: time for a short break” cup.and.saucer ["Go on away"], 0 s, done 0
+16.00 that go, nearly its time: break “2 min of practice: time for a short break” cup.and.saucer ["Go on away"], 0 s, done 0
     log 1016.500 notice break goes
 17.00 that go, its time: none, 0 s, done 0
-17.00 that go, no act false false: none, 0 s, done 0
+17.00 that go, no message, the left pedal not used, left for the page ["no", "back", "earlier", "mine", "away", "factoryRetry", "marvelAgain"]: none, 0 s, done 0
+17.00 that go, no message, the right pedal not used, left for the page ["yes", "later", "confirm", "goOn", "accept", "factoryNext", "marvelNext"]: none, 0 s, done 0
 17.00 that go soon, at first: none, 0 s, done 0
 17.00 that go soon, a gap: none, 0 s, done 0
     log 1017.000 notice due: Something else is due
-17.00 that go soon, gap false: due “Something else is due” bell ["Not now left", "Now right"], 0 s, done 0
-17.00 that go soon, gap again false: due “Something else is due” bell ["Not now left", "Now right"], 0 s, done 0
+17.00 that go soon, gap false: due “Something else is due” bell ["Not now away", "Now accept"], 0 s, done 0
+17.00 that go soon, gap again false: due “Something else is due” bell ["Not now away", "Now accept"], 0 s, done 0
     log 1017.000 notice due goes
-17.00 that go soon, left true: none, 0 s, done 0
+17.00 that go soon, the left pedal used, left for the page ["away"]: none, 0 s, done 0
     log 1017.000 notice more: One more
-17.00 that go soon, gap after it false: more “One more” star ["Go on confirm"], 0 s, done 0
-17.00 that go soon, and after that false: more “One more” star ["Go on confirm"], 0 s, done 0
-17.00 that go soon, drawn a little: more “One more” star ["Go on confirm"], 0 s, done 0
+17.00 that go soon, gap after it false: more “One more” star ["Go on away"], 0 s, done 0
+17.00 that go soon, and after that false: more “One more” star ["Go on away"], 0 s, done 0
+17.00 that go soon, drawn a little: more “One more” star ["Go on away"], 0 s, done 0
     log 1017.000 notice more goes
 17.00 that go soon, drawn away: none, 0 s, done 0
 17.00 that go soon, a key: none, 0 s, done 0
     log 1017.000 notice due: Something else is due
-17.00 that go soon, gap false: due “Something else is due” bell ["Not now left", "Now right"], 0 s, done 0
-17.00 that go soon, gap again false: due “Something else is due” bell ["Not now left", "Now right"], 0 s, done 0
-17.00 that go soon, right false: due “Something else is due” bell ["Not now left", "Now right"], 0 s, done 0
-17.00 that go soon, gap after it false: due “Something else is due” bell ["Not now left", "Now right"], 0 s, done 0
-17.00 that go soon, and after that false: due “Something else is due” bell ["Not now left", "Now right"], 0 s, done 0
-17.00 that go soon, drawn a little: due “Something else is due” bell ["Not now left", "Now right"], 0 s, done 0
+17.00 that go soon, gap false: due “Something else is due” bell ["Go on away"], 0 s, done 0
+17.00 that go soon, gap again false: due “Something else is due” bell ["Go on away"], 0 s, done 0
     log 1017.000 notice due goes
+17.00 that go soon, the middle pedal used, left for the page ["take", "done", "again", "pause", "start", "away"]: none, 0 s, done 0
+    log 1017.000 notice more: One more
+17.00 that go soon, gap after it false: more “One more” star ["Go on away"], 0 s, done 0
+17.00 that go soon, and after that false: more “One more” star ["Go on away"], 0 s, done 0
+17.00 that go soon, drawn a little: more “One more” star ["Go on away"], 0 s, done 0
+    log 1017.000 notice more goes
 17.00 that go soon, drawn away: none, 0 s, done 0
 17.00 that go soon, a key: none, 0 s, done 0
-    log 1017.000 notice more: One more
-    log 1017.000 notice more goes
     log 1017.000 notice due: Something else is due
-17.00 that go soon, gap false: due “Something else is due” bell ["Go on confirm"], 0 s, done 0
-17.00 that go soon, gap again false: due “Something else is due” bell ["Go on confirm"], 0 s, done 0
+17.00 that go soon, gap false: due “Something else is due” bell ["Not now away", "Now accept"], 0 s, done 0
+17.00 that go soon, gap again false: due “Something else is due” bell ["Not now away", "Now accept"], 0 s, done 0
+17.00 that go soon, the right pedal not used, left for the page ["yes", "later", "confirm", "goOn", "accept", "factoryNext", "marvelNext"]: due “Something else is due” bell ["Not now away", "Now accept"], 0 s, done 0
+17.00 that go soon, gap after it false: due “Something else is due” bell ["Not now away", "Now accept"], 0 s, done 0
+17.00 that go soon, and after that false: due “Something else is due” bell ["Not now away", "Now accept"], 0 s, done 0
+17.00 that go soon, drawn a little: due “Something else is due” bell ["Not now away", "Now accept"], 0 s, done 0
     log 1017.000 notice due goes
-17.00 that go soon, confirm false: none, 0 s, done 0
-    log 1017.000 notice more: One more
-17.00 that go soon, gap after it false: more “One more” star ["Go on confirm"], 0 s, done 0
-17.00 that go soon, and after that false: more “One more” star ["Go on confirm"], 0 s, done 0
-17.00 that go soon, drawn a little: more “One more” star ["Go on confirm"], 0 s, done 0
-    log 1017.000 notice more goes
 17.00 that go soon, drawn away: none, 0 s, done 0
 17.00 that go soon, a key: none, 0 s, done 0
+    log 1017.000 notice more: One more
+    log 1017.000 notice more goes
 17.00 that go soon, after 0 min, gap false: none, 60 s, done 0
 17.00 that go soon, after 4 min, gap false: none, 60 s, done 0
 17.00 that go soon, after 8 min, gap false: none, 60 s, done 0
 17.00 that go soon, after 12 min, gap false: none, 60 s, done 0
 17.00 that go soon, after a rest: none, 5 s, done 0
     log 1017.000 notice break: 2 min of practice: time for a short break
-17.00 that go soon, gap false: break “2 min of practice: time for a short break” cup.and.saucer ["Go on confirm"], 0 s, done 0
-18.50 that go soon, nearly its time: break “2 min of practice: time for a short break” cup.and.saucer ["Go on confirm"], 0 s, done 0
+17.00 that go soon, gap false: break “2 min of practice: time for a short break” cup.and.saucer ["Go on away"], 0 s, done 0
+18.50 that go soon, nearly its time: break “2 min of practice: time for a short break” cup.and.saucer ["Go on away"], 0 s, done 0
     log 1019.000 notice break goes
 19.50 that go soon, its time: none, 0 s, done 0
-19.50 that go soon, no act false false: none, 0 s, done 0
+19.50 that go soon, no message, the left pedal not used, left for the page ["no", "back", "earlier", "mine", "away", "factoryRetry", "marvelAgain"]: none, 0 s, done 0
+19.50 that go soon, no message, the right pedal not used, left for the page ["yes", "later", "confirm", "goOn", "accept", "factoryNext", "marvelNext"]: none, 0 s, done 0

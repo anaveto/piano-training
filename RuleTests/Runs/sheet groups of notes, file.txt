@@ -109,10 +109,10 @@ measure[number:5]
   note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
   note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
 measure[number:6]
-  note(pitch(step=C alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=begin notations(tuplet[bracket:yes type:start]))
+  note(pitch(step=C alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=begin notations(tuplet[bracket:no type:start]))
   note(grace pitch(step=D alter=0 octave=5) voice=1 type=eighth staff=1)
   note(pitch(step=E alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=continue)
-  note(pitch(step=F alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=end notations(tuplet[bracket:yes type:stop]))
+  note(pitch(step=F alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=end notations(tuplet[bracket:no type:stop]))
   note(pitch(step=C alter=0 octave=5) duration=80 voice=1 type=16th time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=begin beam[number:2]=begin notations(tuplet[bracket:no type:start]))
   note(pitch(step=D alter=0 octave=5) duration=80 voice=1 type=16th time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=continue beam[number:2]=continue)
   note(pitch(step=E alter=0 octave=5) duration=80 voice=1 type=16th time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=continue beam[number:2]=end notations(tuplet[bracket:no type:stop]))

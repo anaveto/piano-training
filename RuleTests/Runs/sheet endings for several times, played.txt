@@ -266,8 +266,8 @@ metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, ending 4, swing 0
   83 24-26
   48 24-28
   72 26-28
-0.00 hand 0: 28 lines 9a92c6c6dff9b74b
-0.00 hand 1: 14 lines 4b9f1487207e8c4d
+0.00 hand 0: 28 lines 9b10114d877a42dd
+0.00 hand 1: 14 lines 9f98f5a9a8baea21
 0.00 bars 2 and 1
   74 0-1.2
   48 0-2.4

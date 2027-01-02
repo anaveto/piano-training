@@ -1,6 +1,6 @@
 0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["0"]
 page 0: line 0 at 31.4, line 1 at 31.2
-line 0: 4 bars ["63", "102.7", "142.3", "182"], scale 1, staves ["4.9", "27.5"], from 2.6 to 31.7, right 183.9, 24 notes, touching []
+line 0: 4 bars ["63", "102.7", "142.3", "182"], scale 1, staves ["4.9", "27.5"], from 2.6 to 31.7, right 182.1, 24 notes, touching []
   words label "  "
   system 12.6 4.7 0.2 22.9 drawn 24
   grpSym 10.2 16.1 1.8 11.3 filled 16 round
@@ -76,11 +76,11 @@ line 0: 4 bars ["63", "102.7", "142.3", "182"], scale 1, staves ["4.9", "27.5"],
   notehead 163.2 21.1 1.9 1.6 sign 157 0.65
   stem 163.2 22.1 0.2 5.6 drawn 16
   pedal 153.9 28 6.6 3.7 sign 1287 0.65
-  pedal 181 28.7 2.9 2.9 sign 1292 0.65
+  pedal 179 28.7 2.9 2.9 sign 1292 0.65
   barLine 181.8 4.7 0.2 6.7 drawn 24
   barLine 181.8 20.9 0.2 6.7 drawn 24
   barLine 181.8 11.2 0.2 10 drawn 24
-line 1: 5 bars ["41.5", "76.6", "111.8", "146.9", "182"], scale 1, staves ["40.5", "63.2"], from 36.1 to 67.2, right 184, 30 notes, touching []
+line 1: 5 bars ["41.5", "76.6", "111.8", "146.9", "182"], scale 1, staves ["40.5", "63.2"], from 36.1 to 67.2, right 182.1, 30 notes, touching []
   words mNum "5"
   system 0 40.4 0.2 22.9 drawn 24
   grpSym -2.4 51.8 1.8 11.3 filled 16 round
@@ -165,7 +165,7 @@ line 1: 5 bars ["41.5", "76.6", "111.8", "146.9", "182"], scale 1, staves ["40.5
   stem 165.4 57.7 0.2 5.6 drawn 16
   pedal 147.8 64.3 2.9 2.9 sign 1292 0.65
   pedal 157.1 63.6 6.6 3.7 sign 1287 0.65
-  pedal 181.1 64.3 2.9 2.9 sign 1292 0.65
+  pedal 179 64.3 2.9 2.9 sign 1292 0.65
   barLine 181.8 40.4 0.2 6.7 drawn 24
   barLine 181.8 56.6 0.2 6.7 drawn 24
   barLine 181.8 46.9 0.2 10 drawn 24

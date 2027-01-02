@@ -74,6 +74,7 @@ The target `RuleTests` compiles the app's own files for the Mac, with the engrav
 
 `RunTests`, `AskedRunTests` and the other suites whose names end with `RunTests` play a whole practice session, or go through a whole part of the app, with made-up input and planned mistakes. Everything that comes out is written down: what the page shows, what sounds, what is judged, saved, printed and logged. The text is compared, line by line, with the one kept in `RuleTests/Runs/`.
 
+- **Only made-up music:** this repository is public. Before the app opens its lists, these suites put made-up tunes, extracts, songs, duets and ideas in their place (`MadeMusic`), and run in a program of their own. With the app's own music, or where a line names a source of it, nothing is kept and the test fails (`WholeRun.refused`, `KeptTextsTests`). Another kind of music that comes into the app is made up there first.
 - **What it says:** something is different. Whether the app is right is what the other tests say, with the expected value written out. So a kept text takes the place of none of them, and a mend still brings a test of its own.
 - **A difference is read before anything else.** Not wanted: the change is wrong. Wanted: `KEEP=1 tools/rules.sh OUTPUT_DIR RunTests` writes the texts anew, and they are committed with the change, so that the difference stands in the commit.
 - **Nothing in it differs between two runs** (drawn names, the Mac's time, paths), and nothing comes from the app's library: the music is made up.

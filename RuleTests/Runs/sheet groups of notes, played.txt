@@ -211,8 +211,8 @@
   48 40.667-41
   48 41-44
   72 41.667-42
-0.00 hand 0: 75 lines 36fe9356fcd08b23
-0.00 hand 1: 26 lines b26f43cfe9868bcc
+0.00 hand 0: 75 lines cc3b7cb55b722c04
+0.00 hand 1: 26 lines 713cd8c2c03759a
 0.00 bars 2 and 1
   72 0-0.12
   48 0-2.4

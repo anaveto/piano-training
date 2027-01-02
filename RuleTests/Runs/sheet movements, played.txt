@@ -314,8 +314,8 @@ words "3. Romance" of 0 at 0
   79 44-46
   48 44-48
   72 46-48
-0.00 hand 0: 32 lines 3fa575141b775a4f
-0.00 hand 1: 16 lines f2e13242380bb7e9
+0.00 hand 0: 32 lines 5becefb5d29d6725
+0.00 hand 1: 16 lines bc77249967641f83
 0.00 bars 2 and 1
   74 0-1.2
   48 0-2.4

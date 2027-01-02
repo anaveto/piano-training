@@ -1,0 +1,81 @@
+0.00 nothing there: nothing; there  · told: 
+0.00 day 0 “first” is written: there own.json “{"count":0,"name":"first"}” · told: 
+0.00 day 0 “second” is written: there own.json “{"count":0,"name":"second"}”, own.json.before “{"count":0,"name":"first"}” · told: 
+0.00 read: second 0; there own.json “{"count":0,"name":"second"}”, own.json.before “{"count":0,"name":"first"}” · told: 
+0.00 day 0 “third” is written: there own.json “{"count":0,"name":"third"}”, own.json.before “{"count":0,"name":"first"}” · told: 
+0.00 day 1 “a day later” is written: there own.json “{"count":1,"name":"a day later"}”, own.json.before “{"count":0,"name":"third"}” · told: 
+0.00 day 1 “the same day” is written: there own.json “{"count":1,"name":"the same day"}”, own.json.before “{"count":0,"name":"third"}” · told: 
+0.00 day 365 “another year” is written: there own.json “{"count":365,"name":"another year"}”, own.json.before “{"count":1,"name":"the same day"}” · told: 
+    log 1000.000 ERROR my pieces not read: DecodingError.dataCorrupted: Data was corrupted. Debug description: The given data was not valid JSON.. Underlying error: an error
+    log 1000.000 my pieces: the state of the day before took its place
+0.00 damaged: the same day 1; there own.json.before “{"count":1,"name":"the same day"}”, own.json.unread “{” · told: Could not be read: my pieces. The state of the day before takes its place.
+    log 1000.000 ERROR my pieces not read: DecodingError.keyNotFound: Key 'name' not found in keyed decoding container. Debug description: No value associated with key CodingKeys(stringValue: "name", intValue: nil) ("name").
+    log 1000.000 my pieces: the state of the day before took its place
+0.00 damaged again: the same day 1; there own.json.before “{"count":1,"name":"the same day"}”, own.json.unread “{”, own.json.unread “{"count":3}” · told: Could not be read: my pieces. The state of the day before takes its place.
+    log 1000.000 ERROR my pieces not read: DecodingError.typeMismatch: Expected value of type Dictionary<String, Any>. Debug description: Expected to decode Dictionary<String, Any> but found an array instead.
+    log 1000.000 my pieces: the state of the day before took its place
+0.00 of another kind: the same day 1; there own.json.before “{"count":1,"name":"the same day"}”, own.json.unread “{”, own.json.unread “{"count":3}”, own.json.unread “[1,2]” · told: Could not be read: my pieces. The state of the day before takes its place.
+0.00 with more in it: x -1; there own.json “{"count":null,"more":[1],"name":"x"}”, own.json.before “{"count":1,"name":"the same day"}”, own.json.unread “{”, own.json.unread “{"count":3}”, own.json.unread “[1,2]” · told: 
+    log 1000.000 ERROR my pieces not read: DecodingError.dataCorrupted: Data was corrupted. Debug description: The given data was not valid JSON.. Underlying error: an error
+    log 1000.000 my pieces: it begins anew, no older state was read
+0.00 both are damaged: nothing; there own.json.before “no”, own.json.unread “{”, own.json.unread “{"count":3}”, own.json.unread “[1,2]”, own.json.unread “{” · told: Could not be read: my pieces. It begins anew; the old state is kept.
+    log 1000.000 ERROR my pieces not read: DecodingError.dataCorrupted: Data was corrupted. Debug description: The given data was not valid JSON.. Underlying error: an error
+    log 1000.000 my pieces: it begins anew, no older state was read
+0.00 nothing of the day before: nothing; there own.json.unread “{”, own.json.unread “{"count":3}”, own.json.unread “[1,2]”, own.json.unread “{”, own.json.unread “{” · told: Could not be read: my pieces. It begins anew; the old state is kept.
+0.00 settings none: nothing; there  · told: 
+0.00 settings {"name":"a"}: a; there own {"name":"a"} · told: 
+    log 1000.000 ERROR own not read: DecodingError.dataCorrupted: Data was corrupted. Debug description: The given data was not valid JSON.. Underlying error: an error
+0.00 settings {: nothing; there own.unread { · told: Could not be read: the choice. It begins anew; the old state is kept.
+    log 1000.000 ERROR own not read: DecodingError.keyNotFound: Key 'name' not found in keyed decoding container. Debug description: No value associated with key CodingKeys(stringValue: "name", intValue: nil) ("name").
+0.00 settings {"count":1}: nothing; there own.unread {"count":1} · told: Could not be read: the choice. It begins anew; the old state is kept.
+0.00 a list: none, aside none: ; taken []; there  · told: 
+0.00 a list once more: none, aside none: ; taken []; there  · told: 
+0.00 a list: {"a":{"name":"A"},"b":{"name":"B","count":2}}, aside none: a A -1, b B 2; taken []; there own {"a":{"name":"A"},"b":{"count":2,"name":"B"}} · told: 
+0.00 a list once more: {"a":{"name":"A"},"b":{"name":"B","count":2}}, aside none: a A -1, b B 2; taken []; there own {"a":{"name":"A"},"b":{"count":2,"name":"B"}} · told: 
+    log 1000.000 ERROR own: b not read, put aside: DecodingError.keyNotFound: Key 'name' not found in keyed decoding container. Debug description: No value associated with key CodingKeys(stringValue: "name", intValue: nil) ("name").
+0.00 a list: {"a":{"name":"A"},"b":{"count":2}}, aside none: a A -1; taken []; there own {"a":{"name":"A"}}, own.unread {"b":{"count":2}} · told: Could not be read: 1 of 2 tempos. What is missing begins anew; the old state is kept.
+    log 1000.000 ERROR own: b not read, put aside: DecodingError.keyNotFound: Key 'name' not found in keyed decoding container. Debug description: No value associated with key CodingKeys(stringValue: "name", intValue: nil) ("name").
+0.00 a list once more: {"a":{"name":"A"},"b":{"count":2}}, aside none: a A -1; taken []; there own {"a":{"name":"A"}}, own.unread {"b":{"count":2}} · told: 
+    log 1000.000 ERROR own: b not read, put aside: DecodingError.typeMismatch: Expected value of type Dictionary<String, Any>. Debug description: Expected to decode Dictionary<String, Any> but found number instead.
+    log 1000.000 ERROR own: a not read, put aside: DecodingError.typeMismatch: Expected value of type String. Path: name. Debug description: Expected to decode String but found number instead.
+0.00 a list: {"a":{"name":3},"b":7,"old":"B 5"}, aside none: ; taken ["old B 5"]; there own {}, own.unread {"a":{"name":3},"b":7} · told: Could not be read: 2 of 3 tempos. What is missing begins anew; the old state is kept.
+    log 1000.000 ERROR own: a not read, put aside: DecodingError.typeMismatch: Expected value of type String. Path: name. Debug description: Expected to decode String but found number instead.
+    log 1000.000 ERROR own: b not read, put aside: DecodingError.typeMismatch: Expected value of type Dictionary<String, Any>. Debug description: Expected to decode Dictionary<String, Any> but found number instead.
+0.00 a list once more: {"a":{"name":3},"b":7,"old":"B 5"}, aside none: ; taken ["old B 5"]; there own {}, own.unread {"a":{"name":3},"b":7} · told: 
+    log 1000.000 ERROR own not read: it is no list
+0.00 a list: {, aside none: ; taken []; there own {}, own.unread { · told: Could not be read: tempos. It begins anew; the old state is kept.
+0.00 a list once more: {, aside none: ; taken []; there own {}, own.unread { · told: 
+    log 1000.000 ERROR own not read: it is no list
+0.00 a list: [1], aside none: ; taken []; there own {}, own.unread [1] · told: Could not be read: tempos. It begins anew; the old state is kept.
+0.00 a list once more: [1], aside none: ; taken []; there own {}, own.unread [1] · told: 
+    log 1000.000 ERROR own: c not read, put aside: DecodingError.keyNotFound: Key 'name' not found in keyed decoding container. Debug description: No value associated with key CodingKeys(stringValue: "name", intValue: nil) ("name").
+0.00 a list: {"a":{"name":"A"}}, aside {"b":{"name":"B"},"c":{"count":1}}: a A -1, b B -1; taken []; there own {"a":{"name":"A"},"b":{"name":"B"}}, own.unread {"c":{"count":1}} · told: 
+    log 1000.000 ERROR own: c not read, put aside: DecodingError.keyNotFound: Key 'name' not found in keyed decoding container. Debug description: No value associated with key CodingKeys(stringValue: "name", intValue: nil) ("name").
+0.00 a list once more: {"a":{"name":"A"}}, aside {"b":{"name":"B"},"c":{"count":1}}: a A -1, b B -1; taken []; there own {"a":{"name":"A"},"b":{"name":"B"}}, own.unread {"c":{"count":1}} · told: 
+0.00 a list: {"a":{"name":"new"}}, aside {"a":{"name":"aside"}}: a new -1; taken []; there own {"a":{"name":"new"}} · told: 
+0.00 a list once more: {"a":{"name":"new"}}, aside {"a":{"name":"aside"}}: a new -1; taken []; there own {"a":{"name":"new"}} · told: 
+    log 1000.000 ERROR own: a not read, put aside: DecodingError.keyNotFound: Key 'name' not found in keyed decoding container. Debug description: No value associated with key CodingKeys(stringValue: "name", intValue: nil) ("name").
+0.00 a list: {"a":{"count":9}}, aside {"a":{"name":"aside"}}: a aside -1; taken []; there own {"a":{"name":"aside"}}, own.unread {"a":{"count":9}} · told: Could not be read: 1 of 1 tempos. What is missing begins anew; the old state is kept.
+    log 1000.000 ERROR own: a not read, put aside: DecodingError.keyNotFound: Key 'name' not found in keyed decoding container. Debug description: No value associated with key CodingKeys(stringValue: "name", intValue: nil) ("name").
+0.00 a list once more: {"a":{"count":9}}, aside {"a":{"name":"aside"}}: a aside -1; taken []; there own {"a":{"name":"aside"}} · told: 
+0.00 a list: none, aside {"b":{"name":"B"}}: b B -1; taken []; there own {"b":{"name":"B"}} · told: 
+0.00 a list once more: none, aside {"b":{"name":"B"}}: b B -1; taken []; there own {"b":{"name":"B"}} · told: 
+    log 1000.000 ERROR own: b not read, put aside: DecodingError.keyNotFound: Key 'name' not found in keyed decoding container. Debug description: No value associated with key CodingKeys(stringValue: "name", intValue: nil) ("name").
+0.00 a list: none, aside {"b":{"count":1},"old":"C 6"}: ; taken ["old C 6"]; there own {}, own.unread {"b":{"count":1}} · told: 
+    log 1000.000 ERROR own: b not read, put aside: DecodingError.keyNotFound: Key 'name' not found in keyed decoding container. Debug description: No value associated with key CodingKeys(stringValue: "name", intValue: nil) ("name").
+0.00 a list once more: none, aside {"b":{"count":1},"old":"C 6"}: ; taken ["old C 6"]; there own {}, own.unread {"b":{"count":1}} · told: 
+    log 1000.000 ERROR own not read: it is no list
+0.00 a list: {"a":{"name":"A"}}, aside x: a A -1; taken []; there own {"a":{"name":"A"}}, own.unread x · told: Could not be read: tempos. It begins anew; the old state is kept.
+0.00 a list once more: {"a":{"name":"A"}}, aside x: a A -1; taken []; there own {"a":{"name":"A"}}, own.unread x · told: 
+    log 1000.000 ERROR own not read: it is no list
+0.00 a list: x, aside {"b":{"name":"B"}}: b B -1; taken []; there own {"b":{"name":"B"}}, own.unread x · told: Could not be read: tempos. It begins anew; the old state is kept.
+0.00 a list once more: x, aside {"b":{"name":"B"}}: b B -1; taken []; there own {"b":{"name":"B"}}, own.unread x · told: 
+    log 1000.000 ERROR own not read: it is no list
+    log 1000.000 ERROR own not read: it is no list
+0.00 a list: x, aside x: ; taken []; there own {}, own.unread x · told: Could not be read: tempos. It begins anew; the old state is kept. | Could not be read: tempos. It begins anew; the old state is kept.
+0.00 a list once more: x, aside x: ; taken []; there own {}, own.unread x · told: 
+0.00 a list: {}, aside none: ; taken []; there own {} · told: 
+0.00 a list once more: {}, aside none: ; taken []; there own {} · told: 
+0.00 set: own {"a":{"count":1,"name":"A"}} · told: 
+    log 1000.000 ERROR own not written, the old value stays: EncodingError.invalidValue: nan (Double). Path: a. Debug description: Unable to encode Double.nan directly in JSON.
+0.00 no number: own {"a":{"count":1,"name":"A"}} · told: 

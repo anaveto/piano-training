@@ -102,7 +102,7 @@
 0.00   Am: Optional("Play B Locrian scale, up to the octave") → B C D E F G A B | B3 C4 D4 E4 F4 G4 A4 B4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
 0.00   A♯m: Optional("Play B♯ Locrian scale, up to the octave") → B♯ C♯ D♯ E♯ F♯ G♯ A♯ B♯ | B♯3 C♯4 D♯4 E♯4 F♯4 G♯4 A♯4 B♯4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
 0.00 scale:minorBlues: Minor blues scale, 15 keys from A♭m to A♯m
-  The minor pentatonic scale and ♯4, the blue note. From C: C E♭ F F♯ G B♭ C.
+  The minor pentatonic scale and ♯4, also written ♭5: a blue note. Many books call ♭3 and ♭7 blue notes, too. From C: C E♭ F F♯ G B♭ C.
 0.00   A♭m: Optional("Play A♭ minor blues, up to the octave") → A♭ C♭ D♭ D E♭ G♭ A♭ | A♭4 C♭5 D♭5 D5 E♭5 G♭5 A♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
 0.00   Am: Optional("Play A minor blues, up to the octave") → A C D D♯ E G A | A3 C4 D4 D♯4 E4 G4 A4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
 0.00   A♯m: Optional("Play A♯ minor blues, up to the octave") → A♯ C♯ D♯ D𝄪 E♯ G♯ A♯ | A♯3 C♯4 D♯4 D𝄪4 E♯4 G♯4 A♯4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
@@ -146,7 +146,7 @@
 0.00   C♯m: Optional("Play C♯ minor 6 pentatonic, up to the octave") → C♯ E F♯ G♯ A♯ C♯ | C♯4 E4 F♯4 G♯4 A♯4 C♯5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
 0.00   A♯m: Optional("Play A♯ minor 6 pentatonic, up to the octave") → A♯ C♯ D♯ E♯ F𝄪 A♯ | A♯3 C♯4 D♯4 E♯4 F𝄪4 A♯4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
 0.00 scale:hirajoshi: Hirajoshi scale, 15 keys from A♭m to A♯m
-  Five notes: 1 2 ♭3 5 ♭6, counted along the major scale. From C: C D E♭ G A♭ C.
+  Five notes of a Japanese tuning: 1 2 ♭3 5 ♭6. Some books begin the same notes elsewhere under this name. From C: C D E♭ G A♭ C.
 0.00   A♭m: Optional("Play A♭ Hirajoshi, up to the octave") → A♭ B♭ C♭ E♭ F♭ A♭ | A♭4 B♭4 C♭5 E♭5 F♭5 A♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
 0.00   Fm: Optional("Play F Hirajoshi, up to the octave") → F G A♭ C D♭ F | F4 G4 A♭4 C5 D♭5 F5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
 0.00   Am: Optional("Play A Hirajoshi, up to the octave") → A B C E F A | A3 B3 C4 E4 F4 A4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count

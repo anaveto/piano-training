@@ -107,8 +107,8 @@
   48 28-32
   36 28-29
   77 29-32
-0.00 hand 0: 34 lines 1f2e90955dc18b5a
-0.00 hand 1: 15 lines 53d4e4ee8b800ffd
+0.00 hand 0: 34 lines e042c3d183509edc
+0.00 hand 1: 15 lines 4960397ebb34e1ce
 0.00 bars 2 and 1
   79 0-1.2
   52 0-0.6

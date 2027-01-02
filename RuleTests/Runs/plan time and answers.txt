@@ -72,99 +72,99 @@
 0.00   numbered true, false
 0.00   Right by day, No answers yet, ; ; tapped m
 0.00   numbered true, false
-0.00 read again: notes 5 in 1 days, byEar 2 in 1 days, chords 90 in 30 days, harmony 0 in 0 days, leads 0 in 0 days, theory 84 in 28 days, keys 270 in 27 days, transposing 0 in 0 days, rhythm 270 in 27 days, technique 0 in 0 days, passages 0 in 0 days, solo 300 in 30 days; 43 days, targets 600 - - - - 120 600 - 1800 - - -
+0.00 read again: notes 5 in 1 days, byEar 2 in 1 days, shift 0 in 0 days, chords 90 in 30 days, harmony 0 in 0 days, leads 0 in 0 days, theory 84 in 28 days, keys 270 in 27 days, transposing 0 in 0 days, rhythm 270 in 27 days, technique 0 in 0 days, fingers 0 in 0 days, passages 0 in 0 days, solo 300 in 30 days, spare 0 in 0 days, mistakes 0 in 0 days, others 0 in 0 days, performing 0 in 0 days, rapid 0 in 0 days; 43 days, targets 600 - - - - - 120 600 - 1800 - - - - - - - - -
 0.00 words 0 min, < 1 min, < 1 min, 1 min, 1 min, 59 min, 1 h, 1 h 1 min, 2 h, 2 h 1 min, 25 h; days 2026-03-02, none, none, 2026-12-31
-0.00 file C76960A3/statistics/2026-01-05.json
+0.00 file /statistics/2026-01-05.json
   {"byEar chord:m:0":{"count":4,"points":3},"byEar melody:1":{"count":2,"points":1},"notes chord:m:0":{"count":1,"points":1}}
-0.00 file C76960A3/statistics/2026-01-06.json.unread-1797768000
+0.00 file /statistics/2026-01-06.json.unread-1797768000
   {
-0.00 file C76960A3/statistics/2026-11-06.json
+0.00 file /statistics/2026-11-06.json
   {"chords 0:":{"count":2,"points":1},"chords none:1":{"count":1,"points":0},"solo I-V:tones:7":{"count":10,"points":0.5},"theory above:u4":{"count":2,"points":1},"theory none:1":{"count":1,"points":0}}
-0.00 file C76960A3/statistics/2026-11-07.json
+0.00 file /statistics/2026-11-07.json
   {"chords 9:m7":{"count":2,"points":2},"chords none:1":{"count":1,"points":0},"keys 6":{"count":10,"points":1.5},"rhythm triplets:2":{"count":10,"points":1.5},"solo I-V:tones:7":{"count":10,"points":1.5}}
-0.00 file C76960A3/statistics/2026-11-08.json
+0.00 file /statistics/2026-11-08.json
   {"keys 7":{"count":10,"points":2.5},"rhythm triplets:2":{"count":10,"points":2.5},"theory none:1":{"count":1,"points":0},"theory numeral:major:V7":{"count":2,"points":2}}
-0.00 file C76960A3/statistics/2026-11-09.json
+0.00 file /statistics/2026-11-09.json
   {"chords 0:":{"count":2,"points":2},"chords none:1":{"count":1,"points":0},"solo I-V:tones:7":{"count":10,"points":3.5},"theory above:u4":{"count":2,"points":2},"theory none:1":{"count":1,"points":0}}
-0.00 file C76960A3/statistics/2026-11-12.json
+0.00 file /statistics/2026-11-12.json
   {"chords 0:":{"count":2,"points":2},"chords none:1":{"count":1,"points":0},"solo I-V:tones:7":{"count":10,"points":6.5},"theory above:u4":{"count":2,"points":2},"theory none:1":{"count":1,"points":0}}
-0.00 file C76960A3/statistics/2026-11-13.json
+0.00 file /statistics/2026-11-13.json
   {"chords 9:m7":{"count":2,"points":2},"chords none:1":{"count":1,"points":0},"keys 7":{"count":10,"points":7.5},"rhythm triplets:2":{"count":10,"points":7.5},"solo I-V:tones:7":{"count":10,"points":7.5}}
-0.00 file C76960A3/statistics/2026-11-14.json
+0.00 file /statistics/2026-11-14.json
   {"keys 8":{"count":10,"points":8.5},"rhythm triplets:2":{"count":10,"points":8.5},"theory none:1":{"count":1,"points":0},"theory numeral:major:V7":{"count":2,"points":1}}
-0.00 file C76960A3/statistics/2026-11-15.json
+0.00 file /statistics/2026-11-15.json
   {"chords 0:":{"count":2,"points":2},"chords none:1":{"count":1,"points":0},"solo I-V:tones:7":{"count":10,"points":0.5},"theory above:u4":{"count":2,"points":2},"theory none:1":{"count":1,"points":0}}
-0.00 file C76960A3/statistics/2026-11-16.json
+0.00 file /statistics/2026-11-16.json
   {"chords 9:m7":{"count":2,"points":2},"chords none:1":{"count":1,"points":0},"keys 5":{"count":10,"points":1.5},"rhythm triplets:2":{"count":10,"points":1.5},"solo I-V:tones:7":{"count":10,"points":1.5}}
-0.00 file C76960A3/statistics/2026-11-17.json
+0.00 file /statistics/2026-11-17.json
   {"keys 6":{"count":10,"points":2.5},"rhythm triplets:2":{"count":10,"points":2.5},"theory none:1":{"count":1,"points":0},"theory numeral:major:V7":{"count":2,"points":2}}
-0.00 file C76960A3/statistics/2026-11-18.json
+0.00 file /statistics/2026-11-18.json
   {"chords 0:":{"count":2,"points":1},"chords none:1":{"count":1,"points":0},"solo I-V:tones:7":{"count":10,"points":3.5},"theory above:u4":{"count":2,"points":1},"theory none:1":{"count":1,"points":0}}
-0.00 file C76960A3/statistics/2026-11-19.json
+0.00 file /statistics/2026-11-19.json
   {"chords 9:m7":{"count":2,"points":2},"chords none:1":{"count":1,"points":0},"keys 8":{"count":10,"points":4.5},"rhythm triplets:2":{"count":10,"points":4.5},"solo I-V:tones:7":{"count":10,"points":4.5}}
-0.00 file C76960A3/statistics/2026-11-20.json
+0.00 file /statistics/2026-11-20.json
   {"keys 9":{"count":10,"points":5.5},"rhythm triplets:2":{"count":10,"points":5.5},"theory none:1":{"count":1,"points":0},"theory numeral:major:V7":{"count":2,"points":2}}
-0.00 file C76960A3/statistics/2026-11-21.json
+0.00 file /statistics/2026-11-21.json
   {"chords 0:":{"count":2,"points":2},"chords none:1":{"count":1,"points":0},"solo I-V:tones:7":{"count":10,"points":6.5},"theory above:u4":{"count":2,"points":2},"theory none:1":{"count":1,"points":0}}
-0.00 file C76960A3/statistics/2026-11-22.json
+0.00 file /statistics/2026-11-22.json
   {"chords 9:m7":{"count":2,"points":1},"chords none:1":{"count":1,"points":0},"keys 6":{"count":10,"points":7.5},"rhythm triplets:2":{"count":10,"points":7.5},"solo I-V:tones:7":{"count":10,"points":7.5}}
-0.00 file C76960A3/statistics/2026-11-24.json
+0.00 file /statistics/2026-11-24.json
   {"chords 0:":{"count":2,"points":2},"chords none:1":{"count":1,"points":0},"solo I-V:tones:7":{"count":10,"points":0.5},"theory above:u4":{"count":2,"points":2},"theory none:1":{"count":1,"points":0}}
-0.00 file C76960A3/statistics/2026-11-25.json
+0.00 file /statistics/2026-11-25.json
   {"chords 9:m7":{"count":2,"points":2},"chords none:1":{"count":1,"points":0},"keys 9":{"count":10,"points":1.5},"rhythm triplets:2":{"count":10,"points":1.5},"solo I-V:tones:7":{"count":10,"points":1.5}}
-0.00 file C76960A3/statistics/2026-11-26.json
+0.00 file /statistics/2026-11-26.json
   {"keys 5":{"count":10,"points":2.5},"rhythm triplets:2":{"count":10,"points":2.5},"theory none:1":{"count":1,"points":0},"theory numeral:major:V7":{"count":2,"points":1}}
-0.00 file C76960A3/statistics/2026-11-27.json
+0.00 file /statistics/2026-11-27.json
   {"chords 0:":{"count":2,"points":2},"chords none:1":{"count":1,"points":0},"solo I-V:tones:7":{"count":10,"points":3.5},"theory above:u4":{"count":2,"points":2},"theory none:1":{"count":1,"points":0}}
-0.00 file C76960A3/statistics/2026-11-28.json
+0.00 file /statistics/2026-11-28.json
   {"chords 9:m7":{"count":2,"points":2},"chords none:1":{"count":1,"points":0},"keys 7":{"count":10,"points":4.5},"rhythm triplets:2":{"count":10,"points":4.5},"solo I-V:tones:7":{"count":10,"points":4.5}}
-0.00 file C76960A3/statistics/2026-11-29.json
+0.00 file /statistics/2026-11-29.json
   {"keys 8":{"count":10,"points":5.5},"rhythm triplets:2":{"count":10,"points":5.5},"theory none:1":{"count":1,"points":0},"theory numeral:major:V7":{"count":2,"points":2}}
-0.00 file C76960A3/statistics/2026-11-30.json
+0.00 file /statistics/2026-11-30.json
   {"chords 0:":{"count":2,"points":1},"chords none:1":{"count":1,"points":0},"solo I-V:tones:7":{"count":10,"points":6.5},"theory above:u4":{"count":2,"points":1},"theory none:1":{"count":1,"points":0}}
-0.00 file C76960A3/statistics/2026-12-01.json
+0.00 file /statistics/2026-12-01.json
   {"chords 9:m7":{"count":2,"points":2},"chords none:1":{"count":1,"points":0},"keys 5":{"count":10,"points":7.5},"rhythm triplets:2":{"count":10,"points":7.5},"solo I-V:tones:7":{"count":10,"points":7.5}}
-0.00 file C76960A3/statistics/2026-12-02.json
+0.00 file /statistics/2026-12-02.json
   {"keys 6":{"count":10,"points":8.5},"rhythm triplets:2":{"count":10,"points":8.5},"theory none:1":{"count":1,"points":0},"theory numeral:major:V7":{"count":2,"points":2}}
-0.00 file C76960A3/statistics/2026-12-03.json
+0.00 file /statistics/2026-12-03.json
   {"chords 0:":{"count":2,"points":2},"chords none:1":{"count":1,"points":0},"solo I-V:tones:7":{"count":10,"points":0.5},"theory above:u4":{"count":2,"points":2},"theory none:1":{"count":1,"points":0}}
-0.00 file C76960A3/statistics/2026-12-04.json
+0.00 file /statistics/2026-12-04.json
   {"chords 9:m7":{"count":2,"points":1},"chords none:1":{"count":1,"points":0},"keys 8":{"count":10,"points":1.5},"rhythm triplets:2":{"count":10,"points":1.5},"solo I-V:tones:7":{"count":10,"points":1.5}}
-0.00 file C76960A3/statistics/2026-12-05.json
+0.00 file /statistics/2026-12-05.json
   {"keys 9":{"count":10,"points":2.5},"rhythm triplets:2":{"count":10,"points":2.5},"theory none:1":{"count":1,"points":0},"theory numeral:major:V7":{"count":2,"points":2}}
-0.00 file C76960A3/statistics/2026-12-06.json
+0.00 file /statistics/2026-12-06.json
   {"chords 0:":{"count":2,"points":2},"chords none:1":{"count":1,"points":0},"solo I-V:tones:7":{"count":10,"points":3.5},"theory above:u4":{"count":2,"points":2},"theory none:1":{"count":1,"points":0}}
-0.00 file C76960A3/statistics/2026-12-07.json
+0.00 file /statistics/2026-12-07.json
   {"chords 9:m7":{"count":2,"points":2},"chords none:1":{"count":1,"points":0},"keys 6":{"count":10,"points":4.5},"rhythm triplets:2":{"count":10,"points":4.5},"solo I-V:tones:7":{"count":10,"points":4.5}}
-0.00 file C76960A3/statistics/2026-12-08.json
+0.00 file /statistics/2026-12-08.json
   {"keys 7":{"count":10,"points":5.5},"rhythm triplets:2":{"count":10,"points":5.5},"theory none:1":{"count":1,"points":0},"theory numeral:major:V7":{"count":2,"points":1}}
-0.00 file C76960A3/statistics/2026-12-09.json
+0.00 file /statistics/2026-12-09.json
   {"chords 0:":{"count":2,"points":2},"chords none:1":{"count":1,"points":0},"solo I-V:tones:7":{"count":10,"points":6.5},"theory above:u4":{"count":2,"points":2},"theory none:1":{"count":1,"points":0}}
-0.00 file C76960A3/statistics/2026-12-10.json
+0.00 file /statistics/2026-12-10.json
   {"chords 9:m7":{"count":2,"points":2},"chords none:1":{"count":1,"points":0},"keys 9":{"count":10,"points":7.5},"rhythm triplets:2":{"count":10,"points":7.5},"solo I-V:tones:7":{"count":10,"points":7.5}}
-0.00 file C76960A3/statistics/2026-12-11.json
+0.00 file /statistics/2026-12-11.json
   {"keys 5":{"count":10,"points":8.5},"rhythm triplets:2":{"count":10,"points":8.5},"theory none:1":{"count":1,"points":0},"theory numeral:major:V7":{"count":2,"points":2}}
-0.00 file C76960A3/statistics/2026-12-12.json
+0.00 file /statistics/2026-12-12.json
   {"chords 0:":{"count":2,"points":1},"chords none:1":{"count":1,"points":0},"solo I-V:tones:7":{"count":10,"points":0.5},"theory above:u4":{"count":2,"points":1},"theory none:1":{"count":1,"points":0}}
-0.00 file C76960A3/statistics/2026-12-13.json
+0.00 file /statistics/2026-12-13.json
   {"chords 9:m7":{"count":2,"points":2},"chords none:1":{"count":1,"points":0},"keys 7":{"count":10,"points":1.5},"rhythm triplets:2":{"count":10,"points":1.5},"solo I-V:tones:7":{"count":10,"points":1.5}}
-0.00 file C76960A3/statistics/2026-12-14.json
+0.00 file /statistics/2026-12-14.json
   {"keys 8":{"count":10,"points":2.5},"rhythm triplets:2":{"count":10,"points":2.5},"theory none:1":{"count":1,"points":0},"theory numeral:major:V7":{"count":2,"points":2}}
-0.00 file C76960A3/statistics/2026-12-15.json
+0.00 file /statistics/2026-12-15.json
   {"chords 0:":{"count":2,"points":2},"chords none:1":{"count":1,"points":0},"solo I-V:tones:7":{"count":10,"points":3.5},"theory above:u4":{"count":2,"points":2},"theory none:1":{"count":1,"points":0}}
-0.00 file C76960A3/statistics/2026-12-16.json
+0.00 file /statistics/2026-12-16.json
   {"chords 9:m7":{"count":2,"points":1},"chords none:1":{"count":1,"points":0},"keys 5":{"count":10,"points":4.5},"rhythm triplets:2":{"count":10,"points":4.5},"solo I-V:tones:7":{"count":10,"points":4.5}}
-0.00 file C76960A3/statistics/2026-12-17.json
+0.00 file /statistics/2026-12-17.json
   {"keys 6":{"count":10,"points":5.5},"rhythm triplets:2":{"count":10,"points":5.5},"theory none:1":{"count":1,"points":0},"theory numeral:major:V7":{"count":2,"points":2}}
-0.00 file C76960A3/statistics/2026-12-18.json
+0.00 file /statistics/2026-12-18.json
   {"chords 0:":{"count":2,"points":2},"chords none:1":{"count":1,"points":0},"solo I-V:tones:7":{"count":10,"points":6.5},"theory above:u4":{"count":2,"points":2},"theory none:1":{"count":1,"points":0}}
-0.00 file C76960A3/statistics/2026-12-19.json
+0.00 file /statistics/2026-12-19.json
   {"chords 9:m7":{"count":2,"points":2},"chords none:1":{"count":1,"points":0},"keys 8":{"count":10,"points":7.5},"rhythm triplets:2":{"count":10,"points":7.5},"solo I-V:tones:7":{"count":10,"points":7.5}}
-0.00 file C76960A3/statistics/2026-12-20.json
+0.00 file /statistics/2026-12-20.json
   {"chords 2:m":{"count":2,"points":1},"chords none:1":{"count":1,"points":0},"keys 9":{"count":10,"points":8.5},"rhythm triplets:2":{"count":10,"points":8.5},"solo I-V:tones:7":{"count":10,"points":8.5},"theory none:1":{"count":1,"points":0},"theory numeral:major:V7":{"count":2,"points":1}}
-0.00 file C76960A3/statistics/readme.txt
+0.00 file /statistics/readme.txt
   none
-0.00 file C76960A3/times.json
+0.00 file /times.json
   {"2026-11-06":{"chords":173,"solo":498,"theory":276},"2026-11-07":{"chords":198,"keys":104,"rhythm":412,"solo":519},"2026-11-08":{"keys":150,"rhythm":446,"theory":343},"2026-11-09":{"chords":299,"solo":607,"theory":393},"2026-11-12":{"chords":425,"solo":746,"theory":553},"2026-11-13":{"chords":463,"keys":377,"rhythm":673,"solo":767},"2026-11-14":{"keys":423,"rhythm":748,"theory":620},"2026-11-15":{"chords":589,"solo":885,"theory":675},"2026-11-16":{"chords":627,"keys":520,"rhythm":824,"solo":952},"2026-11-17":{"keys":558,"rhythm":866,"theory":780},"2026-11-18":{"chords":690,"solo":106,"theory":797},"2026-11-19":{"chords":753,"keys":650,"rhythm":87,"solo":173},"2026-11-20":{"keys":688,"rhythm":121,"theory":902},"2026-11-21":{"chords":854,"solo":291,"theory":957},"2026-11-22":{"chords":879,"keys":785,"rhythm":205,"solo":312},"2026-11-24":{"chords":92,"solo":400,"theory":186},"2026-11-25":{"chords":155,"keys":915,"rhythm":348,"solo":451},"2026-11-26":{"keys":86,"rhythm":390,"theory":296},"2026-11-27":{"chords":218,"solo":539,"theory":346},"2026-11-28":{"chords":256,"keys":170,"rhythm":466,"solo":560},"2026-11-29":{"keys":216,"rhythm":541,"theory":413},"2026-11-30":{"chords":382,"solo":678,"theory":468},"2026-12-01":{"chords":420,"keys":313,"rhythm":617,"solo":745},"2026-12-02":{"keys":351,"rhythm":659,"theory":573},"2026-12-03":{"chords":483,"solo":787,"theory":590},"2026-12-04":{"chords":546,"keys":443,"rhythm":768,"solo":854},"2026-12-05":{"keys":481,"rhythm":802,"theory":695},"2026-12-06":{"chords":647,"solo":972,"theory":750},"2026-12-07":{"chords":641,"keys":547,"rhythm":855,"solo":74},"2026-12-08":{"keys":592,"rhythm":888,"theory":785},"2026-12-09":{"chords":740,"solo":160,"theory":834},"2026-12-10":{"chords":802,"keys":674,"rhythm":107,"solo":210},"2026-12-11":{"keys":732,"rhythm":148,"theory":942},"2026-12-12":{"chords":863,"solo":296,"theory":103},"2026-12-13":{"chords":900,"keys":814,"rhythm":222,"solo":316},"2026-12-14":{"keys":859,"rhythm":296,"theory":168},"2026-12-15":{"chords":136,"solo":432,"theory":222},"2026-12-16":{"chords":173,"keys":66,"rhythm":370,"solo":498},"2026-12-17":{"keys":104,"rhythm":412,"theory":326},"2026-12-18":{"chords":236,"solo":540,"theory":343},"2026-12-19":{"chords":299,"keys":196,"rhythm":521,"solo":607},"2026-12-20":{"chords":362,"keys":234,"rhythm":555,"solo":658,"theory":448}}
 kept targets: {
     chords = 0;

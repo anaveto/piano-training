@@ -23,7 +23,6 @@
 0.00 “”: read -, compared as , written , edition -
 0.00 “9791234567896”: read 9791234567896, compared as 9791234567896, written ISBN 979-1234567896, edition -
 0.00 “9780000000002”: read 9780000000002, compared as 9780000000002, written ISBN 978-0000000002, edition -
-    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
 0.00 “nocturnes”: K-1003 “Nocturnes” , K-1001 “Nocturnes” HN 185, K-1002 “Nocturnes and Ballades” HN 1850 | at most two: K-1003 K-1001 | by its number -
 0.00     and as the page shows it: Nocturnes · Friedrich Veldmann · Hal Leonard, Nocturnes · Friedrich Veldmann · North Press · HN 185, Nocturnes and Ballades · Friedrich Veldmann · North Press · HN 1850
 0.00 “noct veld”: K-1003 “Nocturnes” , K-1001 “Nocturnes” HN 185, K-1002 “Nocturnes and Ballades” HN 1850 | at most two: K-1003 K-1001 | by its number -
@@ -57,6 +56,7 @@
 0.00 “NP 12”: K-1004 “Preludes” NP 12, K-1005 “Pieces 12” NP 12 | at most two: K-1004 K-1005 | by its number -
 0.00     and as the page shows it: Preludes · Anna Corvin · North Press · NP 12, Pieces 12 · Anna Corvin · North Press · NP 12
 0.00 “garden polka”:  | at most two:  | by its number -
+    log 1000.000 a new table of 11 books: 0 of mine renewed [], 0 given []
     log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1009 "(null)"
     log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1009 "(null)"
 0.00     and as the page shows it: 

@@ -15,16 +15,16 @@
 0.00 theory “maj”: Major scale, Major third below, Major third above, Major sixth above, Major sixth below, Major seventh below
 0.00 theory “zz”: 
 0.00 theory “D”: D5 on the treble staff, D3 on the bass staff, D4 on the treble staff, D4 in the bass clef, D2 in the bass clef, Diminished fifth above
-0.00 put: 3 of 731
+0.00 put: 3 of 556
 0.00 moved: name:D name:B name:F name:A name:G name:E name:C above:d2
-0.00 all of them 731
+0.00 all of them 556
 0.00 notes “Bb7”: 
 0.00 notes “c#m”: 
 0.00 notes “B♭ 7”: 
 0.00 notes “key”: 
-0.00 notes “maj”: Major third up, Major chord, Major third down, Major chord, first inversion, Major sixth up, Major scale
+0.00 notes “maj”: Major chord, Major third up, Major chord, first inversion, Major sixth up, Major third down, Major scale
 0.00 notes “zz”: 
-0.00 notes “D”: D4, D♯4, D3, D♯3, D5, D♯5
-0.00 put: 3 of 342
-0.00 moved: 60 side:4 62 side:12 64 side:7 67 side:2
-0.00 all of them 342
+0.00 notes “D”: D4, D♯4, D5, D3, D♯3, Diminished chord
+0.00 put: 3 of 378
+0.00 moved: 60 side:4 65 side:12 64 side:7 67 side:2
+0.00 all of them 378

@@ -11,7 +11,7 @@
 0.00   32nd<<< 32nd==> 16th=> eighth>
 0.00   16th<<[ 16th== 16th== 16th== 16th>>]
 0.00   quarter
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 1/4", "480 1/4", "960 1/4", "1440 1/4", "1920 1/4", "2400 1/4", "2880 1/4", "3360 1/4", "3840 1/4", "4320 1/4", "4800 1/4", "5280 1/4"], missing [], 56 lines 2af750e710f4f339
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 1/4", "480 1/4", "960 1/4", "1440 1/4", "1920 1/4", "2400 1/4", "2880 1/4", "3360 1/4", "3850 1/4", "4330 1/4", "4810 1/4", "5290 1/4"], missing [], 56 lines 2af750e710f4f339
 0.00 2/4 , counted ["2/4", "2/4", "2/4", "2/4", "2/4", "2/4", "2/4", "2/4", "2/4", "2/4", "2/4", "2/4"], beat 480
 0.00   eighth< eighth= eighth= eighth>
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>>
@@ -25,7 +25,7 @@
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth>
 0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th==] 64th.==<< 64th>>>>
 0.00   quarter eighth< eighth>
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 2/4", "960 2/4", "1920 2/4", "2880 2/4", "3840 2/4", "4800 2/4", "5760 2/4", "6720 2/4", "7680 2/4", "8640 2/4", "9600 2/4", "10560 2/4"], missing [], 89 lines 8bfcecfce7a6bc2c
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 2/4", "960 2/4", "1920 2/4", "2880 2/4", "3840 2/4", "4800 2/4", "5760 2/4", "6720 2/4", "7680 2/4", "8640 2/4", "9600 2/4", "10587 2/4"], missing [], 89 lines 8bfcecfce7a6bc2c
 0.00 2/4  after 240, counted ["2/4", "2/4", "2/4", "2/4", "2/4", "2/4", "2/4", "2/4", "2/4", "2/4", "2/4", "2/4"], beat 480
 0.00   eighth
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>>
@@ -39,7 +39,7 @@
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth>
 0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th==] 64th.==<< 64th>>>>
 0.00   quarter eighth< eighth>
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 2/4", "240 2/4", "1200 2/4", "2160 2/4", "3120 2/4", "4080 2/4", "5040 2/4", "6000 2/4", "6960 2/4", "7920 2/4", "8880 2/4", "9840 2/4"], missing [], 86 lines b73d31382a02cdb5
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 2/4", "240 2/4", "1200 2/4", "2160 2/4", "3120 2/4", "4080 2/4", "5040 2/4", "6000 2/4", "6960 2/4", "7920 2/4", "8880 2/4", "9867 2/4"], missing [], 86 lines b73d31382a02cdb5
 0.00 2/4  after 840, counted ["2/4", "2/4", "2/4", "2/4", "2/4", "2/4", "2/4", "2/4", "2/4", "2/4", "2/4", "2/4"], beat 480
 0.00   eighth< eighth> eighth< 16th>_
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>>
@@ -53,7 +53,7 @@
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth>
 0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th==] 64th.==<< 64th>>>>
 0.00   quarter eighth< eighth>
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 2/4", "840 2/4", "1800 2/4", "2760 2/4", "3720 2/4", "4680 2/4", "5640 2/4", "6600 2/4", "7560 2/4", "8520 2/4", "9480 2/4", "10440 2/4"], missing [], 89 lines e7d5ff1d6c12c234
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 2/4", "840 2/4", "1800 2/4", "2760 2/4", "3720 2/4", "4680 2/4", "5640 2/4", "6600 2/4", "7560 2/4", "8520 2/4", "9480 2/4", "10467 2/4"], missing [], 89 lines e7d5ff1d6c12c234
 0.00 3/4 , counted ["3/4", "3/4", "3/4", "3/4", "3/4", "3/4", "3/4", "3/4", "3/4", "3/4", "3/4", "3/4"], beat 480
 0.00   eighth< eighth> eighth< eighth> eighth< eighth>
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>>
@@ -65,9 +65,9 @@
 0.00   eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[] 32nd=<< 64th>>>_
 0.00   quarter. eighth quarter
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth>
-0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth
+0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth
 0.00   quarter eighth< eighth> eighth< eighth>
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 3/4", "1440 3/4", "2880 3/4", "4320 3/4", "5760 3/4", "7200 3/4", "8640 3/4", "10080 3/4", "11520 3/4", "12960 3/4", "14400 3/4", "15840 3/4"], missing [], 122 lines cd45586b955145b5
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 3/4", "1440 3/4", "2880 3/4", "4320 3/4", "5760 3/4", "7200 3/4", "8640 3/4", "10080 3/4", "11530 3/4", "12970 3/4", "14410 3/4", "15850 3/4"], missing [], 122 lines 9e3795e687f66426
 0.00 4/4 , counted ["4/4", "4/4", "4/4", "4/4", "4/4", "4/4", "4/4", "4/4", "4/4", "4/4", "4/4", "4/4"], beat 480
 0.00   eighth< eighth= eighth= eighth> eighth< eighth= eighth= eighth>
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>>
@@ -79,9 +79,9 @@
 0.00   eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth
 0.00   quarter. eighth quarter. eighth
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth>
-0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth 16th<<[ 16th== 16th== 16th== 16th>>]
+0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth 16th<<[ 16th== 16th== 16th== 16th>>]
 0.00   quarter eighth< eighth> eighth quarter eighth
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 4/4", "1920 4/4", "3840 4/4", "5760 4/4", "7680 4/4", "9600 4/4", "11520 4/4", "13440 4/4", "15360 4/4", "17280 4/4", "19200 4/4", "21120 4/4"], missing [], 154 lines f708c85f15ede86d
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 4/4", "1920 4/4", "3840 4/4", "5760 4/4", "7680 4/4", "9600 4/4", "11520 4/4", "13440 4/4", "15360 4/4", "17280 4/4", "19200 4/4", "21120 4/4"], missing [], 154 lines 28320c5bc190c8a1
 0.00 5/4 , counted ["5/4", "5/4", "5/4", "5/4", "5/4", "5/4", "5/4", "5/4", "5/4", "5/4", "5/4", "5/4"], beat 480
 0.00   eighth< eighth> eighth< eighth> eighth< eighth> eighth< eighth> eighth< eighth>
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>>
@@ -93,9 +93,9 @@
 0.00   eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[] 32nd=<< 64th>>>_
 0.00   quarter. eighth quarter. eighth quarter
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth>
-0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th==] 64th.==<< 64th>>>>
+0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th==] 64th.==<< 64th>>>>
 0.00   quarter eighth< eighth> eighth quarter eighth eighth< eighth>
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 5/4", "2400 5/4", "4800 5/4", "7200 5/4", "9600 5/4", "12000 5/4", "14400 5/4", "16800 5/4", "19200 5/4", "21600 5/4", "24000 5/4", "26400 5/4"], missing [], 190 lines 8c1f517b5d19862
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 5/4", "2400 5/4", "4800 5/4", "7200 5/4", "9600 5/4", "12000 5/4", "14400 5/4", "16800 5/4", "19210 5/4", "21610 5/4", "24010 5/4", "26437 5/4"], missing [], 190 lines 2290088860b5cc4b
 0.00 5/4  after 240, counted ["5/4", "5/4", "5/4", "5/4", "5/4", "5/4", "5/4", "5/4", "5/4", "5/4", "5/4", "5/4"], beat 480
 0.00   eighth
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>>
@@ -107,9 +107,9 @@
 0.00   eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[] 32nd=<< 64th>>>_
 0.00   quarter. eighth quarter. eighth quarter
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth>
-0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th==] 64th.==<< 64th>>>>
+0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th==] 64th.==<< 64th>>>>
 0.00   quarter eighth< eighth> eighth quarter eighth eighth< eighth>
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 5/4", "240 5/4", "2640 5/4", "5040 5/4", "7440 5/4", "9840 5/4", "12240 5/4", "14640 5/4", "17040 5/4", "19440 5/4", "21840 5/4", "24240 5/4"], missing [], 181 lines d1a8d739344116cd
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 5/4", "240 5/4", "2640 5/4", "5040 5/4", "7440 5/4", "9840 5/4", "12240 5/4", "14640 5/4", "17050 5/4", "19450 5/4", "21850 5/4", "24277 5/4"], missing [], 181 lines a83d12ebca4fa6f0
 0.00 5/4  after 2280, counted ["5/4", "5/4", "5/4", "5/4", "5/4", "5/4", "5/4", "5/4", "5/4", "5/4", "5/4", "5/4"], beat 480
 0.00   eighth< eighth> eighth< eighth> eighth< eighth> eighth< eighth> eighth< 16th>_
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>>
@@ -121,9 +121,9 @@
 0.00   eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[] 32nd=<< 64th>>>_
 0.00   quarter. eighth quarter. eighth quarter
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth>
-0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th==] 64th.==<< 64th>>>>
+0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th==] 64th.==<< 64th>>>>
 0.00   quarter eighth< eighth> eighth quarter eighth eighth< eighth>
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 5/4", "2280 5/4", "4680 5/4", "7080 5/4", "9480 5/4", "11880 5/4", "14280 5/4", "16680 5/4", "19080 5/4", "21480 5/4", "23880 5/4", "26280 5/4"], missing [], 190 lines 55f0749fea9493fa
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 5/4", "2280 5/4", "4680 5/4", "7080 5/4", "9480 5/4", "11880 5/4", "14280 5/4", "16680 5/4", "19090 5/4", "21490 5/4", "23890 5/4", "26317 5/4"], missing [], 190 lines f2eea52a31475d63
 0.00 5/4 [3, 2], counted ["5/4 (3+2)", "5/4 (3+2)", "5/4 (3+2)", "5/4 (3+2)", "5/4 (3+2)", "5/4 (3+2)", "5/4 (3+2)", "5/4 (3+2)", "5/4 (3+2)", "5/4 (3+2)", "5/4 (3+2)", "5/4 (3+2)"], beat 480
 0.00   eighth< eighth> eighth< eighth> eighth< eighth> eighth< eighth> eighth< eighth>
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>>
@@ -135,11 +135,11 @@
 0.00   eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[] 32nd=<< 64th>>>_
 0.00   quarter. eighth quarter. eighth quarter
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth>
-0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th==] 64th.==<< 64th>>>>
+0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th==] 64th.==<< 64th>>>>
 0.00   quarter eighth< eighth> eighth quarter eighth eighth< eighth>
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 5/4 (3+2)", "2400 5/4 (3+2)", "4800 5/4 (3+2)", "7200 5/4 (3+2)", "9600 5/4 (3+2)", "12000 5/4 (3+2)", "14400 5/4 (3+2)", "16800 5/4 (3+2)", "19200 5/4 (3+2)", "21600 5/4 (3+2)", "24000 5/4 (3+2)", "26400 5/4 (3+2)"], missing [], 190 lines 8c1f517b5d19862
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 5/4 (3+2)", "2400 5/4 (3+2)", "4800 5/4 (3+2)", "7200 5/4 (3+2)", "9600 5/4 (3+2)", "12000 5/4 (3+2)", "14400 5/4 (3+2)", "16800 5/4 (3+2)", "19210 5/4 (3+2)", "21610 5/4 (3+2)", "24010 5/4 (3+2)", "26437 5/4 (3+2)"], missing [], 190 lines 2290088860b5cc4b
 0.00 6/4 , counted ["6/4", "6/4", "6/4", "6/4", "6/4", "6/4", "6/4", "6/4", "6/4", "6/4", "6/4", "6/4"], beat 480
-0.00   eighth< eighth= eighth= eighth> eighth< eighth= eighth= eighth> eighth< eighth= eighth= eighth>
+0.00   eighth< eighth> eighth< eighth> eighth< eighth> eighth< eighth> eighth< eighth> eighth< eighth>
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>>
 0.00   eighth< 16th=< 16th>> eighth< 16th=< 16th>> eighth< 16th=< 16th>> eighth< 16th=< 16th>> eighth< 16th=< 16th>> eighth< 16th=< 16th>>
 0.00   16th<< 16th=> eighth> 16th<< 16th=> eighth> 16th<< 16th=> eighth> 16th<< 16th=> eighth> 16th<< 16th=> eighth> 16th<< 16th=> eighth>
@@ -149,9 +149,9 @@
 0.00   eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth
 0.00   quarter. eighth quarter. eighth quarter. eighth
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth>
-0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth
+0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth
 0.00   quarter eighth< eighth> eighth quarter eighth eighth< eighth> quarter
-0.00   lines [Range(0..<3), Range(3..<6), Range(6..<9), Range(9..<12)], counted ["0 6/4", "2880 6/4", "5760 6/4", "8640 6/4", "11520 6/4", "14400 6/4", "17280 6/4", "20160 6/4", "23040 6/4", "25920 6/4", "28800 6/4", "31680 6/4"], missing [], 222 lines fdb6847e3ec61a3
+0.00   lines [Range(0..<3), Range(3..<6), Range(6..<9), Range(9..<12)], counted ["0 6/4", "2880 6/4", "5760 6/4", "8640 6/4", "11520 6/4", "14400 6/4", "17280 6/4", "20160 6/4", "23040 6/4", "25920 6/4", "28800 6/4", "31680 6/4"], missing [], 222 lines 83a3f7fbd28bc8fa
 0.00 2/2 , counted ["2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2"], beat 480
 0.00   eighth< eighth= eighth= eighth> eighth< eighth= eighth= eighth>
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>>
@@ -163,9 +163,9 @@
 0.00   eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth
 0.00   quarter. eighth quarter. eighth
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth>
-0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth 16th<<[ 16th== 16th== 16th== 16th>>]
+0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth 16th<<[ 16th== 16th== 16th== 16th>>]
 0.00   quarter eighth< eighth> eighth quarter eighth
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 2/2", "1920 2/2", "3840 2/2", "5760 2/2", "7680 2/2", "9600 2/2", "11520 2/2", "13440 2/2", "15360 2/2", "17280 2/2", "19200 2/2", "21120 2/2"], missing [], 154 lines 882b3887a897b340
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 2/2", "1920 2/2", "3840 2/2", "5760 2/2", "7680 2/2", "9600 2/2", "11520 2/2", "13440 2/2", "15360 2/2", "17280 2/2", "19200 2/2", "21120 2/2"], missing [], 154 lines b3026a8e9631d298
 0.00 2/2  after 240, counted ["2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2"], beat 480
 0.00   eighth
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>>
@@ -177,9 +177,9 @@
 0.00   eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth
 0.00   quarter. eighth quarter. eighth
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth>
-0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth 16th<<[ 16th== 16th== 16th== 16th>>]
+0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth 16th<<[ 16th== 16th== 16th== 16th>>]
 0.00   quarter eighth< eighth> eighth quarter eighth
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 2/2", "240 2/2", "2160 2/2", "4080 2/2", "6000 2/2", "7920 2/2", "9840 2/2", "11760 2/2", "13680 2/2", "15600 2/2", "17520 2/2", "19440 2/2"], missing [], 147 lines 8dcdf222fb9be87e
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 2/2", "240 2/2", "2160 2/2", "4080 2/2", "6000 2/2", "7920 2/2", "9840 2/2", "11760 2/2", "13680 2/2", "15600 2/2", "17520 2/2", "19440 2/2"], missing [], 147 lines a4a702e40a279fe
 0.00 2/2  after 1800, counted ["2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2"], beat 480
 0.00   eighth< eighth> eighth< eighth> eighth< eighth> eighth< 16th>_
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>>
@@ -191,9 +191,9 @@
 0.00   eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth
 0.00   quarter. eighth quarter. eighth
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth>
-0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth 16th<<[ 16th== 16th== 16th== 16th>>]
+0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth 16th<<[ 16th== 16th== 16th== 16th>>]
 0.00   quarter eighth< eighth> eighth quarter eighth
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 2/2", "1800 2/2", "3720 2/2", "5640 2/2", "7560 2/2", "9480 2/2", "11400 2/2", "13320 2/2", "15240 2/2", "17160 2/2", "19080 2/2", "21000 2/2"], missing [], 154 lines 3e8b0130f67a1a9b
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 2/2", "1800 2/2", "3720 2/2", "5640 2/2", "7560 2/2", "9480 2/2", "11400 2/2", "13320 2/2", "15240 2/2", "17160 2/2", "19080 2/2", "21000 2/2"], missing [], 154 lines 1c3517c4a2b4b95b
 0.00 3/2 , counted ["3/2", "3/2", "3/2", "3/2", "3/2", "3/2", "3/2", "3/2", "3/2", "3/2", "3/2", "3/2"], beat 480
 0.00   eighth< eighth= eighth= eighth> eighth< eighth= eighth= eighth> eighth< eighth= eighth= eighth>
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>>
@@ -205,9 +205,9 @@
 0.00   eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth
 0.00   quarter. eighth quarter. eighth quarter. eighth
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth>
-0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth
+0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth
 0.00   quarter eighth< eighth> eighth quarter eighth eighth< eighth> quarter
-0.00   lines [Range(0..<3), Range(3..<6), Range(6..<9), Range(9..<12)], counted ["0 3/2", "2880 3/2", "5760 3/2", "8640 3/2", "11520 3/2", "14400 3/2", "17280 3/2", "20160 3/2", "23040 3/2", "25920 3/2", "28800 3/2", "31680 3/2"], missing [], 222 lines dd43b763b96ebc2c
+0.00   lines [Range(0..<3), Range(3..<6), Range(6..<9), Range(9..<12)], counted ["0 3/2", "2880 3/2", "5760 3/2", "8640 3/2", "11520 3/2", "14400 3/2", "17280 3/2", "20160 3/2", "23040 3/2", "25920 3/2", "28800 3/2", "31680 3/2"], missing [], 222 lines 7b9968dc512ca439
 0.00 4/2 , counted ["4/2", "4/2", "4/2", "4/2", "4/2", "4/2", "4/2", "4/2", "4/2", "4/2", "4/2", "4/2"], beat 480
 0.00   eighth< eighth= eighth= eighth> eighth< eighth= eighth= eighth> eighth< eighth= eighth= eighth> eighth< eighth= eighth= eighth>
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>>
@@ -219,9 +219,9 @@
 0.00   eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth
 0.00   quarter. eighth quarter. eighth quarter. eighth quarter. eighth
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth>
-0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th==] 64th.==<< 64th>>>>
+0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th==] 64th.==<< 64th>>>>
 0.00   quarter eighth< eighth> eighth quarter eighth eighth< eighth> quarter eighth< eighth= eighth= eighth>
-0.00   lines [Range(0..<2), Range(2..<4), Range(4..<6), Range(6..<9), Range(9..<11), Range(11..<12)], counted ["0 4/2", "3840 4/2", "7680 4/2", "11520 4/2", "15360 4/2", "19200 4/2", "23040 4/2", "26880 4/2", "30720 4/2", "34560 4/2", "38400 4/2", "42240 4/2"], missing [], 297 lines 74709d428b0b8d55
+0.00   lines [Range(0..<2), Range(2..<4), Range(4..<6), Range(6..<9), Range(9..<11), Range(11..<12)], counted ["0 4/2", "3840 4/2", "7680 4/2", "11520 4/2", "15360 4/2", "19200 4/2", "23040 4/2", "26880 4/2", "30720 4/2", "34560 4/2", "38400 4/2", "42267 4/2"], missing [], 297 lines 6cae232e3671b05e
 0.00 3/8 , counted ["3/8", "3/8", "3/8", "3/8", "3/8", "3/8", "3/8", "3/8", "3/8", "3/8", "3/8", "3/8"], beat 720
 0.00   eighth< eighth= eighth>
 0.00   16th<< 16th== 16th== 16th== 16th== 16th>>
@@ -235,7 +235,7 @@
 0.00   32nd<<< 32nd==> 16th=> eighth= 32nd=<< 32nd==> 16th>>
 0.00   16th<<[ 16th== 16th== 16th== 16th=>] eighth>
 0.00   quarter eighth
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 3/8", "720 3/8", "1440 3/8", "2160 3/8", "2880 3/8", "3600 3/8", "4320 3/8", "5040 3/8", "5760 3/8", "6480 3/8", "7200 3/8", "7920 3/8"], missing [], 73 lines d239653dfb1fd9ec
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 3/8", "720 3/8", "1440 3/8", "2160 3/8", "2880 3/8", "3600 3/8", "4320 3/8", "5050 3/8", "5770 3/8", "6490 3/8", "7210 3/8", "7930 3/8"], missing [], 73 lines d239653dfb1fd9ec
 0.00 3/8  after 240, counted ["3/8", "3/8", "3/8", "3/8", "3/8", "3/8", "3/8", "3/8", "3/8", "3/8", "3/8", "3/8"], beat 720
 0.00   eighth
 0.00   16th<< 16th== 16th== 16th== 16th== 16th>>
@@ -249,7 +249,7 @@
 0.00   32nd<<< 32nd==> 16th=> eighth= 32nd=<< 32nd==> 16th>>
 0.00   16th<<[ 16th== 16th== 16th== 16th=>] eighth>
 0.00   quarter eighth
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 3/8", "240 3/8", "960 3/8", "1680 3/8", "2400 3/8", "3120 3/8", "3840 3/8", "4560 3/8", "5280 3/8", "6000 3/8", "6720 3/8", "7440 3/8"], missing [], 71 lines 6c0e79a845aff0e9
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 3/8", "240 3/8", "960 3/8", "1680 3/8", "2400 3/8", "3120 3/8", "3840 3/8", "4570 3/8", "5290 3/8", "6010 3/8", "6730 3/8", "7450 3/8"], missing [], 71 lines 6c0e79a845aff0e9
 0.00 3/8  after 600, counted ["3/8", "3/8", "3/8", "3/8", "3/8", "3/8", "3/8", "3/8", "3/8", "3/8", "3/8", "3/8"], beat 720
 0.00   eighth< eighth= 16th>_
 0.00   16th<< 16th== 16th== 16th== 16th== 16th>>
@@ -263,7 +263,7 @@
 0.00   32nd<<< 32nd==> 16th=> eighth= 32nd=<< 32nd==> 16th>>
 0.00   16th<<[ 16th== 16th== 16th== 16th=>] eighth>
 0.00   quarter eighth
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 3/8", "600 3/8", "1320 3/8", "2040 3/8", "2760 3/8", "3480 3/8", "4200 3/8", "4920 3/8", "5640 3/8", "6360 3/8", "7080 3/8", "7800 3/8"], missing [], 73 lines bab8ec9e2711a636
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 3/8", "600 3/8", "1320 3/8", "2040 3/8", "2760 3/8", "3480 3/8", "4200 3/8", "4930 3/8", "5650 3/8", "6370 3/8", "7090 3/8", "7810 3/8"], missing [], 73 lines bab8ec9e2711a636
 0.00 4/8 , counted ["4/8", "4/8", "4/8", "4/8", "4/8", "4/8", "4/8", "4/8", "4/8", "4/8", "4/8", "4/8"], beat 240
 0.00   eighth< eighth> eighth< eighth>
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>>
@@ -277,7 +277,7 @@
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth>
 0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th==] 64th.==<< 64th>>>>
 0.00   quarter eighth< eighth>
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 4/8", "960 4/8", "1920 4/8", "2880 4/8", "3840 4/8", "4800 4/8", "5760 4/8", "6720 4/8", "7680 4/8", "8640 4/8", "9600 4/8", "10560 4/8"], missing [], 89 lines beac95eef9198ae0
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 4/8", "960 4/8", "1920 4/8", "2880 4/8", "3840 4/8", "4800 4/8", "5760 4/8", "6720 4/8", "7680 4/8", "8640 4/8", "9600 4/8", "10587 4/8"], missing [], 89 lines beac95eef9198ae0
 0.00 5/8 [2, 3], counted ["5/8 (2+3)", "5/8 (2+3)", "5/8 (2+3)", "5/8 (2+3)", "5/8 (2+3)", "5/8 (2+3)", "5/8 (2+3)", "5/8 (2+3)", "5/8 (2+3)", "5/8 (2+3)", "5/8 (2+3)", "5/8 (2+3)"], beat 240
 0.00   eighth< eighth> eighth< eighth= eighth>
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th== 16th== 16th>>
@@ -291,7 +291,7 @@
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth= 32nd=<< 32nd==> 16th>>
 0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th== 16th== 16th>>]
 0.00   quarter eighth< eighth= eighth>
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 5/8 (2+3)", "1200 5/8 (2+3)", "2400 5/8 (2+3)", "3600 5/8 (2+3)", "4800 5/8 (2+3)", "6000 5/8 (2+3)", "7200 5/8 (2+3)", "8400 5/8 (2+3)", "9600 5/8 (2+3)", "10800 5/8 (2+3)", "12000 5/8 (2+3)", "13200 5/8 (2+3)"], missing [], 108 lines 80175b18d1affd64
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 5/8 (2+3)", "1200 5/8 (2+3)", "2400 5/8 (2+3)", "3600 5/8 (2+3)", "4800 5/8 (2+3)", "6000 5/8 (2+3)", "7200 5/8 (2+3)", "8410 5/8 (2+3)", "9610 5/8 (2+3)", "10810 5/8 (2+3)", "12010 5/8 (2+3)", "13210 5/8 (2+3)"], missing [], 108 lines 80175b18d1affd64
 0.00 5/8 , counted ["5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)"], beat 240
 0.00   eighth< eighth= eighth> eighth< eighth>
 0.00   16th<< 16th== 16th== 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>>
@@ -305,7 +305,7 @@
 0.00   32nd<<< 32nd==> 16th=> eighth= 32nd=<< 32nd==> 16th>> eighth< 32nd=<< 32nd==> 16th>>
 0.00   16th<<[ 16th== 16th== 16th== 16th=>] eighth> 16th<<[ 16th== 16th== 16th== 16th>>]
 0.00   quarter eighth eighth< eighth>
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 5/8 (3+2)", "1200 5/8 (3+2)", "2400 5/8 (3+2)", "3600 5/8 (3+2)", "4800 5/8 (3+2)", "6000 5/8 (3+2)", "7200 5/8 (3+2)", "8400 5/8 (3+2)", "9600 5/8 (3+2)", "10800 5/8 (3+2)", "12000 5/8 (3+2)", "13200 5/8 (3+2)"], missing [], 108 lines 4b9ad8553f08a472
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 5/8 (3+2)", "1200 5/8 (3+2)", "2400 5/8 (3+2)", "3600 5/8 (3+2)", "4800 5/8 (3+2)", "6000 5/8 (3+2)", "7200 5/8 (3+2)", "8410 5/8 (3+2)", "9610 5/8 (3+2)", "10810 5/8 (3+2)", "12010 5/8 (3+2)", "13210 5/8 (3+2)"], missing [], 108 lines 3a7f825c59f04d79
 0.00 5/8  after 240, counted ["5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)"], beat 240
 0.00   eighth
 0.00   16th<< 16th== 16th== 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>>
@@ -319,7 +319,7 @@
 0.00   32nd<<< 32nd==> 16th=> eighth= 32nd=<< 32nd==> 16th>> eighth< 32nd=<< 32nd==> 16th>>
 0.00   16th<<[ 16th== 16th== 16th== 16th=>] eighth> 16th<<[ 16th== 16th== 16th== 16th>>]
 0.00   quarter eighth eighth< eighth>
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 5/8 (3+2)", "240 5/8 (3+2)", "1440 5/8 (3+2)", "2640 5/8 (3+2)", "3840 5/8 (3+2)", "5040 5/8 (3+2)", "6240 5/8 (3+2)", "7440 5/8 (3+2)", "8640 5/8 (3+2)", "9840 5/8 (3+2)", "11040 5/8 (3+2)", "12240 5/8 (3+2)"], missing [], 104 lines af5ea71a05af9bf9
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 5/8 (3+2)", "240 5/8 (3+2)", "1440 5/8 (3+2)", "2640 5/8 (3+2)", "3840 5/8 (3+2)", "5040 5/8 (3+2)", "6240 5/8 (3+2)", "7450 5/8 (3+2)", "8650 5/8 (3+2)", "9850 5/8 (3+2)", "11050 5/8 (3+2)", "12250 5/8 (3+2)"], missing [], 104 lines 9f187e4e247117f8
 0.00 5/8  after 1080, counted ["5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)", "5/8 (3+2)"], beat 240
 0.00   eighth< eighth> eighth< eighth> 16th
 0.00   16th<< 16th== 16th== 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>>
@@ -333,7 +333,7 @@
 0.00   32nd<<< 32nd==> 16th=> eighth= 32nd=<< 32nd==> 16th>> eighth< 32nd=<< 32nd==> 16th>>
 0.00   16th<<[ 16th== 16th== 16th== 16th=>] eighth> 16th<<[ 16th== 16th== 16th== 16th>>]
 0.00   quarter eighth eighth< eighth>
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 5/8 (3+2)", "1080 5/8 (3+2)", "2280 5/8 (3+2)", "3480 5/8 (3+2)", "4680 5/8 (3+2)", "5880 5/8 (3+2)", "7080 5/8 (3+2)", "8280 5/8 (3+2)", "9480 5/8 (3+2)", "10680 5/8 (3+2)", "11880 5/8 (3+2)", "13080 5/8 (3+2)"], missing [], 108 lines 3aff3065b71121eb
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 5/8 (3+2)", "1080 5/8 (3+2)", "2280 5/8 (3+2)", "3480 5/8 (3+2)", "4680 5/8 (3+2)", "5880 5/8 (3+2)", "7080 5/8 (3+2)", "8290 5/8 (3+2)", "9490 5/8 (3+2)", "10690 5/8 (3+2)", "11890 5/8 (3+2)", "13090 5/8 (3+2)"], missing [], 108 lines 720b27da194779c8
 0.00 6/8 , counted ["6/8", "6/8", "6/8", "6/8", "6/8", "6/8", "6/8", "6/8", "6/8", "6/8", "6/8", "6/8"], beat 720
 0.00   eighth< eighth= eighth> eighth< eighth= eighth>
 0.00   16th<< 16th== 16th== 16th== 16th== 16th>> 16th<< 16th== 16th== 16th== 16th== 16th>>
@@ -347,7 +347,7 @@
 0.00   32nd<<< 32nd==> 16th=> eighth= 32nd=<< 32nd==> 16th>> eighth< 32nd=<< 32nd==> 16th=> eighth>
 0.00   16th<<[ 16th== 16th== 16th== 16th=>] eighth> 16th<<[ 16th== 16th== 16th== 16th=>] eighth>
 0.00   quarter eighth eighth< eighth= eighth>
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 6/8", "1440 6/8", "2880 6/8", "4320 6/8", "5760 6/8", "7200 6/8", "8640 6/8", "10080 6/8", "11520 6/8", "12960 6/8", "14400 6/8", "15840 6/8"], missing [], 122 lines 157c16e1eed9cc70
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 6/8", "1440 6/8", "2880 6/8", "4320 6/8", "5760 6/8", "7200 6/8", "8640 6/8", "10080 6/8", "11530 6/8", "12970 6/8", "14410 6/8", "15850 6/8"], missing [], 122 lines 157c16e1eed9cc70
 0.00 7/8 [3, 2, 2], counted ["7/8 (3+2+2)", "7/8 (3+2+2)", "7/8 (3+2+2)", "7/8 (3+2+2)", "7/8 (3+2+2)", "7/8 (3+2+2)", "7/8 (3+2+2)", "7/8 (3+2+2)", "7/8 (3+2+2)", "7/8 (3+2+2)", "7/8 (3+2+2)", "7/8 (3+2+2)"], beat 240
 0.00   eighth< eighth= eighth> eighth< eighth> eighth< eighth>
 0.00   16th<< 16th== 16th== 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>>
@@ -361,7 +361,7 @@
 0.00   32nd<<< 32nd==> 16th=> eighth= 32nd=<< 32nd==> 16th>> eighth< 32nd=<< 32nd==> 16th>> eighth< 32nd=<< 32nd==> 16th>>
 0.00   16th<<[ 16th== 16th== 16th== 16th=>] eighth> 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th==] 64th.==<< 64th>>>>
 0.00   quarter eighth eighth< eighth> quarter
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 7/8 (3+2+2)", "1680 7/8 (3+2+2)", "3360 7/8 (3+2+2)", "5040 7/8 (3+2+2)", "6720 7/8 (3+2+2)", "8400 7/8 (3+2+2)", "10080 7/8 (3+2+2)", "11760 7/8 (3+2+2)", "13440 7/8 (3+2+2)", "15120 7/8 (3+2+2)", "16800 7/8 (3+2+2)", "18480 7/8 (3+2+2)"], missing [], 141 lines c9fb2c5af357a9a6
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 7/8 (3+2+2)", "1680 7/8 (3+2+2)", "3360 7/8 (3+2+2)", "5040 7/8 (3+2+2)", "6720 7/8 (3+2+2)", "8400 7/8 (3+2+2)", "10080 7/8 (3+2+2)", "11770 7/8 (3+2+2)", "13450 7/8 (3+2+2)", "15130 7/8 (3+2+2)", "16810 7/8 (3+2+2)", "18517 7/8 (3+2+2)"], missing [], 141 lines 9a607fc19e8ccbc2
 0.00 7/8 , counted ["7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)"], beat 240
 0.00   eighth< eighth> eighth< eighth> eighth< eighth= eighth>
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th== 16th== 16th>>
@@ -373,9 +373,9 @@
 0.00   eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[ eighth= eighth>]
 0.00   quarter. eighth quarter.
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth= 32nd=<< 32nd==> 16th>>
-0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth< 16th=<[ 16th==] 64th.==<< 64th>>>>
+0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth< 16th=<[ 16th==] 64th.==<< 64th>>>>
 0.00   quarter eighth< eighth> eighth quarter
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 7/8 (2+2+3)", "1680 7/8 (2+2+3)", "3360 7/8 (2+2+3)", "5040 7/8 (2+2+3)", "6720 7/8 (2+2+3)", "8400 7/8 (2+2+3)", "10080 7/8 (2+2+3)", "11760 7/8 (2+2+3)", "13440 7/8 (2+2+3)", "15120 7/8 (2+2+3)", "16800 7/8 (2+2+3)", "18480 7/8 (2+2+3)"], missing [], 141 lines dde3b397b523bea8
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 7/8 (2+2+3)", "1680 7/8 (2+2+3)", "3360 7/8 (2+2+3)", "5040 7/8 (2+2+3)", "6720 7/8 (2+2+3)", "8400 7/8 (2+2+3)", "10080 7/8 (2+2+3)", "11770 7/8 (2+2+3)", "13450 7/8 (2+2+3)", "15130 7/8 (2+2+3)", "16810 7/8 (2+2+3)", "18517 7/8 (2+2+3)"], missing [], 141 lines 1970e4326e18823
 0.00 7/8  after 240, counted ["7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)"], beat 240
 0.00   eighth
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th== 16th== 16th>>
@@ -387,9 +387,9 @@
 0.00   eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[ eighth= eighth>]
 0.00   quarter. eighth quarter.
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth= 32nd=<< 32nd==> 16th>>
-0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth< 16th=<[ 16th==] 64th.==<< 64th>>>>
+0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth< 16th=<[ 16th==] 64th.==<< 64th>>>>
 0.00   quarter eighth< eighth> eighth quarter
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 7/8 (2+2+3)", "240 7/8 (2+2+3)", "1920 7/8 (2+2+3)", "3600 7/8 (2+2+3)", "5280 7/8 (2+2+3)", "6960 7/8 (2+2+3)", "8640 7/8 (2+2+3)", "10320 7/8 (2+2+3)", "12000 7/8 (2+2+3)", "13680 7/8 (2+2+3)", "15360 7/8 (2+2+3)", "17040 7/8 (2+2+3)"], missing [], 135 lines e4222ecba68bbb4e
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 7/8 (2+2+3)", "240 7/8 (2+2+3)", "1920 7/8 (2+2+3)", "3600 7/8 (2+2+3)", "5280 7/8 (2+2+3)", "6960 7/8 (2+2+3)", "8640 7/8 (2+2+3)", "10330 7/8 (2+2+3)", "12010 7/8 (2+2+3)", "13690 7/8 (2+2+3)", "15370 7/8 (2+2+3)", "17077 7/8 (2+2+3)"], missing [], 135 lines 695bbc7bb949f5bd
 0.00 7/8  after 1560, counted ["7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)", "7/8 (2+2+3)"], beat 240
 0.00   eighth< eighth> eighth< eighth> eighth< eighth> 16th
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th== 16th== 16th>>
@@ -401,9 +401,9 @@
 0.00   eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[ eighth= eighth>]
 0.00   quarter. eighth quarter.
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth= 32nd=<< 32nd==> 16th>>
-0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth< 16th=<[ 16th==] 64th.==<< 64th>>>>
+0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth< 16th=<[ 16th==] 64th.==<< 64th>>>>
 0.00   quarter eighth< eighth> eighth quarter
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 7/8 (2+2+3)", "1560 7/8 (2+2+3)", "3240 7/8 (2+2+3)", "4920 7/8 (2+2+3)", "6600 7/8 (2+2+3)", "8280 7/8 (2+2+3)", "9960 7/8 (2+2+3)", "11640 7/8 (2+2+3)", "13320 7/8 (2+2+3)", "15000 7/8 (2+2+3)", "16680 7/8 (2+2+3)", "18360 7/8 (2+2+3)"], missing [], 141 lines 90f48101b5c2689
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 7/8 (2+2+3)", "1560 7/8 (2+2+3)", "3240 7/8 (2+2+3)", "4920 7/8 (2+2+3)", "6600 7/8 (2+2+3)", "8280 7/8 (2+2+3)", "9960 7/8 (2+2+3)", "11650 7/8 (2+2+3)", "13330 7/8 (2+2+3)", "15010 7/8 (2+2+3)", "16690 7/8 (2+2+3)", "18397 7/8 (2+2+3)"], missing [], 141 lines 4bd67a373b140d32
 0.00 8/8 [3, 3, 2], counted ["8/8 (3+3+2)", "8/8 (3+3+2)", "8/8 (3+3+2)", "8/8 (3+3+2)", "8/8 (3+3+2)", "8/8 (3+3+2)", "8/8 (3+3+2)", "8/8 (3+3+2)", "8/8 (3+3+2)", "8/8 (3+3+2)", "8/8 (3+3+2)", "8/8 (3+3+2)"], beat 240
 0.00   eighth< eighth= eighth> eighth< eighth= eighth> eighth< eighth>
 0.00   16th<< 16th== 16th== 16th== 16th== 16th>> 16th<< 16th== 16th== 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>>
@@ -431,7 +431,7 @@
 0.00   32nd<<< 32nd==> 16th=> eighth= 32nd=<< 32nd==> 16th>> eighth< 32nd=<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth= 32nd=<< 32nd==> 16th>>
 0.00   16th<<[ 16th== 16th== 16th== 16th=>] eighth> 16th<<[ 16th== 16th== 16th== 16th=>] eighth> 16th<<[ 16th== 16th== 16th== 16th=>] eighth>
 0.00   quarter eighth eighth< eighth> quarter eighth< eighth>
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 9/8", "2160 9/8", "4320 9/8", "6480 9/8", "8640 9/8", "10800 9/8", "12960 9/8", "15120 9/8", "17280 9/8", "19440 9/8", "21600 9/8", "23760 9/8"], missing [], 173 lines 85d304ae7a47731
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 9/8", "2160 9/8", "4320 9/8", "6480 9/8", "8640 9/8", "10800 9/8", "12960 9/8", "15130 9/8", "17290 9/8", "19450 9/8", "21610 9/8", "23770 9/8"], missing [], 173 lines 85d304ae7a47731
 0.00 9/8 [2, 2, 2, 3], counted ["9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)"], beat 720
 0.00   eighth< eighth> eighth< eighth> eighth< eighth> eighth< eighth= eighth>
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th== 16th== 16th>>
@@ -443,9 +443,9 @@
 0.00   eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth< eighth>
 0.00   quarter. eighth quarter. eighth< eighth>
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth= 32nd=<< 32nd==> 16th>>
-0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth 16th<<[ 16th== 16th== 16th== 16th=>] eighth>
+0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth 16th<<[ 16th== 16th== 16th== 16th=>] eighth>
 0.00   quarter eighth< eighth> eighth quarter eighth< eighth>
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 9/8 (2+2+2+3)", "2160 9/8 (2+2+2+3)", "4320 9/8 (2+2+2+3)", "6480 9/8 (2+2+2+3)", "8640 9/8 (2+2+2+3)", "10800 9/8 (2+2+2+3)", "12960 9/8 (2+2+2+3)", "15120 9/8 (2+2+2+3)", "17280 9/8 (2+2+2+3)", "19440 9/8 (2+2+2+3)", "21600 9/8 (2+2+2+3)", "23760 9/8 (2+2+2+3)"], missing [], 173 lines 8cbae828da6adbf3
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 9/8 (2+2+2+3)", "2160 9/8 (2+2+2+3)", "4320 9/8 (2+2+2+3)", "6480 9/8 (2+2+2+3)", "8640 9/8 (2+2+2+3)", "10800 9/8 (2+2+2+3)", "12960 9/8 (2+2+2+3)", "15130 9/8 (2+2+2+3)", "17290 9/8 (2+2+2+3)", "19450 9/8 (2+2+2+3)", "21610 9/8 (2+2+2+3)", "23770 9/8 (2+2+2+3)"], missing [], 173 lines a3d2c34524f7a452
 0.00 9/8 [2, 2, 2, 3] after 240, counted ["9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)"], beat 720
 0.00   eighth
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th== 16th== 16th>>
@@ -457,9 +457,9 @@
 0.00   eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth< eighth>
 0.00   quarter. eighth quarter. eighth< eighth>
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth= 32nd=<< 32nd==> 16th>>
-0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth 16th<<[ 16th== 16th== 16th== 16th=>] eighth>
+0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth 16th<<[ 16th== 16th== 16th== 16th=>] eighth>
 0.00   quarter eighth< eighth> eighth quarter eighth< eighth>
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 9/8 (2+2+2+3)", "240 9/8 (2+2+2+3)", "2400 9/8 (2+2+2+3)", "4560 9/8 (2+2+2+3)", "6720 9/8 (2+2+2+3)", "8880 9/8 (2+2+2+3)", "11040 9/8 (2+2+2+3)", "13200 9/8 (2+2+2+3)", "15360 9/8 (2+2+2+3)", "17520 9/8 (2+2+2+3)", "19680 9/8 (2+2+2+3)", "21840 9/8 (2+2+2+3)"], missing [], 165 lines 5488259e5cf3bd74
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 9/8 (2+2+2+3)", "240 9/8 (2+2+2+3)", "2400 9/8 (2+2+2+3)", "4560 9/8 (2+2+2+3)", "6720 9/8 (2+2+2+3)", "8880 9/8 (2+2+2+3)", "11040 9/8 (2+2+2+3)", "13210 9/8 (2+2+2+3)", "15370 9/8 (2+2+2+3)", "17530 9/8 (2+2+2+3)", "19690 9/8 (2+2+2+3)", "21850 9/8 (2+2+2+3)"], missing [], 165 lines 719590f914b89e91
 0.00 9/8 [2, 2, 2, 3] after 2040, counted ["9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)", "9/8 (2+2+2+3)"], beat 720
 0.00   eighth< eighth= eighth> eighth< eighth= eighth> eighth< eighth= 16th>_
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th== 16th== 16th>>
@@ -471,9 +471,9 @@
 0.00   eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth< eighth>
 0.00   quarter. eighth quarter. eighth< eighth>
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth= 32nd=<< 32nd==> 16th>>
-0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth 16th<<[ 16th== 16th== 16th== 16th=>] eighth>
+0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth 16th<<[ 16th== 16th== 16th== 16th=>] eighth>
 0.00   quarter eighth< eighth> eighth quarter eighth< eighth>
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 9/8 (2+2+2+3)", "2040 9/8 (2+2+2+3)", "4200 9/8 (2+2+2+3)", "6360 9/8 (2+2+2+3)", "8520 9/8 (2+2+2+3)", "10680 9/8 (2+2+2+3)", "12840 9/8 (2+2+2+3)", "15000 9/8 (2+2+2+3)", "17160 9/8 (2+2+2+3)", "19320 9/8 (2+2+2+3)", "21480 9/8 (2+2+2+3)", "23640 9/8 (2+2+2+3)"], missing [], 173 lines 65ea714ea1136aee
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 9/8 (2+2+2+3)", "2040 9/8 (2+2+2+3)", "4200 9/8 (2+2+2+3)", "6360 9/8 (2+2+2+3)", "8520 9/8 (2+2+2+3)", "10680 9/8 (2+2+2+3)", "12840 9/8 (2+2+2+3)", "15010 9/8 (2+2+2+3)", "17170 9/8 (2+2+2+3)", "19330 9/8 (2+2+2+3)", "21490 9/8 (2+2+2+3)", "23650 9/8 (2+2+2+3)"], missing [], 173 lines 41fa9e0c6677336b
 0.00 12/8 , counted ["12/8", "12/8", "12/8", "12/8", "12/8", "12/8", "12/8", "12/8", "12/8", "12/8", "12/8", "12/8"], beat 720
 0.00   eighth< eighth= eighth> eighth< eighth= eighth> eighth< eighth= eighth> eighth< eighth= eighth>
 0.00   16th<< 16th== 16th== 16th== 16th== 16th>> 16th<< 16th== 16th== 16th== 16th== 16th>> 16th<< 16th== 16th== 16th== 16th== 16th>> 16th<< 16th== 16th== 16th== 16th== 16th>>
@@ -501,7 +501,7 @@
 0.00   32nd<<< 32nd==> 16th== 16th>>
 0.00   16th<<[ 16th== 16th==] 32nd==< 64th>>>_
 0.00   eighth.
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 3/16", "360 3/16", "720 3/16", "1080 3/16", "1440 3/16", "1800 3/16", "2160 3/16", "2520 3/16", "2880 3/16", "3240 3/16", "3600 3/16", "3960 3/16"], missing [], 51 lines d17412e5c3b9f255
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 3/16", "360 3/16", "720 3/16", "1080 3/16", "1440 3/16", "1800 3/16", "2160 3/16", "2540 3/16", "2900 3/16", "3260 3/16", "3620 3/16", "3998 3/16"], missing [], 51 lines d17412e5c3b9f255
 0.00 6/16 , counted ["6/16", "6/16", "6/16", "6/16", "6/16", "6/16", "6/16", "6/16", "6/16", "6/16", "6/16", "6/16"], beat 360
 0.00   eighth< eighth> eighth
 0.00   16th<< 16th== 16th>> 16th<< 16th== 16th>>
@@ -515,7 +515,7 @@
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th>>
 0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth
 0.00   quarter eighth
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 6/16", "720 6/16", "1440 6/16", "2160 6/16", "2880 6/16", "3600 6/16", "4320 6/16", "5040 6/16", "5760 6/16", "6480 6/16", "7200 6/16", "7920 6/16"], missing [], 73 lines 98c7afbba8a282fe
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 6/16", "720 6/16", "1440 6/16", "2160 6/16", "2880 6/16", "3600 6/16", "4320 6/16", "5050 6/16", "5770 6/16", "6490 6/16", "7210 6/16", "7930 6/16"], missing [], 73 lines e547806458b618a8
 0.00 6/16  after 240, counted ["6/16", "6/16", "6/16", "6/16", "6/16", "6/16", "6/16", "6/16", "6/16", "6/16", "6/16", "6/16"], beat 360
 0.00   eighth
 0.00   16th<< 16th== 16th>> 16th<< 16th== 16th>>
@@ -529,7 +529,7 @@
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th>>
 0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth
 0.00   quarter eighth
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 6/16", "240 6/16", "960 6/16", "1680 6/16", "2400 6/16", "3120 6/16", "3840 6/16", "4560 6/16", "5280 6/16", "6000 6/16", "6720 6/16", "7440 6/16"], missing [], 71 lines 5a0533a87a0f3cdc
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 6/16", "240 6/16", "960 6/16", "1680 6/16", "2400 6/16", "3120 6/16", "3840 6/16", "4570 6/16", "5290 6/16", "6010 6/16", "6730 6/16", "7450 6/16"], missing [], 71 lines 6905f2bb5666a9aa
 0.00 6/16  after 600, counted ["6/16", "6/16", "6/16", "6/16", "6/16", "6/16", "6/16", "6/16", "6/16", "6/16", "6/16", "6/16"], beat 360
 0.00   eighth eighth< 16th>_
 0.00   16th<< 16th== 16th>> 16th<< 16th== 16th>>
@@ -543,7 +543,7 @@
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th>>
 0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth
 0.00   quarter eighth
-0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 6/16", "600 6/16", "1320 6/16", "2040 6/16", "2760 6/16", "3480 6/16", "4200 6/16", "4920 6/16", "5640 6/16", "6360 6/16", "7080 6/16", "7800 6/16"], missing [], 73 lines 61f80b2d671a04b
+0.00   lines [Range(0..<4), Range(4..<8), Range(8..<12)], counted ["0 6/16", "600 6/16", "1320 6/16", "2040 6/16", "2760 6/16", "3480 6/16", "4200 6/16", "4930 6/16", "5650 6/16", "6370 6/16", "7090 6/16", "7810 6/16"], missing [], 73 lines 7f202e231fc94ed9
 0.00 4/1 , counted ["4/1", "4/1", "4/1", "4/1", "4/1", "4/1", "4/1", "4/1", "4/1", "4/1", "4/1", "4/1"], beat 480
 0.00   eighth< eighth= eighth= eighth> eighth< eighth= eighth= eighth> eighth< eighth= eighth= eighth> eighth< eighth= eighth= eighth> eighth< eighth= eighth= eighth> eighth< eighth= eighth= eighth> eighth< eighth= eighth= eighth> eighth< eighth= eighth= eighth>
 0.00   16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>> 16th<< 16th== 16th== 16th>>
@@ -555,6 +555,6 @@
 0.00   eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth eighth< eighth=[b eighth> eighth]b eighth
 0.00   quarter. eighth quarter. eighth quarter. eighth quarter. eighth quarter. eighth quarter. eighth quarter. eighth quarter. eighth
 0.00   32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth> 32nd<<< 32nd==> 16th=> eighth>
-0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[ 16th== 16th>> 16th<< 16th>>] eighth 16th<<[ 16th== 16th== 16th== 16th>>]
+0.00   16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth 16th<<[ 16th== 16th== 16th== 16th>>] eighth< 16th=<[b 16th== 16th>> 16th<< 16th>>]b eighth 16th<<[ 16th== 16th== 16th== 16th>>]
 0.00   quarter eighth< eighth> eighth quarter eighth eighth< eighth> quarter eighth< eighth= eighth> quarter eighth< eighth= eighth> quarter eighth< eighth> eighth quarter eighth eighth< eighth> quarter
-0.00   lines [Range(0..<1), Range(1..<2), Range(2..<3), Range(3..<4), Range(4..<5), Range(5..<6), Range(6..<7), Range(7..<8), Range(8..<9), Range(9..<10), Range(10..<11), Range(10..<11), Range(11..<12)], counted ["0 4/1", "7680 4/1", "15360 4/1", "23040 4/1", "30720 4/1", "38400 4/1", "46080 4/1", "53760 4/1", "61440 4/1", "69120 4/1", "76800 4/1", "84480 4/1"], missing [], 581 lines e06266b0aad24d15
+0.00   lines [Range(0..<1), Range(1..<2), Range(2..<3), Range(3..<4), Range(4..<5), Range(5..<6), Range(6..<7), Range(7..<8), Range(8..<9), Range(9..<10), Range(10..<11), Range(10..<11), Range(11..<12)], counted ["0 4/1", "7680 4/1", "15360 4/1", "23040 4/1", "30720 4/1", "38400 4/1", "46080 4/1", "53760 4/1", "61440 4/1", "69120 4/1", "76800 4/1", "84480 4/1"], missing [], 581 lines f7574510c0404d5e

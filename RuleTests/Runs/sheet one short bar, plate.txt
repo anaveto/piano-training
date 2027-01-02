@@ -13,4 +13,4 @@
 0.00 cursor beats: - 18.7 18.7 -
 0.00 cursor bars: - 18.7 18.7 -
 0.00 cursor smooth: - 24.3 52.1 -
-0.00 head 18.7,4.5, notes [0], of the chord [0]
+0.00 notes [0], of the chord [0]

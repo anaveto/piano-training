@@ -1,0 +1,37 @@
+    log 1000.000 not taken from the score Made up, 1 bars: 2 notes without a pitch
+0.00 "Made up" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: r:2 r:4 Cbbb5:4
+  1: r:0
+0.00 read by an earlier version and mended: nothing that can be named
+    log 1000.000 ERROR Made up, not drawn: bar 1, sign
+0.00 drawn in lines [Range(0..<1)], missing [0], 11 lines 553d7cb4a924ef88
+    log 1000.000 not taken from the score Made up, 1 bars: 2 notes without a pitch
+    log 1000.000 not taken from the score Made up, 1 bars: 2 notes without a pitch
+0.00 over its file: sign
+    log 1000.000 not taken from the score Made up, 1 bars: 2 notes without a pitch
+0.00 "Made up" "" by "" "" from "" "", 1 bars, free 4
+0.00 notes n0 0 0:0:156, n1 0 , n2 0 0:1440:67
+0.00 lines at []
+score-partwise[version:4.0]
+work(work-title=Made up)
+part-list(score-part[id:P1](part-name=  ))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=1 key(fifths=0) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  note[id:n0](pitch(step=C octave=12) duration=2 voice=1 type=half staff=1)
+  note[id:n1](pitch(step=H octave=5) duration=1 voice=1 type=quarter staff=1)
+  note[id:n2](pitch(step=C alter=-5 octave=5) duration=1 voice=1 type=quarter staff=1)
+0.00 lines at [1, 2, 5]
+9 lines 9cb61d968b7fcc00
+0.00 lines at [0, 3, 99]
+9 lines 9cb61d968b7fcc00
+    log 1000.000 not taken from the score Made up, 1 bars: 2 notes without a pitch
+0.00 with fingers of one's own:   note[id:n0](pitch(step=C octave=12) duration=2 voice=1 type=half staff=1 notations(technical(fingering[placement:above]=5)))
+  note[id:n2](pitch(step=C alter=-5 octave=5) duration=1 voice=1 type=quarter staff=1 notations(technical(fingering[placement:above]=1-2)))
+    log 1000.000 not taken from the score Made up, 1 bars: 2 notes without a pitch
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["4"]
+page 0: line 0 at 34
+line 0: 1 bars ["182"], scale 1, staves ["38.1", "60.8"], from 0 to 60.9, right 182.1, 3 notes, touching []
+  52 lines 5e8d5993896f8bf1

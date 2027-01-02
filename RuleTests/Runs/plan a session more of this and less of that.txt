@@ -1,289 +1,257 @@
     log 1000.000 practice start
-    log 1000.000 practice choice: Chord notation, New: not learned yet
-0.00 first card 1, Chord notation area after 0 of 0 s, This session: 0 min
-    left -,  , no time
-    card First: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
-    log 1000.000 practice begin: Chord notation
-0.00 begin: training 1, Chord notation area after 0 of 0 s, This session: 0 min
-    left 0.000 , 0% , 0 min spent · about 3 min left · 0% done · 0 min today
-    card First: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
-    log 1000.000 next G: nothing else is left; 0 of 0 being learned have their turn, 0 due, 0 known, 0 on the page, pace easier, the last was none
-    log 1000.000 answer after inf s, any time is quick
-    log 1000.000 course G right: learning 1; learning ["G", "C"] known 0
-    log 1000.000 next G: nothing else is left; 0 of 0 being learned have their turn, 0 due, 0 known, 0 on the page, pace easier, the last was 7:
-    log 1000.000 answer after 3.0 s, any time is quick
-    log 1000.000 course G right: learning 1; learning ["G", "C"] known 0
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 next G: nothing else is left; 0 of 0 being learned have their turn, 0 due, 0 known, 0 on the page, pace easier, the last was 7:
-    log 1000.000 answer after 3.0 s, any time is quick
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 course G right: learning 1; learning ["G", "C"] known 0
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 next G: nothing else is left; 0 of 0 being learned have their turn, 0 due, 0 known, 0 on the page, pace easier, the last was 7:
-    log 1000.000 answer after 3.0 s, any time is quick
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 course G right: learning 1; learning ["G", "C"] known 0
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 next G: nothing else is left; 0 of 0 being learned have their turn, 0 due, 0 known, 0 on the page, pace easier, the last was 7:
-    log 1000.000 answer after 3.0 s, any time is quick
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 course G right: learning 2; learning ["G", "C"] known 0
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-0.00 played 5, 5 right
-0.00 play(5, true): training 1, Chord notation area after 100 of 100 s, This session: 2 min
-    left 0.556 , 56% , 2 min spent · about 1 min left · 55% done · 2 min today
-    card First: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
-    log 1000.000 practice more: Chord notation
-0.00 more: training 1, Chord notation area after 100 of 100 s, This session: 2 min
-    left 0.278 , 28% , 2 min spent · about 4 min left · 27% done · 2 min today
-    card First: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, + 3 min, without []
-    log 1000.000 next C: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 7:
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 answer after 3.0 s, any time is quick
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 course C right: learning 1; learning ["G", "C"] known 0
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 next Am: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 0:
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 answer after 3.0 s, any time is quick
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 course Am right: learning 1; learning ["G", "C", "Am"] known 0
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 next D: new; 0 of 3 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 9:m
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 answer after 3.0 s, any time is quick
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 course D right: learning 1; learning ["G", "C", "Am", "D"] known 0
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 next F: new; 0 of 4 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 2:
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 answer after 3.0 s, any time is quick
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 course F right: learning 1; learning ["G", "C", "Am", "D", "F"] known 0
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 next G7: new; 1 of 5 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 5:
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 answer after 3.0 s, any time is quick
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 course G7 right: learning 1; learning ["G", "C", "Am", "D", "F", "G7"] known 0
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 next A: new; 4 of 6 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 7:7
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 answer after 3.0 s, quick up to 6.0 s
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 course A right: learning 1; learning ["G", "C", "Am", "D", "F", "G7", "A"] known 0
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 next Em: new; 5 of 7 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 9:
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 answer after inf s, quick up to 6.0 s
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 course Em slow: learning 0; learning ["G", "C", "Am", "D", "F", "G7", "A", "Em"] known 0
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 next C: its turn; 5 of 7 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 4:m
-    log 1000.000 answer after 3.0 s, quick up to 6.0 s
-    log 1000.000 course C right: learning 2; learning ["G", "C", "Am", "D", "F", "G7", "A", "Em"] known 0
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 next Am: its turn; 6 of 7 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 0:
-    log 1000.000 answer after 3.0 s, quick up to 6.0 s
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 course Am right: learning 2; learning ["G", "C", "Am", "D", "F", "G7", "A", "Em"] known 0
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 next D: its turn; 5 of 7 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 9:m
-    log 1000.000 answer after 3.0 s, quick up to 6.0 s
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 course D right: learning 2; learning ["G", "C", "Am", "D", "F", "G7", "A", "Em"] known 0
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 next F: its turn; 5 of 7 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 2:
-    log 1000.000 answer after 3.0 s, quick up to 6.0 s
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 course F right: learning 2; learning ["G", "C", "Am", "D", "F", "G7", "A", "Em"] known 0
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 next G7: its turn; 4 of 7 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 5:
-    log 1000.000 answer after 3.0 s, quick up to 6.0 s
-    log 1000.000 course G7 right: learning 2; learning ["G", "C", "Am", "D", "F", "G7", "A", "Em"] known 0
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 next A: its turn; 3 of 7 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 7:7
-    log 1000.000 answer after 3.0 s, quick up to 6.0 s
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 course A right: learning 2; learning ["G", "C", "Am", "D", "F", "G7", "A", "Em"] known 0
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-0.00 played 13, 13 right
-0.00 over: training 1, Chord notation area after 351 of 351 s, This session: 6 min
-    left 0.975 , 98% , 6 min spent · ends with this exercise · 6 min today, endless
-    card First: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, + 3 min, without []
-    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
-    log 1000.000 practice end: Chord notation, its time is over, 351 s, right 1.0
-    log 1000.000 practice choice: Keys, intervals, analysis: Names of the keys, New: not learned yet
-0.00 play(14, true): card 2, Keys, intervals, analysis: Names of the keys area after 0 of 351 s, This session: 6 min
-    left -,  , no time
-    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, + 3 min, without []
-    log 1000.000 practice more: Keys, intervals, analysis: Names of the keys
-0.00 more: card 2, Keys, intervals, analysis: Names of the keys area after 0 of 351 s, This session: 6 min
-    left -,  , no time
-    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, + 6 min, without []
-0.00 play(9, false): card 2, Keys, intervals, analysis: Names of the keys area after 0 of 351 s, This session: 6 min
-    left -,  , no time
-    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, + 6 min, without []
-0.00 skip: card 2, Keys, intervals, analysis: Names of the keys area after 0 of 351 s, This session: 6 min
-    left -,  , no time
-    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, + 6 min, without []
-    log 1000.000 practice begin: Keys, intervals, analysis: Names of the keys
-0.00 begin: training 2, Keys, intervals, analysis: Names of the keys area after 0 of 351 s, This session: 6 min
-    left 0.000 , 0% , 0 min spent · about 3 min left · 0% done · 0 min today
-    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
-    log 1000.000 next The key D: new; 0 of 3 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was none
-    log 1000.000 answer after 4.0 s, any time is quick
-    log 1000.000 course The key D right: learning 1; learning ["The key D", "The key A", "The key G"] known 0
-0.00 played 1, 1 right
-0.00 play(1, true): training 2, Keys, intervals, analysis: Names of the keys area after 23 of 374 s, This session: 6 min
-    left 0.128 , 13% , < 1 min spent · about 3 min left · 12% done · < 1 min today
-    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
-    log 1000.000 practice end: Keys, intervals, analysis: Names of the keys, skipped, 23 s
-    log 1000.000 practice choice: Playing by ear: Melodies, New: not learned yet
-0.00 skip: card 3, Playing by ear: Melodies area after 0 of 374 s, This session: 6 min
-    left -,  , no time
-    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: true), runs true, waits false, Next training, More of this, without []
-    log 1000.000 practice begin: Playing by ear: Melodies
-0.00 begin: training 3, Playing by ear: Melodies area after 0 of 374 s, This session: 6 min
-    left 0.000 , 0% , 0 min spent · about 3 min left · 0% done · 0 min today
-    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: true), runs true, waits false, Next training, More of this, without []
-    log 1000.000 practice not today: Playing by ear: Melodies
-0.00 leaveOut: training 3, Playing by ear: Melodies area after 0 of 374 s, This session: 6 min
-    left 0.000 , 0% , 0 min spent · about 3 min left · 0% done · 0 min today
-    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: true), runs true, waits false, Next training, More of this, without ["byEar"]
-    log 1000.000 practice end: Playing by ear: Melodies, skipped, 0 s
-    log 1000.000 practice choice: Keys, intervals, analysis: Intervals above and below a note, New: not learned yet
-0.00 skip: card 4, Keys, intervals, analysis: Intervals above and below a note area after 0 of 374 s, This session: 6 min
-    left -,  , no time
-    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without ["byEar"]
-    log 1000.000 practice begin: Keys, intervals, analysis: Intervals above and below a note
-0.00 begin: training 4, Keys, intervals, analysis: Intervals above and below a note area after 0 of 374 s, This session: 6 min
-    left 0.000 , 0% , 0 min spent · about 3 min left · 0% done · < 1 min today
-    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without ["byEar"]
-    log 1000.000 next Whole step below: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was name:D
-    log 1000.000 answer after 4.0 s, any time is quick
-    log 1000.000 course Whole step below right: learning 1; learning ["Whole step below", "Whole step above"] known 0
-    log 1000.000 next Whole step above: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was above:d2
-    log 1000.000 answer after 4.0 s, any time is quick
-    log 1000.000 course Whole step above right: learning 1; learning ["Whole step below", "Whole step above"] known 0
-    log 1000.000 next Whole step below: before its turn, as nothing waits; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was above:u2
-    log 1000.000 answer after 4.0 s, any time is quick
-    log 1000.000 course Whole step below right: learning 1; learning ["Whole step below", "Whole step above"] known 0
-0.00 played 3, 3 right
-0.00 play(3, true): training 4, Keys, intervals, analysis: Intervals above and below a note area after 57 of 431 s, This session: 7 min
-    left 0.317 , 32% , 1 min spent · about 2 min left · 31% done · 1 min today
-    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without ["byEar"]
-    log 1000.000 ERROR Keys, intervals, analysis: Intervals above and below a note: nothing to play
-    log 1000.000 nothing to play of above in theory: 731 items, 2 being learned, 0 due, 726 waiting
-    log 1000.000 practice end: Keys, intervals, analysis: Intervals above and below a note, skipped, 57 s
     log 1000.000 practice choice: Transposing at sight, New: not learned yet
-0.00 empty: card 5, Transposing at sight area after 0 of 431 s, This session: 7 min
+0.00 first card 1, Transposing at sight area after 0 of 0 s, This session: 0 min
     left -,  , no time
-    card Next: New: not learned yet, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without ["byEar", "theory"]
+    card First: New: not learned yet, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without []
     log 1000.000 practice begin: Transposing at sight
-0.00 begin: training 5, Transposing at sight area after 0 of 431 s, This session: 7 min
+0.00 begin: training 1, Transposing at sight area after 0 of 0 s, This session: 0 min
     left 0.000 , 0% , 0 min spent · about 3 min left · 0% done · 0 min today
-    card Next: New: not learned yet, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without ["byEar", "theory"]
+    card First: New: not learned yet, sign start(sparesRight: true, hearsAgain: false), runs true, waits true, Next training, More of this, without []
     log 1000.000 next A tune that you know, moved a whole step, a fourth or a fifth: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was none
     log 1000.000 tempo of five:1 60.0 to 80.0: 0.95
     log 1000.000 course A tune that you know, moved a whole step, a fourth or a fifth right: learning 1; learning ["A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth"] known 0
     log 1000.000 next Five fingers by step, moved a whole step, a fourth or a fifth: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:1
     log 1000.000 tempo of five:2 72.0 to 92.0: 0.95
     log 1000.000 course Five fingers by step, moved a whole step, a fourth or a fifth right: learning 1; learning ["A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth"] known 0
-    log 1000.000 next A tune that you know, moved a whole step, a fourth or a fifth: one that is known, between the others; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:2
+    log 1000.000 next A tune that you know, moved a whole step, a fourth or a fifth: before its turn, as nothing waits; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:2
     log 1000.000 tempo of five:1 80.0 to 100.0: 0.95
     log 1000.000 course A tune that you know, moved a whole step, a fourth or a fifth right: learning 1; learning ["A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth"] known 0
-    log 1000.000 next Five fingers by step, moved a whole step, a fourth or a fifth: one that is known, between the others; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:1
+    log 1000.000 next Five fingers by step, moved a whole step, a fourth or a fifth: before its turn, as nothing waits; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:1
     log 1000.000 tempo of five:2 92.0 to 112.0: 0.95
     log 1000.000 course Five fingers by step, moved a whole step, a fourth or a fifth right: learning 1; learning ["A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth"] known 0
     log 1000.000 next A tune that you know, moved a whole step, a fourth or a fifth: its turn; 1 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:2
     log 1000.000 tempo of five:1 100.0 to 120.0: 0.95
     log 1000.000 course A tune that you know, moved a whole step, a fourth or a fifth right: learning 2; learning ["Five fingers by step, moved a whole step, a fourth or a fifth", "Five fingers with skips, moved a whole step, a fourth or a fifth", "A tune that you know, moved a whole step, a fourth or a fifth"] known 0
+0.00 played 5, 5 right
+0.00 play(5, true): training 1, Transposing at sight area after 100 of 100 s, This session: 2 min
+    left 0.556 , 56% , 2 min spent · about 1 min left · 55% done · 2 min today
+    card First: New: not learned yet, sign start(sparesRight: true, hearsAgain: false), runs true, waits true, Next training, More of this, without []
+    log 1000.000 practice more: Transposing at sight
+0.00 more: training 1, Transposing at sight area after 100 of 100 s, This session: 2 min
+    left 0.278 , 28% , 2 min spent · about 4 min left · 27% done · 2 min today
+    card First: New: not learned yet, sign start(sparesRight: true, hearsAgain: false), runs true, waits true, Next training, + 3 min, without []
     log 1000.000 next Five fingers by step, moved a whole step, a fourth or a fifth: its turn; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:1
     log 1000.000 tempo of five:2 112.0 to 120.0: 0.95
     log 1000.000 course Five fingers by step, moved a whole step, a fourth or a fifth right: learning 2; learning ["Five fingers with skips, moved a whole step, a fourth or a fifth", "Five fingers of both hands, moved a whole step, a fourth or a fifth", "A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth"] known 0
-0.00 played 6, 6 right
-0.00 over: training 5, Transposing at sight area after 120 of 551 s, This session: 9 min
-    left 0.667 , 67% , 2 min spent · about 1 min left · 66% done · 2 min today
-    card Next: New: not learned yet, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without ["byEar", "theory"]
-    log 1000.000 practice end: Transposing at sight, all of it is learned, 120 s, right 1.0
-    log 1000.000 practice learned: A tune that you know, moved a whole step, a fourth or a fifth, Five fingers by step, moved a whole step, a fourth or a fifth
-    log 1000.000 practice choice: Transposing at sight, Everything had its turn today; this one never runs out
-0.00 play(20, true): card 6, Transposing at sight free after 0 of 551 s, This session: 9 min
-    left -,  , no time
-    card Next: Everything had its turn today; this one never runs out, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without ["byEar", "theory"]
-    log 1000.000 practice begin: Transposing at sight
-0.00 begin: training 6, Transposing at sight free after 0 of 551 s, This session: 9 min
-    left 0.000 , 0% , 0 min spent · about 3 min left · 0% done · 2 min today
-    card Next: Everything had its turn today; this one never runs out, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without ["byEar", "theory"]
     log 1000.000 next Five fingers with skips, moved a whole step, a fourth or a fifth: new; 0 of 3 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:2
     log 1000.000 tempo of five:3 118.8 to 120.0: 0.95
     log 1000.000 course Five fingers with skips, moved a whole step, a fourth or a fifth right: learning 1; learning ["Five fingers with skips, moved a whole step, a fourth or a fifth", "Five fingers of both hands, moved a whole step, a fourth or a fifth", "A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth"] known 0
     log 1000.000 next Five fingers of both hands, moved a whole step, a fourth or a fifth: new; 0 of 3 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:3
-    log 1000.000 tempo of five:4 118.8 to 102.62390670553935: 0.55
-    log 1000.000 course Five fingers of both hands, moved a whole step, a fourth or a fifth wrong: learning 0; learning ["Five fingers with skips, moved a whole step, a fourth or a fifth", "Five fingers of both hands, moved a whole step, a fourth or a fifth", "A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth"] known 0
-    log 1000.000 next A tune that you know, moved a whole step, a fourth or a fifth: one that is known, between the others; 0 of 3 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:4
+    log 1000.000 tempo of five:4 118.8 to 120.0: 0.95
+    log 1000.000 course Five fingers of both hands, moved a whole step, a fourth or a fifth right: learning 1; learning ["Five fingers with skips, moved a whole step, a fourth or a fifth", "Five fingers of both hands, moved a whole step, a fourth or a fifth", "A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth"] known 0
+    log 1000.000 next A tune that you know, moved a whole step, a fourth or a fifth: before its turn, as nothing waits; 0 of 3 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:4
     log 1000.000 tempo of five:1 120.0 to 120.0: 0.95
     log 1000.000 course A tune that you know, moved a whole step, a fourth or a fifth right: learning 2; learning ["Five fingers with skips, moved a whole step, a fourth or a fifth", "Five fingers of both hands, moved a whole step, a fourth or a fifth", "A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth"] known 0
     log 1000.000 next Five fingers of both hands, moved a whole step, a fourth or a fifth: one that is known, between the others; 0 of 3 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:1
-    log 1000.000 tempo of five:4 102.62390670553935 to 112.62390670553935: 0.95
-    log 1000.000 course Five fingers of both hands, moved a whole step, a fourth or a fifth right: learning 0; learning ["Five fingers with skips, moved a whole step, a fourth or a fifth", "Five fingers of both hands, moved a whole step, a fourth or a fifth", "A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth"] known 0
-    log 1000.000 next Five fingers with skips, moved a whole step, a fourth or a fifth: its turn; 1 of 3 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:4
+    log 1000.000 tempo of five:4 120.0 to 120.0: 0.95
+    log 1000.000 course Five fingers of both hands, moved a whole step, a fourth or a fifth right: learning 1; learning ["Five fingers with skips, moved a whole step, a fourth or a fifth", "Five fingers of both hands, moved a whole step, a fourth or a fifth", "A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth"] known 0
+    log 1000.000 next Five fingers with skips, moved a whole step, a fourth or a fifth: its turn; 2 of 3 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:4
     log 1000.000 tempo of five:3 120.0 to 120.0: 0.95
     log 1000.000 course Five fingers with skips, moved a whole step, a fourth or a fifth right: learning 2; learning ["Five fingers of both hands, moved a whole step, a fourth or a fifth", "One line, a whole step up or down", "A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth", "Five fingers with skips, moved a whole step, a fourth or a fifth"] known 0
-    log 1000.000 next Five fingers of both hands, moved a whole step, a fourth or a fifth: its turn; 3 of 4 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:3
-    log 1000.000 tempo of five:4 112.62390670553935 to 120.0: 0.95
-    log 1000.000 course Five fingers of both hands, moved a whole step, a fourth or a fifth right: learning 1; learning ["Five fingers of both hands, moved a whole step, a fourth or a fifth", "One line, a whole step up or down", "A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth", "Five fingers with skips, moved a whole step, a fourth or a fifth"] known 0
-    log 1000.000 next A tune that you know, moved a whole step, a fourth or a fifth: its turn; 2 of 4 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:4
+    log 1000.000 next Five fingers of both hands, moved a whole step, a fourth or a fifth: its turn; 2 of 4 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:3
+    log 1000.000 tempo of five:4 120.0 to 120.0: 0.95
+    log 1000.000 course Five fingers of both hands, moved a whole step, a fourth or a fifth right: learning 2; learning ["One line, a whole step up or down", "One line, a third up or down", "A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth", "Five fingers with skips, moved a whole step, a fourth or a fifth", "Five fingers of both hands, moved a whole step, a fourth or a fifth"] known 0
+    log 1000.000 next A tune that you know, moved a whole step, a fourth or a fifth: its turn; 2 of 5 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:4
     log 1000.000 tempo of five:1 120.0 to 120.0: 0.95
-    log 1000.000 course A tune that you know, moved a whole step, a fourth or a fifth right: learning 3; learning ["Five fingers of both hands, moved a whole step, a fourth or a fifth", "One line, a whole step up or down", "A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth", "Five fingers with skips, moved a whole step, a fourth or a fifth"] known 0
-    log 1000.000 next Five fingers by step, moved a whole step, a fourth or a fifth: its turn; 1 of 4 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:1
+    log 1000.000 course A tune that you know, moved a whole step, a fourth or a fifth right: learning 3; learning ["One line, a whole step up or down", "One line, a third up or down", "A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth", "Five fingers with skips, moved a whole step, a fourth or a fifth", "Five fingers of both hands, moved a whole step, a fourth or a fifth"] known 0
+    log 1000.000 next Five fingers by step, moved a whole step, a fourth or a fifth: its turn; 1 of 5 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:1
     log 1000.000 tempo of five:2 120.0 to 120.0: 0.95
-    log 1000.000 course Five fingers by step, moved a whole step, a fourth or a fifth right: learning 3; learning ["Five fingers of both hands, moved a whole step, a fourth or a fifth", "One line, a whole step up or down", "A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth", "Five fingers with skips, moved a whole step, a fourth or a fifth"] known 0
-    log 1000.000 next One line, a whole step up or down: new; 0 of 4 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:2
+    log 1000.000 course Five fingers by step, moved a whole step, a fourth or a fifth right: learning 3; learning ["One line, a whole step up or down", "One line, a third up or down", "A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth", "Five fingers with skips, moved a whole step, a fourth or a fifth", "Five fingers of both hands, moved a whole step, a fourth or a fifth"] known 0
+    log 1000.000 next One line, a whole step up or down: new; 0 of 5 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:2
     log 1000.000 tempo of line:5 120.0 to 120.0: 0.95
-    log 1000.000 course One line, a whole step up or down right: learning 1; learning ["Five fingers of both hands, moved a whole step, a fourth or a fifth", "One line, a whole step up or down", "A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth", "Five fingers with skips, moved a whole step, a fourth or a fifth"] known 0
-0.00 played 9, 8 right
-0.00 over: training 6, Transposing at sight free after 180 of 731 s, This session: 12 min
-    left 1.000 , 100% , 3 min spent · ends with this exercise · 5 min today, endless
-    card Next: Everything had its turn today; this one never runs out, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without ["byEar", "theory"]
-    log 1000.000 practice end: Transposing at sight, its time is over, 180 s, right 0.8888888888888888
-    log 1000.000 practice learned: Five fingers with skips, moved a whole step, a fourth or a fifth
-    log 1000.000 practice choice: Transposing at sight, Everything had its turn today; this one never runs out
-0.00 play(30, false): card 7, Transposing at sight free after 0 of 731 s, This session: 12 min
+    log 1000.000 course One line, a whole step up or down right: learning 1; learning ["One line, a whole step up or down", "One line, a third up or down", "A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth", "Five fingers with skips, moved a whole step, a fourth or a fifth", "Five fingers of both hands, moved a whole step, a fourth or a fifth"] known 0
+    log 1000.000 next One line, a third up or down: new; 0 of 5 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was line:5
+    log 1000.000 tempo of line:6 120.0 to 120.0: 0.95
+    log 1000.000 course One line, a third up or down right: learning 1; learning ["One line, a whole step up or down", "One line, a third up or down", "A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth", "Five fingers with skips, moved a whole step, a fourth or a fifth", "Five fingers of both hands, moved a whole step, a fourth or a fifth"] known 0
+    log 1000.000 next Five fingers of both hands, moved a whole step, a fourth or a fifth: its turn; 1 of 5 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was line:6
+    log 1000.000 tempo of five:4 120.0 to 120.0: 0.95
+    log 1000.000 course Five fingers of both hands, moved a whole step, a fourth or a fifth right: learning 3; learning ["One line, a whole step up or down", "One line, a third up or down", "A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth", "Five fingers with skips, moved a whole step, a fourth or a fifth", "Five fingers of both hands, moved a whole step, a fourth or a fifth"] known 0
+    log 1000.000 next Five fingers with skips, moved a whole step, a fourth or a fifth: one that is known, between the others; 2 of 5 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:4
+    log 1000.000 tempo of five:3 120.0 to 120.0: 0.95
+    log 1000.000 course Five fingers with skips, moved a whole step, a fourth or a fifth right: learning 3; learning ["One line, a whole step up or down", "One line, a third up or down", "A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth", "Five fingers with skips, moved a whole step, a fourth or a fifth", "Five fingers of both hands, moved a whole step, a fourth or a fifth"] known 0
+0.00 played 13, 13 right
+0.00 over: training 1, Transposing at sight area after 351 of 351 s, This session: 6 min
+    left 0.975 , 98% , 6 min spent · ends with this exercise · 6 min today, endless
+    card First: New: not learned yet, sign start(sparesRight: true, hearsAgain: false), runs true, waits true, Next training, + 3 min, without []
+    log 1000.000 practice end: Transposing at sight, its time is over, 351 s, right 1.0
+    log 1000.000 practice learned: A tune that you know, moved a whole step, a fourth or a fifth, Five fingers by step, moved a whole step, a fourth or a fifth, Five fingers with skips, moved a whole step, a fourth or a fifth, Five fingers of both hands, moved a whole step, a fourth or a fifth
+    log 1000.000 practice choice: Playing by ear: Melodies, New: not learned yet
+0.00 play(14, true): card 2, Playing by ear: Melodies area after 0 of 351 s, This session: 6 min
     left -,  , no time
-    card Next: Everything had its turn today; this one never runs out, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without ["byEar", "theory"]
-    log 1000.000 practice over, 731 s
-0.00 end: done 6, Transposing at sight free after 180 of 731 s, This session: 12 min
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: true), runs true, waits true, Next training, + 3 min, without []
+    log 1000.000 practice more: Playing by ear: Melodies
+0.00 more: card 2, Playing by ear: Melodies area after 0 of 351 s, This session: 6 min
     left -,  , no time
-    card Next: Everything had its turn today; this one never runs out, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without ["byEar", "theory"]
-0.00 in the end done 6, Transposing at sight free after 180 of 731 s, This session: 12 min
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: true), runs true, waits true, Next training, + 6 min, without []
+0.00 play(9, false): card 2, Playing by ear: Melodies area after 0 of 351 s, This session: 6 min
     left -,  , no time
-    card Next: Everything had its turn today; this one never runs out, sign start(sparesRight: true, hearsAgain: false), runs true, waits false, Next training, More of this, without ["byEar", "theory"]
-  Line(title: "Chord notation", right: Optional("100% right"), time: "6 min", learned: nil)
-  Line(title: "Keys, intervals, analysis: Names of the keys", right: nil, time: "< 1 min", learned: nil)
-  Line(title: "Playing by ear: Melodies", right: nil, time: "0 min", learned: nil)
-  Line(title: "Keys, intervals, analysis: Intervals above and below a note", right: nil, time: "1 min", learned: nil)
-  Line(title: "Transposing at sight", right: Optional("100% right"), time: "2 min", learned: Optional("Learned: A tune that you know, moved a whole step, a fourth or a fifth, Five fingers by step, moved a whole step, a fourth or a fifth"))
-  Line(title: "Transposing at sight", right: Optional("89% right"), time: "3 min", learned: Optional("Learned: Five fingers with skips, moved a whole step, a fourth or a fifth"))
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: true), runs true, waits true, Next training, + 6 min, without []
+0.00 skip: card 2, Playing by ear: Melodies area after 0 of 351 s, This session: 6 min
+    left -,  , no time
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: true), runs true, waits true, Next training, + 6 min, without []
+    log 1000.000 practice begin: Playing by ear: Melodies
+0.00 begin: training 2, Playing by ear: Melodies area after 0 of 351 s, This session: 6 min
+    left 0.000 , 0% , 0 min spent · about 3 min left · 0% done · 0 min today
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: true), runs true, waits true, Next training, More of this, without []
+    log 1000.000 next Melodies, about level 0.5 by ear: new; 0 of 3 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was none
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course Melodies, about level 0.5 by ear right: learning 1; learning ["Melodies, about level 0.5 by ear", "Melodies, about level 1.0 by ear", "Melodies, about level 1.5 by ear"] known 0
+0.00 played 1, 1 right
+0.00 play(1, true): training 2, Playing by ear: Melodies area after 23 of 374 s, This session: 6 min
+    left 0.128 , 13% , < 1 min spent · about 3 min left · 12% done · < 1 min today
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: true), runs true, waits true, Next training, More of this, without []
+    log 1000.000 practice end: Playing by ear: Melodies, skipped, 23 s
+    log 1000.000 practice choice: Keys, intervals, analysis: Names of the keys, New: not learned yet
+0.00 skip: card 3, Keys, intervals, analysis: Names of the keys area after 0 of 374 s, This session: 6 min
+    left -,  , no time
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits true, Next training, More of this, without []
+    log 1000.000 practice begin: Keys, intervals, analysis: Names of the keys
+0.00 begin: training 3, Keys, intervals, analysis: Names of the keys area after 0 of 374 s, This session: 6 min
+    left 0.000 , 0% , 0 min spent · about 3 min left · 0% done · 0 min today
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits true, Next training, More of this, without []
+    log 1000.000 practice not today: Keys, intervals, analysis: Names of the keys
+0.00 leaveOut: training 3, Keys, intervals, analysis: Names of the keys area after 0 of 374 s, This session: 6 min
+    left 0.000 , 0% , 0 min spent · about 3 min left · 0% done · 0 min today
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits true, Next training, More of this, without ["theory"]
+    log 1000.000 practice end: Keys, intervals, analysis: Names of the keys, skipped, 0 s
+    log 1000.000 practice choice: Transposing at sight, Other music each time
+0.00 skip: card 4, Transposing at sight free after 0 of 374 s, This session: 6 min
+    left -,  , no time
+    card Next: Other music each time, sign start(sparesRight: true, hearsAgain: false), runs true, waits true, Next training, More of this, without ["theory"]
+    log 1000.000 practice begin: Transposing at sight
+0.00 begin: training 4, Transposing at sight free after 0 of 374 s, This session: 6 min
+    left 0.000 , 0% , 0 min spent · about 3 min left · 0% done · 6 min today
+    card Next: Other music each time, sign start(sparesRight: true, hearsAgain: false), runs true, waits true, Next training, More of this, without ["theory"]
+    log 1000.000 next One line, a whole step up or down: its turn; 1 of 5 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was five:3
+    log 1000.000 tempo of line:5 120.0 to 120.0: 0.95
+    log 1000.000 course One line, a whole step up or down right: learning 2; learning ["One line, a third up or down", "One line, a half step up or down", "A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth", "Five fingers with skips, moved a whole step, a fourth or a fifth", "Five fingers of both hands, moved a whole step, a fourth or a fifth", "One line, a whole step up or down"] known 0
+    log 1000.000 next One line, a third up or down: its turn; 1 of 6 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was line:5
+    log 1000.000 tempo of line:6 120.0 to 120.0: 0.95
+    log 1000.000 course One line, a third up or down right: learning 2; learning ["One line, a half step up or down", "One line with accidentals, a half or whole step up or down", "A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth", "Five fingers with skips, moved a whole step, a fourth or a fifth", "Five fingers of both hands, moved a whole step, a fourth or a fifth", "One line, a whole step up or down", "One line, a third up or down"] known 0
+    log 1000.000 next One line, a half step up or down: new; 0 of 7 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was line:6
+    log 1000.000 tempo of line:7 120.0 to 120.0: 0.95
+    log 1000.000 course One line, a half step up or down right: learning 1; learning ["One line, a half step up or down", "One line with accidentals, a half or whole step up or down", "A tune that you know, moved a whole step, a fourth or a fifth", "Five fingers by step, moved a whole step, a fourth or a fifth", "Five fingers with skips, moved a whole step, a fourth or a fifth", "Five fingers of both hands, moved a whole step, a fourth or a fifth", "One line, a whole step up or down", "One line, a third up or down"] known 0
+0.00 played 3, 3 right
+0.00 play(3, true): training 4, Transposing at sight free after 57 of 431 s, This session: 7 min
+    left 0.317 , 32% , 1 min spent · about 2 min left · 31% done · 7 min today
+    card Next: Other music each time, sign start(sparesRight: true, hearsAgain: false), runs true, waits true, Next training, More of this, without ["theory"]
+    log 1000.000 ERROR Transposing at sight: nothing to play
+    log 1000.000 nothing to play of  in transposing: 29 items, 8 being learned, 0 due, 21 waiting
+    log 1000.000 practice end: Transposing at sight, skipped, 57 s
+    log 1000.000 practice learned: One line, a whole step up or down, One line, a third up or down
+    log 1000.000 practice choice: Playing by ear: Real pieces with both hands, New: not learned yet
+0.00 empty: card 5, Playing by ear: Real pieces with both hands area after 0 of 431 s, This session: 7 min
+    left -,  , no time
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: true), runs true, waits true, Next training, More of this, without ["theory", "transposing"]
+    log 1000.000 practice begin: Playing by ear: Real pieces with both hands
+0.00 begin: training 5, Playing by ear: Real pieces with both hands area after 0 of 431 s, This session: 7 min
+    left 0.000 , 0% , 0 min spent · about 3 min left · 0% done · < 1 min today
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: true), runs true, waits true, Next training, More of this, without ["theory", "transposing"]
+    log 1000.000 next Both hands, level 1: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was melody:1
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course Both hands, level 1 right: learning 1; learning ["Both hands, level 1", "Both hands, level 2"] known 0
+    log 1000.000 next Both hands, level 2: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was hands:1
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course Both hands, level 2 right: learning 1; learning ["Both hands, level 1", "Both hands, level 2"] known 0
+    log 1000.000 next Both hands, level 1: one that is known, between the others; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was hands:2
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course Both hands, level 1 right: learning 1; learning ["Both hands, level 1", "Both hands, level 2"] known 0
+    log 1000.000 next Both hands, level 2: before its turn, as nothing waits; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was hands:1
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course Both hands, level 2 right: learning 1; learning ["Both hands, level 1", "Both hands, level 2"] known 0
+    log 1000.000 next Both hands, level 1: one that is known, between the others; 1 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was hands:2
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course Both hands, level 1 right: learning 2; learning ["Both hands, level 1", "Both hands, level 2"] known 0
+    log 1000.000 next Both hands, level 2: its turn; 1 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was hands:1
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course Both hands, level 2 right: learning 2; learning ["Both hands, level 1", "Both hands, level 2"] known 0
+    log 1000.000 next Both hands, level 3: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was hands:2
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course Both hands, level 3 right: learning 1; learning ["Both hands, level 1", "Both hands, level 2", "Both hands, level 3"] known 0
+    log 1000.000 next Both hands, level 4: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was hands:3
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course Both hands, level 4 right: learning 1; learning ["Both hands, level 1", "Both hands, level 2", "Both hands, level 3", "Both hands, level 4"] known 0
+    log 1000.000 next Both hands, level 5: new; 0 of 3 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was hands:4
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course Both hands, level 5 right: learning 1; learning ["Both hands, level 1", "Both hands, level 2", "Both hands, level 3", "Both hands, level 4", "Both hands, level 5"] known 0
+    log 1000.000 next Both hands, level 6: new; 0 of 4 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was hands:5
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course Both hands, level 6 right: learning 1; learning ["Both hands, level 1", "Both hands, level 2", "Both hands, level 3", "Both hands, level 4", "Both hands, level 5", "Both hands, level 6"] known 0
+    log 1000.000 next Both hands, level 7: new; 3 of 5 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was hands:6
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course Both hands, level 7 right: learning 1; learning ["Both hands, level 1", "Both hands, level 2", "Both hands, level 3", "Both hands, level 4", "Both hands, level 5", "Both hands, level 6", "Both hands, level 7"] known 0
+    log 1000.000 next Both hands, level 8: new; 4 of 6 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was hands:7
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course Both hands, level 8 right: learning 1; learning ["Both hands, level 1", "Both hands, level 2", "Both hands, level 3", "Both hands, level 4", "Both hands, level 5", "Both hands, level 6", "Both hands, level 7", "Both hands, level 8"] known 0
+0.00 played 12, 12 right
+0.00 over: training 5, Playing by ear: Real pieces with both hands area after 243 of 674 s, This session: 11 min
+    left 1.000 , 100% , 4 min spent · ends with this exercise · 4 min today, endless
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: true), runs true, waits true, Next training, More of this, without ["theory", "transposing"]
+    log 1000.000 practice end: Playing by ear: Real pieces with both hands, its time is over, 243 s, right 1.0
+    log 1000.000 practice choice: Chord notation, New: not learned yet
+0.00 play(20, true): card 6, Chord notation area after 0 of 674 s, This session: 11 min
+    left -,  , no time
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits true, Next training, More of this, without ["theory", "transposing"]
+    log 1000.000 practice begin: Chord notation
+0.00 begin: training 6, Chord notation area after 0 of 674 s, This session: 11 min
+    left 0.000 , 0% , 0 min spent · about 3 min left · 0% done · 0 min today
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits true, Next training, More of this, without ["theory", "transposing"]
+    log 1000.000 next G: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was none
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 course G right: learning 1; learning ["G", "C"] known 0
+    log 1000.000 next C: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 7:
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 course C right: learning 1; learning ["G", "C"] known 0
+    log 1000.000 next G: before its turn, as nothing waits; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 0:
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 course G right: learning 1; learning ["G", "C"] known 0
+    log 1000.000 next C: before its turn, as nothing waits; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 7:
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 course C right: learning 1; learning ["G", "C"] known 0
+    log 1000.000 next G: its turn; 1 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 0:
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 course G right: learning 2; learning ["G", "C"] known 0
+    log 1000.000 next C: its turn; 1 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 7:
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 course C right: learning 2; learning ["G", "C"] known 0
+    log 1000.000 next D: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 0:
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 course D right: learning 1; learning ["G", "C", "D"] known 0
+    log 1000.000 next F: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 2:
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 course F right: learning 1; learning ["G", "C", "D", "F"] known 0
+    log 1000.000 next A: new; 0 of 3 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 5:
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 course A right: learning 1; learning ["G", "C", "D", "F", "A"] known 0
+    log 1000.000 next Am: new; 2 of 4 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 9:
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 course Am right: learning 1; learning ["G", "C", "D", "F", "A", "Am"] known 0
+    log 1000.000 next Em: new; 2 of 5 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 9:m
+    log 1000.000 answer after inf s, quick up to 6.0 s
+    log 1000.000 course Em slow: learning 0; learning ["G", "C", "D", "F", "A", "Am", "Em"] known 0
+    log 1000.000 next E: new; 5 of 6 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 4:m
+    log 1000.000 answer after 3.0 s, quick up to 6.0 s
+    log 1000.000 course E right: learning 1; learning ["G", "C", "D", "F", "A", "Am", "Em", "E"] known 0
+0.00 played 12, 12 right
+0.00 over: training 6, Chord notation area after 240 of 914 s, This session: 15 min
+    left 1.000 , 100% , 4 min spent · ends with this exercise · 4 min today, endless
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits true, Next training, More of this, without ["theory", "transposing"]
+    log 1000.000 practice end: Chord notation, its time is over, 240 s, right 1.0
+    log 1000.000 practice choice: Playing by ear: Melodies, New: 2% learned
+0.00 play(30, false): card 7, Playing by ear: Melodies area after 0 of 914 s, This session: 15 min
+    left -,  , no time
+    card Next: New: 2% learned, sign start(sparesRight: false, hearsAgain: true), runs true, waits true, Next training, More of this, without ["theory", "transposing"]
+    log 1000.000 practice over, 914 s
+0.00 end: done 6, Chord notation area after 240 of 914 s, This session: 15 min
+    left -,  , no time
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits true, Next training, More of this, without ["theory", "transposing"]
+0.00 in the end done 6, Chord notation area after 240 of 914 s, This session: 15 min
+    left -,  , no time
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits true, Next training, More of this, without ["theory", "transposing"]
+  Line(title: "Transposing at sight", right: Optional("100% right"), time: "6 min", learned: Optional("Learned: A tune that you know, moved a whole step, a fourth or a fifth, Five fingers by step, moved a whole step, a fourth or a fifth, Five fingers with skips, moved a whole step, a fourth or a fifth, Five fingers of both hands, moved a whole step, a fourth or a fifth"))
+  Line(title: "Playing by ear: Melodies", right: nil, time: "< 1 min", learned: nil)
+  Line(title: "Keys, intervals, analysis: Names of the keys", right: nil, time: "0 min", learned: nil)
+  Line(title: "Transposing at sight", right: nil, time: "1 min", learned: Optional("Learned: One line, a whole step up or down, One line, a third up or down"))
+  Line(title: "Playing by ear: Real pieces with both hands", right: Optional("100% right"), time: "4 min", learned: nil)
+  Line(title: "Chord notation", right: Optional("100% right"), time: "4 min", learned: nil)
 

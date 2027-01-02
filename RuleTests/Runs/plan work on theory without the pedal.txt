@@ -63,17 +63,17 @@
     log 1022.050 heard 69 last=0.0
 24.60 wait(3.0): the same
     log 1024.600 quiz name:A incorrect after 0, [64]
-    log 1024.600 answer after 2.549999999997226 s, any time is quick
-    log 1024.600 course The key A wrong: learning 0; learning ["The key D", "The key A", "The key G"] known 0
 24.60 key(64): the same
 24.60   taken false
-24.60 act(RuleTests.Act.left): the same
+24.60 act(67): the same
 24.60   taken false
-24.60 act(RuleTests.Act.right): the same
+24.60 act(64): the same
 24.60   taken true
     log 1024.600 work on theory is held
     log 1024.600 theory stops
-24.60 act(RuleTests.Act.confirm): Continue, sign start(sparesRight: false, hearsAgain: false), ready, began, can start; turn -, sounds 0, 0 s, notices false 5
+    log 1024.600 answer after 2.549 s, any time is quick
+    log 1024.600 course The key A wrong: learning 0; learning ["The key D", "The key A", "The key G"] known 0
+24.60 act(66): Continue, sign start(sparesRight: false, hearsAgain: false), ready, began, can start; turn -, sounds 0, 0 s, notices false 5
     log 1024.600 theory starts
     log 1024.600 theory stops
 24.60 empty(true): Continue, sign none, ready, began; turn -, sounds 0, 0 s, notices false 5
@@ -110,7 +110,7 @@
 35.85   taken true
     log 1035.850 theory starts
     log 1035.850 work on theory runs
-35.85 act(RuleTests.Act.confirm): Pause, sign none, on, runs, ready, began, can start; turn -, sounds 0, 0 s, notices true 5
+35.85 act(66): Pause, sign none, on, runs, ready, began, can start; turn -, sounds 0, 0 s, notices true 5
     log 1036.350 the open question once more
     log 1036.350 quiz name:A asked in C
     log 1036.350 on the page: Play A, 0 signs, notes [[69]], the answer, as help; the answer is [[69]], counted already
@@ -124,12 +124,12 @@
 65.90 sign: Press Begin (or the right pedal) to start. The pause button in the top right pauses.
 65.90 sign: Press the play button in the top right (or the right pedal) to start. Press the button again to pause, the right pedal plays the same once more.
 65.90 sign: Press Begin (or the right pedal) to start. The pause button in the top right pauses, the right pedal plays the same once more.
-65.90 sign: Press the play button in the top right (or the right pedal or the middle pedal) to start. Press it again to pause.
-65.90 sign: Press Begin (or the right pedal or the middle pedal) to start. The pause button in the top right (or the right pedal or the middle pedal) pauses.
-65.90 sign: Press the play button in the top right (or the right pedal or the middle pedal) to start. Press the button again (or the middle pedal) to pause.
-65.90 sign: Press Begin (or the right pedal or the middle pedal) to start. The pause button in the top right (or the middle pedal) pauses.
-65.90 sign: Press the play button in the top right (or the right pedal or the middle pedal) to start. Press the button again to pause, the right pedal or the middle pedal play the same once more.
-65.90 sign: Press Begin (or the right pedal or the middle pedal) to start. The pause button in the top right pauses, the right pedal or the middle pedal play the same once more.
+65.90 sign: Press the play button in the top right (or the right or middle pedal) to start. Press it again to pause.
+65.90 sign: Press Begin (or the right or middle pedal) to start. The pause button in the top right (or the right or middle pedal) pauses.
+65.90 sign: Press the play button in the top right (or the right or middle pedal) to start. Press the button again (or the middle pedal) to pause.
+65.90 sign: Press Begin (or the right or middle pedal) to start. The pause button in the top right (or the middle pedal) pauses.
+65.90 sign: Press the play button in the top right (or the right or middle pedal) to start. Press the button again to pause, the right or middle pedal plays the same once more.
+65.90 sign: Press Begin (or the right or middle pedal) to start. The pause button in the top right pauses, the right or middle pedal plays the same once more.
 65.90 sign: Press the play button in the top right to start. Press it again to pause.
 65.90 sign: Press Begin to start. The pause button in the top right pauses.
 65.90 sign: Press the play button in the top right to start. Press it again to pause.

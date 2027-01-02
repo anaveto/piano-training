@@ -8,7 +8,8 @@ import Testing
     /// A Friday at noon.
     nonisolated static let noon = Date(timeIntervalSince1970: 1_793_966_400)
 
-    init() {
+    init() throws {
+        try MadeMusic.takesPlace()
         begin()
         Today.held = Self.noon
         (Log.on, Log.lines) = (false, [])

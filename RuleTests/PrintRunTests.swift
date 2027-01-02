@@ -4,7 +4,8 @@ import Testing
 
 /// Made-up files with notes (MadeFiles.swift) and sheets, as the app reads them and as it prints them: what stands where on which page, in which size, with which words. Compared with what stands in RuleTests/Runs/ (RunTests.swift says how).
 @MainActor @Suite(.enabled("the order of sets is the same in each run only so") { ProcessInfo.processInfo.environment["SWIFT_DETERMINISTIC_HASHING"] != nil }) struct PrintRunTests {
-    init() {
+    init() throws {
+        try MadeMusic.takesPlace()
         begin()
         Today.held = Date(timeIntervalSince1970: 1_793_966_400)
         // What it says of itself as it opens differs from one Mac to another.

@@ -1,0 +1,398 @@
+    log 1000.000 passages starts: aaaa0003
+    log 1000.000 piece aaaa0003: 9 bars of 9, 0 times to another place of the page, 0 places in another tempo
+    log 1000.000 line 3 ready, in time; 0 exercises stood there, 0 s to play
+    log 1000.000 no exercise after the 1 on the page: nothing was found; the last one stands there
+    log 1000.000 exercise aaaa0003 in C at 1004.5 from 0: t
+C · 60 quarter notes a minute
+    log 1004.500 wrong 49 at 0; the nearest open note is 48 at 0 staff 1, 0 ms
+    log 1004.500 hit 72 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1004.800 missed 48 at 0 staff 1, waited 300 ms
+    log 1005.000 released 72 after 500 of 500 ms, 100 asked at 0
+    log 1005.280 hit 74 279 ms at 240 staff 0, yellow, 100 ms allowed
+    log 1005.500 hit 76 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1005.600 wrong 96 at 528; the nearest open note is 77 at 720 staff 0, -399 ms
+    log 1005.780 released 74 after 500 of 500 ms, 100 asked at 240
+    log 1006.000 released 76 after 495 of 500 ms, 100 asked at 480
+    log 1006.000 hit 77 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1006.500 released 77 after 500 of 500 ms, 100 asked at 720
+    log 1006.800 missed 79 at 960 staff 0, waited 300 ms
+    log 1006.800 hit 77 -200 ms at 1200 staff 0, yellow, 100 ms allowed
+    log 1007.200 released 77 after 400 of 500 ms, 100 asked at 1200
+    log 1007.500 hit 76 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1008.000 released 76 after 495 of 500 ms, 100 asked at 1440
+    log 1008.000 hit 74 0 ms at 1680 staff 0, green, 100 ms allowed
+    log 1008.500 released 74 after 495 of 500 ms, 100 asked at 1680
+    log 1008.500 wrong 49 at 1920; the nearest open note is 48 at 1920 staff 1, 0 ms
+    log 1008.500 hit 72 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1008.800 missed 48 at 1920 staff 1, waited 300 ms
+    log 1009.000 released 72 after 500 of 500 ms, 100 asked at 1920
+    log 1009.280 hit 74 279 ms at 2160 staff 0, yellow, 100 ms allowed
+    log 1009.500 hit 76 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1009.600 wrong 96 at 2448; the nearest open note is 77 at 2640 staff 0, -399 ms
+    log 1009.780 released 74 after 500 of 500 ms, 100 asked at 2160
+    log 1010.000 released 76 after 495 of 500 ms, 100 asked at 2400
+    log 1010.000 hit 77 0 ms at 2640 staff 0, green, 100 ms allowed
+    log 1010.500 released 77 after 500 of 500 ms, 100 asked at 2640
+    log 1010.800 missed 79 at 2880 staff 0, waited 300 ms
+    log 1010.800 hit 77 -200 ms at 3120 staff 0, yellow, 100 ms allowed
+    log 1011.200 released 77 after 400 of 500 ms, 100 asked at 3120
+    log 1011.500 hit 76 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1012.000 released 76 after 495 of 500 ms, 100 asked at 3360
+    log 1012.000 hit 74 0 ms at 3600 staff 0, green, 100 ms allowed
+    log 1012.500 released 74 after 495 of 500 ms, 100 asked at 3600
+    log 1012.500 wrong 49 at 3840; the nearest open note is 48 at 3840 staff 1, 0 ms
+    log 1012.500 hit 72 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1012.800 missed 48 at 3840 staff 1, waited 300 ms
+    log 1013.000 released 72 after 500 of 500 ms, 100 asked at 3840
+    log 1013.280 hit 74 279 ms at 4080 staff 0, yellow, 100 ms allowed
+    log 1013.500 hit 76 0 ms at 4320 staff 0, green, 100 ms allowed
+    log 1013.600 wrong 96 at 4368; the nearest open note is 77 at 4560 staff 0, -399 ms
+    log 1013.780 released 74 after 500 of 500 ms, 100 asked at 4080
+    log 1014.000 released 76 after 495 of 500 ms, 100 asked at 4320
+    log 1014.000 hit 77 0 ms at 4560 staff 0, green, 100 ms allowed
+    log 1014.500 released 77 after 500 of 500 ms, 100 asked at 4560
+    log 1014.800 missed 79 at 4800 staff 0, waited 300 ms
+    log 1014.800 hit 77 -200 ms at 5040 staff 0, yellow, 100 ms allowed
+    log 1015.200 released 77 after 400 of 500 ms, 100 asked at 5040
+    log 1015.500 hit 76 0 ms at 5280 staff 0, green, 100 ms allowed
+    log 1016.000 released 76 after 495 of 500 ms, 100 asked at 5280
+    log 1016.000 hit 74 0 ms at 5520 staff 0, green, 100 ms allowed
+    log 1016.500 released 74 after 495 of 500 ms, 100 asked at 5520
+    log 1016.500 wrong 49 at 5760; the nearest open note is 48 at 5760 staff 1, 0 ms
+    log 1016.500 hit 72 0 ms at 5760 staff 0, green, 100 ms allowed
+    log 1016.800 missed 48 at 5760 staff 1, waited 300 ms
+    log 1017.000 released 72 after 500 of 500 ms, 100 asked at 5760
+    log 1017.280 hit 74 279 ms at 6000 staff 0, yellow, 100 ms allowed
+    log 1017.500 hit 76 0 ms at 6240 staff 0, green, 100 ms allowed
+    log 1017.600 wrong 96 at 6288; the nearest open note is 77 at 6480 staff 0, -399 ms
+    log 1017.780 released 74 after 500 of 500 ms, 100 asked at 6000
+    log 1018.000 released 76 after 495 of 500 ms, 100 asked at 6240
+    log 1018.000 hit 77 0 ms at 6480 staff 0, green, 100 ms allowed
+    log 1018.500 released 77 after 500 of 500 ms, 100 asked at 6480
+    log 1018.800 missed 79 at 6720 staff 0, waited 300 ms
+    log 1018.800 hit 77 -200 ms at 6960 staff 0, yellow, 100 ms allowed
+    log 1019.200 released 77 after 400 of 500 ms, 100 asked at 6960
+    log 1019.500 hit 76 0 ms at 7200 staff 0, green, 100 ms allowed
+    log 1020.000 released 76 after 495 of 500 ms, 100 asked at 7200
+    log 1020.000 hit 74 0 ms at 7440 staff 0, green, 100 ms allowed
+    log 1020.500 released 74 after 495 of 500 ms, 100 asked at 7440
+    log 1020.500 wrong 49 at 7680; the nearest open note is 48 at 7680 staff 1, 0 ms
+    log 1020.500 hit 72 0 ms at 7680 staff 0, green, 100 ms allowed
+    log 1020.800 missed 48 at 7680 staff 1, waited 300 ms
+    log 1021.000 released 72 after 500 of 500 ms, 100 asked at 7680
+    log 1021.280 hit 74 279 ms at 7920 staff 0, yellow, 100 ms allowed
+    log 1021.500 hit 76 0 ms at 8160 staff 0, green, 100 ms allowed
+    log 1021.600 wrong 96 at 8208; the nearest open note is 77 at 8400 staff 0, -399 ms
+    log 1021.780 released 74 after 500 of 500 ms, 100 asked at 7920
+    log 1022.000 released 76 after 495 of 500 ms, 100 asked at 8160
+    log 1022.000 hit 77 0 ms at 8400 staff 0, green, 100 ms allowed
+    log 1022.500 released 77 after 500 of 500 ms, 100 asked at 8400
+    log 1022.800 missed 79 at 8640 staff 0, waited 300 ms
+    log 1022.800 hit 77 -200 ms at 8880 staff 0, yellow, 100 ms allowed
+    log 1023.200 released 77 after 400 of 500 ms, 100 asked at 8880
+    log 1023.500 hit 76 0 ms at 9120 staff 0, green, 100 ms allowed
+    log 1024.000 released 76 after 495 of 500 ms, 100 asked at 9120
+    log 1024.000 hit 74 0 ms at 9360 staff 0, green, 100 ms allowed
+    log 1024.500 released 74 after 494 of 500 ms, 100 asked at 9360
+    log 1024.500 wrong 49 at 9600; the nearest open note is 48 at 9600 staff 1, 0 ms
+    log 1024.500 hit 72 0 ms at 9600 staff 0, green, 100 ms allowed
+    log 1024.800 missed 48 at 9600 staff 1, waited 300 ms
+    log 1025.000 released 72 after 500 of 500 ms, 100 asked at 9600
+    log 1025.280 hit 74 279 ms at 9840 staff 0, yellow, 100 ms allowed
+    log 1025.500 hit 76 0 ms at 10080 staff 0, green, 100 ms allowed
+    log 1025.600 wrong 96 at 10127; the nearest open note is 77 at 10320 staff 0, -400 ms
+    log 1025.780 released 74 after 500 of 500 ms, 100 asked at 9840
+    log 1026.000 released 76 after 494 of 500 ms, 100 asked at 10080
+    log 1026.000 hit 77 0 ms at 10320 staff 0, green, 100 ms allowed
+    log 1026.500 released 77 after 500 of 500 ms, 100 asked at 10320
+    log 1026.800 missed 79 at 10560 staff 0, waited 300 ms
+    log 1026.800 hit 77 -200 ms at 10800 staff 0, yellow, 100 ms allowed
+    log 1027.200 released 77 after 400 of 500 ms, 100 asked at 10800
+    log 1027.500 hit 76 0 ms at 11040 staff 0, green, 100 ms allowed
+    log 1028.000 released 76 after 494 of 500 ms, 100 asked at 11040
+    log 1028.000 hit 74 0 ms at 11280 staff 0, green, 100 ms allowed
+    log 1028.500 released 74 after 494 of 500 ms, 100 asked at 11280
+    log 1028.500 wrong 49 at 11520; the nearest open note is 48 at 11520 staff 1, 0 ms
+    log 1028.500 hit 72 0 ms at 11520 staff 0, green, 100 ms allowed
+    log 1028.800 missed 48 at 11520 staff 1, waited 300 ms
+    log 1029.004 released 72 after 500 of 500 ms, 100 asked at 11520
+    log 1029.284 hit 74 279 ms at 11760 staff 0, yellow, 100 ms allowed
+    log 1029.504 hit 76 0 ms at 12000 staff 0, green, 100 ms allowed
+    log 1029.604 wrong 96 at 12047; the nearest open note is 77 at 12240 staff 0, -400 ms
+    log 1029.784 released 74 after 500 of 500 ms, 100 asked at 11760
+    log 1030.004 released 76 after 494 of 500 ms, 100 asked at 12000
+    log 1030.004 hit 77 0 ms at 12240 staff 0, green, 100 ms allowed
+    log 1030.504 released 77 after 500 of 500 ms, 100 asked at 12240
+    log 1030.804 missed 79 at 12480 staff 0, waited 300 ms
+    log 1030.804 hit 77 -200 ms at 12720 staff 0, yellow, 100 ms allowed
+    log 1031.204 released 77 after 400 of 500 ms, 100 asked at 12720
+    log 1031.504 hit 76 0 ms at 12960 staff 0, green, 100 ms allowed
+    log 1032.004 released 76 after 494 of 500 ms, 100 asked at 12960
+    log 1032.004 hit 74 0 ms at 13200 staff 0, green, 100 ms allowed
+    log 1032.504 released 74 after 494 of 500 ms, 100 asked at 13200
+    log 1032.504 wrong 49 at 13440; the nearest open note is 48 at 13440 staff 1, 0 ms
+    log 1032.504 hit 72 0 ms at 13440 staff 0, green, 100 ms allowed
+    log 1032.804 missed 48 at 13440 staff 1, waited 300 ms
+    log 1033.004 released 72 after 500 of 500 ms, 100 asked at 13440
+    log 1033.284 hit 74 279 ms at 13680 staff 0, yellow, 100 ms allowed
+    log 1033.504 hit 76 0 ms at 13920 staff 0, green, 100 ms allowed
+    log 1033.604 wrong 96 at 13967; the nearest open note is 77 at 14160 staff 0, -400 ms
+    log 1033.784 released 74 after 500 of 500 ms, 100 asked at 13680
+    log 1034.004 released 76 after 494 of 500 ms, 100 asked at 13920
+    log 1034.004 hit 77 0 ms at 14160 staff 0, green, 100 ms allowed
+    log 1034.504 released 77 after 500 of 500 ms, 100 asked at 14160
+    log 1034.804 missed 79 at 14400 staff 0, waited 300 ms
+    log 1034.804 hit 77 -200 ms at 14640 staff 0, yellow, 100 ms allowed
+    log 1035.204 released 77 after 400 of 500 ms, 100 asked at 14640
+    log 1035.504 hit 76 0 ms at 14880 staff 0, green, 100 ms allowed
+    log 1036.004 released 76 after 494 of 500 ms, 100 asked at 14880
+    log 1036.004 hit 74 0 ms at 15120 staff 0, green, 100 ms allowed
+    log 1036.504 released 74 after 494 of 500 ms, 100 asked at 15120
+    log 1036.504 wrong 49 at 15360; the nearest open note is 48 at 15360 staff 1, 0 ms
+    log 1036.504 hit 72 0 ms at 15360 staff 0, green, 100 ms allowed
+    log 1036.804 missed 48 at 15360 staff 1, waited 300 ms
+    log 1037.004 released 72 after 500 of 500 ms, 100 asked at 15360
+    log 1037.284 hit 74 279 ms at 15600 staff 0, yellow, 100 ms allowed
+    log 1037.504 hit 76 0 ms at 15840 staff 0, green, 100 ms allowed
+    log 1037.604 wrong 96 at 15887; the nearest open note is 77 at 16080 staff 0, -400 ms
+    log 1037.784 released 74 after 500 of 500 ms, 100 asked at 15600
+    log 1038.004 released 76 after 494 of 500 ms, 100 asked at 15840
+    log 1038.004 hit 77 0 ms at 16080 staff 0, green, 100 ms allowed
+    log 1038.504 released 77 after 500 of 500 ms, 100 asked at 16080
+    log 1038.804 missed 79 at 16320 staff 0, waited 300 ms
+    log 1038.804 hit 77 -200 ms at 16560 staff 0, yellow, 100 ms allowed
+    log 1039.204 released 77 after 400 of 500 ms, 100 asked at 16560
+    log 1039.504 hit 76 0 ms at 16800 staff 0, green, 100 ms allowed
+    log 1040.004 released 76 after 494 of 500 ms, 100 asked at 16800
+    log 1040.004 hit 74 0 ms at 17040 staff 0, green, 100 ms allowed
+    log 1040.504 released 74 after 500 of 500 ms, 100 asked at 17040
+    log 1041.504 judged aaaa0003: 44 green, 19 yellow, 18 red of 81, 18 other keys; timing within 100 ms; 27 wrong, 19 of 81 yellow for time or length, 10 % allowed, uneven: 2nd of 2 late by 93 ms, 18 notes out of time; red at 0 staff 1: C♯ played instead of C; yellow at 0 staff 0: ; yellow at 240 staff 0: D late by 280 ms; red at 528 staff 0: C is not asked for here; red at 960 staff 0: G missed; yellow at 1200 staff 0: F early by 200 ms; red at 1920 staff 1: C♯ played instead of C; yellow at 2160 staff 0: D late by 280 ms; red at 2448 staff 0: C is not asked for here; red at 2880 staff 0: G missed; yellow at 3120 staff 0: F early by 200 ms; red at 3840 staff 1: C♯ played instead of C; yellow at 4080 staff 0: D late by 280 ms; red at 4368 staff 0: C is not asked for here; red at 4800 staff 0: G missed; yellow at 5040 staff 0: F early by 200 ms; red at 5760 staff 1: C♯ played instead of C; yellow at 6000 staff 0: D late by 280 ms; red at 6288 staff 0: C is not asked for here; red at 6720 staff 0: G missed; yellow at 6960 staff 0: F early by 200 ms; red at 7680 staff 1: C♯ played instead of C; yellow at 7920 staff 0: D late by 280 ms; red at 8208 staff 0: C is not asked for here; red at 8640 staff 0: G missed; yellow at 8880 staff 0: F early by 200 ms; red at 9600 staff 1: C♯ played instead of C; yellow at 9840 staff 0: D late by 280 ms; red at 10127 staff 0: C is not asked for here; red at 10560 staff 0: G missed; yellow at 10800 staff 0: F early by 200 ms; red at 11520 staff 1: C♯ played instead of C; yellow at 11760 staff 0: D late by 280 ms; red at 12047 staff 0: C is not asked for here; red at 12480 staff 0: G missed; yellow at 12720 staff 0: F early by 200 ms; red at 13440 staff 1: C♯ played instead of C; yellow at 13680 staff 0: D late by 280 ms; red at 13967 staff 0: C is not asked for here; red at 14400 staff 0: G missed; yellow at 14640 staff 0: F early by 200 ms; red at 15360 staff 1: C♯ played instead of C; yellow at 15600 staff 0: D late by 280 ms; red at 15887 staff 0: C is not asked for here; red at 16320 staff 0: G missed; yellow at 16560 staff 0: F early by 200 ms
+    log 1041.504 exercise aaaa0003 in C right 0.604 staves [0.680, 0.0] tempo 60
+    log 1041.504 whole piece aaaa0003: 604 of 1000 right, tempo 60 of 80: none, 950 and four fifths of the tempo are asked for
+    log 1041.504 report 60% right · 27 wrong notes · 2nd of 2 late by 93 ms · 18 notes out of time · bars 1, 2, 3, 4, 5, 6, 7, 8, 9 again
+    log 1041.504 passages stops after 1 exercises: the last one is over
+41.50 line 0: [RuleTests.Passage.Slip.late] ["D late by 280 ms"] off 0 125.8-136.6 1; [RuleTests.Passage.Slip.wrong] ["C is not asked for here"] wrong 0 165.35-176.15 -; [RuleTests.Passage.Slip.missed] ["G missed"] wrong 0 224.7-235.5 4; [RuleTests.Passage.Slip.early] ["F early by 200 ms"] off 0 257.65-268.45 5; [RuleTests.Passage.Slip.late] ["D late by 280 ms"] off 0 403.4-414.2 9; [RuleTests.Passage.Slip.wrong] ["C is not asked for here"] wrong 0 442.95-453.75 -; [RuleTests.Passage.Slip.missed] ["G missed"] wrong 0 502.3-513.1 12; [RuleTests.Passage.Slip.early] ["F early by 200 ms"] off 0 535.25-546.05 13; [RuleTests.Passage.Slip.late] ["D late by 280 ms"] off 0 681-691.8 17; [RuleTests.Passage.Slip.wrong] ["C is not asked for here"] wrong 0 720.55-731.35 -; [RuleTests.Passage.Slip.missed] ["G missed"] wrong 0 779.9-790.7 20; [RuleTests.Passage.Slip.early] ["F early by 200 ms"] off 0 812.85-823.65 21; [RuleTests.Passage.Slip.late] ["D late by 280 ms"] off 0 958.6-969.4 25; [RuleTests.Passage.Slip.wrong] ["C is not asked for here"] wrong 0 998.15-1008.95 -; [RuleTests.Passage.Slip.missed] ["G missed"] wrong 0 1057.5-1068.3 28; [RuleTests.Passage.Slip.early] ["F early by 200 ms"] off 0 1090.45-1101.25 29; [RuleTests.Passage.Slip.key("♯", isSign: true)] ["C♯ played instead of C"] wrong 1 92.8-103.6 0; [RuleTests.Passage.Slip.key("♯", isSign: true)] ["C♯ played instead of C"] wrong 1 370.4-381.2 1; [RuleTests.Passage.Slip.key("♯", isSign: true)] ["C♯ played instead of C"] wrong 1 648-658.8 2; [RuleTests.Passage.Slip.key("♯", isSign: true)] ["C♯ played instead of C"] wrong 1 925.6-936.4 3
+41.50   signs [RuleTests.Passage.Slip.late] 122.2 10 18 15; [RuleTests.Passage.Slip.wrong] 163.25 10 15 15; [RuleTests.Passage.Slip.missed] 222.6 10 15 15; [RuleTests.Passage.Slip.early] 254.05 10 18 15; [RuleTests.Passage.Slip.late] 399.8 10 18 15; [RuleTests.Passage.Slip.wrong] 440.85 10 15 15; [RuleTests.Passage.Slip.missed] 500.2 10 15 15; [RuleTests.Passage.Slip.early] 531.65 10 18 15; [RuleTests.Passage.Slip.late] 677.4 10 18 15; [RuleTests.Passage.Slip.wrong] 718.45 10 15 15; [RuleTests.Passage.Slip.missed] 777.8 10 15 15; [RuleTests.Passage.Slip.early] 809.25 10 18 15; [RuleTests.Passage.Slip.late] 955 10 18 15; [RuleTests.Passage.Slip.wrong] 996.05 10 15 15; [RuleTests.Passage.Slip.missed] 1055.4 10 15 15; [RuleTests.Passage.Slip.early] 1086.85 10 18 15; [RuleTests.Passage.Slip.key("♯", isSign: true)] 90.7 155 15 15, among 0 0 lines cbf29ce484222325
+41.50   heading true, moved false, count over false, under false, wrong keys ["49 at 0", "96 at 2.9", "49 at 10.7", "96 at 13.6", "49 at 21.3", "96 at 24.3", "49 at 32", "96 at 34.9"] 0
+41.50   notes 0 mark(RuleTests.Mark.off) black 10.9 4.5, 1 mark(RuleTests.Mark.off) black 14.6 4, 2 mark(RuleTests.Mark.right) black 18.2 3.5, 3 mark(RuleTests.Mark.right) black 21.9 3, 4 mark(RuleTests.Mark.wrong) black 25.6 2.5, 5 mark(RuleTests.Mark.off) black 29.2 3, 6 mark(RuleTests.Mark.right) black 32.9 3.5, 7 mark(RuleTests.Mark.right) black 36.6 4, 8 mark(RuleTests.Mark.wrong) black 10.9 15.5, 9 mark(RuleTests.Mark.right) black 41.8 4.5, 10 mark(RuleTests.Mark.off) black 45.4 4, 11 mark(RuleTests.Mark.right) black 49.1 3.5, 12 mark(RuleTests.Mark.right) black 52.7 3, 13 mark(RuleTests.Mark.wrong) black 56.4 2.5, 14 mark(RuleTests.Mark.off) black 60.1 3, 15 mark(RuleTests.Mark.right) black 63.7 3.5, 16 mark(RuleTests.Mark.right) black 67.4 4, 17 mark(RuleTests.Mark.wrong) black 41.8 15.5, 18 mark(RuleTests.Mark.right) black 72.6 4.5, 19 mark(RuleTests.Mark.off) black 76.3 4, 20 mark(RuleTests.Mark.right) black 79.9 3.5, 21 mark(RuleTests.Mark.right) black 83.6 3, 22 mark(RuleTests.Mark.wrong) black 87.3 2.5, 23 mark(RuleTests.Mark.off) black 90.9 3, 24 mark(RuleTests.Mark.right) black 94.6 3.5, 25 mark(RuleTests.Mark.right) black 98.2 4, 26 mark(RuleTests.Mark.wrong) black 72.6 15.5, 27 mark(RuleTests.Mark.right) black 103.4 4.5, 28 mark(RuleTests.Mark.off) black 107.1 4, 29 mark(RuleTests.Mark.right) black 110.8 3.5, 30 mark(RuleTests.Mark.right) black 114.4 3, 31 mark(RuleTests.Mark.wrong) black 118.1 2.5, 32 mark(RuleTests.Mark.off) black 121.8 3, 33 mark(RuleTests.Mark.right) black 125.4 3.5, 34 mark(RuleTests.Mark.right) black 129.1 4, 35 mark(RuleTests.Mark.wrong) black 103.4 15.5
+41.50   keys 21 21 19.5 21 45 23.5, 40 40 14 40 40 18, 55 55 9.5 55 55 13.5, 60 60 8 60 60 12, 61 61 8 61 61 12, 79 79 2.5 79 79 6.5, 100 76 -3.5 100 100 0.5, 108 84 -6 108 96 -2
+41.50   tap 50 -28: nothing; means nothing
+41.50   tap 50 31: nothing; means no note 0 0
+41.50   tap 50 91: nothing; means no note 0 1
+41.50   tap 50 151: nothing; means no note 0 1
+41.50   tap 50 211: nothing; means nothing
+41.50   tap 147 -28: nothing; means nothing
+41.50   tap 147 31: nothing; means 0 0 0
+41.50   tap 147 91: nothing; means no note 0 1
+41.50   tap 147 151: ["C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C"]; means 8 0 1
+41.50   tap 147 211: one was open, nothing; means nothing
+41.50   tap 244 -28: nothing; means nothing
+41.50   tap 244 31: ["C is not asked for here"]; means 3 720 0
+41.50   tap 244 91: one was open, nothing; means no note 698 1
+41.50   tap 244 151: ["C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C"]; means no note 698 1
+41.50   tap 244 211: one was open, nothing; means nothing
+41.50   tap 341 -28: nothing; means nothing
+41.50   tap 341 31: ["F early by 200 ms"]; means 6 1440 0
+41.50   tap 341 91: one was open, nothing; means no note 1405 1
+41.50   tap 341 151: ["C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C"]; means no note 1405 1
+41.50   tap 341 211: one was open, nothing; means nothing
+41.50   tap 438 -28: nothing; means nothing
+41.50   tap 438 31: ["D late by 280 ms"]; means 9 1920 0
+41.50   tap 438 91: one was open, nothing; means no note 2011 1
+41.50   tap 438 151: ["C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C"]; means 17 1920 1
+41.50   tap 438 211: one was open, nothing; means nothing
+41.50   tap 535 -28: nothing; means nothing
+41.50   tap 535 31: ["G missed"]; means 12 2640 0
+41.50   tap 535 91: one was open, nothing; means no note 2717 1
+41.50   tap 535 151: ["C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C"]; means no note 2717 1
+41.50   tap 535 211: one was open, nothing; means nothing
+41.50   tap 632 -28: nothing; means nothing
+41.50   tap 632 31: nothing; means 15 3360 0
+41.50   tap 632 91: nothing; means no note 3424 1
+41.50   tap 632 151: ["C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C"]; means no note 3424 1
+41.50   tap 632 211: one was open, nothing; means nothing
+41.50   tap 729 -28: nothing; means nothing
+41.50   tap 729 31: ["D late by 280 ms"]; means 19 4080 0
+41.50   tap 729 91: one was open, nothing; means no note 4029 1
+41.50   tap 729 151: ["C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C"]; means no note 4029 1
+41.50   tap 729 211: one was open, nothing; means nothing
+41.50   tap 826 -28: nothing; means nothing
+41.50   tap 826 31: ["G missed"]; means 22 4800 0
+41.50   tap 826 91: one was open, nothing; means no note 4736 1
+41.50   tap 826 151: ["C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C"]; means no note 4736 1
+41.50   tap 826 211: one was open, nothing; means nothing
+41.50   tap 923 -28: nothing; means nothing
+41.50   tap 923 31: nothing; means 25 5520 0
+41.50   tap 923 91: nothing; means no note 5442 1
+41.50   tap 923 151: ["C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C"]; means no note 5442 1
+41.50   tap 923 211: one was open, nothing; means nothing
+41.50   tap 1020 -28: nothing; means nothing
+41.50   tap 1020 31: ["D late by 280 ms"]; means 28 6000 0
+41.50   tap 1020 91: one was open, nothing; means no note 6048 1
+41.50   tap 1020 151: nothing; means no note 6048 1
+41.50   tap 1020 211: nothing; means nothing
+41.50   tap 1117 -28: nothing; means nothing
+41.50   tap 1117 31: ["G missed"]; means 31 6720 0
+41.50   tap 1117 91: one was open, nothing; means no note 6755 1
+41.50   tap 1117 151: nothing; means no note 6755 1
+41.50   tap 1117 211: nothing; means nothing
+41.50   tap 1214 -28: nothing; means nothing
+41.50   tap 1214 31: nothing; means 34 7440 0
+41.50   tap 1214 91: nothing; means no note 7461 1
+41.50   tap 1214 151: nothing; means no note 7461 1
+41.50   tap 1214 211: nothing; means nothing
+41.50   tap 1311 -28: nothing; means nothing
+41.50   tap 1311 31: nothing; means nothing
+41.50   tap 1311 91: nothing; means nothing
+41.50   tap 1311 151: nothing; means nothing
+41.50   tap 1311 211: nothing; means nothing
+41.50 line 1: [RuleTests.Passage.Slip.late] ["D late by 280 ms"] off 0 102.35-113.15 33; [RuleTests.Passage.Slip.wrong] ["C is not asked for here"] wrong 0 142.8-153.6 -; [RuleTests.Passage.Slip.missed] ["G missed"] wrong 0 203.45-214.25 36; [RuleTests.Passage.Slip.early] ["F early by 200 ms"] off 0 237.15-247.95 37; [RuleTests.Passage.Slip.late] ["D late by 280 ms"] off 0 386.1-396.9 41; [RuleTests.Passage.Slip.wrong] ["C is not asked for here"] wrong 0 426.55-437.35 -; [RuleTests.Passage.Slip.missed] ["G missed"] wrong 0 487.2-498 44; [RuleTests.Passage.Slip.early] ["F early by 200 ms"] off 0 520.9-531.7 45; [RuleTests.Passage.Slip.late] ["D late by 280 ms"] off 0 669.85-680.65 49; [RuleTests.Passage.Slip.wrong] ["C is not asked for here"] wrong 0 710.3-721.1 -; [RuleTests.Passage.Slip.missed] ["G missed"] wrong 0 770.95-781.75 52; [RuleTests.Passage.Slip.early] ["F early by 200 ms"] off 0 804.65-815.45 53; [RuleTests.Passage.Slip.late] ["D late by 280 ms"] off 0 953.6-964.4 57; [RuleTests.Passage.Slip.wrong] ["C is not asked for here"] wrong 0 994.05-1004.85 -; [RuleTests.Passage.Slip.missed] ["G missed"] wrong 0 1054.7-1065.5 60; [RuleTests.Passage.Slip.early] ["F early by 200 ms"] off 0 1088.4-1099.2 61; [RuleTests.Passage.Slip.key("♯", isSign: true)] ["C♯ played instead of C"] wrong 1 68.65-79.45 4; [RuleTests.Passage.Slip.key("♯", isSign: true)] ["C♯ played instead of C"] wrong 1 352.4-363.2 5; [RuleTests.Passage.Slip.key("♯", isSign: true)] ["C♯ played instead of C"] wrong 1 636.15-646.95 6; [RuleTests.Passage.Slip.key("♯", isSign: true)] ["C♯ played instead of C"] wrong 1 919.9-930.7 7
+41.50   signs [RuleTests.Passage.Slip.late] 98.75 10 18 15; [RuleTests.Passage.Slip.wrong] 140.7 10 15 15; [RuleTests.Passage.Slip.missed] 201.35 10 15 15; [RuleTests.Passage.Slip.early] 233.55 10 18 15; [RuleTests.Passage.Slip.late] 382.5 10 18 15; [RuleTests.Passage.Slip.wrong] 424.45 10 15 15; [RuleTests.Passage.Slip.missed] 485.1 10 15 15; [RuleTests.Passage.Slip.early] 517.3 10 18 15; [RuleTests.Passage.Slip.late] 666.25 10 18 15; [RuleTests.Passage.Slip.wrong] 708.2 10 15 15; [RuleTests.Passage.Slip.missed] 768.85 10 15 15; [RuleTests.Passage.Slip.early] 801.05 10 18 15; [RuleTests.Passage.Slip.late] 950 10 18 15; [RuleTests.Passage.Slip.wrong] 991.95 10 15 15; [RuleTests.Passage.Slip.missed] 1052.6 10 15 15; [RuleTests.Passage.Slip.early] 1084.8 10 18 15; [RuleTests.Passage.Slip.key("♯", isSign: true)] 66.55 155 15 15, among 0 0 lines cbf29ce484222325
+41.50   heading false, moved false, count over false, under false, wrong keys ["49 at 42.7", "96 at 45.6", "49 at 53.3", "96 at 56.3", "49 at 64", "96 at 66.9", "49 at 74.7", "96 at 77.6"] 0
+41.50   notes 36 mark(RuleTests.Mark.right) black 8.2 4.5, 37 mark(RuleTests.Mark.off) black 12 4, 38 mark(RuleTests.Mark.right) black 15.7 3.5, 39 mark(RuleTests.Mark.right) black 19.5 3, 40 mark(RuleTests.Mark.wrong) black 23.2 2.5, 41 mark(RuleTests.Mark.off) black 27 3, 42 mark(RuleTests.Mark.right) black 30.7 3.5, 43 mark(RuleTests.Mark.right) black 34.4 4, 44 mark(RuleTests.Mark.wrong) black 8.2 15.5, 45 mark(RuleTests.Mark.right) black 39.8 4.5, 46 mark(RuleTests.Mark.off) black 43.5 4, 47 mark(RuleTests.Mark.right) black 47.2 3.5, 48 mark(RuleTests.Mark.right) black 51 3, 49 mark(RuleTests.Mark.wrong) black 54.7 2.5, 50 mark(RuleTests.Mark.off) black 58.5 3, 51 mark(RuleTests.Mark.right) black 62.2 3.5, 52 mark(RuleTests.Mark.right) black 66 4, 53 mark(RuleTests.Mark.wrong) black 39.8 15.5, 54 mark(RuleTests.Mark.right) black 71.3 4.5, 55 mark(RuleTests.Mark.off) black 75 4, 56 mark(RuleTests.Mark.right) black 78.8 3.5, 57 mark(RuleTests.Mark.right) black 82.5 3, 58 mark(RuleTests.Mark.wrong) black 86.3 2.5, 59 mark(RuleTests.Mark.off) black 90 3, 60 mark(RuleTests.Mark.right) black 93.8 3.5, 61 mark(RuleTests.Mark.right) black 97.5 4, 62 mark(RuleTests.Mark.wrong) black 71.3 15.5, 63 mark(RuleTests.Mark.right) black 102.8 4.5, 64 mark(RuleTests.Mark.off) black 106.6 4, 65 mark(RuleTests.Mark.right) black 110.3 3.5, 66 mark(RuleTests.Mark.right) black 114 3, 67 mark(RuleTests.Mark.wrong) black 117.8 2.5, 68 mark(RuleTests.Mark.off) black 121.5 3, 69 mark(RuleTests.Mark.right) black 125.3 3.5, 70 mark(RuleTests.Mark.right) black 129 4, 71 mark(RuleTests.Mark.wrong) black 102.8 15.5
+41.50   keys 21 21 19.5 21 45 23.5, 40 40 14 40 40 18, 55 55 9.5 55 55 13.5, 60 60 8 60 60 12, 61 61 8 61 61 12, 79 79 2.5 79 79 6.5, 100 76 -3.5 100 100 0.5, 108 84 -6 108 96 -2
+41.50   tap 50 271: nothing; means nothing
+41.50   tap 50 331: nothing; means no note 7680 0
+41.50   tap 50 391: nothing; means no note 7680 1
+41.50   tap 50 451: nothing; means no note 7680 1
+41.50   tap 50 511: nothing; means nothing
+41.50   tap 147 271: nothing; means nothing
+41.50   tap 147 331: ["D late by 280 ms"]; means 37 7920 0
+41.50   tap 147 391: one was open, nothing; means no note 7844 1
+41.50   tap 147 451: ["C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C"]; means no note 7844 1
+41.50   tap 147 511: one was open, nothing; means nothing
+41.50   tap 244 271: nothing; means nothing
+41.50   tap 244 331: ["G missed"]; means 40 8640 0
+41.50   tap 244 391: one was open, nothing; means no note 8534 1
+41.50   tap 244 451: ["C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C"]; means no note 8534 1
+41.50   tap 244 511: one was open, nothing; means nothing
+41.50   tap 341 271: nothing; means nothing
+41.50   tap 341 331: nothing; means 42 9120 0
+41.50   tap 341 391: nothing; means no note 9225 1
+41.50   tap 341 451: ["C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C"]; means no note 9225 1
+41.50   tap 341 511: one was open, nothing; means nothing
+41.50   tap 438 271: nothing; means nothing
+41.50   tap 438 331: ["D late by 280 ms"]; means 46 9840 0
+41.50   tap 438 391: one was open, nothing; means no note 9816 1
+41.50   tap 438 451: ["C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C"]; means no note 9816 1
+41.50   tap 438 511: one was open, nothing; means nothing
+41.50   tap 535 271: nothing; means nothing
+41.50   tap 535 331: ["G missed"]; means 49 10560 0
+41.50   tap 535 391: one was open, nothing; means no note 10506 1
+41.50   tap 535 451: ["C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C"]; means no note 10506 1
+41.50   tap 535 511: one was open, nothing; means nothing
+41.50   tap 632 271: nothing; means nothing
+41.50   tap 632 331: nothing; means 52 11280 0
+41.50   tap 632 391: nothing; means no note 11197 1
+41.50   tap 632 451: ["C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C"]; means no note 11197 1
+41.50   tap 632 511: one was open, nothing; means nothing
+41.50   tap 729 271: nothing; means nothing
+41.50   tap 729 331: ["D late by 280 ms"]; means 55 11760 0
+41.50   tap 729 391: one was open, nothing; means no note 11787 1
+41.50   tap 729 451: ["C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C"]; means no note 11787 1
+41.50   tap 729 511: one was open, nothing; means nothing
+41.50   tap 826 271: nothing; means nothing
+41.50   tap 826 331: ["G missed"]; means 58 12480 0
+41.50   tap 826 391: one was open, nothing; means no note 12478 1
+41.50   tap 826 451: ["C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C"]; means no note 12478 1
+41.50   tap 826 511: one was open, nothing; means nothing
+41.50   tap 923 271: nothing; means nothing
+41.50   tap 923 331: nothing; means 61 13200 0
+41.50   tap 923 391: nothing; means no note 13169 1
+41.50   tap 923 451: ["C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C", "C♯ played instead of C"]; means no note 13169 1
+41.50   tap 923 511: one was open, nothing; means nothing
+41.50   tap 1020 271: nothing; means nothing
+41.50   tap 1020 331: ["D late by 280 ms"]; means 64 13680 0
+41.50   tap 1020 391: one was open, nothing; means no note 13759 1
+41.50   tap 1020 451: nothing; means no note 13759 1
+41.50   tap 1020 511: nothing; means nothing
+41.50   tap 1117 271: nothing; means nothing
+41.50   tap 1117 331: ["G missed"]; means 67 14400 0
+41.50   tap 1117 391: one was open, nothing; means no note 14450 1
+41.50   tap 1117 451: nothing; means no note 14450 1
+41.50   tap 1117 511: nothing; means nothing
+41.50   tap 1214 271: nothing; means nothing
+41.50   tap 1214 331: nothing; means 70 15120 0
+41.50   tap 1214 391: nothing; means no note 15141 1
+41.50   tap 1214 451: nothing; means no note 15141 1
+41.50   tap 1214 511: nothing; means nothing
+41.50   tap 1311 271: nothing; means nothing
+41.50   tap 1311 331: nothing; means nothing
+41.50   tap 1311 391: nothing; means nothing
+41.50   tap 1311 451: nothing; means nothing
+41.50   tap 1311 511: nothing; means nothing
+41.50 line 2: [RuleTests.Passage.Slip.late] ["D late by 280 ms"] off 0 97.95-108.75 65; [RuleTests.Passage.Slip.wrong] ["C is not asked for here"] wrong 0 134.6-145.4 -; [RuleTests.Passage.Slip.missed] ["G missed"] wrong 0 189.65-200.45 68; [RuleTests.Passage.Slip.early] ["F early by 200 ms"] off 0 220.2-231 69; [RuleTests.Passage.Slip.key("♯", isSign: true)] ["C♯ played instead of C"] wrong 1 67.4-78.2 8
+41.50   signs [RuleTests.Passage.Slip.late] 94.35 10 18 15; [RuleTests.Passage.Slip.wrong] 132.5 10 15 15; [RuleTests.Passage.Slip.missed] 187.55 10 15 15; [RuleTests.Passage.Slip.early] 216.6 10 18 15; [RuleTests.Passage.Slip.key("♯", isSign: true)] 65.3 155 15 15, among 0 0 lines cbf29ce484222325
+41.50   heading false, moved true, count over false, under false, wrong keys ["49 at 85.3", "96 at 88.3"] 0
+41.50   notes 72 mark(RuleTests.Mark.right) black 8.1 4.5, 73 mark(RuleTests.Mark.off) black 11.5 4, 74 mark(RuleTests.Mark.right) black 14.9 3.5, 75 mark(RuleTests.Mark.right) black 18.3 3, 76 mark(RuleTests.Mark.wrong) black 21.7 2.5, 77 mark(RuleTests.Mark.off) black 25.1 3, 78 mark(RuleTests.Mark.right) black 28.5 3.5, 79 mark(RuleTests.Mark.right) black 31.9 4, 80 mark(RuleTests.Mark.wrong) black 8.1 15.5
+41.50   keys 21 21 19.5 21 45 23.5, 40 40 14 40 40 18, 55 55 9.5 55 55 13.5, 60 60 8 60 60 12, 61 61 8 61 61 12, 79 79 2.5 79 79 6.5, 100 76 -3.5 100 100 0.5, 108 84 -6 108 96 -2
+41.50   tap 50 571: nothing; means nothing
+41.50   tap 50 631: nothing; means no note 15360 0
+41.50   tap 50 691: nothing; means no note 15360 1
+41.50   tap 50 751: nothing; means no note 15360 1
+41.50   tap 50 811: nothing; means nothing
+41.50   tap 79 571: nothing; means nothing
+41.50   tap 79 631: nothing; means no note 15360 0
+41.50   tap 79 691: nothing; means no note 15360 1
+41.50   tap 79 751: nothing; means no note 15360 1
+41.50   tap 79 811: nothing; means nothing
+41.50   tap 109 571: nothing; means nothing
+41.50   tap 109 631: nothing; means 72 15360 0
+41.50   tap 109 691: nothing; means no note 15360 1
+41.50   tap 109 751: ["C♯ played instead of C"]; means 80 15360 1
+41.50   tap 109 811: one was open, nothing; means nothing
+41.50   tap 139 571: nothing; means nothing
+41.50   tap 139 631: ["D late by 280 ms"]; means 73 15600 0
+41.50   tap 139 691: one was open, nothing; means no note 15489 1
+41.50   tap 139 751: ["C♯ played instead of C"]; means 80 15360 1
+41.50   tap 139 811: one was open, nothing; means nothing
+41.50   tap 168 571: nothing; means nothing
+41.50   tap 168 631: ["D late by 280 ms"]; means 74 15840 0
+41.50   tap 168 691: one was open, nothing; means no note 15723 1
+41.50   tap 168 751: nothing; means no note 15723 1
+41.50   tap 168 811: nothing; means nothing
+41.50   tap 198 571: nothing; means nothing
+41.50   tap 198 631: ["C is not asked for here"]; means 74 15840 0
+41.50   tap 198 691: one was open, nothing; means no note 15956 1
+41.50   tap 198 751: nothing; means no note 15956 1
+41.50   tap 198 811: nothing; means nothing
+41.50   tap 228 571: nothing; means nothing
+41.50   tap 228 631: ["G missed"]; means 75 16080 0
+41.50   tap 228 691: one was open, nothing; means no note 16190 1
+41.50   tap 228 751: nothing; means no note 16190 1
+41.50   tap 228 811: nothing; means nothing
+41.50   tap 258 571: nothing; means nothing
+41.50   tap 258 631: ["G missed"]; means 76 16320 0
+41.50   tap 258 691: one was open, nothing; means no note 16423 1
+41.50   tap 258 751: nothing; means no note 16423 1
+41.50   tap 258 811: nothing; means nothing
+41.50   tap 287 571: nothing; means nothing
+41.50   tap 287 631: ["F early by 200 ms"]; means 77 16560 0
+41.50   tap 287 691: one was open, nothing; means no note 16657 1
+41.50   tap 287 751: nothing; means no note 16657 1
+41.50   tap 287 811: nothing; means nothing
+41.50   tap 317 571: nothing; means nothing
+41.50   tap 317 631: nothing; means 78 16800 0
+41.50   tap 317 691: nothing; means no note 16891 1
+41.50   tap 317 751: nothing; means no note 16891 1
+41.50   tap 317 811: nothing; means nothing
+41.50   tap 347 571: nothing; means nothing
+41.50   tap 347 631: nothing; means 79 17040 0
+41.50   tap 347 691: nothing; means no note 17123 1
+41.50   tap 347 751: nothing; means no note 17123 1
+41.50   tap 347 811: nothing; means nothing
+41.50   tap 377 571: nothing; means nothing
+41.50   tap 377 631: nothing; means no note 17279 0
+41.50   tap 377 691: nothing; means no note 17279 1
+41.50   tap 377 751: nothing; means no note 17279 1
+41.50   tap 377 811: nothing; means nothing
+41.50   tap 406 571: nothing; means nothing
+41.50   tap 406 631: nothing; means no note 17279 0
+41.50   tap 406 691: nothing; means no note 17279 1
+41.50   tap 406 751: nothing; means no note 17279 1
+41.50   tap 406 811: nothing; means nothing
+41.50   tap 436 571: nothing; means nothing
+41.50   tap 436 631: nothing; means nothing
+41.50   tap 436 691: nothing; means nothing
+41.50   tap 436 751: nothing; means nothing
+41.50   tap 436 811: nothing; means nothing

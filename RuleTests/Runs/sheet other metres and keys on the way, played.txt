@@ -119,8 +119,8 @@
   48 37.75-38.75
   72 38.75-42.75
   48 38.75-42.75
-0.00 hand 0: 39 lines 4d368812f7299def
-0.00 hand 1: 16 lines de7744c944880ac7
+0.00 hand 0: 39 lines 1763589002bd55fe
+0.00 hand 1: 16 lines 9566dacedec7f5e5
 0.00 bars 2 and 1
   72 0-0.6
   48 0-1.8

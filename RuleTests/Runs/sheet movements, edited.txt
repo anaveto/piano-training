@@ -65,23 +65,23 @@ metre 4/4, key 0, movement "First dance" of 0 at 0
   0: F#4+A#4:2 C4:2 C4:2
   1: A0:1
 0.00 one more after a rest for the bar: Spot(bar: 2, voice: 1, event: 1, pitch: nil)
-  bar 3 left: 1. of 1: D3:1 → r:bar r:4
+  bar 3 left: 1. of 1: D3:1 → r:1 r:4
 bar 2
   0: E5:2 C5:2
-  1: r:0 r:4
-0.00 three in the time of two: 
+  1: r:1 r:4
+0.00 three in the time of two: The group of 3 has 1 of its 3 halves so far.
   bar 1 right: 2. of 3: F#4+A#4:2 C4:2 C4:2 → F#4+A#4:2 C4:2t3/2 C4:2
 bar 0
 metre 4/4, key 0, movement "First dance" of 0 at 0
   0: F#4+A#4:2 C4:2*3/2 C4:2
   1: A0:1
-0.00 plain again from the middle: 
+0.00 plain again from the middle: The group of 3 has 1 of its 3 halves so far.
   bar 1 right: 3. of 3: … C4:2t3/2 C4:2 → … C4:2t3/2 C4:2t3/2
 bar 0
 metre 4/4, key 0, movement "First dance" of 0 at 0
   0: F#4+A#4:2 C4:2*3/2 C4:2*3/2
   1: A0:1
-0.00 one alone: 
+0.00 one alone: The group of 3 has 1 of its 3 halves so far.
   bar 2 right: 1. of 2: C8:2 C5:2 → C8:2t3/2 C5:2
 bar 1
   0: C8:2*3/2 C5:2
@@ -101,7 +101,7 @@ bar 2
   1: C3:1
 bar 3
   0: E5:2 C5:2
-  1: r:0 r:4
+  1: r:1 r:4
 bar 4
 edge light-heavy, repaired
   0: F5:2 C5:2
@@ -148,7 +148,7 @@ bar 1
   1: C3:1
 bar 2
   0: E5:2 C5:2
-  1: r:0 r:4
+  1: r:1 r:4
 bar 3
 edge light-heavy, repaired
   0: F5:2 C5:2
@@ -229,18 +229,18 @@ metre 3/4, key -3
   1: C3:1
 bar 2
   0: F4:2.
-  1: r:0 r:4
+  1: r:1 r:4
 0.00 a short note written: Spot(bar: 1, voice: 0, event: 1, pitch: nil)
-  bar 2 right: 1. of 1: F4~:2. → F4+A4:16 r:2 r:8.
+  bar 2 right: 1. of 1: F4~:2. → F4+A4:16 r:8. r:2
 bar 1
 metre 3/4, key -3
-  0: F4+A4:16 r:2 r:8.
+  0: F4+A4:16 r:8. r:2
   1: C3:1
 0.00 a triplet written: Spot(bar: 1, voice: 0, event: 2, pitch: nil)
-  bar 2 right: 2. of 3: F4+A4:16 r:2 r:8. → F4+A4:16 F4:8t3/2 r:4t3/2 r:4 r:8.
+  bar 2 right: 2. of 3: F4+A4:16 r:8. r:2 → F4+A4:16 F4:8t3/2 r:8t3/2 r:32t3/2 r:2
 bar 1
 metre 3/4, key -3
-  0: F4+A4:16 F4:8*3/2 r:4*3/2 r:4 r:8.
+  0: F4+A4:16 F4:8*3/2 r:8*3/2 r:32*3/2 r:2
   1: C3:1
 0.00 a rest written at the end: Spot(bar: 12, voice: 0, event: 1, pitch: nil)
   1 bars put in, bars 12 to 13

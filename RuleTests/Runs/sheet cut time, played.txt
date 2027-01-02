@@ -39,8 +39,8 @@
   79 6-8
   72 8-12
   48 8-12
-0.00 hand 0: 11 lines 7d6e9d4b8460014d
-0.00 hand 1: 4 lines f42e6e1e115bcb63
+0.00 hand 0: 11 lines 578a1ff5038070aa
+0.00 hand 1: 4 lines 2073aafdb722cce5
 0.00 bars 2 and 1
   72 0-1.2
   48 0-2.4

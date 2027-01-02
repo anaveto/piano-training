@@ -16,7 +16,7 @@ metronome 50 "half." of 0 at 0
   0: C5:1
   1: r:0
 0.00 read by an earlier version and mended: nothing that can be named
-0.00 drawn in lines [Range(0..<1), Range(1..<4)], missing [], 45 lines 136b74b70308fdbc
+0.00 drawn in lines [Range(0..<1), Range(1..<4)], missing [], 45 lines 534d5b4a44ad7f96
 0.00 as it is, over its file: the file itself, changed: 57 lines f0279473029ef9d6
 0.00 "Made up" "" by "" "" from "" "", 4 bars, free 8 8 8 4
 0.00 notes n0 0 0:0:72, n1 0 0:960:74, n2 1 1:0:72, n3 2 2:0:72, n4 3 3:0:72

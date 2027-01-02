@@ -11,7 +11,7 @@
 0.00   bar 6: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4 | stop 6 right 0 | crescendo right 960 | stop right 1920
 0.00   bar 7: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4 | crescendo 2 right 0 | stop 2 right 960 | crescendo 3 left 0
 0.00   bar 8: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4 | stop 3 left 480 | crescendo 4 right 960 | stop 4 right 1920
-0.00   bar 9: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4 | diminuendo 5 right 0 | stop 5 right 960 | crescendo 6 left 0 | stop 6 left 960 | crescendo left 1440
+0.00   bar 9: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4 | diminuendo 5 right 0 | stop 5 right 960 | crescendo 6 left 0 | stop 6 left 960 | crescendo left 1200
 0.00   bar 10: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4 | stop left 960 | crescendo 2 right 0 | stop 2 right 960
 0.00   bar 11: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4 | crescendo 3 right 0 | stop 3 right 960 | crescendo 4 left 0 | stop 4 left 960 | crescendo 5 left 960
 0.00   bar 12: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4 | stop 5 left 480
@@ -22,5 +22,5 @@
 0.00   0 slurs seen, 0 by the reader, 0 kept
 0.00   bar 1: right 0 C5:2., 1440 D5:4 | left 0 B2:2., 1440 A2:4 | crescendo right 720 | stop right 1440
 0.00   bar 2: right 0 C5:2., 1440 D5:4 | left 0 A2:2., 1440 B2:4 | diminuendo 2 right 0 | stop 2 right 720
-0.00   bar 3: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4 | diminuendo 3 left 0 | stop 3 left 720 | crescendo 4 left 1200
+0.00   bar 3: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4 | diminuendo 3 left 0 | stop 3 left 720 | crescendo 4 left 720
 0.00   bar 4: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4 | stop 4 left 240 | crescendo 5 right 480 | stop 5 right 1440

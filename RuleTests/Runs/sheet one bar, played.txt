@@ -12,6 +12,6 @@
 0.00 as it is written
   72 0-4
   48 0-4
-0.00 hand 0: 1 lines 4241ba00d08447ad
-0.00 hand 1: 1 lines ae445896573eb1c8
+0.00 hand 0: 1 lines 6f5b446ba2903e72
+0.00 hand 1: 1 lines 4447d61db6bab7c1
 0.00 the clock ends at 2.667 and stands at 0 0 174.5 349.1 523.6 698.2 872.7 1047.3 1221.8 1396.4 1570.9 1745.5 1920 1920

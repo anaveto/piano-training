@@ -5,7 +5,8 @@ import Testing
 /// Whole runs of the shelf: books, contents pages, the search, the list of pieces and the user's own list, each with made-up input of every kind it knows. What the user would get of it is written down and compared with what stands in RuleTests/Runs/, as in RunTests.
 /// Composers and pieces are made up here; a name that the app itself knows by heart (an editor, whose numbers begin with BWV) is used where its rule is about that name.
 @MainActor @Suite(.enabled("the order of sets is the same in each run only so") { ProcessInfo.processInfo.environment["SWIFT_DETERMINISTIC_HASHING"] != nil }) struct ShelfRunTests {
-    init() {
+    init() throws {
+        try MadeMusic.takesPlace()
         begin()
         Scores.none()
         Today.held = Self.noon

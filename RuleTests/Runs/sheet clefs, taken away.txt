@@ -34,8 +34,8 @@
 0.00   without Bass clef: bar 1: - clef F4 right at 960
 0.00 over the bar line, from there: 5 notes, ["Bass clef"]
 0.00   without Bass clef: bar 1: - clef F4 right at 960
-0.00 to the last bar: 1 notes, []
-0.00 to the last bar, from there: 1 notes, []
+0.00 to the last bar: 2 notes, []
+0.00 to the last bar, from there: 2 notes, []
 0.00 to nothing: 1 notes, []
 0.00 to nothing, from there: 1 notes, []
 0.00 0.0: 1 notes, []

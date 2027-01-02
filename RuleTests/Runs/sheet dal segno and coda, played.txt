@@ -213,8 +213,8 @@ bar 11
   74 32-34
   48 32-36
   72 34-36
-0.00 hand 0: 26 lines 82fbfb3e0efdb33a
-0.00 hand 1: 13 lines 92e09ca18a7a3160
+0.00 hand 0: 26 lines 32355e1cd3703d66
+0.00 hand 1: 13 lines 76d7288b177777df
 0.00 bars 2 and 1
   74 0-1.2
   48 0-2.4
