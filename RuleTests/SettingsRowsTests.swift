@@ -465,8 +465,8 @@ import Testing
             A new exercise after slower ones | 60 | push
             The next day begins at | 70 | push
             Faster until the first mistake by | 30 | push
-            After one mistake by | 15 | push
-            After more mistakes by | 3 | push
+            After one day with a mistake by | 15 | push
+            After more such days by | 3 | push
             Perfect times before it rests | 2 | push
             Longest time for one exercise | 20 | push
             """),

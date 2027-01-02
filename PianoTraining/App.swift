@@ -503,7 +503,7 @@ struct PracticeRows: Rowed {
             } header: {
                 Text("Target for exercises, rhythms and pieces: perfect")
             } footer: {
-                Text("Perfect: every note right, on the beat and even. An exercise begins slowly and gets faster after each perfect time, until the first mistake. Then you play it some times in free tempo, and it comes back at the tempo that was perfect and goes on in smaller steps. At the fastest tempo below the mistake it rests until the next day. So it gets up to its goal tempo over the days. It goes faster than that only when you set the tempo yourself, in the training itself. How large the steps are stands under “\(Words.gettingFaster.name)”.")
+                Text("Perfect: every note right, on the beat and even. An exercise begins slowly and gets faster after each perfect time, until the first mistake. Then you play it some times in free tempo, and once more at the tempo that was perfect. After that it rests until the next day, and goes on then in smaller steps. So it gets up to its goal tempo over the days. It goes faster than that only when you set the tempo yourself, in the training itself. How large the steps are stands under “\(Words.gettingFaster.name)”.")
             }
             Section {
                 Number("A session takes about", "What is begun is finished with all its tries, also after this time. Something else of the same field follows only if the session then ends nearer to it, by how long such a thing takes you.", usual: first.practiceBlock, $settings.practiceBlock, 1...60) { "\($0) min" }

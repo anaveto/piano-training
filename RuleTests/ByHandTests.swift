@@ -141,6 +141,24 @@ import Testing
         reader.stop()
     }
 
+    /// "after the failure point is reached in an exercise, you do four free tempo rounds, get one clean round at the pre-failure tempo, and then put it away for the day": in each training that gets faster, in
+    /// Automatic practice and chosen. All that is faster than the first round goes wrong.
+    @Test(arguments: [Kind.scales, .scalesChosen, .rhythms, .rhythmsChosen, .progressions, .progressionsChosen, .pieceFaster, .passage]) func putAwayAfterTheFailure(_ kind: Kind) throws {
+        let own = try sitting(kind), reader = own.reader
+        var first: Int?
+        own.hand.change = { number, _, key, hit in
+            let now = reader.passages[number], tempo = now.beatsAMinute
+            guard !now.isBefore, !now.isFree, !now.isPractice else { return [hit] }
+            if first == nil { first = tempo }
+            return tempo > first! ? [Hit(key: key + 1, on: hit.on + 30 / Double(tempo), off: hit.off + 30 / Double(tempo), vel: 80)] : [hit]
+        }
+        try own.until { _ in Speeds.shared.climbs.values.contains(where: \.isOver) || reader.phase == .stopped }
+        let rounds = reader.passages.prefix(reader.answered).filter { !$0.isBefore }.map { $0.isPractice || $0.isFree ? "free" : "\($0.beatsAMinute)" }.drop { $0 == "free" }, slow = "\(first ?? 0)"
+        #expect(rounds.count == 7 && Int(rounds.dropFirst().first ?? "") ?? 0 > first ?? 0, "\(Array(rounds))")
+        #expect([rounds.first] + rounds.dropFirst(2) == [slow, "free", "free", "free", "free", slow], "\(Array(rounds))")
+        reader.stop()
+    }
+
     /// Below the slowest tempo of Rhythm by hand, as slowly as the app plays at all; from there the app goes on by its steps, and no further down.
     @Test func belowTheSlowest() throws {
         let own = try sitting(.rhythms), reader = own.reader
