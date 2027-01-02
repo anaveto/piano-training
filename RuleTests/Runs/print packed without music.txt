@@ -1,0 +1,3 @@
+0.00 read: no music in the file
+0.00 for the printer: no music in the file
+0.00 printed: no music in the file

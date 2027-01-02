@@ -1,177 +1,190 @@
 0.00 day 0
-0.00   Notes and chords by ear · area · New: not learned yet → 15 in 300 s, 73% right, 5 min
-0.00   Chord notation · area · New: not learned yet → 10 in 200 s, 80% right, 3 min
-0.00   Rhythm: Quarters and halves · area · New: not learned yet → 1 in 240 s, 100% right, 4 min, Learned: Quarters and halves
+0.00   Scales and exercises: Key of the day · area · C major: 4 exercises → 3 in 288 s, 100% right, 5 min
+0.00   Improvisation: Two notes · free · Two notes, until you can read chord symbols → 15 in 300 s, 93% right, 5 min
+0.00   Notes and chords by ear · area · New: not learned yet → 12 in 249 s, 83% right, 4 min
 0.00 day 1
-0.00   Scales and exercises: Scales · area · New: not learned yet → 1 in 240 s, 100% right, 4 min
-0.00   Notes and chords by ear: Higher or lower · area · New: not learned yet → 2 in 43 s, 50% right, 1 min
-0.00   Rhythm: Eighths · area · New: not learned yet → 1 in 180 s, 100% right, 3 min, Learned: Eighths
-0.00   Notes and chords by ear: Intervals · area · New: not learned yet → 13 in 251 s, 77% right, 4 min
-0.00   Chord notation · area · New: not learned yet → 15 in 300 s, 87% right, 5 min
+0.00   Scales and exercises: Key of the day · area · C major: 1 exercise left → 4 in 348 s, 100% right, 6 min
+0.00   Chord notation · area · New: not learned yet → 2 in 40 s, 100% right, 1 min
+0.00   Rhythm: Quarters and halves · area · New: not learned yet → 1 in 96 s, 100% right, 2 min, Learned: Quarters and halves
+0.00   Rhythm: Eighths · area · New: not learned yet → 1 in 96 s, 100% right, 2 min, Learned: Eighths
+0.00   Notes and chords by ear: Higher or lower · area · New: not learned yet → 12 in 249 s, 75% right, 4 min
 0.00 day 2
-0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
-0.00   Notes and chords by ear · area · Among the weakest: 1% learned, last worked on 2 days ago → 2 in 43 s, 100% right, 1 min
-0.00   Chord notation · area · Among the weakest: 2% learned → 15 in 300 s, 80% right, 5 min, Learned: G, C
-0.00   Improvisation: Two notes · area · New: not learned yet → 15 in 300 s, 93% right, 5 min
+0.00   Scales and exercises: Key of the day · area · G major: 1 exercise left → 4 in 336 s, 100% right, 6 min
+0.00   Chord notation · area · New: not learned yet → 2 in 40 s, 50% right, 1 min
+0.00   Improvisation: Two notes · free · Two notes, until you can read chord symbols → 15 in 300 s, 93% right, 5 min, Learned: One chord in C, two notes, One chord in G, two notes, One chord in F, two notes, One chord in D, two notes, Two chords: I V in C, two notes, One chord in E♭, two notes, Two chords: I V in G, two notes, Two chords: I V in F, two notes, Two chords: I V in D, two notes, Two chords: I IV in C, two notes, Two chords: I V in E♭, two notes, Two chords: I V in B♭, two notes
+0.00   Notes and chords by ear · area · 4% learned, last worked on 2 days ago → 12 in 237 s, 75% right, 4 min, Learned: F4
 0.00 day 3
-0.00   Notes and chords by ear · area · Among the weakest: 2% learned, last worked on 3 days ago → 15 in 300 s, 80% right, 5 min, Learned: E4
-0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 3 days ago → 1 in 252 s, 100% right, 4 min
-0.00   Scales and exercises: Leaps · area · New: not learned yet → 1 in 240 s, 100% right, 4 min, Learned: C major: leaps, note to note, up to a third
+0.00   Scales and exercises: Key of the day · area · D major: 1 exercise left → 4 in 336 s, 100% right, 6 min
+0.00   Chord notation · area · New: not learned yet → 24 in 483 s, 79% right, 8 min
 0.00 day 4
-0.00   Improvisation: Chord tones · area · New: not learned yet → 15 in 300 s, 80% right, 5 min
-0.00   Chord notation · area · Among the weakest: 2% learned, last worked on 2 days ago → 15 in 300 s, 93% right, 5 min, Learned: Am
-0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
+0.00   Scales and exercises: Key of the day · area · A minor: 1 exercise left → 2 in 144 s, 100% right, 2 min
+0.00   Rhythm: Rests on the beat · area · New: not learned yet → 1 in 108 s, 100% right, 2 min, Learned: Rests on the beat
+0.00   Rhythm: Ties over the beat · area · New: not learned yet → 1 in 108 s, 100% right, 2 min, Learned: Ties over the beat
+0.00   Rhythm: Quarters and halves · area · 14% learned, last worked on 3 days ago → 1 in 96 s, 100% right, 2 min
+0.00   Notes and chords by ear: Intervals · area · New: not learned yet → 12 in 237 s, 75% right, 4 min, Learned: Whole step up
+0.00   Scales and exercises: Key of the day · area · A major: 3 exercises left → 2 in 204 s, 100% right, 3 min
 0.00 day 5
-0.00   Notes and chords by ear: Intervals · area · Among the weakest: 1% learned, last worked on 4 days ago → 13 in 251 s, 85% right, 4 min
-0.00   Rhythm: Eighths · area · Among the weakest: 13% learned, last worked on 4 days ago → 1 in 180 s, 100% right, 3 min
-0.00   Scales and exercises: Leaps · area · New: not learned yet → 1 in 252 s, 100% right, 4 min, Learned: G major: leaps, note to note, up to a third
-0.00   Chord notation · area · Among the weakest: 4% learned → 15 in 300 s, 67% right, 5 min, Learned: D, F
+0.00   Scales and exercises: Key of the day · area · A major: 1 exercise left → 4 in 336 s, 100% right, 6 min
+0.00   Improvisation: Two notes · free · Two notes, until you can read chord symbols → 15 in 300 s, 73% right, 5 min, Learned: One chord in B♭, two notes
+0.00   Chord notation · area · 1% learned, last worked on 2 days ago → 12 in 240 s, 92% right, 4 min, Learned: F
 0.00 day 6
-0.00   Improvisation: Two notes · area · Among the weakest: 5% learned, last worked on 4 days ago → 15 in 300 s, 87% right, 5 min, Learned: One chord in G, two notes, One chord in F, two notes, One chord in D, two notes, Two chords: I V in C, two notes, One chord in E♭, two notes, One chord in B♭, two notes, Two chords: I V in G, two notes, Two chords: I V in F, two notes, Two chords: I V in D, two notes, Two chords: I IV in C, two notes, Two chords: I V in B♭, two notes, One chord in A, two notes
-0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
-0.00   Chord notation · area · Among the weakest: 3% learned → 2 in 40 s, 100% right, 1 min, Learned: A
-0.00   Notes and chords by ear: Higher or lower · area · Among the weakest: 4% learned, last worked on 7 days ago → 12 in 237 s, 75% right, 4 min
+0.00   Scales and exercises: Key of the day · area · F major: 1 exercise left → 4 in 324 s, 100% right, 5 min
+0.00   Notes and chords by ear: Higher or lower · area · 23% learned, last worked on 5 days ago → 2 in 31 s, 50% right, 1 min, Learned: Higher or lower, a major third apart
+0.00   Rhythm: Eighths · area · 13% learned, last worked on 5 days ago → 1 in 96 s, 100% right, 2 min
+0.00   Rhythm: Dotted quarters · area · New: not learned yet → 1 in 96 s, 100% right, 2 min, Learned: Dotted quarters
+0.00   Rhythm: Syncopated eighths · area · New: not learned yet → 1 in 96 s, 100% right, 2 min, Learned: Syncopated eighths
+0.00   Improvisation: Chord tones · area · New: not learned yet → 15 in 300 s, 80% right, 5 min
 0.00 day 7
-0.00   Chord notation · area · Among the weakest: 3% learned, last worked on 2 days ago → 9 in 180 s, 56% right, 3 min
-0.00   Rhythm: Quarters and halves · area · Among the weakest: 13% learned, last worked on 4 days ago → 1 in 240 s, 100% right, 4 min
-0.00   Scales and exercises: Leaps · area · Among the weakest: 1% learned, last worked on 2 days ago → 2 in 348 s, 100% right, 6 min, Learned: C major: leaps, note to note, up to a third
+0.00   Scales and exercises: Key of the day · area · E minor: 1 exercise left → 2 in 132 s, 100% right, 2 min
+0.00   Notes and chords by ear: Higher or lower · area · 22% learned, last worked on 6 days ago → 12 in 243 s, 92% right, 4 min, Learned: Higher or lower, a perfect fifth apart, Higher or lower, a whole step apart
+0.00   Chord notation · area · 2% learned, last worked on 2 days ago → 12 in 240 s, 92% right, 4 min, Learned: G, D
+0.00   Scales and exercises: Key of the day · area · D minor: 3 exercises left → 2 in 204 s, 100% right, 3 min
 0.00 day 8
-0.00   Improvisation: Chord tones · area · Among the weakest: 4% learned, last worked on 4 days ago → 2 in 31 s, 50% right, 1 min, Learned: Two chords: I V in C, chord tones
-0.00   Notes and chords by ear · area · Among the weakest: 4% learned, last worked on 5 days ago → 15 in 300 s, 73% right, 5 min
-0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
-0.00   Chord notation · area · Among the weakest: 2% learned → 9 in 186 s, 56% right, 3 min, Learned: Em
-0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 3 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Scales and exercises: Key of the day · area · D minor: 1 exercise left → 4 in 336 s, 100% right, 6 min
+0.00   Improvisation: Two notes · area · New: 13% learned → 2 in 43 s, 50% right, 1 min, Learned: Two chords: I V in C, two notes
+0.00   Rhythm: Rests on the beat · area · 13% learned, last worked on 4 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Rhythm: Ties over the beat · area · 13% learned, last worked on 4 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Rhythm: Quarters and halves · area · 13% learned, last worked on 4 days ago → 1 in 120 s, 100% right, 2 min
+0.00   Notes and chords by ear · area · 4% learned, last worked on 6 days ago → 12 in 243 s, 92% right, 4 min, Learned: E4, D4
 0.00 day 9
-0.00   Improvisation: Chord tones · area · Among the weakest: 4% learned, last worked on 5 days ago → 2 in 37 s, 100% right, 1 min, Learned: One chord in F, chord tones
-0.00   Chord notation · area · Among the weakest: 2% learned → 9 in 180 s, 56% right, 3 min
-0.00   Notes and chords by ear: Intervals · area · Among the weakest: 3% learned, last worked on 4 days ago → 9 in 183 s, 78% right, 3 min
-0.00   Scales and exercises: Arpeggios · area · New, and among the weakest: 11% learned → 2 in 216 s, 100% right, 4 min
-0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
-0.00   the weakest: Scales and exercises: Dynamics (0% learned; Scales and exercises had its turn today) | Chord notation (1% learned; it had its turn today) | Notes and chords by ear: Intervals (1% learned; it had its turn today) | Scales and exercises: Leaps (2% learned; Scales and exercises had its turn today) | Notes and chords by ear (4% learned; Notes and chords by ear had its turn today) | Notes and chords by ear: Higher or lower (8% learned; Notes and chords by ear had its turn today) | Scales and exercises: Scales (11% learned; Scales and exercises had its turn today) | Scales and exercises: Arpeggios (14% learned; it had its turn today)
-0.00   next: Improvisation: Two notes, Everything had its turn today; this one never runs out
+0.00   Scales and exercises: Key of the day · area · E♭ major: 2 exercises → 2 in 192 s, 100% right, 3 min
+0.00   Chord notation · area · 4% learned, last worked on 2 days ago → 12 in 237 s, 75% right, 4 min, Learned: A, Am
+0.00   Notes and chords by ear: Scale degrees · area · New: not learned yet → 12 in 249 s, 83% right, 4 min
+0.00   Improvisation: Chord tones · area · 4% learned, last worked on 3 days ago → 15 in 300 s, 73% right, 5 min, Learned: One chord in G, chord tones, One chord in F, chord tones, One chord in D, chord tones, Two chords: I V in C, chord tones, One chord in B♭, chord tones, Two chords: I V in D, chord tones, Two chords: I IV in C, chord tones, Two chords: I V in E♭, chord tones
+0.00   the weakest: Scales and exercises: Dynamics (New: not learned yet) | Scales and exercises: Fingers (New: not learned yet) | Rhythm: Eighths off the beat (New: not learned yet) | Improvisation: Scale of each chord (New: not learned yet) | Notes and chords by ear: Intervals (7% learned, last worked on 5 days ago) | Notes and chords by ear (10% learned, last worked on yesterday) | Improvisation: Two notes (14% learned, last worked on yesterday) | Rhythm: Eighths (14% learned, last worked on 3 days ago)
+0.00   next: Rhythm: Eighths off the beat, New: not learned yet
 0.00   skills: 
-0.00   Chord notation: 0 of 2508, 0.007
-0.00   Notes and chords by ear: 0 of 12 notes, 0 of 299 others, 0.018
-0.00   Rhythm: 0 of 260, 0.012
-0.00   Improvisation: 0 of 7065, 0.026
-0.00   Scales and exercises: 0 of 135, 0.100, newest Leaps, note to note, up to a fifth
-0.00   10 days in a row, 10 at the most, 10 days, today 4 min 2 min 3 min 1 min 3 min
+0.00   Chord notation: 0 of 2508, 0.040
+0.00   Notes and chords by ear: 0 of 13 notes, 0 of 299 others, 0.096
+0.00   Rhythm: 0 of 292, 0.029
+0.00   Improvisation: 0 of 7150, 0.027
+0.00   Scales and exercises: 0 of 246, 0.001, newest Major, five fingers in one place
+0.00   10 days in a row, 10 at the most, 10 days, today 3 min 0 min 4 min 5 min 4 min
 0.00 day 10
-0.00   Scales and exercises: Dynamics · area · New: not learned yet → 2 in 40 s, 50% right, 1 min
-0.00   Chord notation · area · Among the weakest: 1% learned → 15 in 300 s, 80% right, 5 min, Learned: G
-0.00   Improvisation: Chord tones · area · Among the weakest: 4% learned, last worked on 6 days ago → 15 in 300 s, 87% right, 5 min, Learned: One chord in D, chord tones, One chord in E♭, chord tones, One chord in B♭, chord tones, Two chords: I V in G, chord tones, Two chords: I V in F, chord tones, Two chords: I V in D, chord tones, Two chords: I IV in C, chord tones, Two chords: I V in E♭, chord tones
-0.00   Notes and chords by ear: Higher or lower · area · Among the weakest: 8% learned, last worked on 4 days ago → 11 in 217 s, 91% right, 4 min, Learned: Higher or lower, an octave apart, Higher or lower, a fifth apart
+0.00   Scales and exercises: Key of the day · area · C minor: 2 exercises → 2 in 216 s, 100% right, 4 min
+0.00   Rhythm: Eighths off the beat · area · New: not learned yet → 1 in 96 s, 100% right, 2 min, Learned: Eighths off the beat
+0.00   Rhythm: Dotted eighths · area · New: not learned yet → 1 in 96 s, 100% right, 2 min, Learned: Dotted eighths
+0.00   Rhythm: Eighths · area · 13% learned, last worked on 4 days ago → 1 in 96 s, 100% right, 2 min
+0.00   Notes and chords by ear: Intervals · area · 6% learned, last worked on 6 days ago → 12 in 231 s, 83% right, 4 min, Learned: Half step up
 0.00 day 11
-0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
-0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 3 days ago → 1 in 240 s, 100% right, 4 min
-0.00   Notes and chords by ear: Scale degrees · area · New: not learned yet → 15 in 300 s, 80% right, 5 min
+0.00   Scales and exercises: Key of the day · area · E major: 2 exercises → 2 in 228 s, 100% right, 4 min
+0.00   Chord notation · area · 4% learned, last worked on 2 days ago → 2 in 40 s, 0% right, 1 min
+0.00   Improvisation: Scale of each chord · area · New: not learned yet → 15 in 300 s, 73% right, 5 min
+0.00   Notes and chords by ear: Higher or lower · area · 42% learned, last worked on 4 days ago → 12 in 237 s, 92% right, 4 min, Learned: Higher or lower, an octave apart
 0.00 day 12
-0.00   Chord notation · area · Among the weakest: 2% learned, last worked on 2 days ago → 9 in 183 s, 78% right, 3 min
-0.00   Notes and chords by ear: Intervals · area · Among the weakest: 1% learned, last worked on 3 days ago → 9 in 186 s, 78% right, 3 min
-0.00   Scales and exercises: Leaps · area · Among the weakest: 2% learned, last worked on 5 days ago → 2 in 312 s, 100% right, 5 min, Learned: G major: leaps, note to note, up to a third, D major: leaps, note to note, up to a third
-0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 3 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Scales and exercises: Key of the day · area · F minor: 2 exercises → 2 in 204 s, 100% right, 3 min
+0.00   Chord notation · area · 4% learned, last worked on 3 days ago → 12 in 231 s, 83% right, 4 min, Learned: Gm7
+0.00   Rhythm: Dotted quarters · area · 13% learned, last worked on 6 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Rhythm: Syncopated eighths · area · 13% learned, last worked on 6 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Rhythm: Rests on the beat · area · 13% learned, last worked on 4 days ago → 1 in 132 s, 100% right, 2 min
 0.00 day 13
-0.00   Chord notation · area · Among the weakest: 1% learned → 15 in 300 s, 80% right, 5 min, Learned: D
-0.00   Improvisation: Two notes · area · Among the weakest: 9% learned, last worked on 7 days ago → 15 in 300 s, 67% right, 5 min, Learned: One chord in C, two notes
-0.00   Notes and chords by ear · area · Among the weakest: 3% learned, last worked on 5 days ago → 10 in 200 s, 80% right, 3 min, Learned: D4
+0.00   Scales and exercises: Key of the day · area · D♭ major: 2 exercises → 2 in 204 s, 100% right, 3 min
+0.00   Notes and chords by ear · area · 9% learned, last worked on 5 days ago → 12 in 243 s, 67% right, 4 min, Learned: B4
+0.00   Improvisation: Two notes · area · 13% learned, last worked on 5 days ago → 2 in 40 s, 50% right, 1 min
+0.00   Chord notation · area · 5% learned, last worked on yesterday → 12 in 237 s, 83% right, 4 min
 0.00 day 14
-0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
-0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 3 days ago → 1 in 108 s, 100% right, 2 min
-0.00   Chord notation · area · Among the weakest: 1% learned → 15 in 300 s, 87% right, 5 min, Learned: C
-0.00   Notes and chords by ear: Scale degrees · area · Among the weakest: 3% learned, last worked on 3 days ago → 15 in 300 s, 80% right, 5 min
+0.00   Scales and exercises: Key of the day · area · C♯ minor: 2 exercises → 2 in 192 s, 100% right, 3 min
+0.00   Rhythm: Ties over the beat · area · 13% learned, last worked on 6 days ago → 1 in 96 s, 100% right, 2 min
+0.00   Rhythm: Quarters and halves · area · 13% learned, last worked on 6 days ago → 1 in 96 s, 100% right, 2 min
+0.00   Rhythm: Sixteenths · area · New: not learned yet → 1 in 96 s, 100% right, 2 min, Learned: Sixteenths
+0.00   Notes and chords by ear: Chords · area · New: not learned yet → 12 in 249 s, 75% right, 4 min
 0.00 day 15
-0.00   Improvisation: Chord tones · area · Among the weakest: 7% learned, last worked on 5 days ago → 15 in 300 s, 80% right, 5 min, Learned: One chord in C, chord tones, One chord in G, chord tones, Two chords: I V in B♭, chord tones
-0.00   Notes and chords by ear: Intervals · area · Among the weakest: 2% learned, last worked on 3 days ago → 9 in 180 s, 78% right, 3 min
-0.00   Chord notation · area · Among the weakest: 3% learned → 2 in 43 s, 100% right, 1 min, Learned: A
-0.00   Scales and exercises: Scales · area · Among the weakest: 10% learned, last worked on 14 days ago → 1 in 252 s, 100% right, 4 min
+0.00   Scales and exercises: Key of the day · area · B♭ major: 1 exercise left → 3 in 276 s, 100% right, 5 min
+0.00   Improvisation: Chord tones · area · 6% learned, last worked on 6 days ago → 15 in 300 s, 87% right, 5 min, Learned: One chord in C, chord tones, One chord in E♭, chord tones, Two chords: I V in G, chord tones
+0.00   Chord notation · area · 6% learned, last worked on 2 days ago → 12 in 249 s, 100% right, 4 min, Learned: Em, Fmaj7
 0.00 day 16
-0.00   Chord notation · area · Among the weakest: 3% learned, last worked on 2 days ago → 10 in 200 s, 60% right, 3 min
-0.00   Rhythm: Quarters and halves · area · Among the weakest: 13% learned, last worked on 4 days ago → 1 in 108 s, 100% right, 2 min
-0.00   Notes and chords by ear · area · Among the weakest: 5% learned, last worked on 3 days ago → 9 in 186 s, 67% right, 3 min, Learned: E4
-0.00   Improvisation: Two notes · area · Among the weakest: 12% learned, last worked on 3 days ago → 2 in 31 s, 100% right, 1 min, Learned: Two chords: I V in E♭, two notes
-0.00   Scales and exercises: Chords · area · New, and among the weakest: 13% learned → 2 in 360 s, 100% right, 6 min
+0.00   Scales and exercises: Key of the day · area · G minor: 2 exercises left → 2 in 132 s, 100% right, 2 min
+0.00   Notes and chords by ear: Scale degrees · area · 10% learned, last worked on 7 days ago → 12 in 243 s, 92% right, 4 min, Learned: 1 in major, 5 in major
+0.00   Rhythm: Eighths off the beat · area · 13% learned, last worked on 6 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Rhythm: Dotted eighths · area · 13% learned, last worked on 6 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Rhythm: Eighths · area · 13% learned, last worked on 6 days ago → 1 in 132 s, 100% right, 2 min
 0.00 day 17
-0.00   Improvisation: Two notes · area · Among the weakest: 12% learned, last worked on 4 days ago → 15 in 300 s, 80% right, 5 min
-0.00   Notes and chords by ear: Intervals · area · Among the weakest: 1% learned, last worked on 2 days ago → 11 in 226 s, 82% right, 4 min
-0.00   Scales and exercises: Leaps · area · Among the weakest: 1% learned, last worked on 5 days ago → 1 in 252 s, 100% right, 4 min, Learned: E♭ major: leaps, note to note, up to a third
+0.00   Scales and exercises: Key of the day · area · B minor: 4 exercises → 2 in 192 s, 100% right, 3 min
+0.00   Improvisation: Guide tones · area · New: not learned yet → 15 in 300 s, 80% right, 5 min
+0.00   Chord notation · area · 7% learned, last worked on 2 days ago → 12 in 240 s, 67% right, 4 min, Learned: G7, F6
 0.00 day 18
-0.00   Chord notation · area · Among the weakest: 2% learned, last worked on 2 days ago → 2 in 37 s, 100% right, 1 min, Learned: Am
-0.00   Rhythm: Eighths · area · Among the weakest: 13% learned, last worked on 4 days ago → 1 in 108 s, 100% right, 2 min
-0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
-0.00   Notes and chords by ear: Scale degrees · area · Among the weakest: 10% learned, last worked on 4 days ago → 15 in 300 s, 73% right, 5 min, Learned: 1 in major, 5 in major
-0.00   Improvisation: Chord tones · area · Among the weakest: 10% learned, last worked on 3 days ago → 15 in 300 s, 80% right, 5 min, Learned: Two chords: I V in C, chord tones
+0.00   Scales and exercises: Key of the day · area · B minor: 2 exercises left → 4 in 324 s, 100% right, 5 min
+0.00   Notes and chords by ear: Intervals · area · 10% learned, last worked on 8 days ago → 12 in 231 s, 75% right, 4 min, Learned: Minor third up, Whole step down
+0.00   Rhythm: Dotted quarters · area · 13% learned, last worked on 6 days ago → 1 in 132 s, 100% right, 2 min
+0.00   Rhythm: Syncopated eighths · area · 13% learned, last worked on 6 days ago → 1 in 132 s, 100% right, 2 min
 0.00 day 19
-0.00   Chord notation · area · Among the weakest: 2% learned, last worked on 3 days ago → 2 in 49 s, 100% right, 1 min
-0.00   Notes and chords by ear · area · Among the weakest: 4% learned, last worked on 3 days ago → 15 in 300 s, 87% right, 5 min, Learned: C4, A4
-0.00   Scales and exercises: Octaves · area · New, and among the weakest: 13% learned → 1 in 240 s, 100% right, 4 min
-0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 3 days ago → 1 in 240 s, 100% right, 4 min
-0.00   the weakest: Chord notation (Among the weakest: 2% learned, last worked on 3 days ago) | Improvisation: Two notes (Among the weakest: 15% learned, last worked on 2 days ago) | Scales and exercises: Dynamics (0% learned; Scales and exercises had its turn today) | Scales and exercises: Leaps (2% learned; Scales and exercises had its turn today) | Notes and chords by ear: Intervals (3% learned; Notes and chords by ear had its turn today) | Notes and chords by ear (10% learned; it had its turn today) | Scales and exercises: Arpeggios (11% learned; Scales and exercises had its turn today) | Scales and exercises: Scales (12% learned; Scales and exercises had its turn today)
-0.00   next: Chord notation, Among the weakest: 2% learned, last worked on 3 days ago
-0.00   skills: C and the like: no better for two weeks, 70% of 77 answers
-0.00   Chord notation: 0 of 2508, 0.021
-0.00   Notes and chords by ear: 0 of 12 notes, 0 of 299 others, 0.079
-0.00   Rhythm: 0 of 260, 0.012
-0.00   Improvisation: 13 of 7065, 0.048
-0.00   Scales and exercises: 0 of 8040, 0.166, newest Leaps, note to note, up to a fifth
-0.00   20 days in a row, 20 at the most, 20 days, today 4 min 4 min 5 min 0 min 1 min
+0.00   Scales and exercises: Key of the day · area · A♭ major: 2 exercises left → 4 in 360 s, 100% right, 6 min
+0.00   Improvisation: Scale of each chord · area · 3% learned, last worked on 8 days ago → 15 in 300 s, 73% right, 5 min, Learned: One chord in C, scale of each chord, One chord in F, scale of each chord, One chord in D, scale of each chord, Two chords: I V in C, scale of each chord, One chord in E♭, scale of each chord, One chord in B♭, scale of each chord, Two chords: I V in F, scale of each chord, Two chords: I V in D, scale of each chord, Two chords: I IV in C, scale of each chord
+0.00   Chord notation · area · 6% learned, last worked on 2 days ago → 12 in 249 s, 75% right, 4 min
+0.00   the weakest: Scales and exercises: Dynamics (New: not learned yet) | Scales and exercises: Octaves (New: not learned yet) | Notes and chords by ear: Bass lines (New: not learned yet) | Rhythm: Eighths and sixteenths (New: not learned yet) | Improvisation: Trading fours (New: not learned yet) | Improvisation: Guide tones (4% learned, last worked on 2 days ago) | Notes and chords by ear: Chords (4% learned, last worked on 5 days ago) | Notes and chords by ear (9% learned, last worked on 6 days ago)
+0.00   next: Notes and chords by ear: Higher or lower, 41% learned, last worked on 8 days ago
+0.00   skills: 
+0.00   Chord notation: 0 of 2508, 0.060
+0.00   Notes and chords by ear: 0 of 13 notes, 1 of 299 others, 0.117
+0.00   Rhythm: 0 of 292, 0.039
+0.00   Improvisation: 0 of 7150, 0.042
+0.00   Scales and exercises: 0 of 8040, 0.001, newest Major, five fingers in one place
+0.00   20 days in a row, 20 at the most, 20 days, today 6 min 0 min 0 min 5 min 4 min
 0.00 day 20
-0.00   Chord notation · area · Among the weakest: 2% learned, last worked on 4 days ago → 15 in 300 s, 87% right, 5 min, Learned: G
-0.00   Improvisation: Two notes · area · Among the weakest: 13% learned, last worked on 3 days ago → 2 in 43 s, 100% right, 1 min, Learned: One chord in E♭, two notes, Two chords: I IV in C, two notes
-0.00   Notes and chords by ear: Intervals · area · Among the weakest: 3% learned, last worked on 3 days ago → 10 in 200 s, 70% right, 3 min, Learned: Fifth up
-0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 180 s, 100% right, 3 min
+0.00   Scales and exercises: Key of the day · area · B major: 2 exercises left → 2 in 132 s, 100% right, 2 min
+0.00   Notes and chords by ear: Higher or lower · area · 39% learned, last worked on 9 days ago → 12 in 243 s, 67% right, 4 min
+0.00   Rhythm: Rests on the beat · area · 12% learned, last worked on 8 days ago → 1 in 132 s, 100% right, 2 min
+0.00   Rhythm: Eighths and sixteenths · area · New: not learned yet → 1 in 96 s, 100% right, 2 min, Learned: Eighths and sixteenths
+0.00   Rhythm: Ritardando · area · New: not learned yet → 1 in 108 s, 100% right, 2 min, Learned: Ritardando
+0.00   Scales and exercises: Key of the day · area · G♭ major: 4 exercises → 2 in 216 s, 100% right, 4 min
 0.00 day 21
-0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
-0.00   Improvisation: Two notes · area · Among the weakest: 12% learned, last worked on 4 days ago → 15 in 300 s, 80% right, 5 min, Learned: Two chords: I IV in G, two notes
-0.00   Chord notation · area · Among the weakest: 4% learned → 2 in 40 s, 100% right, 1 min, Learned: G7
-0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
-0.00   Notes and chords by ear: Higher or lower · area · 31% learned, last worked on 11 days ago → 15 in 300 s, 93% right, 5 min, Learned: Higher or lower, a major third apart, Higher or lower, a half step apart
+0.00   Scales and exercises: Key of the day · area · G♭ major: 2 exercises left → 4 in 324 s, 100% right, 5 min
+0.00   Chord notation · area · 6% learned, last worked on 2 days ago → 12 in 249 s, 75% right, 4 min, Learned: E
+0.00   Improvisation: Two notes · area · 12% learned, last worked on 8 days ago → 15 in 300 s, 87% right, 5 min, Learned: Two chords: I V in E♭, two notes
 0.00 day 22
-0.00   Chord notation · area · Among the weakest: 4% learned, last worked on 2 days ago → 9 in 183 s, 67% right, 3 min, Learned: C
-0.00   Scales and exercises: Leaps · area · Among the weakest: 2% learned, last worked on 5 days ago → 2 in 444 s, 100% right, 7 min, Learned: F major: leaps, note to note, up to a third, B♭ major: leaps, note to note, up to a third
-0.00   Notes and chords by ear: Intervals · area · Among the weakest: 4% learned, last worked on 2 days ago → 2 in 49 s, 50% right, 1 min
-0.00   Improvisation: Chord tones · area · Among the weakest: 10% learned, last worked on 4 days ago → 13 in 251 s, 62% right, 4 min, Learned: One chord in G, chord tones, Two chords: I V in E♭, chord tones
+0.00   Scales and exercises: Key of the day · area · G♯ minor: 2 exercises left → 4 in 348 s, 100% right, 6 min
+0.00   Notes and chords by ear · area · 9% learned, last worked on 9 days ago → 2 in 40 s, 100% right, 1 min
+0.00   Rhythm: Ties over the beat · area · 12% learned, last worked on 8 days ago → 1 in 120 s, 100% right, 2 min
+0.00   Rhythm: Quarters and halves · area · 12% learned, last worked on 8 days ago → 1 in 132 s, 100% right, 2 min
+0.00   Chord notation · area · 7% learned, last worked on yesterday → 12 in 249 s, 92% right, 4 min, Learned: G, C
 0.00 day 23
-0.00   Notes and chords by ear: Intervals · area · Among the weakest: 5% learned, last worked on 3 days ago → 9 in 180 s, 78% right, 3 min, Learned: Octave up
-0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 3 days ago → 1 in 108 s, 100% right, 2 min
-0.00   Chord notation · area · Among the weakest: 3% learned → 10 in 200 s, 90% right, 3 min, Learned: F
-0.00   Improvisation: Two notes · area · Among the weakest: 15% learned, last worked on 2 days ago → 2 in 49 s, 100% right, 1 min
-0.00   Scales and exercises: Double notes · area · New, and among the weakest: 19% learned → 2 in 360 s, 100% right, 6 min
+0.00   Scales and exercises: Key of the day · area · F♯ minor: 2 exercises left → 1 in 96 s, 100% right, 2 min
+0.00   Scales and exercises: Dynamics · area · New: not learned yet → 1 in 20 s, 100% right, < 1 min
+0.00   Scales and exercises: Octaves · area · New: not learned yet → 1 in 96 s, 100% right, 2 min, Learned: C major, growing leaps
+0.00   Scales and exercises: Key of the day · area · F♯ minor: 1 exercise left → 2 in 144 s, 100% right, 2 min
+0.00   Notes and chords by ear · area · 9% learned, last worked on 10 days ago → 12 in 231 s, 83% right, 4 min, Learned: 2 notes in a row
+0.00   Improvisation: Chord tones · area · 9% learned, last worked on 8 days ago → 15 in 300 s, 73% right, 5 min, Learned: Two chords: I V in F, chord tones, Two chords: I V in B♭, chord tones
 0.00 day 24
-0.00   Improvisation: Two notes · area · Among the weakest: 15% learned, last worked on 3 days ago → 11 in 220 s, 100% right, 4 min, Learned: One chord in C, two notes, One chord in F, two notes, Two chords: I V in G, two notes, Two chords: I V in B♭, two notes
-0.00   Chord notation · area · Among the weakest: 3% learned → 15 in 300 s, 93% right, 5 min, Learned: D, Am, Gm7
-0.00   Notes and chords by ear · area · Among the weakest: 10% learned, last worked on 5 days ago → 10 in 200 s, 80% right, 3 min, Learned: D4
+0.00   Scales and exercises: Leaps · area · New: not learned yet → 1 in 96 s, 100% right, 2 min, Learned: C major: leaps, note to note, up to a third
+0.00   Scales and exercises: Key of the day · area · B♭ minor: 3 exercises left → 2 in 204 s, 100% right, 3 min
+0.00   Chord notation · area · 7% learned, last worked on 2 days ago → 12 in 231 s, 67% right, 4 min
+0.00   Rhythm: Sixteenths · area · 12% learned, last worked on 10 days ago → 1 in 96 s, 100% right, 2 min
+0.00   Rhythm: Eighths off the beat · area · 12% learned, last worked on 8 days ago → 1 in 108 s, 100% right, 2 min
 0.00 day 25
-0.00   Scales and exercises: Dynamics · area · New: not learned yet → 2 in 40 s, 50% right, 1 min
-0.00   Rhythm: Quarters and halves · area · Among the weakest: 13% learned, last worked on 4 days ago → 1 in 240 s, 100% right, 4 min
-0.00   Chord notation · area · Among the weakest: 5% learned → 15 in 300 s, 73% right, 5 min, Learned: C, A
-0.00   Improvisation: Chord tones · area · Among the weakest: 11% learned, last worked on 3 days ago → 12 in 237 s, 75% right, 4 min
+0.00   Scales and exercises: Pedal · area · New: 19% learned → 1 in 96 s, 100% right, 2 min, Learned: C major: I–IV–V7–I, chords joined by the pedal
+0.00   Scales and exercises: Key of the day · area · B♭ minor: 1 exercise left → 3 in 228 s, 100% right, 4 min
+0.00   Notes and chords by ear: Bass lines · area · New: not learned yet → 12 in 249 s, 83% right, 4 min
+0.00   Improvisation: Trading fours · area · New: not learned yet → 15 in 300 s, 80% right, 5 min
 0.00 day 26
-0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
-0.00   Notes and chords by ear: Scale degrees · area · Among the weakest: 12% learned, last worked on 8 days ago → 2 in 43 s, 50% right, 1 min
-0.00   Chord notation · area · Among the weakest: 4% learned → 15 in 300 s, 80% right, 5 min, Learned: Em
-0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 3 days ago → 1 in 180 s, 100% right, 3 min
-0.00   Improvisation: Two notes · area · Among the weakest: 20% learned, last worked on 2 days ago → 10 in 200 s, 70% right, 3 min, Learned: One chord in A♭, two notes, Two chords: I IV in F, two notes
+0.00   Scales and exercises: Double notes · area · New: 72% learned → 1 in 96 s, 100% right, 2 min, Learned: C major scale in thirds
+0.00   Scales and exercises: Key of the day · area · E♭ minor: 2 exercises left → 2 in 132 s, 100% right, 2 min
+0.00   Chord notation · area · 6% learned, last worked on 2 days ago → 12 in 249 s, 67% right, 4 min
+0.00   Rhythm: Dotted eighths · area · 12% learned, last worked on 10 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Rhythm: Eighths · area · 12% learned, last worked on 10 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Rhythm: Dotted quarters · area · 12% learned, last worked on 8 days ago → 1 in 120 s, 100% right, 2 min
 0.00 day 27
-0.00   Notes and chords by ear: Intervals · area · Among the weakest: 4% learned, last worked on 4 days ago → 15 in 300 s, 80% right, 5 min
-0.00   Chord notation · area · Among the weakest: 5% learned → 2 in 31 s, 100% right, 1 min, Learned: F
-0.00   Scales and exercises: Arpeggios · area · Among the weakest: 10% learned, last worked on 18 days ago → 1 in 252 s, 100% right, 4 min
-0.00   Improvisation: Chord tones · area · Among the weakest: 12% learned, last worked on 2 days ago → 14 in 280 s, 71% right, 5 min, Learned: Two chords: I V in C, chord tones, Two chords: I V in G, chord tones, Two chords: I V in B♭, chord tones
+0.00   Scales and exercises: Left hand · area · New: 46% learned → 1 in 144 s, 100% right, 2 min
+0.00   Scales and exercises: Key of the day · area · C major: 3 exercises → 1 in 120 s, 100% right, 2 min
+0.00   Notes and chords by ear: Chords · area · 4% learned, last worked on 13 days ago → 12 in 231 s, 67% right, 4 min, Learned: Minor chord
+0.00   Improvisation: Guide tones · area · 4% learned, last worked on 10 days ago → 15 in 300 s, 67% right, 5 min, Learned: One chord in C, guide tones, One chord in F, guide tones, One chord in D, guide tones, Two chords: I V in C, guide tones, One chord in B♭, guide tones, Two chords: I V in F, guide tones, Two chords: I V in E♭, guide tones
 0.00 day 28
-0.00   Chord notation · area · Among the weakest: 5% learned, last worked on 2 days ago → 15 in 300 s, 93% right, 5 min, Learned: G, C7
-0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 3 days ago → 1 in 252 s, 100% right, 4 min
-0.00   Notes and chords by ear: Scale degrees · area · Among the weakest: 13% learned, last worked on 10 days ago → 2 in 49 s, 100% right, 1 min, Learned: 2 in major
-0.00   Improvisation: Two notes · area · Among the weakest: 20% learned, last worked on 2 days ago → 13 in 251 s, 77% right, 4 min
+0.00   Scales and exercises: Fingers · area · New: 94% learned → 1 in 144 s, 100% right, 2 min
+0.00   Scales and exercises: Key of the day · area · C major: 2 exercises left → 1 in 132 s, 100% right, 2 min
+0.00   Chord notation · area · 5% learned, last worked on 2 days ago → 12 in 240 s, 75% right, 4 min, Learned: Gm7
+0.00   Rhythm: Syncopated eighths · area · 12% learned, last worked on 10 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Rhythm: Sixteenth rests · area · New: not learned yet → 1 in 96 s, 100% right, 2 min, Learned: Sixteenth rests
 0.00 day 29
-0.00   Scales and exercises: Scales · area · Among the weakest: 10% learned, last worked on 14 days ago → 2 in 300 s, 100% right, 5 min
-0.00   Notes and chords by ear: Scale degrees · area · Among the weakest: 14% learned, last worked on 11 days ago → 10 in 200 s, 80% right, 3 min, Learned: 4 in major
-0.00   Chord notation · area · Among the weakest: 6% learned → 13 in 251 s, 69% right, 4 min
-0.00   the weakest: Improvisation: Chord tones (Among the weakest: 12% learned, last worked on 2 days ago) | Rhythm: Eighths (Among the weakest: 14% learned, last worked on 3 days ago) | Scales and exercises: Dynamics (0% learned; Scales and exercises had its turn today) | Scales and exercises: Leaps (2% learned; Scales and exercises had its turn today) | Chord notation (6% learned; it had its turn today) | Notes and chords by ear: Intervals (7% learned; Notes and chords by ear had its turn today) | Notes and chords by ear (8% learned; Notes and chords by ear had its turn today) | Scales and exercises: Arpeggios (13% learned; Scales and exercises had its turn today)
-0.00   next: Improvisation: Chord tones, Among the weakest: 12% learned, last worked on 2 days ago
-0.00   skills: Keys with 4 signs and more: no better for two weeks, 60% of 20 answers
-0.00   Chord notation: 0 of 2508, 0.064
-0.00   Notes and chords by ear: 0 of 12 notes, 0 of 299 others, 0.123
-0.00   Rhythm: 0 of 260, 0.012
-0.00   Improvisation: 19 of 7065, 0.060
-0.00   Scales and exercises: 0 of 8040, 0.175, newest Leaps, note to note, up to a fifth
-0.00   30 days in a row, 30 at the most, 30 days, today 5 min 0 min 3 min 0 min 4 min
-0.00 what it says at last: Keys with 4 signs and more 68% of 38, 0 days ago | On F 74% of 34, 0 days ago | On E 74% of 23, 0 days ago | On D 74% of 35, 1 days ago | C and the like 77% of 175, 0 days ago | Scale degrees 78% of 59, 0 days ago | Intervals 78% of 87, 2 days ago | On A 80% of 54, 0 days ago | C 80% of 20, 5 days ago | Fifth up 82% of 39, 2 days ago | C7 and the like 83% of 23, 0 days ago | Keys with up to 3 signs 83% of 146, 0 days ago | Cm and the like 83% of 41, 0 days ago | On C 84% of 38, 0 days ago | Octave up 84% of 38, 2 days ago | On G 84% of 64, 0 days ago | D 87% of 15, 5 days ago | Higher or lower 87% of 38, 8 days ago | 1 in major 88% of 16, 0 days ago | E 88% of 16, 5 days ago | 5 in major 88% of 17, 0 days ago | F♯ 0% of 1, 10 days ago | 1 in minor 20% of 5, 0 days ago | Major third up 40% of 10, 2 days ago | B 50% of 2, 5 days ago | On B♭ 57% of 7, 0 days ago | 6 in major 60% of 5, 0 days ago | G 70% of 10, 5 days ago | A 70% of 10, 5 days ago | 3 in major 71% of 7, 0 days ago | 2 in major 83% of 6, 0 days ago | Cm7 and the like 86% of 14, 0 days ago | Cmaj7 and the like 100% of 2, 1 days ago | 4 in major 100% of 3, 0 days ago | F 100% of 2, 5 days ago
+0.00   Scales and exercises: Key of the day · area · C major: 1 exercise left → 3 in 312 s, 100% right, 5 min
+0.00   Notes and chords by ear: Scale degrees · area · 19% learned, last worked on 13 days ago → 2 in 37 s, 100% right, 1 min, Learned: 1 in minor
+0.00   Improvisation: Scale of each chord · area · 6% learned, last worked on 10 days ago → 15 in 300 s, 93% right, 5 min, Learned: One chord in G, scale of each chord, Two chords: I V in G, scale of each chord
+0.00   Chord notation · area · 5% learned, last worked on yesterday → 12 in 249 s, 92% right, 4 min
+0.00   the weakest: Scales and exercises: Dynamics (Not learned yet, last worked on 6 days ago) | Improvisation: A motif (New: not learned yet) | Notes and chords by ear: Progressions (New: not learned yet) | Rhythm: Ritardando, then in tempo (New: not learned yet) | Scales and exercises: Leaps (Not learned yet, last worked on 5 days ago) | Improvisation: Trading fours (4% learned, last worked on 4 days ago) | Notes and chords by ear: Chords (5% learned, last worked on 2 days ago) | Improvisation: Guide tones (6% learned, last worked on 2 days ago)
+0.00   next: Notes and chords by ear: Scale degrees, 20% learned, last worked on 13 days ago
+0.00   skills: On G: no better for two weeks, 70% of 20 answers
+0.00   Chord notation: 0 of 2508, 0.068
+0.00   Notes and chords by ear: 0 of 13 notes, 2 of 299 others, 0.097
+0.00   Rhythm: 0 of 292, 0.046
+0.00   Improvisation: 12 of 7150, 0.041
+0.00   Scales and exercises: 0 of 8040, 0.342, newest Leaps, note to note, up to a third
+0.00   30 days in a row, 30 at the most, 30 days, today 5 min 0 min 1 min 5 min 4 min
+0.00 what it says at last: Chords 71% of 24, 2 days ago | Cm and the like 72% of 29, 0 days ago | On G 76% of 45, 0 days ago | On C 78% of 27, 0 days ago | Intervals 78% of 36, 11 days ago | C7 and the like 79% of 19, 0 days ago | On A 79% of 29, 0 days ago | Keys with 4 signs and more 80% of 25, 2 days ago | Keys with up to 3 signs 80% of 111, 0 days ago | On F 81% of 37, 0 days ago | Higher or lower 82% of 38, 9 days ago | C and the like 82% of 106, 0 days ago | On E 84% of 25, 0 days ago | On D 88% of 25, 0 days ago | Scale degrees 88% of 26, 0 days ago | Minor third down 0% of 1, 11 days ago | Perfect fifth up 0% of 1, 11 days ago | Minor third up 43% of 7, 11 days ago | Diminished chord 50% of 2, 2 days ago | 7 in major 50% of 2, 13 days ago | ♭3 in minor 50% of 2, 0 days ago | A♯ 50% of 6, 6 days ago | On B♭ 63% of 8, 0 days ago | Chords, first inversion 64% of 11, 2 days ago | Cmaj7 and the like 67% of 12, 0 days ago | 2 in major 67% of 3, 13 days ago | G 67% of 6, 6 days ago | C7♭9 and the like 71% of 7, 3 days ago | Major chord 73% of 11, 2 days ago | Minor chord 73% of 11, 2 days ago | Chords 77% of 13, 2 days ago | Perfect fourth up 80% of 5, 11 days ago | A 80% of 5, 6 days ago | Cm7 and the like 83% of 12, 1 days ago | Bass lines 83% of 12, 4 days ago | C 83% of 6, 6 days ago | D 83% of 6, 6 days ago | F 86% of 7, 6 days ago | Whole step up 88% of 8, 11 days ago | E 88% of 8, 6 days ago | C6 and the like 89% of 9, 1 days ago | Cm7♭5 and the like 100% of 2, 1 days ago | 1 in major 100% of 3, 13 days ago | 3 in major 100% of 3, 13 days ago | 4 in major 100% of 2, 13 days ago | 5 in major 100% of 3, 13 days ago | 6 in major 100% of 2, 13 days ago | 1 in minor 100% of 3, 0 days ago | 2 in minor 100% of 1, 13 days ago | 4 in minor 100% of 1, 13 days ago | 5 in minor 100% of 1, 13 days ago | Whole step down 100% of 2, 6 days ago | Minor third down 100% of 1, 16 days ago | Half step down 100% of 1, 11 days ago | Whole step down 100% of 4, 11 days ago | Half step up 100% of 8, 11 days ago | Major third up 100% of 1, 11 days ago | B 100% of 5, 6 days ago | F♯ 100% of 1, 21 days ago | 2 notes in a row 100% of 6, 6 days ago

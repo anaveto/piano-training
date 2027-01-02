@@ -1,748 +1,841 @@
     log 1000.000 keys starts
-    log 1000.000 ERROR extract m18:13-4/4 in B: not four voices
-    log 1000.000 ERROR extract m23:9-4/4 in B: not four voices
-    log 1000.000 ERROR extract m8:13-4/c in B: not four voices
-    log 1000.000 ERROR extract m18:1-4/3 in B: not four voices
-    log 1000.000 extract m33:13-4 in B: Four parts, level 4.4, 3.0 to 8.0 asked, search new
+    log 1000.000 ERROR extract m3:9-4/3 in D♯m: not four voices
+    log 1000.000 ERROR extract m38:1-4/4 in D♯m: not four voices
+    log 1000.000 ERROR extract m3:1-4/4 in D♯m: not four voices
+    log 1000.000 extract m38:13-4 in D♯m: Four parts, level 7.48, 3.0 to 8.0 asked, search new
     log 1000.000 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1000.000 ERROR extract m13:5-4/3 in B: not four voices
-    log 1000.000 ERROR extract m33:9-4/3 in B: not four voices
-    log 1000.000 extract m13:1-4 in B: Four parts, level 4.4, 3.0 to 8.0 asked, search new
+    log 1000.000 ERROR extract m3:5-4/4 in D♯m: not four voices
+    log 1000.000 ERROR extract m38:1-4/c in D♯m: not four voices
+    log 1000.000 extract m3:5-4 in D♯m: Four parts, level 3.48, 3.0 to 8.0 asked, search new
     log 1000.000 line 2 ready, in time; 1 exercises stood there, 12 s to play
-    log 1000.000 ERROR extract m23:13-4/c in C: not four voices
-    log 1000.000 ERROR extract m13:1-4/c in C: not four voices
+    log 1000.000 ERROR extract m23:9-4/3 in C: not four voices
+    log 1000.000 ERROR extract m13:5-4/3 in C: not four voices
     log 1000.000 ERROR extract m18:1-4/c in C: not four voices
     log 1000.000 ERROR extract m33:13-4/c in C: not four voices
     log 1000.000 ERROR extract m18:5-4/3 in C: not four voices
     log 1000.000 extract m2:1-4 in C: Jazz, level 3.0, 3.0 to 8.0 asked, search new
-    log 1000.000 line 3 ready, in time; 2 exercises stood there, 25 s to play
+    log 1000.000 line 3 ready, in time; 2 exercises stood there, 21 s to play
     log 1000.000 extract m8:1-4 in C: Four parts, level 4.0, 3.0 to 8.0 asked, search new
-    log 1000.000 line 4 ready, in time; 3 exercises stood there, 42 s to play
-    log 1000.000 exercise m33:13-4 in B at 1004.5 from 0: Made for the tests: Piece 33, bars 13 to 16
-B · level 4.3 to read · 60 quarter notes a minute
-    log 1000.000 exercise m13:1-4 in B at 1017.5 from 0: Made for the tests: Piece 13, bars 1 to 4
-B · level 4.3 to read · 60 quarter notes a minute
-    log 1000.000 exercise m2:1-4 in C at 1030.5 from 0: Made for the tests: Piece 2, bars 1 to 4
+    log 1000.000 line 4 ready, in time; 3 exercises stood there, 38 s to play
+    log 1000.000 exercise m38:13-4 in D♯m at 1005.0 from 0: Made for the tests: Piece 38, bars 13 to 16
+D♯m · level 8.8 to read · 40 dotted quarter notes a minute
+    log 1000.000 exercise m3:5-4 in D♯m at 1018.0 from 0: Made for the tests: Piece 3, bars 5 to 8
+D♯m · level 3.3 to read · 60 quarter notes a minute
+    log 1000.000 exercise m2:1-4 in C at 1027.0 from 0: Made for the tests: Piece 2, bars 1 to 4
 C · level 2.8 to read · 60 quarter notes a minute
-    log 1000.000 exercise m8:1-4 in C at 1047.5 from 0: Made for the tests: Piece 8, bars 1 to 4
+    log 1000.000 exercise m8:1-4 in C at 1044.0 from 0: Made for the tests: Piece 8, bars 1 to 4
 C · level 3.9 to read · 60 quarter notes a minute
 0.00 what to do, number 1: Sight reading | Play what is written, in time. Keep going if you make mistakes.
-  On the page: Music you have not seen before, so hard that you get 80 to 90% right. The easiest pieces are for one hand that stays in place: a finger for each of five notes. The upright bar shows where the music is.
+  On the page: Music you have not seen before, so hard that you get 80 to 90% right. The easiest pieces are for one hand that stays in place: a finger for each of three to five notes. The upright bar shows where the music is.
   What the app plays: Only the metronome.
-  What counts: The right keys, on the beat, held as long as written. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  What counts: The right keys, on the beat, held as long as written. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound. Which hand plays a key cannot be checked.
   How it goes on: Each passage comes once, and then the next one, however it went.
   What helps: While it counts, look at signature, metre and the hardest bar. Keep your eyes ahead of your hands.
 0.00 playing, exercise 0, row 0 · 0 of 0
-0.50 playing, exercise 0, row 0 · count 4 · 0 of 0
-1.50 playing, exercise 0, row 0 · count 3 · 0 of 0
-2.50 playing, exercise 0, row 0 · count 2 · 0 of 0
+0.50 playing, exercise 0, row 0 · count 3 · 0 of 0
+2.00 playing, exercise 0, row 0 · count 2 · 0 of 0
 3.50 playing, exercise 0, row 0 · count 1 · 0 of 0
-    log 1004.500 hit 47 0 ms at 0 staff 1, green, 100 ms allowed
-    log 1004.500 hit 63 0 ms at 0 staff 0, green, 100 ms allowed
-4.50 playing, exercise 0, row 0 · 0 of 0
-    log 1006.432 hit 61 -70 ms at 960 staff 0, green, 100 ms allowed
-    log 1006.500 released 47 after 1995 of 2000 ms, 1150 asked at 0
-    log 1006.500 released 63 after 1995 of 2000 ms, 1150 asked at 0
-    log 1006.500 wrong 37 at 960; the nearest open note is 49 at 960 staff 1, 0 ms
-    log 1006.800 missed 49 at 960 staff 1, waited 300 ms
-    log 1007.000 released 61 after 565 of 500 ms, 100 asked at 960
-    log 1007.000 hit 64 0 ms at 1200 staff 0, green, 100 ms allowed
-    log 1007.500 released 64 after 495 of 500 ms, 100 asked at 1200
-    log 1007.500 hit 51 0 ms at 1440 staff 1, green, 100 ms allowed
-7.50 playing, exercise 0, row 0 · share 800 · 0 of 0
-    log 1007.592 hit 63 90 ms at 1440 staff 0, green, 100 ms allowed
-    log 1008.000 released 63 after 404 of 500 ms, 100 asked at 1440
-    log 1008.000 hit 61 0 ms at 1680 staff 0, green, 100 ms allowed
-    log 1008.500 released 61 after 495 of 500 ms, 100 asked at 1680
-    log 1008.500 hit 59 0 ms at 1920 staff 0, green, 100 ms allowed
-    log 1009.452 released 59 after 950 of 1000 ms, 575 asked at 1920
-    log 1009.500 released 51 after 1995 of 2000 ms, 1150 asked at 1440
-    log 1009.500 hit 54 0 ms at 2400 staff 1, green, 100 ms allowed
-    log 1009.500 hit 59 0 ms at 2400 staff 0, green, 100 ms allowed
-    log 1010.000 released 59 after 495 of 500 ms, 100 asked at 2400
-    log 1010.000 hit 61 0 ms at 2640 staff 0, green, 100 ms allowed
-    log 1010.500 released 54 after 995 of 1000 ms, 575 asked at 2400
-    log 1010.500 released 61 after 495 of 500 ms, 100 asked at 2640
-    log 1010.500 wrong 40 at 2880; the nearest open note is 52 at 2880 staff 1, 0 ms
-10.50 playing, exercise 0, row 0 · share 917 · 0 of 0
-    log 1010.800 missed 52 at 2880 staff 1, waited 300 ms
-    log 1011.500 hit 54 0 ms at 3360 staff 1, green, 100 ms allowed
-    log 1012.592 hit 61 90 ms at 3840 staff 0, green, 100 ms allowed
-    log 1013.500 released 54 after 1995 of 2000 ms, 1150 asked at 3360
-    log 1013.500 released 61 after 904 of 1000 ms, 575 asked at 3840
-    log 1013.500 hit 58 0 ms at 4320 staff 1, green, 100 ms allowed
-13.50 playing, exercise 0, row 0 · share 867 · 0 of 0
-    log 1014.000 hit 59 0 ms at 4560 staff 0, green, 100 ms allowed
-    log 1014.452 released 59 after 450 of 500 ms, 100 asked at 4560
-    log 1014.500 hit 59 0 ms at 4800 staff 0, green, 100 ms allowed
-    log 1015.500 hit 47 0 ms at 5280 staff 1, green, 100 ms allowed
-    log 1016.000 held too long 58 at 4320 staff 1, 2500 ms allowed
-    log 1016.500 1 beats counted before m13:1-4, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
-    log 1016.500 released 59 after 2000 of 2000 ms, 1150 asked at 4800
-    log 1016.500 released 47 after 1000 of 1000 ms, 575 asked at 5280
-16.50 playing, exercise 1, row 1 · count 1 · share 867 · 0 of 0
-    log 1016.800 extract m17:1-4 in Bm: Jazz, level 6.16, 3.0 to 8.0 asked, search new
-    log 1016.800 exercise m17:1-4 in Bm at 1064.5 from 0: Made for the tests: Piece 17, bars 1 to 4
+    log 1005.000 hit 51 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1005.000 hit 54 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1005.000 hit 58 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1005.000 wrong 64 at 0; the nearest open note is 62 at 0 staff 0, 0 ms
+5.00 playing, exercise 0, row 0 · 0 of 0
+    log 1005.300 missed 62 at 0 staff 0, waited 300 ms
+    log 1005.500 hit 66 0 ms at 240 staff 0, green, 100 ms allowed
+    log 1005.952 released 54 after 950 of 1000 ms, 575 asked at 0
+    log 1006.000 released 51 after 995 of 1000 ms, 575 asked at 0
+    log 1006.000 released 58 after 995 of 1000 ms, 575 asked at 0
+    log 1006.000 wrong 42 at 480; the nearest open note is 54 at 480 staff 1, 0 ms
+    log 1006.000 hit 70 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1006.152 held too long 66 at 240 staff 0, 650 ms allowed
+    log 1006.200 released 70 after 200 of 500 ms, 100 asked at 480
+    log 1006.252 wrong 70 at 600; the nearest open note is 54 at 480 staff 1, 250 ms
+    log 1006.300 missed 54 at 480 staff 1, waited 300 ms
+    log 1006.452 released 66 after 950 of 500 ms, 100 asked at 240
+    log 1006.500 hit 56 0 ms at 720 staff 1, green, 100 ms allowed
+    log 1006.500 wrong 75 at 720; the nearest open note is 59 at 720 staff 1, 0 ms
+    log 1006.500 wrong 64 at 720; the nearest open note is 59 at 720 staff 1, 0 ms
+    log 1006.592 hit 59 90 ms at 720 staff 1, green, 100 ms allowed
+    log 1006.752 missed 63 at 720 staff 1, waited 250 ms
+    log 1006.800 missed 66 at 720 staff 0, waited 300 ms
+    log 1006.900 released 56 after 399 of 1000 ms, 575 asked at 720
+    log 1006.900 too short 56 at 720 staff 1: the key came up after 399 ms, 575 asked
+    log 1007.000 wrong 56 at 960; the nearest open note is 63 at 960 staff 0, 0 ms
+    log 1007.000 hit 63 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1007.020 wrong 64 at 969; the nearest open note is 58 at 1200 staff 1, -480 ms
+    log 1007.376 held too long 63 at 960 staff 0, 375 ms allowed
+    log 1007.500 released 59 after 904 of 1000 ms, 575 asked at 720
+    log 1007.500 released 63 after 495 of 500 ms, 0 asked at 960
+    log 1007.500 wrong 46 at 1200; the nearest open note is 58 at 1200 staff 1, 0 ms
+    log 1007.500 hit 65 0 ms at 1200 staff 0, green, 100 ms allowed
+    log 1007.800 missed 58 at 1200 staff 1, waited 300 ms
+    log 1007.932 hit 56 -70 ms at 1440 staff 1, green, 100 ms allowed
+    log 1008.000 released 65 after 500 of 500 ms, 100 asked at 1200
+8.00 playing, exercise 0, row 0 · share 441 · 0 of 0
+    log 1008.500 hit 71 0 ms at 1680 staff 0, green, 100 ms allowed
+    log 1009.000 released 56 after 1065 of 1000 ms, 575 asked at 1440
+    log 1009.000 released 71 after 495 of 500 ms, 100 asked at 1680
+    log 1009.000 hit 78 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1009.092 hit 58 90 ms at 1920 staff 1, green, 100 ms allowed
+    log 1009.200 released 78 after 200 of 500 ms, 300 asked at 1920
+    log 1009.200 too short 78 at 1920 staff 0: the key came up after 200 ms, 300 asked
+    log 1009.252 wrong 78 at 2040; the nearest open note is 56 at 2160 staff 1, -250 ms
+    log 1009.500 released 58 after 404 of 500 ms, 100 asked at 1920
+    log 1009.500 hit 56 0 ms at 2160 staff 1, green, 100 ms allowed
+    log 1009.800 missed 80 at 2160 staff 0, waited 300 ms
+    log 1009.800 far too late 80 299 ms at 2160 staff 0
+    log 1010.000 hit 78 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1010.500 released 56 after 995 of 1000 ms, 575 asked at 2160
+    log 1010.500 hit 77 0 ms at 2640 staff 0, green, 100 ms allowed
+    log 1010.652 held too long 78 at 2400 staff 0, 650 ms allowed
+    log 1010.800 missed 53 at 2640 staff 1, waited 300 ms
+    log 1010.952 released 78 after 950 of 500 ms, 100 asked at 2400
+    log 1011.000 released 77 after 495 of 500 ms, 100 asked at 2640
+    log 1011.000 hit 58 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1011.000 wrong 64 at 2880; the nearest open note is 78 at 2880 staff 0, 0 ms
+11.00 playing, exercise 0, row 0 · share 519 · 0 of 0
+    log 1011.300 missed 78 at 2880 staff 0, waited 300 ms
+    log 1011.592 hit 80 90 ms at 3120 staff 0, green, 100 ms allowed
+    log 1012.000 released 58 after 995 of 1000 ms, 575 asked at 2880
+    log 1012.000 released 80 after 404 of 500 ms, 100 asked at 3120
+    log 1012.000 hit 61 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1012.000 hit 77 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1012.020 wrong 64 at 3369; the nearest open note is 65 at 3600 staff 1, -480 ms
+    log 1012.432 hit 68 -70 ms at 3600 staff 1, green, 100 ms allowed
+    log 1012.500 released 61 after 495 of 500 ms, 100 asked at 3360
+    log 1012.500 released 77 after 495 of 500 ms, 100 asked at 3360
+    log 1012.500 hit 71 0 ms at 3600 staff 1, green, 100 ms allowed
+    log 1012.592 hit 75 90 ms at 3600 staff 0, green, 100 ms allowed
+    log 1012.800 missed 65 at 3600 staff 1, waited 300 ms
+    log 1012.800 far too late 65 299 ms at 3600 staff 1
+    log 1013.000 released 75 after 404 of 500 ms, 100 asked at 3600
+    log 1013.000 hit 73 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1013.500 released 68 after 1065 of 1000 ms, 575 asked at 3600
+    log 1013.500 released 71 after 995 of 1000 ms, 575 asked at 3600
+    log 1013.500 released 73 after 495 of 500 ms, 100 asked at 3840
+    log 1013.500 hit 72 0 ms at 4080 staff 0, green, 100 ms allowed
+    log 1013.800 missed 61 at 4080 staff 1, waited 300 ms
+    log 1014.000 hit 51 0 ms at 4320 staff 1, green, 100 ms allowed
+    log 1014.000 hit 54 0 ms at 4320 staff 1, green, 100 ms allowed
+    log 1014.000 hit 58 0 ms at 4320 staff 1, green, 100 ms allowed
+    log 1014.000 wrong 64 at 4320; the nearest open note is 63 at 4320 staff 0, 0 ms
+    log 1014.020 wrong 64 at 4329; the nearest open note is 63 at 4320 staff 0, 19 ms
+    log 1014.152 held too long 72 at 4080 staff 0, 650 ms allowed
+    log 1014.300 missed 63 at 4320 staff 0, waited 300 ms
+    log 1014.452 released 72 after 950 of 500 ms, 100 asked at 4080
+14.46 playing, exercise 0, row 0 · share 564 · 0 of 0
+    log 1015.452 released 51 after 1450 of 1500 ms, 899 asked at 4320
+    log 1015.500 released 54 after 1495 of 1500 ms, 899 asked at 4320
+    log 1015.500 hit 63 0 ms at 5040 staff 0, green, 100 ms allowed
+    log 1015.500 hit 66 0 ms at 5040 staff 0, green, 100 ms allowed
+    log 1015.500 hit 70 0 ms at 5040 staff 0, green, 100 ms allowed
+    log 1015.800 missed 51 at 5040 staff 1, waited 300 ms
+    log 1015.876 held too long 58 at 4320 staff 1, 1875 ms allowed
+    log 1016.852 released 58 after 2850 of 1500 ms, 899 asked at 4320
+    log 1017.000 1 beats counted before m3:5-4, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1017.000 released 63 after 1500 of 1500 ms, 899 asked at 5040
+    log 1017.000 released 66 after 1500 of 1500 ms, 899 asked at 5040
+    log 1017.000 released 70 after 1500 of 1500 ms, 899 asked at 5040
+17.00 playing, exercise 1, row 1 · count 1 · share 564 · 0 of 0
+17.00 playing, exercise 1, row 1 · count 1 · share 585 · 0 of 0
+    log 1017.300 extract m17:1-4 in Bm: Jazz, level 6.16, 3.0 to 8.0 asked, search new
+    log 1017.300 exercise m17:1-4 in Bm at 1061.0 from 0: Made for the tests: Piece 17, bars 1 to 4
 Bm · level 6.9 to read · 60 quarter notes a minute
-    log 1016.800 line 5 ready, in time; 3 exercises stood there, 46 s to play
-17.10 playing, exercise 1, row 1 · count 1 · share 868 · 0 of 0
-    log 1017.300 released 58 after 3799 of 2000 ms, 1150 asked at 4320
-    log 1017.500 judged m33:13-4: 16 green, 1 yellow, 2 red of 19, 2 other keys; timing within 100 ms; 2 wrong; red at 960 staff 1: C♯ played an octave too low; red at 2880 staff 1: E played an octave too low; yellow at 4320 staff 1: A♯ long, held 3.8 instead of 2 s, green up to 2.5 s
-    log 1017.500 exercise m33:13-4 in B right 0.868 staves [1.0, 0.687] tempo 60
-    log 1017.500 report 87% right · 2 wrong notes
-    log 1017.500 hit 49 0 ms at 0 staff 1, green, 100 ms allowed
-    log 1017.500 hit 63 0 ms at 0 staff 0, green, 100 ms allowed
-17.50 playing, exercise 1, row 1 · share 868 · 0 of 0 · says 87% right · 2 wrong notes
-    log 1018.500 released 49 after 995 of 1000 ms, 575 asked at 0
-    log 1018.500 released 63 after 995 of 1000 ms, 575 asked at 0
-    log 1018.500 hit 47 0 ms at 480 staff 1, green, 100 ms allowed
-    log 1018.500 hit 66 0 ms at 480 staff 0, green, 100 ms allowed
-    log 1019.000 released 66 after 495 of 500 ms, 100 asked at 480
-    log 1019.000 hit 63 0 ms at 720 staff 0, green, 100 ms allowed
-    log 1019.500 released 63 after 495 of 500 ms, 100 asked at 720
-    log 1019.500 hit 59 0 ms at 960 staff 0, green, 100 ms allowed
-    log 1019.600 released 59 after 100 of 500 ms, 100 asked at 960
-    log 1020.000 hit 61 0 ms at 1200 staff 0, green, 100 ms allowed
-    log 1020.500 released 47 after 1995 of 2000 ms, 1150 asked at 480
-    log 1020.500 hit 51 0 ms at 1440 staff 1, green, 100 ms allowed
-    log 1020.652 held too long 61 at 1200 staff 0, 650 ms allowed
-    log 1020.752 missed 59 at 1440 staff 0, waited 250 ms
-    log 1020.952 released 61 after 950 of 500 ms, 100 asked at 1200
-20.96 playing, exercise 1, row 1 · share 885 · 0 of 0 · says 87% right · 2 wrong notes
-    log 1021.000 hit 59 0 ms at 1680 staff 0, green, 100 ms allowed
-    log 1021.500 released 51 after 995 of 1000 ms, 575 asked at 1440
-    log 1021.500 released 59 after 495 of 500 ms, 100 asked at 1680
-    log 1021.500 hit 49 0 ms at 1920 staff 1, green, 100 ms allowed
-    log 1021.592 hit 63 90 ms at 1920 staff 0, green, 100 ms allowed
-    log 1021.700 released 49 after 200 of 1000 ms, 575 asked at 1920
-    log 1021.700 too short 49 at 1920 staff 1: the key came up after 200 ms, 575 asked
-    log 1022.500 hit 47 0 ms at 2400 staff 1, green, 100 ms allowed
-    log 1023.092 held too long 63 at 1920 staff 0, 1500 ms allowed
-    log 1023.452 released 47 after 950 of 1000 ms, 575 asked at 2400
-    log 1023.500 released 63 after 1904 of 2000 ms, 0 asked at 1920
-    log 1023.500 hit 47 0 ms at 2880 staff 1, green, 100 ms allowed
-    log 1023.500 hit 64 0 ms at 2880 staff 0, green, 100 ms allowed
-23.50 playing, exercise 1, row 1 · share 844 · 0 of 0 · says 87% right · 2 wrong notes
-    log 1025.500 released 47 after 1994 of 2000 ms, 1150 asked at 2880
-    log 1025.500 released 64 after 1994 of 2000 ms, 1150 asked at 2880
-    log 1025.500 hit 49 0 ms at 3840 staff 1, green, 100 ms allowed
-    log 1025.592 hit 66 89 ms at 3840 staff 0, green, 100 ms allowed
-    log 1026.000 released 66 after 404 of 500 ms, 100 asked at 3840
-    log 1026.000 hit 64 0 ms at 4080 staff 0, green, 100 ms allowed
-    log 1026.500 released 49 after 994 of 1000 ms, 575 asked at 3840
-    log 1026.500 released 64 after 494 of 500 ms, 100 asked at 4080
-    log 1026.500 hit 47 0 ms at 4320 staff 1, green, 100 ms allowed
-    log 1026.500 hit 66 0 ms at 4320 staff 0, green, 100 ms allowed
-26.50 playing, exercise 1, row 1 · share 865 · 0 of 0 · says 87% right · 2 wrong notes
-    log 1026.692 released 47 after 190 of 1000 ms, 575 asked at 4320
-    log 1026.692 too short 47 at 4320 staff 1: the key came up after 190 ms, 575 asked
-    log 1027.500 released 66 after 994 of 1000 ms, 600 asked at 4320
-    log 1027.500 hit 59 0 ms at 4800 staff 0, green, 100 ms allowed
-    log 1027.800 missed 47 at 4800 staff 1, waited 300 ms
-    log 1029.504 1 beats counted before m2:1-4, 0 silent, 0 to look: as set; set are 1 at 60 for another key
-    log 1029.504 released 59 after 2000 of 2000 ms, 1150 asked at 4800
-29.50 playing, exercise 2, row 2 · count 1 · share 865 · 0 of 0 · says 87% right · 2 wrong notes
-29.51 playing, exercise 2, row 2 · count 1 · share 841 · 0 of 0 · says 87% right · 2 wrong notes
-    log 1029.808 ERROR extract m3:5-4/3 in Bm: not four voices
-    log 1029.808 ERROR extract m38:5-4/4 in Bm: not four voices
-    log 1029.808 extract m3:5-4 in Bm: Four parts, level 3.16, 3.0 to 8.0 asked, search new
-    log 1029.808 exercise m3:5-4 in Bm at 1081.5 from 0: Made for the tests: Piece 3, bars 5 to 8
-Bm · level 3.0 to read · 60 quarter notes a minute
-    log 1029.808 line 6 ready, in time; 3 exercises stood there, 50 s to play
-    log 1030.504 judged m13:1-4: 16 green, 4 yellow, 2 red of 22, 0 other keys; timing within 100 ms; 2 wrong, 4 of 22 yellow for time or length, 10 % allowed; yellow at 1200 staff 0: C♯ long, held 950 instead of 500 ms, green up to 650 ms; red at 1440 staff 0: B missed; yellow at 1920 staff 1: C♯ short, held 0.2 of 1 s, an eighth is 0.5 s, green from 0.58 s; yellow at 1920 staff 0: D♯ long for staccato, held 1.9 s where up to 1.5 s is green; yellow at 4320 staff 1: B short, held 0.19 of 1 s, an eighth is 0.5 s, green from 0.58 s; red at 4800 staff 1: B missed
-    log 1030.504 report dynamics 1 of 1
-    log 1030.504 exercise m13:1-4 in B right 0.818 staves [0.846, 0.777] tempo 60
-    log 1030.504 report 82% right · 2 wrong notes · dynamics 1 of 1
-    log 1030.504 hit 48 0 ms at 0 staff 1, green, 100 ms allowed
-    log 1030.504 hit 60 0 ms at 0 staff 0, green, 100 ms allowed
-30.50 playing, exercise 2, row 2 · share 841 · 0 of 0 · says 82% right · 2 wrong notes · dynamics 1 of 1
-    log 1030.524 wrong 61 at 9; the nearest open note is 50 at 480 staff 1, -980 ms
-    log 1031.452 released 60 after 950 of 1000 ms, 575 asked at 0
-    log 1031.504 released 48 after 1000 of 1000 ms, 575 asked at 0
-    log 1031.592 hit 60 89 ms at 480 staff 0, green, 100 ms allowed
-    log 1031.804 missed 50 at 480 staff 1, waited 300 ms
-    log 1031.804 far too late 50 299 ms at 480 staff 1
-    log 1032.432 hit 48 -69 ms at 960 staff 1, green, 100 ms allowed
-    log 1033.452 released 60 after 1860 of 2000 ms, 1150 asked at 480
-    log 1033.504 released 48 after 1064 of 1000 ms, 575 asked at 960
-    log 1033.504 hit 60 0 ms at 1440 staff 0, green, 100 ms allowed
-    log 1033.592 hit 50 89 ms at 1440 staff 1, green, 100 ms allowed
-    log 1034.504 released 60 after 994 of 1000 ms, 575 asked at 1440
-    log 1034.504 released 50 after 904 of 1000 ms, 575 asked at 1440
-    log 1034.504 hit 53 0 ms at 1920 staff 1, green, 100 ms allowed
-    log 1034.504 hit 62 0 ms at 1920 staff 0, green, 100 ms allowed
-34.50 playing, exercise 2, row 2 · share 827 · 0 of 0 · says 82% right · 2 wrong notes · dynamics 1 of 1
-    log 1035.504 released 53 after 994 of 1000 ms, 575 asked at 1920
-    log 1035.504 hit 57 0 ms at 2400 staff 1, green, 100 ms allowed
-    log 1036.504 released 62 after 1994 of 2000 ms, 1150 asked at 1920
-    log 1036.504 hit 60 0 ms at 2880 staff 0, green, 100 ms allowed
-    log 1037.504 released 57 after 2000 of 2000 ms, 1150 asked at 2400
-    log 1037.592 hit 53 89 ms at 3360 staff 1, green, 100 ms allowed
-    log 1038.504 released 53 after 904 of 1000 ms, 575 asked at 3360
-    log 1038.504 wrong 61 at 3840; the nearest open note is 55 at 3840 staff 1, 0 ms
-    log 1038.804 missed 55 at 3840 staff 1, waited 300 ms
-    log 1038.804 missed 62 at 3840 staff 0, waited 300 ms
-    log 1039.004 held too long 60 at 2880 staff 0, 2500 ms allowed
-39.10 playing, exercise 2, row 2 · share 833 · 0 of 0 · says 82% right · 2 wrong notes · dynamics 1 of 1
-    log 1039.504 released 60 after 2994 of 2000 ms, 1150 asked at 2880
-    log 1039.504 hit 60 0 ms at 4320 staff 0, green, 100 ms allowed
-    log 1039.952 released 60 after 450 of 500 ms, 100 asked at 4320
-    log 1040.004 hit 60 0 ms at 4560 staff 0, green, 100 ms allowed
-    log 1040.452 released 60 after 450 of 500 ms, 100 asked at 4560
-    log 1040.504 hit 59 0 ms at 4800 staff 1, green, 100 ms allowed
-    log 1040.504 hit 60 0 ms at 4800 staff 0, green, 100 ms allowed
-    log 1041.452 released 60 after 950 of 1000 ms, 575 asked at 4800
-    log 1041.504 released 59 after 994 of 1000 ms, 575 asked at 4800
-    log 1041.504 wrong 72 at 5280; the nearest open note is 60 at 5280 staff 1, 0 ms
-    log 1041.504 hit 62 0 ms at 5280 staff 0, green, 100 ms allowed
-    log 1041.804 missed 60 at 5280 staff 1, waited 300 ms
-    log 1042.504 released 62 after 994 of 1000 ms, 575 asked at 5280
-    log 1042.504 hit 59 0 ms at 5760 staff 1, green, 100 ms allowed
-42.50 playing, exercise 2, row 2 · share 806 · 0 of 0 · says 82% right · 2 wrong notes · dynamics 1 of 1
-    log 1042.804 missed 64 at 5760 staff 0, waited 300 ms
-    log 1042.804 far too late 64 299 ms at 5760 staff 0
-    log 1043.432 hit 62 -69 ms at 6240 staff 0, green, 100 ms allowed
-    log 1043.504 released 59 after 994 of 1000 ms, 575 asked at 5760
-    log 1043.504 hit 57 0 ms at 6240 staff 1, green, 100 ms allowed
-    log 1044.004 released 62 after 564 of 500 ms, 100 asked at 6240
-    log 1044.004 hit 60 0 ms at 6480 staff 0, green, 100 ms allowed
-    log 1044.452 released 60 after 450 of 500 ms, 100 asked at 6480
-    log 1044.504 released 57 after 994 of 1000 ms, 575 asked at 6240
-    log 1044.504 wrong 61 at 6720; the nearest open note is 48 at 6720 staff 1, 0 ms
-    log 1044.504 hit 60 0 ms at 6720 staff 0, green, 100 ms allowed
-    log 1044.804 missed 48 at 6720 staff 1, waited 300 ms
-    log 1046.504 1 beats counted before m8:1-4, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
-    log 1046.504 released 60 after 2000 of 2000 ms, 1150 asked at 6720
-46.50 playing, exercise 3, row 3 · count 1 · share 806 · 0 of 0 · says 82% right · 2 wrong notes · dynamics 1 of 1
-46.51 playing, exercise 3, row 3 · count 1 · share 797 · 0 of 0 · says 82% right · 2 wrong notes · dynamics 1 of 1
-    log 1046.808 extract m22:13-4 in A: Jazz, level 3.24, 3.0 to 8.0 asked, search new
-    log 1046.808 exercise m22:13-4 in A at 1090.5 from 0: Made for the tests: Piece 22, bars 13 to 16
+    log 1017.300 line 5 ready, in time; 3 exercises stood there, 42 s to play
+    log 1018.000 judged m38:13-4: 24 green, 7 yellow, 12 red of 43, 13 other keys; timing within 100 ms; 16 wrong, 7 of 43 yellow for time or length, 10 % allowed; red at 0 staff 0: E♮ played instead of D♮; yellow at 240 staff 0: F♯ long, held 950 instead of 500 ms, green up to 650 ms; red at 480 staff 1: F♯ played an octave too low; yellow at 720 staff 1: G♯ short, held 0.4 of 1 s, an eighth is 0.5 s, green from 0.58 s; red at 720 staff 1: D♯ played an octave too high; red at 720 staff 0: A♯ played instead of F♯; yellow at 960 staff 0: D♯ long for staccato, held 495 ms where up to 375 ms is green; red at 960 staff 1: G♯ extra: there is no note there; red at 969 staff 1: E♮ extra: there is no note there; red at 1200 staff 1: A♯ played an octave too low; yellow at 1920 staff 0: F♯ short for tenuto, held 200 of 500 ms, green from 300 ms; red at 2160 staff 0: F♯ played instead of G♯; yellow at 2400 staff 0: F♯ long, held 950 instead of 500 ms, green up to 650 ms; red at 2640 staff 1: F♮ missed; red at 2880 staff 0: E♮ played instead of F♯; red at 3369 staff 1: E♮ extra: there is no note there; red at 3600 staff 1: E♯ late by 300 ms: too far off to count; red at 4080 staff 1: E♮ played instead of C♯; yellow at 4080 staff 0: B♯ long, held 950 instead of 500 ms, green up to 650 ms; yellow at 4320 staff 1: A♯ long, held 2.85 instead of 1.5 s, green up to 1.88 s; red at 4320 staff 0: E♮ played instead of D♯; red at 5040 staff 1: D♯ missed
+    log 1018.000 report accents 1 softer
+    log 1018.000 exercise m38:13-4 in D♯m right 0.585 staves [0.642, 0.538] tempo 60
+    log 1018.000 report 59% right · 15 wrong notes · accents 1 softer
+    log 1018.000 hit 75 0 ms at 0 staff 0, green, 100 ms allowed
+18.00 playing, exercise 1, row 1 · share 585 · 0 of 0 · says 59% right · 15 wrong notes · accents 1 softer
+    log 1018.300 missed 51 at 0 staff 1, waited 300 ms
+    log 1018.452 released 75 after 450 of 500 ms, 100 asked at 0
+    log 1018.500 hit 75 0 ms at 240 staff 0, green, 100 ms allowed
+    log 1019.000 released 75 after 495 of 500 ms, 100 asked at 240
+    log 1019.000 hit 53 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1019.000 hit 77 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1019.500 released 77 after 495 of 500 ms, 100 asked at 480
+    log 1019.500 hit 75 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1020.000 released 53 after 995 of 1000 ms, 575 asked at 480
+    log 1020.000 released 75 after 495 of 500 ms, 100 asked at 720
+    log 1020.000 wrong 42 at 960; the nearest open note is 54 at 960 staff 1, 0 ms
+    log 1020.000 wrong 89 at 960; the nearest open note is 54 at 960 staff 1, 0 ms
+20.00 playing, exercise 1, row 1 · share 613 · 0 of 0 · says 59% right · 15 wrong notes · accents 1 softer
+    log 1020.300 missed 54 at 960 staff 1, waited 300 ms
+    log 1020.300 missed 77 at 960 staff 0, waited 300 ms
+    log 1021.000 hit 53 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1021.000 hit 80 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1021.500 released 80 after 495 of 500 ms, 100 asked at 1440
+    log 1021.500 hit 82 0 ms at 1680 staff 0, green, 100 ms allowed
+    log 1022.000 released 53 after 995 of 1000 ms, 575 asked at 1440
+    log 1022.000 released 82 after 495 of 500 ms, 100 asked at 1680
+    log 1022.000 hit 51 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1022.000 hit 83 0 ms at 1920 staff 0, green, 100 ms allowed
+22.00 playing, exercise 1, row 1 · share 612 · 0 of 0 · says 59% right · 15 wrong notes · accents 1 softer
+    log 1022.200 released 83 after 200 of 500 ms, 100 asked at 1920
+    log 1022.252 wrong 83 at 2040; the nearest open note is 80 at 2160 staff 0, -250 ms
+    log 1022.500 hit 80 0 ms at 2160 staff 0, green, 100 ms allowed
+    log 1022.932 released 51 after 924 of 1000 ms, 575 asked at 1920
+    log 1022.932 hit 51 -70 ms at 2400 staff 1, green, 100 ms allowed
+    log 1023.000 released 80 after 495 of 500 ms, 100 asked at 2160
+    log 1023.000 hit 82 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1023.952 released 51 after 1020 of 1000 ms, 575 asked at 2400
+    log 1024.000 released 82 after 995 of 1000 ms, 575 asked at 2400
+    log 1024.000 hit 51 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1024.000 hit 75 0 ms at 2880 staff 0, green, 100 ms allowed
+24.00 playing, exercise 1, row 1 · share 633 · 0 of 0 · says 59% right · 15 wrong notes · accents 1 softer
+    log 1026.000 1 beats counted before m2:1-4, 0 silent, 0 to look: as set; set are 1 at 60 for another key
+    log 1026.000 released 51 after 2000 of 2000 ms, 1150 asked at 2880
+    log 1026.000 released 75 after 2000 of 2000 ms, 1150 asked at 2880
+26.00 playing, exercise 2, row 2 · count 1 · share 633 · 0 of 0 · says 59% right · 15 wrong notes · accents 1 softer
+26.00 playing, exercise 2, row 2 · count 1 · share 644 · 0 of 0 · says 59% right · 15 wrong notes · accents 1 softer
+    log 1026.304 ERROR extract m3:5-4/3 in Bm: not four voices
+    log 1026.304 ERROR extract m38:5-4/c in Bm: not four voices
+    log 1026.304 extract m3:9-4 in Bm: Four parts, level 5.16, 3.0 to 8.0 asked, search new
+    log 1026.304 exercise m3:9-4 in Bm at 1078.0 from 0: Made for the tests: Piece 3, bars 9 to 12
+Bm · level 5.1 to read · 60 quarter notes a minute
+    log 1026.304 line 6 ready, in time; 3 exercises stood there, 50 s to play
+    log 1027.000 judged m3:5-4: 15 green, 0 yellow, 3 red of 18, 3 other keys; timing within 100 ms; 4 wrong; red at 0 staff 1: D♯ missed; red at 960 staff 1: F♯ played an octave too low; red at 960 staff 0: E♯ played an octave too high; red at 2040 staff 0: B extra: there is no note there
+    log 1027.000 report dynamics 1 of 1
+    log 1027.000 exercise m3:5-4 in D♯m right 0.789 staves [0.833, 0.714] tempo 60
+    log 1027.000 report 79% right · 4 wrong notes · dynamics 1 of 1
+    log 1027.000 hit 48 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1027.000 hit 60 0 ms at 0 staff 0, green, 100 ms allowed
+27.00 playing, exercise 2, row 2 · share 644 · 0 of 0 · says 79% right · 4 wrong notes · dynamics 1 of 1
+    log 1027.020 wrong 61 at 9; the nearest open note is 50 at 480 staff 1, -980 ms
+    log 1027.952 released 60 after 950 of 1000 ms, 575 asked at 0
+    log 1028.000 released 48 after 1000 of 1000 ms, 575 asked at 0
+    log 1028.092 hit 60 89 ms at 480 staff 0, green, 100 ms allowed
+    log 1028.300 missed 50 at 480 staff 1, waited 300 ms
+    log 1028.300 far too late 50 299 ms at 480 staff 1
+    log 1028.932 hit 48 -69 ms at 960 staff 1, green, 100 ms allowed
+    log 1029.952 released 60 after 1860 of 2000 ms, 1150 asked at 480
+    log 1030.004 released 48 after 1064 of 1000 ms, 575 asked at 960
+    log 1030.004 hit 60 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1030.092 hit 50 89 ms at 1440 staff 1, green, 100 ms allowed
+    log 1031.004 released 60 after 994 of 1000 ms, 575 asked at 1440
+    log 1031.004 released 50 after 904 of 1000 ms, 575 asked at 1440
+    log 1031.004 hit 53 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1031.004 hit 62 0 ms at 1920 staff 0, green, 100 ms allowed
+31.00 playing, exercise 2, row 2 · share 655 · 0 of 0 · says 79% right · 4 wrong notes · dynamics 1 of 1
+    log 1032.004 released 53 after 994 of 1000 ms, 575 asked at 1920
+    log 1032.004 hit 57 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1033.004 released 62 after 1994 of 2000 ms, 1150 asked at 1920
+    log 1033.004 hit 60 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1034.004 released 57 after 2000 of 2000 ms, 1150 asked at 2400
+    log 1034.092 hit 53 89 ms at 3360 staff 1, green, 100 ms allowed
+    log 1035.004 released 53 after 904 of 1000 ms, 575 asked at 3360
+    log 1035.004 wrong 61 at 3840; the nearest open note is 55 at 3840 staff 1, 0 ms
+    log 1035.304 missed 55 at 3840 staff 1, waited 300 ms
+    log 1035.304 missed 62 at 3840 staff 0, waited 300 ms
+    log 1035.504 held too long 60 at 2880 staff 0, 2500 ms allowed
+35.60 playing, exercise 2, row 2 · share 671 · 0 of 0 · says 79% right · 4 wrong notes · dynamics 1 of 1
+    log 1036.004 released 60 after 2994 of 2000 ms, 1150 asked at 2880
+    log 1036.004 hit 60 0 ms at 4320 staff 0, green, 100 ms allowed
+    log 1036.452 released 60 after 450 of 500 ms, 100 asked at 4320
+    log 1036.504 hit 60 0 ms at 4560 staff 0, green, 100 ms allowed
+    log 1036.952 released 60 after 450 of 500 ms, 100 asked at 4560
+    log 1037.004 hit 59 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1037.004 hit 60 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1037.952 released 60 after 950 of 1000 ms, 575 asked at 4800
+    log 1038.004 released 59 after 994 of 1000 ms, 575 asked at 4800
+    log 1038.004 wrong 72 at 5280; the nearest open note is 60 at 5280 staff 1, 0 ms
+    log 1038.004 hit 62 0 ms at 5280 staff 0, green, 100 ms allowed
+    log 1038.304 missed 60 at 5280 staff 1, waited 300 ms
+    log 1039.004 released 62 after 994 of 1000 ms, 575 asked at 5280
+    log 1039.004 hit 59 0 ms at 5760 staff 1, green, 100 ms allowed
+39.00 playing, exercise 2, row 2 · share 667 · 0 of 0 · says 79% right · 4 wrong notes · dynamics 1 of 1
+    log 1039.304 missed 64 at 5760 staff 0, waited 300 ms
+    log 1039.304 far too late 64 299 ms at 5760 staff 0
+    log 1039.932 hit 62 -69 ms at 6240 staff 0, green, 100 ms allowed
+    log 1040.004 released 59 after 994 of 1000 ms, 575 asked at 5760
+    log 1040.004 hit 57 0 ms at 6240 staff 1, green, 100 ms allowed
+    log 1040.504 released 62 after 564 of 500 ms, 100 asked at 6240
+    log 1040.504 hit 60 0 ms at 6480 staff 0, green, 100 ms allowed
+    log 1040.952 released 60 after 450 of 500 ms, 100 asked at 6480
+    log 1041.004 released 57 after 994 of 1000 ms, 575 asked at 6240
+    log 1041.004 wrong 61 at 6720; the nearest open note is 48 at 6720 staff 1, 0 ms
+    log 1041.004 hit 60 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1041.304 missed 48 at 6720 staff 1, waited 300 ms
+    log 1043.004 1 beats counted before m8:1-4, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1043.004 released 60 after 2000 of 2000 ms, 1150 asked at 6720
+43.00 playing, exercise 3, row 3 · count 1 · share 667 · 0 of 0 · says 79% right · 4 wrong notes · dynamics 1 of 1
+43.01 playing, exercise 3, row 3 · count 1 · share 670 · 0 of 0 · says 79% right · 4 wrong notes · dynamics 1 of 1
+    log 1043.308 extract m22:13-4 in A: Jazz, level 3.24, 3.0 to 8.0 asked, search new
+    log 1043.308 exercise m22:13-4 in A at 1087.0 from 0: Made for the tests: Piece 22, bars 13 to 16
 A · level 3.1 to read · 60 quarter notes a minute
-    log 1046.808 line 7 ready, in time; 3 exercises stood there, 42 s to play
-    log 1047.504 judged m2:1-4: 20 green, 1 yellow, 6 red of 27, 4 other keys; timing within 100 ms; 7 wrong; red at 9 staff 0: C♯ extra: there is no note there; red at 480 staff 1: D late by 300 ms: too far off to count; yellow at 2880 staff 0: C long, held 2.99 instead of 2 s, green up to 2.5 s; red at 3840 staff 1: G missed; red at 3840 staff 0: C♯ played instead of D; red at 5280 staff 1: C played an octave too high; red at 5760 staff 0: E late by 300 ms: too far off to count; red at 6720 staff 1: C♯ played instead of C
-    log 1047.504 exercise m2:1-4 in C right 0.732 staves [0.766, 0.692] tempo 60
-    log 1047.504 report 73% right · 7 wrong notes
-    log 1047.504 hit 48 0 ms at 0 staff 1, green, 100 ms allowed
-    log 1047.504 hit 72 0 ms at 0 staff 0, green, 100 ms allowed
-47.50 playing, exercise 3, row 3 · share 797 · 0 of 0 · says 73% right · 7 wrong notes
-    log 1049.504 released 48 after 1994 of 2000 ms, 1150 asked at 0
-    log 1049.504 hit 52 0 ms at 960 staff 1, green, 100 ms allowed
-    log 1049.804 missed 74 at 960 staff 0, waited 300 ms
-    log 1050.004 held too long 72 at 0 staff 0, 2500 ms allowed
-    log 1050.504 released 52 after 994 of 1000 ms, 575 asked at 960
-    log 1050.504 hit 50 0 ms at 1440 staff 1, green, 100 ms allowed
-    log 1050.504 released 72 after 2994 of 2000 ms, 1150 asked at 0
-    log 1050.504 hit 72 0 ms at 1440 staff 0, green, 100 ms allowed
-    log 1050.524 wrong 61 at 1449; the nearest open note is 52 at 1920 staff 1, -980 ms
-    log 1051.504 released 50 after 994 of 1000 ms, 575 asked at 1440
-    log 1051.504 released 72 after 994 of 1000 ms, 575 asked at 1440
-    log 1051.504 hit 52 0 ms at 1920 staff 1, green, 100 ms allowed
-    log 1051.504 hit 74 0 ms at 1920 staff 0, green, 100 ms allowed
-51.50 playing, exercise 3, row 3 · share 783 · 0 of 0 · says 73% right · 7 wrong notes
-    log 1052.252 held too long 74 at 1920 staff 0, 750 ms allowed
-    log 1052.504 released 74 after 994 of 1000 ms, 0 asked at 1920
-    log 1052.504 hit 76 0 ms at 2400 staff 0, green, 100 ms allowed
-    log 1053.004 released 76 after 494 of 500 ms, 100 asked at 2400
-    log 1053.004 hit 74 0 ms at 2640 staff 0, green, 100 ms allowed
-    log 1053.204 released 74 after 200 of 500 ms, 100 asked at 2640
-    log 1053.252 wrong 74 at 2760; the nearest open note is 55 at 2880 staff 1, -250 ms
-    log 1053.504 hit 55 0 ms at 2880 staff 1, green, 100 ms allowed
-    log 1053.804 missed 76 at 2880 staff 0, waited 300 ms
-    log 1053.804 far too late 76 299 ms at 2880 staff 0
-    log 1054.004 held too long 52 at 1920 staff 1, 2500 ms allowed
-    log 1054.004 wrong 61 at 3120; the nearest open note is 79 at 3120 staff 0, 0 ms
-    log 1054.304 missed 79 at 3120 staff 0, waited 300 ms
-    log 1054.504 hit 83 0 ms at 3360 staff 0, green, 100 ms allowed
-    log 1055.152 held too long 83 at 3360 staff 0, 650 ms allowed
-    log 1055.304 missed 81 at 3600 staff 0, waited 300 ms
-    log 1055.304 released 52 after 3799 of 2000 ms, 1150 asked at 1920
-    log 1055.452 released 83 after 950 of 500 ms, 100 asked at 3360
-    log 1055.504 released 55 after 1994 of 2000 ms, 1150 asked at 2880
-    log 1055.504 wrong 45 at 3840; the nearest open note is 57 at 3840 staff 1, 0 ms
-    log 1055.504 hit 79 0 ms at 3840 staff 0, green, 100 ms allowed
-55.50 playing, exercise 3, row 3 · share 753 · 0 of 0 · says 73% right · 7 wrong notes
-    log 1055.804 missed 57 at 3840 staff 1, waited 300 ms
-    log 1056.504 released 79 after 994 of 1000 ms, 575 asked at 3840
-    log 1056.504 hit 83 0 ms at 4320 staff 0, green, 100 ms allowed
-    log 1057.504 hit 55 0 ms at 4800 staff 1, green, 100 ms allowed
-    log 1058.504 released 83 after 1994 of 2000 ms, 1150 asked at 4320
-    log 1058.504 released 55 after 994 of 1000 ms, 575 asked at 4800
-    log 1058.504 hit 53 0 ms at 5280 staff 1, green, 100 ms allowed
-    log 1058.592 hit 84 89 ms at 5280 staff 0, green, 100 ms allowed
-    log 1059.504 released 53 after 994 of 1000 ms, 575 asked at 5280
-    log 1059.504 released 84 after 904 of 1000 ms, 575 asked at 5280
-    log 1059.504 hit 55 0 ms at 5760 staff 1, green, 100 ms allowed
-    log 1059.504 hit 81 0 ms at 5760 staff 0, green, 100 ms allowed
-59.50 playing, exercise 3, row 3 · share 758 · 0 of 0 · says 73% right · 7 wrong notes
-    log 1061.504 released 55 after 1994 of 2000 ms, 1150 asked at 5760
-    log 1061.504 hit 48 0 ms at 6720 staff 1, green, 100 ms allowed
-    log 1061.504 hit 72 0 ms at 6720 staff 0, green, 100 ms allowed
-    log 1062.004 held too long 81 at 5760 staff 0, 2500 ms allowed
-    log 1063.304 released 81 after 3799 of 2000 ms, 1200 asked at 5760
-    log 1063.504 1 beats counted before m17:1-4, 0 silent, 0 to look: as set; set are 1 at 60 for another key
-    log 1063.504 released 72 after 2000 of 2000 ms, 1150 asked at 6720
-63.50 playing, exercise 4, row 4 · count 1 · share 758 · 0 of 0 · says 73% right · 7 wrong notes
-    log 1063.808 ERROR extract m8:1-4/4 in A: not four voices
-    log 1063.808 ERROR extract m28:9-4/3 in A: not four voices
-    log 1063.808 ERROR extract m8:5-4/3 in A: not four voices
-    log 1063.808 extract m28:13-4 in A: Four parts, level 4.24, 3.0 to 8.0 asked, search new
-    log 1063.808 exercise m28:13-4 in A at 1107.5 from 0: Made for the tests: Piece 28, bars 13 to 16
+    log 1043.308 line 7 ready, in time; 3 exercises stood there, 42 s to play
+    log 1044.004 judged m2:1-4: 20 green, 1 yellow, 6 red of 27, 4 other keys; timing within 100 ms; 7 wrong; red at 9 staff 0: C♯ extra: there is no note there; red at 480 staff 1: D late by 300 ms: too far off to count; yellow at 2880 staff 0: C long, held 2.99 instead of 2 s, green up to 2.5 s; red at 3840 staff 1: G missed; red at 3840 staff 0: C♯ played instead of D; red at 5280 staff 1: C played an octave too high; red at 5760 staff 0: E late by 300 ms: too far off to count; red at 6720 staff 1: C♯ played instead of C
+    log 1044.004 exercise m2:1-4 in C right 0.732 staves [0.766, 0.692] tempo 60
+    log 1044.004 report 73% right · 7 wrong notes
+    log 1044.004 hit 48 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1044.004 hit 72 0 ms at 0 staff 0, green, 100 ms allowed
+44.00 playing, exercise 3, row 3 · share 670 · 0 of 0 · says 73% right · 7 wrong notes
+    log 1046.004 released 48 after 1994 of 2000 ms, 1150 asked at 0
+    log 1046.004 hit 52 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1046.304 missed 74 at 960 staff 0, waited 300 ms
+    log 1046.504 held too long 72 at 0 staff 0, 2500 ms allowed
+    log 1047.004 released 52 after 994 of 1000 ms, 575 asked at 960
+    log 1047.004 hit 50 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1047.004 released 72 after 2994 of 2000 ms, 1150 asked at 0
+    log 1047.004 hit 72 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1047.024 wrong 61 at 1449; the nearest open note is 52 at 1920 staff 1, -980 ms
+    log 1048.004 released 50 after 994 of 1000 ms, 575 asked at 1440
+    log 1048.004 released 72 after 994 of 1000 ms, 575 asked at 1440
+    log 1048.004 hit 52 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1048.004 hit 74 0 ms at 1920 staff 0, green, 100 ms allowed
+48.00 playing, exercise 3, row 3 · share 668 · 0 of 0 · says 73% right · 7 wrong notes
+    log 1048.752 held too long 74 at 1920 staff 0, 750 ms allowed
+    log 1049.004 released 74 after 994 of 1000 ms, 0 asked at 1920
+    log 1049.004 hit 76 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1049.504 released 76 after 494 of 500 ms, 100 asked at 2400
+    log 1049.504 hit 74 0 ms at 2640 staff 0, green, 100 ms allowed
+    log 1049.704 released 74 after 200 of 500 ms, 100 asked at 2640
+    log 1049.752 wrong 74 at 2760; the nearest open note is 55 at 2880 staff 1, -250 ms
+    log 1050.004 hit 55 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1050.304 missed 76 at 2880 staff 0, waited 300 ms
+    log 1050.304 far too late 76 299 ms at 2880 staff 0
+    log 1050.504 held too long 52 at 1920 staff 1, 2500 ms allowed
+    log 1050.504 wrong 61 at 3120; the nearest open note is 79 at 3120 staff 0, 0 ms
+    log 1050.804 missed 79 at 3120 staff 0, waited 300 ms
+    log 1051.004 hit 83 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1051.652 held too long 83 at 3360 staff 0, 650 ms allowed
+    log 1051.804 missed 81 at 3600 staff 0, waited 300 ms
+    log 1051.804 released 52 after 3799 of 2000 ms, 1150 asked at 1920
+    log 1051.952 released 83 after 950 of 500 ms, 100 asked at 3360
+    log 1052.004 released 55 after 1994 of 2000 ms, 1150 asked at 2880
+    log 1052.004 wrong 45 at 3840; the nearest open note is 57 at 3840 staff 1, 0 ms
+    log 1052.004 hit 79 0 ms at 3840 staff 0, green, 100 ms allowed
+52.00 playing, exercise 3, row 3 · share 655 · 0 of 0 · says 73% right · 7 wrong notes
+    log 1052.304 missed 57 at 3840 staff 1, waited 300 ms
+    log 1053.004 released 79 after 994 of 1000 ms, 575 asked at 3840
+    log 1053.004 hit 83 0 ms at 4320 staff 0, green, 100 ms allowed
+    log 1054.004 hit 55 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1055.004 released 83 after 1994 of 2000 ms, 1150 asked at 4320
+    log 1055.004 released 55 after 994 of 1000 ms, 575 asked at 4800
+    log 1055.004 hit 53 0 ms at 5280 staff 1, green, 100 ms allowed
+    log 1055.092 hit 84 89 ms at 5280 staff 0, green, 100 ms allowed
+    log 1056.004 released 53 after 994 of 1000 ms, 575 asked at 5280
+    log 1056.004 released 84 after 904 of 1000 ms, 575 asked at 5280
+    log 1056.004 hit 55 0 ms at 5760 staff 1, green, 100 ms allowed
+    log 1056.004 hit 81 0 ms at 5760 staff 0, green, 100 ms allowed
+56.00 playing, exercise 3, row 3 · share 664 · 0 of 0 · says 73% right · 7 wrong notes
+    log 1058.004 released 55 after 1994 of 2000 ms, 1150 asked at 5760
+    log 1058.004 hit 48 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1058.004 hit 72 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1058.504 held too long 81 at 5760 staff 0, 2500 ms allowed
+    log 1059.804 released 81 after 3799 of 2000 ms, 1200 asked at 5760
+    log 1060.004 1 beats counted before m17:1-4, 0 silent, 0 to look: as set; set are 1 at 60 for another key
+    log 1060.004 released 72 after 2000 of 2000 ms, 1150 asked at 6720
+60.00 playing, exercise 4, row 4 · count 1 · share 664 · 0 of 0 · says 73% right · 7 wrong notes
+    log 1060.308 ERROR extract m8:1-4/4 in A: not four voices
+    log 1060.308 ERROR extract m28:9-4/3 in A: not four voices
+    log 1060.308 ERROR extract m8:13-4/4 in A: not four voices
+    log 1060.308 extract m28:13-4 in A: Four parts, level 4.24, 3.0 to 8.0 asked, search new
+    log 1060.308 exercise m28:13-4 in A at 1104.0 from 0: Made for the tests: Piece 28, bars 13 to 16
 A · level 4.1 to read · 60 quarter notes a minute
-    log 1063.808 line 8 ready, in time; 3 exercises stood there, 42 s to play
-64.10 playing, exercise 4, row 4 · count 1 · share 763 · 0 of 0 · says 73% right · 7 wrong notes
-    log 1064.504 judged m8:1-4: 15 green, 5 yellow, 5 red of 25, 4 other keys; timing within 100 ms; 6 wrong, 5 of 25 yellow for time or length, 10 % allowed; yellow at 0 staff 0: C long, held 2.99 instead of 2 s, green up to 2.5 s; red at 960 staff 0: D missed; red at 1449 staff 1: C♯ extra: there is no note there; yellow at 1920 staff 1: E long, held 3.8 instead of 2 s, green up to 2.5 s; yellow at 1920 staff 0: D long for staccato, held 0.99 s where up to 0.75 s is green; red at 2880 staff 0: D played instead of E; red at 3120 staff 0: C♯ played instead of G; yellow at 3360 staff 0: B long, held 950 instead of 500 ms, green up to 650 ms; red at 3600 staff 0: A missed; red at 3840 staff 1: A played an octave too low; yellow at 5760 staff 0: A long for tenuto, held 3.8 instead of 2 s, green up to 2.5 s
-    log 1064.504 report dynamics 0 of 1 (not louder at the crescendo) · accents 3 softer
-    log 1064.504 exercise m8:1-4 in C right 0.673 staves [0.6, 0.772] tempo 60
-    log 1064.504 report 67% right · 6 wrong notes · dynamics 0 of 1 (not louder at the crescendo) · accents 3 softer
-    log 1064.504 hit 47 0 ms at 0 staff 1, green, 100 ms allowed
-    log 1064.504 hit 50 0 ms at 0 staff 1, green, 100 ms allowed
-    log 1064.504 hit 54 0 ms at 0 staff 1, green, 100 ms allowed
-    log 1064.504 hit 74 0 ms at 0 staff 0, green, 100 ms allowed
-64.50 playing, exercise 4, row 4 · share 763 · 0 of 0 · says 67% right · 6 wrong notes · dynamics 0 of 1 (not louder at the crescendo) · accents 3 softer
-    log 1064.524 wrong 60 at 9; the nearest open note is 50 at 960 staff 1, -1980 ms
-    log 1065.304 released 48 after 3799 of 2000 ms, 1150 asked at 6720
-    log 1066.452 released 50 after 1950 of 2000 ms, 1150 asked at 0
-    log 1066.504 released 47 after 1994 of 2000 ms, 1150 asked at 0
-    log 1066.504 released 74 after 1994 of 2000 ms, 1150 asked at 0
-    log 1066.504 hit 50 0 ms at 960 staff 1, green, 100 ms allowed
-    log 1066.504 released 54 after 1994 of 2000 ms, 1150 asked at 0
-    log 1066.504 hit 54 0 ms at 960 staff 1, green, 100 ms allowed
-    log 1066.504 hit 57 0 ms at 960 staff 1, green, 100 ms allowed
-    log 1066.504 hit 71 0 ms at 960 staff 0, green, 100 ms allowed
-    log 1067.452 released 71 after 950 of 1000 ms, 600 asked at 960
-    log 1067.504 released 50 after 994 of 1000 ms, 600 asked at 960
-    log 1067.504 released 54 after 994 of 1000 ms, 600 asked at 960
-    log 1067.504 released 57 after 994 of 1000 ms, 600 asked at 960
-    log 1067.504 hit 52 0 ms at 1440 staff 1, green, 100 ms allowed
-    log 1067.504 hit 71 0 ms at 1440 staff 0, green, 100 ms allowed
-    log 1068.004 released 52 after 494 of 500 ms, 300 asked at 1440
-    log 1068.004 hit 54 0 ms at 1680 staff 1, green, 100 ms allowed
-    log 1068.504 released 54 after 494 of 500 ms, 300 asked at 1680
-    log 1068.504 hit 52 0 ms at 1920 staff 1, green, 100 ms allowed
-68.50 playing, exercise 4, row 4 · share 780 · 0 of 0 · says 67% right · 6 wrong notes · dynamics 0 of 1 (not louder at the crescendo) · accents 3 softer
-    log 1068.704 released 52 after 200 of 500 ms, 300 asked at 1920
-    log 1068.704 too short 52 at 1920 staff 1: the key came up after 200 ms, 300 asked
-    log 1068.752 wrong 52 at 2040; the nearest open note is 54 at 2160 staff 1, -250 ms
-    log 1069.304 missed 54 at 2160 staff 1, waited 300 ms
-    log 1069.304 far too late 54 299 ms at 2160 staff 1
-    log 1069.952 released 71 after 2450 of 2500 ms, 1650 asked at 1440
-    log 1070.004 hit 71 0 ms at 2640 staff 0, green, 100 ms allowed
-    log 1070.452 released 71 after 450 of 500 ms, 100 asked at 2640
-    log 1070.504 hit 71 0 ms at 2880 staff 0, green, 100 ms allowed
-    log 1071.452 released 71 after 950 of 1000 ms, 600 asked at 2880
-    log 1071.504 hit 57 0 ms at 3360 staff 1, green, 100 ms allowed
-    log 1071.504 hit 61 0 ms at 3360 staff 1, green, 100 ms allowed
-    log 1071.504 hit 71 0 ms at 3360 staff 0, green, 100 ms allowed
-    log 1071.804 missed 54 at 3360 staff 1, waited 300 ms
-    log 1072.204 released 71 after 700 of 750 ms, 350 asked at 3360
-    log 1072.252 hit 71 0 ms at 3720 staff 0, green, 100 ms allowed
-    log 1072.504 released 57 after 994 of 1000 ms, 600 asked at 3360
-    log 1072.504 released 61 after 994 of 1000 ms, 600 asked at 3360
-    log 1072.504 released 71 after 244 of 250 ms, 50 asked at 3720
-    log 1072.504 hit 70 0 ms at 3840 staff 0, green, 100 ms allowed
-72.50 playing, exercise 4, row 4 · share 776 · 0 of 0 · says 67% right · 6 wrong notes · dynamics 0 of 1 (not louder at the crescendo) · accents 3 softer
-    log 1073.004 hit 50 0 ms at 4080 staff 1, green, 100 ms allowed
-    log 1073.504 released 50 after 494 of 500 ms, 300 asked at 4080
-    log 1073.504 hit 49 0 ms at 4320 staff 1, green, 100 ms allowed
-    log 1074.004 released 49 after 500 of 500 ms, 300 asked at 4320
-    log 1074.304 missed 52 at 4560 staff 1, waited 300 ms
-    log 1074.304 far too late 52 299 ms at 4560 staff 1
-    log 1074.504 released 70 after 1994 of 2000 ms, 1200 asked at 3840
-    log 1074.504 hit 50 0 ms at 4800 staff 1, green, 100 ms allowed
-    log 1074.836 hit 76 0 ms at 4960 staff 0, green, 100 ms allowed
-    log 1075.004 hit 49 0 ms at 5040 staff 1, green, 100 ms allowed
-    log 1075.152 held too long 50 at 4800 staff 1, 650 ms allowed
-    log 1075.168 released 76 after 328 of 333 ms, 199 asked at 4960
-    log 1075.168 hit 78 0 ms at 5120 staff 0, green, 100 ms allowed
-    log 1075.188 wrong 60 at 5129; the nearest open note is 47 at 5280 staff 1, -313 ms
-    log 1075.452 released 50 after 950 of 500 ms, 300 asked at 4800
-    log 1075.504 released 49 after 494 of 500 ms, 300 asked at 5040
-    log 1075.504 released 78 after 328 of 333 ms, 199 asked at 5120
-    log 1075.504 wrong 35 at 5280; the nearest open note is 47 at 5280 staff 1, 0 ms
-    log 1075.804 missed 47 at 5280 staff 1, waited 300 ms
-    log 1075.804 missed 79 at 5280 staff 0, waited 300 ms
-    log 1075.804 far too late 79 299 ms at 5280 staff 0
-    log 1076.252 hit 79 0 ms at 5640 staff 0, green, 100 ms allowed
-    log 1076.504 released 79 after 244 of 250 ms, 50 asked at 5640
-    log 1076.504 hit 49 0 ms at 5760 staff 1, green, 100 ms allowed
-76.50 playing, exercise 4, row 4 · share 762 · 0 of 0 · says 67% right · 6 wrong notes · dynamics 0 of 1 (not louder at the crescendo) · accents 3 softer
-    log 1077.252 hit 71 0 ms at 6120 staff 0, green, 100 ms allowed
-    log 1077.440 held too long 71 at 6120 staff 0, 187 ms allowed
-    log 1077.504 released 71 after 250 of 250 ms, 0 asked at 6120
-    log 1077.836 hit 71 0 ms at 6400 staff 0, green, 100 ms allowed
-    log 1077.904 released 71 after 66 of 333 ms, 199 asked at 6400
-    log 1077.904 too short 71 at 6400 staff 0: the key came up after 66 ms, 199 asked
-    log 1078.168 hit 73 0 ms at 6560 staff 0, green, 100 ms allowed
-    log 1078.504 released 49 after 1994 of 2000 ms, 1150 asked at 5760
-    log 1078.504 released 73 after 328 of 333 ms, 199 asked at 6560
-    log 1078.504 hit 47 0 ms at 6720 staff 1, green, 100 ms allowed
-    log 1078.504 hit 50 0 ms at 6720 staff 1, green, 100 ms allowed
-    log 1078.504 hit 54 0 ms at 6720 staff 1, green, 100 ms allowed
-    log 1078.504 hit 71 0 ms at 6720 staff 0, green, 100 ms allowed
-    log 1079.304 released 71 after 799 of 2000 ms, 1150 asked at 6720
-    log 1079.304 too short 71 at 6720 staff 0: the key came up after 799 ms, 1150 asked
-    log 1079.504 wrong 71 at 7200; the nearest open note is 47 at 5280 staff 1, 4000 ms
-    log 1080.004 held too long 47 at 6720 staff 1, 1500 ms allowed
-    log 1080.004 held too long 50 at 6720 staff 1, 1500 ms allowed
-    log 1080.004 held too long 54 at 6720 staff 1, 1500 ms allowed
-    log 1080.504 1 beats counted before m3:5-4, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
-    log 1080.504 released 47 after 2000 of 2000 ms, 0 asked at 6720
-    log 1080.504 released 50 after 2000 of 2000 ms, 0 asked at 6720
-    log 1080.504 released 54 after 2000 of 2000 ms, 0 asked at 6720
-80.50 playing, exercise 5, row 5 · count 1 · share 748 · 0 of 0 · says 67% right · 6 wrong notes · dynamics 0 of 1 (not louder at the crescendo) · accents 3 softer
-    log 1080.808 extract m17:13-4 in E♭m: Jazz, level 3.48, 3.0 to 8.0 asked, search new
-    log 1080.808 exercise m17:13-4 in E♭m at 1124.5 from 0: Made for the tests: Piece 17, bars 13 to 16
+    log 1060.308 line 8 ready, in time; 3 exercises stood there, 42 s to play
+60.60 playing, exercise 4, row 4 · count 1 · share 671 · 0 of 0 · says 73% right · 7 wrong notes
+    log 1061.004 judged m8:1-4: 15 green, 5 yellow, 5 red of 25, 4 other keys; timing within 100 ms; 6 wrong, 5 of 25 yellow for time or length, 10 % allowed; yellow at 0 staff 0: C long, held 2.99 instead of 2 s, green up to 2.5 s; red at 960 staff 0: D missed; red at 1449 staff 1: C♯ extra: there is no note there; yellow at 1920 staff 1: E long, held 3.8 instead of 2 s, green up to 2.5 s; yellow at 1920 staff 0: D long for staccato, held 0.99 s where up to 0.75 s is green; red at 2880 staff 0: D played instead of E; red at 3120 staff 0: C♯ played instead of G; yellow at 3360 staff 0: B long, held 950 instead of 500 ms, green up to 650 ms; red at 3600 staff 0: A missed; red at 3840 staff 1: A played an octave too low; yellow at 5760 staff 0: A long for tenuto, held 3.8 instead of 2 s, green up to 2.5 s
+    log 1061.004 report dynamics 0 of 1 (not louder at the crescendo) · accents 3 softer
+    log 1061.004 exercise m8:1-4 in C right 0.673 staves [0.6, 0.772] tempo 60
+    log 1061.004 report 67% right · 6 wrong notes · dynamics 0 of 1 (not louder at the crescendo) · accents 3 softer
+    log 1061.004 hit 47 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1061.004 hit 50 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1061.004 hit 54 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1061.004 hit 74 0 ms at 0 staff 0, green, 100 ms allowed
+61.00 playing, exercise 4, row 4 · share 671 · 0 of 0 · says 67% right · 6 wrong notes · dynamics 0 of 1 (not louder at the crescendo) · accents 3 softer
+    log 1061.024 wrong 60 at 9; the nearest open note is 50 at 960 staff 1, -1980 ms
+    log 1061.804 released 48 after 3799 of 2000 ms, 1150 asked at 6720
+    log 1062.952 released 50 after 1950 of 2000 ms, 1150 asked at 0
+    log 1063.004 released 47 after 1994 of 2000 ms, 1150 asked at 0
+    log 1063.004 released 74 after 1994 of 2000 ms, 1150 asked at 0
+    log 1063.004 hit 50 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1063.004 released 54 after 1994 of 2000 ms, 1150 asked at 0
+    log 1063.004 hit 54 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1063.004 hit 57 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1063.004 hit 71 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1063.952 released 71 after 950 of 1000 ms, 600 asked at 960
+    log 1064.004 released 50 after 994 of 1000 ms, 600 asked at 960
+    log 1064.004 released 54 after 994 of 1000 ms, 600 asked at 960
+    log 1064.004 released 57 after 994 of 1000 ms, 600 asked at 960
+    log 1064.004 hit 52 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1064.004 hit 71 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1064.504 released 52 after 494 of 500 ms, 300 asked at 1440
+    log 1064.504 hit 54 0 ms at 1680 staff 1, green, 100 ms allowed
+    log 1065.004 released 54 after 494 of 500 ms, 300 asked at 1680
+    log 1065.004 hit 52 0 ms at 1920 staff 1, green, 100 ms allowed
+65.00 playing, exercise 4, row 4 · share 693 · 0 of 0 · says 67% right · 6 wrong notes · dynamics 0 of 1 (not louder at the crescendo) · accents 3 softer
+    log 1065.204 released 52 after 200 of 500 ms, 300 asked at 1920
+    log 1065.204 too short 52 at 1920 staff 1: the key came up after 200 ms, 300 asked
+    log 1065.252 wrong 52 at 2040; the nearest open note is 54 at 2160 staff 1, -250 ms
+    log 1065.804 missed 54 at 2160 staff 1, waited 300 ms
+    log 1065.804 far too late 54 299 ms at 2160 staff 1
+    log 1066.452 released 71 after 2450 of 2500 ms, 1650 asked at 1440
+    log 1066.504 hit 71 0 ms at 2640 staff 0, green, 100 ms allowed
+    log 1066.952 released 71 after 450 of 500 ms, 100 asked at 2640
+    log 1067.004 hit 71 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1067.952 released 71 after 950 of 1000 ms, 600 asked at 2880
+    log 1068.004 hit 57 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1068.004 hit 61 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1068.004 hit 71 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1068.304 missed 54 at 3360 staff 1, waited 300 ms
+    log 1068.704 released 71 after 700 of 750 ms, 350 asked at 3360
+    log 1068.752 hit 71 0 ms at 3720 staff 0, green, 100 ms allowed
+    log 1069.004 released 57 after 994 of 1000 ms, 600 asked at 3360
+    log 1069.004 released 61 after 994 of 1000 ms, 600 asked at 3360
+    log 1069.004 released 71 after 244 of 250 ms, 50 asked at 3720
+    log 1069.004 hit 70 0 ms at 3840 staff 0, green, 100 ms allowed
+69.00 playing, exercise 4, row 4 · share 695 · 0 of 0 · says 67% right · 6 wrong notes · dynamics 0 of 1 (not louder at the crescendo) · accents 3 softer
+    log 1069.504 hit 50 0 ms at 4080 staff 1, green, 100 ms allowed
+    log 1070.004 released 50 after 494 of 500 ms, 300 asked at 4080
+    log 1070.004 hit 49 0 ms at 4320 staff 1, green, 100 ms allowed
+    log 1070.504 released 49 after 500 of 500 ms, 300 asked at 4320
+    log 1070.804 missed 52 at 4560 staff 1, waited 300 ms
+    log 1070.804 far too late 52 299 ms at 4560 staff 1
+    log 1071.004 released 70 after 1994 of 2000 ms, 1200 asked at 3840
+    log 1071.004 hit 50 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1071.336 hit 76 0 ms at 4960 staff 0, green, 100 ms allowed
+    log 1071.504 hit 49 0 ms at 5040 staff 1, green, 100 ms allowed
+    log 1071.652 held too long 50 at 4800 staff 1, 650 ms allowed
+    log 1071.668 released 76 after 328 of 333 ms, 199 asked at 4960
+    log 1071.668 hit 78 0 ms at 5120 staff 0, green, 100 ms allowed
+    log 1071.688 wrong 60 at 5129; the nearest open note is 47 at 5280 staff 1, -313 ms
+    log 1071.952 released 50 after 950 of 500 ms, 300 asked at 4800
+    log 1072.004 released 49 after 494 of 500 ms, 300 asked at 5040
+    log 1072.004 released 78 after 328 of 333 ms, 199 asked at 5120
+    log 1072.004 wrong 35 at 5280; the nearest open note is 47 at 5280 staff 1, 0 ms
+    log 1072.304 missed 47 at 5280 staff 1, waited 300 ms
+    log 1072.304 missed 79 at 5280 staff 0, waited 300 ms
+    log 1072.304 far too late 79 299 ms at 5280 staff 0
+    log 1072.752 hit 79 0 ms at 5640 staff 0, green, 100 ms allowed
+    log 1073.004 released 79 after 244 of 250 ms, 50 asked at 5640
+    log 1073.004 hit 49 0 ms at 5760 staff 1, green, 100 ms allowed
+73.00 playing, exercise 4, row 4 · share 690 · 0 of 0 · says 67% right · 6 wrong notes · dynamics 0 of 1 (not louder at the crescendo) · accents 3 softer
+    log 1073.752 hit 71 0 ms at 6120 staff 0, green, 100 ms allowed
+    log 1073.940 held too long 71 at 6120 staff 0, 187 ms allowed
+    log 1074.004 released 71 after 250 of 250 ms, 0 asked at 6120
+    log 1074.336 hit 71 0 ms at 6400 staff 0, green, 100 ms allowed
+    log 1074.404 released 71 after 66 of 333 ms, 199 asked at 6400
+    log 1074.404 too short 71 at 6400 staff 0: the key came up after 66 ms, 199 asked
+    log 1074.668 hit 73 0 ms at 6560 staff 0, green, 100 ms allowed
+    log 1075.004 released 49 after 1994 of 2000 ms, 1150 asked at 5760
+    log 1075.004 released 73 after 328 of 333 ms, 199 asked at 6560
+    log 1075.004 hit 47 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1075.004 hit 50 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1075.004 hit 54 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1075.004 hit 71 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1075.804 released 71 after 799 of 2000 ms, 1150 asked at 6720
+    log 1075.804 too short 71 at 6720 staff 0: the key came up after 799 ms, 1150 asked
+    log 1076.004 wrong 71 at 7200; the nearest open note is 47 at 5280 staff 1, 4000 ms
+    log 1076.504 held too long 47 at 6720 staff 1, 1500 ms allowed
+    log 1076.504 held too long 50 at 6720 staff 1, 1500 ms allowed
+    log 1076.504 held too long 54 at 6720 staff 1, 1500 ms allowed
+    log 1077.004 1 beats counted before m3:9-4, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1077.004 released 47 after 2000 of 2000 ms, 0 asked at 6720
+    log 1077.004 released 50 after 2000 of 2000 ms, 0 asked at 6720
+    log 1077.004 released 54 after 2000 of 2000 ms, 0 asked at 6720
+77.00 playing, exercise 5, row 5 · count 1 · share 682 · 0 of 0 · says 67% right · 6 wrong notes · dynamics 0 of 1 (not louder at the crescendo) · accents 3 softer
+    log 1077.308 extract m17:13-4 in E♭m: Jazz, level 3.48, 3.0 to 8.0 asked, search new
+    log 1077.308 exercise m17:13-4 in E♭m at 1121.0 from 0: Made for the tests: Piece 17, bars 13 to 16
 E♭m · level 3.3 to read · 60 quarter notes a minute
-    log 1080.808 line 9 ready, in time; 3 exercises stood there, 42 s to play
-    log 1081.504 judged m17:1-4: 26 green, 8 yellow, 5 red of 39, 5 other keys; timing within 100 ms; 8 wrong, 8 of 39 yellow for time or length, 10 % allowed; red at 9 staff 1: C♮ extra: there is no note there; yellow at 1920 staff 1: E short, held 200 of 500 ms, a triplet eighth is 333 ms, green from 300 ms; red at 2160 staff 1: E played instead of F♯; red at 3360 staff 1: F♯ missed; red at 4560 staff 1: E late by 300 ms: too far off to count; yellow at 4800 staff 1: D long for tenuto, held 950 instead of 500 ms, green up to 650 ms; red at 5129 staff 1: C♮ extra: there is no note there; red at 5280 staff 1: B played an octave too low; red at 5280 staff 0: G late by 300 ms: too far off to count; yellow at 6120 staff 0: B long for staccato, held 250 ms where up to 188 ms is green; yellow at 6400 staff 0: B short, held 67 of 333 ms, a sixteenth is 250 ms, green from 200 ms; yellow at 6720 staff 1: B long for staccato, held 2 s where up to 1.5 s is green; yellow at 6720 staff 1: D long for staccato, held 2 s where up to 1.5 s is green; yellow at 6720 staff 1: F♯ long for staccato, held 2 s where up to 1.5 s is green; yellow at 6720 staff 0: B short, held 0.8 of 2 s, a quarter is 1 s, green from 1.15 s; red at 7200 staff 0: B extra: there is no note there
-    log 1081.504 report accents 10 softer
-    log 1081.504 exercise m17:1-4 in Bm right 0.714 staves [0.794, 0.66] tempo 60
-    log 1081.504 report 71% right · 8 wrong notes · accents 10 softer
-81.50 playing, exercise 5, row 5 · share 748 · 0 of 0 · says 71% right · 8 wrong notes · accents 10 softer
-    log 1081.752 missed 71 at 0 staff 0, waited 250 ms
-    log 1081.804 missed 47 at 0 staff 1, waited 300 ms
-    log 1081.804 far too late 47 299 ms at 0 staff 1
-    log 1082.004 hit 71 0 ms at 240 staff 0, green, 100 ms allowed
-    log 1082.504 released 71 after 494 of 500 ms, 100 asked at 240
-    log 1082.504 hit 49 0 ms at 480 staff 1, green, 100 ms allowed
-    log 1082.504 hit 73 0 ms at 480 staff 0, green, 100 ms allowed
-    log 1082.904 released 49 after 400 of 1000 ms, 575 asked at 480
-    log 1082.904 too short 49 at 480 staff 1: the key came up after 400 ms, 575 asked
-    log 1083.004 released 73 after 494 of 500 ms, 100 asked at 480
-    log 1083.004 wrong 49 at 720; the nearest open note is 71 at 720 staff 0, 0 ms
-    log 1083.004 hit 71 0 ms at 720 staff 0, green, 100 ms allowed
-    log 1083.504 released 71 after 494 of 500 ms, 100 asked at 720
-    log 1083.504 hit 50 0 ms at 960 staff 1, green, 100 ms allowed
-    log 1083.504 hit 73 0 ms at 960 staff 0, green, 100 ms allowed
-83.50 playing, exercise 5, row 5 · share 736 · 0 of 0 · says 71% right · 8 wrong notes · accents 10 softer
-    log 1084.504 released 50 after 994 of 1000 ms, 575 asked at 960
-    log 1084.504 released 73 after 994 of 1000 ms, 575 asked at 960
-    log 1084.504 wrong 60 at 1440; the nearest open note is 49 at 1440 staff 1, 0 ms
-    log 1084.504 hit 76 0 ms at 1440 staff 0, green, 100 ms allowed
-    log 1084.804 missed 49 at 1440 staff 1, waited 300 ms
-    log 1085.004 released 76 after 494 of 500 ms, 100 asked at 1440
-    log 1085.004 wrong 90 at 1680; the nearest open note is 78 at 1680 staff 0, 0 ms
-    log 1085.304 missed 78 at 1680 staff 0, waited 300 ms
-    log 1085.504 hit 47 0 ms at 1920 staff 1, green, 100 ms allowed
-    log 1085.504 hit 79 0 ms at 1920 staff 0, green, 100 ms allowed
-85.50 playing, exercise 5, row 5 · share 732 · 0 of 0 · says 71% right · 8 wrong notes · accents 10 softer
-    log 1086.004 released 79 after 494 of 500 ms, 100 asked at 1920
-    log 1086.004 wrong 60 at 2160; the nearest open note is 76 at 2160 staff 0, 0 ms
-    log 1086.304 missed 76 at 2160 staff 0, waited 300 ms
-    log 1086.452 released 47 after 950 of 1000 ms, 575 asked at 1920
-    log 1086.504 hit 47 0 ms at 2400 staff 1, green, 100 ms allowed
-    log 1086.592 hit 78 89 ms at 2400 staff 0, green, 100 ms allowed
-    log 1087.452 released 47 after 950 of 1000 ms, 575 asked at 2400
-    log 1087.504 released 78 after 904 of 1000 ms, 575 asked at 2400
-    log 1087.504 hit 47 0 ms at 2880 staff 1, green, 100 ms allowed
-    log 1087.504 hit 71 0 ms at 2880 staff 0, green, 100 ms allowed
-87.50 playing, exercise 5, row 5 · share 734 · 0 of 0 · says 71% right · 8 wrong notes · accents 10 softer
-    log 1088.304 released 47 after 799 of 2000 ms, 1150 asked at 2880
-    log 1088.304 too short 47 at 2880 staff 1: the key came up after 799 ms, 1150 asked
-    log 1088.504 wrong 47 at 3360; the nearest open note is 76 at 2160 staff 0, 2500 ms
-    log 1089.504 1 beats counted before m22:13-4, 0 silent, 0 to look: as set; set are 1 at 60 for another key
-    log 1089.504 released 71 after 2000 of 2000 ms, 1150 asked at 2880
-89.50 playing, exercise 6, row 6 · count 1 · share 729 · 0 of 0 · says 71% right · 8 wrong notes · accents 10 softer
-    log 1089.808 ERROR extract m38:9-4/3 in E♭m: not four voices
-    log 1089.808 ERROR extract m3:5-4/4 in E♭m: not four voices
-    log 1089.808 ERROR extract m38:1-4/c in E♭m: not four voices
-    log 1089.808 extract m3:9-4 in E♭m: Four parts, level 5.48, 3.0 to 8.0 asked, search new
-    log 1089.808 exercise m3:9-4 in E♭m at 1141.5 from 0: Made for the tests: Piece 3, bars 9 to 12
-E♭m · level 5.6 to read · 60 quarter notes a minute
-    log 1089.808 line 10 ready, in time; 3 exercises stood there, 50 s to play
-    log 1090.504 judged m3:5-4: 11 green, 2 yellow, 5 red of 18, 5 other keys; timing within 100 ms; 7 wrong, 2 of 18 yellow for time or length, 10 % allowed; red at 0 staff 1: B late by 300 ms: too far off to count; red at 0 staff 0: B missed; yellow at 480 staff 1: C♯ short, held 0.4 of 1 s, an eighth is 0.5 s, green from 0.58 s; red at 720 staff 1: C♯ extra: there is no note there; red at 1440 staff 1: C♮ played instead of C♯; red at 1680 staff 0: F♯ played an octave too high; red at 2160 staff 0: C♮ played instead of E; yellow at 2880 staff 1: B short, held 0.8 of 2 s, a quarter is 1 s, green from 1.15 s; red at 3360 staff 1: B extra: there is no note there
-    log 1090.504 report dynamics 0 of 1 (not softer at the diminuendo)
-    log 1090.504 exercise m3:5-4 in Bm right 0.6 staves [0.727, 0.444] tempo 60
-    log 1090.504 report 60% right · 7 wrong notes · dynamics 0 of 1 (not softer at the diminuendo)
-    log 1090.504 hit 45 0 ms at 0 staff 1, green, 100 ms allowed
-    log 1090.504 hit 71 0 ms at 0 staff 0, green, 100 ms allowed
-90.50 playing, exercise 6, row 6 · share 729 · 0 of 0 · says 60% right · 7 wrong notes · dynamics 0 of 1 (not softer at the diminuendo)
-    log 1090.904 released 71 after 400 of 2000 ms, 1150 asked at 0
-    log 1090.904 too short 71 at 0 staff 0: the key came up after 400 ms, 1150 asked
-    log 1091.504 released 45 after 994 of 1000 ms, 575 asked at 0
-    log 1091.504 hit 49 0 ms at 480 staff 1, green, 100 ms allowed
-    log 1092.504 released 49 after 994 of 1000 ms, 575 asked at 480
-    log 1092.504 hit 47 0 ms at 960 staff 1, green, 100 ms allowed
-    log 1092.504 hit 73 0 ms at 960 staff 0, green, 100 ms allowed
-    log 1092.524 wrong 60 at 969; the nearest open note is 71 at 1200 staff 0, -480 ms
-    log 1093.004 released 73 after 494 of 500 ms, 100 asked at 960
-    log 1093.004 hit 71 0 ms at 1200 staff 0, green, 100 ms allowed
-    log 1093.504 released 47 after 994 of 1000 ms, 575 asked at 960
-    log 1093.504 released 71 after 494 of 500 ms, 100 asked at 1200
-    log 1093.504 hit 50 0 ms at 1440 staff 1, green, 100 ms allowed
-    log 1093.504 hit 69 0 ms at 1440 staff 0, green, 100 ms allowed
-    log 1093.952 released 69 after 450 of 500 ms, 100 asked at 1440
-    log 1094.252 missed 69 at 1680 staff 0, waited 250 ms
-    log 1094.304 hit 69 -200 ms at 1920 staff 0, yellow, 100 ms allowed
-    log 1094.452 released 69 after 150 of 1000 ms, 575 asked at 1920
-    log 1094.452 too short 69 at 1920 staff 0: the key came up after 150 ms, 575 asked
-    log 1094.504 released 50 after 994 of 1000 ms, 575 asked at 1440
-    log 1094.504 hit 52 0 ms at 1920 staff 1, green, 100 ms allowed
-    log 1094.504 wrong 81 at 1920; the nearest open note is 69 at 1680 staff 0, 500 ms
-94.50 playing, exercise 6, row 6 · share 731 · 0 of 0 · says 60% right · 7 wrong notes · dynamics 0 of 1 (not softer at the diminuendo)
-    log 1095.504 released 52 after 994 of 1000 ms, 575 asked at 1920
-    log 1095.504 hit 54 0 ms at 2400 staff 1, green, 100 ms allowed
-    log 1095.804 missed 73 at 2400 staff 0, waited 300 ms
-    log 1095.804 far too late 73 299 ms at 2400 staff 0
-    log 1097.504 released 54 after 1994 of 2000 ms, 1150 asked at 2400
-    log 1097.504 hit 52 0 ms at 3360 staff 1, green, 100 ms allowed
-    log 1097.504 hit 74 0 ms at 3360 staff 0, green, 100 ms allowed
-    log 1098.252 held too long 74 at 3360 staff 0, 750 ms allowed
-    log 1098.504 released 74 after 994 of 1000 ms, 0 asked at 3360
-    log 1098.504 hit 54 0 ms at 3840 staff 1, green, 100 ms allowed
-    log 1098.504 hit 73 0 ms at 3840 staff 0, green, 100 ms allowed
-    log 1098.704 released 54 after 200 of 1000 ms, 575 asked at 3840
-    log 1098.704 too short 54 at 3840 staff 1: the key came up after 200 ms, 575 asked
-    log 1098.752 held too long 52 at 3360 staff 1, 1250 ms allowed
-99.10 playing, exercise 6, row 6 · share 723 · 0 of 0 · says 60% right · 7 wrong notes · dynamics 0 of 1 (not softer at the diminuendo)
-    log 1099.404 released 52 after 1900 of 1000 ms, 575 asked at 3360
-    log 1099.432 hit 56 -69 ms at 4320 staff 1, green, 100 ms allowed
-    log 1100.432 hit 74 -69 ms at 4800 staff 0, green, 100 ms allowed
-    log 1100.504 released 73 after 2000 of 2000 ms, 1150 asked at 3840
-    log 1101.504 released 56 after 2064 of 2000 ms, 1150 asked at 4320
-    log 1101.504 released 74 after 1064 of 1000 ms, 575 asked at 4800
-    log 1101.504 wrong 45 at 5280; the nearest open note is 57 at 5280 staff 1, 0 ms
-    log 1101.504 hit 71 0 ms at 5280 staff 0, green, 100 ms allowed
-    log 1101.524 wrong 60 at 5289; the nearest open note is 57 at 5280 staff 1, 19 ms
-    log 1101.804 missed 57 at 5280 staff 1, waited 300 ms
-    log 1102.004 released 71 after 494 of 500 ms, 100 asked at 5280
-    log 1102.004 hit 74 0 ms at 5520 staff 0, green, 100 ms allowed
-    log 1102.504 released 74 after 494 of 500 ms, 100 asked at 5520
-    log 1102.504 hit 57 0 ms at 5760 staff 1, green, 100 ms allowed
-    log 1102.504 wrong 60 at 5760; the nearest open note is 78 at 5760 staff 0, 0 ms
-102.50 playing, exercise 6, row 6 · share 721 · 0 of 0 · says 60% right · 7 wrong notes · dynamics 0 of 1 (not softer at the diminuendo)
-    log 1102.704 released 57 after 200 of 1000 ms, 575 asked at 5760
-    log 1102.704 too short 57 at 5760 staff 1: the key came up after 200 ms, 575 asked
-    log 1102.804 missed 78 at 5760 staff 0, waited 300 ms
-    log 1103.804 missed 56 at 6240 staff 1, waited 300 ms
-    log 1103.804 missed 80 at 6240 staff 0, waited 300 ms
-    log 1103.804 far too late 56 299 ms at 6240 staff 1
-    log 1104.004 hit 81 0 ms at 6480 staff 0, green, 100 ms allowed
-    log 1104.504 released 81 after 494 of 500 ms, 100 asked at 6480
-    log 1104.504 hit 69 0 ms at 6720 staff 0, green, 100 ms allowed
-    log 1105.504 hit 45 0 ms at 7200 staff 1, green, 100 ms allowed
-    log 1106.504 1 beats counted before m28:13-4, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
-    log 1106.504 released 69 after 2000 of 2000 ms, 1150 asked at 6720
-    log 1106.504 released 45 after 1000 of 1000 ms, 575 asked at 7200
-106.50 playing, exercise 7, row 7 · count 1 · share 721 · 0 of 0 · says 60% right · 7 wrong notes · dynamics 0 of 1 (not softer at the diminuendo)
-106.51 playing, exercise 7, row 7 · count 1 · share 713 · 0 of 0 · says 60% right · 7 wrong notes · dynamics 0 of 1 (not softer at the diminuendo)
-    log 1106.808 ERROR extract m38:5-4/c in Em: not four voices
-    log 1106.808 ERROR extract m3:5-4/c in Em: not four voices
-    log 1106.808 extract m38:13-4 in Em: Four parts, level 7.08, 3.0 to 8.0 asked, search new
-    log 1106.808 exercise m38:13-4 in Em at 1151.0 from 0: Made for the tests: Piece 38, bars 13 to 16
-Em · level 8.3 to read · 40 dotted quarter notes a minute
-    log 1106.808 line 11 ready, in time; 3 exercises stood there, 42 s to play
-    log 1107.504 judged m22:13-4: 17 green, 6 yellow, 6 red of 29, 5 other keys; timing within 100 ms; 9 wrong, 6 of 29 yellow for time or length, 10 % allowed; yellow at 0 staff 0: B short, held 0.4 of 2 s, a quarter is 1 s, green from 1.15 s; red at 969 staff 1: C♮ extra: there is no note there; red at 1680 staff 0: A missed; yellow at 1920 staff 0: A early by 200 ms, A short, held 0.15 of 1 s, an eighth is 0.5 s, green from 0.58 s; red at 1920 staff 0: A is not asked for here; red at 2400 staff 0: C♯ late by 300 ms: too far off to count; yellow at 3360 staff 1: E long, held 1.9 instead of 1 s, green up to 1.25 s; yellow at 3360 staff 0: D long for staccato, held 0.99 s where up to 0.75 s is green; yellow at 3840 staff 1: F♯ short, held 0.2 of 1 s, an eighth is 0.5 s, green from 0.58 s; red at 5280 staff 1: A played an octave too low; red at 5289 staff 1: C♮ extra: there is no note there; yellow at 5760 staff 1: A short, held 0.2 of 1 s, an eighth is 0.5 s, green from 0.58 s; red at 5760 staff 0: C♮ played instead of F♯; red at 6240 staff 1: G♯ late by 300 ms: too far off to count; red at 6240 staff 0: G♯ missed
-    log 1107.504 report dynamics 0 of 1 (p too loud) · accents 1 softer
-    log 1107.504 exercise m22:13-4 in A right 0.629 staves [0.625, 0.633] tempo 60
-    log 1107.504 report 63% right · 9 wrong notes · dynamics 0 of 1 (p too loud) · accents 1 softer
-    log 1107.504 hit 47 0 ms at 0 staff 1, green, 100 ms allowed
-    log 1107.504 hit 73 0 ms at 0 staff 0, green, 100 ms allowed
-107.50 playing, exercise 7, row 7 · share 713 · 0 of 0 · says 63% right · 9 wrong notes · dynamics 0 of 1 (p too loud) · accents 1 softer
-    log 1108.504 released 47 after 994 of 1000 ms, 575 asked at 0
-    log 1108.504 released 73 after 994 of 1000 ms, 575 asked at 0
-    log 1108.504 hit 49 0 ms at 480 staff 1, green, 100 ms allowed
-    log 1108.504 hit 74 0 ms at 480 staff 0, green, 100 ms allowed
-    log 1109.504 released 49 after 994 of 1000 ms, 575 asked at 480
-    log 1109.504 released 74 after 994 of 1000 ms, 575 asked at 480
-    log 1109.504 hit 45 0 ms at 960 staff 1, green, 100 ms allowed
-    log 1109.504 hit 76 0 ms at 960 staff 0, green, 100 ms allowed
-    log 1110.504 released 45 after 994 of 1000 ms, 575 asked at 960
-    log 1110.504 hit 47 0 ms at 1440 staff 1, green, 100 ms allowed
-    log 1110.524 wrong 60 at 1449; the nearest open note is 45 at 1920 staff 1, -980 ms
-    log 1111.504 released 76 after 1994 of 2000 ms, 1150 asked at 960
-    log 1111.504 released 47 after 994 of 1000 ms, 575 asked at 1440
-    log 1111.504 hit 45 0 ms at 1920 staff 1, green, 100 ms allowed
-    log 1111.504 hit 73 0 ms at 1920 staff 0, green, 100 ms allowed
-111.50 playing, exercise 7, row 7 · share 719 · 0 of 0 · says 63% right · 9 wrong notes · dynamics 0 of 1 (p too loud) · accents 1 softer
-    log 1113.504 released 45 after 1994 of 2000 ms, 1150 asked at 1920
-    log 1113.504 released 73 after 1994 of 2000 ms, 1150 asked at 1920
-    log 1113.504 hit 49 0 ms at 2880 staff 1, green, 100 ms allowed
-    log 1113.804 missed 74 at 2880 staff 0, waited 300 ms
-    log 1114.504 released 49 after 994 of 1000 ms, 575 asked at 2880
-    log 1114.504 hit 52 0 ms at 3360 staff 1, green, 100 ms allowed
-    log 1114.592 hit 78 89 ms at 3360 staff 0, green, 100 ms allowed
-    log 1114.904 released 52 after 400 of 1000 ms, 575 asked at 3360
-    log 1114.904 too short 52 at 3360 staff 1: the key came up after 400 ms, 575 asked
-    log 1115.004 released 78 after 404 of 500 ms, 300 asked at 3360
-    log 1115.004 wrong 52 at 3600; the nearest open note is 74 at 3600 staff 0, 0 ms
-    log 1115.004 hit 74 0 ms at 3600 staff 0, green, 100 ms allowed
-    log 1115.504 released 74 after 494 of 500 ms, 100 asked at 3600
-    log 1115.504 wrong 42 at 3840; the nearest open note is 54 at 3840 staff 1, 0 ms
-    log 1115.504 hit 76 0 ms at 3840 staff 0, green, 100 ms allowed
-115.50 playing, exercise 7, row 7 · share 718 · 0 of 0 · says 63% right · 9 wrong notes · dynamics 0 of 1 (p too loud) · accents 1 softer
-    log 1115.804 missed 54 at 3840 staff 1, waited 300 ms
-    log 1116.004 released 76 after 494 of 500 ms, 100 asked at 3840
-    log 1116.004 hit 80 0 ms at 4080 staff 0, green, 100 ms allowed
-    log 1116.504 released 80 after 500 of 500 ms, 100 asked at 4080
-    log 1116.804 missed 81 at 4320 staff 0, waited 300 ms
-    log 1116.804 far too late 81 299 ms at 4320 staff 0
-    log 1117.504 hit 52 0 ms at 4800 staff 1, green, 100 ms allowed
-    log 1118.504 released 52 after 994 of 1000 ms, 575 asked at 4800
-    log 1118.504 hit 54 0 ms at 5280 staff 1, green, 100 ms allowed
-    log 1118.504 hit 78 0 ms at 5280 staff 0, green, 100 ms allowed
-    log 1118.704 released 78 after 200 of 500 ms, 100 asked at 5280
-    log 1118.752 wrong 78 at 5400; the nearest open note is 74 at 5520 staff 0, -250 ms
-    log 1119.004 wrong 60 at 5520; the nearest open note is 74 at 5520 staff 0, 0 ms
-    log 1119.304 missed 74 at 5520 staff 0, waited 300 ms
-    log 1119.504 released 54 after 994 of 1000 ms, 575 asked at 5280
-    log 1119.504 hit 56 0 ms at 5760 staff 1, green, 100 ms allowed
-    log 1119.504 hit 78 0 ms at 5760 staff 0, green, 100 ms allowed
-119.50 playing, exercise 7, row 7 · share 711 · 0 of 0 · says 63% right · 9 wrong notes · dynamics 0 of 1 (p too loud) · accents 1 softer
-    log 1121.504 released 56 after 1994 of 2000 ms, 1150 asked at 5760
-    log 1121.504 hit 45 0 ms at 6720 staff 1, green, 100 ms allowed
-    log 1121.504 hit 69 0 ms at 6720 staff 0, green, 100 ms allowed
-    log 1122.004 held too long 78 at 5760 staff 0, 2500 ms allowed
-    log 1123.304 released 78 after 3799 of 2000 ms, 1150 asked at 5760
-    log 1123.504 1 beats counted before m17:13-4, 0 silent, 0 to look: as set; set are 1 at 60 for another key
-    log 1123.504 released 69 after 2000 of 2000 ms, 1150 asked at 6720
-123.50 playing, exercise 8, row 8 · count 1 · share 711 · 0 of 0 · says 63% right · 9 wrong notes · dynamics 0 of 1 (p too loud) · accents 1 softer
-    log 1123.808 ERROR extract m3:9-4/4 in Em: not four voices
-    log 1123.808 ERROR extract m38:9-4/4 in Em: not four voices
-    log 1123.808 extract m3:13-4 in Em: Four parts, level 7.08, 3.0 to 8.0 asked, search new
-    log 1123.808 exercise m3:13-4 in Em at 1164.0 from 0: Made for the tests: Piece 3, bars 13 to 16
-Em · level 8.3 to read · 60 quarter notes a minute
-    log 1123.808 line 12 ready, in time; 3 exercises stood there, 38 s to play
-124.10 playing, exercise 8, row 8 · count 1 · share 714 · 0 of 0 · says 63% right · 9 wrong notes · dynamics 0 of 1 (p too loud) · accents 1 softer
-    log 1124.504 judged m28:13-4: 20 green, 2 yellow, 4 red of 26, 5 other keys; timing within 100 ms; 7 wrong; red at 1449 staff 1: C♮ extra: there is no note there; red at 2880 staff 0: D missed; yellow at 3360 staff 1: E short, held 0.4 of 1 s, an eighth is 0.5 s, green from 0.58 s; red at 3600 staff 1: E extra: there is no note there; red at 3840 staff 1: F♯ played an octave too low; red at 4320 staff 0: A late by 300 ms: too far off to count; red at 5520 staff 0: F♯ played instead of D; red at 5520 staff 1: C♮ extra: there is no note there; yellow at 5760 staff 0: F♯ long, held 3.8 instead of 2 s, green up to 2.5 s
-    log 1124.504 report accents 1 softer
-    log 1124.504 exercise m28:13-4 in A right 0.724 staves [0.75, 0.7] tempo 60
-    log 1124.504 report 72% right · 7 wrong notes · accents 1 softer
-    log 1124.504 hit 51 0 ms at 0 staff 1, green, 100 ms allowed
-    log 1124.504 hit 77 0 ms at 0 staff 0, green, 100 ms allowed
-124.50 playing, exercise 8, row 8 · share 714 · 0 of 0 · says 72% right · 7 wrong notes · accents 1 softer
-    log 1125.004 released 77 after 494 of 500 ms, 100 asked at 0
-    log 1125.004 hit 75 0 ms at 240 staff 0, green, 100 ms allowed
-    log 1125.304 released 45 after 3799 of 2000 ms, 1150 asked at 6720
-    log 1125.504 released 75 after 494 of 500 ms, 100 asked at 240
-    log 1125.504 hit 54 0 ms at 480 staff 1, green, 100 ms allowed
-    log 1125.504 hit 77 0 ms at 480 staff 0, green, 100 ms allowed
-    log 1125.752 held too long 51 at 0 staff 1, 1250 ms allowed
-    log 1126.004 released 77 after 494 of 500 ms, 100 asked at 480
-    log 1126.004 hit 75 0 ms at 720 staff 0, green, 100 ms allowed
-    log 1126.404 released 51 after 1900 of 1000 ms, 575 asked at 0
-    log 1126.432 hit 78 -69 ms at 960 staff 0, green, 100 ms allowed
-    log 1126.504 released 75 after 500 of 500 ms, 100 asked at 720
-    log 1127.504 released 54 after 1994 of 2000 ms, 1150 asked at 480
-    log 1127.504 hit 53 0 ms at 1440 staff 1, green, 100 ms allowed
-    log 1128.504 released 78 after 2064 of 2000 ms, 1150 asked at 960
-    log 1128.504 released 53 after 994 of 1000 ms, 575 asked at 1440
-    log 1128.504 hit 51 0 ms at 1920 staff 1, green, 100 ms allowed
-    log 1128.504 hit 80 0 ms at 1920 staff 0, green, 100 ms allowed
-128.50 playing, exercise 8, row 8 · share 722 · 0 of 0 · says 72% right · 7 wrong notes · accents 1 softer
-    log 1129.452 released 51 after 950 of 1000 ms, 575 asked at 1920
-    log 1129.504 wrong 39 at 2400; the nearest open note is 51 at 2400 staff 1, 0 ms
-    log 1129.804 missed 51 at 2400 staff 1, waited 300 ms
-    log 1130.504 released 80 after 1994 of 2000 ms, 1150 asked at 1920
-    log 1130.504 hit 53 0 ms at 2880 staff 1, green, 100 ms allowed
-    log 1130.504 hit 83 0 ms at 2880 staff 0, green, 100 ms allowed
-    log 1130.524 wrong 60 at 2889; the nearest open note is 51 at 3360 staff 1, -980 ms
-    log 1131.504 released 53 after 994 of 1000 ms, 575 asked at 2880
-    log 1131.504 released 83 after 994 of 1000 ms, 575 asked at 2880
-    log 1131.504 hit 85 0 ms at 3360 staff 0, green, 100 ms allowed
-    log 1131.804 missed 51 at 3360 staff 1, waited 300 ms
-    log 1132.504 hit 51 0 ms at 3840 staff 1, green, 100 ms allowed
-    log 1132.504 wrong 94 at 3840; the nearest open note is 82 at 3840 staff 0, 0 ms
-    log 1132.752 held too long 85 at 3360 staff 0, 1250 ms allowed
-    log 1132.804 missed 82 at 3840 staff 0, waited 300 ms
-133.10 playing, exercise 8, row 8 · share 717 · 0 of 0 · says 72% right · 7 wrong notes · accents 1 softer
-    log 1133.404 released 85 after 1900 of 1000 ms, 575 asked at 3360
-    log 1134.452 released 51 after 1950 of 2000 ms, 1150 asked at 3840
-    log 1134.504 hit 51 0 ms at 4800 staff 1, green, 100 ms allowed
-    log 1134.504 hit 80 0 ms at 4800 staff 0, green, 100 ms allowed
-    log 1136.432 released 51 after 1924 of 2000 ms, 1150 asked at 4800
-    log 1136.432 hit 51 -69 ms at 5760 staff 1, green, 100 ms allowed
-    log 1136.504 released 80 after 1994 of 2000 ms, 1150 asked at 4800
-    log 1136.504 hit 78 0 ms at 5760 staff 0, green, 100 ms allowed
-    log 1137.304 released 78 after 799 of 2000 ms, 1150 asked at 5760
-    log 1137.304 too short 78 at 5760 staff 0: the key came up after 799 ms, 1150 asked
-    log 1137.504 wrong 78 at 6240; the nearest open note is 51 at 6720 staff 1, -1000 ms
-    log 1138.452 released 51 after 2019 of 2000 ms, 1150 asked at 5760
-    log 1138.504 hit 51 0 ms at 6720 staff 1, green, 100 ms allowed
-    log 1138.504 wrong 87 at 6720; the nearest open note is 75 at 6720 staff 0, 0 ms
-    log 1138.804 missed 75 at 6720 staff 0, waited 300 ms
-    log 1140.504 1 beats counted before m3:9-4, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
-    log 1140.504 released 51 after 2000 of 2000 ms, 1150 asked at 6720
-140.50 playing, exercise 9, row 9 · count 1 · share 713 · 0 of 0 · says 72% right · 7 wrong notes · accents 1 softer
-    log 1140.808 extract m7:5-4 in D: Jazz, level 5.16, 3.0 to 8.0 asked, search new
-    log 1140.808 exercise m7:5-4 in D at 1173.0 from 0: Made for the tests: Piece 7, bars 5 to 8
-D · level 5.1 to read · 60 quarter notes a minute
-    log 1140.808 line 13 ready, in time; 3 exercises stood there, 30 s to play
-    log 1141.504 judged m17:13-4: 16 green, 3 yellow, 4 red of 23, 5 other keys; timing within 100 ms; 6 wrong, 3 of 23 yellow for time or length, 10 % allowed; yellow at 0 staff 1: E♭ long, held 1.9 instead of 1 s, green up to 1.25 s; red at 2400 staff 1: E♭ played an octave too low; red at 2889 staff 1: C♮ extra: there is no note there; red at 3360 staff 1: E♭ missed; yellow at 3360 staff 0: D♭ long, held 1.9 instead of 1 s, green up to 1.25 s; red at 3840 staff 0: B♭ played an octave too high; yellow at 5760 staff 0: G♭ short, held 0.8 of 2 s, a quarter is 1 s, green from 1.15 s; red at 6240 staff 0: G♭ extra: there is no note there; red at 6720 staff 0: E♭ played an octave too high
-    log 1141.504 exercise m17:13-4 in E♭m right 0.7 staves [0.692, 0.708] tempo 60
-    log 1141.504 report 70% right · 6 wrong notes
-141.50 playing, exercise 9, row 9 · share 713 · 0 of 0 · says 70% right · 6 wrong notes
-    log 1141.592 hit 54 89 ms at 0 staff 1, green, 100 ms allowed
-    log 1141.592 hit 77 89 ms at 0 staff 0, green, 100 ms allowed
-    log 1141.932 hit 56 -69 ms at 240 staff 1, green, 100 ms allowed
-    log 1142.004 released 54 after 410 of 500 ms, 100 asked at 0
-    log 1142.308 held too long 56 at 240 staff 1, 375 ms allowed
-    log 1142.504 released 77 after 904 of 1000 ms, 575 asked at 0
-    log 1142.504 released 56 after 564 of 500 ms, 0 asked at 240
-    log 1142.504 wrong 41 at 480; the nearest open note is 53 at 480 staff 1, 0 ms
-    log 1142.504 wrong 60 at 480; the nearest open note is 53 at 480 staff 1, 0 ms
-    log 1142.804 missed 53 at 480 staff 1, waited 300 ms
-    log 1142.804 missed 79 at 480 staff 0, waited 300 ms
-    log 1143.504 hit 54 0 ms at 960 staff 1, green, 100 ms allowed
-143.50 playing, exercise 9, row 9 · share 709 · 0 of 0 · says 70% right · 6 wrong notes
-    log 1143.804 missed 80 at 960 staff 0, waited 300 ms
-    log 1143.804 far too late 80 299 ms at 960 staff 0
-    log 1144.504 released 54 after 994 of 1000 ms, 575 asked at 960
-    log 1144.504 hit 80 0 ms at 1440 staff 0, green, 100 ms allowed
-    log 1144.524 wrong 60 at 1449; the nearest open note is 53 at 1440 staff 1, 19 ms
-    log 1144.804 missed 53 at 1440 staff 1, waited 300 ms
-    log 1145.004 released 80 after 494 of 500 ms, 100 asked at 1440
-    log 1145.004 wrong 60 at 1680; the nearest open note is 78 at 1680 staff 0, 0 ms
-    log 1145.304 missed 78 at 1680 staff 0, waited 300 ms
-    log 1145.504 hit 51 0 ms at 1920 staff 1, green, 100 ms allowed
-    log 1145.504 hit 54 0 ms at 1920 staff 1, green, 100 ms allowed
-    log 1145.504 hit 58 0 ms at 1920 staff 1, green, 100 ms allowed
-145.50 playing, exercise 9, row 9 · share 702 · 0 of 0 · says 70% right · 6 wrong notes
-    log 1146.304 released 54 after 799 of 2000 ms, 1150 asked at 1920
-    log 1146.304 too short 54 at 1920 staff 1: the key came up after 799 ms, 1150 asked
-    log 1146.504 wrong 54 at 2400; the nearest open note is 75 at 2640 staff 0, -500 ms
-    log 1147.304 missed 75 at 2640 staff 0, waited 300 ms
-    log 1147.452 released 51 after 1950 of 2000 ms, 1150 asked at 1920
-    log 1147.504 released 58 after 1994 of 2000 ms, 1150 asked at 1920
-    log 1147.504 wrong 39 at 2880; the nearest open note is 51 at 2880 staff 1, 0 ms
-147.50 playing, exercise 9, row 9 · share 698 · 0 of 0 · says 70% right · 6 wrong notes
-    log 1147.804 missed 51 at 2880 staff 1, waited 300 ms
-    log 1149.504 1 beats counted before m38:13-4, 0 silent, 0 to look: as set; set are 1 at 60 for another key
-149.50 playing, exercise 10, row 10 · count 1 · share 696 · 0 of 0 · says 70% right · 6 wrong notes
-    log 1149.808 ERROR extract m8:13-4/4 in D: not four voices
-    log 1149.808 extract m28:1-4 in D: Four parts, level 7.16, 3.0 to 8.0 asked, search new
-    log 1149.808 exercise m28:1-4 in D at 1190.0 from 0: Made for the tests: Piece 28, bars 1 to 4
-D · level 8.4 to read · 60 quarter notes a minute
-    log 1149.808 line 14 ready, in time; 3 exercises stood there, 38 s to play
-    log 1150.004 judged m3:9-4: 6 green, 2 yellow, 7 red of 15, 6 other keys; timing within 100 ms; 8 wrong, 2 of 15 yellow for time or length, 10 % allowed; yellow at 240 staff 1: A♭ long for staccato, held 564 ms where up to 375 ms is green; red at 480 staff 1: F played an octave too low; red at 480 staff 0: C♮ played instead of G♮; red at 960 staff 0: A♭ late by 300 ms: too far off to count; red at 1440 staff 1: C♮ played instead of F; red at 1680 staff 0: C♮ played instead of G♭; yellow at 1920 staff 1: G♭ short, held 0.8 of 2 s, a quarter is 1 s, green from 1.15 s; red at 2400 staff 1: G♭ extra: there is no note there; red at 2640 staff 0: E♭ missed; red at 2880 staff 1: E♭ played an octave too low
-    log 1150.004 report dynamics 0 of 1 (not louder at the crescendo)
-    log 1150.004 exercise m3:9-4 in E♭m right 0.437 staves [0.333, 0.5] tempo 60
-    log 1150.004 report 44% right · 8 wrong notes · dynamics 0 of 1 (not louder at the crescendo)
+    log 1077.308 line 9 ready, in time; 3 exercises stood there, 42 s to play
+    log 1077.932 hit 50 -69 ms at 0 staff 1, green, 100 ms allowed
+    log 1077.932 hit 73 -69 ms at 0 staff 0, green, 100 ms allowed
+    log 1078.004 judged m17:1-4: 26 green, 8 yellow, 5 red of 39, 5 other keys; timing within 100 ms; 8 wrong, 8 of 39 yellow for time or length, 10 % allowed; red at 9 staff 1: C♮ extra: there is no note there; yellow at 1920 staff 1: E short, held 200 of 500 ms, a triplet eighth is 333 ms, green from 300 ms; red at 2160 staff 1: E played instead of F♯; red at 3360 staff 1: F♯ missed; red at 4560 staff 1: E late by 300 ms: too far off to count; yellow at 4800 staff 1: D long for tenuto, held 950 instead of 500 ms, green up to 650 ms; red at 5129 staff 1: C♮ extra: there is no note there; red at 5280 staff 1: B played an octave too low; red at 5280 staff 0: G late by 300 ms: too far off to count; yellow at 6120 staff 0: B long for staccato, held 250 ms where up to 188 ms is green; yellow at 6400 staff 0: B short, held 67 of 333 ms, a sixteenth is 250 ms, green from 200 ms; yellow at 6720 staff 1: B long for staccato, held 2 s where up to 1.5 s is green; yellow at 6720 staff 1: D long for staccato, held 2 s where up to 1.5 s is green; yellow at 6720 staff 1: F♯ long for staccato, held 2 s where up to 1.5 s is green; yellow at 6720 staff 0: B short, held 0.8 of 2 s, a quarter is 1 s, green from 1.15 s; red at 7200 staff 0: B extra: there is no note there
+    log 1078.004 report accents 10 softer
+    log 1078.004 exercise m17:1-4 in Bm right 0.714 staves [0.794, 0.66] tempo 60
+    log 1078.004 report 71% right · 8 wrong notes · accents 10 softer
+78.00 playing, exercise 5, row 5 · share 682 · 0 of 0 · says 71% right · 8 wrong notes · accents 10 softer
+    log 1078.504 released 50 after 564 of 500 ms, 100 asked at 0
+    log 1078.504 hit 52 0 ms at 240 staff 1, green, 100 ms allowed
+    log 1078.604 released 52 after 99 of 500 ms, 0 asked at 240
+    log 1079.004 released 73 after 1064 of 1000 ms, 575 asked at 0
+    log 1079.004 hit 49 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1079.092 hit 75 89 ms at 480 staff 0, green, 100 ms allowed
+    log 1079.404 released 49 after 400 of 1000 ms, 575 asked at 480
+    log 1079.404 too short 49 at 480 staff 1: the key came up after 400 ms, 575 asked
+    log 1079.504 wrong 49 at 720; the nearest open note is 50 at 960 staff 1, -500 ms
+    log 1080.004 released 75 after 904 of 1000 ms, 575 asked at 480
+    log 1080.004 hit 50 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1080.004 hit 76 0 ms at 960 staff 0, green, 100 ms allowed
+80.00 playing, exercise 5, row 5 · share 685 · 0 of 0 · says 71% right · 8 wrong notes · accents 10 softer
+    log 1080.504 released 76 after 500 of 500 ms, 100 asked at 960
+    log 1081.004 released 50 after 994 of 1000 ms, 575 asked at 960
+    log 1081.004 wrong 60 at 1440; the nearest open note is 49 at 1440 staff 1, 0 ms
+    log 1081.004 hit 76 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1081.304 missed 49 at 1440 staff 1, waited 300 ms
+    log 1081.504 released 76 after 500 of 500 ms, 100 asked at 1440
+    log 1081.592 hit 74 89 ms at 1680 staff 0, green, 100 ms allowed
+    log 1082.004 hit 47 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1082.004 hit 54 0 ms at 1920 staff 1, green, 100 ms allowed
+82.00 playing, exercise 5, row 5 · share 688 · 0 of 0 · says 71% right · 8 wrong notes · accents 10 softer
+    log 1082.304 missed 50 at 1920 staff 1, waited 300 ms
+    log 1082.304 far too late 50 299 ms at 1920 staff 1
+    log 1083.504 released 74 after 1904 of 2000 ms, 1150 asked at 1680
+    log 1083.504 wrong 60 at 2640; the nearest open note is 71 at 2640 staff 0, 0 ms
+    log 1083.804 missed 71 at 2640 staff 0, waited 300 ms
+    log 1083.952 released 47 after 1950 of 2000 ms, 1150 asked at 1920
+    log 1084.004 released 54 after 1994 of 2000 ms, 1150 asked at 1920
+    log 1084.004 hit 47 0 ms at 2880 staff 1, green, 100 ms allowed
+84.00 playing, exercise 5, row 5 · share 684 · 0 of 0 · says 71% right · 8 wrong notes · accents 10 softer
+    log 1084.804 released 47 after 799 of 2000 ms, 1150 asked at 2880
+    log 1084.804 too short 47 at 2880 staff 1: the key came up after 799 ms, 1150 asked
+    log 1085.004 wrong 47 at 3360; the nearest open note is 71 at 2640 staff 0, 1500 ms
+    log 1086.004 1 beats counted before m22:13-4, 0 silent, 0 to look: as set; set are 1 at 60 for another key
+86.00 playing, exercise 6, row 6 · count 1 · share 679 · 0 of 0 · says 71% right · 8 wrong notes · accents 10 softer
+    log 1086.308 ERROR extract m38:9-4/4 in E♭m: not four voices
+    log 1086.308 ERROR extract m3:5-4/c in E♭m: not four voices
+    log 1086.308 ERROR extract m38:5-4/3 in E♭m: not four voices
+    log 1086.308 extract m3:13-4 in E♭m: Four parts, level 7.48, 3.0 to 8.0 asked, search new
+    log 1086.308 exercise m3:13-4 in E♭m at 1138.0 from 0: Made for the tests: Piece 3, bars 13 to 16
+E♭m · level 8.8 to read · 60 quarter notes a minute
+    log 1086.308 line 10 ready, in time; 3 exercises stood there, 50 s to play
+    log 1087.004 judged m3:9-4: 10 green, 2 yellow, 3 red of 15, 4 other keys; timing within 100 ms; 5 wrong, 2 of 15 yellow for time or length, 10 % allowed; yellow at 480 staff 1: C♯ short, held 0.4 of 1 s, an eighth is 0.5 s, green from 0.58 s; red at 720 staff 1: C♯ extra: there is no note there; red at 1440 staff 1: C♮ played instead of C♯; red at 1920 staff 1: D late by 300 ms: too far off to count; red at 2640 staff 0: C♮ played instead of B; yellow at 2880 staff 1: B short, held 0.8 of 2 s, a quarter is 1 s, green from 1.15 s; red at 3360 staff 1: B extra: there is no note there
+    log 1087.004 report dynamics 1 of 1 · accents 19 softer
+    log 1087.004 exercise m3:9-4 in Bm right 0.647 staves [0.833, 0.545] tempo 60
+    log 1087.004 report 65% right · 5 wrong notes · dynamics 1 of 1 · accents 19 softer
+    log 1087.004 hit 45 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1087.004 hit 71 0 ms at 0 staff 0, green, 100 ms allowed
+87.00 playing, exercise 6, row 6 · share 679 · 0 of 0 · says 65% right · 5 wrong notes · dynamics 1 of 1 · accents 19 softer
+    log 1087.404 released 71 after 400 of 2000 ms, 1150 asked at 0
+    log 1087.404 too short 71 at 0 staff 0: the key came up after 400 ms, 1150 asked
+    log 1088.004 released 45 after 994 of 1000 ms, 575 asked at 0
+    log 1088.004 hit 49 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1089.004 released 49 after 994 of 1000 ms, 575 asked at 480
+    log 1089.004 hit 47 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1089.004 hit 73 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1089.024 wrong 60 at 969; the nearest open note is 71 at 1200 staff 0, -480 ms
+    log 1089.504 released 73 after 494 of 500 ms, 100 asked at 960
+    log 1089.504 hit 71 0 ms at 1200 staff 0, green, 100 ms allowed
+    log 1090.004 released 47 after 994 of 1000 ms, 575 asked at 960
+    log 1090.004 released 71 after 494 of 500 ms, 100 asked at 1200
+    log 1090.004 hit 50 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1090.004 hit 69 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1090.452 released 69 after 450 of 500 ms, 100 asked at 1440
+    log 1090.752 missed 69 at 1680 staff 0, waited 250 ms
+    log 1090.804 hit 69 -200 ms at 1920 staff 0, yellow, 100 ms allowed
+    log 1090.952 released 69 after 150 of 1000 ms, 575 asked at 1920
+    log 1090.952 too short 69 at 1920 staff 0: the key came up after 150 ms, 575 asked
+    log 1091.004 released 50 after 994 of 1000 ms, 575 asked at 1440
+    log 1091.004 hit 52 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1091.004 wrong 81 at 1920; the nearest open note is 69 at 1680 staff 0, 500 ms
+91.00 playing, exercise 6, row 6 · share 683 · 0 of 0 · says 65% right · 5 wrong notes · dynamics 1 of 1 · accents 19 softer
+    log 1092.004 released 52 after 994 of 1000 ms, 575 asked at 1920
+    log 1092.004 hit 54 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1092.304 missed 73 at 2400 staff 0, waited 300 ms
+    log 1092.304 far too late 73 299 ms at 2400 staff 0
+    log 1094.004 released 54 after 1994 of 2000 ms, 1150 asked at 2400
+    log 1094.004 hit 52 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1094.004 hit 74 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1094.752 held too long 74 at 3360 staff 0, 750 ms allowed
+    log 1095.004 released 74 after 994 of 1000 ms, 0 asked at 3360
+    log 1095.004 hit 54 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1095.004 hit 73 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1095.204 released 54 after 200 of 1000 ms, 575 asked at 3840
+    log 1095.204 too short 54 at 3840 staff 1: the key came up after 200 ms, 575 asked
+    log 1095.252 held too long 52 at 3360 staff 1, 1250 ms allowed
+95.60 playing, exercise 6, row 6 · share 677 · 0 of 0 · says 65% right · 5 wrong notes · dynamics 1 of 1 · accents 19 softer
+    log 1095.904 released 52 after 1900 of 1000 ms, 575 asked at 3360
+    log 1095.932 hit 56 -69 ms at 4320 staff 1, green, 100 ms allowed
+    log 1096.932 hit 74 -69 ms at 4800 staff 0, green, 100 ms allowed
+    log 1097.004 released 73 after 2000 of 2000 ms, 1150 asked at 3840
+    log 1098.004 released 56 after 2064 of 2000 ms, 1150 asked at 4320
+    log 1098.004 released 74 after 1064 of 1000 ms, 575 asked at 4800
+    log 1098.004 wrong 45 at 5280; the nearest open note is 57 at 5280 staff 1, 0 ms
+    log 1098.004 hit 71 0 ms at 5280 staff 0, green, 100 ms allowed
+    log 1098.024 wrong 60 at 5289; the nearest open note is 57 at 5280 staff 1, 19 ms
+    log 1098.304 missed 57 at 5280 staff 1, waited 300 ms
+    log 1098.504 released 71 after 494 of 500 ms, 100 asked at 5280
+    log 1098.504 hit 74 0 ms at 5520 staff 0, green, 100 ms allowed
+    log 1099.004 released 74 after 494 of 500 ms, 100 asked at 5520
+    log 1099.004 hit 57 0 ms at 5760 staff 1, green, 100 ms allowed
+    log 1099.004 wrong 60 at 5760; the nearest open note is 78 at 5760 staff 0, 0 ms
+    log 1099.204 released 57 after 200 of 1000 ms, 575 asked at 5760
+    log 1099.204 too short 57 at 5760 staff 1: the key came up after 200 ms, 575 asked
+    log 1099.304 missed 78 at 5760 staff 0, waited 300 ms
+    log 1100.304 missed 56 at 6240 staff 1, waited 300 ms
+    log 1100.304 missed 80 at 6240 staff 0, waited 300 ms
+    log 1100.304 far too late 56 299 ms at 6240 staff 1
+    log 1100.504 hit 81 0 ms at 6480 staff 0, green, 100 ms allowed
+    log 1101.004 released 81 after 494 of 500 ms, 100 asked at 6480
+    log 1101.004 hit 69 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1102.004 hit 45 0 ms at 7200 staff 1, green, 100 ms allowed
+    log 1103.004 1 beats counted before m28:13-4, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1103.004 released 69 after 2000 of 2000 ms, 1150 asked at 6720
+    log 1103.004 released 45 after 1000 of 1000 ms, 575 asked at 7200
+103.00 playing, exercise 7, row 7 · count 1 · share 677 · 0 of 0 · says 65% right · 5 wrong notes · dynamics 1 of 1 · accents 19 softer
+103.01 playing, exercise 7, row 7 · count 1 · share 671 · 0 of 0 · says 65% right · 5 wrong notes · dynamics 1 of 1 · accents 19 softer
+    log 1103.308 ERROR extract m38:9-4/3 in Em: not four voices
+    log 1103.308 ERROR extract m3:9-4/4 in Em: not four voices
+    log 1103.308 extract m38:9-4 in Em: Four parts, level 5.08, 3.0 to 8.0 asked, search new
+    log 1103.308 exercise m38:9-4 in Em at 1147.5 from 0: Made for the tests: Piece 38, bars 9 to 12
+Em · level 5.0 to read · 40 dotted quarter notes a minute
+    log 1103.308 line 11 ready, in time; 3 exercises stood there, 42 s to play
+    log 1104.004 judged m22:13-4: 17 green, 6 yellow, 6 red of 29, 5 other keys; timing within 100 ms; 9 wrong, 6 of 29 yellow for time or length, 10 % allowed; yellow at 0 staff 0: B short, held 0.4 of 2 s, a quarter is 1 s, green from 1.15 s; red at 969 staff 1: C♮ extra: there is no note there; red at 1680 staff 0: A missed; yellow at 1920 staff 0: A early by 200 ms, A short, held 0.15 of 1 s, an eighth is 0.5 s, green from 0.58 s; red at 1920 staff 0: A is not asked for here; red at 2400 staff 0: C♯ late by 300 ms: too far off to count; yellow at 3360 staff 1: E long, held 1.9 instead of 1 s, green up to 1.25 s; yellow at 3360 staff 0: D long for staccato, held 0.99 s where up to 0.75 s is green; yellow at 3840 staff 1: F♯ short, held 0.2 of 1 s, an eighth is 0.5 s, green from 0.58 s; red at 5280 staff 1: A played an octave too low; red at 5289 staff 1: C♮ extra: there is no note there; yellow at 5760 staff 1: A short, held 0.2 of 1 s, an eighth is 0.5 s, green from 0.58 s; red at 5760 staff 0: C♮ played instead of F♯; red at 6240 staff 1: G♯ late by 300 ms: too far off to count; red at 6240 staff 0: G♯ missed
+    log 1104.004 report dynamics 0 of 1 (p too loud) · accents 1 softer
+    log 1104.004 exercise m22:13-4 in A right 0.629 staves [0.625, 0.633] tempo 60
+    log 1104.004 report 63% right · 9 wrong notes · dynamics 0 of 1 (p too loud) · accents 1 softer
+    log 1104.004 hit 47 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1104.004 hit 73 0 ms at 0 staff 0, green, 100 ms allowed
+104.00 playing, exercise 7, row 7 · share 671 · 0 of 0 · says 63% right · 9 wrong notes · dynamics 0 of 1 (p too loud) · accents 1 softer
+    log 1105.004 released 47 after 994 of 1000 ms, 575 asked at 0
+    log 1105.004 released 73 after 994 of 1000 ms, 575 asked at 0
+    log 1105.004 hit 49 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1105.004 hit 74 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1106.004 released 49 after 994 of 1000 ms, 575 asked at 480
+    log 1106.004 released 74 after 994 of 1000 ms, 575 asked at 480
+    log 1106.004 hit 45 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1106.004 hit 76 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1107.004 released 45 after 994 of 1000 ms, 575 asked at 960
+    log 1107.004 hit 47 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1107.024 wrong 60 at 1449; the nearest open note is 45 at 1920 staff 1, -980 ms
+    log 1108.004 released 76 after 1994 of 2000 ms, 1150 asked at 960
+    log 1108.004 released 47 after 994 of 1000 ms, 575 asked at 1440
+    log 1108.004 hit 45 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1108.004 hit 73 0 ms at 1920 staff 0, green, 100 ms allowed
+108.00 playing, exercise 7, row 7 · share 679 · 0 of 0 · says 63% right · 9 wrong notes · dynamics 0 of 1 (p too loud) · accents 1 softer
+    log 1110.004 released 45 after 1994 of 2000 ms, 1150 asked at 1920
+    log 1110.004 released 73 after 1994 of 2000 ms, 1150 asked at 1920
+    log 1110.004 hit 49 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1110.304 missed 74 at 2880 staff 0, waited 300 ms
+    log 1111.004 released 49 after 994 of 1000 ms, 575 asked at 2880
+    log 1111.004 hit 52 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1111.092 hit 78 89 ms at 3360 staff 0, green, 100 ms allowed
+    log 1111.404 released 52 after 400 of 1000 ms, 575 asked at 3360
+    log 1111.404 too short 52 at 3360 staff 1: the key came up after 400 ms, 575 asked
+    log 1111.504 released 78 after 404 of 500 ms, 300 asked at 3360
+    log 1111.504 wrong 52 at 3600; the nearest open note is 74 at 3600 staff 0, 0 ms
+    log 1111.504 hit 74 0 ms at 3600 staff 0, green, 100 ms allowed
+    log 1112.004 released 74 after 494 of 500 ms, 100 asked at 3600
+    log 1112.004 wrong 42 at 3840; the nearest open note is 54 at 3840 staff 1, 0 ms
+    log 1112.004 hit 76 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1112.304 missed 54 at 3840 staff 1, waited 300 ms
+    log 1112.504 released 76 after 494 of 500 ms, 100 asked at 3840
+    log 1112.504 hit 80 0 ms at 4080 staff 0, green, 100 ms allowed
+    log 1113.004 released 80 after 500 of 500 ms, 100 asked at 4080
+    log 1113.304 missed 81 at 4320 staff 0, waited 300 ms
+    log 1113.304 far too late 81 299 ms at 4320 staff 0
+    log 1114.004 hit 52 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1115.004 released 52 after 994 of 1000 ms, 575 asked at 4800
+    log 1115.004 hit 54 0 ms at 5280 staff 1, green, 100 ms allowed
+    log 1115.004 hit 78 0 ms at 5280 staff 0, green, 100 ms allowed
+    log 1115.204 released 78 after 200 of 500 ms, 100 asked at 5280
+    log 1115.252 wrong 78 at 5400; the nearest open note is 74 at 5520 staff 0, -250 ms
+    log 1115.504 wrong 60 at 5520; the nearest open note is 74 at 5520 staff 0, 0 ms
+    log 1115.804 missed 74 at 5520 staff 0, waited 300 ms
+    log 1116.004 released 54 after 994 of 1000 ms, 575 asked at 5280
+    log 1116.004 hit 56 0 ms at 5760 staff 1, green, 100 ms allowed
+    log 1116.004 hit 78 0 ms at 5760 staff 0, green, 100 ms allowed
+116.00 playing, exercise 7, row 7 · share 674 · 0 of 0 · says 63% right · 9 wrong notes · dynamics 0 of 1 (p too loud) · accents 1 softer
+    log 1118.004 released 56 after 1994 of 2000 ms, 1150 asked at 5760
+    log 1118.004 hit 45 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1118.004 hit 69 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1118.504 held too long 78 at 5760 staff 0, 2500 ms allowed
+    log 1119.804 released 78 after 3799 of 2000 ms, 1150 asked at 5760
+    log 1120.004 1 beats counted before m17:13-4, 0 silent, 0 to look: as set; set are 1 at 60 for another key
+    log 1120.004 released 69 after 2000 of 2000 ms, 1150 asked at 6720
+120.00 playing, exercise 8, row 8 · count 1 · share 674 · 0 of 0 · says 63% right · 9 wrong notes · dynamics 0 of 1 (p too loud) · accents 1 softer
+    log 1120.308 ERROR extract m3:1-4/c in Em: not four voices
+    log 1120.308 ERROR extract m38:5-4/4 in Em: not four voices
+    log 1120.308 extract m13:5-4 in D♭: Four parts, level 6.4, 3.0 to 8.0 asked, search new
+    log 1120.308 exercise m13:5-4 in D♭ at 1160.5 from 0: Made for the tests: Piece 13, bars 5 to 8
+D♭ · level 7.3 to read · 60 quarter notes a minute
+    log 1120.308 line 12 ready, in time; 3 exercises stood there, 38 s to play
+120.60 playing, exercise 8, row 8 · count 1 · share 678 · 0 of 0 · says 63% right · 9 wrong notes · dynamics 0 of 1 (p too loud) · accents 1 softer
+    log 1121.004 judged m28:13-4: 20 green, 2 yellow, 4 red of 26, 5 other keys; timing within 100 ms; 7 wrong; red at 1449 staff 1: C♮ extra: there is no note there; red at 2880 staff 0: D missed; yellow at 3360 staff 1: E short, held 0.4 of 1 s, an eighth is 0.5 s, green from 0.58 s; red at 3600 staff 1: E extra: there is no note there; red at 3840 staff 1: F♯ played an octave too low; red at 4320 staff 0: A late by 300 ms: too far off to count; red at 5520 staff 0: F♯ played instead of D; red at 5520 staff 1: C♮ extra: there is no note there; yellow at 5760 staff 0: F♯ long, held 3.8 instead of 2 s, green up to 2.5 s
+    log 1121.004 report accents 1 softer
+    log 1121.004 exercise m28:13-4 in A right 0.724 staves [0.75, 0.7] tempo 60
+    log 1121.004 report 72% right · 7 wrong notes · accents 1 softer
+    log 1121.004 hit 51 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1121.004 hit 77 0 ms at 0 staff 0, green, 100 ms allowed
+121.00 playing, exercise 8, row 8 · share 678 · 0 of 0 · says 72% right · 7 wrong notes · accents 1 softer
+    log 1121.504 released 77 after 494 of 500 ms, 100 asked at 0
+    log 1121.504 hit 75 0 ms at 240 staff 0, green, 100 ms allowed
+    log 1121.804 released 45 after 3799 of 2000 ms, 1150 asked at 6720
+    log 1122.004 released 75 after 494 of 500 ms, 100 asked at 240
+    log 1122.004 hit 54 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1122.004 hit 77 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1122.252 held too long 51 at 0 staff 1, 1250 ms allowed
+    log 1122.504 released 77 after 494 of 500 ms, 100 asked at 480
+    log 1122.504 hit 75 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1122.904 released 51 after 1900 of 1000 ms, 575 asked at 0
+    log 1122.932 hit 78 -69 ms at 960 staff 0, green, 100 ms allowed
+    log 1123.004 released 75 after 500 of 500 ms, 100 asked at 720
+    log 1124.004 released 54 after 1994 of 2000 ms, 1150 asked at 480
+    log 1124.004 hit 53 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1125.004 released 78 after 2064 of 2000 ms, 1150 asked at 960
+    log 1125.004 released 53 after 994 of 1000 ms, 575 asked at 1440
+    log 1125.004 hit 51 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1125.004 hit 80 0 ms at 1920 staff 0, green, 100 ms allowed
+125.00 playing, exercise 8, row 8 · share 686 · 0 of 0 · says 72% right · 7 wrong notes · accents 1 softer
+    log 1125.952 released 51 after 950 of 1000 ms, 575 asked at 1920
+    log 1126.004 wrong 39 at 2400; the nearest open note is 51 at 2400 staff 1, 0 ms
+    log 1126.304 missed 51 at 2400 staff 1, waited 300 ms
+    log 1127.004 released 80 after 1994 of 2000 ms, 1150 asked at 1920
+    log 1127.004 hit 53 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1127.004 hit 83 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1127.024 wrong 60 at 2889; the nearest open note is 51 at 3360 staff 1, -980 ms
+    log 1128.004 released 53 after 994 of 1000 ms, 575 asked at 2880
+    log 1128.004 released 83 after 994 of 1000 ms, 575 asked at 2880
+    log 1128.004 hit 85 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1128.304 missed 51 at 3360 staff 1, waited 300 ms
+    log 1129.004 hit 51 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1129.004 wrong 94 at 3840; the nearest open note is 82 at 3840 staff 0, 0 ms
+    log 1129.252 held too long 85 at 3360 staff 0, 1250 ms allowed
+    log 1129.304 missed 82 at 3840 staff 0, waited 300 ms
+129.60 playing, exercise 8, row 8 · share 682 · 0 of 0 · says 72% right · 7 wrong notes · accents 1 softer
+    log 1129.904 released 85 after 1900 of 1000 ms, 575 asked at 3360
+    log 1130.952 released 51 after 1950 of 2000 ms, 1150 asked at 3840
+    log 1131.004 hit 51 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1131.004 hit 80 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1132.932 released 51 after 1924 of 2000 ms, 1150 asked at 4800
+    log 1132.932 hit 51 -69 ms at 5760 staff 1, green, 100 ms allowed
+    log 1133.004 released 80 after 1994 of 2000 ms, 1150 asked at 4800
+    log 1133.004 hit 78 0 ms at 5760 staff 0, green, 100 ms allowed
+133.00 playing, exercise 8, row 8 · share 683 · 0 of 0 · says 72% right · 7 wrong notes · accents 1 softer
+    log 1133.804 released 78 after 799 of 2000 ms, 1150 asked at 5760
+    log 1133.804 too short 78 at 5760 staff 0: the key came up after 799 ms, 1150 asked
+    log 1134.004 wrong 78 at 6240; the nearest open note is 51 at 6720 staff 1, -1000 ms
+    log 1134.952 released 51 after 2019 of 2000 ms, 1150 asked at 5760
+    log 1135.004 hit 51 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1135.004 wrong 87 at 6720; the nearest open note is 75 at 6720 staff 0, 0 ms
+    log 1135.304 missed 75 at 6720 staff 0, waited 300 ms
+    log 1137.004 1 beats counted before m3:13-4, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1137.004 released 51 after 2000 of 2000 ms, 1150 asked at 6720
+137.00 playing, exercise 9, row 9 · count 1 · share 680 · 0 of 0 · says 72% right · 7 wrong notes · accents 1 softer
+    log 1137.308 ERROR extract m33:9-4/3 in D♭: not four voices
+    log 1137.308 ERROR extract m13:1-4/3 in D♭: not four voices
+    log 1137.308 ERROR extract m33:9-4/4 in D♭: not four voices
+    log 1137.308 ERROR extract m13:13-4/c in D♭: not four voices
+    log 1137.308 extract m33:13-4 in D♭: Four parts, level 4.4, 3.0 to 8.0 asked, search new
+    log 1137.308 exercise m33:13-4 in D♭ at 1173.5 from 0: Made for the tests: Piece 33, bars 13 to 16
+D♭ · level 4.3 to read · 60 quarter notes a minute
+    log 1137.308 line 13 ready, in time; 3 exercises stood there, 34 s to play
+    log 1137.932 hit 70 -69 ms at 0 staff 0, green, 100 ms allowed
+    log 1138.004 judged m17:13-4: 16 green, 3 yellow, 4 red of 23, 5 other keys; timing within 100 ms; 6 wrong, 3 of 23 yellow for time or length, 10 % allowed; yellow at 0 staff 1: E♭ long, held 1.9 instead of 1 s, green up to 1.25 s; red at 2400 staff 1: E♭ played an octave too low; red at 2889 staff 1: C♮ extra: there is no note there; red at 3360 staff 1: E♭ missed; yellow at 3360 staff 0: D♭ long, held 1.9 instead of 1 s, green up to 1.25 s; red at 3840 staff 0: B♭ played an octave too high; yellow at 5760 staff 0: G♭ short, held 0.8 of 2 s, a quarter is 1 s, green from 1.15 s; red at 6240 staff 0: G♭ extra: there is no note there; red at 6720 staff 0: E♭ played an octave too high
+    log 1138.004 exercise m17:13-4 in E♭m right 0.7 staves [0.692, 0.708] tempo 60
+    log 1138.004 report 70% right · 6 wrong notes
+    log 1138.004 hit 63 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1138.004 hit 66 0 ms at 0 staff 0, green, 100 ms allowed
+138.00 playing, exercise 9, row 9 · share 680 · 0 of 0 · says 70% right · 6 wrong notes
+    log 1138.204 released 63 after 200 of 1000 ms, 600 asked at 0
+    log 1138.204 too short 63 at 0 staff 0: the key came up after 200 ms, 600 asked
+    log 1138.932 hit 65 -69 ms at 480 staff 0, green, 100 ms allowed
+    log 1139.004 released 70 after 1064 of 1000 ms, 600 asked at 0
+    log 1139.004 released 66 after 994 of 1000 ms, 600 asked at 0
+    log 1139.004 hit 44 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1139.024 wrong 60 at 489; the nearest open note is 42 at 720 staff 1, -480 ms
+    log 1139.504 released 44 after 494 of 500 ms, 287 asked at 480
+    log 1139.504 wrong 60 at 720; the nearest open note is 42 at 720 staff 1, 0 ms
+    log 1139.752 released 65 after 814 of 750 ms, 449 asked at 480
+    log 1139.752 hit 63 0 ms at 840 staff 0, green, 100 ms allowed
+    log 1139.804 missed 42 at 720 staff 1, waited 300 ms
+    log 1139.952 released 63 after 200 of 250 ms, 50 asked at 840
+    log 1140.004 hit 63 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1140.004 hit 66 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1140.004 hit 70 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1140.504 hit 41 0 ms at 1200 staff 1, green, 100 ms allowed
+    log 1140.952 released 63 after 950 of 1000 ms, 600 asked at 960
+    log 1140.952 released 66 after 950 of 1000 ms, 600 asked at 960
+    log 1140.952 released 70 after 950 of 1000 ms, 600 asked at 960
+    log 1141.004 released 41 after 494 of 500 ms, 287 asked at 1200
+    log 1141.004 hit 42 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1141.004 hit 63 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1141.004 wrong 78 at 1440; the nearest open note is 66 at 1440 staff 0, 0 ms
+    log 1141.004 hit 70 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1141.304 missed 66 at 1440 staff 0, waited 300 ms
+    log 1142.004 released 42 after 994 of 1000 ms, 600 asked at 1440
+    log 1142.004 wrong 60 at 1920; the nearest open note is 41 at 1920 staff 1, 0 ms
+142.00 playing, exercise 9, row 9 · share 686 · 0 of 0 · says 70% right · 6 wrong notes
+    log 1142.304 missed 41 at 1920 staff 1, waited 300 ms
+    log 1143.504 released 63 after 2494 of 2500 ms, 1650 asked at 1440
+    log 1143.504 released 70 after 2494 of 2500 ms, 1650 asked at 1440
+    log 1143.504 hit 39 0 ms at 2640 staff 1, green, 100 ms allowed
+    log 1143.504 hit 66 0 ms at 2640 staff 0, green, 100 ms allowed
+    log 1143.932 hit 63 -69 ms at 2880 staff 0, green, 100 ms allowed
+    log 1143.952 released 39 after 450 of 500 ms, 100 asked at 2640
+    log 1143.952 released 66 after 450 of 500 ms, 100 asked at 2640
+    log 1144.004 hit 39 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1144.004 hit 66 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1144.092 hit 70 89 ms at 2880 staff 0, green, 100 ms allowed
+    log 1146.004 1 beats counted before m38:9-4, 0 silent, 0 to look: as set; set are 1 at 60 for another key
+    log 1146.004 released 63 after 2069 of 2000 ms, 1200 asked at 2880
+    log 1146.004 released 39 after 2000 of 2000 ms, 1200 asked at 2880
+    log 1146.004 released 66 after 2000 of 2000 ms, 1200 asked at 2880
+    log 1146.004 released 70 after 1910 of 2000 ms, 1200 asked at 2880
+146.00 playing, exercise 10, row 10 · count 1 · share 686 · 0 of 0 · says 70% right · 6 wrong notes
+146.01 playing, exercise 10, row 10 · count 1 · share 690 · 0 of 0 · says 70% right · 6 wrong notes
+    log 1146.308 extract m8:5-4 in A: Four parts, level 6.24, 3.0 to 8.0 asked, search new
+    log 1146.308 exercise m8:5-4 in A at 1186.5 from 0: Made for the tests: Piece 8, bars 5 to 8
+A · level 7.1 to read · 60 quarter notes a minute
+    log 1146.308 line 14 ready, in time; 3 exercises stood there, 38 s to play
+    log 1147.004 judged m3:13-4: 18 green, 1 yellow, 3 red of 22, 4 other keys; timing within 100 ms; 4 wrong; yellow at 0 staff 0: E♭ short, held 0.2 of 1 s, a dotted eighth is 0.75 s, green from 0.6 s; red at 489 staff 0: C♮ extra: there is no note there; red at 720 staff 1: C♮ played instead of G♭; red at 1440 staff 0: G♭ played an octave too high; red at 1920 staff 1: C♮ played instead of F
+    log 1147.004 report dynamics 0 of 1 (not louder at the crescendo)
+    log 1147.004 exercise m3:13-4 in E♭m right 0.804 staves [0.843, 0.714] tempo 60
+    log 1147.004 report 80% right · 4 wrong notes · dynamics 0 of 1 (not louder at the crescendo)
+147.00 playing, exercise 10, row 10 · count 1 · share 690 · 0 of 0 · says 80% right · 4 wrong notes · dynamics 0 of 1 (not louder at the crescendo)
+    log 1147.504 hit 54 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1147.504 hit 57 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1147.504 hit 60 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1147.504 hit 64 0 ms at 0 staff 0, green, 100 ms allowed
+147.50 playing, exercise 10, row 10 · share 690 · 0 of 0 · says 80% right · 4 wrong notes · dynamics 0 of 1 (not louder at the crescendo)
+    log 1147.524 wrong 61 at 9; the nearest open note is 57 at 720 staff 1, -1480 ms
+    log 1148.504 released 64 after 1000 of 1000 ms, 575 asked at 0
+    log 1148.952 released 57 after 1450 of 1500 ms, 899 asked at 0
+    log 1148.952 released 60 after 1450 of 1500 ms, 899 asked at 0
+    log 1149.004 released 54 after 1494 of 1500 ms, 899 asked at 0
+    log 1149.004 hit 57 0 ms at 720 staff 1, green, 100 ms allowed
+    log 1149.004 hit 60 0 ms at 720 staff 1, green, 100 ms allowed
+    log 1149.004 hit 64 0 ms at 720 staff 1, green, 100 ms allowed
+    log 1149.004 hit 66 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1149.604 released 60 after 599 of 1500 ms, 899 asked at 720
+    log 1149.604 too short 60 at 720 staff 1: the key came up after 599 ms, 899 asked
+    log 1149.752 wrong 60 at 1080; the nearest open note is 63 at 1200 staff 0, -250 ms
+    log 1150.004 released 66 after 994 of 1000 ms, 575 asked at 720
+    log 1150.004 hit 63 0 ms at 1200 staff 0, green, 100 ms allowed
     log 1150.004 keys stops after 10 exercises
-150.00 stopped, exercise 10, row 10 · share 696 · 0 of 0 · says 44% right · 8 wrong notes · dynamics 0 of 1 (not louder at the crescendo)
-150.00 exercise 0: m33:13-4, B, 60 a minute, 5760 long, Made for the tests: Piece 33, bars 13 to 16
-B · level 4.3 to read · 60 quarter notes a minute, all by the player, hand both
-  notes 0+960:63 960+240:61 1200+240:64 0+960:47l 960+480:49l 1440+240:63 1680+240:61 1920+480:59 2400+240:59 2640+240:61 1440+960:51l 2400+480:54l 2880+960:0 3840+480:61 2880+480:52l 3360+960:54l 4320+240:0 4560+240:59 4800+960:59 4320+960:58l 5280+480:47l
-  marks ggggrgggggggggrggggyg, 16.5 of 19
+150.00 stopped, exercise 10, row 10 · share 690 · 0 of 0 · says 80% right · 4 wrong notes · dynamics 0 of 1 (not louder at the crescendo)
+150.00 exercise 0: m38:13-4, D♯m, 60 a minute, 5760 long, Made for the tests: Piece 38, bars 13 to 16
+D♯m · level 8.8 to read · 40 dotted quarter notes a minute, all by the player, hand both
+  notes 0+240:62 240+240:66 480+240:70 720+240:66 960+240:63 1200+240:65 0+480:51l 0+480:54l 0+480:58l 480+240:54l 720+480:56l 720+480:59l 720+480:63l 1200+240:58l 1440+240:0 1680+240:71 1920+240:78 2160+240:80 2400+240:78 2640+240:77 1440+480:56l 1920+240:58l 2160+480:56l 2640+240:53l 2880+240:78 3120+240:80 3360+240:77 3600+240:75 3840+240:73 4080+240:72 2880+480:58l 3360+240:61l 3600+480:65l 3600+480:68l 3600+480:71l 4080+240:61l 4320+720:63 5040+720:63 5040+720:66 5040+720:70 4320+720:51l 4320+720:54l 4320+720:58l 5040+720:51l
+  marks rygryggggrygrrggyryggggrrggggyggrggrrgggggyr, 27.5 of 47
   signs 
-  wrong at 960: played C♯ | C♯ played an octave too low
-  wrong at 2880: played E | E played an octave too low
-  off at 4320: long | A♯ long, held 3.8 instead of 2 s, green up to 2.5 s
-  wrong keys 37@960 40@2880
-  16 green, 1 yellow, 2 red of 19, 2 other keys; timing within 100 ms; 2 wrong; red at 960 staff 1: C♯ played an octave too low; red at 2880 staff 1: E played an octave too low; yellow at 4320 staff 1: A♯ long, held 3.8 instead of 2 s, green up to 2.5 s
-150.00 exercise 1: m13:1-4, B, 60 a minute, 5760 long, Made for the tests: Piece 13, bars 1 to 4
-B · level 4.3 to read · 60 quarter notes a minute, all by the player, hand both
-  notes 0+480:63 480+240:66 720+240:63 960+240:59 1200+240:61 0+480:49l 480+960:47l 1440+240:59 1680+240:59 1920+960:63 1440+480:51l 1920+480:49l 2400+480:47l 2880+960:64 3840+240:66 4080+240:64 2880+960:47l 3840+480:49l 4320+480:66 4800+960:59 4320+480:47l 4800+960:47l
-  marks ggggyggrgygyggggggggyr, 18.0 of 22
+  wrong at 0: played E♮ | E♮ played instead of D♮
+  off at 240: long | F♯ long, held 950 instead of 500 ms, green up to 650 ms
+  wrong at 480: played F♯ | F♯ played an octave too low
+  off at 720: short | G♯ short, held 0.4 of 1 s, an eighth is 0.5 s, green from 0.58 s
+  wrong at 720: played D♯ | D♯ played an octave too high
+  wrong at 720: played A♯ | A♯ played instead of F♯
+  off at 960: long | D♯ long for staccato, held 495 ms where up to 375 ms is green
+  wrong at 1200: played A♯ | A♯ played an octave too low
+  off at 1920: short | F♯ short for tenuto, held 200 of 500 ms, green from 300 ms
+  wrong at 2160: played F♯ | F♯ played instead of G♯
+  off at 2400: long | F♯ long, held 950 instead of 500 ms, green up to 650 ms
+  wrong at 2640: missed | F♮ missed
+  wrong at 2880: played E♮ | E♮ played instead of F♯
+  wrong at 3600: late | E♯ late by 300 ms: too far off to count
+  wrong at 4080: played E♮ | E♮ played instead of C♯
+  off at 4080: long | B♯ long, held 950 instead of 500 ms, green up to 650 ms
+  off at 4320: long | A♯ long, held 2.85 instead of 1.5 s, green up to 1.88 s
+  wrong at 4320: played E♮ | E♮ played instead of D♯
+  wrong at 5040: missed | D♯ missed
+  wrong at 960: extra | G♯ extra: there is no note there
+  wrong at 970: extra | E♮ extra: there is no note there
+  wrong at 3370: extra | E♮ extra: there is no note there
+  wrong keys 64@0 42@480 70@600 75@720 64@720 56@960 64@970 46@1200 78@2040 64@2880 64@3370 64@4320 64@4330
+  24 green, 7 yellow, 12 red of 43, 13 other keys; timing within 100 ms; 16 wrong, 7 of 43 yellow for time or length, 10 % allowed; red at 0 staff 0: E♮ played instead of D♮; yellow at 240 staff 0: F♯ long, held 950 instead of 500 ms, green up to 650 ms; red at 480 staff 1: F♯ played an octave too low; yellow at 720 staff 1: G♯ short, held 0.4 of 1 s, an eighth is 0.5 s, green from 0.58 s; red at 720 staff 1: D♯ played an octave too high; red at 720 staff 0: A♯ played instead of F♯; yellow at 960 staff 0: D♯ long for staccato, held 495 ms where up to 375 ms is green; red at 960 staff 1: G♯ extra: there is no note there; red at 969 staff 1: E♮ extra: there is no note there; red at 1200 staff 1: A♯ played an octave too low; yellow at 1920 staff 0: F♯ short for tenuto, held 200 of 500 ms, green from 300 ms; red at 2160 staff 0: F♯ played instead of G♯; yellow at 2400 staff 0: F♯ long, held 950 instead of 500 ms, green up to 650 ms; red at 2640 staff 1: F♮ missed; red at 2880 staff 0: E♮ played instead of F♯; red at 3369 staff 1: E♮ extra: there is no note there; red at 3600 staff 1: E♯ late by 300 ms: too far off to count; red at 4080 staff 1: E♮ played instead of C♯; yellow at 4080 staff 0: B♯ long, held 950 instead of 500 ms, green up to 650 ms; yellow at 4320 staff 1: A♯ long, held 2.85 instead of 1.5 s, green up to 1.88 s; red at 4320 staff 0: E♮ played instead of D♯; red at 5040 staff 1: D♯ missed
+150.00 exercise 1: m3:5-4, D♯m, 60 a minute, 3840 long, Made for the tests: Piece 3, bars 5 to 8
+D♯m · level 3.3 to read · 60 quarter notes a minute, all by the player, hand both
+  notes 0+240:75 240+240:75 480+240:77 720+240:75 0+480:51l 480+480:53l 960+480:77 1440+240:80 1680+240:82 960+480:54l 1440+480:53l 1920+240:83 2160+240:80 2400+480:82 1920+480:51l 2400+480:51l 2880+960:75 2880+960:51l
+  marks ggggrgrggrgggggggg, 15.0 of 19
   signs level(5.0)@0
-  off at 1200: long | C♯ long, held 950 instead of 500 ms, green up to 650 ms
-  wrong at 1440: missed | B missed
-  off at 1920: short | C♯ short, held 0.2 of 1 s, an eighth is 0.5 s, green from 0.58 s
-  off at 1920: long | D♯ long for staccato, held 1.9 s where up to 1.5 s is green
-  off at 4320: short | B short, held 0.19 of 1 s, an eighth is 0.5 s, green from 0.58 s
-  wrong at 4800: missed | B missed
-  wrong keys 
-  16 green, 4 yellow, 2 red of 22, 0 other keys; timing within 100 ms; 2 wrong, 4 of 22 yellow for time or length, 10 % allowed; yellow at 1200 staff 0: C♯ long, held 950 instead of 500 ms, green up to 650 ms; red at 1440 staff 0: B missed; yellow at 1920 staff 1: C♯ short, held 0.2 of 1 s, an eighth is 0.5 s, green from 0.58 s; yellow at 1920 staff 0: D♯ long for staccato, held 1.9 s where up to 1.5 s is green; yellow at 4320 staff 1: B short, held 0.19 of 1 s, an eighth is 0.5 s, green from 0.58 s; red at 4800 staff 1: B missed
+  wrong at 0: missed | D♯ missed
+  wrong at 960: played F♯ | F♯ played an octave too low
+  wrong at 960: played E♯ | E♯ played an octave too high
+  wrong at 2040: extra | B extra: there is no note there
+  wrong keys 42@960 89@960 83@2040
+  15 green, 0 yellow, 3 red of 18, 3 other keys; timing within 100 ms; 4 wrong; red at 0 staff 1: D♯ missed; red at 960 staff 1: F♯ played an octave too low; red at 960 staff 0: E♯ played an octave too high; red at 2040 staff 0: B extra: there is no note there
 150.00 exercise 2: m2:1-4, C, 60 a minute, 7680 long, Made for the tests: Piece 2, bars 1 to 4
 C · level 2.8 to read · 60 quarter notes a minute, all by the player, hand both
   notes 0+480:60 480+960:60 1440+480:60 0+480:48l 480+480:50l 960+480:48l 1440+480:50l 1920+960:62 2880+960:60 1920+480:53l 2400+960:57l 3360+480:53l 3840+480:62 4320+240:60 4560+240:60 4800+480:60 5280+480:62 3840+960:55l 4800+480:59l 5280+480:60l 5760+480:64 6240+240:62 6480+240:60 6720+960:60 5760+480:59l 6240+480:57l 6720+960:48l
@@ -799,22 +892,20 @@ Bm · level 6.9 to read · 60 quarter notes a minute, all by the player, hand bo
   wrong at 7200: extra | B extra: there is no note there
   wrong keys 60@10 52@2040 60@5130 35@5280 71@7200
   26 green, 8 yellow, 5 red of 39, 5 other keys; timing within 100 ms; 8 wrong, 8 of 39 yellow for time or length, 10 % allowed; red at 9 staff 1: C♮ extra: there is no note there; yellow at 1920 staff 1: E short, held 200 of 500 ms, a triplet eighth is 333 ms, green from 300 ms; red at 2160 staff 1: E played instead of F♯; red at 3360 staff 1: F♯ missed; red at 4560 staff 1: E late by 300 ms: too far off to count; yellow at 4800 staff 1: D long for tenuto, held 950 instead of 500 ms, green up to 650 ms; red at 5129 staff 1: C♮ extra: there is no note there; red at 5280 staff 1: B played an octave too low; red at 5280 staff 0: G late by 300 ms: too far off to count; yellow at 6120 staff 0: B long for staccato, held 250 ms where up to 188 ms is green; yellow at 6400 staff 0: B short, held 67 of 333 ms, a sixteenth is 250 ms, green from 200 ms; yellow at 6720 staff 1: B long for staccato, held 2 s where up to 1.5 s is green; yellow at 6720 staff 1: D long for staccato, held 2 s where up to 1.5 s is green; yellow at 6720 staff 1: F♯ long for staccato, held 2 s where up to 1.5 s is green; yellow at 6720 staff 0: B short, held 0.8 of 2 s, a quarter is 1 s, green from 1.15 s; red at 7200 staff 0: B extra: there is no note there
-150.00 exercise 5: m3:5-4, Bm, 60 a minute, 3840 long, Made for the tests: Piece 3, bars 5 to 8
-Bm · level 3.0 to read · 60 quarter notes a minute, all by the player, hand both
-  notes 0+240:71 240+240:71 480+240:73 720+240:71 0+480:47l 480+480:49l 960+480:73 1440+240:76 1680+240:78 960+480:50l 1440+480:49l 1920+240:79 2160+240:76 2400+480:78 1920+480:47l 2400+480:47l 2880+960:71 2880+960:47l
-  marks rgggryggrgrgrggggy, 12.0 of 20
+150.00 exercise 5: m3:9-4, Bm, 60 a minute, 3840 long, Made for the tests: Piece 3, bars 9 to 12
+Bm · level 5.1 to read · 60 quarter notes a minute, all by the player, hand both
+  notes 0+480:73 480+480:75 0+240:50l 240+240:52l 480+480:49l 960+240:76 1200+240:0 1440+240:76 1680+960:74 960+480:50l 1440+480:49l 1680+0:74 2640+1200:71 1920+960:47l 1920+960:50l 1920+960:54l 2640+0:71 2880+960:47l
+  marks ggggygggggrgrgrgry, 11.0 of 17
   signs level(5.0)@0 softer@0 level(2.0)@2880
-  wrong at 0: late | B late by 300 ms: too far off to count
-  wrong at 0: missed | B missed
   off at 480: short | C♯ short, held 0.4 of 1 s, an eighth is 0.5 s, green from 0.58 s
   wrong at 1440: played C♮ | C♮ played instead of C♯
-  wrong at 1680: played F♯ | F♯ played an octave too high
-  wrong at 2160: played C♮ | C♮ played instead of E
+  wrong at 1920: late | D late by 300 ms: too far off to count
+  wrong at 2640: played C♮ | C♮ played instead of B
   off at 2880: short | B short, held 0.8 of 2 s, a quarter is 1 s, green from 1.15 s
   wrong at 720: extra | C♯ extra: there is no note there
   wrong at 3360: extra | B extra: there is no note there
-  wrong keys 49@720 60@1440 90@1680 60@2160 47@3360
-  11 green, 2 yellow, 5 red of 18, 5 other keys; timing within 100 ms; 7 wrong, 2 of 18 yellow for time or length, 10 % allowed; red at 0 staff 1: B late by 300 ms: too far off to count; red at 0 staff 0: B missed; yellow at 480 staff 1: C♯ short, held 0.4 of 1 s, an eighth is 0.5 s, green from 0.58 s; red at 720 staff 1: C♯ extra: there is no note there; red at 1440 staff 1: C♮ played instead of C♯; red at 1680 staff 0: F♯ played an octave too high; red at 2160 staff 0: C♮ played instead of E; yellow at 2880 staff 1: B short, held 0.8 of 2 s, a quarter is 1 s, green from 1.15 s; red at 3360 staff 1: B extra: there is no note there
+  wrong keys 49@720 60@1440 60@2640 47@3360
+  10 green, 2 yellow, 3 red of 15, 4 other keys; timing within 100 ms; 5 wrong, 2 of 15 yellow for time or length, 10 % allowed; yellow at 480 staff 1: C♯ short, held 0.4 of 1 s, an eighth is 0.5 s, green from 0.58 s; red at 720 staff 1: C♯ extra: there is no note there; red at 1440 staff 1: C♮ played instead of C♯; red at 1920 staff 1: D late by 300 ms: too far off to count; red at 2640 staff 0: C♮ played instead of B; yellow at 2880 staff 1: B short, held 0.8 of 2 s, a quarter is 1 s, green from 1.15 s; red at 3360 staff 1: B extra: there is no note there
 150.00 exercise 6: m22:13-4, A, 60 a minute, 7680 long, Made for the tests: Piece 22, bars 13 to 16
 A · level 3.1 to read · 60 quarter notes a minute, all by the player, hand both
   notes 0+960:71 960+240:73 1200+240:71 1440+240:69 1680+240:69 0+480:45l 480+480:49l 960+480:47l 1440+480:50l 1920+480:69 2400+960:73 3360+480:74 1920+480:52l 2400+960:54l 3360+480:52l 3840+960:73 4800+480:74 5280+240:71 5520+240:74 3840+480:54l 4320+960:56l 5280+480:57l 5760+480:78 6240+240:80 6480+240:81 6720+960:69 5760+480:57l 6240+960:56l 7200+480:45l
@@ -869,48 +960,45 @@ E♭m · level 3.3 to read · 60 quarter notes a minute, all by the player, hand
   wrong at 6240: extra | G♭ extra: there is no note there
   wrong keys 39@2400 60@2890 94@3840 78@6240 87@6720
   16 green, 3 yellow, 4 red of 23, 5 other keys; timing within 100 ms; 6 wrong, 3 of 23 yellow for time or length, 10 % allowed; yellow at 0 staff 1: E♭ long, held 1.9 instead of 1 s, green up to 1.25 s; red at 2400 staff 1: E♭ played an octave too low; red at 2889 staff 1: C♮ extra: there is no note there; red at 3360 staff 1: E♭ missed; yellow at 3360 staff 0: D♭ long, held 1.9 instead of 1 s, green up to 1.25 s; red at 3840 staff 0: B♭ played an octave too high; yellow at 5760 staff 0: G♭ short, held 0.8 of 2 s, a quarter is 1 s, green from 1.15 s; red at 6240 staff 0: G♭ extra: there is no note there; red at 6720 staff 0: E♭ played an octave too high
-150.00 exercise 9: m3:9-4, E♭m, 60 a minute, 3840 long, Made for the tests: Piece 3, bars 9 to 12
-E♭m · level 5.6 to read · 60 quarter notes a minute, all by the player, hand both
-  notes 0+480:77 480+480:79 0+240:54l 240+240:56l 480+480:53l 960+240:80 1200+240:0 1440+240:80 1680+960:78 960+480:54l 1440+480:53l 1680+0:78 2640+1200:75 1920+960:51l 1920+960:54l 1920+960:58l 2640+0:75 2880+960:51l
-  marks grgyrrggrgrrrgygrr, 7.0 of 16
+150.00 exercise 9: m3:13-4, E♭m, 60 a minute, 3840 long, Made for the tests: Piece 3, bars 13 to 16
+E♭m · level 8.8 to read · 60 quarter notes a minute, all by the player, hand both
+  notes 0+480:63 0+480:66 0+480:70 480+360:65 840+120:63 0+480:0l 480+240:44l 720+240:42l 960+480:63 960+480:66 960+480:70 1440+1200:63 1440+1200:66 1440+1200:70 960+240:0l 1200+240:41l 1440+480:42l 1440+0:63 1440+0:66 1440+0:70 2640+240:66 1920+720:41l 2640+240:39l 2880+960:63 2880+960:66 2880+960:70 2880+960:39l
+  marks yggggggrggggrgggggrggrggggg, 18.5 of 23
   signs level(2.0)@0 louder@0 level(5.0)@2880
-  off at 240: long | A♭ long for staccato, held 564 ms where up to 375 ms is green
-  wrong at 480: played F | F played an octave too low
-  wrong at 480: played C♮ | C♮ played instead of G♮
-  wrong at 960: late | A♭ late by 300 ms: too far off to count
-  wrong at 1440: played C♮ | C♮ played instead of F
-  wrong at 1680: played C♮ | C♮ played instead of G♭
-  off at 1920: short | G♭ short, held 0.8 of 2 s, a quarter is 1 s, green from 1.15 s
-  wrong at 2640: missed | E♭ missed
-  wrong at 2880: played E♭ | E♭ played an octave too low
-  wrong at 2400: extra | G♭ extra: there is no note there
-  wrong keys 41@480 60@480 60@1450 60@1680 54@2400 39@2880
-  6 green, 2 yellow, 7 red of 15, 6 other keys; timing within 100 ms; 8 wrong, 2 of 15 yellow for time or length, 10 % allowed; yellow at 240 staff 1: A♭ long for staccato, held 564 ms where up to 375 ms is green; red at 480 staff 1: F played an octave too low; red at 480 staff 0: C♮ played instead of G♮; red at 960 staff 0: A♭ late by 300 ms: too far off to count; red at 1440 staff 1: C♮ played instead of F; red at 1680 staff 0: C♮ played instead of G♭; yellow at 1920 staff 1: G♭ short, held 0.8 of 2 s, a quarter is 1 s, green from 1.15 s; red at 2400 staff 1: G♭ extra: there is no note there; red at 2640 staff 0: E♭ missed; red at 2880 staff 1: E♭ played an octave too low
-150.00 exercise 10: m38:13-4, Em, 60 a minute, 5760 long, Made for the tests: Piece 38, bars 13 to 16
-Em · level 8.3 to read · 40 dotted quarter notes a minute, all by the player, hand both
-  notes 0+240:63 240+240:67 480+240:71 720+240:67 960+240:64 1200+240:66 0+480:52l 0+480:55l 0+480:59l 480+240:55l 720+480:57l 720+480:60l 720+480:64l 1200+240:59l 1440+240:0 1680+240:72 1920+240:79 2160+240:81 2400+240:79 2640+240:78 1440+480:57l 1920+240:59l 2160+480:57l 2640+240:54l 2880+240:79 3120+240:81 3360+240:78 3600+240:76 3840+240:74 4080+240:73 2880+480:59l 3360+240:62l 3600+480:66l 3600+480:69l 3600+480:72l 4080+240:62l 4320+720:64 5040+720:64 5040+720:67 5040+720:71 4320+720:52l 4320+720:55l 4320+720:59l 5040+720:52l
-  marks --------------------------------------------, 0.0 of 0
-  signs level(5.0)@0 softer@0 level(2.0)@4800
-
-  wrong keys 
-  0 green, 0 yellow, 0 red of 43, 0 other keys; timing within 100 ms; not to its end
+  off at 0: short | E♭ short, held 0.2 of 1 s, a dotted eighth is 0.75 s, green from 0.6 s
+  wrong at 720: played C♮ | C♮ played instead of G♭
+  wrong at 1440: played G♭ | G♭ played an octave too high
+  wrong at 1920: played C♮ | C♮ played instead of F
+  wrong at 490: extra | C♮ extra: there is no note there
+  wrong keys 60@490 60@720 78@1440 60@1920
+  18 green, 1 yellow, 3 red of 22, 4 other keys; timing within 100 ms; 4 wrong; yellow at 0 staff 0: E♭ short, held 0.2 of 1 s, a dotted eighth is 0.75 s, green from 0.6 s; red at 489 staff 0: C♮ extra: there is no note there; red at 720 staff 1: C♮ played instead of G♭; red at 1440 staff 0: G♭ played an octave too high; red at 1920 staff 1: C♮ played instead of F
+150.00 exercise 10: m38:9-4, Em, 60 a minute, 5760 long, Made for the tests: Piece 38, bars 9 to 12
+Em · level 5.0 to read · 40 dotted quarter notes a minute, all by the player, hand both
+  notes 0+480:64 480+240:0 720+480:66 1200+240:63 0+720:54l 0+720:57l 0+720:60l 720+720:57l 720+720:60l 720+720:64l 1440+480:64 1920+240:66 2160+480:69 2640+240:72 1440+720:55l 1440+720:59l 1440+720:62l 2160+720:54l 2160+720:57l 2160+720:60l 2880+480:0 3360+240:76 3600+480:76 4080+240:76 2880+720:55l 2880+720:59l 2880+720:62l 3600+720:57l 3600+720:60l 3600+720:64l 4320+720:64 5040+720:64 4320+720:52l 4320+720:55l 4320+720:59l 5040+720:52l
+  marks ------------------------------------, 8.5 of 11
+  signs level(2.0)@0
+  off at 720: short | C short, held 0.6 of 1.5 s, a quarter is 1 s, green from 0.9 s
+  wrong at 10: extra | C♯ extra: there is no note there
+  wrong at 1080: extra | C extra: there is no note there
+  wrong keys 61@10 60@1080
+  8 green, 1 yellow, 0 red of 34, 2 other keys; timing within 100 ms; not to its end, 2 wrong; red at 9 staff 1: C♯ extra: there is no note there; yellow at 720 staff 1: C short, held 0.6 of 1.5 s, a quarter is 1 s, green from 0.9 s; red at 1080 staff 1: C extra: there is no note there
 150.00 the app played 
-150.00 beats 0.50 1.50! 2.50 3.50 4.50! 5.50 6.50 7.50! 8.50 9.50 10.50! 11.50 12.50 13.50! 14.50 15.50 16.50 17.50! 18.50 19.50 20.50! 21.50 22.50 23.50! 24.50 25.50 26.50! 27.50 28.50 29.50 30.50! 31.50 32.50 33.50 34.50! 35.50 36.50 37.50 38.50! 39.50 40.50 41.50 42.50! 43.50 44.50 45.50 46.50 47.50! 48.50 49.50 50.50 51.50! 52.50 53.50 54.50 55.50! 56.50 57.50 58.50 59.50! 60.50 61.50 62.50 63.50 64.50! 65.50 66.50 67.50 68.50! 69.50 70.50 71.50 72.50! 73.50 74.50 75.50 76.50! 77.50 78.50 79.50 80.50 81.50! 82.50 83.50! 84.50 85.50! 86.50 87.50! 88.50 89.50 90.50! 91.50 92.50 93.50 94.50! 95.50 96.50 97.50 98.50! 99.50 100.50 101.50 102.50! 103.50 104.50 105.50 106.50 107.50! 108.50 109.50 110.50 111.50! 112.50 113.50 114.50 115.50! 116.50 117.50 118.50 119.50! 120.50 121.50 122.50 123.50 124.50! 125.50 126.50 127.50 128.50! 129.50 130.50 131.50 132.50! 133.50 134.50 135.50 136.50! 137.50 138.50 139.50 140.50 141.50! 142.50 143.50! 144.50 145.50! 146.50 147.50! 148.50 149.50
+150.00 beats 0.50 2.00! 3.50 5.00! 6.50 8.00! 9.50 11.00! 12.50 14.00! 15.50 17.00 18.00! 19.00 20.00! 21.00 22.00! 23.00 24.00! 25.00 26.00 27.00! 28.00 29.00 30.00 31.00! 32.00 33.00 34.00 35.00! 36.00 37.00 38.00 39.00! 40.00 41.00 42.00 43.00 44.00! 45.00 46.00 47.00 48.00! 49.00 50.00 51.00 52.00! 53.00 54.00 55.00 56.00! 57.00 58.00 59.00 60.00 61.00! 62.00 63.00 64.00 65.00! 66.00 67.00 68.00 69.00! 70.00 71.00 72.00 73.00! 74.00 75.00 76.00 77.00 78.00! 79.00 80.00! 81.00 82.00! 83.00 84.00! 85.00 86.00 87.00! 88.00 89.00 90.00 91.00! 92.00 93.00 94.00 95.00! 96.00 97.00 98.00 99.00! 100.00 101.00 102.00 103.00 104.00! 105.00 106.00 107.00 108.00! 109.00 110.00 111.00 112.00! 113.00 114.00 115.00 116.00! 117.00 118.00 119.00 120.00 121.00! 122.00 123.00 124.00 125.00! 126.00 127.00 128.00 129.00! 130.00 131.00 132.00 133.00! 134.00 135.00 136.00 137.00 138.00! 139.00 140.00! 141.00 142.00! 143.00 144.00! 145.00 146.00 147.50! 149.00 150.50!
 150.00 file /course/keys.json
-  {"asked":0,"items":{"2:7":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"2:22":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":["m22:13-4","m3:5-4","m28:13-4","m3:9-4","m8:1-4","m17:1-4","m33:13-4","m2:1-4","m17:13-4","m13:1-4"],"times":[],"version":3}
+  {"asked":0,"items":{"2:7":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"2:22":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":["m22:13-4","m3:5-4","m3:9-4","m28:13-4","m8:1-4","m3:13-4","m17:1-4","m2:1-4","m38:13-4","m17:13-4"],"times":[],"version":3}
 150.00 file /course/keys.json.before
-  {"asked":0,"items":{"2:7":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"2:22":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":["m33:13-4"],"times":[],"version":3}
+  {"asked":0,"items":{"2:7":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"2:22":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":["m38:13-4"],"times":[],"version":3}
 150.00 file /notes/2026-11-06.jsonl
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"m33:13-4","figures":{"":[0.867,19]},"key":12,"kind":"reading","notes":[[0,47,1,2,0,1995,63,1,0],[0,63,0,2,0,1995,65,0,0],[960,49,1,0,-9999,-1,-1,1,0],[960,61,0,2,-70,565,66,0,-1],[1200,64,0,2,0,495,62,0,0],[1440,51,1,2,0,1995,118,1,0],[1440,63,0,2,90,404,64,0,0],[1680,61,0,2,0,495,68,0,-1],[1920,59,0,2,0,950,67,0,-1],[2400,54,1,2,0,995,67,1,0],[2400,59,0,2,0,495,64,0,-1],[2640,61,0,2,0,495,61,0,-1],[2880,52,1,0,-9999,-1,-1,1,0],[3360,54,1,2,0,1995,118,1,0],[3840,61,0,2,90,904,64,0,-1],[4320,58,1,1,0,3799,61,1,0],[4560,59,0,2,0,450,60,0,-1],[4800,59,0,2,0,2000,65,0,-1],[5280,47,1,2,0,1000,67,1,0]],"share":0.868,"tempo":60,"wrong":[[960,37,1],[2880,40,1]]}
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"m13:1-4","figures":{"":[0.767,15],"t.M:run":[0.929,7]},"key":12,"kind":"reading","notes":[[0,49,1,2,0,995,68,1,0],[0,63,0,2,0,995,64,0,0],[480,47,1,2,0,1995,63,1,0],[480,66,0,2,0,495,118,0,0],[720,63,0,2,0,495,61,0,0],[960,59,0,2,0,100,68,0,-1],[1200,61,0,1,0,950,61,0,-1],[1440,51,1,2,0,995,64,1,0],[1440,59,0,0,-9999,-1,-1,0,-1],[1680,59,0,2,0,495,61,0,-1],[1920,49,1,1,0,200,68,1,0],[1920,63,0,1,90,1904,64,0,0],[2400,47,1,2,0,950,68,1,0],[2880,47,1,2,0,1994,60,1,0],[2880,64,0,2,0,1994,118,0,0],[3840,49,1,2,0,994,64,1,0],[3840,66,0,2,89,404,64,0,0],[4080,64,0,2,0,494,68,0,0],[4320,47,1,1,0,190,68,1,0],[4320,66,0,2,0,994,61,0,0],[4800,47,1,0,-9999,-1,-1,1,0],[4800,59,0,2,0,2000,64,0,-1]],"shade":"level:5-5:0","shaded":1,"share":0.818,"tempo":60,"wrong":[]}
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"m2:1-4","figures":{"":[0.731,28]},"key":7,"kind":"reading","notes":[[0,48,1,2,0,1000,64,1,0],[0,60,0,2,0,950,63,0,-1],[480,50,1,0,-9999,-1,-1,1,0],[480,60,0,2,89,1860,64,0,-1],[960,48,1,2,-69,1064,66,1,0],[1440,50,1,2,89,904,64,1,0],[1440,60,0,2,0,994,62,0,-1],[1920,53,1,2,0,994,65,1,0],[1920,62,0,2,0,1994,60,0,0],[2400,57,1,2,0,2000,60,1,0],[2880,60,0,1,0,2994,61,0,-1],[3360,53,1,2,89,904,64,1,0],[3840,55,1,0,-9999,-1,-1,1,0],[3840,62,0,0,-9999,-1,-1,0,0],[4320,60,0,2,0,450,60,0,-1],[4560,60,0,2,0,450,65,0,-1],[4800,59,1,2,0,994,63,1,0],[4800,60,0,2,0,950,61,0,-1],[5280,60,1,0,-9999,-1,-1,1,1],[5280,62,0,2,0,994,64,0,0],[5760,59,1,2,0,994,65,1,0],[5760,64,0,0,-9999,-1,-1,0,0],[6240,57,1,2,0,994,118,1,0],[6240,62,0,2,-69,564,66,0,0],[6480,60,0,2,0,450,61,0,-1],[6720,48,1,0,-9999,-1,-1,1,0],[6720,60,0,2,0,2000,66,0,-1]],"share":0.732,"tempo":60,"wrong":[[9,61,0],[3840,61,0],[5280,72,0],[6720,61,0]]}
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"m8:1-4","figures":{"":[0.673,26]},"key":7,"kind":"reading","notes":[[0,48,1,2,0,1994,67,1,0],[0,72,0,1,0,2994,61,0,0],[960,52,1,2,0,994,63,1,0],[960,74,0,0,-9999,-1,-1,0,0],[1440,50,1,2,0,994,63,1,0],[1440,72,0,2,0,994,60,0,0],[1920,52,1,1,0,3799,61,1,0],[1920,74,0,1,0,994,67,0,0],[2400,76,0,2,0,494,65,0,0],[2640,74,0,2,0,200,60,0,0],[2880,55,1,2,0,1994,63,1,0],[2880,76,0,0,-9999,-1,-1,0,0],[3120,79,0,0,-9999,-1,-1,0,0],[3360,83,0,1,0,950,61,0,1],[3600,81,0,0,-9999,-1,-1,0,1],[3840,57,1,0,-9999,-1,-1,1,0],[3840,79,0,2,0,994,64,0,0],[4320,83,0,2,0,1994,68,0,1],[4800,55,1,2,0,994,68,1,0],[5280,53,1,2,0,994,63,1,0],[5280,84,0,2,89,904,64,0,2],[5760,55,1,2,0,1994,61,1,0],[5760,81,0,1,0,3799,61,0,1],[6720,48,1,2,0,-1,61,1,0],[6720,72,0,2,0,2000,64,0,0]],"shade":"growing:2-5:0","shaded":0,"share":0.673,"tempo":60,"wrong":[[1449,61,1],[2760,74,0],[3120,61,1],[3840,45,1]]}
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"m17:1-4","figures":{"":[0.75,30],"h.3v2":[0.625,12]},"key":24,"kind":"reading","notes":[[0,47,1,2,0,1994,63,1,0],[0,50,1,2,0,1950,63,1,0],[0,54,1,2,0,1994,61,1,0],[0,74,0,2,0,1994,61,0,0],[960,50,1,2,0,994,65,1,0],[960,54,1,2,0,994,68,1,0],[960,57,1,2,0,994,63,1,0],[960,71,0,2,0,950,64,0,0],[1440,52,1,2,0,494,63,1,0],[1440,71,0,2,0,2450,118,0,0],[1680,54,1,2,0,494,65,1,0],[1920,52,1,1,0,200,60,1,0],[2160,54,1,0,-9999,-1,-1,1,0],[2640,71,0,2,0,450,68,0,0],[2880,71,0,2,0,950,64,0,0],[3360,54,1,0,-9999,-1,-1,1,0],[3360,57,1,2,0,994,60,1,0],[3360,61,1,2,0,994,63,1,1],[3360,71,0,2,0,700,65,0,0],[3720,71,0,2,0,244,64,0,0],[3840,70,0,2,0,1994,68,0,0],[4080,50,1,2,0,494,64,1,0],[4320,49,1,2,0,500,66,1,0],[4560,52,1,0,-9999,-1,-1,1,0],[4800,50,1,1,0,950,61,1,0],[4960,76,0,2,0,328,61,0,0],[5040,49,1,2,0,494,63,1,0],[5120,78,0,2,0,328,63,0,0],[5280,47,1,0,-9999,-1,-1,1,0],[5280,79,0,0,-9999,-1,-1,0,0],[5640,79,0,2,0,244,118,0,0],[5760,49,1,2,0,1994,118,1,0],[6120,71,0,1,0,250,65,0,0],[6400,71,0,1,0,66,68,0,0],[6560,73,0,2,0,328,61,0,0],[6720,47,1,1,0,2000,66,1,0],[6720,50,1,1,0,2000,61,1,0],[6720,54,1,1,0,2000,64,1,0],[6720,71,0,1,0,799,60,0,0]],"share":0.714,"tempo":60,"wrong":[[9,60,1],[2040,52,1],[5129,60,1],[5280,35,1],[7200,71,0]]}
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"m3:5-4","figures":{"":[0.599,20]},"key":24,"kind":"reading","notes":[[0,47,1,0,-9999,-1,-1,1,0],[0,71,0,0,-9999,-1,-1,0,0],[240,71,0,2,0,494,61,0,0],[480,49,1,1,0,400,60,1,0],[480,73,0,2,0,494,63,0,0],[720,71,0,2,0,494,62,0,0],[960,50,1,2,0,994,64,1,0],[960,73,0,2,0,994,64,0,0],[1440,49,1,0,-9999,-1,-1,1,0],[1440,76,0,2,0,494,118,0,0],[1680,78,0,0,-9999,-1,-1,0,0],[1920,47,1,2,0,950,62,1,0],[1920,79,0,2,0,494,66,0,0],[2160,76,0,0,-9999,-1,-1,0,0],[2400,47,1,2,0,950,63,1,0],[2400,78,0,2,89,904,64,0,0],[2880,47,1,1,0,799,60,1,0],[2880,71,0,2,0,2000,63,0,0]],"shade":"fading:2-5:0","shaded":0,"share":0.599,"tempo":60,"wrong":[[720,49,1],[1440,60,1],[1680,90,0],[2160,60,1],[3360,47,1]]}
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"m22:13-4","figures":{"":[0.629,31]},"key":10,"kind":"reading","notes":[[0,45,1,2,0,994,64,1,0],[0,71,0,1,0,400,68,0,0],[480,49,1,2,0,994,63,1,0],[960,47,1,2,0,994,63,1,0],[960,73,0,2,0,494,63,0,0],[1200,71,0,2,0,494,62,0,0],[1440,50,1,2,0,994,64,1,0],[1440,69,0,2,0,450,61,0,0],[1680,69,0,0,-9999,-1,-1,0,0],[1920,52,1,2,0,994,62,1,0],[1920,69,0,1,-200,150,62,0,0],[2400,54,1,2,0,1994,60,1,0],[2400,73,0,0,-9999,-1,-1,0,0],[3360,52,1,1,0,1900,61,1,0],[3360,74,0,1,0,994,67,0,0],[3840,54,1,1,0,200,68,1,0],[3840,73,0,2,0,2000,61,0,0],[4320,56,1,2,-69,2064,66,1,0],[4800,74,0,2,-69,1064,66,0,0],[5280,57,1,0,-9999,-1,-1,1,0],[5280,71,0,2,0,494,63,0,0],[5520,74,0,2,0,494,68,0,0],[5760,57,1,1,0,200,68,1,0],[5760,78,0,0,-9999,-1,-1,0,0],[6240,56,1,0,-9999,-1,-1,1,0],[6240,80,0,0,-9999,-1,-1,0,0],[6480,81,0,2,0,494,64,0,1],[6720,69,0,2,0,2000,65,0,0],[7200,45,1,2,0,1000,68,1,0]],"shade":"level:2-2:0","shaded":0,"share":0.629,"tempo":60,"wrong":[[969,60,1],[1920,81,0],[5280,45,1],[5289,60,1],[5760,60,1]]}
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"m28:13-4","figures":{"":[0.723,29]},"key":10,"kind":"reading","notes":[[0,47,1,2,0,994,64,1,0],[0,73,0,2,0,994,64,0,0],[480,49,1,2,0,994,62,1,0],[480,74,0,2,0,994,68,0,0],[960,45,1,2,0,994,118,1,0],[960,76,0,2,0,1994,66,0,0],[1440,47,1,2,0,994,63,1,0],[1920,45,1,2,0,1994,63,1,0],[1920,73,0,2,0,1994,64,0,0],[2880,49,1,2,0,994,68,1,0],[2880,74,0,0,-9999,-1,-1,0,0],[3360,52,1,1,0,400,60,1,0],[3360,78,0,2,89,404,64,0,0],[3600,74,0,2,0,494,62,0,0],[3840,54,1,0,-9999,-1,-1,1,0],[3840,76,0,2,0,494,64,0,0],[4080,80,0,2,0,500,63,0,0],[4320,81,0,0,-9999,-1,-1,0,1],[4800,52,1,2,0,994,68,1,0],[5280,54,1,2,0,994,66,1,0],[5280,78,0,2,0,200,60,0,0],[5520,74,0,0,-9999,-1,-1,0,0],[5760,56,1,2,0,1994,64,1,0],[5760,78,0,1,0,3799,61,0,0],[6720,45,1,2,0,-1,61,1,0],[6720,69,0,2,0,2000,64,0,0]],"share":0.724,"tempo":60,"wrong":[[1449,60,1],[3600,52,1],[3840,42,1],[5400,78,0],[5520,60,1]]}
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"m17:13-4","figures":{"":[0.699,25]},"key":16,"kind":"reading","notes":[[0,51,1,1,0,1900,61,1,0],[0,77,0,2,0,494,61,0,0],[240,75,0,2,0,494,60,0,0],[480,54,1,2,0,1994,62,1,0],[480,77,0,2,0,494,62,0,0],[720,75,0,2,0,500,61,0,0],[960,78,0,2,-69,2064,66,0,0],[1440,53,1,2,0,994,66,1,0],[1920,51,1,2,0,950,61,1,0],[1920,80,0,2,0,1994,61,0,1],[2400,51,1,0,-9999,-1,-1,1,0],[2880,53,1,2,0,994,118,1,0],[2880,83,0,2,0,994,63,0,2],[3360,51,1,0,-9999,-1,-1,1,0],[3360,85,0,1,0,1900,61,0,2],[3840,51,1,2,0,1950,66,1,0],[3840,82,0,0,-9999,-1,-1,0,1],[4800,51,1,2,0,1924,64,1,0],[4800,80,0,2,0,1994,68,0,1],[5760,51,1,2,-69,2019,66,1,0],[5760,78,0,1,0,799,60,0,0],[6720,51,1,2,0,2000,64,1,0],[6720,75,0,0,-9999,-1,-1,0,0]],"share":0.699,"tempo":60,"wrong":[[2400,39,1],[2889,60,1],[3840,94,0],[6240,78,0],[6720,87,0]]}
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"m3:9-4","figures":{"":[0.438,16]},"key":16,"kind":"reading","notes":[[0,54,1,2,89,410,64,1,0],[0,77,0,2,89,904,64,0,0],[240,56,1,1,-69,564,66,1,0],[480,53,1,0,-9999,-1,-1,1,0],[480,79,0,0,-9999,-1,-1,0,0],[960,54,1,2,0,994,62,1,0],[960,80,0,0,-9999,-1,-1,0,1],[1440,53,1,0,-9999,-1,-1,1,0],[1440,80,0,2,0,494,63,0,1],[1680,78,0,0,-9999,-1,-1,0,0],[1920,51,1,2,0,1950,60,1,0],[1920,54,1,1,0,799,60,1,0],[1920,58,1,2,0,1994,67,1,0],[2640,75,0,0,-9999,-1,-1,0,0],[2880,51,1,0,-9999,-1,-1,1,0]],"shade":"growing:2-5:0","shaded":0,"share":0.437,"tempo":60,"wrong":[[480,41,1],[480,60,1],[1449,60,1],[1680,60,1],[2400,54,1],[2880,39,1]]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,720]],"ends":[480,480,480,240,480,720,720,1200,1200,1200,960,1200,1440,1440,1920,1920,2160,2160,2640,2400,2640,2880,2880,3360,3120,3360,3600,3600,4080,4080,4080,3840,4080,4320,4320,5040,5040,5040,5040,5760,5760,5760,5760],"exercise":"m38:13-4","figures":{"":[0.667,30],"t.aug:run":[0.441,17]},"key":28,"kind":"reading","metre":[6,8,0],"notes":[[0,51,1,2,0,995,66,1,0],[0,54,1,2,0,950,61,1,0],[0,58,1,2,0,995,64,1,0],[0,62,0,0,-9999,-1,-1,0,0],[240,66,0,1,0,950,61,0,0],[480,54,1,0,-9999,-1,-1,1,0],[480,70,0,2,0,200,60,0,0],[720,56,1,1,0,399,60,1,0],[720,59,1,2,90,904,64,1,0],[720,63,1,0,-9999,-1,-1,1,1],[720,66,0,0,-9999,-1,-1,0,0],[960,63,0,1,0,495,63,0,0],[1200,58,1,0,-9999,-1,-1,1,0],[1200,65,0,2,0,500,118,0,0],[1440,56,1,2,-70,1065,66,1,0],[1680,71,0,2,0,495,61,0,0],[1920,58,1,2,90,404,64,1,0],[1920,78,0,1,0,200,60,0,0],[2160,56,1,2,0,995,68,1,0],[2160,80,0,0,-9999,-1,-1,0,0],[2400,78,0,1,0,950,61,0,0],[2640,53,1,0,-9999,-1,-1,1,0],[2640,77,0,2,0,495,63,0,0],[2880,58,1,2,0,995,62,1,0],[2880,78,0,0,-9999,-1,-1,0,0],[3120,80,0,2,90,404,64,0,0],[3360,61,1,2,0,495,63,1,1],[3360,77,0,2,0,495,118,0,0],[3600,65,1,0,-9999,-1,-1,1,2],[3600,68,1,2,-70,1065,66,1,3],[3600,71,1,2,0,995,66,1,4],[3600,75,0,2,90,404,64,0,0],[3840,73,0,2,0,495,68,0,0],[4080,61,1,0,-9999,-1,-1,1,1],[4080,72,0,1,0,950,61,0,0],[4320,51,1,2,0,1450,63,1,0],[4320,54,1,2,0,1495,63,1,0],[4320,58,1,1,0,2850,61,1,0],[4320,63,0,0,-9999,-1,-1,0,0],[5040,51,1,0,-9999,-1,-1,1,0],[5040,63,0,2,0,1500,64,0,0],[5040,66,0,2,0,1500,64,0,0],[5040,70,0,2,0,1500,62,0,0]],"share":0.585,"tempo":60,"title":"Made for the tests: Piece 38, bars 13 to 16","wrong":[[0,64,1],[480,42,1],[600,70,0],[720,75,0],[720,64,1],[960,56,1],[969,64,1],[1200,46,1],[2040,78,0],[2880,64,1],[3369,64,1],[4320,64,1],[4329,64,1]]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,480]],"ends":[480,240,480,960,720,960,1440,1440,1920,1680,1920,2400,2160,2400,2880,2880,3840,3840],"exercise":"m3:5-4","figures":{"":[0.789,19]},"key":28,"kind":"reading","metre":[2,4,0],"notes":[[0,51,1,0,-9999,-1,-1,1,0],[0,75,0,2,0,450,63,0,0],[240,75,0,2,0,495,64,0,0],[480,53,1,2,0,995,63,1,0],[480,77,0,2,0,495,61,0,0],[720,75,0,2,0,495,118,0,0],[960,54,1,0,-9999,-1,-1,1,0],[960,77,0,0,-9999,-1,-1,0,0],[1440,53,1,2,0,995,65,1,0],[1440,80,0,2,0,495,68,0,0],[1680,82,0,2,0,495,61,0,1],[1920,51,1,2,0,924,118,1,0],[1920,83,0,2,0,200,60,0,1],[2160,80,0,2,0,495,65,0,0],[2400,51,1,2,-70,1020,66,1,0],[2400,82,0,2,0,995,67,0,1],[2880,51,1,2,0,2000,63,1,0],[2880,75,0,2,0,2000,61,0,0]],"shade":"level:5-5:0","shaded":1,"share":0.789,"tempo":60,"title":"Made for the tests: Piece 3, bars 5 to 8","wrong":[[960,42,1],[960,89,0],[2040,83,0]]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,480]],"ends":[480,480,960,1440,1440,1920,1920,2400,2880,3360,3840,3840,4800,4320,4560,4800,5280,5280,5760,5760,6240,6240,6720,6480,6720,7680,7680],"exercise":"m2:1-4","figures":{"":[0.731,28]},"key":7,"kind":"reading","metre":[4,4,0],"notes":[[0,48,1,2,0,1000,64,1,0],[0,60,0,2,0,950,63,0,-1],[480,50,1,0,-9999,-1,-1,1,0],[480,60,0,2,89,1860,64,0,-1],[960,48,1,2,-69,1064,66,1,0],[1440,50,1,2,89,904,64,1,0],[1440,60,0,2,0,994,62,0,-1],[1920,53,1,2,0,994,65,1,0],[1920,62,0,2,0,1994,60,0,0],[2400,57,1,2,0,2000,60,1,0],[2880,60,0,1,0,2994,61,0,-1],[3360,53,1,2,89,904,64,1,0],[3840,55,1,0,-9999,-1,-1,1,0],[3840,62,0,0,-9999,-1,-1,0,0],[4320,60,0,2,0,450,60,0,-1],[4560,60,0,2,0,450,65,0,-1],[4800,59,1,2,0,994,63,1,0],[4800,60,0,2,0,950,61,0,-1],[5280,60,1,0,-9999,-1,-1,1,1],[5280,62,0,2,0,994,64,0,0],[5760,59,1,2,0,994,65,1,0],[5760,64,0,0,-9999,-1,-1,0,0],[6240,57,1,2,0,994,118,1,0],[6240,62,0,2,-69,564,66,0,0],[6480,60,0,2,0,450,61,0,-1],[6720,48,1,0,-9999,-1,-1,1,0],[6720,60,0,2,0,2000,66,0,-1]],"share":0.732,"tempo":60,"title":"Made for the tests: Piece 2, bars 1 to 4","wrong":[[9,61,0],[3840,61,0],[5280,72,0],[6720,61,0]]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,480]],"ends":[960,960,1440,1440,1920,1920,2880,2400,2640,2880,3840,3120,3360,3600,3840,4800,4320,5280,5280,5760,5760,6720,6720,7680,7680],"exercise":"m8:1-4","figures":{"":[0.673,26]},"key":7,"kind":"reading","metre":[4,4,0],"notes":[[0,48,1,2,0,1994,67,1,0],[0,72,0,1,0,2994,61,0,0],[960,52,1,2,0,994,63,1,0],[960,74,0,0,-9999,-1,-1,0,0],[1440,50,1,2,0,994,63,1,0],[1440,72,0,2,0,994,60,0,0],[1920,52,1,1,0,3799,61,1,0],[1920,74,0,1,0,994,67,0,0],[2400,76,0,2,0,494,65,0,0],[2640,74,0,2,0,200,60,0,0],[2880,55,1,2,0,1994,63,1,0],[2880,76,0,0,-9999,-1,-1,0,0],[3120,79,0,0,-9999,-1,-1,0,0],[3360,83,0,1,0,950,61,0,1],[3600,81,0,0,-9999,-1,-1,0,1],[3840,57,1,0,-9999,-1,-1,1,0],[3840,79,0,2,0,994,64,0,0],[4320,83,0,2,0,1994,68,0,1],[4800,55,1,2,0,994,68,1,0],[5280,53,1,2,0,994,63,1,0],[5280,84,0,2,89,904,64,0,2],[5760,55,1,2,0,1994,61,1,0],[5760,81,0,1,0,3799,61,0,1],[6720,48,1,2,0,-1,61,1,0],[6720,72,0,2,0,2000,64,0,0]],"shade":"growing:2-5:0","shaded":0,"share":0.673,"tempo":60,"title":"Made for the tests: Piece 8, bars 1 to 4","wrong":[[1449,61,1],[2760,74,0],[3120,61,1],[3840,45,1]]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,480]],"ends":[960,960,960,960,1440,1440,1440,1440,1680,2640,1920,2160,2400,2880,3360,3840,3840,3840,3720,3840,4800,4320,4560,4800,5040,5120,5280,5280,5760,5640,5760,6720,6240,6560,6720,7680,7680,7680,7680],"exercise":"m17:1-4","figures":{"":[0.75,30],"h.3v2":[0.625,12]},"key":24,"kind":"reading","metre":[4,4,0],"notes":[[0,47,1,2,0,1994,63,1,0],[0,50,1,2,0,1950,63,1,0],[0,54,1,2,0,1994,61,1,0],[0,74,0,2,0,1994,61,0,0],[960,50,1,2,0,994,65,1,0],[960,54,1,2,0,994,68,1,0],[960,57,1,2,0,994,63,1,0],[960,71,0,2,0,950,64,0,0],[1440,52,1,2,0,494,63,1,0],[1440,71,0,2,0,2450,118,0,0],[1680,54,1,2,0,494,65,1,0],[1920,52,1,1,0,200,60,1,0],[2160,54,1,0,-9999,-1,-1,1,0],[2640,71,0,2,0,450,68,0,0],[2880,71,0,2,0,950,64,0,0],[3360,54,1,0,-9999,-1,-1,1,0],[3360,57,1,2,0,994,60,1,0],[3360,61,1,2,0,994,63,1,1],[3360,71,0,2,0,700,65,0,0],[3720,71,0,2,0,244,64,0,0],[3840,70,0,2,0,1994,68,0,0],[4080,50,1,2,0,494,64,1,0],[4320,49,1,2,0,500,66,1,0],[4560,52,1,0,-9999,-1,-1,1,0],[4800,50,1,1,0,950,61,1,0],[4960,76,0,2,0,328,61,0,0],[5040,49,1,2,0,494,63,1,0],[5120,78,0,2,0,328,63,0,0],[5280,47,1,0,-9999,-1,-1,1,0],[5280,79,0,0,-9999,-1,-1,0,0],[5640,79,0,2,0,244,118,0,0],[5760,49,1,2,0,1994,118,1,0],[6120,71,0,1,0,250,65,0,0],[6400,71,0,1,0,66,68,0,0],[6560,73,0,2,0,328,61,0,0],[6720,47,1,1,0,2000,66,1,0],[6720,50,1,1,0,2000,61,1,0],[6720,54,1,1,0,2000,64,1,0],[6720,71,0,1,0,799,60,0,0]],"share":0.714,"tempo":60,"title":"Made for the tests: Piece 17, bars 1 to 4","wrong":[[9,60,1],[2040,52,1],[5129,60,1],[5280,35,1],[7200,71,0]]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,480]],"ends":[240,480,480,960,960,1440,1200,1920,1680,2640,2880,2880,2880,3840,3840],"exercise":"m3:9-4","figures":{"":[0.647,17]},"key":24,"kind":"reading","metre":[2,4,0],"notes":[[0,50,1,2,-69,564,66,1,0],[0,73,0,2,-69,1064,66,0,0],[240,52,1,2,0,99,68,1,0],[480,49,1,1,0,400,60,1,0],[480,75,0,2,89,904,64,0,0],[960,50,1,2,0,994,64,1,0],[960,76,0,2,0,500,64,0,0],[1440,49,1,0,-9999,-1,-1,1,0],[1440,76,0,2,0,500,118,0,0],[1680,74,0,2,89,1904,64,0,0],[1920,47,1,2,0,1950,62,1,0],[1920,50,1,0,-9999,-1,-1,1,0],[1920,54,1,2,0,1994,60,1,0],[2640,71,0,0,-9999,-1,-1,0,0],[2880,47,1,1,0,799,60,1,0]],"shade":"fading:2-5:0","shaded":1,"share":0.647,"tempo":60,"title":"Made for the tests: Piece 3, bars 9 to 12","wrong":[[720,49,1],[1440,60,1],[2640,60,1],[3360,47,1]]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,480]],"ends":[480,960,960,1440,1200,1440,1920,1680,1920,2400,2400,3360,3360,3840,3840,4320,4800,5280,5280,5760,5520,5760,6240,6240,7200,6480,6720,7680,7680],"exercise":"m22:13-4","figures":{"":[0.629,31]},"key":10,"kind":"reading","metre":[4,4,0],"notes":[[0,45,1,2,0,994,64,1,0],[0,71,0,1,0,400,68,0,0],[480,49,1,2,0,994,63,1,0],[960,47,1,2,0,994,63,1,0],[960,73,0,2,0,494,63,0,0],[1200,71,0,2,0,494,62,0,0],[1440,50,1,2,0,994,64,1,0],[1440,69,0,2,0,450,61,0,0],[1680,69,0,0,-9999,-1,-1,0,0],[1920,52,1,2,0,994,62,1,0],[1920,69,0,1,-200,150,62,0,0],[2400,54,1,2,0,1994,60,1,0],[2400,73,0,0,-9999,-1,-1,0,0],[3360,52,1,1,0,1900,61,1,0],[3360,74,0,1,0,994,67,0,0],[3840,54,1,1,0,200,68,1,0],[3840,73,0,2,0,2000,61,0,0],[4320,56,1,2,-69,2064,66,1,0],[4800,74,0,2,-69,1064,66,0,0],[5280,57,1,0,-9999,-1,-1,1,0],[5280,71,0,2,0,494,63,0,0],[5520,74,0,2,0,494,68,0,0],[5760,57,1,1,0,200,68,1,0],[5760,78,0,0,-9999,-1,-1,0,0],[6240,56,1,0,-9999,-1,-1,1,0],[6240,80,0,0,-9999,-1,-1,0,0],[6480,81,0,2,0,494,64,0,1],[6720,69,0,2,0,2000,65,0,0],[7200,45,1,2,0,1000,68,1,0]],"shade":"level:2-2:0","shaded":0,"share":0.629,"tempo":60,"title":"Made for the tests: Piece 22, bars 13 to 16","wrong":[[969,60,1],[1920,81,0],[5280,45,1],[5289,60,1],[5760,60,1]]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,480]],"ends":[480,480,960,960,1440,1920,1920,2880,2880,3360,3360,3840,3600,3840,4800,4080,4320,5280,5280,5760,5520,5760,6720,6720,7680,7680],"exercise":"m28:13-4","figures":{"":[0.723,29]},"key":10,"kind":"reading","metre":[4,4,0],"notes":[[0,47,1,2,0,994,64,1,0],[0,73,0,2,0,994,64,0,0],[480,49,1,2,0,994,62,1,0],[480,74,0,2,0,994,68,0,0],[960,45,1,2,0,994,118,1,0],[960,76,0,2,0,1994,66,0,0],[1440,47,1,2,0,994,63,1,0],[1920,45,1,2,0,1994,63,1,0],[1920,73,0,2,0,1994,64,0,0],[2880,49,1,2,0,994,68,1,0],[2880,74,0,0,-9999,-1,-1,0,0],[3360,52,1,1,0,400,60,1,0],[3360,78,0,2,89,404,64,0,0],[3600,74,0,2,0,494,62,0,0],[3840,54,1,0,-9999,-1,-1,1,0],[3840,76,0,2,0,494,64,0,0],[4080,80,0,2,0,500,63,0,0],[4320,81,0,0,-9999,-1,-1,0,1],[4800,52,1,2,0,994,68,1,0],[5280,54,1,2,0,994,66,1,0],[5280,78,0,2,0,200,60,0,0],[5520,74,0,0,-9999,-1,-1,0,0],[5760,56,1,2,0,1994,64,1,0],[5760,78,0,1,0,3799,61,0,0],[6720,45,1,2,0,-1,61,1,0],[6720,69,0,2,0,2000,64,0,0]],"share":0.724,"tempo":60,"title":"Made for the tests: Piece 28, bars 13 to 16","wrong":[[1449,60,1],[3600,52,1],[3840,42,1],[5400,78,0],[5520,60,1]]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,480]],"ends":[480,240,480,1440,720,960,1920,1920,2400,2880,2880,3360,3360,3840,3840,4800,4800,5760,5760,6720,6720,7680,7680],"exercise":"m17:13-4","figures":{"":[0.699,25]},"key":16,"kind":"reading","metre":[4,4,0],"notes":[[0,51,1,1,0,1900,61,1,0],[0,77,0,2,0,494,61,0,0],[240,75,0,2,0,494,60,0,0],[480,54,1,2,0,1994,62,1,0],[480,77,0,2,0,494,62,0,0],[720,75,0,2,0,500,61,0,0],[960,78,0,2,-69,2064,66,0,0],[1440,53,1,2,0,994,66,1,0],[1920,51,1,2,0,950,61,1,0],[1920,80,0,2,0,1994,61,0,1],[2400,51,1,0,-9999,-1,-1,1,0],[2880,53,1,2,0,994,118,1,0],[2880,83,0,2,0,994,63,0,2],[3360,51,1,0,-9999,-1,-1,1,0],[3360,85,0,1,0,1900,61,0,2],[3840,51,1,2,0,1950,66,1,0],[3840,82,0,0,-9999,-1,-1,0,1],[4800,51,1,2,0,1924,64,1,0],[4800,80,0,2,0,1994,68,0,1],[5760,51,1,2,-69,2019,66,1,0],[5760,78,0,1,0,799,60,0,0],[6720,51,1,2,0,2000,64,1,0],[6720,75,0,0,-9999,-1,-1,0,0]],"share":0.699,"tempo":60,"title":"Made for the tests: Piece 17, bars 13 to 16","wrong":[[2400,39,1],[2889,60,1],[3840,94,0],[6240,78,0],[6720,87,0]]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,480]],"ends":[480,480,480,720,840,960,960,1440,1440,1440,1440,1920,2640,2640,2640,2640,2880,2880,3840,3840,3840,3840],"exercise":"m3:13-4","figures":{"":[0.804,23]},"key":16,"kind":"reading","metre":[2,4,0],"notes":[[0,63,0,1,0,200,68,0,0],[0,66,0,2,0,994,68,0,0],[0,70,0,2,-69,1064,66,0,0],[480,44,1,2,0,494,63,1,0],[480,65,0,2,-69,814,66,0,0],[720,42,1,0,-9999,-1,-1,1,0],[840,63,0,2,0,200,68,0,0],[960,63,0,2,0,950,66,0,0],[960,66,0,2,0,950,61,0,0],[960,70,0,2,0,950,64,0,0],[1200,41,1,2,0,494,118,1,0],[1440,42,1,2,0,994,64,1,0],[1440,63,0,2,0,2494,67,0,0],[1440,66,0,0,-9999,-1,-1,0,0],[1440,70,0,2,0,2494,65,0,0],[1920,41,1,0,-9999,-1,-1,1,0],[2640,39,1,2,0,450,67,1,-1],[2640,66,0,2,0,450,61,0,0],[2880,39,1,2,0,2000,63,1,-1],[2880,63,0,2,-69,2069,66,0,0],[2880,66,0,2,0,2000,66,0,0],[2880,70,0,2,89,1910,64,0,0]],"shade":"growing:2-5:0","shaded":0,"share":0.804,"tempo":60,"title":"Made for the tests: Piece 3, bars 13 to 16","wrong":[[489,60,0],[720,60,0],[1440,78,0],[1920,60,0]]}
 150.00 file /statistics/2026-11-06.json
-  {"keys 7":{"count":54,"points":38},"keys 10":{"count":60,"points":40.5},"keys 12":{"count":41,"points":34.5},"keys 16":{"count":41,"points":24.5},"keys 24":{"count":62,"points":42}}
-kept touch: 0.428
+  {"keys 7":{"count":54,"points":38},"keys 10":{"count":60,"points":40.5},"keys 16":{"count":48,"points":36},"keys 23":{"count":11,"points":8.5},"keys 24":{"count":59,"points":41},"keys 28":{"count":66,"points":42.5}}
+kept touch: -0.404

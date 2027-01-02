@@ -55,8 +55,8 @@
   48 14-17
   72 15.5-16
   72 16-17
-0.00 hand 0: 17 lines ad5d405695e7e24a
-0.00 hand 1: 6 lines 63266bcd753a93b1
+0.00 hand 0: 17 lines ab12a9bfafed7c0b
+0.00 hand 1: 6 lines 42f333083eeb7567
 0.00 bars 2 and 1
   72 0-0.6
   48 0-1.8

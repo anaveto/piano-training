@@ -1,0 +1,395 @@
+0.00 "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, pedal start of 1 at 480
+  0: C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16
+  1: C3:4 C3:8g
+bar 1
+pedal change of 1 at 0
+  0: C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16
+  1: C3:4 s960 C3:8g
+bar 2
+pedal stop of 1 at 0
+  0: C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16
+  1: C3:4 s960 C3:8g
+bar 3
+pedal change of 1 at 0
+  0: C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16
+  1: C3:4 C3:8g
+bar 4
+pedal start of 1 at 1440
+  0: C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16
+  1: C3:4 s960 C3:8g
+bar 5
+pedal change of 1 at 0
+  0: C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16
+  1: C3:4 s960 C3:8g
+bar 6
+pedal stop of 1 at 0
+  0: C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16
+  1: C3:4 C3:8g
+bar 7
+pedal change of 1 at 0
+  0: C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16
+  1: C3:4 s960 C3:8g
+bar 8
+pedal start of 1 at 1440
+  0: C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16
+  1: C3:4 s960 C3:8g
+bar 9
+pedal change of 1 at 0
+  0: C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16
+  1: C3:4 C3:8g
+bar 10
+pedal stop of 1 at 0
+  0: C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16
+  1: C3:4 s960 C3:8g
+bar 11
+pedal change of 1 at 0
+  0: C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16
+  1: C3:4 s960 C3:8g
+bar 12
+pedal stop of 1 at 0, pedal start of 1 at 480
+  0: C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16
+  1: C3:4 C3:8g
+bar 13
+pedal change of 1 at 0
+  0: C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16 C5:16 E5:16 G5:16 E5:16
+  1: C3:4 s960 C3:8g
+0.00 read by an earlier version and mended: nothing that can be named
+0.00 drawn in lines [Range(0..<4), Range(4..<8), Range(8..<12), Range(12..<14)], missing [], 523 lines 7cdf6a42b47bf06f
+0.00 as it is, over its file: the file itself, changed: 337 lines a830e920911722b
+0.00 "Made up" "" by "" "" from "" "", 14 bars, free 3 3 3 3 3 3 3 3 3 3 3 3 3 3
+0.00 notes n0 0 0:0:72, n1 0 0:120:76, n2 0 0:240:79, n3 0 0:360:76, n4 0 0:480:72, n5 0 0:600:76, n6 0 0:720:79, n7 0 0:840:76, n8 0 0:960:72, n9 0 0:1080:76, n10 0 0:1200:79, n11 0 0:1320:76, n12 0 0:1440:72, n13 0 0:1560:76, n14 0 0:1680:79, n15 0 0:1800:76, n16 0 0:0:48, n17 0 0:480:48, n18 1 1:0:72, n19 1 1:120:76, n20 1 1:240:79, n21 1 1:360:76, n22 1 1:480:72, n23 1 1:600:76, n24 1 1:720:79, n25 1 1:840:76, n26 1 1:960:72, n27 1 1:1080:76, n28 1 1:1200:79, n29 1 1:1320:76, n30 1 1:1440:72, n31 1 1:1560:76, n32 1 1:1680:79, n33 1 1:1800:76, n34 1 1:0:48, n35 1 1:1440:48, n36 2 2:0:72, n37 2 2:120:76, n38 2 2:240:79, n39 2 2:360:76, n40 2 2:480:72, n41 2 2:600:76, n42 2 2:720:79, n43 2 2:840:76, n44 2 2:960:72, n45 2 2:1080:76, n46 2 2:1200:79, n47 2 2:1320:76, n48 2 2:1440:72, n49 2 2:1560:76, n50 2 2:1680:79, n51 2 2:1800:76, n52 2 2:0:48, n53 2 2:1440:48, n54 3 3:0:72, n55 3 3:120:76, n56 3 3:240:79, n57 3 3:360:76, n58 3 3:480:72, n59 3 3:600:76, n60 3 3:720:79, n61 3 3:840:76 … 4378 signs, all of them: 9a3952ed9db1b8b3
+0.00 lines at []
+score-partwise[version:4.0]
+work(work-title=Made up)
+part-list(score-part[id:P1](part-name=  ))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=4 key(fifths=0) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  note[id:n0](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n1](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n2](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n3](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n4](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n5](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n6](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n7](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n8](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n9](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n10](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n11](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n12](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n13](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n14](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n15](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  backup(duration=16)
+  note[id:n16](pitch(step=C octave=3) duration=4 voice=5 type=quarter staff=2)
+  forward(duration=0)
+  note[id:n17](grace pitch(step=C octave=3) voice=5 type=eighth staff=2)
+  direction(direction-type(pedal[type:start]) staff=2)
+measure[number:2]
+  direction(direction-type(pedal[line:no type:change]) staff=2)
+  note[id:n18](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n19](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n20](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n21](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n22](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n23](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n24](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n25](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n26](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n27](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n28](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n29](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n30](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n31](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n32](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n33](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  backup(duration=16)
+  note[id:n34](pitch(step=C octave=3) duration=4 voice=5 type=quarter staff=2)
+  forward(duration=8)
+  note[id:n35](grace pitch(step=C octave=3) voice=5 type=eighth staff=2)
+measure[number:3]
+  direction(direction-type(pedal[line:no type:stop]) staff=2)
+  note[id:n36](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n37](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n38](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n39](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n40](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n41](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n42](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n43](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n44](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n45](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n46](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n47](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n48](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n49](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n50](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n51](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  backup(duration=16)
+  note[id:n52](pitch(step=C octave=3) duration=4 voice=5 type=quarter staff=2)
+  forward(duration=8)
+  note[id:n53](grace pitch(step=C octave=3) voice=5 type=eighth staff=2)
+measure[number:4]
+  direction(direction-type(pedal[line:no type:change]) staff=2)
+  note[id:n54](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n55](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n56](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n57](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n58](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n59](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n60](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n61](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n62](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n63](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n64](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n65](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n66](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n67](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n68](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n69](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  backup(duration=16)
+  note[id:n70](pitch(step=C octave=3) duration=4 voice=5 type=quarter staff=2)
+  forward(duration=0)
+  note[id:n71](grace pitch(step=C octave=3) voice=5 type=eighth staff=2)
+measure[number:5]
+  note[id:n72](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n73](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n74](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n75](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n76](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n77](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n78](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n79](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n80](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n81](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n82](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n83](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n84](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n85](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n86](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n87](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  backup(duration=16)
+  note[id:n88](pitch(step=C octave=3) duration=4 voice=5 type=quarter staff=2)
+  forward(duration=8)
+  note[id:n89](grace pitch(step=C octave=3) voice=5 type=eighth staff=2)
+  direction(direction-type(pedal[type:start]) staff=2)
+measure[number:6]
+  direction(direction-type(pedal[line:no type:change]) staff=2)
+  note[id:n90](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n91](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n92](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n93](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n94](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n95](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n96](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n97](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n98](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n99](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n100](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n101](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n102](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n103](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n104](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n105](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  backup(duration=16)
+  note[id:n106](pitch(step=C octave=3) duration=4 voice=5 type=quarter staff=2)
+  forward(duration=8)
+  note[id:n107](grace pitch(step=C octave=3) voice=5 type=eighth staff=2)
+measure[number:7]
+  direction(direction-type(pedal[line:no type:stop]) staff=2)
+  note[id:n108](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n109](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n110](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n111](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n112](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n113](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n114](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n115](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n116](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n117](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n118](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n119](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n120](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n121](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n122](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n123](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  backup(duration=16)
+  note[id:n124](pitch(step=C octave=3) duration=4 voice=5 type=quarter staff=2)
+  forward(duration=0)
+  note[id:n125](grace pitch(step=C octave=3) voice=5 type=eighth staff=2)
+measure[number:8]
+  direction(direction-type(pedal[line:no type:change]) staff=2)
+  note[id:n126](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n127](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n128](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n129](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n130](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n131](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n132](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n133](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n134](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n135](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n136](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n137](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n138](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n139](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n140](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n141](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  backup(duration=16)
+  note[id:n142](pitch(step=C octave=3) duration=4 voice=5 type=quarter staff=2)
+  forward(duration=8)
+  note[id:n143](grace pitch(step=C octave=3) voice=5 type=eighth staff=2)
+measure[number:9]
+  note[id:n144](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n145](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n146](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n147](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n148](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n149](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n150](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n151](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n152](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n153](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n154](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n155](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n156](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n157](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n158](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n159](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  backup(duration=16)
+  note[id:n160](pitch(step=C octave=3) duration=4 voice=5 type=quarter staff=2)
+  forward(duration=8)
+  note[id:n161](grace pitch(step=C octave=3) voice=5 type=eighth staff=2)
+  direction(direction-type(pedal[type:start]) staff=2)
+measure[number:10]
+  direction(direction-type(pedal[line:no type:change]) staff=2)
+  note[id:n162](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n163](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n164](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n165](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n166](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n167](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n168](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n169](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n170](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n171](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n172](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n173](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n174](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n175](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n176](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n177](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  backup(duration=16)
+  note[id:n178](pitch(step=C octave=3) duration=4 voice=5 type=quarter staff=2)
+  forward(duration=0)
+  note[id:n179](grace pitch(step=C octave=3) voice=5 type=eighth staff=2)
+measure[number:11]
+  direction(direction-type(pedal[line:no type:stop]) staff=2)
+  note[id:n180](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n181](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n182](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n183](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n184](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n185](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n186](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n187](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n188](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n189](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n190](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n191](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n192](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n193](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n194](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n195](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  backup(duration=16)
+  note[id:n196](pitch(step=C octave=3) duration=4 voice=5 type=quarter staff=2)
+  forward(duration=8)
+  note[id:n197](grace pitch(step=C octave=3) voice=5 type=eighth staff=2)
+measure[number:12]
+  direction(direction-type(pedal[line:no type:change]) staff=2)
+  note[id:n198](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n199](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n200](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n201](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n202](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n203](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n204](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n205](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n206](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n207](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n208](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n209](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n210](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n211](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n212](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n213](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  backup(duration=16)
+  note[id:n214](pitch(step=C octave=3) duration=4 voice=5 type=quarter staff=2)
+  forward(duration=8)
+  note[id:n215](grace pitch(step=C octave=3) voice=5 type=eighth staff=2)
+measure[number:13]
+  direction(direction-type(pedal[type:stop]) offset=2 staff=2)
+  note[id:n216](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n217](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n218](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n219](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n220](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n221](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n222](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n223](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n224](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n225](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n226](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n227](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n228](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n229](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n230](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n231](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  backup(duration=16)
+  note[id:n232](pitch(step=C octave=3) duration=4 voice=5 type=quarter staff=2)
+  forward(duration=0)
+  note[id:n233](grace pitch(step=C octave=3) voice=5 type=eighth staff=2)
+  direction(direction-type(pedal[type:start]) staff=2)
+measure[number:14]
+  direction(direction-type(pedal[line:no type:change]) staff=2)
+  note[id:n234](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n235](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n236](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n237](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n238](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n239](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n240](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n241](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n242](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n243](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n244](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n245](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n246](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n247](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n248](pitch(step=G octave=5) duration=1 voice=1 type=16th staff=1)
+  note[id:n249](pitch(step=E octave=5) duration=1 voice=1 type=16th staff=1)
+  backup(duration=16)
+  note[id:n250](pitch(step=C octave=3) duration=4 voice=5 type=quarter staff=2)
+  forward(duration=8)
+  note[id:n251](grace pitch(step=C octave=3) voice=5 type=eighth staff=2)
+0.00 lines at [1, 2, 5]
+322 lines dbf79df64cefcfa0
+0.00 lines at [0, 3, 99]
+322 lines ead3012e0a143dc
+0.00 with fingers of one's own:   note[id:n0](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1 notations(technical(fingering[placement:above]=5)))
+  note[id:n126](pitch(step=C octave=5) duration=1 voice=1 type=16th staff=1 notations(technical(fingering[placement:above]=1-2)))
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["3"]
+page 0: line 0 at 31.4, line 1 at 31.2, line 2 at 30.9, line 3 at 30.7, line 4 at 30.4
+line 0: 2 bars ["102.7", "182"], scale 1, staves ["4.9", "27.5"], from 2.6 to 31.6, right 182.1, 36 notes, touching []
+  146 lines bdbd7859744acb35
+line 1: 3 bars ["64.9", "123.5", "182"], scale 1, staves ["40.5", "63.2"], from 36.2 to 67.2, right 182.1, 54 notes, touching []
+  208 lines 406f985cacff98be
+line 2: 3 bars ["64.9", "123.5", "182"], scale 1, staves ["76.1", "98.8"], from 71.8 to 102.9, right 182.1, 54 notes, touching []
+  208 lines c1f3eb3f89f8dfb6
+line 3: 3 bars ["64.9", "123.5", "182"], scale 1, staves ["111.8", "134.5"], from 107.5 to 138.5, right 182.1, 54 notes, touching []
+  209 lines a4b17d38f0d6b45e
+line 4: 3 bars ["64.9", "123.5", "182"], scale 1, staves ["147.4", "170.1"], from 142.4 to 174.2, right 182.1, 54 notes, touching []
+  209 lines aea6ab805044529c

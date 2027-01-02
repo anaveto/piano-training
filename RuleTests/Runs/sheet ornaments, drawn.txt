@@ -10,7 +10,7 @@ note 5: 960+960:59 1.5 ornament above [60] below [57, 58] ending
 note 6: 1920+480:79 0.1 ornament above [81] below [77, 78] below
 note 7: 2400+480:81 0.1 ornament above [82, 83] below [79, 80] above
 note 8: 2880+480:83 0.1 ornament above [84] below [81, 82] below
-note 9: 3360+480:84 0.1 ornament above [] below [81, 83] free
+note 9: 3360+480:84 0.1 ornament above [] below [81, 82, 83] free
 note 10: 1920+480:48 1.5 ornament above [50] below [46, 47] ending
 note 11: 2400+480:55 1.5 ornament above [57] below [53, 54] above
 note 12: 2880+960:60 1.5 ornament above [] below [58, 59] free
@@ -20,7 +20,7 @@ note 15: 4800+480:74 0.1 ornament above [75] below [73] above
 note 16: 5280+480:76 0.1 ornament above [79] below [74, 75] above
 note 17: 3840+1920:55 1.5 ornament above [57] below [53, 54] ending
 note 18: 5760+480:78 0.1 plain
-note 19: 6240+960:79 0.1 ornament last 6720 above [81] below [78] ending
+note 19: 6240+960:79 0.1 ornament last 6720 above [81] below [77, 78] ending
 note 20: 6240+0:79 0.1 plain
 note 21: 7200+480:81 0.1 ornament above [82] below [79, 80] free
 note 22: 5760+1920:55 1.5 ornament above [57] below [53, 54] ending
@@ -79,7 +79,7 @@ columns 0:10.3 480:17.2 960:24.1 1440:31 1920:39.7 2400:46.6 2880:53.5 3360:60.4
 21: e0a4@123.1,4.4 |123.1,4.6-,7.9*18
 22: e0a2@102.4,15.9
 line 1
-from 7680 to 15360, 23.2 high, staves 6.3 16.3, edges 35.9 37.8 66 96.1 129.9
+from 7680 to 15360, 23.2 high, staves 6.3 16.3, edges 35.9 66 96.1 129.9
 columns 7680:7.7 8160:14.7 8640:21.8 9120:28.8 9600:37.8 10080:44.8 10560:51.9 11040:58.9 11520:67.9 12000:74.9 12480:82 12960:89.1 13440:98 13680:102.6 13800:105.7 13920:108.8 14400:115.8 14880:122.9 15360:130
 -35: |44.9,6.9-,11.3*18
 -33: |37.8,5.9-,11.3*18
@@ -119,24 +119,24 @@ line 1: 1920 to 3840, 22.4 high, staves 5.4 15.4, 19 signs, 26 strokes, 2 curves
 line 2: 3840 to 5760, 21.1 high, staves 4.1 14.1, 18 signs, 18 strokes, 2 curves, 0 words, 8 lines 8fc7f1b0aee0d7a
 line 3: 5760 to 7680, 22.2 high, staves 5.2 15.2, 13 signs, 19 strokes, 3 curves, 0 words, 8 lines 991d889ceadd64ec
 line 4: 7680 to 9600, 20 high, staves 3 13, 124 signs, 20 strokes, 2 curves, 0 words, 9 lines b2b060c8e497b88a
-line 5: 9600 to 11520, 23.2 high, staves 6.3 16.3, 44 signs, 19 strokes, 2 curves, 2 words, 15 lines 9d1b01126eb221fe
+line 5: 9600 to 11520, 23.2 high, staves 6.3 16.3, 44 signs, 19 strokes, 2 curves, 2 words, 15 lines 3a4a1295b7e2e7eb
 line 6: 11520 to 13440, 20.3 high, staves 3.4 13.4, 12 signs, 22 strokes, 2 curves, 0 words, 8 lines 69daf3826e870b0f
 line 7: 13440 to 15360, 20.4 high, staves 3.5 13.5, 20 signs, 21 strokes, 4 curves, 0 words, 11 lines 7c55a2adce694f5b
-notes 50 lines 83ec8304ebaba2cf, spots 50 lines 99395a25f56b67e6
+notes 50 lines 38c04925a16ccc13, spots 50 lines 99395a25f56b67e6
 0.00 2 bars at the most: lines [Range(0..<2), Range(2..<3), Range(3..<5), Range(5..<7), Range(7..<8)], missing []
 line 0: 0 to 3840, 22.4 high, staves 5.4 15.4, 36 signs, 36 strokes, 2 curves, 0 words, 16 lines 450c064f3bf99f28
 line 1: 3840 to 5760, 21.1 high, staves 4.1 14.1, 18 signs, 18 strokes, 2 curves, 0 words, 8 lines dbc8a7b35c141dcf
 line 2: 5760 to 9600, 22.2 high, staves 5.2 15.2, 76 signs, 28 strokes, 3 curves, 0 words, 14 lines 493e325e1565f521
-line 3: 9600 to 13440, 23.2 high, staves 6.3 16.3, 38 signs, 30 strokes, 2 curves, 2 words, 20 lines 34ab376f0d720492
+line 3: 9600 to 13440, 23.2 high, staves 6.3 16.3, 38 signs, 30 strokes, 2 curves, 2 words, 20 lines 709ea9c8bfa0bc76
 line 4: 13440 to 15360, 20.4 high, staves 3.5 13.5, 20 signs, 21 strokes, 4 curves, 0 words, 11 lines 3042295c5ac6f010
-notes 50 lines 83ec8304ebaba2cf, spots 50 lines 99395a25f56b67e6
+notes 50 lines 38c04925a16ccc13, spots 50 lines 99395a25f56b67e6
 0.00 3 bars at the most, tolerant, with empty voices: lines [Range(0..<1), Range(1..<3), Range(3..<5), Range(5..<8)], missing []
 line 0: 0 to 1920, 20 high, staves 3 13, 21 signs, 21 strokes, 2 curves, 0 words, 9 lines 8a51ea533d107fa1
 line 1: 1920 to 5760, 22.4 high, staves 5.4 15.4, 33 signs, 33 strokes, 2 curves, 0 words, 15 lines 3a08f17a876f7b58
 line 2: 5760 to 9600, 22.2 high, staves 5.2 15.2, 76 signs, 28 strokes, 3 curves, 0 words, 14 lines 493e325e1565f521
-line 3: 9600 to 15360, 23.2 high, staves 6.3 16.3, 49 signs, 40 strokes, 4 curves, 2 words, 28 lines deff0420fcb2b814
-notes 50 lines 83ec8304ebaba2cf, spots 50 lines 99395a25f56b67e6
+line 3: 9600 to 15360, 23.2 high, staves 6.3 16.3, 49 signs, 40 strokes, 4 curves, 2 words, 28 lines 361a0c2fb8528b25
+notes 50 lines 38c04925a16ccc13, spots 50 lines 99395a25f56b67e6
 0.00 8 bars at the most, tolerant, flowing: lines [Range(0..<7), Range(7..<8)], missing []
-line 0: 0 to 13440, 23.2 high, staves 6.3 16.3, 138 signs, 79 strokes, 3 curves, 2 words, 49 lines 4581d3fff612bd9f
+line 0: 0 to 13440, 23.2 high, staves 6.3 16.3, 138 signs, 79 strokes, 3 curves, 2 words, 49 lines c958f9f2f1769d72
 line 1: 13440 to 15360, 20.4 high, staves 3.5 13.5, 20 signs, 21 strokes, 4 curves, 0 words, 11 lines bfee1cc260252562
-notes 50 lines 83ec8304ebaba2cf, spots 50 lines 99395a25f56b67e6
+notes 50 lines 38c04925a16ccc13, spots 50 lines 99395a25f56b67e6

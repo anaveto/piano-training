@@ -1,10 +1,10 @@
     log 1000.000 keys starts
     log 1000.000 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1000.000 exercise 6-1 in C♯ at 1006.5 from 0
+    log 1000.000 exercise 6-5 in B♭m at 1006.5 from 0
 0.00 what to do, number 1: Sight reading | Play what is written, in time. Keep going if you make mistakes.
-  On the page: Music you have not seen before, so hard that you get 80 to 90% right. The easiest pieces are for one hand that stays in place: a finger for each of five notes. The upright bar shows where the music is.
+  On the page: Music you have not seen before, so hard that you get 80 to 90% right. The easiest pieces are for one hand that stays in place: a finger for each of three to five notes. The upright bar shows where the music is.
   What the app plays: Only the metronome.
-  What counts: The right keys, on the beat, held as long as written. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  What counts: The right keys, on the beat, held as long as written. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound. Which hand plays a key cannot be checked.
   How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
   What helps: While it counts, look at signature, metre and the hardest bar. Keep your eyes ahead of your hands.
 0.00 playing, exercise 0, row 0 · 0 of 0
@@ -13,755 +13,759 @@
 4.50 playing, exercise 0, row 0 · count 2 · 0 of 0
 5.50 playing, exercise 0, row 0 · count 1 · 0 of 0
     log 1006.500 hit 49 0 ms at 0 staff 1, green, 100 ms allowed
-    log 1006.500 hit 61 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1006.500 hit 72 0 ms at 0 staff 0, green, 100 ms allowed
 6.50 playing, exercise 0, row 0 · hidden to 1920 · 0 of 0
-    log 1006.952 released 49 after 450 of 500 ms, 100 asked at 0
-    log 1007.000 hit 49 0 ms at 240 staff 1, green, 100 ms allowed
-    log 1007.452 released 49 after 450 of 500 ms, 100 asked at 240
-    log 1007.500 hit 49 0 ms at 480 staff 1, green, 100 ms allowed
-    log 1008.452 released 61 after 1950 of 2000 ms, 1200 asked at 0
-    log 1008.500 hit 61 0 ms at 960 staff 0, green, 100 ms allowed
-    log 1009.452 released 49 after 1950 of 2000 ms, 1200 asked at 480
-    log 1009.500 hit 49 0 ms at 1440 staff 1, green, 100 ms allowed
-    log 1009.952 released 49 after 450 of 500 ms, 100 asked at 1440
-    log 1010.000 released 61 after 1495 of 1500 ms, 900 asked at 960
-    log 1010.000 hit 49 0 ms at 1680 staff 1, green, 100 ms allowed
-    log 1010.500 released 49 after 495 of 500 ms, 100 asked at 1680
-    log 1010.500 hit 51 0 ms at 1920 staff 1, green, 100 ms allowed
-    log 1010.500 hit 54 0 ms at 1920 staff 1, green, 100 ms allowed
-    log 1010.500 hit 58 0 ms at 1920 staff 1, green, 100 ms allowed
-    log 1010.500 hit 61 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1007.000 released 49 after 495 of 500 ms, 100 asked at 0
+    log 1007.000 hit 48 0 ms at 240 staff 1, green, 100 ms allowed
+    log 1007.500 released 48 after 495 of 500 ms, 100 asked at 240
+    log 1007.500 hit 46 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1007.952 released 46 after 450 of 500 ms, 100 asked at 480
+    log 1008.000 released 72 after 1495 of 1500 ms, 900 asked at 0
+    log 1008.000 hit 46 0 ms at 720 staff 1, green, 100 ms allowed
+    log 1008.000 hit 73 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1008.452 released 46 after 450 of 500 ms, 100 asked at 720
+    log 1008.500 released 73 after 495 of 500 ms, 300 asked at 720
+    log 1008.500 hit 46 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1008.500 hit 75 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1009.000 released 46 after 495 of 500 ms, 100 asked at 960
+    log 1009.000 hit 48 0 ms at 1200 staff 1, green, 100 ms allowed
+    log 1009.500 released 48 after 495 of 500 ms, 100 asked at 1200
+    log 1009.500 hit 46 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1009.952 released 46 after 450 of 500 ms, 100 asked at 1440
+    log 1010.000 hit 46 0 ms at 1680 staff 1, green, 100 ms allowed
+    log 1010.500 released 75 after 1995 of 2000 ms, 1200 asked at 960
+    log 1010.500 released 46 after 495 of 500 ms, 100 asked at 1680
+    log 1010.500 hit 48 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1010.500 hit 77 0 ms at 1920 staff 0, green, 100 ms allowed
 10.50 playing, exercise 0, row 0 · hidden to 3840 · share 1000 · 0 of 0
-    log 1011.452 released 54 after 950 of 1000 ms, 575 asked at 1920
-    log 1011.500 released 51 after 995 of 1000 ms, 575 asked at 1920
-    log 1011.500 released 58 after 995 of 1000 ms, 575 asked at 1920
-    log 1011.500 hit 54 0 ms at 2400 staff 1, green, 100 ms allowed
-    log 1012.000 released 61 after 1495 of 1500 ms, 900 asked at 1920
-    log 1012.000 released 54 after 495 of 500 ms, 100 asked at 2400
-    log 1012.000 hit 58 0 ms at 2640 staff 1, green, 100 ms allowed
-    log 1012.000 hit 65 0 ms at 2640 staff 0, green, 100 ms allowed
-    log 1012.500 released 58 after 495 of 500 ms, 100 asked at 2640
-    log 1012.500 released 65 after 495 of 500 ms, 100 asked at 2640
-    log 1012.500 hit 56 0 ms at 2880 staff 1, green, 100 ms allowed
-    log 1012.500 hit 61 0 ms at 2880 staff 0, green, 100 ms allowed
-    log 1013.000 released 56 after 495 of 500 ms, 100 asked at 2880
-    log 1013.000 hit 60 0 ms at 3120 staff 1, green, 100 ms allowed
-    log 1013.500 released 60 after 495 of 500 ms, 100 asked at 3120
-    log 1013.500 hit 58 0 ms at 3360 staff 1, green, 100 ms allowed
-    log 1014.000 released 61 after 1495 of 1500 ms, 900 asked at 2880
-    log 1014.000 hit 63 0 ms at 3600 staff 0, green, 100 ms allowed
-    log 1014.500 released 58 after 995 of 1000 ms, 600 asked at 3360
-    log 1014.500 released 63 after 495 of 500 ms, 100 asked at 3600
-    log 1014.500 hit 60 0 ms at 3840 staff 1, green, 100 ms allowed
-    log 1014.500 hit 61 0 ms at 3840 staff 0, green, 100 ms allowed
-14.50 playing, exercise 0, row 0 · hidden to 5760 · share 1000 · 0 of 0
-    log 1014.952 released 61 after 450 of 500 ms, 0 asked at 3840
-    log 1015.000 released 60 after 495 of 500 ms, 100 asked at 3840
-    log 1015.000 hit 61 0 ms at 4080 staff 1, green, 100 ms allowed
-    log 1015.452 released 61 after 450 of 500 ms, 100 asked at 4080
-    log 1015.500 hit 61 0 ms at 4320 staff 1, green, 100 ms allowed
-    log 1015.952 released 61 after 450 of 500 ms, 100 asked at 4320
-    log 1016.000 hit 61 0 ms at 4560 staff 1, green, 100 ms allowed
-    log 1016.452 released 61 after 450 of 500 ms, 100 asked at 4560
-    log 1016.500 hit 61 0 ms at 4800 staff 1, green, 100 ms allowed
-    log 1016.500 hit 65 0 ms at 4800 staff 0, green, 100 ms allowed
-    log 1016.500 hit 68 0 ms at 4800 staff 1, green, 100 ms allowed
-    log 1017.500 released 61 after 995 of 1000 ms, 575 asked at 4800
-    log 1017.500 released 68 after 995 of 1000 ms, 575 asked at 4800
+    log 1012.500 released 48 after 1995 of 2000 ms, 1200 asked at 1920
+    log 1012.500 released 77 after 1995 of 2000 ms, 1200 asked at 1920
+    log 1012.500 hit 46 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1012.500 hit 75 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1013.252 held too long 75 at 2880 staff 0, 750 ms allowed
+    log 1013.500 released 75 after 995 of 1000 ms, 0 asked at 2880
+    log 1013.500 hit 76 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1014.000 released 76 after 495 of 500 ms, 100 asked at 3360
+    log 1014.000 hit 73 0 ms at 3600 staff 0, green, 100 ms allowed
+    log 1014.500 released 46 after 1995 of 2000 ms, 1200 asked at 2880
+    log 1014.500 released 73 after 495 of 500 ms, 100 asked at 3600
+    log 1014.500 hit 48 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1014.500 hit 51 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1014.500 hit 54 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1014.500 hit 71 0 ms at 3840 staff 0, green, 100 ms allowed
+14.50 playing, exercise 0, row 0 · hidden to 5760 · share 971 · 0 of 0
+    log 1016.452 released 51 after 1950 of 2000 ms, 1200 asked at 3840
+    log 1016.500 released 48 after 1995 of 2000 ms, 1200 asked at 3840
+    log 1016.500 released 54 after 1995 of 2000 ms, 1200 asked at 3840
+    log 1016.500 released 71 after 1995 of 2000 ms, 1200 asked at 3840
+    log 1016.500 hit 51 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1016.500 hit 70 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1017.000 released 51 after 495 of 500 ms, 100 asked at 4800
+    log 1017.000 hit 53 0 ms at 5040 staff 1, green, 100 ms allowed
+    log 1017.500 released 53 after 495 of 500 ms, 100 asked at 5040
+    log 1017.500 hit 54 0 ms at 5280 staff 1, green, 100 ms allowed
     log 1017.500 hit 58 0 ms at 5280 staff 1, green, 100 ms allowed
-    log 1018.000 released 58 after 495 of 500 ms, 100 asked at 5280
-    log 1018.000 hit 56 0 ms at 5520 staff 1, green, 100 ms allowed
-    log 1018.500 released 65 after 1995 of 2000 ms, 1200 asked at 4800
-    log 1018.500 released 56 after 495 of 500 ms, 100 asked at 5520
-    log 1018.500 hit 58 0 ms at 5760 staff 1, green, 100 ms allowed
-    log 1018.500 hit 63 0 ms at 5760 staff 0, green, 100 ms allowed
-18.50 playing, exercise 0, row 0 · hidden to 7680 · share 1000 · 0 of 0
-    log 1018.876 held too long 58 at 5760 staff 1, 375 ms allowed
-    log 1019.000 released 58 after 495 of 500 ms, 0 asked at 5760
-    log 1019.000 hit 56 0 ms at 6000 staff 1, green, 100 ms allowed
-    log 1019.500 released 63 after 995 of 1000 ms, 575 asked at 5760
-    log 1019.500 released 56 after 495 of 500 ms, 100 asked at 6000
-    log 1019.500 hit 58 0 ms at 6240 staff 1, green, 100 ms allowed
-    log 1020.000 released 58 after 495 of 500 ms, 100 asked at 6240
-    log 1020.000 hit 60 0 ms at 6480 staff 1, green, 100 ms allowed
-    log 1020.500 released 60 after 495 of 500 ms, 100 asked at 6480
-    log 1020.500 hit 49 0 ms at 6720 staff 1, green, 100 ms allowed
-    log 1020.500 hit 61 0 ms at 6720 staff 0, green, 100 ms allowed
-    log 1022.500 judged 6-1: 35 green, 1 yellow, 0 red of 36, 0 other keys; timing within 100 ms; clean; yellow at 5760 staff 1: A♯ long for staccato, held 495 ms where up to 375 ms is green
-    log 1022.500 exercise 6-1 in C♯ right 0.986 staves [1.0, 0.980] tempo 60
-    log 1022.500 new music 6-1, try 1 with the beat: 99 of 100; the next one comes
-    log 1022.500 report 99% right · bar 4 of 4: A♯ long for staccato, held 495 ms where up to 375 ms is green
-    log 1022.500 course C♯, level 3.4 to read (the book's grade 6) right: waiting 0; learning ["C, level 1.0 to read (the book\'s grade 2)", "Am, level 1.0 to read (the book\'s grade 2)"] known 0
-    log 1022.500 exercise 6-2 in C♯ at 1026.5 from 0
+    log 1017.500 hit 61 0 ms at 5280 staff 1, green, 100 ms allowed
+    log 1018.500 released 70 after 1995 of 2000 ms, 1200 asked at 4800
+    log 1018.500 released 54 after 995 of 1000 ms, 575 asked at 5280
+    log 1018.500 released 58 after 995 of 1000 ms, 575 asked at 5280
+    log 1018.500 released 61 after 995 of 1000 ms, 575 asked at 5280
+    log 1018.500 hit 51 0 ms at 5760 staff 1, green, 100 ms allowed
+    log 1018.500 hit 74 0 ms at 5760 staff 0, green, 100 ms allowed
+18.50 playing, exercise 0, row 0 · hidden to 7680 · share 981 · 0 of 0
+    log 1019.000 released 51 after 495 of 500 ms, 100 asked at 5760
+    log 1019.000 released 74 after 495 of 500 ms, 100 asked at 5760
+    log 1019.000 hit 53 0 ms at 6000 staff 1, green, 100 ms allowed
+    log 1019.000 hit 77 0 ms at 6000 staff 0, green, 100 ms allowed
+    log 1019.500 released 53 after 495 of 500 ms, 100 asked at 6000
+    log 1019.500 released 77 after 495 of 500 ms, 100 asked at 6000
+    log 1019.500 hit 54 0 ms at 6240 staff 1, green, 100 ms allowed
+    log 1019.500 hit 73 0 ms at 6240 staff 0, green, 100 ms allowed
+    log 1020.000 released 54 after 495 of 500 ms, 100 asked at 6240
+    log 1020.000 released 73 after 495 of 500 ms, 100 asked at 6240
+    log 1020.000 hit 56 0 ms at 6480 staff 1, green, 100 ms allowed
+    log 1020.500 released 56 after 495 of 500 ms, 100 asked at 6480
+    log 1020.500 hit 46 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1020.500 hit 70 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1022.500 judged 6-5: 35 green, 1 yellow, 0 red of 36, 0 other keys; timing within 100 ms; clean; yellow at 2880 staff 0: E♭ long for staccato, held 1 s where up to 0.75 s is green
+    log 1022.500 exercise 6-5 in B♭m right 0.986 staves [0.961, 1.0] tempo 60
+    log 1022.500 new music 6-5, try 1 with the beat: 99 of 100; the next one comes
+    log 1022.500 report 99% right · bar 2 of 4: E♭ long for staccato, held 1 s where up to 0.75 s is green
+    log 1022.500 course B♭m, level 3.4 to read (the book's grade 6) right: waiting 0; learning ["C, level 1.0 to read (the book\'s grade 2)", "Am, level 1.0 to read (the book\'s grade 2)"] known 0
+    log 1022.500 exercise 6-6 in B♭m at 1026.5 from 0
     log 1022.500 line 2 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1022.500 2 beats counted before 6-2, 0 silent, 2 to look: it came late; set are 1 at 60 for the same key
-    log 1022.500 released 49 after 2000 of 2000 ms, 1200 asked at 6720
-    log 1022.500 released 61 after 2000 of 2000 ms, 1200 asked at 6720
-22.50 playing, exercise 1, row 1 · share 1000 · 0 of 0 · says 99% right · bar 4 of 4: A♯ long for staccato, held 495 ms where up to 375 ms is green
-22.50 playing, exercise 1, row 1 · share 986 · 0 of 0 · says 99% right · bar 4 of 4: A♯ long for staccato, held 495 ms where up to 375 ms is green
-24.50 playing, exercise 1, row 1 · count 2 · share 986 · 0 of 0 · says 99% right · bar 4 of 4: A♯ long for staccato, held 495 ms where up to 375 ms is green
-25.50 playing, exercise 1, row 1 · count 1 · share 986 · 0 of 0 · says 99% right · bar 4 of 4: A♯ long for staccato, held 495 ms where up to 375 ms is green
-    log 1026.500 hit 68 0 ms at 0 staff 0, green, 100 ms allowed
-26.50 playing, exercise 1, row 1 · hidden to 480 · share 986 · 0 of 0 · says 99% right · bar 4 of 4: A♯ long for staccato, held 495 ms where up to 375 ms is green
-    log 1027.500 released 68 after 994 of 1000 ms, 575 asked at 0
+    log 1022.500 2 beats counted before 6-6, 0 silent, 2 to look: it came late; set are 1 at 60 for the same key
+    log 1022.500 released 46 after 2000 of 2000 ms, 1200 asked at 6720
+    log 1022.500 released 70 after 2000 of 2000 ms, 1200 asked at 6720
+22.50 playing, exercise 1, row 1 · share 981 · 0 of 0 · says 99% right · bar 2 of 4: E♭ long for staccato, held 1 s where up to 0.75 s is green
+22.50 playing, exercise 1, row 1 · share 986 · 0 of 0 · says 99% right · bar 2 of 4: E♭ long for staccato, held 1 s where up to 0.75 s is green
+24.50 playing, exercise 1, row 1 · count 2 · share 986 · 0 of 0 · says 99% right · bar 2 of 4: E♭ long for staccato, held 1 s where up to 0.75 s is green
+25.50 playing, exercise 1, row 1 · count 1 · share 986 · 0 of 0 · says 99% right · bar 2 of 4: E♭ long for staccato, held 1 s where up to 0.75 s is green
+    log 1026.500 hit 46 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1026.500 hit 70 0 ms at 0 staff 0, green, 100 ms allowed
+26.50 playing, exercise 1, row 1 · hidden to 1440 · share 986 · 0 of 0 · says 99% right · bar 2 of 4: E♭ long for staccato, held 1 s where up to 0.75 s is green
+    log 1027.000 released 46 after 494 of 500 ms, 100 asked at 0
+    log 1027.000 released 70 after 494 of 500 ms, 100 asked at 0
+    log 1027.000 hit 49 0 ms at 240 staff 1, green, 100 ms allowed
+    log 1027.000 hit 72 0 ms at 240 staff 0, green, 100 ms allowed
+    log 1027.500 released 49 after 494 of 500 ms, 100 asked at 240
+    log 1027.500 released 72 after 494 of 500 ms, 100 asked at 240
     log 1027.500 hit 53 0 ms at 480 staff 1, green, 100 ms allowed
-27.50 playing, exercise 1, row 1 · hidden to 2400 · share 986 · 0 of 0 · says 99% right · bar 4 of 4: A♯ long for staccato, held 495 ms where up to 375 ms is green
-    log 1028.000 released 53 after 494 of 500 ms, 100 asked at 480
-    log 1028.000 hit 51 0 ms at 720 staff 1, green, 100 ms allowed
-    log 1028.500 hit 49 0 ms at 960 staff 1, green, 100 ms allowed
-    log 1028.500 hit 53 0 ms at 960 staff 1, green, 100 ms allowed
-    log 1028.500 hit 56 0 ms at 960 staff 1, green, 100 ms allowed
-    log 1028.652 held too long 51 at 720 staff 1, 650 ms allowed
-    log 1028.952 released 51 after 950 of 500 ms, 100 asked at 720
-    log 1029.004 hit 63 0 ms at 1200 staff 0, green, 100 ms allowed
-    log 1029.504 hit 65 0 ms at 1440 staff 0, green, 100 ms allowed
-    log 1029.652 held too long 63 at 1200 staff 0, 650 ms allowed
-    log 1029.952 released 63 after 950 of 500 ms, 100 asked at 1200
-    log 1030.004 released 65 after 494 of 500 ms, 100 asked at 1440
-    log 1030.004 hit 63 0 ms at 1680 staff 0, green, 100 ms allowed
-    log 1030.452 released 49 after 1950 of 2000 ms, 1200 asked at 960
-    log 1030.504 released 53 after 1994 of 2000 ms, 1200 asked at 960
-    log 1030.504 released 56 after 1994 of 2000 ms, 1200 asked at 960
-    log 1030.504 released 63 after 494 of 500 ms, 100 asked at 1680
-    log 1030.504 hit 49 0 ms at 1920 staff 1, green, 100 ms allowed
-    log 1030.504 hit 65 0 ms at 1920 staff 0, green, 100 ms allowed
-    log 1031.004 released 49 after 494 of 500 ms, 100 asked at 1920
-    log 1031.004 hit 53 0 ms at 2160 staff 1, green, 100 ms allowed
-    log 1031.504 released 65 after 994 of 1000 ms, 575 asked at 1920
-    log 1031.504 released 53 after 494 of 500 ms, 100 asked at 2160
-    log 1031.504 hit 66 0 ms at 2400 staff 0, green, 100 ms allowed
-31.50 playing, exercise 1, row 1 · hidden to 4320 · share 969 · 0 of 0 · says 99% right · bar 4 of 4: A♯ long for staccato, held 495 ms where up to 375 ms is green
-    log 1031.592 hit 51 89 ms at 2400 staff 1, green, 100 ms allowed
-    log 1032.504 released 51 after 904 of 1000 ms, 575 asked at 2400
-    log 1032.504 hit 53 0 ms at 2880 staff 1, green, 100 ms allowed
-    log 1032.504 hit 56 0 ms at 2880 staff 1, green, 100 ms allowed
-    log 1032.504 hit 60 0 ms at 2880 staff 1, green, 100 ms allowed
-    log 1033.004 released 66 after 1494 of 1500 ms, 900 asked at 2400
-    log 1033.004 hit 65 0 ms at 3120 staff 0, green, 100 ms allowed
-    log 1033.504 released 65 after 494 of 500 ms, 100 asked at 3120
-    log 1033.504 hit 66 0 ms at 3360 staff 0, green, 100 ms allowed
-    log 1034.504 released 53 after 1994 of 2000 ms, 1200 asked at 2880
-    log 1034.504 released 56 after 1994 of 2000 ms, 1200 asked at 2880
-    log 1034.504 released 60 after 1994 of 2000 ms, 1200 asked at 2880
-    log 1034.504 wrong 39 at 3840; the nearest open note is 51 at 3840 staff 1, 0 ms
-    log 1034.504 hit 54 0 ms at 3840 staff 1, green, 100 ms allowed
-    log 1034.504 hit 58 0 ms at 3840 staff 1, green, 100 ms allowed
-    log 1034.804 missed 51 at 3840 staff 1, waited 300 ms
-    log 1035.004 released 66 after 1494 of 1500 ms, 900 asked at 3360
-    log 1035.004 hit 68 0 ms at 4080 staff 0, green, 100 ms allowed
-    log 1035.504 released 54 after 994 of 1000 ms, 575 asked at 3840
-    log 1035.504 released 58 after 994 of 1000 ms, 575 asked at 3840
-    log 1035.504 released 68 after 494 of 500 ms, 100 asked at 4080
-    log 1035.504 hit 53 0 ms at 4320 staff 1, green, 100 ms allowed
-    log 1035.504 hit 70 0 ms at 4320 staff 0, green, 100 ms allowed
-35.50 playing, exercise 1, row 1 · hidden to 6240 · share 958 · 0 of 0 · says 99% right · bar 4 of 4: A♯ long for staccato, held 495 ms where up to 375 ms is green
-    log 1036.004 released 53 after 494 of 500 ms, 100 asked at 4320
-    log 1036.004 hit 54 0 ms at 4560 staff 1, green, 100 ms allowed
-    log 1036.504 released 54 after 494 of 500 ms, 100 asked at 4560
-    log 1036.504 hit 56 0 ms at 4800 staff 1, green, 100 ms allowed
-    log 1037.452 released 56 after 950 of 1000 ms, 575 asked at 4800
-    log 1037.504 released 70 after 1994 of 2000 ms, 1200 asked at 4320
-    log 1037.504 hit 49 0 ms at 5280 staff 1, green, 100 ms allowed
-    log 1037.504 hit 53 0 ms at 5280 staff 1, green, 100 ms allowed
-    log 1037.504 hit 56 0 ms at 5280 staff 1, green, 100 ms allowed
-    log 1037.504 hit 61 0 ms at 5280 staff 0, green, 100 ms allowed
-    log 1039.504 judged 6-2: 28 green, 2 yellow, 1 red of 31, 1 other keys; timing within 100 ms; 1 wrong; yellow at 720 staff 1: D♯ long, held 950 instead of 500 ms, green up to 650 ms; yellow at 1200 staff 0: D♯ long, held 950 instead of 500 ms, green up to 650 ms; red at 3840 staff 1: D♯ played an octave too low
-    log 1039.504 exercise 6-2 in C♯ right 0.935 staves [0.954, 0.925] tempo 60
-    log 1039.504 new music 6-2, try 1 with the beat: 94 of 100; the next one comes
-    log 1039.504 report 94% right · bar 3 of 4: D♯ played an octave too low; bar 2 of 4: D♯ long, held 950 instead of 500 ms
-    log 1039.504 course C♯, level 3.4 to read (the book's grade 6) right: waiting 0; learning ["C, level 1.0 to read (the book\'s grade 2)", "Am, level 1.0 to read (the book\'s grade 2)"] known 0
-    log 1039.504 exercise 6-4 in C♯ at 1043.5 from 0
-    log 1039.504 line 3 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1039.504 2 beats counted before 6-4, 0 silent, 2 to look: it came late; set are 1 at 60 for the same key
-    log 1039.504 released 49 after 2000 of 2000 ms, 1200 asked at 5280
-    log 1039.504 released 53 after 2000 of 2000 ms, 1200 asked at 5280
-    log 1039.504 released 56 after 2000 of 2000 ms, 1200 asked at 5280
-    log 1039.504 released 61 after 2000 of 2000 ms, 1200 asked at 5280
-39.50 playing, exercise 2, row 2 · share 958 · 0 of 0 · says 94% right · bar 3 of 4: D♯ played an octave too low; bar 2 of 4: D♯ long, held 950 instead of 500 ms
-39.51 playing, exercise 2, row 2 · share 963 · 0 of 0 · says 94% right · bar 3 of 4: D♯ played an octave too low; bar 2 of 4: D♯ long, held 950 instead of 500 ms
-41.50 playing, exercise 2, row 2 · count 2 · share 963 · 0 of 0 · says 94% right · bar 3 of 4: D♯ played an octave too low; bar 2 of 4: D♯ long, held 950 instead of 500 ms
-42.50 playing, exercise 2, row 2 · count 1 · share 963 · 0 of 0 · says 94% right · bar 3 of 4: D♯ played an octave too low; bar 2 of 4: D♯ long, held 950 instead of 500 ms
-    log 1043.504 hit 49 0 ms at 0 staff 1, green, 100 ms allowed
-    log 1043.504 hit 63 0 ms at 0 staff 0, green, 100 ms allowed
-43.50 playing, exercise 2, row 2 · hidden to 1920 · share 963 · 0 of 0 · says 94% right · bar 3 of 4: D♯ played an octave too low; bar 2 of 4: D♯ long, held 950 instead of 500 ms
-    log 1043.952 released 49 after 450 of 500 ms, 100 asked at 0
-    log 1044.004 hit 49 0 ms at 240 staff 1, green, 100 ms allowed
-    log 1044.504 released 49 after 494 of 500 ms, 100 asked at 240
-    log 1044.504 hit 51 0 ms at 480 staff 1, green, 100 ms allowed
-    log 1044.504 hit 54 0 ms at 480 staff 1, green, 100 ms allowed
-    log 1044.504 hit 58 0 ms at 480 staff 1, green, 100 ms allowed
-    log 1045.504 released 63 after 1994 of 2000 ms, 1200 asked at 0
-    log 1045.504 hit 65 0 ms at 960 staff 0, green, 100 ms allowed
-    log 1046.504 released 51 after 1994 of 2000 ms, 1200 asked at 480
-    log 1046.504 released 54 after 1994 of 2000 ms, 1200 asked at 480
-    log 1046.504 released 58 after 1994 of 2000 ms, 1200 asked at 480
-    log 1046.504 hit 53 0 ms at 1440 staff 1, green, 100 ms allowed
-    log 1047.004 released 65 after 1494 of 1500 ms, 900 asked at 960
-    log 1047.004 released 53 after 494 of 500 ms, 100 asked at 1440
-    log 1047.004 hit 51 0 ms at 1680 staff 1, green, 100 ms allowed
-    log 1047.004 hit 63 0 ms at 1680 staff 0, green, 100 ms allowed
-    log 1047.504 released 51 after 494 of 500 ms, 100 asked at 1680
-    log 1047.504 released 63 after 494 of 500 ms, 100 asked at 1680
-    log 1047.504 hit 53 0 ms at 1920 staff 1, green, 100 ms allowed
-    log 1047.504 hit 61 0 ms at 1920 staff 0, green, 100 ms allowed
-47.50 playing, exercise 2, row 2 · hidden to 3840 · share 968 · 0 of 0 · says 94% right · bar 3 of 4: D♯ played an octave too low; bar 2 of 4: D♯ long, held 950 instead of 500 ms
-    log 1047.876 held too long 53 at 1920 staff 1, 375 ms allowed
-    log 1048.004 released 53 after 494 of 500 ms, 0 asked at 1920
-    log 1048.004 hit 54 0 ms at 2160 staff 1, green, 100 ms allowed
-    log 1048.504 released 54 after 494 of 500 ms, 100 asked at 2160
-    log 1048.504 hit 58 0 ms at 2400 staff 1, green, 100 ms allowed
-    log 1049.504 released 61 after 1994 of 2000 ms, 1200 asked at 1920
-    log 1049.504 hit 64 0 ms at 2880 staff 0, green, 100 ms allowed
-    log 1050.504 released 58 after 1994 of 2000 ms, 1200 asked at 2400
-    log 1050.504 hit 60 0 ms at 3360 staff 1, green, 100 ms allowed
-    log 1050.504 hit 63 0 ms at 3360 staff 1, green, 100 ms allowed
-    log 1050.504 hit 66 0 ms at 3360 staff 1, green, 100 ms allowed
-    log 1050.952 released 66 after 450 of 500 ms, 0 asked at 3360
-    log 1051.004 released 64 after 1494 of 1500 ms, 900 asked at 2880
-    log 1051.004 hit 66 0 ms at 3600 staff 0, green, 100 ms allowed
-    log 1051.504 released 60 after 994 of 1000 ms, 575 asked at 3360
-    log 1051.504 released 63 after 994 of 1000 ms, 575 asked at 3360
-    log 1051.504 released 66 after 494 of 500 ms, 100 asked at 3600
-    log 1051.504 hit 58 0 ms at 3840 staff 1, green, 100 ms allowed
-    log 1051.504 hit 61 0 ms at 3840 staff 1, green, 100 ms allowed
-    log 1051.504 hit 65 0 ms at 3840 staff 1, green, 100 ms allowed
-51.50 playing, exercise 2, row 2 · hidden to 5760 · share 965 · 0 of 0 · says 94% right · bar 3 of 4: D♯ played an octave too low; bar 2 of 4: D♯ long, held 950 instead of 500 ms
-    log 1052.004 hit 66 0 ms at 4080 staff 0, green, 100 ms allowed
-    log 1052.504 released 58 after 994 of 1000 ms, 575 asked at 3840
-    log 1052.504 released 61 after 994 of 1000 ms, 575 asked at 3840
-    log 1052.504 released 65 after 994 of 1000 ms, 575 asked at 3840
-    log 1052.504 released 66 after 494 of 500 ms, 100 asked at 4080
-    log 1052.504 hit 60 0 ms at 4320 staff 1, green, 100 ms allowed
-    log 1052.504 hit 64 0 ms at 4320 staff 0, green, 100 ms allowed
-    log 1052.876 held too long 64 at 4320 staff 0, 375 ms allowed
-    log 1053.004 released 60 after 494 of 500 ms, 100 asked at 4320
-    log 1053.004 released 64 after 494 of 500 ms, 0 asked at 4320
-    log 1053.004 hit 58 0 ms at 4560 staff 1, green, 100 ms allowed
-    log 1053.004 hit 68 0 ms at 4560 staff 0, green, 100 ms allowed
-    log 1053.504 released 58 after 494 of 500 ms, 100 asked at 4560
-    log 1053.504 released 68 after 494 of 500 ms, 100 asked at 4560
-    log 1053.504 hit 56 0 ms at 4800 staff 1, green, 100 ms allowed
-    log 1053.504 hit 66 0 ms at 4800 staff 0, green, 100 ms allowed
-    log 1054.004 released 56 after 494 of 500 ms, 100 asked at 4800
-    log 1054.004 hit 60 0 ms at 5040 staff 1, green, 100 ms allowed
-    log 1054.504 released 60 after 494 of 500 ms, 100 asked at 5040
-    log 1054.504 hit 56 0 ms at 5280 staff 1, green, 100 ms allowed
-    log 1055.004 released 66 after 1494 of 1500 ms, 900 asked at 4800
-    log 1055.004 released 56 after 494 of 500 ms, 100 asked at 5280
-    log 1055.004 hit 60 0 ms at 5520 staff 1, green, 100 ms allowed
-    log 1055.004 hit 63 0 ms at 5520 staff 0, green, 100 ms allowed
-    log 1055.504 released 60 after 494 of 500 ms, 100 asked at 5520
-    log 1055.504 released 63 after 494 of 500 ms, 100 asked at 5520
-    log 1055.504 hit 61 0 ms at 5760 staff 0, green, 100 ms allowed
-    log 1055.504 hit 65 0 ms at 5760 staff 1, green, 100 ms allowed
-    log 1055.504 hit 68 0 ms at 5760 staff 1, green, 100 ms allowed
-55.50 playing, exercise 2, row 2 · hidden to 7680 · share 965 · 0 of 0 · says 94% right · bar 3 of 4: D♯ played an octave too low; bar 2 of 4: D♯ long, held 950 instead of 500 ms
-    log 1056.452 released 61 after 950 of 1000 ms, 0 asked at 5760
-    log 1056.452 released 65 after 950 of 1000 ms, 575 asked at 5760
-    log 1056.452 released 68 after 950 of 1000 ms, 575 asked at 5760
-    log 1056.504 hit 61 0 ms at 6240 staff 1, green, 100 ms allowed
-    log 1056.504 hit 65 0 ms at 6240 staff 1, green, 100 ms allowed
-    log 1056.504 hit 68 0 ms at 6240 staff 1, green, 100 ms allowed
-    log 1057.004 hit 63 0 ms at 6480 staff 0, green, 100 ms allowed
-    log 1057.504 released 63 after 500 of 500 ms, 100 asked at 6480
-    log 1058.504 released 61 after 1994 of 2000 ms, 1200 asked at 6240
-    log 1058.504 released 65 after 1994 of 2000 ms, 1200 asked at 6240
-    log 1058.504 released 68 after 1994 of 2000 ms, 1200 asked at 6240
-    log 1058.504 hit 49 0 ms at 7200 staff 1, green, 100 ms allowed
-    log 1058.504 hit 53 0 ms at 7200 staff 1, green, 100 ms allowed
-    log 1058.504 hit 56 0 ms at 7200 staff 1, green, 100 ms allowed
-    log 1059.504 judged 6-4: 41 green, 2 yellow, 0 red of 43, 0 other keys; timing within 100 ms; clean; yellow at 1920 staff 1: E♯ long for staccato, held 494 ms where up to 375 ms is green; yellow at 4320 staff 0: E♮ long for staccato, held 494 ms where up to 375 ms is green
-    log 1059.504 report dynamics 0 of 1 (not louder at the crescendo)
-    log 1059.504 exercise 6-4 in C♯ right 0.976 staves [0.961, 0.983] tempo 60
-    log 1059.504 new music 6-4, try 1 with the beat: 98 of 100; the next one comes
-    log 1059.504 report 98% right · bar 2 of 4: E♯ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: E♮ long for staccato, held 494 ms where up to 375 ms is green · dynamics 0 of 1 (not louder at the crescendo)
-    log 1059.504 course C♯, level 3.4 to read (the book's grade 6) right: waiting 0; learning ["C, level 1.0 to read (the book\'s grade 2)", "Am, level 1.0 to read (the book\'s grade 2)"] known 0
-    log 1059.504 exercise 6-5 in Em at 1065.5 from 0
-    log 1059.504 line 4 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1059.504 4 beats counted before 6-5, 0 silent, 2 to look: it came late; set are 4 at 60 for another key
-    log 1059.504 released 49 after 1000 of 1000 ms, 575 asked at 7200
-    log 1059.504 released 53 after 1000 of 1000 ms, 575 asked at 7200
-    log 1059.504 released 56 after 1000 of 1000 ms, 575 asked at 7200
-59.50 playing, exercise 3, row 3 · share 965 · 0 of 0 · says 98% right · bar 2 of 4: E♯ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: E♮ long for staccato, held 494 ms where up to 375 ms is green · dynamics 0 of 1 (not louder at the crescendo)
-59.51 playing, exercise 3, row 3 · share 968 · 0 of 0 · says 98% right · bar 2 of 4: E♯ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: E♮ long for staccato, held 494 ms where up to 375 ms is green · dynamics 0 of 1 (not louder at the crescendo)
-61.50 playing, exercise 3, row 3 · count 4 · share 968 · 0 of 0 · says 98% right · bar 2 of 4: E♯ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: E♮ long for staccato, held 494 ms where up to 375 ms is green · dynamics 0 of 1 (not louder at the crescendo)
-62.50 playing, exercise 3, row 3 · count 3 · share 968 · 0 of 0 · says 98% right · bar 2 of 4: E♯ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: E♮ long for staccato, held 494 ms where up to 375 ms is green · dynamics 0 of 1 (not louder at the crescendo)
-63.50 playing, exercise 3, row 3 · count 2 · share 968 · 0 of 0 · says 98% right · bar 2 of 4: E♯ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: E♮ long for staccato, held 494 ms where up to 375 ms is green · dynamics 0 of 1 (not louder at the crescendo)
-64.50 playing, exercise 3, row 3 · count 1 · share 968 · 0 of 0 · says 98% right · bar 2 of 4: E♯ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: E♮ long for staccato, held 494 ms where up to 375 ms is green · dynamics 0 of 1 (not louder at the crescendo)
-    log 1065.504 hit 55 0 ms at 0 staff 1, green, 100 ms allowed
-    log 1065.504 hit 66 0 ms at 0 staff 0, green, 100 ms allowed
-65.50 playing, exercise 3, row 3 · hidden to 1920 · share 968 · 0 of 0 · says 98% right · bar 2 of 4: E♯ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: E♮ long for staccato, held 494 ms where up to 375 ms is green · dynamics 0 of 1 (not louder at the crescendo)
-    log 1066.004 released 55 after 494 of 500 ms, 100 asked at 0
-    log 1066.004 hit 54 0 ms at 240 staff 1, green, 100 ms allowed
-    log 1066.504 released 54 after 494 of 500 ms, 100 asked at 240
-    log 1066.504 hit 52 0 ms at 480 staff 1, green, 100 ms allowed
-    log 1066.952 released 52 after 450 of 500 ms, 100 asked at 480
-    log 1067.004 released 66 after 1494 of 1500 ms, 900 asked at 0
-    log 1067.004 hit 52 0 ms at 720 staff 1, green, 100 ms allowed
-    log 1067.004 hit 67 0 ms at 720 staff 0, green, 100 ms allowed
-    log 1067.452 released 52 after 450 of 500 ms, 100 asked at 720
-    log 1067.504 released 67 after 494 of 500 ms, 300 asked at 720
-    log 1067.504 hit 52 0 ms at 960 staff 1, green, 100 ms allowed
-    log 1067.504 hit 69 0 ms at 960 staff 0, green, 100 ms allowed
-    log 1068.004 released 52 after 494 of 500 ms, 100 asked at 960
-    log 1068.004 hit 54 0 ms at 1200 staff 1, green, 100 ms allowed
-    log 1068.504 released 54 after 494 of 500 ms, 100 asked at 1200
-    log 1068.504 hit 52 0 ms at 1440 staff 1, green, 100 ms allowed
-    log 1068.952 released 52 after 450 of 500 ms, 100 asked at 1440
-    log 1069.004 hit 52 0 ms at 1680 staff 1, green, 100 ms allowed
-    log 1069.504 released 69 after 1994 of 2000 ms, 1200 asked at 960
-    log 1069.504 released 52 after 494 of 500 ms, 100 asked at 1680
-    log 1069.504 hit 54 0 ms at 1920 staff 1, green, 100 ms allowed
-    log 1069.504 hit 71 0 ms at 1920 staff 0, green, 100 ms allowed
-69.50 playing, exercise 3, row 3 · hidden to 3840 · share 971 · 0 of 0 · says 98% right · bar 2 of 4: E♯ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: E♮ long for staccato, held 494 ms where up to 375 ms is green · dynamics 0 of 1 (not louder at the crescendo)
-    log 1071.504 released 54 after 1994 of 2000 ms, 1200 asked at 1920
-    log 1071.504 released 71 after 1994 of 2000 ms, 1200 asked at 1920
-    log 1071.504 hit 52 0 ms at 2880 staff 1, green, 100 ms allowed
-    log 1071.504 hit 69 0 ms at 2880 staff 0, green, 100 ms allowed
-    log 1072.252 held too long 69 at 2880 staff 0, 750 ms allowed
-    log 1072.504 released 69 after 994 of 1000 ms, 0 asked at 2880
-    log 1072.504 hit 70 0 ms at 3360 staff 0, green, 100 ms allowed
-    log 1073.004 released 70 after 494 of 500 ms, 100 asked at 3360
-    log 1073.004 hit 67 0 ms at 3600 staff 0, green, 100 ms allowed
-    log 1073.504 released 52 after 1994 of 2000 ms, 1200 asked at 2880
-    log 1073.504 released 67 after 494 of 500 ms, 100 asked at 3600
-    log 1073.504 hit 54 0 ms at 3840 staff 1, green, 100 ms allowed
-    log 1073.504 hit 57 0 ms at 3840 staff 1, green, 100 ms allowed
-    log 1073.504 hit 60 0 ms at 3840 staff 1, green, 100 ms allowed
-    log 1073.504 hit 65 0 ms at 3840 staff 0, green, 100 ms allowed
-73.50 playing, exercise 3, row 3 · hidden to 5760 · share 969 · 0 of 0 · says 98% right · bar 2 of 4: E♯ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: E♮ long for staccato, held 494 ms where up to 375 ms is green · dynamics 0 of 1 (not louder at the crescendo)
-    log 1075.452 released 57 after 1950 of 2000 ms, 1200 asked at 3840
-    log 1075.504 released 54 after 1994 of 2000 ms, 1200 asked at 3840
-    log 1075.504 released 60 after 1994 of 2000 ms, 1200 asked at 3840
-    log 1075.504 released 65 after 1994 of 2000 ms, 1200 asked at 3840
-    log 1075.504 hit 57 0 ms at 4800 staff 1, green, 100 ms allowed
-    log 1075.504 hit 64 0 ms at 4800 staff 0, green, 100 ms allowed
-    log 1076.004 released 57 after 494 of 500 ms, 100 asked at 4800
-    log 1076.004 hit 59 0 ms at 5040 staff 1, green, 100 ms allowed
-    log 1076.452 released 64 after 950 of 1000 ms, 0 asked at 4800
-    log 1076.504 released 59 after 494 of 500 ms, 100 asked at 5040
-    log 1076.504 hit 60 0 ms at 5280 staff 1, green, 100 ms allowed
-    log 1076.504 hit 64 0 ms at 5280 staff 1, green, 100 ms allowed
-    log 1076.504 hit 67 0 ms at 5280 staff 1, green, 100 ms allowed
-    log 1077.504 released 60 after 994 of 1000 ms, 575 asked at 5280
-    log 1077.504 released 64 after 994 of 1000 ms, 575 asked at 5280
-    log 1077.504 released 67 after 994 of 1000 ms, 575 asked at 5280
-    log 1077.504 hit 57 0 ms at 5760 staff 1, green, 100 ms allowed
-    log 1077.504 hit 68 0 ms at 5760 staff 0, green, 100 ms allowed
-77.50 playing, exercise 3, row 3 · hidden to 7680 · share 971 · 0 of 0 · says 98% right · bar 2 of 4: E♯ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: E♮ long for staccato, held 494 ms where up to 375 ms is green · dynamics 0 of 1 (not louder at the crescendo)
-    log 1078.004 released 57 after 494 of 500 ms, 100 asked at 5760
-    log 1078.004 released 68 after 494 of 500 ms, 100 asked at 5760
-    log 1078.004 hit 59 0 ms at 6000 staff 1, green, 100 ms allowed
-    log 1078.004 hit 71 0 ms at 6000 staff 0, green, 100 ms allowed
-    log 1078.504 released 59 after 494 of 500 ms, 100 asked at 6000
-    log 1078.504 released 71 after 494 of 500 ms, 100 asked at 6000
-    log 1078.504 hit 60 0 ms at 6240 staff 1, green, 100 ms allowed
-    log 1078.504 hit 67 0 ms at 6240 staff 0, green, 100 ms allowed
-    log 1079.004 released 60 after 494 of 500 ms, 100 asked at 6240
-    log 1079.004 released 67 after 494 of 500 ms, 100 asked at 6240
-    log 1079.004 hit 62 0 ms at 6480 staff 1, green, 100 ms allowed
-    log 1079.504 released 62 after 494 of 500 ms, 100 asked at 6480
-    log 1079.504 hit 52 0 ms at 6720 staff 1, green, 100 ms allowed
-    log 1079.504 hit 64 0 ms at 6720 staff 0, green, 100 ms allowed
-    log 1081.504 judged 6-5: 35 green, 1 yellow, 0 red of 36, 0 other keys; timing within 100 ms; clean; yellow at 2880 staff 0: A long for staccato, held 0.99 s where up to 0.75 s is green
-    log 1081.504 report dynamics 0 of 1 (f too soft)
-    log 1081.504 exercise 6-5 in Em right 0.986 staves [0.961, 1.0] tempo 60
-    log 1081.504 new music 6-5, try 1 with the beat: 99 of 100; the next one comes
-    log 1081.504 report 99% right · bar 2 of 4: A long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (f too soft)
-    log 1081.504 course Em, level 3.4 to read (the book's grade 6) right: waiting 0; learning ["C, level 1.0 to read (the book\'s grade 2)", "Am, level 1.0 to read (the book\'s grade 2)"] known 0
-    log 1081.504 exercise 6-6 in Em at 1085.5 from 0
-    log 1081.504 line 5 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1081.504 2 beats counted before 6-6, 0 silent, 2 to look: it came late; set are 1 at 60 for the same key
-    log 1081.504 released 52 after 2000 of 2000 ms, 1200 asked at 6720
-    log 1081.504 released 64 after 2000 of 2000 ms, 1200 asked at 6720
-81.50 playing, exercise 4, row 4 · share 971 · 0 of 0 · says 99% right · bar 2 of 4: A long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (f too soft)
-81.51 playing, exercise 4, row 4 · share 973 · 0 of 0 · says 99% right · bar 2 of 4: A long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (f too soft)
-83.50 playing, exercise 4, row 4 · count 2 · share 973 · 0 of 0 · says 99% right · bar 2 of 4: A long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (f too soft)
-84.50 playing, exercise 4, row 4 · count 1 · share 973 · 0 of 0 · says 99% right · bar 2 of 4: A long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (f too soft)
-    log 1085.504 hit 52 0 ms at 0 staff 1, green, 100 ms allowed
-    log 1085.504 wrong 76 at 0; the nearest open note is 64 at 0 staff 0, 0 ms
-85.50 playing, exercise 4, row 4 · hidden to 1440 · share 973 · 0 of 0 · says 99% right · bar 2 of 4: A long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (f too soft)
-    log 1085.804 missed 64 at 0 staff 0, waited 300 ms
-    log 1086.004 released 52 after 494 of 500 ms, 100 asked at 0
-    log 1086.004 hit 55 0 ms at 240 staff 1, green, 100 ms allowed
-    log 1086.092 hit 66 89 ms at 240 staff 0, green, 100 ms allowed
-    log 1086.504 released 55 after 494 of 500 ms, 100 asked at 240
-    log 1086.504 released 66 after 404 of 500 ms, 100 asked at 240
-    log 1086.504 hit 59 0 ms at 480 staff 1, green, 100 ms allowed
-    log 1086.504 hit 67 0 ms at 480 staff 0, green, 100 ms allowed
-    log 1087.004 released 59 after 494 of 500 ms, 100 asked at 480
-    log 1087.004 hit 55 0 ms at 720 staff 1, green, 100 ms allowed
-    log 1087.504 released 55 after 494 of 500 ms, 100 asked at 720
-    log 1087.504 hit 57 0 ms at 960 staff 1, green, 100 ms allowed
-    log 1087.504 hit 60 0 ms at 960 staff 1, green, 100 ms allowed
-    log 1087.592 hit 64 89 ms at 960 staff 1, green, 100 ms allowed
-    log 1088.504 released 67 after 1994 of 2000 ms, 1150 asked at 480
-    log 1088.504 released 57 after 994 of 1000 ms, 575 asked at 960
-    log 1088.504 released 60 after 994 of 1000 ms, 575 asked at 960
-    log 1088.504 released 64 after 904 of 1000 ms, 575 asked at 960
-    log 1088.504 hit 54 0 ms at 1440 staff 1, green, 100 ms allowed
-    log 1088.504 hit 66 0 ms at 1440 staff 0, green, 100 ms allowed
-88.50 playing, exercise 4, row 4 · hidden to 2880 · share 968 · 0 of 0 · says 99% right · bar 2 of 4: A long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (f too soft)
-    log 1089.004 released 54 after 494 of 500 ms, 100 asked at 1440
-    log 1089.004 hit 57 0 ms at 1680 staff 1, green, 100 ms allowed
-    log 1089.452 released 66 after 950 of 1000 ms, 0 asked at 1440
-    log 1089.504 released 57 after 494 of 500 ms, 100 asked at 1680
-    log 1089.504 hit 59 0 ms at 1920 staff 1, green, 100 ms allowed
-    log 1089.504 hit 62 0 ms at 1920 staff 1, green, 100 ms allowed
-    log 1089.504 hit 66 0 ms at 1920 staff 1, green, 100 ms allowed
-    log 1090.504 wrong 76 at 2400; the nearest open note is 64 at 2400 staff 0, 0 ms
-    log 1090.804 missed 64 at 2400 staff 0, waited 300 ms
-    log 1091.504 released 59 after 1994 of 2000 ms, 1150 asked at 1920
-    log 1091.504 released 62 after 1994 of 2000 ms, 1150 asked at 1920
-    log 1091.504 released 66 after 1994 of 2000 ms, 1150 asked at 1920
-    log 1091.504 hit 57 0 ms at 2880 staff 1, green, 100 ms allowed
-91.50 playing, exercise 4, row 4 · hidden to 4320 · share 963 · 0 of 0 · says 99% right · bar 2 of 4: A long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (f too soft)
-    log 1092.004 released 57 after 494 of 500 ms, 100 asked at 2880
-    log 1092.004 hit 59 0 ms at 3120 staff 1, green, 100 ms allowed
-    log 1092.504 released 59 after 494 of 500 ms, 100 asked at 3120
-    log 1092.504 hit 60 0 ms at 3360 staff 1, green, 100 ms allowed
-    log 1093.504 released 60 after 994 of 1000 ms, 575 asked at 3360
-    log 1093.504 hit 59 0 ms at 3840 staff 1, green, 100 ms allowed
-    log 1093.504 hit 66 0 ms at 3840 staff 0, green, 100 ms allowed
-    log 1094.004 released 59 after 494 of 500 ms, 100 asked at 3840
-    log 1094.004 hit 60 0 ms at 4080 staff 1, green, 100 ms allowed
-    log 1094.504 released 66 after 994 of 1000 ms, 575 asked at 3840
-    log 1094.504 released 60 after 494 of 500 ms, 100 asked at 4080
-    log 1094.504 hit 62 0 ms at 4320 staff 1, green, 100 ms allowed
-    log 1094.504 hit 67 0 ms at 4320 staff 0, green, 100 ms allowed
-94.50 playing, exercise 4, row 4 · hidden to 5760 · share 964 · 0 of 0 · says 99% right · bar 2 of 4: A long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (f too soft)
-    log 1095.504 released 62 after 994 of 1000 ms, 575 asked at 4320
-    log 1095.504 hit 52 0 ms at 4800 staff 1, green, 100 ms allowed
-    log 1095.504 hit 55 0 ms at 4800 staff 1, green, 100 ms allowed
-    log 1095.504 hit 59 0 ms at 4800 staff 1, green, 100 ms allowed
-    log 1096.504 released 67 after 1994 of 2000 ms, 1150 asked at 4320
-    log 1096.504 hit 64 0 ms at 5280 staff 0, green, 100 ms allowed
-    log 1097.504 judged 6-6: 27 green, 0 yellow, 2 red of 29, 2 other keys; timing within 100 ms; 2 wrong; red at 0 staff 0: E played an octave too high; red at 2400 staff 0: E played an octave too high
-    log 1097.504 exercise 6-6 in Em right 0.931 staves [0.75, 1.0] tempo 60
-    log 1097.504 new music 6-6, try 1 with the beat: 93 of 100; the next one comes
-    log 1097.504 report 93% right · bar 1 of 4: E played an octave too high; bar 2 of 4: E played an octave too high
-    log 1097.504 course Em, level 3.4 to read (the book's grade 6) right: waiting 0; learning ["C, level 1.0 to read (the book\'s grade 2)", "Am, level 1.0 to read (the book\'s grade 2)"] known 0
-    log 1097.504 exercise 6-5 in Em at 1101.5 from 0
+    log 1027.500 hit 73 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1028.000 released 53 after 500 of 500 ms, 100 asked at 480
+    log 1028.092 hit 49 89 ms at 720 staff 1, green, 100 ms allowed
+    log 1028.500 released 49 after 404 of 500 ms, 100 asked at 720
+    log 1028.500 hit 51 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1028.500 hit 54 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1028.500 hit 58 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1029.504 released 73 after 1994 of 2000 ms, 1150 asked at 480
+    log 1029.504 released 51 after 994 of 1000 ms, 575 asked at 960
+    log 1029.504 released 54 after 994 of 1000 ms, 575 asked at 960
+    log 1029.504 released 58 after 994 of 1000 ms, 575 asked at 960
+    log 1029.504 hit 48 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1029.504 hit 72 0 ms at 1440 staff 0, green, 100 ms allowed
+29.50 playing, exercise 1, row 1 · hidden to 2880 · share 989 · 0 of 0 · says 99% right · bar 2 of 4: E♭ long for staccato, held 1 s where up to 0.75 s is green
+    log 1030.004 released 48 after 494 of 500 ms, 100 asked at 1440
+    log 1030.004 hit 51 0 ms at 1680 staff 1, green, 100 ms allowed
+    log 1030.504 released 51 after 494 of 500 ms, 100 asked at 1680
+    log 1030.504 hit 53 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1030.504 hit 56 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1030.504 hit 60 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1031.504 released 72 after 1994 of 2000 ms, 1150 asked at 1440
+    log 1031.504 hit 70 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1032.504 released 53 after 1994 of 2000 ms, 1150 asked at 1920
+    log 1032.504 released 56 after 1994 of 2000 ms, 1150 asked at 1920
+    log 1032.504 released 60 after 1994 of 2000 ms, 1150 asked at 1920
+    log 1032.504 hit 51 0 ms at 2880 staff 1, green, 100 ms allowed
+32.50 playing, exercise 1, row 1 · hidden to 4320 · share 991 · 0 of 0 · says 99% right · bar 2 of 4: E♭ long for staccato, held 1 s where up to 0.75 s is green
+    log 1033.004 released 51 after 494 of 500 ms, 100 asked at 2880
+    log 1033.004 wrong 41 at 3120; the nearest open note is 53 at 3120 staff 1, 0 ms
+    log 1033.304 missed 53 at 3120 staff 1, waited 300 ms
+    log 1033.504 hit 54 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1034.504 released 70 after 2994 of 3000 ms, 2150 asked at 2400
+    log 1034.504 released 54 after 994 of 1000 ms, 575 asked at 3360
+    log 1034.504 hit 53 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1034.504 hit 72 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1035.004 released 53 after 494 of 500 ms, 100 asked at 3840
+    log 1035.004 hit 54 0 ms at 4080 staff 1, green, 100 ms allowed
+    log 1035.504 released 72 after 994 of 1000 ms, 575 asked at 3840
+    log 1035.504 released 54 after 494 of 500 ms, 100 asked at 4080
+    log 1035.504 hit 56 0 ms at 4320 staff 1, green, 100 ms allowed
+    log 1035.504 hit 73 0 ms at 4320 staff 0, green, 100 ms allowed
+35.50 playing, exercise 1, row 1 · hidden to 5760 · share 975 · 0 of 0 · says 99% right · bar 2 of 4: E♭ long for staccato, held 1 s where up to 0.75 s is green
+    log 1036.504 released 56 after 994 of 1000 ms, 575 asked at 4320
+    log 1036.504 hit 46 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1036.504 hit 49 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1036.504 hit 53 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1037.504 released 73 after 1994 of 2000 ms, 1150 asked at 4320
+    log 1037.504 hit 70 0 ms at 5280 staff 0, green, 100 ms allowed
+    log 1038.504 judged 6-6: 28 green, 0 yellow, 1 red of 29, 1 other keys; timing within 100 ms; 1 wrong; red at 3120 staff 1: F played an octave too low
+    log 1038.504 report dynamics 0 of 1 (not louder at the crescendo)
+    log 1038.504 exercise 6-6 in B♭m right 0.965 staves [1.0, 0.952] tempo 60
+    log 1038.504 new music 6-6, try 1 with the beat: 97 of 100; the next one comes
+    log 1038.504 report 97% right · bar 3 of 4: F played an octave too low · dynamics 0 of 1 (not louder at the crescendo)
+    log 1038.504 course B♭m, level 3.4 to read (the book's grade 6) right: waiting 0; learning ["C, level 1.0 to read (the book\'s grade 2)", "Am, level 1.0 to read (the book\'s grade 2)"] known 0
+    log 1038.504 exercise 6-5 in B♭m at 1042.5 from 0
+    log 1038.504 line 3 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1038.504 2 beats counted before 6-5, 0 silent, 2 to look: it came late; set are 1 at 60 for the same key
+    log 1038.504 released 46 after 2000 of 2000 ms, 1150 asked at 4800
+    log 1038.504 released 49 after 2000 of 2000 ms, 1150 asked at 4800
+    log 1038.504 released 70 after 1000 of 1000 ms, 575 asked at 5280
+38.50 playing, exercise 2, row 2 · share 975 · 0 of 0 · says 97% right · bar 3 of 4: F played an octave too low · dynamics 0 of 1 (not louder at the crescendo)
+39.10 playing, exercise 2, row 2 · share 977 · 0 of 0 · says 97% right · bar 3 of 4: F played an octave too low · dynamics 0 of 1 (not louder at the crescendo)
+    log 1040.304 released 53 after 3799 of 2000 ms, 1150 asked at 4800
+40.50 playing, exercise 2, row 2 · count 2 · share 977 · 0 of 0 · says 97% right · bar 3 of 4: F played an octave too low · dynamics 0 of 1 (not louder at the crescendo)
+41.50 playing, exercise 2, row 2 · count 1 · share 977 · 0 of 0 · says 97% right · bar 3 of 4: F played an octave too low · dynamics 0 of 1 (not louder at the crescendo)
+    log 1042.504 hit 49 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1042.504 hit 72 0 ms at 0 staff 0, green, 100 ms allowed
+42.50 playing, exercise 2, row 2 · hidden to 1920 · share 977 · 0 of 0 · says 97% right · bar 3 of 4: F played an octave too low · dynamics 0 of 1 (not louder at the crescendo)
+    log 1043.004 released 49 after 494 of 500 ms, 100 asked at 0
+    log 1043.004 hit 48 0 ms at 240 staff 1, green, 100 ms allowed
+    log 1043.504 released 48 after 494 of 500 ms, 100 asked at 240
+    log 1043.504 hit 46 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1043.952 released 46 after 450 of 500 ms, 100 asked at 480
+    log 1044.004 released 72 after 1494 of 1500 ms, 900 asked at 0
+    log 1044.004 hit 46 0 ms at 720 staff 1, green, 100 ms allowed
+    log 1044.004 hit 73 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1044.452 released 46 after 450 of 500 ms, 100 asked at 720
+    log 1044.504 released 73 after 494 of 500 ms, 300 asked at 720
+    log 1044.504 hit 46 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1044.504 hit 75 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1045.004 released 46 after 494 of 500 ms, 100 asked at 960
+    log 1045.004 hit 48 0 ms at 1200 staff 1, green, 100 ms allowed
+    log 1045.504 released 48 after 494 of 500 ms, 100 asked at 1200
+    log 1045.504 hit 46 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1045.952 released 46 after 450 of 500 ms, 100 asked at 1440
+    log 1046.004 hit 46 0 ms at 1680 staff 1, green, 100 ms allowed
+    log 1046.504 released 75 after 1994 of 2000 ms, 1200 asked at 960
+    log 1046.504 released 46 after 494 of 500 ms, 100 asked at 1680
+    log 1046.504 hit 48 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1046.504 hit 77 0 ms at 1920 staff 0, green, 100 ms allowed
+46.50 playing, exercise 2, row 2 · hidden to 3840 · share 980 · 0 of 0 · says 97% right · bar 3 of 4: F played an octave too low · dynamics 0 of 1 (not louder at the crescendo)
+    log 1048.504 released 48 after 1994 of 2000 ms, 1200 asked at 1920
+    log 1048.504 released 77 after 1994 of 2000 ms, 1200 asked at 1920
+    log 1048.504 hit 46 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1048.504 hit 75 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1049.252 held too long 75 at 2880 staff 0, 750 ms allowed
+    log 1049.504 released 75 after 994 of 1000 ms, 0 asked at 2880
+    log 1049.504 hit 76 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1050.004 released 76 after 494 of 500 ms, 100 asked at 3360
+    log 1050.004 hit 73 0 ms at 3600 staff 0, green, 100 ms allowed
+    log 1050.504 released 46 after 1994 of 2000 ms, 1200 asked at 2880
+    log 1050.504 released 73 after 494 of 500 ms, 100 asked at 3600
+    log 1050.504 hit 48 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1050.504 hit 51 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1050.504 hit 54 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1050.504 hit 71 0 ms at 3840 staff 0, green, 100 ms allowed
+50.50 playing, exercise 2, row 2 · hidden to 5760 · share 976 · 0 of 0 · says 97% right · bar 3 of 4: F played an octave too low · dynamics 0 of 1 (not louder at the crescendo)
+    log 1052.452 released 51 after 1950 of 2000 ms, 1200 asked at 3840
+    log 1052.504 released 48 after 1994 of 2000 ms, 1200 asked at 3840
+    log 1052.504 released 54 after 1994 of 2000 ms, 1200 asked at 3840
+    log 1052.504 released 71 after 1994 of 2000 ms, 1200 asked at 3840
+    log 1052.504 hit 51 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1052.504 hit 70 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1053.004 released 51 after 494 of 500 ms, 100 asked at 4800
+    log 1053.004 hit 53 0 ms at 5040 staff 1, green, 100 ms allowed
+    log 1053.504 released 53 after 494 of 500 ms, 100 asked at 5040
+    log 1053.504 hit 54 0 ms at 5280 staff 1, green, 100 ms allowed
+    log 1053.504 hit 58 0 ms at 5280 staff 1, green, 100 ms allowed
+    log 1053.504 hit 61 0 ms at 5280 staff 1, green, 100 ms allowed
+    log 1054.504 released 70 after 1994 of 2000 ms, 1200 asked at 4800
+    log 1054.504 released 54 after 994 of 1000 ms, 575 asked at 5280
+    log 1054.504 released 58 after 994 of 1000 ms, 575 asked at 5280
+    log 1054.504 released 61 after 994 of 1000 ms, 575 asked at 5280
+    log 1054.504 hit 51 0 ms at 5760 staff 1, green, 100 ms allowed
+    log 1054.504 hit 74 0 ms at 5760 staff 0, green, 100 ms allowed
+54.50 playing, exercise 2, row 2 · hidden to 7680 · share 978 · 0 of 0 · says 97% right · bar 3 of 4: F played an octave too low · dynamics 0 of 1 (not louder at the crescendo)
+    log 1055.004 released 51 after 494 of 500 ms, 100 asked at 5760
+    log 1055.004 released 74 after 494 of 500 ms, 100 asked at 5760
+    log 1055.004 hit 53 0 ms at 6000 staff 1, green, 100 ms allowed
+    log 1055.004 hit 77 0 ms at 6000 staff 0, green, 100 ms allowed
+    log 1055.504 released 53 after 494 of 500 ms, 100 asked at 6000
+    log 1055.504 released 77 after 494 of 500 ms, 100 asked at 6000
+    log 1055.504 hit 54 0 ms at 6240 staff 1, green, 100 ms allowed
+    log 1055.504 hit 73 0 ms at 6240 staff 0, green, 100 ms allowed
+    log 1056.004 released 54 after 494 of 500 ms, 100 asked at 6240
+    log 1056.004 released 73 after 494 of 500 ms, 100 asked at 6240
+    log 1056.004 hit 56 0 ms at 6480 staff 1, green, 100 ms allowed
+    log 1056.504 released 56 after 494 of 500 ms, 100 asked at 6480
+    log 1056.504 hit 46 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1056.504 hit 70 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1058.504 judged 6-5: 35 green, 1 yellow, 0 red of 36, 0 other keys; timing within 100 ms; clean; yellow at 2880 staff 0: E♭ long for staccato, held 0.99 s where up to 0.75 s is green
+    log 1058.504 report dynamics 0 of 1 (not softer at the diminuendo)
+    log 1058.504 exercise 6-5 in B♭m right 0.986 staves [0.961, 1.0] tempo 60
+    log 1058.504 new music 6-5, try 1 with the beat: 99 of 100; the next one comes
+    log 1058.504 report 99% right · bar 2 of 4: E♭ long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (not softer at the diminuendo)
+    log 1058.504 course B♭m, level 3.4 to read (the book's grade 6) right: waiting 0; learning ["C, level 1.0 to read (the book\'s grade 2)", "Am, level 1.0 to read (the book\'s grade 2)"] known 0
+    log 1058.504 exercise 6-2 in B at 1064.5 from 0
+    log 1058.504 line 4 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1058.504 4 beats counted before 6-2, 0 silent, 2 to look: it came late; set are 4 at 60 for another key
+    log 1058.504 released 46 after 2000 of 2000 ms, 1200 asked at 6720
+    log 1058.504 released 70 after 2000 of 2000 ms, 1200 asked at 6720
+58.50 playing, exercise 3, row 3 · share 978 · 0 of 0 · says 99% right · bar 2 of 4: E♭ long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (not softer at the diminuendo)
+58.51 playing, exercise 3, row 3 · share 980 · 0 of 0 · says 99% right · bar 2 of 4: E♭ long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (not softer at the diminuendo)
+60.50 playing, exercise 3, row 3 · count 4 · share 980 · 0 of 0 · says 99% right · bar 2 of 4: E♭ long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (not softer at the diminuendo)
+61.50 playing, exercise 3, row 3 · count 3 · share 980 · 0 of 0 · says 99% right · bar 2 of 4: E♭ long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (not softer at the diminuendo)
+62.50 playing, exercise 3, row 3 · count 2 · share 980 · 0 of 0 · says 99% right · bar 2 of 4: E♭ long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (not softer at the diminuendo)
+63.50 playing, exercise 3, row 3 · count 1 · share 980 · 0 of 0 · says 99% right · bar 2 of 4: E♭ long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (not softer at the diminuendo)
+    log 1064.504 hit 78 0 ms at 0 staff 0, green, 100 ms allowed
+64.50 playing, exercise 3, row 3 · hidden to 480 · share 980 · 0 of 0 · says 99% right · bar 2 of 4: E♭ long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (not softer at the diminuendo)
+    log 1065.504 released 78 after 994 of 1000 ms, 575 asked at 0
+    log 1065.504 hit 51 0 ms at 480 staff 1, green, 100 ms allowed
+65.50 playing, exercise 3, row 3 · hidden to 2400 · share 980 · 0 of 0 · says 99% right · bar 2 of 4: E♭ long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (not softer at the diminuendo)
+    log 1066.004 released 51 after 494 of 500 ms, 100 asked at 480
+    log 1066.004 hit 49 0 ms at 720 staff 1, green, 100 ms allowed
+    log 1066.504 released 49 after 494 of 500 ms, 100 asked at 720
+    log 1066.504 hit 47 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1066.504 hit 51 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1066.504 hit 54 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1067.004 hit 73 0 ms at 1200 staff 0, green, 100 ms allowed
+    log 1067.504 released 73 after 494 of 500 ms, 100 asked at 1200
+    log 1067.504 hit 75 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1068.004 released 75 after 494 of 500 ms, 100 asked at 1440
+    log 1068.004 hit 73 0 ms at 1680 staff 0, green, 100 ms allowed
+    log 1068.452 released 47 after 1950 of 2000 ms, 1200 asked at 960
+    log 1068.504 released 51 after 1994 of 2000 ms, 1200 asked at 960
+    log 1068.504 released 54 after 1994 of 2000 ms, 1200 asked at 960
+    log 1068.504 released 73 after 494 of 500 ms, 100 asked at 1680
+    log 1068.504 hit 47 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1068.504 hit 75 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1069.004 released 47 after 494 of 500 ms, 100 asked at 1920
+    log 1069.004 hit 51 0 ms at 2160 staff 1, green, 100 ms allowed
+    log 1069.504 released 75 after 994 of 1000 ms, 575 asked at 1920
+    log 1069.504 released 51 after 494 of 500 ms, 100 asked at 2160
+    log 1069.504 hit 49 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1069.504 hit 76 0 ms at 2400 staff 0, green, 100 ms allowed
+69.50 playing, exercise 3, row 3 · hidden to 4320 · share 982 · 0 of 0 · says 99% right · bar 2 of 4: E♭ long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (not softer at the diminuendo)
+    log 1070.504 released 49 after 994 of 1000 ms, 575 asked at 2400
+    log 1070.504 hit 51 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1070.504 hit 54 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1070.504 hit 58 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1071.004 released 76 after 1494 of 1500 ms, 900 asked at 2400
+    log 1071.004 hit 75 0 ms at 3120 staff 0, green, 100 ms allowed
+    log 1071.504 released 75 after 494 of 500 ms, 100 asked at 3120
+    log 1071.504 hit 76 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1072.504 released 51 after 1994 of 2000 ms, 1200 asked at 2880
+    log 1072.504 released 54 after 1994 of 2000 ms, 1200 asked at 2880
+    log 1072.504 released 58 after 1994 of 2000 ms, 1200 asked at 2880
+    log 1072.504 hit 49 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1072.504 hit 52 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1072.504 hit 56 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1073.004 released 76 after 1494 of 1500 ms, 900 asked at 3360
+    log 1073.004 hit 78 0 ms at 4080 staff 0, green, 100 ms allowed
+    log 1073.504 released 49 after 994 of 1000 ms, 575 asked at 3840
+    log 1073.504 released 52 after 994 of 1000 ms, 575 asked at 3840
+    log 1073.504 released 56 after 994 of 1000 ms, 575 asked at 3840
+    log 1073.504 released 78 after 494 of 500 ms, 100 asked at 4080
+    log 1073.504 hit 51 0 ms at 4320 staff 1, green, 100 ms allowed
+    log 1073.504 hit 80 0 ms at 4320 staff 0, green, 100 ms allowed
+73.50 playing, exercise 3, row 3 · hidden to 6240 · share 984 · 0 of 0 · says 99% right · bar 2 of 4: E♭ long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (not softer at the diminuendo)
+    log 1074.004 released 51 after 494 of 500 ms, 100 asked at 4320
+    log 1074.004 hit 52 0 ms at 4560 staff 1, green, 100 ms allowed
+    log 1074.504 released 52 after 494 of 500 ms, 100 asked at 4560
+    log 1074.504 hit 54 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1075.452 released 54 after 950 of 1000 ms, 575 asked at 4800
+    log 1075.504 released 80 after 1994 of 2000 ms, 1200 asked at 4320
+    log 1075.504 hit 47 0 ms at 5280 staff 1, green, 100 ms allowed
+    log 1075.504 hit 51 0 ms at 5280 staff 1, green, 100 ms allowed
+    log 1075.504 hit 54 0 ms at 5280 staff 1, green, 100 ms allowed
+    log 1075.504 hit 71 0 ms at 5280 staff 0, green, 100 ms allowed
+    log 1077.504 judged 6-2: 31 green, 0 yellow, 0 red of 31, 0 other keys; timing within 100 ms; clean
+    log 1077.504 report dynamics 0 of 1 (not louder at the crescendo)
+    log 1077.504 exercise 6-2 in B right 1.0 staves [1.0, 1.0] tempo 60
+    log 1077.504 new music 6-2, try 1 with the beat: 100 of 100; the next one comes
+    log 1077.504 report 100% right · dynamics 0 of 1 (not louder at the crescendo)
+    log 1077.504 course B, level 3.4 to read (the book's grade 6) right: waiting 0; learning ["C, level 1.0 to read (the book\'s grade 2)", "Am, level 1.0 to read (the book\'s grade 2)"] known 0
+    log 1077.504 exercise 6-1 in B at 1081.5 from 0
+    log 1077.504 line 5 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1077.504 2 beats counted before 6-1, 0 silent, 2 to look: it came late; set are 1 at 60 for the same key
+    log 1077.504 released 47 after 2000 of 2000 ms, 1200 asked at 5280
+    log 1077.504 released 51 after 2000 of 2000 ms, 1200 asked at 5280
+    log 1077.504 released 54 after 2000 of 2000 ms, 1200 asked at 5280
+    log 1077.504 released 71 after 2000 of 2000 ms, 1200 asked at 5280
+77.50 playing, exercise 4, row 4 · share 984 · 0 of 0 · says 100% right · dynamics 0 of 1 (not louder at the crescendo)
+77.51 playing, exercise 4, row 4 · share 985 · 0 of 0 · says 100% right · dynamics 0 of 1 (not louder at the crescendo)
+79.50 playing, exercise 4, row 4 · count 2 · share 985 · 0 of 0 · says 100% right · dynamics 0 of 1 (not louder at the crescendo)
+80.50 playing, exercise 4, row 4 · count 1 · share 985 · 0 of 0 · says 100% right · dynamics 0 of 1 (not louder at the crescendo)
+    log 1081.504 hit 47 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1081.504 hit 71 0 ms at 0 staff 0, green, 100 ms allowed
+81.50 playing, exercise 4, row 4 · hidden to 1920 · share 985 · 0 of 0 · says 100% right · dynamics 0 of 1 (not louder at the crescendo)
+    log 1081.952 released 47 after 450 of 500 ms, 100 asked at 0
+    log 1082.004 hit 47 0 ms at 240 staff 1, green, 100 ms allowed
+    log 1082.452 released 47 after 450 of 500 ms, 100 asked at 240
+    log 1082.504 hit 47 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1083.452 released 71 after 1950 of 2000 ms, 1200 asked at 0
+    log 1083.504 hit 71 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1084.452 released 47 after 1950 of 2000 ms, 1200 asked at 480
+    log 1084.504 hit 47 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1084.952 released 47 after 450 of 500 ms, 100 asked at 1440
+    log 1085.004 released 71 after 1494 of 1500 ms, 900 asked at 960
+    log 1085.004 hit 47 0 ms at 1680 staff 1, green, 100 ms allowed
+    log 1085.504 released 47 after 494 of 500 ms, 100 asked at 1680
+    log 1085.504 hit 49 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1085.504 wrong 40 at 1920; the nearest open note is 52 at 1920 staff 1, 0 ms
+    log 1085.504 hit 56 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1085.504 hit 71 0 ms at 1920 staff 0, green, 100 ms allowed
+85.50 playing, exercise 4, row 4 · hidden to 3840 · share 986 · 0 of 0 · says 100% right · dynamics 0 of 1 (not louder at the crescendo)
+    log 1085.804 missed 52 at 1920 staff 1, waited 300 ms
+    log 1086.504 released 49 after 994 of 1000 ms, 575 asked at 1920
+    log 1086.504 released 56 after 994 of 1000 ms, 575 asked at 1920
+    log 1086.504 hit 52 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1087.004 released 71 after 1494 of 1500 ms, 900 asked at 1920
+    log 1087.004 released 52 after 494 of 500 ms, 100 asked at 2400
+    log 1087.004 hit 56 0 ms at 2640 staff 1, green, 100 ms allowed
+    log 1087.004 hit 75 0 ms at 2640 staff 0, green, 100 ms allowed
+    log 1087.504 released 56 after 494 of 500 ms, 100 asked at 2640
+    log 1087.504 released 75 after 494 of 500 ms, 100 asked at 2640
+    log 1087.504 hit 54 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1087.504 hit 71 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1088.092 hit 58 89 ms at 3120 staff 1, green, 100 ms allowed
+    log 1088.152 held too long 54 at 2880 staff 1, 650 ms allowed
+    log 1088.452 released 54 after 950 of 500 ms, 100 asked at 2880
+    log 1088.504 released 58 after 404 of 500 ms, 100 asked at 3120
+    log 1088.504 hit 56 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1089.004 released 71 after 1494 of 1500 ms, 900 asked at 2880
+    log 1089.004 hit 73 0 ms at 3600 staff 0, green, 100 ms allowed
+    log 1089.504 released 56 after 994 of 1000 ms, 600 asked at 3360
+    log 1089.504 released 73 after 494 of 500 ms, 100 asked at 3600
+    log 1089.504 hit 58 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1089.504 hit 71 0 ms at 3840 staff 0, green, 100 ms allowed
+89.50 playing, exercise 4, row 4 · hidden to 5760 · share 977 · 0 of 0 · says 100% right · dynamics 0 of 1 (not louder at the crescendo)
+    log 1090.004 hit 59 0 ms at 4080 staff 1, green, 100 ms allowed
+    log 1090.152 held too long 58 at 3840 staff 1, 650 ms allowed
+    log 1090.452 released 58 after 950 of 500 ms, 100 asked at 3840
+    log 1090.452 released 59 after 450 of 500 ms, 100 asked at 4080
+    log 1090.504 hit 59 0 ms at 4320 staff 1, green, 100 ms allowed
+    log 1090.952 released 59 after 450 of 500 ms, 100 asked at 4320
+    log 1091.004 released 71 after 1494 of 1500 ms, 900 asked at 3840
+    log 1091.004 hit 59 0 ms at 4560 staff 1, green, 100 ms allowed
+    log 1091.452 released 59 after 450 of 500 ms, 100 asked at 4560
+    log 1091.504 hit 59 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1091.504 hit 63 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1091.504 hit 66 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1091.504 hit 75 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1092.504 released 59 after 994 of 1000 ms, 575 asked at 4800
+    log 1092.504 released 63 after 994 of 1000 ms, 575 asked at 4800
+    log 1092.504 released 66 after 994 of 1000 ms, 575 asked at 4800
+    log 1092.504 wrong 44 at 5280; the nearest open note is 56 at 5280 staff 1, 0 ms
+    log 1092.804 missed 56 at 5280 staff 1, waited 300 ms
+    log 1093.004 hit 54 0 ms at 5520 staff 1, green, 100 ms allowed
+    log 1093.504 released 75 after 1994 of 2000 ms, 1200 asked at 4800
+    log 1093.504 released 54 after 494 of 500 ms, 100 asked at 5520
+    log 1093.504 hit 56 0 ms at 5760 staff 1, green, 100 ms allowed
+    log 1093.504 hit 73 0 ms at 5760 staff 0, green, 100 ms allowed
+93.50 playing, exercise 4, row 4 · hidden to 7680 · share 969 · 0 of 0 · says 100% right · dynamics 0 of 1 (not louder at the crescendo)
+    log 1093.876 held too long 56 at 5760 staff 1, 375 ms allowed
+    log 1094.004 released 56 after 494 of 500 ms, 0 asked at 5760
+    log 1094.004 wrong 42 at 6000; the nearest open note is 54 at 6000 staff 1, 0 ms
+    log 1094.304 missed 54 at 6000 staff 1, waited 300 ms
+    log 1094.504 released 73 after 1000 of 1000 ms, 575 asked at 5760
+    log 1094.592 hit 56 89 ms at 6240 staff 1, green, 100 ms allowed
+    log 1095.004 released 56 after 404 of 500 ms, 100 asked at 6240
+    log 1095.004 hit 58 0 ms at 6480 staff 1, green, 100 ms allowed
+    log 1095.504 released 58 after 494 of 500 ms, 100 asked at 6480
+    log 1095.504 hit 47 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1095.504 hit 71 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1097.504 judged 6-1: 31 green, 3 yellow, 3 red of 37, 3 other keys; timing within 100 ms; 3 wrong; red at 1920 staff 1: E played an octave too low; yellow at 2880 staff 1: F♯ long, held 950 instead of 500 ms, green up to 650 ms; yellow at 3840 staff 1: A♯ long, held 950 instead of 500 ms, green up to 650 ms; red at 5280 staff 1: G♯ played an octave too low; yellow at 5760 staff 1: G♯ long for staccato, held 494 ms where up to 375 ms is green; red at 6000 staff 1: F♯ played an octave too low
+    log 1097.504 report dynamics 0 of 1 (not softer at the diminuendo)
+    log 1097.504 exercise 6-1 in B right 0.878 staves [1.0, 0.833] tempo 60
+    log 1097.504 new music 6-1, try 1 with the beat: 88 of 100; the next one comes
+    log 1097.504 report 88% right · 3 wrong notes · dynamics 0 of 1 (not softer at the diminuendo)
+    log 1097.504 course B, level 3.4 to read (the book's grade 6) right: waiting 0; learning ["C, level 1.0 to read (the book\'s grade 2)", "Am, level 1.0 to read (the book\'s grade 2)"] known 0
+    log 1097.504 exercise 6-4 in B at 1101.5 from 0
     log 1097.504 line 6 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1097.504 2 beats counted before 6-5, 0 silent, 2 to look: it came late; set are 1 at 60 for the same key
-    log 1097.504 released 52 after 2000 of 2000 ms, 1150 asked at 4800
-    log 1097.504 released 55 after 2000 of 2000 ms, 1150 asked at 4800
-    log 1097.504 released 59 after 2000 of 2000 ms, 1150 asked at 4800
-    log 1097.504 released 64 after 1000 of 1000 ms, 575 asked at 5280
-97.50 playing, exercise 5, row 5 · share 964 · 0 of 0 · says 93% right · bar 1 of 4: E played an octave too high; bar 2 of 4: E played an octave too high
-97.51 playing, exercise 5, row 5 · share 966 · 0 of 0 · says 93% right · bar 1 of 4: E played an octave too high; bar 2 of 4: E played an octave too high
-99.50 playing, exercise 5, row 5 · count 2 · share 966 · 0 of 0 · says 93% right · bar 1 of 4: E played an octave too high; bar 2 of 4: E played an octave too high
-100.50 playing, exercise 5, row 5 · count 1 · share 966 · 0 of 0 · says 93% right · bar 1 of 4: E played an octave too high; bar 2 of 4: E played an octave too high
-    log 1101.504 hit 55 0 ms at 0 staff 1, green, 100 ms allowed
-    log 1101.504 hit 66 0 ms at 0 staff 0, green, 100 ms allowed
-101.50 playing, exercise 5, row 5 · hidden to 1920 · share 966 · 0 of 0 · says 93% right · bar 1 of 4: E played an octave too high; bar 2 of 4: E played an octave too high
-    log 1102.004 released 55 after 494 of 500 ms, 100 asked at 0
-    log 1102.004 hit 54 0 ms at 240 staff 1, green, 100 ms allowed
-    log 1102.504 released 54 after 494 of 500 ms, 100 asked at 240
+    log 1097.504 2 beats counted before 6-4, 0 silent, 2 to look: it came late; set are 1 at 60 for the same key
+    log 1097.504 released 47 after 2000 of 2000 ms, 1200 asked at 6720
+    log 1097.504 released 71 after 2000 of 2000 ms, 1200 asked at 6720
+97.50 playing, exercise 5, row 5 · share 969 · 0 of 0 · says 88% right · 3 wrong notes · dynamics 0 of 1 (not softer at the diminuendo)
+97.51 playing, exercise 5, row 5 · share 962 · 0 of 0 · says 88% right · 3 wrong notes · dynamics 0 of 1 (not softer at the diminuendo)
+99.50 playing, exercise 5, row 5 · count 2 · share 962 · 0 of 0 · says 88% right · 3 wrong notes · dynamics 0 of 1 (not softer at the diminuendo)
+100.50 playing, exercise 5, row 5 · count 1 · share 962 · 0 of 0 · says 88% right · 3 wrong notes · dynamics 0 of 1 (not softer at the diminuendo)
+    log 1101.504 hit 47 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1101.504 hit 73 0 ms at 0 staff 0, green, 100 ms allowed
+101.50 playing, exercise 5, row 5 · hidden to 1920 · share 962 · 0 of 0 · says 88% right · 3 wrong notes · dynamics 0 of 1 (not softer at the diminuendo)
+    log 1101.952 released 47 after 450 of 500 ms, 100 asked at 0
+    log 1102.004 hit 47 0 ms at 240 staff 1, green, 100 ms allowed
+    log 1102.504 released 47 after 494 of 500 ms, 100 asked at 240
+    log 1102.504 hit 49 0 ms at 480 staff 1, green, 100 ms allowed
     log 1102.504 hit 52 0 ms at 480 staff 1, green, 100 ms allowed
-    log 1102.952 released 52 after 450 of 500 ms, 100 asked at 480
-    log 1103.004 released 66 after 1494 of 1500 ms, 900 asked at 0
-    log 1103.004 hit 52 0 ms at 720 staff 1, green, 100 ms allowed
-    log 1103.004 hit 67 0 ms at 720 staff 0, green, 100 ms allowed
-    log 1103.452 released 52 after 450 of 500 ms, 100 asked at 720
-    log 1103.504 released 67 after 494 of 500 ms, 300 asked at 720
-    log 1103.504 hit 52 0 ms at 960 staff 1, green, 100 ms allowed
-    log 1103.504 hit 69 0 ms at 960 staff 0, green, 100 ms allowed
-    log 1104.004 released 52 after 494 of 500 ms, 100 asked at 960
-    log 1104.004 hit 54 0 ms at 1200 staff 1, green, 100 ms allowed
-    log 1104.504 released 54 after 494 of 500 ms, 100 asked at 1200
-    log 1104.504 hit 52 0 ms at 1440 staff 1, green, 100 ms allowed
-    log 1104.952 released 52 after 450 of 500 ms, 100 asked at 1440
-    log 1105.004 hit 52 0 ms at 1680 staff 1, green, 100 ms allowed
-    log 1105.504 released 69 after 1994 of 2000 ms, 1200 asked at 960
-    log 1105.504 released 52 after 494 of 500 ms, 100 asked at 1680
-    log 1105.504 hit 54 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1102.504 hit 56 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1103.504 released 73 after 1994 of 2000 ms, 1200 asked at 0
+    log 1103.504 hit 75 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1104.504 released 49 after 1994 of 2000 ms, 1200 asked at 480
+    log 1104.504 released 52 after 1994 of 2000 ms, 1200 asked at 480
+    log 1104.504 released 56 after 1994 of 2000 ms, 1200 asked at 480
+    log 1104.504 hit 51 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1105.004 released 75 after 1494 of 1500 ms, 900 asked at 960
+    log 1105.004 released 51 after 494 of 500 ms, 100 asked at 1440
+    log 1105.004 hit 49 0 ms at 1680 staff 1, green, 100 ms allowed
+    log 1105.004 hit 73 0 ms at 1680 staff 0, green, 100 ms allowed
+    log 1105.504 released 49 after 494 of 500 ms, 100 asked at 1680
+    log 1105.504 released 73 after 494 of 500 ms, 100 asked at 1680
+    log 1105.504 hit 51 0 ms at 1920 staff 1, green, 100 ms allowed
     log 1105.504 hit 71 0 ms at 1920 staff 0, green, 100 ms allowed
-105.50 playing, exercise 5, row 5 · hidden to 3840 · share 968 · 0 of 0 · says 93% right · bar 1 of 4: E played an octave too high; bar 2 of 4: E played an octave too high
-    log 1107.504 released 54 after 1994 of 2000 ms, 1200 asked at 1920
+105.50 playing, exercise 5, row 5 · hidden to 3840 · share 964 · 0 of 0 · says 88% right · 3 wrong notes · dynamics 0 of 1 (not softer at the diminuendo)
+    log 1105.876 held too long 51 at 1920 staff 1, 375 ms allowed
+    log 1106.004 released 51 after 494 of 500 ms, 0 asked at 1920
+    log 1106.004 hit 52 0 ms at 2160 staff 1, green, 100 ms allowed
+    log 1106.504 released 52 after 494 of 500 ms, 100 asked at 2160
+    log 1106.504 hit 56 0 ms at 2400 staff 1, green, 100 ms allowed
     log 1107.504 released 71 after 1994 of 2000 ms, 1200 asked at 1920
-    log 1107.504 hit 52 0 ms at 2880 staff 1, green, 100 ms allowed
-    log 1107.504 hit 69 0 ms at 2880 staff 0, green, 100 ms allowed
-    log 1108.252 held too long 69 at 2880 staff 0, 750 ms allowed
-    log 1108.504 released 69 after 994 of 1000 ms, 0 asked at 2880
-    log 1108.504 hit 70 0 ms at 3360 staff 0, green, 100 ms allowed
-    log 1109.004 released 70 after 494 of 500 ms, 100 asked at 3360
-    log 1109.004 hit 67 0 ms at 3600 staff 0, green, 100 ms allowed
-    log 1109.504 released 52 after 1994 of 2000 ms, 1200 asked at 2880
-    log 1109.504 released 67 after 494 of 500 ms, 100 asked at 3600
-    log 1109.504 hit 54 0 ms at 3840 staff 1, green, 100 ms allowed
-    log 1109.504 hit 57 0 ms at 3840 staff 1, green, 100 ms allowed
-    log 1109.504 hit 60 0 ms at 3840 staff 1, green, 100 ms allowed
-    log 1109.504 hit 65 0 ms at 3840 staff 0, green, 100 ms allowed
-109.50 playing, exercise 5, row 5 · hidden to 5760 · share 966 · 0 of 0 · says 93% right · bar 1 of 4: E played an octave too high; bar 2 of 4: E played an octave too high
-    log 1111.452 released 57 after 1950 of 2000 ms, 1200 asked at 3840
-    log 1111.504 released 54 after 1994 of 2000 ms, 1200 asked at 3840
-    log 1111.504 released 60 after 1994 of 2000 ms, 1200 asked at 3840
-    log 1111.504 released 65 after 1994 of 2000 ms, 1200 asked at 3840
-    log 1111.504 hit 57 0 ms at 4800 staff 1, green, 100 ms allowed
-    log 1111.504 hit 64 0 ms at 4800 staff 0, green, 100 ms allowed
-    log 1112.004 released 57 after 494 of 500 ms, 100 asked at 4800
-    log 1112.004 hit 59 0 ms at 5040 staff 1, green, 100 ms allowed
-    log 1112.452 released 64 after 950 of 1000 ms, 0 asked at 4800
-    log 1112.504 released 59 after 494 of 500 ms, 100 asked at 5040
-    log 1112.504 hit 60 0 ms at 5280 staff 1, green, 100 ms allowed
-    log 1112.504 hit 64 0 ms at 5280 staff 1, green, 100 ms allowed
-    log 1112.504 hit 67 0 ms at 5280 staff 1, green, 100 ms allowed
-    log 1113.504 released 60 after 994 of 1000 ms, 575 asked at 5280
-    log 1113.504 released 64 after 994 of 1000 ms, 575 asked at 5280
-    log 1113.504 released 67 after 994 of 1000 ms, 575 asked at 5280
-    log 1113.504 hit 57 0 ms at 5760 staff 1, green, 100 ms allowed
-    log 1113.504 hit 68 0 ms at 5760 staff 0, green, 100 ms allowed
-113.50 playing, exercise 5, row 5 · hidden to 7680 · share 968 · 0 of 0 · says 93% right · bar 1 of 4: E played an octave too high; bar 2 of 4: E played an octave too high
-    log 1114.004 released 57 after 494 of 500 ms, 100 asked at 5760
-    log 1114.004 released 68 after 494 of 500 ms, 100 asked at 5760
-    log 1114.004 hit 59 0 ms at 6000 staff 1, green, 100 ms allowed
-    log 1114.004 hit 71 0 ms at 6000 staff 0, green, 100 ms allowed
-    log 1114.504 released 59 after 494 of 500 ms, 100 asked at 6000
-    log 1114.504 released 71 after 494 of 500 ms, 100 asked at 6000
-    log 1114.504 hit 60 0 ms at 6240 staff 1, green, 100 ms allowed
-    log 1114.504 hit 67 0 ms at 6240 staff 0, green, 100 ms allowed
-    log 1115.004 released 60 after 494 of 500 ms, 100 asked at 6240
-    log 1115.004 released 67 after 494 of 500 ms, 100 asked at 6240
-    log 1115.004 hit 62 0 ms at 6480 staff 1, green, 100 ms allowed
-    log 1115.504 released 62 after 494 of 500 ms, 100 asked at 6480
-    log 1115.504 hit 52 0 ms at 6720 staff 1, green, 100 ms allowed
-    log 1115.504 hit 64 0 ms at 6720 staff 0, green, 100 ms allowed
-    log 1117.504 judged 6-5: 35 green, 1 yellow, 0 red of 36, 0 other keys; timing within 100 ms; clean; yellow at 2880 staff 0: A long for staccato, held 0.99 s where up to 0.75 s is green
+    log 1107.504 hit 74 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1108.504 released 56 after 1994 of 2000 ms, 1200 asked at 2400
+    log 1108.504 hit 58 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1108.504 hit 61 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1108.504 hit 64 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1109.004 released 74 after 1494 of 1500 ms, 900 asked at 2880
+    log 1109.004 hit 76 0 ms at 3600 staff 0, green, 100 ms allowed
+    log 1109.504 released 58 after 994 of 1000 ms, 575 asked at 3360
+    log 1109.504 released 61 after 994 of 1000 ms, 575 asked at 3360
+    log 1109.504 released 64 after 994 of 1000 ms, 575 asked at 3360
+    log 1109.504 released 76 after 494 of 500 ms, 100 asked at 3600
+    log 1109.504 hit 56 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1109.504 hit 59 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1109.504 hit 63 0 ms at 3840 staff 1, green, 100 ms allowed
+109.50 playing, exercise 5, row 5 · hidden to 5760 · share 963 · 0 of 0 · says 88% right · 3 wrong notes · dynamics 0 of 1 (not softer at the diminuendo)
+    log 1110.004 hit 76 0 ms at 4080 staff 0, green, 100 ms allowed
+    log 1110.504 released 56 after 994 of 1000 ms, 575 asked at 3840
+    log 1110.504 released 59 after 994 of 1000 ms, 575 asked at 3840
+    log 1110.504 released 63 after 994 of 1000 ms, 575 asked at 3840
+    log 1110.504 released 76 after 494 of 500 ms, 100 asked at 4080
+    log 1110.504 hit 58 0 ms at 4320 staff 1, green, 100 ms allowed
+    log 1110.504 hit 74 0 ms at 4320 staff 0, green, 100 ms allowed
+    log 1110.876 held too long 74 at 4320 staff 0, 375 ms allowed
+    log 1111.004 released 58 after 494 of 500 ms, 100 asked at 4320
+    log 1111.004 released 74 after 494 of 500 ms, 0 asked at 4320
+    log 1111.004 hit 56 0 ms at 4560 staff 1, green, 100 ms allowed
+    log 1111.004 hit 78 0 ms at 4560 staff 0, green, 100 ms allowed
+    log 1111.504 released 56 after 494 of 500 ms, 100 asked at 4560
+    log 1111.504 released 78 after 494 of 500 ms, 100 asked at 4560
+    log 1111.504 hit 54 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1111.504 hit 76 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1112.004 released 54 after 494 of 500 ms, 100 asked at 4800
+    log 1112.004 hit 58 0 ms at 5040 staff 1, green, 100 ms allowed
+    log 1112.504 released 58 after 494 of 500 ms, 100 asked at 5040
+    log 1112.504 hit 54 0 ms at 5280 staff 1, green, 100 ms allowed
+    log 1113.004 released 76 after 1494 of 1500 ms, 900 asked at 4800
+    log 1113.004 released 54 after 494 of 500 ms, 100 asked at 5280
+    log 1113.004 hit 58 0 ms at 5520 staff 1, green, 100 ms allowed
+    log 1113.004 hit 73 0 ms at 5520 staff 0, green, 100 ms allowed
+    log 1113.504 released 58 after 494 of 500 ms, 100 asked at 5520
+    log 1113.504 released 73 after 494 of 500 ms, 100 asked at 5520
+    log 1113.504 hit 59 0 ms at 5760 staff 1, green, 100 ms allowed
+    log 1113.504 hit 63 0 ms at 5760 staff 1, green, 100 ms allowed
+    log 1113.504 hit 66 0 ms at 5760 staff 1, green, 100 ms allowed
+    log 1113.504 hit 71 0 ms at 5760 staff 0, green, 100 ms allowed
+113.50 playing, exercise 5, row 5 · hidden to 7680 · share 963 · 0 of 0 · says 88% right · 3 wrong notes · dynamics 0 of 1 (not softer at the diminuendo)
+    log 1114.452 released 59 after 950 of 1000 ms, 575 asked at 5760
+    log 1114.452 released 63 after 950 of 1000 ms, 575 asked at 5760
+    log 1114.452 released 66 after 950 of 1000 ms, 575 asked at 5760
+    log 1114.504 hit 59 0 ms at 6240 staff 1, green, 100 ms allowed
+    log 1114.504 hit 63 0 ms at 6240 staff 1, green, 100 ms allowed
+    log 1114.504 hit 66 0 ms at 6240 staff 1, green, 100 ms allowed
+    log 1115.004 released 71 after 1494 of 1500 ms, 900 asked at 5760
+    log 1115.004 hit 73 0 ms at 6480 staff 0, green, 100 ms allowed
+    log 1115.504 released 73 after 500 of 500 ms, 100 asked at 6480
+    log 1116.504 released 59 after 1994 of 2000 ms, 1200 asked at 6240
+    log 1116.504 released 63 after 1994 of 2000 ms, 1200 asked at 6240
+    log 1116.504 released 66 after 1994 of 2000 ms, 1200 asked at 6240
+    log 1116.504 hit 47 0 ms at 7200 staff 1, green, 100 ms allowed
+    log 1116.504 hit 51 0 ms at 7200 staff 1, green, 100 ms allowed
+    log 1116.504 hit 54 0 ms at 7200 staff 1, green, 100 ms allowed
+    log 1117.504 judged 6-4: 42 green, 2 yellow, 0 red of 44, 0 other keys; timing within 100 ms; clean; yellow at 1920 staff 1: D♯ long for staccato, held 494 ms where up to 375 ms is green; yellow at 4320 staff 0: D♮ long for staccato, held 494 ms where up to 375 ms is green
     log 1117.504 report dynamics 0 of 1 (not louder at the crescendo)
-    log 1117.504 exercise 6-5 in Em right 0.986 staves [0.961, 1.0] tempo 60
-    log 1117.504 new music 6-5, try 1 with the beat: 99 of 100; the next one comes
-    log 1117.504 report 99% right · bar 2 of 4: A long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (not louder at the crescendo)
-    log 1117.504 course Em, level 3.4 to read (the book's grade 6) right: waiting 0; learning ["C, level 1.0 to read (the book\'s grade 2)", "Am, level 1.0 to read (the book\'s grade 2)"] known 0
-    log 1117.504 exercise 6-3 in G at 1121.5 from 0
+    log 1117.504 exercise 6-4 in B right 0.977 staves [0.961, 0.983] tempo 60
+    log 1117.504 new music 6-4, try 1 with the beat: 98 of 100; the next one comes
+    log 1117.504 report 98% right · bar 2 of 4: D♯ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: D♮ long for staccato, held 494 ms where up to 375 ms is green · dynamics 0 of 1 (not louder at the crescendo)
+    log 1117.504 course B, level 3.4 to read (the book's grade 6) right: waiting 0; learning ["C, level 1.0 to read (the book\'s grade 2)", "Am, level 1.0 to read (the book\'s grade 2)"] known 0
+    log 1117.504 exercise 6-3 in D at 1123.5 from 0
     log 1117.504 line 7 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1117.504 2 beats counted before 6-3, 0 silent, 2 to look: it came late; set are 1 at 60 for the same key
-    log 1117.504 released 52 after 2000 of 2000 ms, 1200 asked at 6720
-    log 1117.504 released 64 after 2000 of 2000 ms, 1200 asked at 6720
-117.50 playing, exercise 6, row 6 · share 968 · 0 of 0 · says 99% right · bar 2 of 4: A long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (not louder at the crescendo)
-117.51 playing, exercise 6, row 6 · share 969 · 0 of 0 · says 99% right · bar 2 of 4: A long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (not louder at the crescendo)
-119.50 playing, exercise 6, row 6 · count 2 · share 969 · 0 of 0 · says 99% right · bar 2 of 4: A long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (not louder at the crescendo)
-120.50 playing, exercise 6, row 6 · count 1 · share 969 · 0 of 0 · says 99% right · bar 2 of 4: A long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (not louder at the crescendo)
-    log 1121.504 hit 43 0 ms at 0 staff 1, green, 100 ms allowed
-    log 1121.504 hit 72 0 ms at 0 staff 0, green, 100 ms allowed
-121.50 playing, exercise 6, row 6 · hidden to 1440 · share 969 · 0 of 0 · says 99% right · bar 2 of 4: A long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (not louder at the crescendo)
-    log 1122.004 released 72 after 494 of 500 ms, 100 asked at 0
-    log 1122.004 hit 74 0 ms at 240 staff 0, green, 100 ms allowed
-    log 1122.504 released 74 after 494 of 500 ms, 100 asked at 240
-    log 1122.504 hit 71 0 ms at 480 staff 0, green, 100 ms allowed
-    log 1123.452 released 43 after 1950 of 2000 ms, 1200 asked at 0
-    log 1123.504 hit 43 0 ms at 960 staff 1, green, 100 ms allowed
-    log 1123.952 released 43 after 450 of 500 ms, 100 asked at 960
-    log 1124.004 held too long 71 at 480 staff 0, 1500 ms allowed
-    log 1124.004 hit 43 0 ms at 1200 staff 1, green, 100 ms allowed
-    log 1124.452 released 43 after 450 of 500 ms, 100 asked at 1200
-    log 1124.504 released 71 after 1994 of 2000 ms, 0 asked at 480
-    log 1124.504 hit 43 0 ms at 1440 staff 1, green, 100 ms allowed
-    log 1124.504 hit 67 0 ms at 1440 staff 0, green, 100 ms allowed
-124.50 playing, exercise 6, row 6 · hidden to 2880 · share 968 · 0 of 0 · says 99% right · bar 2 of 4: A long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (not louder at the crescendo)
-    log 1125.504 released 43 after 994 of 1000 ms, 575 asked at 1440
-    log 1125.504 released 67 after 994 of 1000 ms, 575 asked at 1440
-    log 1125.504 hit 45 0 ms at 1920 staff 1, green, 100 ms allowed
-    log 1125.504 hit 48 0 ms at 1920 staff 1, green, 100 ms allowed
-    log 1125.504 hit 52 0 ms at 1920 staff 1, green, 100 ms allowed
-    log 1125.504 hit 69 0 ms at 1920 staff 0, green, 100 ms allowed
-    log 1126.504 released 45 after 994 of 1000 ms, 575 asked at 1920
-    log 1126.504 released 48 after 994 of 1000 ms, 575 asked at 1920
-    log 1126.504 released 52 after 994 of 1000 ms, 575 asked at 1920
-    log 1126.504 hit 43 0 ms at 2400 staff 1, green, 100 ms allowed
-    log 1126.504 hit 47 0 ms at 2400 staff 1, green, 100 ms allowed
-    log 1126.504 hit 50 0 ms at 2400 staff 1, green, 100 ms allowed
-    log 1127.004 released 69 after 1494 of 1500 ms, 900 asked at 1920
-    log 1127.004 hit 71 0 ms at 2640 staff 0, green, 100 ms allowed
-    log 1127.452 released 43 after 950 of 1000 ms, 575 asked at 2400
-    log 1127.452 released 47 after 950 of 1000 ms, 575 asked at 2400
-    log 1127.452 released 50 after 950 of 1000 ms, 575 asked at 2400
-    log 1127.504 released 71 after 494 of 500 ms, 100 asked at 2640
-    log 1127.504 hit 43 0 ms at 2880 staff 1, green, 100 ms allowed
-    log 1127.504 hit 47 0 ms at 2880 staff 1, green, 100 ms allowed
-    log 1127.504 hit 50 0 ms at 2880 staff 1, green, 100 ms allowed
-    log 1127.504 hit 69 0 ms at 2880 staff 0, green, 100 ms allowed
-127.50 playing, exercise 6, row 6 · hidden to 4320 · share 969 · 0 of 0 · says 99% right · bar 2 of 4: A long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (not louder at the crescendo)
-    log 1128.504 released 69 after 994 of 1000 ms, 575 asked at 2880
-    log 1128.504 hit 72 0 ms at 3360 staff 0, green, 100 ms allowed
-    log 1129.452 released 72 after 950 of 1000 ms, 575 asked at 3360
-    log 1129.504 released 43 after 1994 of 2000 ms, 1200 asked at 2880
-    log 1129.504 released 47 after 1994 of 2000 ms, 1200 asked at 2880
-    log 1129.504 released 50 after 1994 of 2000 ms, 1200 asked at 2880
-    log 1129.504 hit 45 0 ms at 3840 staff 1, green, 100 ms allowed
-    log 1129.504 hit 72 0 ms at 3840 staff 0, green, 100 ms allowed
-    log 1130.004 released 45 after 494 of 500 ms, 100 asked at 3840
-    log 1130.004 released 72 after 494 of 500 ms, 100 asked at 3840
-    log 1130.004 hit 43 0 ms at 4080 staff 1, green, 100 ms allowed
-    log 1130.004 hit 71 0 ms at 4080 staff 0, green, 100 ms allowed
-    log 1130.452 released 43 after 450 of 500 ms, 100 asked at 4080
-    log 1130.504 released 71 after 494 of 500 ms, 100 asked at 4080
-    log 1130.504 hit 43 0 ms at 4320 staff 1, green, 100 ms allowed
-    log 1130.504 hit 67 0 ms at 4320 staff 0, green, 100 ms allowed
-130.50 playing, exercise 6, row 6 · hidden to 5760 · share 970 · 0 of 0 · says 99% right · bar 2 of 4: A long for staccato, held 0.99 s where up to 0.75 s is green · dynamics 0 of 1 (not louder at the crescendo)
-    log 1131.452 released 43 after 950 of 1000 ms, 575 asked at 4320
-    log 1131.504 hit 43 0 ms at 4800 staff 1, green, 100 ms allowed
-    log 1131.504 hit 47 0 ms at 4800 staff 1, green, 100 ms allowed
-    log 1131.504 hit 50 0 ms at 4800 staff 1, green, 100 ms allowed
-    log 1131.952 released 67 after 1450 of 1500 ms, 900 asked at 4320
-    log 1132.004 hit 67 0 ms at 5040 staff 0, green, 100 ms allowed
-    log 1132.452 released 67 after 450 of 500 ms, 100 asked at 5040
-    log 1132.504 hit 67 0 ms at 5280 staff 0, green, 100 ms allowed
-    log 1133.504 judged 6-3: 31 green, 1 yellow, 0 red of 32, 0 other keys; timing within 100 ms; clean; yellow at 480 staff 0: B long for staccato, held 1.99 s where up to 1.5 s is green
-    log 1133.504 exercise 6-3 in G right 0.984 staves [0.961, 1.0] tempo 60
-    log 1133.504 new music 6-3, try 1 with the beat: 98 of 100; the next one comes
-    log 1133.504 report 98% right · bar 1 of 4: B long for staccato, held 1.99 s where up to 1.5 s is green
-    log 1133.504 course G, level 3.4 to read (the book's grade 6) right: waiting 0; learning ["C, level 1.0 to read (the book\'s grade 2)", "Am, level 1.0 to read (the book\'s grade 2)"] known 0
-    log 1133.504 exercise 6-2 in G at 1137.5 from 0
-    log 1133.504 line 8 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1133.504 2 beats counted before 6-2, 0 silent, 2 to look: it came late; set are 1 at 60 for the same key
-    log 1133.504 released 43 after 2000 of 2000 ms, 1200 asked at 4800
-    log 1133.504 released 47 after 2000 of 2000 ms, 1200 asked at 4800
-    log 1133.504 released 50 after 2000 of 2000 ms, 1200 asked at 4800
-    log 1133.504 released 67 after 1000 of 1000 ms, 575 asked at 5280
-133.50 playing, exercise 7, row 7 · share 970 · 0 of 0 · says 98% right · bar 1 of 4: B long for staccato, held 1.99 s where up to 1.5 s is green
-133.51 playing, exercise 7, row 7 · share 971 · 0 of 0 · says 98% right · bar 1 of 4: B long for staccato, held 1.99 s where up to 1.5 s is green
-135.50 playing, exercise 7, row 7 · count 2 · share 971 · 0 of 0 · says 98% right · bar 1 of 4: B long for staccato, held 1.99 s where up to 1.5 s is green
-136.50 playing, exercise 7, row 7 · count 1 · share 971 · 0 of 0 · says 98% right · bar 1 of 4: B long for staccato, held 1.99 s where up to 1.5 s is green
-    log 1137.504 hit 74 0 ms at 0 staff 0, green, 100 ms allowed
-137.50 playing, exercise 7, row 7 · hidden to 480 · share 971 · 0 of 0 · says 98% right · bar 1 of 4: B long for staccato, held 1.99 s where up to 1.5 s is green
-    log 1138.504 released 74 after 994 of 1000 ms, 575 asked at 0
-    log 1138.504 hit 47 0 ms at 480 staff 1, green, 100 ms allowed
-138.50 playing, exercise 7, row 7 · hidden to 2400 · share 971 · 0 of 0 · says 98% right · bar 1 of 4: B long for staccato, held 1.99 s where up to 1.5 s is green
-    log 1139.004 released 47 after 494 of 500 ms, 100 asked at 480
-    log 1139.004 hit 45 0 ms at 720 staff 1, green, 100 ms allowed
-    log 1139.504 released 45 after 494 of 500 ms, 100 asked at 720
-    log 1139.504 hit 43 0 ms at 960 staff 1, green, 100 ms allowed
-    log 1139.504 hit 47 0 ms at 960 staff 1, green, 100 ms allowed
-    log 1139.504 hit 50 0 ms at 960 staff 1, green, 100 ms allowed
-    log 1140.004 hit 69 0 ms at 1200 staff 0, green, 100 ms allowed
-    log 1140.504 released 69 after 494 of 500 ms, 100 asked at 1200
-    log 1140.504 hit 71 0 ms at 1440 staff 0, green, 100 ms allowed
-    log 1141.004 released 71 after 494 of 500 ms, 100 asked at 1440
-    log 1141.004 hit 69 0 ms at 1680 staff 0, green, 100 ms allowed
-    log 1141.452 released 43 after 1950 of 2000 ms, 1200 asked at 960
-    log 1141.504 released 47 after 1994 of 2000 ms, 1200 asked at 960
-    log 1141.504 released 50 after 1994 of 2000 ms, 1200 asked at 960
-    log 1141.504 released 69 after 494 of 500 ms, 100 asked at 1680
-    log 1141.504 hit 43 0 ms at 1920 staff 1, green, 100 ms allowed
-    log 1141.504 hit 71 0 ms at 1920 staff 0, green, 100 ms allowed
-    log 1142.004 released 43 after 494 of 500 ms, 100 asked at 1920
-    log 1142.004 wrong 35 at 2160; the nearest open note is 47 at 2160 staff 1, 0 ms
-    log 1142.304 missed 47 at 2160 staff 1, waited 300 ms
-    log 1142.504 released 71 after 994 of 1000 ms, 575 asked at 1920
-    log 1142.504 hit 45 0 ms at 2400 staff 1, green, 100 ms allowed
-    log 1142.504 hit 72 0 ms at 2400 staff 0, green, 100 ms allowed
-142.50 playing, exercise 7, row 7 · hidden to 4320 · share 969 · 0 of 0 · says 98% right · bar 1 of 4: B long for staccato, held 1.99 s where up to 1.5 s is green
-    log 1143.504 released 45 after 994 of 1000 ms, 575 asked at 2400
-    log 1143.504 hit 47 0 ms at 2880 staff 1, green, 100 ms allowed
-    log 1143.504 hit 50 0 ms at 2880 staff 1, green, 100 ms allowed
-    log 1143.504 hit 54 0 ms at 2880 staff 1, green, 100 ms allowed
-    log 1144.004 released 72 after 1494 of 1500 ms, 900 asked at 2400
-    log 1144.004 wrong 83 at 3120; the nearest open note is 71 at 3120 staff 0, 0 ms
-    log 1144.304 missed 71 at 3120 staff 0, waited 300 ms
-    log 1144.504 hit 72 0 ms at 3360 staff 0, green, 100 ms allowed
-    log 1145.504 released 47 after 1994 of 2000 ms, 1200 asked at 2880
-    log 1145.504 released 50 after 1994 of 2000 ms, 1200 asked at 2880
-    log 1145.504 released 54 after 1994 of 2000 ms, 1200 asked at 2880
-    log 1145.504 hit 48 0 ms at 3840 staff 1, green, 100 ms allowed
-    log 1145.504 hit 52 0 ms at 3840 staff 1, green, 100 ms allowed
-    log 1145.592 hit 45 89 ms at 3840 staff 1, green, 100 ms allowed
-    log 1146.004 released 72 after 1494 of 1500 ms, 900 asked at 3360
-    log 1146.004 hit 74 0 ms at 4080 staff 0, green, 100 ms allowed
-    log 1146.504 released 48 after 994 of 1000 ms, 575 asked at 3840
-    log 1146.504 released 52 after 994 of 1000 ms, 575 asked at 3840
-    log 1146.504 released 45 after 904 of 1000 ms, 575 asked at 3840
-    log 1146.504 released 74 after 494 of 500 ms, 100 asked at 4080
-    log 1146.504 hit 47 0 ms at 4320 staff 1, green, 100 ms allowed
-    log 1146.504 hit 76 0 ms at 4320 staff 0, green, 100 ms allowed
-146.50 playing, exercise 7, row 7 · hidden to 6240 · share 966 · 0 of 0 · says 98% right · bar 1 of 4: B long for staccato, held 1.99 s where up to 1.5 s is green
-    log 1147.004 released 47 after 494 of 500 ms, 100 asked at 4320
-    log 1147.004 hit 48 0 ms at 4560 staff 1, green, 100 ms allowed
-    log 1147.504 released 48 after 494 of 500 ms, 100 asked at 4560
-    log 1147.504 hit 50 0 ms at 4800 staff 1, green, 100 ms allowed
-    log 1148.452 released 50 after 950 of 1000 ms, 575 asked at 4800
-    log 1148.504 released 76 after 1994 of 2000 ms, 1200 asked at 4320
-    log 1148.504 hit 43 0 ms at 5280 staff 1, green, 100 ms allowed
-    log 1148.504 hit 47 0 ms at 5280 staff 1, green, 100 ms allowed
-    log 1148.504 hit 50 0 ms at 5280 staff 1, green, 100 ms allowed
-    log 1148.504 hit 67 0 ms at 5280 staff 0, green, 100 ms allowed
+    log 1117.504 4 beats counted before 6-3, 0 silent, 2 to look: it came late; set are 4 at 60 for another key
+    log 1117.504 released 47 after 1000 of 1000 ms, 575 asked at 7200
+    log 1117.504 released 51 after 1000 of 1000 ms, 575 asked at 7200
+    log 1117.504 released 54 after 1000 of 1000 ms, 575 asked at 7200
+117.50 playing, exercise 6, row 6 · share 963 · 0 of 0 · says 98% right · bar 2 of 4: D♯ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: D♮ long for staccato, held 494 ms where up to 375 ms is green · dynamics 0 of 1 (not louder at the crescendo)
+117.51 playing, exercise 6, row 6 · share 965 · 0 of 0 · says 98% right · bar 2 of 4: D♯ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: D♮ long for staccato, held 494 ms where up to 375 ms is green · dynamics 0 of 1 (not louder at the crescendo)
+119.50 playing, exercise 6, row 6 · count 4 · share 965 · 0 of 0 · says 98% right · bar 2 of 4: D♯ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: D♮ long for staccato, held 494 ms where up to 375 ms is green · dynamics 0 of 1 (not louder at the crescendo)
+120.50 playing, exercise 6, row 6 · count 3 · share 965 · 0 of 0 · says 98% right · bar 2 of 4: D♯ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: D♮ long for staccato, held 494 ms where up to 375 ms is green · dynamics 0 of 1 (not louder at the crescendo)
+121.50 playing, exercise 6, row 6 · count 2 · share 965 · 0 of 0 · says 98% right · bar 2 of 4: D♯ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: D♮ long for staccato, held 494 ms where up to 375 ms is green · dynamics 0 of 1 (not louder at the crescendo)
+122.50 playing, exercise 6, row 6 · count 1 · share 965 · 0 of 0 · says 98% right · bar 2 of 4: D♯ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: D♮ long for staccato, held 494 ms where up to 375 ms is green · dynamics 0 of 1 (not louder at the crescendo)
+    log 1123.504 hit 50 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1123.504 hit 67 0 ms at 0 staff 0, green, 100 ms allowed
+123.50 playing, exercise 6, row 6 · hidden to 1440 · share 965 · 0 of 0 · says 98% right · bar 2 of 4: D♯ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: D♮ long for staccato, held 494 ms where up to 375 ms is green · dynamics 0 of 1 (not louder at the crescendo)
+    log 1124.004 released 67 after 494 of 500 ms, 100 asked at 0
+    log 1124.004 hit 69 0 ms at 240 staff 0, green, 100 ms allowed
+    log 1124.504 released 69 after 494 of 500 ms, 100 asked at 240
+    log 1124.504 hit 66 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1125.452 released 50 after 1950 of 2000 ms, 1200 asked at 0
+    log 1125.504 hit 50 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1125.952 released 50 after 450 of 500 ms, 100 asked at 960
+    log 1126.004 held too long 66 at 480 staff 0, 1500 ms allowed
+    log 1126.004 hit 50 0 ms at 1200 staff 1, green, 100 ms allowed
+    log 1126.452 released 50 after 450 of 500 ms, 100 asked at 1200
+    log 1126.504 released 66 after 1994 of 2000 ms, 0 asked at 480
+    log 1126.504 hit 50 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1126.504 hit 62 0 ms at 1440 staff 0, green, 100 ms allowed
+126.50 playing, exercise 6, row 6 · hidden to 2880 · share 963 · 0 of 0 · says 98% right · bar 2 of 4: D♯ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: D♮ long for staccato, held 494 ms where up to 375 ms is green · dynamics 0 of 1 (not louder at the crescendo)
+    log 1127.504 released 50 after 994 of 1000 ms, 575 asked at 1440
+    log 1127.504 released 62 after 994 of 1000 ms, 575 asked at 1440
+    log 1127.504 hit 52 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1127.504 hit 55 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1127.504 hit 59 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1127.504 hit 64 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1128.504 released 52 after 994 of 1000 ms, 575 asked at 1920
+    log 1128.504 released 55 after 994 of 1000 ms, 575 asked at 1920
+    log 1128.504 released 59 after 994 of 1000 ms, 575 asked at 1920
+    log 1128.504 hit 50 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1128.504 hit 54 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1128.504 hit 57 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1129.004 released 64 after 1494 of 1500 ms, 900 asked at 1920
+    log 1129.004 hit 66 0 ms at 2640 staff 0, green, 100 ms allowed
+    log 1129.452 released 50 after 950 of 1000 ms, 575 asked at 2400
+    log 1129.452 released 54 after 950 of 1000 ms, 575 asked at 2400
+    log 1129.452 released 57 after 950 of 1000 ms, 575 asked at 2400
+    log 1129.504 released 66 after 494 of 500 ms, 100 asked at 2640
+    log 1129.504 hit 50 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1129.504 hit 54 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1129.504 hit 57 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1129.504 hit 64 0 ms at 2880 staff 0, green, 100 ms allowed
+129.50 playing, exercise 6, row 6 · hidden to 4320 · share 965 · 0 of 0 · says 98% right · bar 2 of 4: D♯ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: D♮ long for staccato, held 494 ms where up to 375 ms is green · dynamics 0 of 1 (not louder at the crescendo)
+    log 1130.504 released 64 after 994 of 1000 ms, 575 asked at 2880
+    log 1130.504 hit 67 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1131.452 released 67 after 950 of 1000 ms, 575 asked at 3360
+    log 1131.504 released 50 after 1994 of 2000 ms, 1200 asked at 2880
+    log 1131.504 released 54 after 1994 of 2000 ms, 1200 asked at 2880
+    log 1131.504 released 57 after 1994 of 2000 ms, 1200 asked at 2880
+    log 1131.504 hit 52 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1131.504 hit 67 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1132.004 released 52 after 494 of 500 ms, 100 asked at 3840
+    log 1132.004 released 67 after 494 of 500 ms, 100 asked at 3840
+    log 1132.004 hit 50 0 ms at 4080 staff 1, green, 100 ms allowed
+    log 1132.004 hit 66 0 ms at 4080 staff 0, green, 100 ms allowed
+    log 1132.452 released 50 after 450 of 500 ms, 100 asked at 4080
+    log 1132.504 released 66 after 494 of 500 ms, 100 asked at 4080
+    log 1132.504 hit 50 0 ms at 4320 staff 1, green, 100 ms allowed
+    log 1132.504 hit 62 0 ms at 4320 staff 0, green, 100 ms allowed
+132.50 playing, exercise 6, row 6 · hidden to 5760 · share 966 · 0 of 0 · says 98% right · bar 2 of 4: D♯ long for staccato, held 494 ms where up to 375 ms is green; bar 3 of 4: D♮ long for staccato, held 494 ms where up to 375 ms is green · dynamics 0 of 1 (not louder at the crescendo)
+    log 1133.452 released 50 after 950 of 1000 ms, 575 asked at 4320
+    log 1133.504 hit 50 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1133.504 hit 54 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1133.504 hit 57 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1133.952 released 62 after 1450 of 1500 ms, 900 asked at 4320
+    log 1134.004 hit 62 0 ms at 5040 staff 0, green, 100 ms allowed
+    log 1134.452 released 62 after 450 of 500 ms, 100 asked at 5040
+    log 1134.504 hit 62 0 ms at 5280 staff 0, green, 100 ms allowed
+    log 1135.504 judged 6-3: 31 green, 1 yellow, 0 red of 32, 0 other keys; timing within 100 ms; clean; yellow at 480 staff 0: F♯ long for staccato, held 1.99 s where up to 1.5 s is green
+    log 1135.504 report dynamics 0 of 1 (not softer at the diminuendo)
+    log 1135.504 exercise 6-3 in D right 0.984 staves [0.961, 1.0] tempo 60
+    log 1135.504 new music 6-3, try 1 with the beat: 98 of 100; the next one comes
+    log 1135.504 report 98% right · bar 1 of 4: F♯ long for staccato, held 1.99 s where up to 1.5 s is green · dynamics 0 of 1 (not softer at the diminuendo)
+    log 1135.504 course D, level 3.4 to read (the book's grade 6) right: waiting 0; learning ["C, level 1.0 to read (the book\'s grade 2)", "Am, level 1.0 to read (the book\'s grade 2)"] known 0
+    log 1135.504 exercise 6-2 in D at 1139.5 from 0
+    log 1135.504 line 8 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1135.504 2 beats counted before 6-2, 0 silent, 2 to look: it came late; set are 1 at 60 for the same key
+    log 1135.504 released 50 after 2000 of 2000 ms, 1200 asked at 4800
+    log 1135.504 released 54 after 2000 of 2000 ms, 1200 asked at 4800
+    log 1135.504 released 57 after 2000 of 2000 ms, 1200 asked at 4800
+    log 1135.504 released 62 after 1000 of 1000 ms, 575 asked at 5280
+135.50 playing, exercise 7, row 7 · share 966 · 0 of 0 · says 98% right · bar 1 of 4: F♯ long for staccato, held 1.99 s where up to 1.5 s is green · dynamics 0 of 1 (not softer at the diminuendo)
+135.51 playing, exercise 7, row 7 · share 967 · 0 of 0 · says 98% right · bar 1 of 4: F♯ long for staccato, held 1.99 s where up to 1.5 s is green · dynamics 0 of 1 (not softer at the diminuendo)
+137.50 playing, exercise 7, row 7 · count 2 · share 967 · 0 of 0 · says 98% right · bar 1 of 4: F♯ long for staccato, held 1.99 s where up to 1.5 s is green · dynamics 0 of 1 (not softer at the diminuendo)
+138.50 playing, exercise 7, row 7 · count 1 · share 967 · 0 of 0 · says 98% right · bar 1 of 4: F♯ long for staccato, held 1.99 s where up to 1.5 s is green · dynamics 0 of 1 (not softer at the diminuendo)
+139.50 playing, exercise 7, row 7 · hidden to 480 · share 967 · 0 of 0 · says 98% right · bar 1 of 4: F♯ long for staccato, held 1.99 s where up to 1.5 s is green · dynamics 0 of 1 (not softer at the diminuendo)
+    log 1139.592 hit 69 89 ms at 0 staff 0, green, 100 ms allowed
+    log 1140.504 released 69 after 904 of 1000 ms, 575 asked at 0
+    log 1140.504 hit 54 0 ms at 480 staff 1, green, 100 ms allowed
+140.50 playing, exercise 7, row 7 · hidden to 2400 · share 967 · 0 of 0 · says 98% right · bar 1 of 4: F♯ long for staccato, held 1.99 s where up to 1.5 s is green · dynamics 0 of 1 (not softer at the diminuendo)
+    log 1141.004 released 54 after 494 of 500 ms, 100 asked at 480
+    log 1141.004 hit 52 0 ms at 720 staff 1, green, 100 ms allowed
+    log 1141.504 released 52 after 494 of 500 ms, 100 asked at 720
+    log 1141.504 hit 50 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1141.504 hit 54 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1141.504 wrong 45 at 960; the nearest open note is 57 at 960 staff 1, 0 ms
+    log 1141.804 missed 57 at 960 staff 1, waited 300 ms
+    log 1142.004 hit 64 0 ms at 1200 staff 0, green, 100 ms allowed
+    log 1142.504 released 64 after 494 of 500 ms, 100 asked at 1200
+    log 1142.504 hit 66 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1143.004 released 66 after 494 of 500 ms, 100 asked at 1440
+    log 1143.004 hit 64 0 ms at 1680 staff 0, green, 100 ms allowed
+    log 1143.452 released 50 after 1950 of 2000 ms, 1200 asked at 960
+    log 1143.504 released 54 after 1994 of 2000 ms, 1200 asked at 960
+    log 1143.504 released 64 after 494 of 500 ms, 100 asked at 1680
+    log 1143.504 hit 50 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1143.504 hit 66 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1144.004 released 50 after 494 of 500 ms, 100 asked at 1920
+    log 1144.004 hit 54 0 ms at 2160 staff 1, green, 100 ms allowed
+    log 1144.504 released 66 after 994 of 1000 ms, 575 asked at 1920
+    log 1144.504 released 54 after 494 of 500 ms, 100 asked at 2160
+    log 1144.504 hit 52 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1144.504 hit 67 0 ms at 2400 staff 0, green, 100 ms allowed
+144.50 playing, exercise 7, row 7 · hidden to 4320 · share 965 · 0 of 0 · says 98% right · bar 1 of 4: F♯ long for staccato, held 1.99 s where up to 1.5 s is green · dynamics 0 of 1 (not softer at the diminuendo)
+    log 1145.504 released 52 after 994 of 1000 ms, 575 asked at 2400
+    log 1145.504 hit 54 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1145.504 hit 57 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1145.592 hit 61 89 ms at 2880 staff 1, green, 100 ms allowed
+    log 1146.004 released 67 after 1494 of 1500 ms, 900 asked at 2400
+    log 1146.004 hit 66 0 ms at 3120 staff 0, green, 100 ms allowed
+    log 1146.504 released 66 after 494 of 500 ms, 100 asked at 3120
+    log 1146.504 hit 67 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1147.504 released 54 after 1994 of 2000 ms, 1200 asked at 2880
+    log 1147.504 released 57 after 1994 of 2000 ms, 1200 asked at 2880
+    log 1147.504 released 61 after 1904 of 2000 ms, 1200 asked at 2880
+    log 1147.504 hit 52 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1147.504 hit 55 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1147.504 hit 59 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1148.004 released 67 after 1494 of 1500 ms, 900 asked at 3360
+    log 1148.004 hit 69 0 ms at 4080 staff 0, green, 100 ms allowed
+    log 1148.504 released 52 after 994 of 1000 ms, 575 asked at 3840
+    log 1148.504 released 55 after 994 of 1000 ms, 575 asked at 3840
+    log 1148.504 released 59 after 994 of 1000 ms, 575 asked at 3840
+    log 1148.504 released 69 after 494 of 500 ms, 100 asked at 4080
+    log 1148.504 hit 54 0 ms at 4320 staff 1, green, 100 ms allowed
+    log 1148.504 hit 71 0 ms at 4320 staff 0, green, 100 ms allowed
+148.50 playing, exercise 7, row 7 · hidden to 6240 · share 966 · 0 of 0 · says 98% right · bar 1 of 4: F♯ long for staccato, held 1.99 s where up to 1.5 s is green · dynamics 0 of 1 (not softer at the diminuendo)
+    log 1149.004 released 54 after 494 of 500 ms, 100 asked at 4320
+    log 1149.004 hit 55 0 ms at 4560 staff 1, green, 100 ms allowed
+    log 1149.504 released 55 after 494 of 500 ms, 100 asked at 4560
+    log 1149.504 hit 57 0 ms at 4800 staff 1, green, 100 ms allowed
     log 1150.004 keys stops after 7 exercises
-150.00 stopped, exercise 7, row 7 · hidden to 6240 · share 966 · 0 of 0 · says 98% right · bar 1 of 4: B long for staccato, held 1.99 s where up to 1.5 s is green
-150.00 exercise 0: 6-1, C♯, 60 a minute, 7680 long, no caption, all by the player, hand both
-  notes 0+960:61 960+720:61 1680+240:0 0+240:49l 240+240:49l 480+960:49l 1440+240:49l 1680+240:49l 1920+720:61 2640+240:65 2880+720:61 3600+240:63 1920+480:51l 1920+480:54l 1920+480:58l 2400+240:54l 2640+240:58l 2880+240:56l 3120+240:60l 3360+480:58l 3840+720:61 4560+240:0 4800+960:65 3840+240:60l 4080+240:61l 4320+240:61l 4560+240:61l 4800+480:61l 4800+480:65l 4800+480:68l 5280+240:58l 5520+240:56l 5760+480:63 6240+480:0 6720+960:61 5760+240:58l 6000+240:56l 6240+240:58l 6480+240:60l 6720+960:49l
-  marks gggggggggggggggggggggggggggggggggggygggg, 35.5 of 36
+150.00 stopped, exercise 7, row 7 · hidden to 6240 · share 966 · 0 of 0 · says 98% right · bar 1 of 4: F♯ long for staccato, held 1.99 s where up to 1.5 s is green · dynamics 0 of 1 (not softer at the diminuendo)
+150.00 exercise 0: 6-5, B♭m, 60 a minute, 7680 long, no caption, all by the player, hand both
+  notes 0+720:72 720+240:73 960+960:75 0+240:49l 240+240:48l 480+240:46l 720+240:46l 960+240:46l 1200+240:48l 1440+240:46l 1680+240:46l 1920+960:77 2880+480:75 3360+240:76 3600+240:73 1920+960:48l 2880+960:46l 3840+960:71 4800+960:70 3840+960:48l 3840+960:51l 3840+960:54l 4800+240:51l 5040+240:53l 5280+480:54l 5280+480:58l 5280+480:61l 5760+240:74 6000+240:77 6240+240:73 6480+240:0 6720+960:70 5760+240:51l 6000+240:53l 6240+240:54l 6480+240:56l 6720+960:46l
+  marks ggggggggggggygggggggggggggggggggggggg, 35.5 of 36
   signs 
-  off at 5760: long | A♯ long for staccato, held 495 ms where up to 375 ms is green
+  off at 2880: long | E♭ long for staccato, held 1 s where up to 0.75 s is green
   wrong keys 
-  35 green, 1 yellow, 0 red of 36, 0 other keys; timing within 100 ms; clean; yellow at 5760 staff 1: A♯ long for staccato, held 495 ms where up to 375 ms is green
-150.00 exercise 1: 6-2, C♯, 60 a minute, 6240 long, no caption, all by the player, hand both
-  notes 0+480:68 0+480:0l 480+720:0 1200+240:63 1440+240:65 1680+240:63 1920+480:65 480+240:53l 720+240:51l 960+960:49l 960+960:53l 960+960:56l 1920+240:49l 2160+240:53l 2400+720:66 3120+240:65 3360+720:66 4080+240:68 2400+480:51l 2880+960:53l 2880+960:56l 2880+960:60l 3840+480:51l 3840+480:54l 3840+480:58l 4320+960:70 5280+960:61 4320+240:53l 4560+240:54l 4800+480:56l 5280+960:49l 5280+960:53l 5280+960:56l
-  marks gggyggggygggggggggggggrgggggggggg, 29.0 of 31
-  signs 
-  off at 720: long | D♯ long, held 950 instead of 500 ms, green up to 650 ms
-  off at 1200: long | D♯ long, held 950 instead of 500 ms, green up to 650 ms
-  wrong at 3840: played D♯ | D♯ played an octave too low
-  wrong keys 39@3840
-  28 green, 2 yellow, 1 red of 31, 1 other keys; timing within 100 ms; 1 wrong; yellow at 720 staff 1: D♯ long, held 950 instead of 500 ms, green up to 650 ms; yellow at 1200 staff 0: D♯ long, held 950 instead of 500 ms, green up to 650 ms; red at 3840 staff 1: D♯ played an octave too low
-150.00 exercise 2: 6-4, C♯, 60 a minute, 7680 long, no caption, all by the player, hand both
-  notes 0+960:63 960+720:65 1680+240:63 0+240:49l 240+240:49l 480+960:51l 480+960:54l 480+960:58l 1440+240:53l 1680+240:51l 1920+960:61 2880+720:64 3600+240:66 1920+240:53l 2160+240:54l 2400+960:58l 3360+480:60l 3360+480:63l 3360+480:66l 3840+240:0 4080+240:66 4320+240:64 4560+240:68 4800+720:66 5520+240:63 3840+480:58l 3840+480:61l 3840+480:65l 4320+240:60l 4560+240:58l 4800+240:56l 5040+240:60l 5280+240:56l 5520+240:60l 5760+720:61 6480+240:63 6720+960:0 5760+480:61l 5760+480:65l 5760+480:68l 6240+960:61l 6240+960:65l 6240+960:68l 7200+480:49l 7200+480:53l 7200+480:56l
-  marks gggggggggggggygggggggygggggggggggggggggggggggg, 42.0 of 43
+  35 green, 1 yellow, 0 red of 36, 0 other keys; timing within 100 ms; clean; yellow at 2880 staff 0: E♭ long for staccato, held 1 s where up to 0.75 s is green
+150.00 exercise 1: 6-6, B♭m, 60 a minute, 5760 long, no caption, all by the player, hand both
+  notes 0+240:70 240+240:72 480+960:73 0+240:46l 240+240:49l 480+240:53l 720+240:49l 960+480:51l 960+480:54l 960+480:58l 1440+960:72 2400+1440:70 1440+240:48l 1680+240:51l 1920+960:53l 1920+960:56l 1920+960:60l 2400+0:70 3840+480:72 2880+240:51l 3120+240:53l 3360+480:54l 3840+240:53l 4080+240:54l 4320+960:73 5280+480:70 4320+480:56l 4800+960:46l 4800+960:49l 4800+960:53l
+  marks ggggggggggggggggggggrggggggggg, 28.0 of 29
+  signs level(2.0)@0 louder@0 level(5.0)@5280
+  wrong at 3120: played F | F played an octave too low
+  wrong keys 41@3120
+  28 green, 0 yellow, 1 red of 29, 1 other keys; timing within 100 ms; 1 wrong; red at 3120 staff 1: F played an octave too low
+150.00 exercise 2: 6-5, B♭m, 60 a minute, 7680 long, no caption, all by the player, hand both
+  notes 0+720:72 720+240:73 960+960:75 0+240:49l 240+240:48l 480+240:46l 720+240:46l 960+240:46l 1200+240:48l 1440+240:46l 1680+240:46l 1920+960:77 2880+480:75 3360+240:76 3600+240:73 1920+960:48l 2880+960:46l 3840+960:71 4800+960:70 3840+960:48l 3840+960:51l 3840+960:54l 4800+240:51l 5040+240:53l 5280+480:54l 5280+480:58l 5280+480:61l 5760+240:74 6000+240:77 6240+240:73 6480+240:0 6720+960:70 5760+240:51l 6000+240:53l 6240+240:54l 6480+240:56l 6720+960:46l
+  marks ggggggggggggygggggggggggggggggggggggg, 35.5 of 36
+  signs level(5.0)@0 softer@0 level(2.0)@6720
+  off at 2880: long | E♭ long for staccato, held 0.99 s where up to 0.75 s is green
+  wrong keys 
+  35 green, 1 yellow, 0 red of 36, 0 other keys; timing within 100 ms; clean; yellow at 2880 staff 0: E♭ long for staccato, held 0.99 s where up to 0.75 s is green
+150.00 exercise 3: 6-2, B, 60 a minute, 6240 long, no caption, all by the player, hand both
+  notes 0+480:78 0+480:0l 480+720:0 1200+240:73 1440+240:75 1680+240:73 1920+480:75 480+240:51l 720+240:49l 960+960:47l 960+960:51l 960+960:54l 1920+240:47l 2160+240:51l 2400+720:76 3120+240:75 3360+720:76 4080+240:78 2400+480:49l 2880+960:51l 2880+960:54l 2880+960:58l 3840+480:49l 3840+480:52l 3840+480:56l 4320+960:80 5280+960:71 4320+240:51l 4560+240:52l 4800+480:54l 5280+960:47l 5280+960:51l 5280+960:54l
+  marks ggggggggggggggggggggggggggggggggg, 31.0 of 31
+  signs level(2.0)@0 louder@0 level(5.0)@5280
+
+  wrong keys 
+  31 green, 0 yellow, 0 red of 31, 0 other keys; timing within 100 ms; clean
+150.00 exercise 4: 6-1, B, 60 a minute, 7680 long, no caption, all by the player, hand both
+  notes 0+960:71 960+720:71 1680+240:0 0+240:47l 240+240:47l 480+960:47l 1440+240:47l 1680+240:47l 1920+720:71 2640+240:75 2880+720:71 3600+240:73 1920+480:49l 1920+480:52l 1920+480:56l 2400+240:52l 2640+240:56l 2880+240:54l 3120+240:58l 3360+480:56l 3840+720:71 4560+240:0 4800+960:75 3840+240:58l 4080+240:59l 4320+240:59l 4560+240:59l 4800+480:59l 4800+480:63l 4800+480:66l 5280+240:56l 5520+240:54l 5760+480:73 6240+480:0 6720+960:71 5760+240:56l 6000+240:54l 6240+240:56l 6480+240:58l 6720+960:47l
+  marks gggggggggggggrgggygggggyggggggrggggyrggg, 32.5 of 37
+  signs level(5.0)@0 softer@0 level(2.0)@6720
+  wrong at 1920: played E | E played an octave too low
+  off at 2880: long | F♯ long, held 950 instead of 500 ms, green up to 650 ms
+  off at 3840: long | A♯ long, held 950 instead of 500 ms, green up to 650 ms
+  wrong at 5280: played G♯ | G♯ played an octave too low
+  off at 5760: long | G♯ long for staccato, held 494 ms where up to 375 ms is green
+  wrong at 6000: played F♯ | F♯ played an octave too low
+  wrong keys 40@1920 44@5280 42@6000
+  31 green, 3 yellow, 3 red of 37, 3 other keys; timing within 100 ms; 3 wrong; red at 1920 staff 1: E played an octave too low; yellow at 2880 staff 1: F♯ long, held 950 instead of 500 ms, green up to 650 ms; yellow at 3840 staff 1: A♯ long, held 950 instead of 500 ms, green up to 650 ms; red at 5280 staff 1: G♯ played an octave too low; yellow at 5760 staff 1: G♯ long for staccato, held 494 ms where up to 375 ms is green; red at 6000 staff 1: F♯ played an octave too low
+150.00 exercise 5: 6-4, B, 60 a minute, 7680 long, no caption, all by the player, hand both
+  notes 0+960:73 960+720:75 1680+240:73 0+240:47l 240+240:47l 480+960:49l 480+960:52l 480+960:56l 1440+240:51l 1680+240:49l 1920+960:71 2880+720:74 3600+240:76 1920+240:51l 2160+240:52l 2400+960:56l 3360+480:58l 3360+480:61l 3360+480:64l 3840+240:0 4080+240:76 4320+240:74 4560+240:78 4800+720:76 5520+240:73 3840+480:56l 3840+480:59l 3840+480:63l 4320+240:58l 4560+240:56l 4800+240:54l 5040+240:58l 5280+240:54l 5520+240:58l 5760+720:71 6480+240:73 6720+960:0 5760+480:59l 5760+480:63l 5760+480:66l 6240+960:59l 6240+960:63l 6240+960:66l 7200+480:47l 7200+480:51l 7200+480:54l
+  marks gggggggggggggygggggggygggggggggggggggggggggggg, 43.0 of 44
   signs level(2.0)@0 louder@0 level(5.0)@7200
-  off at 1920: long | E♯ long for staccato, held 494 ms where up to 375 ms is green
-  off at 4320: long | E♮ long for staccato, held 494 ms where up to 375 ms is green
+  off at 1920: long | D♯ long for staccato, held 494 ms where up to 375 ms is green
+  off at 4320: long | D♮ long for staccato, held 494 ms where up to 375 ms is green
   wrong keys 
-  41 green, 2 yellow, 0 red of 43, 0 other keys; timing within 100 ms; clean; yellow at 1920 staff 1: E♯ long for staccato, held 494 ms where up to 375 ms is green; yellow at 4320 staff 0: E♮ long for staccato, held 494 ms where up to 375 ms is green
-150.00 exercise 3: 6-5, Em, 60 a minute, 7680 long, no caption, all by the player, hand both
-  notes 0+720:66 720+240:67 960+960:69 0+240:55l 240+240:54l 480+240:52l 720+240:52l 960+240:52l 1200+240:54l 1440+240:52l 1680+240:52l 1920+960:71 2880+480:69 3360+240:70 3600+240:67 1920+960:54l 2880+960:52l 3840+960:65 4800+960:64 3840+960:54l 3840+960:57l 3840+960:60l 4800+240:57l 5040+240:59l 5280+480:60l 5280+480:64l 5280+480:67l 5760+240:68 6000+240:71 6240+240:67 6480+240:0 6720+960:64 5760+240:57l 6000+240:59l 6240+240:60l 6480+240:62l 6720+960:52l
-  marks ggggggggggggygggggggggggggggggggggggg, 35.5 of 36
-  signs level(5.0)@0
-  off at 2880: long | A long for staccato, held 0.99 s where up to 0.75 s is green
-  wrong keys 
-  35 green, 1 yellow, 0 red of 36, 0 other keys; timing within 100 ms; clean; yellow at 2880 staff 0: A long for staccato, held 0.99 s where up to 0.75 s is green
-150.00 exercise 4: 6-6, Em, 60 a minute, 5760 long, no caption, all by the player, hand both
-  notes 0+240:64 240+240:66 480+960:67 0+240:52l 240+240:55l 480+240:59l 720+240:55l 960+480:57l 960+480:60l 960+480:64l 1440+960:66 2400+1440:64 1440+240:54l 1680+240:57l 1920+960:59l 1920+960:62l 1920+960:66l 2400+0:64 3840+480:66 2880+240:57l 3120+240:59l 3360+480:60l 3840+240:59l 4080+240:60l 4320+960:67 5280+480:64 4320+480:62l 4800+960:52l 4800+960:55l 4800+960:59l
-  marks rggggggggggrgggggrgggggggggggg, 27.0 of 29
-  signs 
-  wrong at 0: played E | E played an octave too high
-  wrong at 2400: played E | E played an octave too high
-  wrong keys 76@0 76@2400
-  27 green, 0 yellow, 2 red of 29, 2 other keys; timing within 100 ms; 2 wrong; red at 0 staff 0: E played an octave too high; red at 2400 staff 0: E played an octave too high
-150.00 exercise 5: 6-5, Em, 60 a minute, 7680 long, no caption, all by the player, hand both
-  notes 0+720:66 720+240:67 960+960:69 0+240:55l 240+240:54l 480+240:52l 720+240:52l 960+240:52l 1200+240:54l 1440+240:52l 1680+240:52l 1920+960:71 2880+480:69 3360+240:70 3600+240:67 1920+960:54l 2880+960:52l 3840+960:65 4800+960:64 3840+960:54l 3840+960:57l 3840+960:60l 4800+240:57l 5040+240:59l 5280+480:60l 5280+480:64l 5280+480:67l 5760+240:68 6000+240:71 6240+240:67 6480+240:0 6720+960:64 5760+240:57l 6000+240:59l 6240+240:60l 6480+240:62l 6720+960:52l
-  marks ggggggggggggygggggggggggggggggggggggg, 35.5 of 36
-  signs level(2.0)@0 louder@0 level(5.0)@6720
-  off at 2880: long | A long for staccato, held 0.99 s where up to 0.75 s is green
-  wrong keys 
-  35 green, 1 yellow, 0 red of 36, 0 other keys; timing within 100 ms; clean; yellow at 2880 staff 0: A long for staccato, held 0.99 s where up to 0.75 s is green
-150.00 exercise 6: 6-3, G, 60 a minute, 5760 long, no caption, all by the player, hand both
-  notes 0+240:72 240+240:74 480+960:71 0+960:43l 960+240:43l 1200+240:43l 1440+480:67 1920+720:69 2640+240:71 1440+480:43l 1920+480:45l 1920+480:48l 1920+480:52l 2400+480:43l 2400+480:47l 2400+480:50l 2880+480:69 3360+480:72 3840+240:72 4080+240:71 2880+960:43l 2880+960:47l 2880+960:50l 3840+240:45l 4080+240:43l 4320+720:67 5040+240:67 5280+480:67 4320+480:43l 4800+960:43l 4800+960:47l 4800+960:50l
+  42 green, 2 yellow, 0 red of 44, 0 other keys; timing within 100 ms; clean; yellow at 1920 staff 1: D♯ long for staccato, held 494 ms where up to 375 ms is green; yellow at 4320 staff 0: D♮ long for staccato, held 494 ms where up to 375 ms is green
+150.00 exercise 6: 6-3, D, 60 a minute, 5760 long, no caption, all by the player, hand both
+  notes 0+240:67 240+240:69 480+960:66 0+960:50l 960+240:50l 1200+240:50l 1440+480:62 1920+720:64 2640+240:66 1440+480:50l 1920+480:52l 1920+480:55l 1920+480:59l 2400+480:50l 2400+480:54l 2400+480:57l 2880+480:64 3360+480:67 3840+240:67 4080+240:66 2880+960:50l 2880+960:54l 2880+960:57l 3840+240:52l 4080+240:50l 4320+720:62 5040+240:62 5280+480:62 4320+480:50l 4800+960:50l 4800+960:54l 4800+960:57l
   marks ggyggggggggggggggggggggggggggggg, 31.5 of 32
-  signs 
-  off at 480: long | B long for staccato, held 1.99 s where up to 1.5 s is green
+  signs level(5.0)@0 softer@0 level(2.0)@5280
+  off at 480: long | F♯ long for staccato, held 1.99 s where up to 1.5 s is green
   wrong keys 
-  31 green, 1 yellow, 0 red of 32, 0 other keys; timing within 100 ms; clean; yellow at 480 staff 0: B long for staccato, held 1.99 s where up to 1.5 s is green
-150.00 exercise 7: 6-2, G, 60 a minute, 6240 long, no caption, all by the player, hand both
-  notes 0+480:74 0+480:0l 480+720:0 1200+240:69 1440+240:71 1680+240:69 1920+480:71 480+240:47l 720+240:45l 960+960:43l 960+960:47l 960+960:50l 1920+240:43l 2160+240:47l 2400+720:72 3120+240:71 3360+720:72 4080+240:74 2400+480:45l 2880+960:47l 2880+960:50l 2880+960:54l 3840+480:45l 3840+480:48l 3840+480:52l 4320+960:76 5280+960:67 4320+240:47l 4560+240:48l 4800+480:50l 5280+960:43l 5280+960:47l 5280+960:50l
-  marks gggggggggggggrgrggggggggg--------, 29.0 of 31
+  31 green, 1 yellow, 0 red of 32, 0 other keys; timing within 100 ms; clean; yellow at 480 staff 0: F♯ long for staccato, held 1.99 s where up to 1.5 s is green
+150.00 exercise 7: 6-2, D, 60 a minute, 6240 long, no caption, all by the player, hand both
+  notes 0+480:69 0+480:0l 480+720:0 1200+240:64 1440+240:66 1680+240:64 1920+480:66 480+240:54l 720+240:52l 960+960:50l 960+960:54l 960+960:57l 1920+240:50l 2160+240:54l 2400+720:67 3120+240:66 3360+720:67 4080+240:69 2400+480:52l 2880+960:54l 2880+960:57l 2880+960:61l 3840+480:52l 3840+480:55l 3840+480:59l 4320+960:71 5280+960:62 4320+240:54l 4560+240:55l 4800+480:57l 5280+960:50l 5280+960:54l 5280+960:57l
+  marks gggggggggggrggggggggggggg--------, 26.0 of 27
   signs 
-  wrong at 2160: played B | B played an octave too low
-  wrong at 3120: played B | B played an octave too high
-  wrong keys 35@2160 83@3120
-  29 green, 0 yellow, 2 red of 31, 2 other keys; timing within 100 ms; 2 wrong; red at 2160 staff 1: B played an octave too low; red at 3120 staff 0: B played an octave too high
+  wrong at 960: played A | A played an octave too low
+  wrong keys 45@960
+  26 green, 0 yellow, 1 red of 31, 1 other keys; timing within 100 ms; not to its end, 1 wrong; red at 960 staff 1: A played an octave too low
 150.00 the app played 
-150.00 beats 2.50! 3.50 4.50 5.50 6.50! 7.50 8.50 9.50 10.50! 11.50 12.50 13.50 14.50! 15.50 16.50 17.50 18.50! 19.50 20.50 21.50 22.50! 24.50 25.50 26.50 27.50! 28.50 29.50 30.50 31.50! 32.50 33.50 34.50 35.50! 36.50 37.50 38.50 39.50! 41.50 42.50 43.50! 44.50 45.50 46.50 47.50! 48.50 49.50 50.50 51.50! 52.50 53.50 54.50 55.50! 56.50 57.50 58.50 59.50! 61.50! 62.50 63.50 64.50 65.50! 66.50 67.50 68.50 69.50! 70.50 71.50 72.50 73.50! 74.50 75.50 76.50 77.50! 78.50 79.50 80.50 81.50! 83.50 84.50 85.50! 86.50 87.50 88.50! 89.50 90.50 91.50! 92.50 93.50 94.50! 95.50 96.50 97.50! 99.50 100.50 101.50! 102.50 103.50 104.50 105.50! 106.50 107.50 108.50 109.50! 110.50 111.50 112.50 113.50! 114.50 115.50 116.50 117.50! 119.50 120.50 121.50! 122.50 123.50 124.50! 125.50 126.50 127.50! 128.50 129.50 130.50! 131.50 132.50 133.50! 135.50 136.50 137.50 138.50! 139.50 140.50 141.50 142.50! 143.50 144.50 145.50 146.50! 147.50 148.50 149.50 150.50!
+150.00 beats 2.50! 3.50 4.50 5.50 6.50! 7.50 8.50 9.50 10.50! 11.50 12.50 13.50 14.50! 15.50 16.50 17.50 18.50! 19.50 20.50 21.50 22.50! 24.50 25.50 26.50! 27.50 28.50 29.50! 30.50 31.50 32.50! 33.50 34.50 35.50! 36.50 37.50 38.50! 40.50 41.50 42.50! 43.50 44.50 45.50 46.50! 47.50 48.50 49.50 50.50! 51.50 52.50 53.50 54.50! 55.50 56.50 57.50 58.50! 60.50 61.50! 62.50 63.50 64.50 65.50! 66.50 67.50 68.50 69.50! 70.50 71.50 72.50 73.50! 74.50 75.50 76.50 77.50! 79.50 80.50 81.50! 82.50 83.50 84.50 85.50! 86.50 87.50 88.50 89.50! 90.50 91.50 92.50 93.50! 94.50 95.50 96.50 97.50! 99.50 100.50 101.50! 102.50 103.50 104.50 105.50! 106.50 107.50 108.50 109.50! 110.50 111.50 112.50 113.50! 114.50 115.50 116.50 117.50! 119.50 120.50! 121.50 122.50 123.50! 124.50 125.50 126.50! 127.50 128.50 129.50! 130.50 131.50 132.50! 133.50 134.50 135.50! 137.50 138.50 139.50 140.50! 141.50 142.50 143.50 144.50! 145.50 146.50 147.50 148.50! 149.50 150.50
 150.00 file /course/keys.json
-  {"ahead":{"":0},"asked":7,"began":{"":309},"day":{"day":309,"done":[],"parts":{"":7},"tries":{}},"items":{"2:7":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"2:22":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"6:8":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"6:14":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"6:23":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0}},"seen":["6-5","6-6","6-1","6-4","6-3","6-2"],"times":[],"trained":{"":309},"version":3}
+  {"asked":7,"began":{"":309},"day":{"day":309,"done":[],"parts":{"":7},"tries":{}},"items":{"2:7":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"2:22":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"6:9":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"6:12":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"6:17":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0}},"seen":["6-5","6-6","6-1","6-4","6-3","6-2"],"times":[],"trained":{"":309},"version":3}
 150.00 file /course/keys.json.before
-  {"asked":1,"day":{"day":309,"done":[],"parts":{"":1},"tries":{}},"items":{"2:7":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"2:22":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":["6-1"],"times":[],"version":3}
+  {"asked":1,"day":{"day":309,"done":[],"parts":{"":1},"tries":{}},"items":{"2:7":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"2:22":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":["6-5"],"times":[],"version":3}
 150.00 file /notes/2026-11-06.jsonl
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"6-1","key":14,"kind":"reading","notes":[[0,49,1,2,0,450,60,1,0],[0,61,0,2,0,1950,63,0,-1],[240,49,1,2,0,450,60,1,0],[480,49,1,2,0,1950,66,1,0],[960,61,0,2,0,1495,66,0,-1],[1440,49,1,2,0,450,63,1,0],[1680,49,1,2,0,495,63,1,0],[1920,51,1,2,0,995,60,1,0],[1920,54,1,2,0,950,60,1,0],[1920,58,1,2,0,995,63,1,0],[1920,61,0,2,0,1495,63,0,-1],[2400,54,1,2,0,495,66,1,0],[2640,58,1,2,0,495,60,1,0],[2640,65,0,2,0,495,63,0,0],[2880,56,1,2,0,495,63,1,0],[2880,61,0,2,0,1495,60,0,-1],[3120,60,1,2,0,495,66,1,0],[3360,58,1,2,0,995,66,1,0],[3600,63,0,2,0,495,63,0,0],[3840,60,1,2,0,495,63,1,0],[3840,61,0,2,0,450,66,0,-1],[4080,61,1,2,0,450,63,1,1],[4320,61,1,2,0,450,63,1,1],[4560,61,1,2,0,450,63,1,1],[4800,61,1,2,0,995,63,1,1],[4800,65,0,2,0,1995,66,0,0],[4800,68,1,2,0,995,66,1,3],[5280,58,1,2,0,495,60,1,0],[5520,56,1,2,0,495,60,1,0],[5760,58,1,1,0,495,66,1,0],[5760,63,0,2,0,995,63,0,0],[6000,56,1,2,0,495,60,1,0],[6240,58,1,2,0,495,66,1,0],[6480,60,1,2,0,495,60,1,0],[6720,49,1,2,0,-1,63,1,0],[6720,61,0,2,0,-1,63,0,-1]],"share":0.986,"tempo":60,"wrong":[]}
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"6-2","key":14,"kind":"reading","notes":[[0,68,0,2,0,994,61,0,0],[480,53,1,2,0,494,67,1,0],[720,51,1,1,0,950,61,1,0],[960,49,1,2,0,1950,61,1,0],[960,53,1,2,0,1994,64,1,0],[960,56,1,2,0,1994,67,1,0],[1200,63,0,1,0,950,61,0,0],[1440,65,0,2,0,494,64,0,0],[1680,63,0,2,0,494,67,0,0],[1920,49,1,2,0,494,67,1,0],[1920,65,0,2,0,994,64,0,0],[2160,53,1,2,0,494,61,1,0],[2400,51,1,2,89,904,64,1,0],[2400,66,0,2,0,1494,64,0,0],[2880,53,1,2,0,1994,67,1,0],[2880,56,1,2,0,1994,67,1,0],[2880,60,1,2,0,1994,61,1,0],[3120,65,0,2,0,494,67,0,0],[3360,66,0,2,0,1494,61,0,0],[3840,51,1,0,-9999,-1,-1,1,0],[3840,54,1,2,0,994,67,1,0],[3840,58,1,2,0,994,61,1,0],[4080,68,0,2,0,494,64,0,0],[4320,53,1,2,0,494,61,1,0],[4320,70,0,2,0,1994,61,0,0],[4560,54,1,2,0,494,64,1,0],[4800,56,1,2,0,950,61,1,0],[5280,49,1,2,0,-1,64,1,0],[5280,53,1,2,0,-1,67,1,0],[5280,56,1,2,0,-1,67,1,0],[5280,61,0,2,0,-1,64,0,-1]],"share":0.935,"tempo":60,"wrong":[[3840,39,1]]}
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"6-4","key":14,"kind":"reading","notes":[[0,49,1,2,0,450,62,1,0],[0,63,0,2,0,1994,62,0,0],[240,49,1,2,0,494,62,1,0],[480,51,1,2,0,1994,65,1,0],[480,54,1,2,0,1994,68,1,0],[480,58,1,2,0,1994,62,1,0],[960,65,0,2,0,1494,65,0,0],[1440,53,1,2,0,494,68,1,0],[1680,51,1,2,0,494,62,1,0],[1680,63,0,2,0,494,65,0,0],[1920,53,1,1,0,494,68,1,0],[1920,61,0,2,0,1994,65,0,-1],[2160,54,1,2,0,494,62,1,0],[2400,58,1,2,0,1994,62,1,0],[2880,64,0,2,0,1494,62,0,0],[3360,60,1,2,0,994,65,1,0],[3360,63,1,2,0,994,65,1,1],[3360,66,1,2,0,450,68,1,2],[3600,66,0,2,0,494,65,0,0],[3840,58,1,2,0,994,68,1,0],[3840,61,1,2,0,994,68,1,1],[3840,65,1,2,0,994,62,1,2],[4080,66,0,2,0,494,65,0,0],[4320,60,1,2,0,494,62,1,0],[4320,64,0,1,0,494,65,0,0],[4560,58,1,2,0,494,65,1,0],[4560,68,0,2,0,494,68,0,0],[4800,56,1,2,0,494,65,1,0],[4800,66,0,2,0,1494,62,0,0],[5040,60,1,2,0,494,68,1,0],[5280,56,1,2,0,494,65,1,0],[5520,60,1,2,0,494,68,1,0],[5520,63,0,2,0,494,68,0,0],[5760,61,0,2,0,950,68,0,-1],[5760,65,1,2,0,950,65,1,2],[5760,68,1,2,0,950,65,1,3],[6240,61,1,2,0,1994,68,1,1],[6240,65,1,2,0,1994,62,1,2],[6240,68,1,2,0,1994,62,1,3],[6480,63,0,2,0,500,65,0,0],[7200,49,1,2,0,-1,62,1,0],[7200,53,1,2,0,-1,65,1,0],[7200,56,1,2,0,-1,65,1,0]],"shade":"growing:2-5:0","shaded":0,"share":0.976,"tempo":60,"wrong":[]}
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"6-5","key":23,"kind":"reading","notes":[[0,55,1,2,0,494,60,1,0],[0,66,0,2,0,1494,66,0,0],[240,54,1,2,0,494,63,1,0],[480,52,1,2,0,450,66,1,0],[720,52,1,2,0,450,66,1,0],[720,67,0,2,0,494,60,0,0],[960,52,1,2,0,494,63,1,0],[960,69,0,2,0,1994,63,0,0],[1200,54,1,2,0,494,60,1,0],[1440,52,1,2,0,450,63,1,0],[1680,52,1,2,0,494,63,1,0],[1920,54,1,2,0,1994,66,1,0],[1920,71,0,2,0,1994,66,0,0],[2880,52,1,2,0,1994,66,1,0],[2880,69,0,1,0,994,66,0,0],[3360,70,0,2,0,494,66,0,0],[3600,67,0,2,0,494,66,0,0],[3840,54,1,2,0,1994,60,1,0],[3840,57,1,2,0,1950,60,1,0],[3840,60,1,2,0,1994,60,1,1],[3840,65,0,2,0,1994,60,0,0],[4800,57,1,2,0,494,66,1,0],[4800,64,0,2,0,950,60,0,0],[5040,59,1,2,0,494,63,1,0],[5280,60,1,2,0,994,63,1,1],[5280,64,1,2,0,994,60,1,2],[5280,67,1,2,0,994,60,1,3],[5760,57,1,2,0,494,63,1,0],[5760,68,0,2,0,494,60,0,0],[6000,59,1,2,0,494,60,1,0],[6000,71,0,2,0,494,60,0,0],[6240,60,1,2,0,494,60,1,1],[6240,67,0,2,0,494,66,0,0],[6480,62,1,2,0,494,66,1,1],[6720,52,1,2,0,-1,60,1,0],[6720,64,0,2,0,-1,63,0,0]],"shade":"level:5-5:0","shaded":0,"share":0.986,"tempo":60,"wrong":[]}
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"6-6","key":23,"kind":"reading","notes":[[0,52,1,2,0,494,64,1,0],[0,64,0,0,-9999,-1,-1,0,0],[240,55,1,2,0,494,64,1,0],[240,66,0,2,89,404,64,0,0],[480,59,1,2,0,494,67,1,0],[480,67,0,2,0,1994,64,0,0],[720,55,1,2,0,494,61,1,0],[960,57,1,2,0,994,67,1,0],[960,60,1,2,0,994,67,1,1],[960,64,1,2,89,904,64,1,2],[1440,54,1,2,0,494,64,1,0],[1440,66,0,2,0,950,67,0,0],[1680,57,1,2,0,494,64,1,0],[1920,59,1,2,0,1994,61,1,0],[1920,62,1,2,0,1994,61,1,1],[1920,66,1,2,0,1994,64,1,2],[2400,64,0,0,-9999,-1,-1,0,0],[2880,57,1,2,0,494,61,1,0],[3120,59,1,2,0,494,67,1,0],[3360,60,1,2,0,994,67,1,1],[3840,59,1,2,0,494,64,1,0],[3840,66,0,2,0,994,67,0,0],[4080,60,1,2,0,494,64,1,1],[4320,62,1,2,0,994,61,1,1],[4320,67,0,2,0,1994,61,0,0],[4800,52,1,2,0,-1,64,1,0],[4800,55,1,2,0,-1,64,1,0],[4800,59,1,2,0,-1,61,1,0],[5280,64,0,2,0,-1,64,0,0]],"share":0.931,"tempo":60,"wrong":[[0,76,0],[2400,76,0]]}
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"6-5","key":23,"kind":"reading","notes":[[0,55,1,2,0,494,62,1,0],[0,66,0,2,0,1494,68,0,0],[240,54,1,2,0,494,65,1,0],[480,52,1,2,0,450,68,1,0],[720,52,1,2,0,450,68,1,0],[720,67,0,2,0,494,62,0,0],[960,52,1,2,0,494,65,1,0],[960,69,0,2,0,1994,65,0,0],[1200,54,1,2,0,494,62,1,0],[1440,52,1,2,0,450,65,1,0],[1680,52,1,2,0,494,65,1,0],[1920,54,1,2,0,1994,68,1,0],[1920,71,0,2,0,1994,68,0,0],[2880,52,1,2,0,1994,68,1,0],[2880,69,0,1,0,994,68,0,0],[3360,70,0,2,0,494,68,0,0],[3600,67,0,2,0,494,68,0,0],[3840,54,1,2,0,1994,62,1,0],[3840,57,1,2,0,1950,62,1,0],[3840,60,1,2,0,1994,62,1,1],[3840,65,0,2,0,1994,62,0,0],[4800,57,1,2,0,494,68,1,0],[4800,64,0,2,0,950,62,0,0],[5040,59,1,2,0,494,65,1,0],[5280,60,1,2,0,994,65,1,1],[5280,64,1,2,0,994,62,1,2],[5280,67,1,2,0,994,62,1,3],[5760,57,1,2,0,494,65,1,0],[5760,68,0,2,0,494,62,0,0],[6000,59,1,2,0,494,62,1,0],[6000,71,0,2,0,494,62,0,0],[6240,60,1,2,0,494,62,1,1],[6240,67,0,2,0,494,68,0,0],[6480,62,1,2,0,494,68,1,1],[6720,52,1,2,0,-1,62,1,0],[6720,64,0,2,0,-1,65,0,0]],"shade":"growing:2-5:0","shaded":0,"share":0.986,"tempo":60,"wrong":[]}
-  {"at":1793966400,"automatic":false,"beat":480,"exercise":"6-3","key":8,"kind":"reading","notes":[[0,43,1,2,0,1950,66,1,0],[0,72,0,2,0,494,66,0,0],[240,74,0,2,0,494,63,0,0],[480,71,0,1,0,1994,63,0,0],[960,43,1,2,0,450,63,1,0],[1200,43,1,2,0,450,60,1,0],[1440,43,1,2,0,994,60,1,0],[1440,67,0,2,0,994,63,0,0],[1920,45,1,2,0,994,63,1,0],[1920,48,1,2,0,994,66,1,0],[1920,52,1,2,0,994,60,1,0],[1920,69,0,2,0,1494,60,0,0],[2400,43,1,2,0,950,66,1,0],[2400,47,1,2,0,950,60,1,0],[2400,50,1,2,0,950,60,1,0],[2640,71,0,2,0,494,63,0,0],[2880,43,1,2,0,1994,63,1,0],[2880,47,1,2,0,1994,66,1,0],[2880,50,1,2,0,1994,60,1,0],[2880,69,0,2,0,994,63,0,0],[3360,72,0,2,0,950,63,0,0],[3840,45,1,2,0,494,66,1,0],[3840,72,0,2,0,494,60,0,0],[4080,43,1,2,0,450,60,1,0],[4080,71,0,2,0,494,66,0,0],[4320,43,1,2,0,950,66,1,0],[4320,67,0,2,0,1450,63,0,0],[4800,43,1,2,0,-1,66,1,0],[4800,47,1,2,0,-1,60,1,0],[4800,50,1,2,0,-1,60,1,0],[5040,67,0,2,0,450,60,0,0],[5280,67,0,2,0,-1,66,0,0]],"share":0.984,"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,480]],"ends":[240,720,480,720,960,960,1200,1920,1440,1680,1920,2880,2880,3840,3360,3600,3840,4800,4800,4800,4800,5040,5760,5280,5760,5760,5760,6000,6000,6240,6240,6480,6480,6720,7680,7680],"exercise":"6-5","key":17,"kind":"reading","metre":[4,4,0],"notes":[[0,49,1,2,0,495,60,1,0],[0,72,0,2,0,1495,60,0,0],[240,48,1,2,0,495,66,1,0],[480,46,1,2,0,450,66,1,0],[720,46,1,2,0,450,66,1,0],[720,73,0,2,0,495,60,0,0],[960,46,1,2,0,495,66,1,0],[960,75,0,2,0,1995,66,0,0],[1200,48,1,2,0,495,60,1,0],[1440,46,1,2,0,450,63,1,0],[1680,46,1,2,0,495,63,1,0],[1920,48,1,2,0,1995,60,1,0],[1920,77,0,2,0,1995,60,0,0],[2880,46,1,2,0,1995,66,1,0],[2880,75,0,1,0,995,60,0,0],[3360,76,0,2,0,495,60,0,0],[3600,73,0,2,0,495,60,0,0],[3840,48,1,2,0,1995,60,1,0],[3840,51,1,2,0,1950,60,1,0],[3840,54,1,2,0,1995,60,1,0],[3840,71,0,2,0,1995,60,0,0],[4800,51,1,2,0,495,66,1,0],[4800,70,0,2,0,1995,63,0,0],[5040,53,1,2,0,495,63,1,0],[5280,54,1,2,0,995,66,1,0],[5280,58,1,2,0,995,60,1,0],[5280,61,1,2,0,995,60,1,1],[5760,51,1,2,0,495,63,1,0],[5760,74,0,2,0,495,63,0,0],[6000,53,1,2,0,495,60,1,0],[6000,77,0,2,0,495,63,0,0],[6240,54,1,2,0,495,60,1,0],[6240,73,0,2,0,495,66,0,0],[6480,56,1,2,0,495,66,1,0],[6720,46,1,2,0,-1,60,1,0],[6720,70,0,2,0,-1,66,0,0]],"share":0.986,"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,480]],"ends":[240,240,480,480,720,1440,960,1440,1440,1440,1680,2400,1920,2880,2880,2880,3840,3120,3360,3840,4080,4320,4320,4800,5280,5760,5760,5760,5760],"exercise":"6-6","key":17,"kind":"reading","metre":[3,4,0],"notes":[[0,46,1,2,0,494,64,1,0],[0,70,0,2,0,494,61,0,0],[240,49,1,2,0,494,64,1,0],[240,72,0,2,0,494,64,0,0],[480,53,1,2,0,500,67,1,0],[480,73,0,2,0,1994,67,0,0],[720,49,1,2,89,404,64,1,0],[960,51,1,2,0,994,67,1,0],[960,54,1,2,0,994,61,1,0],[960,58,1,2,0,994,64,1,0],[1440,48,1,2,0,494,67,1,0],[1440,72,0,2,0,1994,61,0,0],[1680,51,1,2,0,494,64,1,0],[1920,53,1,2,0,1994,61,1,0],[1920,56,1,2,0,1994,61,1,0],[1920,60,1,2,0,1994,67,1,1],[2400,70,0,2,0,2994,61,0,0],[2880,51,1,2,0,494,61,1,0],[3120,53,1,0,-9999,-1,-1,1,0],[3360,54,1,2,0,994,61,1,0],[3840,53,1,2,0,494,64,1,0],[3840,72,0,2,0,994,61,0,0],[4080,54,1,2,0,494,67,1,0],[4320,56,1,2,0,994,61,1,0],[4320,73,0,2,0,1994,61,0,0],[4800,46,1,2,0,-1,64,1,0],[4800,49,1,2,0,-1,64,1,0],[4800,53,1,2,0,-1,61,1,0],[5280,70,0,2,0,-1,67,0,0]],"shade":"growing:2-5:0","shaded":0,"share":0.965,"tempo":60,"wrong":[[3120,41,1]]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,480]],"ends":[240,720,480,720,960,960,1200,1920,1440,1680,1920,2880,2880,3840,3360,3600,3840,4800,4800,4800,4800,5040,5760,5280,5760,5760,5760,6000,6000,6240,6240,6480,6480,6720,7680,7680],"exercise":"6-5","key":17,"kind":"reading","metre":[4,4,0],"notes":[[0,49,1,2,0,494,62,1,0],[0,72,0,2,0,1494,62,0,0],[240,48,1,2,0,494,68,1,0],[480,46,1,2,0,450,68,1,0],[720,46,1,2,0,450,68,1,0],[720,73,0,2,0,494,62,0,0],[960,46,1,2,0,494,68,1,0],[960,75,0,2,0,1994,68,0,0],[1200,48,1,2,0,494,62,1,0],[1440,46,1,2,0,450,65,1,0],[1680,46,1,2,0,494,65,1,0],[1920,48,1,2,0,1994,62,1,0],[1920,77,0,2,0,1994,62,0,0],[2880,46,1,2,0,1994,68,1,0],[2880,75,0,1,0,994,62,0,0],[3360,76,0,2,0,494,62,0,0],[3600,73,0,2,0,494,62,0,0],[3840,48,1,2,0,1994,62,1,0],[3840,51,1,2,0,1950,62,1,0],[3840,54,1,2,0,1994,62,1,0],[3840,71,0,2,0,1994,62,0,0],[4800,51,1,2,0,494,68,1,0],[4800,70,0,2,0,1994,65,0,0],[5040,53,1,2,0,494,65,1,0],[5280,54,1,2,0,994,68,1,0],[5280,58,1,2,0,994,62,1,0],[5280,61,1,2,0,994,62,1,1],[5760,51,1,2,0,494,65,1,0],[5760,74,0,2,0,494,65,0,0],[6000,53,1,2,0,494,62,1,0],[6000,77,0,2,0,494,65,0,0],[6240,54,1,2,0,494,62,1,0],[6240,73,0,2,0,494,68,0,0],[6480,56,1,2,0,494,68,1,0],[6720,46,1,2,0,-1,62,1,0],[6720,70,0,2,0,-1,68,0,0]],"shade":"fading:2-5:0","shaded":0,"share":0.986,"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,480]],"ends":[480,720,960,1920,1920,1920,1440,1680,1920,2160,2400,2400,2880,3120,3840,3840,3840,3360,4080,4320,4320,4320,4320,4560,5280,4800,5280,6240,6240,6240,6240],"exercise":"6-2","key":12,"kind":"reading","metre":[4,4,480],"notes":[[0,78,0,2,0,994,60,0,0],[480,51,1,2,0,494,63,1,0],[720,49,1,2,0,494,66,1,0],[960,47,1,2,0,1950,66,1,0],[960,51,1,2,0,1994,60,1,0],[960,54,1,2,0,1994,63,1,0],[1200,73,0,2,0,494,66,0,0],[1440,75,0,2,0,494,63,0,0],[1680,73,0,2,0,494,66,0,0],[1920,47,1,2,0,494,63,1,0],[1920,75,0,2,0,994,60,0,0],[2160,51,1,2,0,494,66,1,0],[2400,49,1,2,0,994,60,1,0],[2400,76,0,2,0,1494,63,0,0],[2880,51,1,2,0,1994,63,1,0],[2880,54,1,2,0,1994,63,1,0],[2880,58,1,2,0,1994,66,1,0],[3120,75,0,2,0,494,66,0,0],[3360,76,0,2,0,1494,60,0,0],[3840,49,1,2,0,994,63,1,0],[3840,52,1,2,0,994,63,1,0],[3840,56,1,2,0,994,66,1,0],[4080,78,0,2,0,494,63,0,0],[4320,51,1,2,0,494,66,1,0],[4320,80,0,2,0,1994,60,0,0],[4560,52,1,2,0,494,60,1,0],[4800,54,1,2,0,950,66,1,0],[5280,47,1,2,0,-1,60,1,0],[5280,51,1,2,0,-1,63,1,0],[5280,54,1,2,0,-1,63,1,0],[5280,71,0,2,0,-1,63,0,0]],"shade":"growing:2-5:0","shaded":0,"share":1,"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,480]],"ends":[240,960,480,1440,1680,1680,1920,2400,2400,2400,2640,2640,2880,2880,3120,3600,3360,3840,3840,4080,4560,4320,4560,4800,5280,5280,5280,5760,5520,5760,6000,6240,6240,6480,6720,7680,7680],"exercise":"6-1","key":12,"kind":"reading","metre":[4,4,0],"notes":[[0,47,1,2,0,450,67,1,0],[0,71,0,2,0,1950,61,0,0],[240,47,1,2,0,450,67,1,0],[480,47,1,2,0,1950,64,1,0],[960,71,0,2,0,1494,67,0,0],[1440,47,1,2,0,450,61,1,0],[1680,47,1,2,0,494,61,1,0],[1920,49,1,2,0,994,67,1,0],[1920,52,1,0,-9999,-1,-1,1,0],[1920,56,1,2,0,994,61,1,0],[1920,71,0,2,0,1494,64,0,0],[2400,52,1,2,0,494,64,1,0],[2640,56,1,2,0,494,67,1,0],[2640,75,0,2,0,494,64,0,0],[2880,54,1,1,0,950,61,1,0],[2880,71,0,2,0,1494,61,0,0],[3120,58,1,2,89,404,64,1,0],[3360,56,1,2,0,994,64,1,0],[3600,73,0,2,0,494,64,0,0],[3840,58,1,1,0,950,61,1,0],[3840,71,0,2,0,1494,64,0,0],[4080,59,1,2,0,450,61,1,0],[4320,59,1,2,0,450,61,1,0],[4560,59,1,2,0,450,61,1,0],[4800,59,1,2,0,994,61,1,0],[4800,63,1,2,0,994,64,1,1],[4800,66,1,2,0,994,64,1,2],[4800,75,0,2,0,1994,64,0,0],[5280,56,1,0,-9999,-1,-1,1,0],[5520,54,1,2,0,494,67,1,0],[5760,56,1,1,0,494,64,1,0],[5760,73,0,2,0,1000,64,0,0],[6000,54,1,0,-9999,-1,-1,1,0],[6240,56,1,2,89,404,64,1,0],[6480,58,1,2,0,494,67,1,0],[6720,47,1,2,0,-1,61,1,0],[6720,71,0,2,0,-1,64,0,0]],"shade":"fading:2-5:0","shaded":0,"share":0.878,"tempo":60,"wrong":[[1920,40,1],[5280,44,1],[6000,42,1]]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,480]],"ends":[240,960,480,1440,1440,1440,1680,1680,1920,1920,2160,2880,2400,3360,3600,3840,3840,3840,3840,4320,4320,4320,4320,4560,4560,4800,4800,5040,5520,5280,5520,5760,5760,6240,6240,6240,6480,7200,7200,7200,6720,7680,7680,7680],"exercise":"6-4","key":12,"kind":"reading","metre":[4,4,0],"notes":[[0,47,1,2,0,450,62,1,0],[0,73,0,2,0,1994,65,0,0],[240,47,1,2,0,494,62,1,0],[480,49,1,2,0,1994,68,1,0],[480,52,1,2,0,1994,68,1,0],[480,56,1,2,0,1994,62,1,0],[960,75,0,2,0,1494,68,0,0],[1440,51,1,2,0,494,62,1,0],[1680,49,1,2,0,494,62,1,0],[1680,73,0,2,0,494,68,0,0],[1920,51,1,1,0,494,68,1,0],[1920,71,0,2,0,1994,68,0,0],[2160,52,1,2,0,494,62,1,0],[2400,56,1,2,0,1994,65,1,0],[2880,74,0,2,0,1494,65,0,0],[3360,58,1,2,0,994,68,1,0],[3360,61,1,2,0,994,68,1,1],[3360,64,1,2,0,994,68,1,2],[3600,76,0,2,0,494,68,0,0],[3840,56,1,2,0,994,68,1,0],[3840,59,1,2,0,994,68,1,0],[3840,63,1,2,0,994,62,1,1],[4080,76,0,2,0,494,68,0,0],[4320,58,1,2,0,494,65,1,0],[4320,74,0,1,0,494,68,0,0],[4560,56,1,2,0,494,65,1,0],[4560,78,0,2,0,494,62,0,0],[4800,54,1,2,0,494,68,1,0],[4800,76,0,2,0,1494,65,0,0],[5040,58,1,2,0,494,62,1,0],[5280,54,1,2,0,494,65,1,0],[5520,58,1,2,0,494,68,1,0],[5520,73,0,2,0,494,62,0,0],[5760,59,1,2,0,950,62,1,0],[5760,63,1,2,0,950,65,1,1],[5760,66,1,2,0,950,65,1,2],[5760,71,0,2,0,1494,62,0,0],[6240,59,1,2,0,1994,68,1,0],[6240,63,1,2,0,1994,62,1,1],[6240,66,1,2,0,1994,65,1,2],[6480,73,0,2,0,500,68,0,0],[7200,47,1,2,0,-1,62,1,0],[7200,51,1,2,0,-1,68,1,0],[7200,54,1,2,0,-1,68,1,0]],"shade":"growing:2-5:0","shaded":0,"share":0.977,"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"beats":[[0,480]],"ends":[960,240,480,1440,1200,1440,1920,1920,2400,2400,2400,2640,2880,2880,2880,2880,3840,3840,3840,3360,3840,4080,4080,4320,4320,4800,5040,5760,5760,5760,5280,5760],"exercise":"6-3","key":9,"kind":"reading","metre":[3,4,0],"notes":[[0,50,1,2,0,1950,60,1,0],[0,67,0,2,0,494,60,0,0],[240,69,0,2,0,494,66,0,0],[480,66,0,1,0,1994,63,0,0],[960,50,1,2,0,450,66,1,0],[1200,50,1,2,0,450,66,1,0],[1440,50,1,2,0,994,63,1,0],[1440,62,0,2,0,994,66,0,0],[1920,52,1,2,0,994,60,1,0],[1920,55,1,2,0,994,60,1,0],[1920,59,1,2,0,994,63,1,0],[1920,64,0,2,0,1494,60,0,0],[2400,50,1,2,0,950,60,1,0],[2400,54,1,2,0,950,63,1,0],[2400,57,1,2,0,950,63,1,0],[2640,66,0,2,0,494,66,0,0],[2880,50,1,2,0,1994,60,1,0],[2880,54,1,2,0,1994,63,1,0],[2880,57,1,2,0,1994,63,1,0],[2880,64,0,2,0,994,66,0,0],[3360,67,0,2,0,950,66,0,0],[3840,52,1,2,0,494,60,1,0],[3840,67,0,2,0,494,63,0,0],[4080,50,1,2,0,450,63,1,0],[4080,66,0,2,0,494,60,0,0],[4320,50,1,2,0,950,63,1,0],[4320,62,0,2,0,1450,63,0,0],[4800,50,1,2,0,-1,60,1,0],[4800,54,1,2,0,-1,63,1,0],[4800,57,1,2,0,-1,63,1,0],[5040,62,0,2,0,450,60,0,0],[5280,62,0,2,0,-1,60,0,0]],"shade":"fading:2-5:0","shaded":0,"share":0.984,"tempo":60,"wrong":[]}
 150.00 file /statistics/2026-11-06.json
-  {"keys 8":{"count":63,"points":60.5},"keys 14":{"count":110,"points":106.5},"keys 23":{"count":101,"points":98}}
-kept touch: -0.962
+  {"keys 9":{"count":59,"points":57.5},"keys 12":{"count":112,"points":106.5},"keys 17":{"count":101,"points":99}}
+kept touch: -0.987

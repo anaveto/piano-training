@@ -46,7 +46,7 @@ measure[number:4]
   note[id:n5](pitch(step=D octave=5) duration=2 voice=1 type=quarter staff=1 notations(arpeggiate[direction:down] technical(fingering[placement:above]=1-2)))
   note[id:n8](pitch(step=C octave=5) duration=4 voice=1 type=half staff=1 tie[type:start] accidental[cautionary:yes]=natural notations(technical(fingering[placement:below]=1-2)))
   note[id:n9](pitch(step=C octave=5) duration=4 voice=1 type=half staff=1 cue tie[type:stop] notations(technical(fingering[placement:above]=4)))
-0.00 "Made up" "", right [], foot "", missing [3], starts left false, sides [[0]], free ["4"]
+0.00 "Made up" "", right [], foot "", missing [4], starts left false, sides [[0]], free ["4"]
 page 0: line 0 at 34
 line 0: 4 bars ["72.7", "122.1", "162.8", "182"], scale 1, staves ["6.4", "29"], from 0 to 29.2, right 182.1, 10 notes, touching []
   108 lines f2b99df7156702b0

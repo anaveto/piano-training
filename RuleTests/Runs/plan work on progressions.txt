@@ -1,7 +1,7 @@
     log 1000.000 harmony starts, waits for the pedal
     log 1000.000 next One chord in G, bass note, left hand: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was none
     log 1000.000 climb I*2:root key 8, free(1, of: 1) of 120; clean before: never, mistake before: none, clean today: [], 0 s today
-    log 1000.000 line 2 ready in 0.0 ms, in time; 0 exercises stood there, 0 s to play
+    log 1000.000 line 2 ready, in time; 0 exercises stood there, 0 s to play
 0.00 at first: Begin, sign start(sparesRight: true, hearsAgain: false), ready, can start; turn -, sounds 0, 0 s, notices false 0
 0.00 second: the same
     log 1000.000 goes on
@@ -11,101 +11,115 @@ G · bass note, left hand · Free tempo, round 1 of 1
 0.00 pedal: Pause, sign none, on, runs, ready, began, can start; turn -, asks done, awaits a key, sounds 0, 0 s, notices true 0
 3.00 wait(3.0): the same
     log 1003.000 free 60: not what comes at 0
-3.00 key(60): Pause, sign none, on, runs, ready, began, can start; turn -, asks done, sounds 0, 0 s, notices true 0
+3.00 key(60): the same
 3.00 second: the same
 7.00 wait(4.0): the same
     log 1007.000 free 62: not what comes at 0
 7.00 key(62): the same
-    log 1007.000 done with I*2:root:symbols:held
-    log 1007.000 practice round I*2:root:symbols:held in G in free tempo
-    log 1007.000 exercise I*2:root:symbols:held in G at 1011.3000000000334 from 0: One chord: I
-G · bass note, left hand · 60 quarter notes a minute · try at 60
-7.00 pedal: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 1, 0 s, notices true 0
-    log 1007.300 4 beats counted before I*2:root:symbols:held, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-9.00 wait(2.0): Pause, sign none, on, runs, ready, began, can start; turn -, sounds 3, 0 s, notices true 0
-    log 1009.000 work on harmony is held
-    log 1009.000 paused; next I*2:root:symbols:held at 0, from 0
-9.00 button: Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start; turn -, sounds 3, 0 s, notices false 0
+    log 1007.000 work on harmony is held
+    log 1007.000 paused in I*2:root:symbols:held
+7.00 pedal: Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start; turn -, sounds 0, 0 s, notices false 0
+9.00 wait(2.0): the same
+    log 1009.000 goes on
+    log 1009.000 work on harmony runs
+9.00 button: Pause, sign none, on, runs, ready, began, can start; turn -, asks done, awaits a key, sounds 0, 0 s, notices true 0
 11.00 wait(2.0): the same
-11.00 covers(true): Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start, above; turn -, sounds 3, 0 s, notices false 0
+    log 1011.000 work on harmony is held: another page
+    log 1011.000 paused in I*2:root:symbols:held
+11.00 covers(true): Pause, sign none, on, ready, began, can start, above; turn -, sounds 0, 0 s, notices false 0
 12.00 wait(1.0): the same
 12.00 button: the same
-12.00 covers(false): Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start; turn -, sounds 3, 0 s, notices false 0
+    log 1012.000 goes on
+    log 1012.000 work on harmony runs
+12.00 covers(false): Pause, sign none, on, runs, ready, began, can start; turn -, asks done, awaits a key, sounds 0, 0 s, notices true 0
 13.00 wait(1.0): the same
-13.00 guides(true): Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start, above; turn -, sounds 3, 0 s, notices false 0
-13.00 set: Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start, above; turn -, sounds 3, 0 s, notices false 5
+    log 1013.000 work on harmony is held: another page
+    log 1013.000 paused in I*2:root:symbols:held
+13.00 guides(true): Pause, sign none, on, ready, began, can start, above; turn -, sounds 0, 0 s, notices false 0
+13.00 set: Pause, sign none, on, ready, began, can start, above; turn -, sounds 0, 0 s, notices false 5
     log 1013.000 next ii7 V7 Imaj7 in F, bass note, left hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was I*2:root:8
-    log 1013.000 line 3 ready in 0.0 ms, in time; 0 exercises stood there, 0 s to play
+    log 1013.000 line 1 ready, in time; 0 exercises stood there, 0 s to play
     log 1013.000 settings ["harmony.isFree", "otherBreak"]: One chord: I is gone, ii7-V7-Imaj7*2:root:symbols:held comes
-13.00 guides(false): Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start; turn -, sounds 3, 0 s, notices false 5
+    log 1013.000 goes on
+    log 1013.000 exercise ii7-V7-Imaj7*2:root:symbols:held in F at 0.0 from 0: ii7 V7 Imaj7
+F · bass note, left hand · in free tempo · new
+    log 1013.000 work on harmony runs
+13.00 guides(false): Pause, sign none, on, runs, ready, began, can start; turn -, sounds 0, 0 s, notices true 5
 15.00 wait(2.0): the same
-15.00 keyboard(false): Continue, sign none, ready, began, away; turn -, sounds 3, 0 s, notices false 5
+    log 1015.000 work on harmony is held: keyboard or app away
+    log 1015.000 paused in ii7-V7-Imaj7*2:root:symbols:held
+15.00 keyboard(false): Continue, sign none, ready, began, away; turn -, sounds 0, 0 s, notices false 5
 17.00 wait(2.0): the same
 17.00 pedal: the same
-17.00 keyboard(true): Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start; turn -, sounds 3, 0 s, notices false 5
+17.00 keyboard(true): Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start; turn -, sounds 0, 0 s, notices false 5
 18.00 wait(1.0): the same
     log 1018.000 goes on
-    log 1018.000 exercise ii7-V7-Imaj7*2:root:symbols:held in F at 0.0 from 0: ii7 V7 Imaj7
-F · bass note, left hand · in free tempo · new
     log 1018.000 work on harmony runs
-18.00 pedal: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 3, 0 s, notices true 5
+18.00 pedal: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 0, 0 s, notices true 5
 20.00 wait(2.0): the same
     log 1020.000 work on harmony is held: keyboard or app away
     log 1020.000 paused in ii7-V7-Imaj7*2:root:symbols:held
-20.00 active(false): Continue, sign none, ready, began, away; turn -, sounds 3, 0 s, notices false 5
+20.00 active(false): Continue, sign none, ready, began, away; turn -, sounds 0, 0 s, notices false 5
 21.00 wait(1.0): the same
-21.00 active(true): Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start; turn -, sounds 3, 0 s, notices false 5
+21.00 active(true): Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start; turn -, sounds 0, 0 s, notices false 5
     log 1021.000 goes on
     log 1021.000 work on harmony runs
-21.00 pedal: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 3, 0 s, notices true 5
+21.00 pedal: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 0, 0 s, notices true 5
 24.00 wait(3.0): the same
-    log 1024.000 sought 64: wrong, 0 of 6 found
+    log 1024.000 sought 64: wrong, 0 of 3 found
 24.00 key(64): the same
 24.00   taken false
-24.00 act(RuleTests.Act.left): the same
+24.00 act(67): the same
 24.00   taken false
-24.00 act(RuleTests.Act.right): the same
+24.00 act(64): the same
 24.00   taken true
-24.00 act(RuleTests.Act.confirm): the same
+    log 1024.000 work on harmony is held
     log 1024.000 paused in ii7-V7-Imaj7*2:root:symbols:held
-24.00 empty(true): Pause, sign none, on, ready, began; turn -, sounds 3, 0 s, notices false 5
+24.00 act(66): Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start; turn -, sounds 0, 0 s, notices false 5
+    log 1024.000 goes on
+    log 1024.000 paused in ii7-V7-Imaj7*2:root:symbols:held
+24.00 empty(true): Continue, sign none, ready, began; turn -, sounds 0, 0 s, notices false 5
 25.00 wait(1.0): the same
+25.00 empty(false): Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start; turn -, sounds 0, 0 s, notices false 5
     log 1025.004 goes on
     log 1025.004 work on harmony runs
-25.00 empty(false): Pause, sign none, on, runs, ready, began, can start; turn -, sounds 3, 0 s, notices true 5
-    log 1025.004 work on harmony is held
-    log 1025.004 paused in ii7-V7-Imaj7*2:root:symbols:held
-25.00 pedal: Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start; turn -, sounds 3, 0 s, notices false 5
+25.00 pedal: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 0, 0 s, notices true 5
 27.01 wait(2.0): the same
     log 1027.008 notice due, waits: Something is due
-27.01 holds(true): the same
+    log 1027.008 work on harmony is held: another page
+    log 1027.008 paused in ii7-V7-Imaj7*2:root:symbols:held
+27.01 holds(true): Pause, sign none, on, ready, began, can start; turn -, sounds 0, 0 s, notices false 5
 29.01 wait(2.0): the same
     log 1029.012 notice due goes
-29.01 holds(false): the same
+    log 1029.012 goes on
+    log 1029.012 work on harmony runs
+29.01 holds(false): Pause, sign none, on, runs, ready, began, can start; turn -, sounds 0, 0 s, notices true 5
 30.02 wait(1.0): the same
 30.02 repeats: the same
-    log 1030.016 goes on
-    log 1030.016 work on harmony runs
-30.02 button: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 3, 0 s, notices true 5
+    log 1030.016 work on harmony is held
+    log 1030.016 paused in ii7-V7-Imaj7*2:root:symbols:held
+30.02 button: Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start; turn -, sounds 0, 0 s, notices false 5
 35.02 wait(5.0): the same
 35.02   taken true
-35.02 act(RuleTests.Act.confirm): the same
+    log 1035.020 goes on
+    log 1035.020 work on harmony runs
+35.02 act(66): Pause, sign none, on, runs, ready, began, can start; turn -, sounds 0, 0 s, notices true 5
 65.02 wait(30.0): the same
-    log 1065.024 harmony stops after 1 exercises
+    log 1065.024 harmony stops after 0 exercises
     log 1065.024 work on harmony is held
-65.02 close: Again, sign start(sparesRight: true, hearsAgain: false), ready, began, can start, over; turn -, at its end, sounds 3, 0 s, notices false 5
+65.02 close: Again, sign start(sparesRight: true, hearsAgain: false), ready, began, can start, over; turn -, at its end, sounds 0, 0 s, notices false 5
 65.02 sign: Press the play button in the top right (or the right pedal) to start. Press it again to pause.
 65.02 sign: Press Begin (or the right pedal) to start. The pause button in the top right (or the right pedal) pauses.
 65.02 sign: Press the play button in the top right (or the right pedal) to start. Press the button again to pause.
 65.02 sign: Press Begin (or the right pedal) to start. The pause button in the top right pauses.
 65.02 sign: Press the play button in the top right (or the right pedal) to start. Press the button again to pause, the right pedal plays the same once more.
 65.02 sign: Press Begin (or the right pedal) to start. The pause button in the top right pauses, the right pedal plays the same once more.
-65.02 sign: Press the play button in the top right (or the right pedal or the middle pedal) to start. Press it again to pause.
-65.02 sign: Press Begin (or the right pedal or the middle pedal) to start. The pause button in the top right (or the right pedal or the middle pedal) pauses.
-65.02 sign: Press the play button in the top right (or the right pedal or the middle pedal) to start. Press the button again (or the middle pedal) to pause.
-65.02 sign: Press Begin (or the right pedal or the middle pedal) to start. The pause button in the top right (or the middle pedal) pauses.
-65.02 sign: Press the play button in the top right (or the right pedal or the middle pedal) to start. Press the button again to pause, the right pedal or the middle pedal play the same once more.
-65.02 sign: Press Begin (or the right pedal or the middle pedal) to start. The pause button in the top right pauses, the right pedal or the middle pedal play the same once more.
+65.02 sign: Press the play button in the top right (or the right or middle pedal) to start. Press it again to pause.
+65.02 sign: Press Begin (or the right or middle pedal) to start. The pause button in the top right (or the right or middle pedal) pauses.
+65.02 sign: Press the play button in the top right (or the right or middle pedal) to start. Press the button again (or the middle pedal) to pause.
+65.02 sign: Press Begin (or the right or middle pedal) to start. The pause button in the top right (or the middle pedal) pauses.
+65.02 sign: Press the play button in the top right (or the right or middle pedal) to start. Press the button again to pause, the right or middle pedal plays the same once more.
+65.02 sign: Press Begin (or the right or middle pedal) to start. The pause button in the top right pauses, the right or middle pedal plays the same once more.
 65.02 sign: Press the play button in the top right to start. Press it again to pause.
 65.02 sign: Press Begin to start. The pause button in the top right pauses.
 65.02 sign: Press the play button in the top right to start. Press it again to pause.

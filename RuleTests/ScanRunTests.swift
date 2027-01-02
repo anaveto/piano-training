@@ -9,7 +9,8 @@ import Testing
     typealias P = PrintedPage
     nonisolated private static let u = 12.0
 
-    init() {
+    init() throws {
+        try MadeMusic.takesPlace()
         begin()
         Today.held = Date(timeIntervalSince1970: 1_793_966_400)
         (Log.on, Log.lines) = (true, [])

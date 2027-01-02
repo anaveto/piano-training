@@ -121,8 +121,8 @@
   21 40-44
   101 44-48
   36 44-48
-0.00 hand 0: 32 lines ca66c1da84550715
-0.00 hand 1: 24 lines cdf52d8391e59d56
+0.00 hand 0: 32 lines 16f4163a41d97129
+0.00 hand 1: 24 lines 1ea31fd7d6ff2c5c
 0.00 bars 2 and 1
   103 0-0.6
   29 0-0.6

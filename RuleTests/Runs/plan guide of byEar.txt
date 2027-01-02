@@ -1,99 +1,214 @@
 0.00 “melody:1”
     Melodies | #1= Play the phrase you hear.
-    What to do: #2= Listen to the whole phrase, then play it. The sign at the top says when to listen and when to play. “Skip” goes on without the answer, and nothing counts.
-    What counts: #3= Only the notes, in any octave that you stay in. A wrong key turns red, and you go on looking. What you found with the first key counts for your level.
-    How it goes on: #4= There is no count-off, no beat and no hurry. The last note found, the next one sounds. If you played on to the end with a wrong key on the way, you hear the same once more. You can also ask for that yourself, as often as you like, with the pedal or with “Hear it again”. Skip leaves it.
-    words Beat, Sharp ♯ and flat ♭, Octave
-0.00   waits: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   pushes: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   a piece: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   a piece that waits: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   a piece that is pushed: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   a practice round: Melodies | #1 ¦ Practice round: #5= Nothing of this round is graded or counted. After it the same music comes graded. ¦ What to do: #2 ¦ words Sharp ♯ and flat ♭ ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on, words Beat, Sharp ♯ and flat ♭
-0.00   a practice round that waits: Melodies | #6= Play the phrase you hear. No beat: play it as often as you like, then press Done. ¦ Practice round: #5 ¦ What to do: #2 ¦ words Beat, Sharp ♯ and flat ♭ ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on, words Beat, Sharp ♯ and flat ♭
-0.00   in a check-up: Melodies | #1 | in a check-up ¦ What counts: #3 ¦ In a check-up: #7= Nothing is explained yet: what you do not know is explained when you work on it. ¦ words  ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on, words Beat, Sharp ♯ and flat ♭
-0.00   in a check-up that waits: Melodies | #1 | in a check-up ¦ What counts: #3 ¦ In a check-up: #7 ¦ words  ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on, words Beat, Sharp ♯ and flat ♭
-0.00   the answer is there: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   asked in C: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   asked in A minor: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   with its keys: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   loud: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   loud, in free tempo: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   in another key: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   swung: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   either: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   with numerals: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   with its notes: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   with its notes, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   in quarters: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   as a Charleston: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   broken: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   under a left hand: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   under a left hand that waits: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   everything by hand: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   each once: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   bars are scored: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   the octave counts: Melodies | #1 ¦ What to do: #2 ¦ What counts: #8= Only the notes, in the right octave. A wrong key turns red, and you go on looking. What you found with the first key counts for your level. ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   no bass is played: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   numbers: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   a beat: Melodies | #1 ¦ What to do: #9= Listen to the whole phrase, then play it. After the count-off play it in the same beat, with its lengths and rests. The sign at the top says when to listen and when to play. “Skip” goes on without the answer, and nothing counts. ¦ What counts: #10= Notes, lengths, tempo and rests, as strictly as in Sight reading, in any octave that you stay in. Of the easiest phrases only the notes count, until one was right. The first try counts. ¦ How it goes on: #11= From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. It sounds before each round. Skip leaves it. ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   no beat: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   an echo: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   the page is empty: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   one key a day: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   the tune is played by the player: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   a line alone: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   only the copy: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   other bars: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   another rule: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   everything by hand, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   each once, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   bars are scored, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   the octave counts, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #8 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   no bass is played, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   numbers, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   a beat, sought: Melodies | #1 ¦ What to do: #9 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   no beat, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   an echo, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   the page is empty, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   one key a day, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   the tune is played by the player, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   a line alone, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   only the copy, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   other bars, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
-0.00   another rule, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+    What to do: #2= Listen to the whole phrase, then play it. The sign at the top says when to listen and when to play. “Skip” goes on without the answer, and nothing counts. “Too easy” takes all of its level as known, and a harder one comes. “Too hard” goes back to the level before, and pressed again to the one before that.
+    What counts: #3= Only the notes, in any octave that you stay in. A wrong key turns red, and you go on looking. What you found with the first key counts for your level. A key far above or below the staff is drawn in the nearest octave that has room.
+    The level: #4= 5 is about as hard as grade 5 of ABRSM, the British exam board. By ear that is the app's own estimate.
+    How it goes on: #5= There is no count-off, no beat and no hurry. The last note found, the next one sounds. If you played on to the end with a wrong key on the way, you hear the same once more. You can also ask for that yourself, as often as you like, with the pedal or with “Hear it again”. Skip leaves it.
+    words Beat, Sharp ♯, flat ♭ and natural ♮, Octave
+0.00   waits: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   pushes: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   a piece: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   a piece that waits: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   a piece that is pushed: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   a practice round: Melodies | #1 ¦ Practice round: #6= Nothing of this round is graded or counted. After it the same music comes graded. ¦ What to do: #2 ¦ The level: #4 ¦ words Sharp ♯, flat ♭ and natural ♮ ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on, words Beat, Sharp ♯, flat ♭ an
+0.00   a practice round that waits: Melodies | #7= Play the phrase you hear. No beat: play it as often as you like, then press Done. ¦ Practice round: #6 ¦ What to do: #2 ¦ The level: #4 ¦ words Beat, Sharp ♯, flat ♭ and natural ♮ ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on, words Beat, Sharp ♯, flat ♭ an
+0.00   in a check-up: Melodies | #1 | in a check-up ¦ What counts: #3 ¦ What passes: #8= Two right answers of a kind, and more right than wrong; three where there are only two or three answers to choose from, one where the kind has only one question. Do not guess: “I don’t know” brings an easier question. ¦ In a check-up: #9= Nothing is explained yet: what you do not know is explained when you work on it. ¦ words  ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on, words Beat, Sharp ♯, flat ♭ an
+0.00   in a check-up that waits: Melodies | #1 | in a check-up ¦ What counts: #3 ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on, words Beat, Sharp ♯, flat ♭ an
+0.00   the answer is there: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   asked in C: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   asked in A minor: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   with its keys: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   loud: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   loud, in free tempo: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   in another key: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   swung: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   either: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   with numerals: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   with its notes: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   with its notes, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   in quarters: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   as a Charleston: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   broken: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   under a left hand: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   under a left hand that waits: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   everything by hand: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   each once: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   bars are scored: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   the octave counts: Melodies | #1 ¦ What to do: #2 ¦ What counts: #10= Only the notes, in the right octave. A wrong key turns red, and you go on looking. What you found with the first key counts for your level. ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   no bass is played: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   numbers: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   a beat: Melodies | #1 ¦ What to do: #11= Listen to the whole phrase, then play it. After the count-off play it in the same beat, with its lengths and rests. The sign at the top says when to listen and when to play. “Skip” goes on without the answer, and nothing counts. “Too easy” takes all of its level as known, and a harder one comes. “Too hard” goes back to the level before, and pressed again to the one before that. ¦ What counts: #12= Notes, lengths, tempo and rests, as strictly as in Sight reading, in any octave that you stay in. Of the easiest phrases only the notes count, until one was right. The first try counts. A key far above or below the staff is drawn in the nearest octave that has room. ¦ The level: #4 ¦ How it goes on: #13= From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. It sounds before each round. Skip leaves it. ¦ words Beat, Rest, Sharp ♯, flat ♭ and natural ♮, Octave ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on, words Beat, Sharp ♯, flat ♭ an
+0.00   no beat: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   an echo: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   the page is empty: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   one key a day: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   the tune is played by the player: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   a line alone: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   only the copy: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   other bars: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   another rule: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   everything by hand, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   each once, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   bars are scored, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   the octave counts, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #10 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   no bass is played, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   numbers, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   a beat, sought: Melodies | #1 ¦ What to do: #11 ¦ What counts: #12 ¦ The level: #4 ¦ How it goes on: #13 ¦ words Beat, Rest, Sharp ♯, flat ♭ and natural ♮, Octave ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on, words Beat, Sharp ♯, flat ♭ an
+0.00   no beat, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   an echo, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   the page is empty, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   one key a day, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   the tune is played by the player, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   a line alone, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   only the copy, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   other bars, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00   another rule, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ The level: #4 ¦ How it goes on: #5 ¦ without Melodies | #1= Play the phrase, What to do, What counts, The level, How it goes on
+0.00 “whole:made-40”
+    Whole tunes | #14= Learn a whole tune by ear: play each phrase you hear, then more and more of them in a row.
+    What to do: #15= You hear the whole tune first; press a key when that is enough. Then it comes phrase by phrase, two in a row, four, and finally all of it. On another day you get only its name, in the same key: play it before you hear it. The speaker button plays it, but then it does not count as known by heart. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts. “Too easy” takes all of its level as known, and a harder one comes. “Too hard” goes back to the level before, and pressed again to the one before that.
+    What counts: #16= One phrase by itself: the right notes, in any octave that you stay in. More than that: the tune can be recognised and no part of it is missing. In one or two bars eight notes of ten are enough, in sixteen or more two of three. A changed note, another rhythm, another tempo are no mistakes. It counts when the hands rest. The first try counts. The speaker button plays the question again.
+    words Bar, Sharp ♯, flat ♭ and natural ♮, Octave
+0.00   waits: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   pushes: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   a piece: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   a piece that waits: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   a piece that is pushed: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   a practice round: Whole tunes | #14 ¦ Practice round: #6 ¦ What to do: #15 ¦ words Sharp ♯, flat ♭ and natural ♮ ¦ without Whole tunes | #14= Learn a who, What to do, What counts, words Bar, Sharp ♯, flat ♭ and
+0.00   a practice round that waits: Whole tunes | #17= Learn a whole tune by ear: play each phrase you hear, then more and more of them in a row. No beat: play it as often as you like, then press Done. ¦ Practice round: #6 ¦ What to do: #15 ¦ words Beat, Sharp ♯, flat ♭ and natural ♮ ¦ without Whole tunes | #14= Learn a who, What to do, What counts, words Bar, Sharp ♯, flat ♭ and
+0.00   in a check-up: Whole tunes | #14 | in a check-up ¦ What counts: #16 ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Whole tunes | #14= Learn a who, What to do, What counts, words Bar, Sharp ♯, flat ♭ and
+0.00   in a check-up that waits: Whole tunes | #14 | in a check-up ¦ What counts: #16 ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Whole tunes | #14= Learn a who, What to do, What counts, words Bar, Sharp ♯, flat ♭ and
+0.00   the answer is there: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   asked in C: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   asked in A minor: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   with its keys: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   loud: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   loud, in free tempo: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   in another key: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   swung: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   either: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   with numerals: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   with its notes: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   with its notes, sought: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   in quarters: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   as a Charleston: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   broken: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   under a left hand: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   under a left hand that waits: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   everything by hand: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   each once: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   bars are scored: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   the octave counts: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   no bass is played: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   numbers: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   a beat: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   no beat: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   an echo: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   the page is empty: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   one key a day: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   the tune is played by the player: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   a line alone: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   only the copy: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   other bars: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   another rule: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   everything by hand, sought: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   each once, sought: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   bars are scored, sought: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   the octave counts, sought: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   no bass is played, sought: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   numbers, sought: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   a beat, sought: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   no beat, sought: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   an echo, sought: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   the page is empty, sought: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   one key a day, sought: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   the tune is played by the player, sought: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   a line alone, sought: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   only the copy, sought: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   other bars, sought: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00   another rule, sought: Whole tunes | #14 ¦ What to do: #15 ¦ What counts: #16 ¦ without Whole tunes | #14= Learn a who, What to do, What counts
+0.00 “whole:made-22”
+    Whole tunes | #14
+    What to do: #15
+    What counts: #16
+    words Bar, Sharp ♯, flat ♭ and natural ♮, Octave
+0.00   in a check-up: Whole tunes | #14 | in a check-up ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Whole tunes | #14, What to do, words Bar, Sharp ♯, flat ♭ and
+0.00 “roots:made-40”
+    Whole tunes with their bass | #18= Add the bass to a tune that you already play by ear.
+    What to do: #19= The bass notes of a phrase come first, one after the other. Then play with both hands: the tune as you know it, and under each new chord its bass note. When you play it, and how often, is up to you. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts. “Too easy” takes all of its level as known, and a harder one comes. “Too hard” goes back to the level before, and pressed again to the one before that.
+    What counts: #20= One phrase by itself: the right notes, in any octave that you stay in. More than that: the tune can be recognised and no part of it is missing. In one or two bars eight notes of ten are enough, in sixteen or more two of three. Three of four chords have their bass note, as the first or the lowest one; of two or three chords one may lack it. A changed note, another rhythm, another tempo are no mistakes. It counts when the hands rest. The first try counts. The speaker button plays the question again.
+    words Bar, Sharp ♯, flat ♭ and natural ♮, Octave, Chord, Bass note
+0.00   waits: Whole tunes with their bass | #18 ¦ What to do: #19 ¦ What counts: #20 ¦ without Whole tunes with their bass | , What to do, What counts
+0.00   in a check-up: Whole tunes with their bass | #18 | in a check-up ¦ What counts: #20 ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Whole tunes with their bass | , What to do, What counts, words Bar, Sharp ♯, flat ♭ and
+0.00   the answer is there: Whole tunes with their bass | #18 ¦ What to do: #19 ¦ What counts: #20 ¦ without Whole tunes with their bass | , What to do, What counts
+0.00   with its notes: Whole tunes with their bass | #18 ¦ What to do: #19 ¦ What counts: #20 ¦ without Whole tunes with their bass | , What to do, What counts
+0.00   everything by hand: Whole tunes with their bass | #18 ¦ What to do: #19 ¦ What counts: #20 ¦ without Whole tunes with their bass | , What to do, What counts
+0.00 “roots:made-22”
+    Whole tunes with their bass | #18
+    What to do: #19
+    What counts: #20
+    words Bar, Sharp ♯, flat ♭ and natural ♮, Octave, Chord, Bass note
+0.00   in a check-up: Whole tunes with their bass | #18 | in a check-up ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Whole tunes with their bass | , What to do, words Bar, Sharp ♯, flat ♭ and
+0.00 “backed:made-40”
+    Whole tunes with chords | #21= Add chords to a tune that you already play by ear.
+    What to do: #22= The chords of a phrase come first, in any position. Then play with both hands: under each new chord its bass note, and its third or seventh in either hand. Broken chords, blocks, a style: the left hand is your own. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts. “Too easy” takes all of its level as known, and a harder one comes. “Too hard” goes back to the level before, and pressed again to the one before that.
+    What counts: #23= One phrase by itself: the right notes, in any octave that you stay in. More than that: the tune can be recognised and no part of it is missing. In one or two bars eight notes of ten are enough, in sixteen or more two of three. Three of four chords have their bass note, as the first or the lowest one, and their third or seventh; of two or three chords one may lack it. A sus chord has its fourth or second in place of the third. In half of the chords the third or seventh is played besides the tune. A changed note, another rhythm, another tempo are no mistakes. It counts when the hands rest. The first try counts. The speaker button plays the question again.
+    words Bar, Sharp ♯, flat ♭ and natural ♮, Octave, Chord, Third, fifth, seventh, ninth, Bass note, Position, inversion
+0.00   waits: Whole tunes with chords | #21 ¦ What to do: #22 ¦ What counts: #23 ¦ without Whole tunes with chords | #21=, What to do, What counts
+0.00   in a check-up: Whole tunes with chords | #21 | in a check-up ¦ What counts: #23 ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Whole tunes with chords | #21=, What to do, What counts, words Bar, Sharp ♯, flat ♭ and
+0.00   the answer is there: Whole tunes with chords | #21 ¦ What to do: #22 ¦ What counts: #23 ¦ without Whole tunes with chords | #21=, What to do, What counts
+0.00   with its notes: Whole tunes with chords | #21 ¦ What to do: #22 ¦ What counts: #23 ¦ without Whole tunes with chords | #21=, What to do, What counts
+0.00   everything by hand: Whole tunes with chords | #21 ¦ What to do: #22 ¦ What counts: #23 ¦ without Whole tunes with chords | #21=, What to do, What counts
+0.00 “hands:1”
+    Real pieces with both hands | #24= Play back some bars of a real piece with both hands, in your own way.
+    What to do: #25= At the very beginning the first notes are on the staff. Follow the upper line, then the bass; what lies between them does not count. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts. “Too easy” takes all of its level as known, and a harder one comes. “Too hard” goes back to the level before, and pressed again to the one before that.
+    What counts: #26= One phrase by itself: the right notes, in any octave that you stay in. More than that: the tune can be recognised and no part of it is missing. In one or two bars eight notes of ten are enough, in sixteen or more two of three. The bass, too. A changed note, another rhythm, another tempo are no mistakes. It counts when the hands rest. The first try counts. The speaker button plays the question again.
+    words Bar, Sharp ♯, flat ♭ and natural ♮, Octave
+0.00   waits: Real pieces with both hands | #24 ¦ What to do: #25 ¦ What counts: #26 ¦ without Real pieces with both hands | , What to do, What counts
+0.00   in a check-up: Real pieces with both hands | #24 | in a check-up ¦ What counts: #26 ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Real pieces with both hands | , What to do, What counts, words Bar, Sharp ♯, flat ♭ and
+0.00   the answer is there: Real pieces with both hands | #24 ¦ What to do: #25 ¦ What counts: #26 ¦ without Real pieces with both hands | , What to do, What counts
+0.00   with its notes: Real pieces with both hands | #24 ¦ What to do: #25 ¦ What counts: #26 ¦ without Real pieces with both hands | , What to do, What counts
+0.00   everything by hand: Real pieces with both hands | #24 ¦ What to do: #25 ¦ What counts: #26 ¦ without Real pieces with both hands | , What to do, What counts
+0.00 “backed:made-22”
+    Whole tunes with chords | #21
+    What to do: #22
+    What counts: #23
+    words Bar, Sharp ♯, flat ♭ and natural ♮, Octave, Chord, Third, fifth, seventh, ninth, Bass note, Position, inversion
+0.00   in a check-up: Whole tunes with chords | #21 | in a check-up ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Whole tunes with chords | #21, What to do, words Bar, Sharp ♯, flat ♭ and
 0.00 “melody:7”
     Melodies | #1
     What to do: #2
     What counts: #3
-    How it goes on: #4
-    words Beat, Sharp ♯ and flat ♭, Octave
-0.00   a practice round: Practice round: #5 ¦ words Sharp ♯ and flat ♭ ¦ without What counts, How it goes on, words Beat, Sharp ♯ and flat ♭
-0.00   a practice round that waits: Melodies | #6 ¦ Practice round: #5 ¦ words Beat, Sharp ♯ and flat ♭ ¦ without Melodies | #1, What counts, How it goes on, words Beat, Sharp ♯ and flat ♭
-0.00   in a check-up: Melodies | #1 | in a check-up ¦ In a check-up: #7 ¦ words  ¦ without Melodies | #1, What to do, How it goes on, words Beat, Sharp ♯ and flat ♭
-0.00   in a check-up that waits: Melodies | #1 | in a check-up ¦ In a check-up: #7 ¦ words  ¦ without Melodies | #1, What to do, How it goes on, words Beat, Sharp ♯ and flat ♭
-0.00   the octave counts: What counts: #8 ¦ without What counts
-0.00   a beat: What to do: #9 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without What to do, What counts, How it goes on
-0.00   the octave counts, sought: What counts: #8 ¦ without What counts
-0.00   a beat, sought: What to do: #9 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without What to do, What counts, How it goes on
+    The level: #4
+    How it goes on: #5
+    words Beat, Sharp ♯, flat ♭ and natural ♮, Octave
+0.00   in a check-up: Melodies | #1 | in a check-up ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Melodies | #1, What to do, The level, How it goes on, words Beat, Sharp ♯, flat ♭ an
+0.00 “hands:7”
+    Real pieces with both hands | #24
+    What to do: #25
+    What counts: #26
+    words Bar, Sharp ♯, flat ♭ and natural ♮, Octave
+0.00   in a check-up: Real pieces with both hands | #24 | in a check-up ¦ What passes: #8 ¦ In a check-up: #9 ¦ words  ¦ without Real pieces with both hands | , What to do, words Bar, Sharp ♯, flat ♭ and
 0.00 “none”
     no guide
 0.00 about it
-    Playing by ear | 
-    words 
-0.00 about it, everything by hand: Playing by ear |  ¦ words 
-0.00 about it, each once: Playing by ear |  ¦ words 
-0.00 about it, bars are scored: Playing by ear |  ¦ words 
-0.00 about it, the octave counts: Playing by ear |  ¦ words 
-0.00 about it, no bass is played: Playing by ear |  ¦ words 
-0.00 about it, numbers: Playing by ear |  ¦ words 
-0.00 about it, a beat: Playing by ear |  ¦ words 
-0.00 about it, no beat: Playing by ear |  ¦ words 
-0.00 about it, an echo: Playing by ear |  ¦ words 
-0.00 about it, the page is empty: Playing by ear |  ¦ words 
-0.00 about it, one key a day: Playing by ear |  ¦ words 
-0.00 about it, the tune is played by the player: Playing by ear |  ¦ words 
-0.00 about it, a line alone: Playing by ear |  ¦ words 
-0.00 about it, only the copy: Playing by ear |  ¦ words 
-0.00 about it, other bars: Playing by ear |  ¦ words 
-0.00 about it, another rule: Playing by ear |  ¦ words 
+    Playing by ear | #27= You hear music and find it on the keys, without notes.
+    What it is good for: #28= Hearing how far apart two notes are, and which place in the key a note has. That helps you to play tunes that you know, to improvise, and to hear your own wrong notes.
+    How hard: #29= So hard that you get 80 to 90% right: easier after mistakes, harder when it goes well.
+    By hand: #30= Switch “Automatic” off to choose everything on this page.
+    words Key, as in C major
+0.00 about it, everything by hand: Playing by ear | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By hand: #30 ¦ words Key, as in C major
+0.00 about it, each once: Playing by ear | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By hand: #30 ¦ words Key, as in C major
+0.00 about it, bars are scored: Playing by ear | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By hand: #30 ¦ words Key, as in C major
+0.00 about it, the octave counts: Playing by ear | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By hand: #30 ¦ words Key, as in C major
+0.00 about it, no bass is played: Playing by ear | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By hand: #30 ¦ words Key, as in C major
+0.00 about it, numbers: Playing by ear | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By hand: #30 ¦ words Key, as in C major
+0.00 about it, a beat: Playing by ear | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By hand: #30 ¦ words Key, as in C major
+0.00 about it, no beat: Playing by ear | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By hand: #30 ¦ words Key, as in C major
+0.00 about it, an echo: Playing by ear | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By hand: #30 ¦ words Key, as in C major
+0.00 about it, the page is empty: Playing by ear | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By hand: #30 ¦ words Key, as in C major
+0.00 about it, one key a day: Playing by ear | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By hand: #30 ¦ words Key, as in C major
+0.00 about it, the tune is played by the player: Playing by ear | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By hand: #30 ¦ words Key, as in C major
+0.00 about it, a line alone: Playing by ear | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By hand: #30 ¦ words Key, as in C major
+0.00 about it, only the copy: Playing by ear | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By hand: #30 ¦ words Key, as in C major
+0.00 about it, other bars: Playing by ear | #27 ¦ What it is good for: #28 ¦ How hard: #31= So hard that you get 60 to 75% right: easier after mistakes, harder when it goes well. ¦ By hand: #30 ¦ words Key, as in C major
+0.00 about it, another rule: Playing by ear | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By hand: #30 ¦ words Key, as in C major

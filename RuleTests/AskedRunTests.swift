@@ -3,7 +3,8 @@ import Testing
 
 /// Whole runs of the trainings that ask: answers right, wrong, half, given too early, questions heard again, left out and given up, with everything that the page gets of it written down (RunTests.swift says what for).
 @MainActor @Suite(.enabled("the order of sets is the same in each run only so") { ProcessInfo.processInfo.environment["SWIFT_DETERMINISTIC_HASHING"] != nil }) struct AskedRunTests {
-    init() {
+    init() throws {
+        try MadeMusic.takesPlace()
         begin()
         Today.held = Date(timeIntervalSince1970: 1_793_966_400)
         (Log.on, Log.lines) = (true, [])

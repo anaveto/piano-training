@@ -1,0 +1,305 @@
+0.00 “five:1”
+    Fingering: five keys | #1= Which finger begins, so that the hand can stay where it is?
+    On the page: #2= A short passage from a real piece. The numbers are fingers: 1 is the thumb, 5 the little finger. Those of the right hand mostly stand above the notes, those of the left hand below.
+    1. Find: #3= Try it as often as you like. Nothing counts, and the music waits for you.
+    2. Tell: #4= The app hears keys, not fingers. So you play your fingers on C D E F G in the rhythm of the passage: right hand with the thumb on C, left hand with the little finger on C. Notes that sound together are told together. A tap on a note corrects its finger.
+    3. Look: #5= Beside your fingers stands another way, with the reason: from the printed score where it has numbers, else from the app. The app’s way is one good way, not the right one: of two good pianists each often takes another finger.
+    4. Play both: #6= Slowly, then faster, 3 tempos, in turns. The way that was clean more often is kept; without a clear difference yours stays.
+    What counts: #7= How it sounds: the right keys, in time, held for their length. In a check-up fingers that fit the hand badly, as the app reckons it, count half. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words.
+    How it goes on: #8= On later days the passage comes back without numbers. You work on it until it is done for the day. Perfect, with nothing red and at most 10% yellow, it gets faster until the first mistake. Then you play it without a beat some times, so that your hands learn it right, and once more perfectly at the tempo before the mistake. After that, at 120 beats a minute, or when it had its time, it rests until tomorrow. The next day it goes on in smaller steps. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself.
+    If it hurts: #9= Stop and rest. Then try another finger. If it goes on hurting, ask a teacher or a doctor.
+    In which order: #10= Five keys. A little wider, a little closer. The same key again. A new place. Thumb under, finger over. Two notes and chords. A key held while others play. Octaves, and wider. Both hands. Hard pieces.
+    words Beat, Rest, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord
+0.00   waits: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   pushes: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   a piece: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   a piece that waits: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   a piece that is pushed: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   a practice round: Fingering: five keys | #1 ¦ Practice round: #11= Nothing of this round is graded or counted. After it the same music comes graded. ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ If it hurts: #9 ¦ In which order: #10 ¦ words Octave, Chord ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order, words Beat, Rest, Sharp ♯, fla
+0.00   a practice round that waits: Fingering: five keys | #12= Which finger begins, so that the hand can stay where it is? No beat: play it as often as you like, then press Done. ¦ Practice round: #11 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ If it hurts: #9 ¦ In which order: #10 ¦ words Beat, Octave, Chord ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order, words Beat, Rest, Sharp ♯, fla
+0.00   in a check-up: Fingering: five keys | #1 | in a check-up ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ What counts: #7 ¦ In a check-up: #13= Nothing is explained yet: what you do not know is explained when you work on it. ¦ words  ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order, words Beat, Rest, Sharp ♯, fla
+0.00   in a check-up that waits: Fingering: five keys | #1 | in a check-up ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ What counts: #7 ¦ In a check-up: #13 ¦ words  ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order, words Beat, Rest, Sharp ♯, fla
+0.00   the answer is there: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   asked in C: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   asked in A minor: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   with its keys: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   loud: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   loud, in free tempo: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   in another key: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   swung: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   either: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   with numerals: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   with its notes: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   with its notes, sought: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   in quarters: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   as a Charleston: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   broken: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   under a left hand: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   under a left hand that waits: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   everything by hand: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   each once: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   bars are scored: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   the octave counts: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   no bass is played: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   numbers: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   a beat: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   no beat: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   an echo: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   the page is empty: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   one key a day: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   the tune is played by the player: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   a line alone: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   only the copy: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   other bars: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   another rule: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   everything by hand, sought: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   each once, sought: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   bars are scored, sought: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   the octave counts, sought: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   no bass is played, sought: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   numbers, sought: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   a beat, sought: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   no beat, sought: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   an echo, sought: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   the page is empty, sought: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   one key a day, sought: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   the tune is played by the player, sought: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   a line alone, sought: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   only the copy, sought: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   other bars, sought: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00   another rule, sought: Fingering: five keys | #1 ¦ On the page: #2 ¦ 1. Find: #3 ¦ 2. Tell: #4 ¦ 3. Look: #5 ¦ 4. Play both: #6 ¦ What counts: #7 ¦ How it goes on: #8 ¦ If it hurts: #9 ¦ In which order: #10 ¦ without Fingering, On the page, 1. Find, 2. Tell, 3. Look, 4. Play both, What counts, How it goes on, If it hurts, In which order
+0.00 “near:1”
+    Fingering: a little wider, a little closer | #14= Where does the hand open or close by a key?
+    On the page: #2
+    1. Find: #3
+    2. Tell: #4
+    3. Look: #5
+    4. Play both: #6
+    What counts: #7
+    How it goes on: #8
+    If it hurts: #9
+    In which order: #10
+    words Beat, Rest, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord
+0.00   waits: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   pushes: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   a piece: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   a piece that waits: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   a piece that is pushed: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   a practice round: Fingering: a little wider, a little closer | #14 ¦ Practice round: #11 ¦ words Octave, Chord ¦ without Fingering, What counts, How it goes on, words Beat, Rest, Sharp ♯, fla
+0.00   a practice round that waits: Fingering: a little wider, a little closer | #15= Where does the hand open or close by a key? No beat: play it as often as you like, then press Done. ¦ Practice round: #11 ¦ words Beat, Octave, Chord ¦ without Fingering, What counts, How it goes on, words Beat, Rest, Sharp ♯, fla
+0.00   in a check-up: Fingering: a little wider, a little closer | #14 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Fingering, 3. Look, 4. Play both, How it goes on, If it hurts, In which order, words Beat, Rest, Sharp ♯, fla
+0.00   in a check-up that waits: Fingering: a little wider, a little closer | #14 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Fingering, 3. Look, 4. Play both, How it goes on, If it hurts, In which order, words Beat, Rest, Sharp ♯, fla
+0.00   the answer is there: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   asked in C: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   asked in A minor: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   with its keys: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   loud: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   loud, in free tempo: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   in another key: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   swung: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   either: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   with numerals: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   with its notes: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   with its notes, sought: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   in quarters: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   as a Charleston: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   broken: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   under a left hand: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   under a left hand that waits: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   everything by hand: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   each once: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   bars are scored: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   the octave counts: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   no bass is played: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   numbers: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   a beat: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   no beat: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   an echo: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   the page is empty: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   one key a day: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   the tune is played by the player: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   a line alone: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   only the copy: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   other bars: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   another rule: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   everything by hand, sought: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   each once, sought: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   bars are scored, sought: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   the octave counts, sought: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   no bass is played, sought: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   numbers, sought: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   a beat, sought: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   no beat, sought: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   an echo, sought: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   the page is empty, sought: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   one key a day, sought: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   the tune is played by the player, sought: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   a line alone, sought: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   only the copy, sought: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   other bars, sought: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00   another rule, sought: Fingering: a little wider, a little closer | #14 ¦ without Fingering
+0.00 “same:1”
+    Fingering: the same key again | #16= The same key comes again: the same finger, or at speed another one?
+    On the page: #2
+    1. Find: #3
+    2. Tell: #4
+    3. Look: #5
+    4. Play both: #6
+    What counts: #7
+    How it goes on: #8
+    If it hurts: #9
+    In which order: #10
+    words Beat, Rest, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord
+0.00   waits: Fingering: the same key again | #16 ¦ without Fingering
+0.00   in a check-up: Fingering: the same key again | #16 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Fingering, 3. Look, 4. Play both, How it goes on, If it hurts, In which order, words Beat, Rest, Sharp ♯, fla
+0.00   the answer is there: Fingering: the same key again | #16 ¦ without Fingering
+0.00   with its notes: Fingering: the same key again | #16 ¦ without Fingering
+0.00   everything by hand: Fingering: the same key again | #16 ¦ without Fingering
+0.00 “place:1”
+    Fingering: a new place | #17= The hand moves. Which finger lands, so that what follows lies under the hand?
+    On the page: #2
+    1. Find: #3
+    2. Tell: #4
+    3. Look: #5
+    4. Play both: #6
+    What counts: #7
+    How it goes on: #8
+    If it hurts: #9
+    In which order: #10
+    words Beat, Rest, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord
+0.00   waits: Fingering: a new place | #17 ¦ without Fingering
+0.00   in a check-up: Fingering: a new place | #17 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Fingering, 3. Look, 4. Play both, How it goes on, If it hurts, In which order, words Beat, Rest, Sharp ♯, fla
+0.00   the answer is there: Fingering: a new place | #17 ¦ without Fingering
+0.00   with its notes: Fingering: a new place | #17 ¦ without Fingering
+0.00   everything by hand: Fingering: a new place | #17 ¦ without Fingering
+0.00 “turn:1”
+    Fingering: thumb under, finger over | #18= Where does the thumb go under, or a finger over it?
+    On the page: #2
+    1. Find: #3
+    2. Tell: #4
+    3. Look: #5
+    4. Play both: #6
+    What counts: #7
+    How it goes on: #8
+    If it hurts: #9
+    In which order: #10
+    words Beat, Rest, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord
+0.00   waits: Fingering: thumb under, finger over | #18 ¦ without Fingering
+0.00   in a check-up: Fingering: thumb under, finger over | #18 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Fingering, 3. Look, 4. Play both, How it goes on, If it hurts, In which order, words Beat, Rest, Sharp ♯, fla
+0.00   the answer is there: Fingering: thumb under, finger over | #18 ¦ without Fingering
+0.00   with its notes: Fingering: thumb under, finger over | #18 ¦ without Fingering
+0.00   everything by hand: Fingering: thumb under, finger over | #18 ¦ without Fingering
+0.00 “chords:1”
+    Fingering: two notes and chords | #19= Which fingers fit the shape of the notes struck together?
+    On the page: #2
+    1. Find: #3
+    2. Tell: #4
+    3. Look: #5
+    4. Play both: #6
+    What counts: #7
+    How it goes on: #8
+    If it hurts: #9
+    In which order: #10
+    words Beat, Rest, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord
+0.00   waits: Fingering: two notes and chords | #19 ¦ without Fingering
+0.00   in a check-up: Fingering: two notes and chords | #19 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Fingering, 3. Look, 4. Play both, How it goes on, If it hurts, In which order, words Beat, Rest, Sharp ♯, fla
+0.00   the answer is there: Fingering: two notes and chords | #19 ¦ without Fingering
+0.00   with its notes: Fingering: two notes and chords | #19 ¦ without Fingering
+0.00   everything by hand: Fingering: two notes and chords | #19 ¦ without Fingering
+0.00 “held:1”
+    Fingering: a key held while others play | #20= One key stays down. Which fingers stay free for the others?
+    On the page: #2
+    1. Find: #3
+    2. Tell: #4
+    3. Look: #5
+    4. Play both: #6
+    What counts: #7
+    How it goes on: #8
+    If it hurts: #9
+    In which order: #10
+    words Beat, Rest, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord
+0.00   waits: Fingering: a key held while others play | #20 ¦ without Fingering
+0.00   in a check-up: Fingering: a key held while others play | #20 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Fingering, 3. Look, 4. Play both, How it goes on, If it hurts, In which order, words Beat, Rest, Sharp ♯, fla
+0.00   the answer is there: Fingering: a key held while others play | #20 ¦ without Fingering
+0.00   with its notes: Fingering: a key held while others play | #20 ¦ without Fingering
+0.00   everything by hand: Fingering: a key held while others play | #20 ¦ without Fingering
+0.00 “octaves:1”
+    Fingering: octaves, and wider | #21= Octaves and wider: 1 and 5, or 1 and 4?
+    On the page: #2
+    1. Find: #3
+    2. Tell: #4
+    3. Look: #5
+    4. Play both: #6
+    What counts: #7
+    How it goes on: #8
+    If it hurts: #9
+    In which order: #10
+    words Beat, Rest, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord
+0.00   waits: Fingering: octaves, and wider | #21 ¦ without Fingering
+0.00   in a check-up: Fingering: octaves, and wider | #21 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Fingering, 3. Look, 4. Play both, How it goes on, If it hurts, In which order, words Beat, Rest, Sharp ♯, fla
+0.00   the answer is there: Fingering: octaves, and wider | #21 ¦ without Fingering
+0.00   with its notes: Fingering: octaves, and wider | #21 ¦ without Fingering
+0.00   everything by hand: Fingering: octaves, and wider | #21 ¦ without Fingering
+0.00 “both:1”
+    Fingering: both hands | #22= Fingers for both hands, played together.
+    On the page: #2
+    1. Find: #3
+    2. Tell: #4
+    3. Look: #5
+    4. Play both: #6
+    What counts: #7
+    How it goes on: #8
+    If it hurts: #9
+    In which order: #10
+    words Beat, Rest, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord
+0.00   waits: Fingering: both hands | #22 ¦ without Fingering
+0.00   in a check-up: Fingering: both hands | #22 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Fingering, 3. Look, 4. Play both, How it goes on, If it hurts, In which order, words Beat, Rest, Sharp ♯, fla
+0.00   the answer is there: Fingering: both hands | #22 ¦ without Fingering
+0.00   with its notes: Fingering: both hands | #22 ¦ without Fingering
+0.00   everything by hand: Fingering: both hands | #22 ¦ without Fingering
+0.00 “page:1”
+    Fingering: hard pieces | #23= All of it, as in a piece that you learn.
+    On the page: #2
+    1. Find: #3
+    2. Tell: #4
+    3. Look: #5
+    4. Play both: #6
+    What counts: #7
+    How it goes on: #8
+    If it hurts: #9
+    In which order: #10
+    words Beat, Rest, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord
+0.00   waits: Fingering: hard pieces | #23 ¦ without Fingering
+0.00   in a check-up: Fingering: hard pieces | #23 | in a check-up ¦ In a check-up: #13 ¦ words  ¦ without Fingering, 3. Look, 4. Play both, How it goes on, If it hurts, In which order, words Beat, Rest, Sharp ♯, fla
+0.00   the answer is there: Fingering: hard pieces | #23 ¦ without Fingering
+0.00   with its notes: Fingering: hard pieces | #23 ¦ without Fingering
+0.00   everything by hand: Fingering: hard pieces | #23 ¦ without Fingering
+0.00 “none”
+    no guide
+0.00 about it
+    Fingering | #24= Which finger takes which key: you find it, compare it and keep it.
+    What it is good for: #25= A passage that is hard is often only fingered badly. Good fingers make it easier at once, and the same patterns come again in many pieces.
+    How it goes: #26= You find your own fingers, tell them to the app, and see another way. Where they differ you play both, slowly and then faster, and what goes better stays.
+    From easy to hard: #27= Five neighbouring keys first, then an open hand, a key that comes again, a new place, thumb under. Then chords, held keys, octaves, both hands, and hard pieces, your own among them. In real pieces from the first day.
+    Where its fingers come from: #28= Printed numbers stand in the scores themselves. Where a score has none, the app looks for a way by itself, after the free program auto-fingering: a small network that learned from printed fingerings, and rules for reaching, crossing and moving, set by hand. No pianist has looked at these.
+    Small and large hands: #29= The app asks once how far each hand reaches, when a passage needs it, and then looks for fingers that fit your hand.
+    How fast: #30= A passage is done at 90% of the speed at which your scales and pieces go by now, so it gets faster as you do. Chords and octaves go slower.
+    When it gets no faster: #31= If it stands still for 7 turns although all is clean below, a trial of about a minute shows where it stops, and you try something else there. “Where does it stop?” on the page of an exercise asks for it at any time.
+    By hand: #32= Switch “Automatic” off to choose everything on this page. Then you also choose the hand, the keys and the tempo. “List of passages” shows every passage behind each stage, and those that you found: a tap plays one, also while “Automatic” is on.
+    words Octave, Chord, Fingering
+0.00 about it, everything by hand: Fingering | #24 ¦ What it is good for: #25 ¦ How it goes: #26 ¦ From easy to hard: #27 ¦ Where its fingers come from: #28 ¦ Small and large hands: #29 ¦ How fast: #30 ¦ When it gets no faster: #31 ¦ By hand: #32 ¦ words Octave, Chord, Fingering
+0.00 about it, each once: Fingering | #24 ¦ What it is good for: #25 ¦ How it goes: #26 ¦ From easy to hard: #27 ¦ Where its fingers come from: #28 ¦ Small and large hands: #29 ¦ How fast: #30 ¦ When it gets no faster: #31 ¦ By hand: #32 ¦ words Octave, Chord, Fingering
+0.00 about it, bars are scored: Fingering | #24 ¦ What it is good for: #25 ¦ How it goes: #26 ¦ From easy to hard: #27 ¦ Where its fingers come from: #28 ¦ Small and large hands: #29 ¦ How fast: #30 ¦ When it gets no faster: #31 ¦ By hand: #32 ¦ words Octave, Chord, Fingering
+0.00 about it, the octave counts: Fingering | #24 ¦ What it is good for: #25 ¦ How it goes: #26 ¦ From easy to hard: #27 ¦ Where its fingers come from: #28 ¦ Small and large hands: #29 ¦ How fast: #30 ¦ When it gets no faster: #31 ¦ By hand: #32 ¦ words Octave, Chord, Fingering
+0.00 about it, no bass is played: Fingering | #24 ¦ What it is good for: #25 ¦ How it goes: #26 ¦ From easy to hard: #27 ¦ Where its fingers come from: #28 ¦ Small and large hands: #29 ¦ How fast: #30 ¦ When it gets no faster: #31 ¦ By hand: #32 ¦ words Octave, Chord, Fingering
+0.00 about it, numbers: Fingering | #24 ¦ What it is good for: #25 ¦ How it goes: #26 ¦ From easy to hard: #27 ¦ Where its fingers come from: #28 ¦ Small and large hands: #29 ¦ How fast: #30 ¦ When it gets no faster: #31 ¦ By hand: #32 ¦ words Octave, Chord, Fingering
+0.00 about it, a beat: Fingering | #24 ¦ What it is good for: #25 ¦ How it goes: #26 ¦ From easy to hard: #27 ¦ Where its fingers come from: #28 ¦ Small and large hands: #29 ¦ How fast: #30 ¦ When it gets no faster: #31 ¦ By hand: #32 ¦ words Octave, Chord, Fingering
+0.00 about it, no beat: Fingering | #24 ¦ What it is good for: #25 ¦ How it goes: #26 ¦ From easy to hard: #27 ¦ Where its fingers come from: #28 ¦ Small and large hands: #29 ¦ How fast: #30 ¦ When it gets no faster: #31 ¦ By hand: #32 ¦ words Octave, Chord, Fingering
+0.00 about it, an echo: Fingering | #24 ¦ What it is good for: #25 ¦ How it goes: #26 ¦ From easy to hard: #27 ¦ Where its fingers come from: #28 ¦ Small and large hands: #29 ¦ How fast: #30 ¦ When it gets no faster: #31 ¦ By hand: #32 ¦ words Octave, Chord, Fingering
+0.00 about it, the page is empty: Fingering | #24 ¦ What it is good for: #25 ¦ How it goes: #26 ¦ From easy to hard: #27 ¦ Where its fingers come from: #28 ¦ Small and large hands: #29 ¦ How fast: #30 ¦ When it gets no faster: #31 ¦ By hand: #32 ¦ words Octave, Chord, Fingering
+0.00 about it, one key a day: Fingering | #24 ¦ What it is good for: #25 ¦ How it goes: #26 ¦ From easy to hard: #27 ¦ Where its fingers come from: #28 ¦ Small and large hands: #29 ¦ How fast: #30 ¦ When it gets no faster: #31 ¦ By hand: #32 ¦ words Octave, Chord, Fingering
+0.00 about it, the tune is played by the player: Fingering | #24 ¦ What it is good for: #25 ¦ How it goes: #26 ¦ From easy to hard: #27 ¦ Where its fingers come from: #28 ¦ Small and large hands: #29 ¦ How fast: #30 ¦ When it gets no faster: #31 ¦ By hand: #32 ¦ words Octave, Chord, Fingering
+0.00 about it, a line alone: Fingering | #24 ¦ What it is good for: #25 ¦ How it goes: #26 ¦ From easy to hard: #27 ¦ Where its fingers come from: #28 ¦ Small and large hands: #29 ¦ How fast: #30 ¦ When it gets no faster: #31 ¦ By hand: #32 ¦ words Octave, Chord, Fingering
+0.00 about it, only the copy: Fingering | #24 ¦ What it is good for: #25 ¦ How it goes: #26 ¦ From easy to hard: #27 ¦ Where its fingers come from: #28 ¦ Small and large hands: #29 ¦ How fast: #30 ¦ When it gets no faster: #31 ¦ By hand: #32 ¦ words Octave, Chord, Fingering
+0.00 about it, other bars: Fingering | #24 ¦ What it is good for: #25 ¦ How it goes: #26 ¦ From easy to hard: #27 ¦ Where its fingers come from: #28 ¦ Small and large hands: #29 ¦ How fast: #30 ¦ When it gets no faster: #31 ¦ By hand: #32 ¦ words Octave, Chord, Fingering
+0.00 about it, another rule: Fingering | #24 ¦ What it is good for: #25 ¦ How it goes: #26 ¦ From easy to hard: #27 ¦ Where its fingers come from: #28 ¦ Small and large hands: #29 ¦ How fast: #30 ¦ When it gets no faster: #31 ¦ By hand: #32 ¦ words Octave, Chord, Fingering

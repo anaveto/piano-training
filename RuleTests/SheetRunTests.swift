@@ -3,7 +3,8 @@ import Testing
 
 /// Made-up sheets (MadeSheets.swift) on all their ways through the app, each way written down and compared with what stands in RuleTests/Runs/ (RunTests.swift says how): as a file and read back, drawn, played, in other keys, edited.
 @MainActor @Suite(.enabled("the order of sets is the same in each run only so") { ProcessInfo.processInfo.environment["SWIFT_DETERMINISTIC_HASHING"] != nil }) struct SheetRunTests {
-    init() {
+    init() throws {
+        try MadeMusic.takesPlace()
         begin()
         Today.held = Date(timeIntervalSince1970: 1_793_966_400)
         // What it says of itself as it opens differs from one Mac to another.

@@ -1,7 +1,7 @@
 import Foundation
 
 /// Extracts, tunes and exercises that are made by rule, in files of the app's own forms, with the same notes in each run. The app's own music is not in the public repository, and what is played of it
-/// must not stand there in a kept run either; with these instead a run of Sight reading, Lead sheets, Transposition and the rhythms of real pieces can be kept, and runs in every copy.
+/// must not stand there in a kept run either; with these instead a run of every training can be kept, and runs in every copy.
 @MainActor enum MadeMusic {
     static let composer = "Made for the tests"
 
@@ -10,15 +10,20 @@ import Foundation
     private static let place = Result {
         let tree = URL(fileURLWithPath: ProcessInfo.processInfo.environment["TREE"] ?? "."), files = FileManager.default, folder = scratch.appending(path: "made")
         try files.createDirectory(at: folder, withIntermediateDirectories: true)
-        // All that is no music: fonts, sounds, words.
-        for one in try files.contentsOfDirectory(at: tree.appending(path: "PianoTraining"), includingPropertiesForKeys: nil) where !["swift", "scores", "leads", "bank", "rhythms", "passages", "pieces", "list", "notes"].contains(one.pathExtension) {
+        // Fonts, sounds, models and the words of the settings by their kinds: a new kind of music that comes into the app is not among them, on its own.
+        for one in try files.contentsOfDirectory(at: tree.appending(path: "PianoTraining"), includingPropertiesForKeys: nil)
+        where ["otf", "ttf", "txt", "wav", "m4a", "sf2", "onnx", "bin", "vectors", "words", "xcassets", "mlpackage", "mlmodelc"].contains(one.pathExtension) || ["Samples", "Levels.list"].contains(one.lastPathComponent) {
             try files.createSymbolicLink(at: folder.appending(path: one.lastPathComponent), withDestinationURL: one)
         }
         let data = tree.appending(path: "Verovio/data")
         try files.createSymbolicLink(at: folder.appending(path: "data"), withDestinationURL: data)
         guard !Bundle.isRead, let engraver = Engraver(fonts: data) else { throw CocoaError(.featureUnsupported) }
         try scores(to: folder)
-        try leads().write(to: folder.appending(path: "Made.leads"))
+        let all = tunes()
+        try packed(json: all).write(to: folder.appending(path: "Made.leads"))
+        try songs(all).write(to: folder.appending(path: "Whole.songs"), atomically: true, encoding: .utf8)
+        try ideas().write(to: folder.appending(path: "Tunes.ideas"), atomically: true, encoding: .utf8)
+        try duets().write(to: folder.appending(path: "Made.duets"))
         for grade in Course.grades { try bank(grade, engraver).write(to: folder.appending(path: "Bach-\(grade).bank")) }
         Bundle.made = folder
     }
@@ -154,15 +159,15 @@ import Foundation
         })).write(to: folder.appending(path: "Made.rhythms"))
     }
 
-    /// Sixty tunes of three extracts with eight bars, in major and minor, over the chords that most tunes have and over others.
-    private static func leads() throws -> Data {
+    /// Sixty tunes of three extracts with eight bars, in major and minor, over the chords that most tunes have and over others; two of three stand there whole, too.
+    private static func tunes() -> [[String: Any]] {
         var dice = Dice(state: 2)
         // Letters and half steps above the tonic, and the kind of chord.
         typealias Chord = (letter: Int, semitones: Int, type: String)
         let major: [[Chord]] = [[(0, 0, ""), (4, 7, "7")], [(0, 0, "maj7"), (5, 9, "m7"), (1, 2, "m7"), (4, 7, "7")], [(0, 0, ""), (3, 5, ""), (4, 7, "7"), (0, 0, "6")], [(1, 2, "m7"), (4, 7, "7"), (0, 0, "maj7")], [(0, 0, "7"), (3, 5, "7"), (0, 0, "7"), (4, 7, "9")],
                                 [(0, 0, "maj7"), (6, 10, "7"), (5, 9, "7"), (5, 8, "7"), (4, 7, "7")]]
         let minor: [[Chord]] = [[(0, 0, "m"), (4, 7, "7")], [(0, 0, "m7"), (3, 5, "m7"), (4, 7, "7")], [(1, 2, "m7♭5"), (4, 7, "7♭9"), (0, 0, "m6")], [(0, 0, "m"), (6, 10, ""), (5, 8, ""), (4, 7, "7")]]
-        return try packed(json: (0..<60).map { number -> [String: Any] in
+        return (0..<60).map { number -> [String: Any] in
             let isMinor = number % 4 == 3, times = [Sheet.Time(), Sheet.Time(), .init(beats: 3, unit: 4)], time = times[number % 3], style = ["Jazz", "Folk", "Bossa Nova"][number / 10 % 3]
             let all = (0..<3).map { place -> [String: Any] in
                 let sharps = [0, -1, 1, -2, 2, -3][number % 6], level = 1 + (number + 3 * place) % 8, chords = dice.one(isMinor ? minor : major), (own, _) = sheet(min(5, level), &dice, time: time, sharps: sharps, isMinor: isMinor, bars: 8)
@@ -182,8 +187,96 @@ import Foundation
                 }
                 return ["time": [time.beats, time.unit], "sharps": sharps, "bars": bars, "level": Double(level), "number": place + 1, "swing": style == "Jazz" ? [[0, 8]] : []]
             }
-            return ["id": "made-\(number)", "title": "Tune \(number)", "by": composer, "year": "\(1900 + number)", "styles": [style], "from": "", "minor": isMinor, "either": number % 10 == 4, "extracts": all]
-        })
+            var own: [String: Any] = ["id": "made-\(number)", "title": "Tune \(number)", "by": composer, "year": "\(1900 + number)", "styles": [style], "from": "", "minor": isMinor, "either": number % 10 == 4, "extracts": all]
+            if number % 3 != 2 { own["song"] = song(all, isTwelve: number % 12 == 4) }
+            return own
+        }
+    }
+
+    /// The first two extracts as the song goes, the first one twice, then the second, then the first; or twelve bars of the first.
+    private static func song(_ extracts: [[String: Any]], isTwelve: Bool) -> [String: Any] {
+        let bars = (extracts[0]["bars"] as! [[String: Any]]) + (extracts[1]["bars"] as! [[String: Any]]), time = extracts[0]["time"] as! [Int], whole = 1920 * time[0] / time[1]
+        let order = isTwelve ? Array(0..<8) + Array(4..<8) : Array(0..<8) + Array(0..<16) + Array(0..<8)
+        // A phrase of four bars begins with its first note.
+        let phrases = stride(from: 0, to: order.count, by: 4).map { bar -> Int in
+            var at = Double(bar * whole)
+            for note in bars[order[bar]]["n"] as! [[Int]] {
+                guard note[0] < 0 else { break }
+                at += 1920 / Double(note[2]) * (note[3] == 1 ? 1.5 : 1) * Double(note[5]) / Double(note[4])
+            }
+            return Int(at.rounded())
+        }
+        return ["time": time, "sharps": extracts[0]["sharps"]!, "bars": bars, "order": order, "phrases": phrases]
+    }
+
+    /// The list of the whole songs, as tools/sight-reading/order-songs.py writes it: with their chords and those of the app's progressions that run in them.
+    private static func songs(_ tunes: [[String: Any]]) -> String {
+        tunes.compactMap { tune -> String? in
+            guard let song = tune["song"] as? [String: Any], let bars = song["bars"] as? [[String: Any]], let order = song["order"] as? [Int], let extracts = tune["extracts"] as? [[String: Any]] else { return nil }
+            let isMinor = tune["minor"] as! Bool, number = Int((tune["id"] as! String).dropFirst(5))!, home = ((song["sharps"] as! Int) * 7 + (isMinor ? 9 : 0) + 84) % 12
+            var line: [(root: Int, type: String)] = []
+            for own in order.flatMap({ bars[$0]["c"] as! [[Any]] }) { if line.last.map({ $0.root != own[2] as! Int || $0.type != own[3] as! String }) ?? true { line.append((own[2] as! Int, own[3] as! String)) } }
+            let chords = Set(line.map { "\((home + $0.root) % 12):\($0.type)" }).sorted()
+            let runs = Progression.all.filter { progression in
+                progression.isMinor == isMinor && line.indices.contains { from in
+                    from + progression.chords.count <= line.count && zip(progression.chords, line[from...]).allSatisfy { $0.semitones == $1.root && $0.type.rawValue.hasPrefix("m") == $1.type.hasPrefix("m") }
+                }
+            }.prefix(3).map { "\($0.id):\(home)" }
+            let level = extracts.map { $0["level"] as! Double }.max()!, rank = Double(number % 9)
+            return ["\(tune["id"]!)", "\(tune["title"]!)", "\((song["sharps"] as! Int) + (isMinor ? 22 : 7))", "\(order.count)", "\(level)", number % 4 == 0 ? "0" : "1", "\(rank) \(8 - rank) \(4 + rank / 2)", chords.joined(separator: " "),
+                    runs.joined(separator: " "), order.count == 12 ? "1" : "0"].joined(separator: "\t")
+        }.joined(separator: "\n") + "\n"
+    }
+
+    /// Short things to copy in Improvisation: thirty bars over one chord, and two phrases over each of twelve progressions.
+    private static func ideas() -> String {
+        var dice = Dice(state: 3), lines: [String] = []
+        let rhythms = [["0", "2"], ["0", "1", "2", "3"], ["0", "1", "2"], ["0", "1.5", "2"], ["0", "0.5", "1", "2"], ["1", "2", "3"], ["0", "3"]]
+        for number in 0..<30 {
+            let beats = rhythms[number % rhythms.count]
+            var step = 0
+            let steps = beats.indices.map { place -> Int in if place > 0 { step += dice.one([-2, -1, 1, 2, 0]) }; return step }
+            lines.append(["bar", "\(60 - number)", beats.joined(separator: ","), steps.map(String.init).joined(separator: ","), "4", "\(dice.next(6))", "Tune \(number)"].joined(separator: "\t"))
+        }
+        for (number, progression) in Progression.all.filter({ !$0.isMinor }).prefix(12).enumerated() {
+            for _ in 0..<2 {
+                let scale = [0, 2, 4, 5, 7, 9, 11, 12], beats = 4 * max(1, progression.bars)
+                var at = dice.next(8)
+                let notes = stride(from: 0, to: beats - 1, by: 2).map { beat -> String in at = min(7, max(0, at + dice.one([-2, -1, 1, 2]))); return "\(scale[at])/\(beat)/\(beat + 1)" }
+                lines.append(["phrase", "\(3 + dice.next(5))", progression.id, notes.joined(separator: ";"), "Tune \(number)"].joined(separator: "\t"))
+            }
+        }
+        return lines.joined(separator: "\n") + "\n"
+    }
+
+    /// Twelve pieces with a partner, songs, hymns and one for violin: the tune above two hands, each with bars for every step of Playing with others.
+    private static func duets() throws -> Data {
+        var dice = Dice(state: 4), texts: [Data] = [], rows: [[String: Any]] = []
+        for number in 0..<12 {
+            let level = 1 + number % 6, sharps = [0, -1, 1, 2][number % 4], bars = 24, kind = ["song", "hymn", "song", "sonata"][number % 4]
+            var (own, _) = sheet(level, &dice, sharps: sharps, isMinor: number % 5 == 4, bars: bars), (tune, _) = sheet(min(5, level), &dice, sharps: sharps, isMinor: number % 5 == 4, bars: bars)
+            let rest = [Sheet.Event(length: .init(type: 0))]
+            // The piano begins alone, and in the middle the tune does.
+            for bar in tune.bars.indices { tune.bars[bar].voices = bar < 4 ? [.init(staff: 0, events: rest)] : tune.bars[bar].voices.filter { $0.staff == 0 } }
+            for bar in 12..<14 { own.bars[bar].voices = [.init(staff: 0, events: rest), .init(staff: 1, events: rest)] }
+            let parts = try [own, tune].map { sheet -> Node in
+                guard let part = try sheet.whole().all("part").first else { throw CocoaError(.coderInvalidValue) }
+                return part
+            }
+            texts.append(try packed(Data(Node("score-partwise", ["version": "4.0"], parts).xml.utf8)))
+            let hard = 10 * level, cuts: [[Any]] = [["strict", 4, 12, hard, 24, sharps], ["strict", 14, 22, hard + 5, 22, sharps], ["entry", 0, 8, hard, 4, sharps], ["wait", 10, 18, hard, 2, sharps], ["change", 6, 12, hard + 3, 1, sharps],
+                                                    ["change", 16, 22, hard + 4, 2, sharps], ["turn", 4, 12, hard + 2, 2, sharps], ["turn", 14, 22, hard + 6, 2, sharps], ["whole", 0, bars, hard + 4, bars, sharps]]
+            var row: [String: Any] = ["id": "made-duet-\(number)", "title": "Duet \(number)", "composer": composer, "kind": kind, "tempo": 72 + 6 * number, "bars": bars, "cuts": cuts, "own": [0], "other": [1],
+                                      "changes": [[8, 0, "slow"], [10, 0, "back"], [18, 960, "hold"]]]
+            if number % 3 == 0 { row["begins"] = true }
+            if number % 2 == 0 { row["timing"] = [(0..<bars).map { 300 + 10 * [0, 1, 0, 3][$0 % 4] }] }
+            row["size"] = texts[number].count
+            rows.append(row)
+        }
+        var at = 0
+        for number in rows.indices { rows[number]["at"] = at; at += texts[number].count }
+        let list = try packed(json: rows)
+        return Data("DUE1".utf8) + long(list.count) + list + Data(texts.joined())
     }
 
     /// Six exercises of a grade, four in major and two in minor, each engraved in every key.

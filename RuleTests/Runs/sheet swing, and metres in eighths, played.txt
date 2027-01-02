@@ -57,8 +57,8 @@
   76 12.5-13
   77 13-13.5
   79 13.5-15.5
-0.00 hand 0: 19 lines 977ce38302436d2b
-0.00 hand 1: 5 lines 1ae6ecaeeebebe7a
+0.00 hand 0: 19 lines 940e16ff59573a8
+0.00 hand 1: 5 lines b95c1e5aba3645cb
 0.00 bars 2 and 1
   72 0-0.3
   48 0-1.8

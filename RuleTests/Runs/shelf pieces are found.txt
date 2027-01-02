@@ -1,5 +1,3 @@
-    log 1000.000 list of pieces: 187 works, 6 bare titles, 93 with a score
-    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
 0.00 “evening” is sure: g32 g120 g152 g64 g8 g96 g128 g40 g72 g160 g16 g104 | 
 0.00 “evenin” is sure: g32 g120 g152 g64 g8 g96 g128 g40 g72 g160 g16 g104 | 
 0.00 “e” is sure: g120 g20 g140 g40 g32 g76 g160 g152 g64 g60 g8 g96 | 4 Dawn, 4 Twilight for piano
@@ -216,8 +214,6 @@
 0.00 kind:jazz, Jazz, kind:jazz: g6 g8 g16 g18 g26 g28 g36 g38 g46 g48 g56 g58 g66 g68 g76 g78 g86 g88 g96 g98 g106 g108 g116 g118 g126 g128 g136 g138 g146 g148 g156 g158 g166 g168 g176 g178
 0.00 kind:fugue, Fugue, kind:fugue: g2 g12 g22 g32 g42 g52 g62 g72 g82 g92 g102 g112 g122 g132 g142 g152 g162 g172
 0.00 other, nothing, -: 
-    log 1000.000 list of pieces: 0 works, 0 bare titles, 0 with a score
     log 1000.000 ERROR the list of pieces: Error Domain=NSCocoaErrorDomain Code=5377 "(null)"
-    log 1000.000 list of pieces: 0 works, 0 bare titles, 0 with a score
 0.00 no list: 0, 0, -
 0.00 no list: 0, 0, -

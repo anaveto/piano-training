@@ -1,0 +1,102 @@
+0.00 “60”
+    Rapid fire by ear | #1= A note sounds for a moment. Play it at once.
+    What to do: #2= Play what you hear, without thinking about it. 0.5 seconds after you let go of the right keys the next question sounds. After a mistake you hear the question once more and have another 2 seconds. If that goes wrong, too, the answer stands on the staff and sounds, and you have 2 seconds to play it.
+    What counts: #3= The very notes that sounded, all of a chord down together, within 2 seconds after the sound. Only the first answer counts for your score.
+    How it goes on: #4= First C4 to G4. What you know makes room for new notes: the other white keys, the black ones, more octaves, then two notes at once, three, and more. It is so hard that you get 80 to 90% right: easier after mistakes, harder when it goes well. After 5 minutes the round is over.
+    words Octave, Chord
+0.00   waits: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   pushes: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   a piece: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   a piece that waits: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   a piece that is pushed: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   a practice round: Rapid fire by ear | #1 ¦ Practice round: #5= Nothing of this round is graded or counted. After it the same music comes graded. ¦ What to do: #2 ¦ words  ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on, words Octave, Chord
+0.00   a practice round that waits: Rapid fire by ear | #6= A note sounds for a moment. Play it at once. No beat: play it as often as you like, then press Done. ¦ Practice round: #5 ¦ What to do: #2 ¦ words Beat ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on, words Octave, Chord
+0.00   in a check-up: Rapid fire by ear | #1 | in a check-up ¦ What counts: #3 ¦ What passes: #7= Two right answers of a kind, and more right than wrong; three where there are only two or three answers to choose from, one where the kind has only one question. Do not guess: “I don’t know” brings an easier question. ¦ In a check-up: #8= Nothing is explained yet: what you do not know is explained when you work on it. ¦ words  ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on, words Octave, Chord
+0.00   in a check-up that waits: Rapid fire by ear | #1 | in a check-up ¦ What counts: #3 ¦ What passes: #7 ¦ In a check-up: #8 ¦ words  ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on, words Octave, Chord
+0.00   the answer is there: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   asked in C: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   asked in A minor: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   with its keys: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   loud: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   loud, in free tempo: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   in another key: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   swung: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   either: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   with numerals: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   with its notes: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   with its notes, sought: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   in quarters: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   as a Charleston: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   broken: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   under a left hand: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   under a left hand that waits: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   everything by hand: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   each once: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   bars are scored: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   the octave counts: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   no bass is played: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   numbers: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   a beat: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   no beat: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   an echo: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   the page is empty: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   one key a day: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   the tune is played by the player: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   a line alone: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   only the copy: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   other bars: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #9= First C4 to G4. What you know makes room for new notes: the other white keys, the black ones, more octaves, then two notes at once, three, and more. It is so hard that you get 60 to 75% right: easier after mistakes, harder when it goes well. After 5 minutes the round is over. ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   another rule: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   everything by hand, sought: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   each once, sought: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   bars are scored, sought: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   the octave counts, sought: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   no bass is played, sought: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   numbers, sought: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   a beat, sought: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   no beat, sought: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   an echo, sought: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   the page is empty, sought: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   one key a day, sought: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   the tune is played by the player, sought: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   a line alone, sought: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   only the copy, sought: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   other bars, sought: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #9 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00   another rule, sought: Rapid fire by ear | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Rapid fire by ear | #1= A note, What to do, What counts, How it goes on
+0.00 “72”
+    Rapid fire by ear | #1
+    What to do: #2
+    What counts: #3
+    How it goes on: #4
+    words Octave, Chord
+0.00   a practice round: Practice round: #5 ¦ words  ¦ without What counts, How it goes on, words Octave, Chord
+0.00   a practice round that waits: Rapid fire by ear | #6 ¦ Practice round: #5 ¦ words Beat ¦ without Rapid fire by ear | #1, What counts, How it goes on, words Octave, Chord
+0.00   in a check-up: Rapid fire by ear | #1 | in a check-up ¦ What passes: #7 ¦ In a check-up: #8 ¦ words  ¦ without Rapid fire by ear | #1, What to do, How it goes on, words Octave, Chord
+0.00   in a check-up that waits: Rapid fire by ear | #1 | in a check-up ¦ What passes: #7 ¦ In a check-up: #8 ¦ words  ¦ without Rapid fire by ear | #1, What to do, How it goes on, words Octave, Chord
+0.00   other bars: How it goes on: #9 ¦ without How it goes on
+0.00   other bars, sought: How it goes on: #9 ¦ without How it goes on
+0.00 “none”
+    Rapid fire by ear | #1
+    What to do: #2
+    What counts: #3
+    How it goes on: #4
+    words Octave, Chord
+0.00   in a check-up: Rapid fire by ear | #1 | in a check-up ¦ What passes: #7 ¦ In a check-up: #8 ¦ words  ¦ without Rapid fire by ear | #1, What to do, How it goes on, words Octave, Chord
+0.00 about it
+    Rapid fire by ear | 
+    words 
+0.00 about it, everything by hand: Rapid fire by ear |  ¦ words 
+0.00 about it, each once: Rapid fire by ear |  ¦ words 
+0.00 about it, bars are scored: Rapid fire by ear |  ¦ words 
+0.00 about it, the octave counts: Rapid fire by ear |  ¦ words 
+0.00 about it, no bass is played: Rapid fire by ear |  ¦ words 
+0.00 about it, numbers: Rapid fire by ear |  ¦ words 
+0.00 about it, a beat: Rapid fire by ear |  ¦ words 
+0.00 about it, no beat: Rapid fire by ear |  ¦ words 
+0.00 about it, an echo: Rapid fire by ear |  ¦ words 
+0.00 about it, the page is empty: Rapid fire by ear |  ¦ words 
+0.00 about it, one key a day: Rapid fire by ear |  ¦ words 
+0.00 about it, the tune is played by the player: Rapid fire by ear |  ¦ words 
+0.00 about it, a line alone: Rapid fire by ear |  ¦ words 
+0.00 about it, only the copy: Rapid fire by ear |  ¦ words 
+0.00 about it, other bars: Rapid fire by ear |  ¦ words 
+0.00 about it, another rule: Rapid fire by ear |  ¦ words 

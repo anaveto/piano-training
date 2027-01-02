@@ -5,7 +5,8 @@ import Testing
 /// It is compared line by line with what stands in RuleTests/Runs/. Whether the app is right is what the other tests say, each for one rule; this one says whether anything at all has become different.
 /// Where that is wanted, `KEEP=1 tools/rules.sh OUT RunTests` writes it anew, and every line of `git diff RuleTests/Runs` is read before it is committed.
 @MainActor @Suite(.enabled("the order of sets is the same in each run only so") { ProcessInfo.processInfo.environment["SWIFT_DETERMINISTIC_HASHING"] != nil }) struct RunTests {
-    init() {
+    init() throws {
+        try MadeMusic.takesPlace()
         begin()
         // A Friday at noon.
         Today.held = Date(timeIntervalSince1970: 1_793_966_400)

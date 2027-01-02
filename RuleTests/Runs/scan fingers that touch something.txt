@@ -2,7 +2,7 @@
 0.00   8 staves, 8 with a clef, lines 12.0 points apart, 64 of 64 heads found again
 0.00   bar 8: "dolce"
 0.00   2 places read for words, taken for none: nothing read at 869, 1119 of the picture
-0.00   40 fingers, 1 places not sure, 1 of them likely
+0.00   36 fingers, 1 places not sure, 3 of them likely
 0.00   0 hairpins
 0.00   3 slurs seen, 0 by the reader, 3 kept
 0.00   bar 1: right 0 C5(1):4, 480 D5(2):4, 960 E5(3):4, 1440 D5(4):4 | left 0 B2(4):4, 480 C3(3):4, 960 B2(2):4, 1440 A2(1):4
@@ -11,10 +11,12 @@
 0.00   bar 4: right 0 D5(1):4, 480 E5(2):4, 960 F5(3):4, 1440 C5(4):4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
 0.00   bar 5: right 0 C5(4):4, 480 D5(1):4, 960 E5(5):4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
 0.00   bar 6: right 0 E5(2):4, 480 D5:4, 960 C5(1):4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
-0.00   bar 7: right 0 B4:4, 480 C5(1):4, 960 D5(1):4, 1440 A4(3):4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 7: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 A4(3):4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
 0.00   bar 8: right 0 D5:4, 480 E5:4, 960 F5(4):4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4 | words "dolce" right 0 above
 0.00   slurs 5/0/0 to 5/0/2, 5/0/1 to 5/0/3, 8/0/2 to 8/0/3
 0.00   doubt: A finger number in bar 6, right hand is not clear.
+0.00   doubt: A finger number in bar 7, right hand is not clear.
+0.00   doubt: A finger number in bar 7, right hand is not clear.
 0.00 page: many that are not clear
 0.00   4 staves, 4 with a clef, lines 12.0 points apart, 32 of 32 heads found again
 0.00   0 places read for words

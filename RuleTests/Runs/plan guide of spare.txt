@@ -1,0 +1,320 @@
+0.00 “first”
+    Leaving notes out: the first beat | #1= Play only the lowest note on the first beat of each bar. The app plays the grey notes. Keep going.
+    On the page: #2= Real piano music, harder than what you can read at sight. Black notes count. You may leave out the grey ones.
+    The strong beats: #3= Here: 1 and 3 in 4/4, 1 in 2/4 and 3/4, and the first of each three eighths in 6/8, 9/8 and 12/8. Of these the first in the bar is the strongest.
+    What the app plays: #4= The grey notes, and the metronome.
+    What counts: #5= Above all that the beat goes on. Then the notes that must be there, on time. How long you hold them does not count. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words.
+    What costs nothing: #6= Leaving out a grey note, or playing it. Playing the bass or a note of the chord in another octave or with the other hand. Adding a note of the same chord.
+    words Beat, Bar, Quarter, eighth, sixteenth, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Bass note
+0.00   waits: Leaving notes out: the first beat | #7= Play only the lowest note on the first beat of each bar. No beat: play it as you like, then press Done. ¦ On the page: #2 ¦ The strong beats: #3 ¦ What counts: #8= The notes that must be there. There is no beat, and the page does not count for the next step. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   pushes: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   a piece: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   a piece that waits: Leaving notes out: the first beat | #7 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What counts: #8 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   a piece that is pushed: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   a practice round: Leaving notes out: the first beat | #1 ¦ Practice round: #9= Nothing of this round is graded or counted. After it the same music comes graded. ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What costs nothing: #6 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Chord, Bass note ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing, words Beat, Bar, Quarter, eigh
+0.00   a practice round that waits: Leaving notes out: the first beat | #10= Play only the lowest note on the first beat of each bar. No beat: play it as you like, then press Done. No beat: play it as often as you like, then press Done. ¦ Practice round: #9 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What costs nothing: #6 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Chord, Bass note ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing, words Beat, Bar, Quarter, eigh
+0.00   in a check-up: Leaving notes out: the first beat | #1 | in a check-up ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ In a check-up: #11= Nothing is explained yet: what you do not know is explained when you work on it. ¦ words  ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing, words Beat, Bar, Quarter, eigh
+0.00   in a check-up that waits: Leaving notes out: the first beat | #7 | in a check-up ¦ On the page: #2 ¦ The strong beats: #3 ¦ What counts: #8 ¦ What costs nothing: #6 ¦ In a check-up: #11 ¦ words  ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing, words Beat, Bar, Quarter, eigh
+0.00   the answer is there: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   asked in C: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   asked in A minor: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   with its keys: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   loud: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   loud, in free tempo: Leaving notes out: the first beat | #7 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What counts: #8 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   in another key: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ In another key: #12= All notes move by the same distance: the piece sounds the same, only higher or lower. Think in E♭ major, and of the steps between the notes. ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   swung: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   either: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   with numerals: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   with its notes: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   with its notes, sought: Leaving notes out: the first beat | #7 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What counts: #8 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   in quarters: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   as a Charleston: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   broken: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   under a left hand: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   under a left hand that waits: Leaving notes out: the first beat | #7 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What counts: #8 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   everything by hand: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   each once: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   bars are scored: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   the octave counts: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   no bass is played: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   numbers: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   a beat: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   no beat: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   an echo: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   the page is empty: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   one key a day: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   the tune is played by the player: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   a line alone: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   only the copy: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   other bars: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   another rule: Leaving notes out: the first beat | #1 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What the app plays: #4 ¦ What counts: #5 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   everything by hand, sought: Leaving notes out: the first beat | #7 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What counts: #8 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   each once, sought: Leaving notes out: the first beat | #7 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What counts: #8 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   bars are scored, sought: Leaving notes out: the first beat | #7 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What counts: #8 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   the octave counts, sought: Leaving notes out: the first beat | #7 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What counts: #8 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   no bass is played, sought: Leaving notes out: the first beat | #7 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What counts: #8 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   numbers, sought: Leaving notes out: the first beat | #7 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What counts: #8 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   a beat, sought: Leaving notes out: the first beat | #7 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What counts: #8 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   no beat, sought: Leaving notes out: the first beat | #7 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What counts: #8 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   an echo, sought: Leaving notes out: the first beat | #7 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What counts: #8 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   the page is empty, sought: Leaving notes out: the first beat | #7 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What counts: #8 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   one key a day, sought: Leaving notes out: the first beat | #7 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What counts: #8 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   the tune is played by the player, sought: Leaving notes out: the first beat | #7 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What counts: #8 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   a line alone, sought: Leaving notes out: the first beat | #7 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What counts: #8 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   only the copy, sought: Leaving notes out: the first beat | #7 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What counts: #8 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   other bars, sought: Leaving notes out: the first beat | #7 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What counts: #8 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00   another rule, sought: Leaving notes out: the first beat | #7 ¦ On the page: #2 ¦ The strong beats: #3 ¦ What counts: #8 ¦ What costs nothing: #6 ¦ without Leaving notes out, On the page, The strong beats, What the app plays, What counts, What costs nothing
+0.00 “strong”
+    Leaving notes out: every strong beat | #13= Play only the lowest note on each strong beat. The app plays the grey notes. Keep going.
+    On the page: #2
+    The strong beats: #3
+    What the app plays: #4
+    What counts: #5
+    What costs nothing: #6
+    words Beat, Bar, Quarter, eighth, sixteenth, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Bass note
+0.00   waits: Leaving notes out: every strong beat | #14= Play only the lowest note on each strong beat. No beat: play it as you like, then press Done. ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   pushes: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   a piece: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   a piece that waits: Leaving notes out: every strong beat | #14 ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   a piece that is pushed: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   a practice round: Leaving notes out: every strong beat | #13 ¦ Practice round: #9 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Chord, Bass note ¦ without Leaving notes out, What counts, words Beat, Bar, Quarter, eigh
+0.00   a practice round that waits: Leaving notes out: every strong beat | #15= Play only the lowest note on each strong beat. No beat: play it as you like, then press Done. No beat: play it as often as you like, then press Done. ¦ Practice round: #9 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Chord, Bass note ¦ without Leaving notes out, What the app plays, What counts, words Beat, Bar, Quarter, eigh
+0.00   in a check-up: Leaving notes out: every strong beat | #13 | in a check-up ¦ In a check-up: #11 ¦ words  ¦ without Leaving notes out, words Beat, Bar, Quarter, eigh
+0.00   in a check-up that waits: Leaving notes out: every strong beat | #14 | in a check-up ¦ What counts: #8 ¦ In a check-up: #11 ¦ words  ¦ without Leaving notes out, What the app plays, What counts, words Beat, Bar, Quarter, eigh
+0.00   the answer is there: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   asked in C: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   asked in A minor: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   with its keys: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   loud: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   loud, in free tempo: Leaving notes out: every strong beat | #14 ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   in another key: Leaving notes out: every strong beat | #13 ¦ In another key: #12 ¦ without Leaving notes out
+0.00   swung: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   either: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   with numerals: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   with its notes: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   with its notes, sought: Leaving notes out: every strong beat | #14 ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   in quarters: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   as a Charleston: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   broken: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   under a left hand: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   under a left hand that waits: Leaving notes out: every strong beat | #14 ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   everything by hand: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   each once: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   bars are scored: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   the octave counts: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   no bass is played: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   numbers: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   a beat: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   no beat: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   an echo: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   the page is empty: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   one key a day: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   the tune is played by the player: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   a line alone: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   only the copy: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   other bars: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   another rule: Leaving notes out: every strong beat | #13 ¦ without Leaving notes out
+0.00   everything by hand, sought: Leaving notes out: every strong beat | #14 ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   each once, sought: Leaving notes out: every strong beat | #14 ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   bars are scored, sought: Leaving notes out: every strong beat | #14 ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   the octave counts, sought: Leaving notes out: every strong beat | #14 ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   no bass is played, sought: Leaving notes out: every strong beat | #14 ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   numbers, sought: Leaving notes out: every strong beat | #14 ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   a beat, sought: Leaving notes out: every strong beat | #14 ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   no beat, sought: Leaving notes out: every strong beat | #14 ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   an echo, sought: Leaving notes out: every strong beat | #14 ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   the page is empty, sought: Leaving notes out: every strong beat | #14 ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   one key a day, sought: Leaving notes out: every strong beat | #14 ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   the tune is played by the player, sought: Leaving notes out: every strong beat | #14 ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   a line alone, sought: Leaving notes out: every strong beat | #14 ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   only the copy, sought: Leaving notes out: every strong beat | #14 ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   other bars, sought: Leaving notes out: every strong beat | #14 ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   another rule, sought: Leaving notes out: every strong beat | #14 ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00 “outer”
+    Leaving notes out: bass and tune | #16= Play the lowest note and the tune, but only on the strong beats. Keep going.
+    On the page: #2
+    The strong beats: #3
+    What the app plays: Only the metronome.
+    What counts: #5
+    What costs nothing: #6
+    The wrong line: #17= The app takes the top line of the right hand for the tune. If the tune is somewhere else: stop, tap “The tune is another line”, then tap one of its notes. The app remembers it.
+    words Beat, Bar, Quarter, eighth, sixteenth, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Bass note
+0.00   waits: Leaving notes out: bass and tune | #18= Play the lowest note and the tune, but only on the strong beats. No beat: play it as you like, then press Done. ¦ What counts: #8 ¦ The wrong line: #17 ¦ without Leaving notes out, What the app plays, What counts, The wrong line
+0.00   in a check-up: Leaving notes out: bass and tune | #16 | in a check-up ¦ In a check-up: #11 ¦ words  ¦ without Leaving notes out, The wrong line, words Beat, Bar, Quarter, eigh
+0.00   the answer is there: Leaving notes out: bass and tune | #16 ¦ The wrong line: #17 ¦ without Leaving notes out, The wrong line
+0.00   with its notes: Leaving notes out: bass and tune | #16 ¦ The wrong line: #17 ¦ without Leaving notes out, The wrong line
+0.00   everything by hand: Leaving notes out: bass and tune | #16 ¦ The wrong line: #17 ¦ without Leaving notes out, The wrong line
+0.00 “tune”
+    Leaving notes out: the whole tune | #19= Play the whole tune, and the lowest note on the strong beats. Keep going.
+    On the page: #2
+    The strong beats: #3
+    What the app plays: Only the metronome.
+    What counts: #5
+    What costs nothing: #6
+    The wrong line: #17
+    words Beat, Bar, Quarter, eighth, sixteenth, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Bass note
+0.00   waits: Leaving notes out: the whole tune | #20= Play the whole tune, and the lowest note on the strong beats. No beat: play it as you like, then press Done. ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   in a check-up: Leaving notes out: the whole tune | #19 | in a check-up ¦ In a check-up: #11 ¦ words  ¦ without Leaving notes out, The wrong line, words Beat, Bar, Quarter, eigh
+0.00   the answer is there: Leaving notes out: the whole tune | #19 ¦ without Leaving notes out
+0.00   with its notes: Leaving notes out: the whole tune | #19 ¦ without Leaving notes out
+0.00   everything by hand: Leaving notes out: the whole tune | #19 ¦ without Leaving notes out
+0.00 “chord”
+    Leaving notes out: the chord | #21= Play the tune, the bass and one more note of each chord. Keep going.
+    On the page: #2
+    The strong beats: #3
+    One note of each chord: #22= If bass and tune do not have it, play the third above the bass. Over the root it makes the chord major or minor. If there is none, play the seventh. Any octave is right. You may play a note of a broken chord early, on the beat.
+    What the app plays: Only the metronome.
+    What counts: #5
+    What costs nothing: #6
+    The wrong line: #17
+    words Beat, Bar, Quarter, eighth, sixteenth, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth
+0.00   waits: Leaving notes out: the chord | #23= Play the tune, the bass and one more note of each chord. No beat: play it as you like, then press Done. ¦ One note of each chord: #22 ¦ What counts: #8 ¦ without Leaving notes out, One note of each chord, What the app plays, What counts
+0.00   in a check-up: Leaving notes out: the chord | #21 | in a check-up ¦ In a check-up: #11 ¦ words  ¦ without Leaving notes out, One note of each chord, The wrong line, words Beat, Bar, Quarter, eigh
+0.00   the answer is there: Leaving notes out: the chord | #21 ¦ One note of each chord: #22 ¦ without Leaving notes out, One note of each chord
+0.00   with its notes: Leaving notes out: the chord | #21 ¦ One note of each chord: #22 ¦ without Leaving notes out, One note of each chord
+0.00   everything by hand: Leaving notes out: the chord | #21 ¦ One note of each chord: #22 ¦ without Leaving notes out, One note of each chord
+0.00 “octaves”
+    Leaving notes out: without octaves | #24= Leave out the grey notes, which double others an octave away. You need the tune, the bass and one note of each chord. Keep going.
+    On the page: #25= Real piano music, harder than what you can read at sight. Only the notes that this step is about are grey. You may leave out black notes, too, except the tune, the bass and one note of each chord.
+    The strong beats: #3
+    One note of each chord: #22
+    What the app plays: Only the metronome.
+    What counts: #5
+    What costs nothing: #6
+    The wrong line: #17
+    words Beat, Bar, Quarter, eighth, sixteenth, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth
+0.00   waits: Leaving notes out: without octaves | #26= Leave out the grey notes, which double others an octave away. You need the tune, the bass and one note of each chord. No beat: play it as you like, then press Done. ¦ On the page: #25 ¦ What counts: #8 ¦ without Leaving notes out, On the page, What the app plays, What counts
+0.00   in a check-up: Leaving notes out: without octaves | #24 | in a check-up ¦ On the page: #25 ¦ In a check-up: #11 ¦ words  ¦ without Leaving notes out, On the page, One note of each chord, The wrong line, words Beat, Bar, Quarter, eigh
+0.00   the answer is there: Leaving notes out: without octaves | #24 ¦ On the page: #25 ¦ without Leaving notes out, On the page
+0.00   with its notes: Leaving notes out: without octaves | #24 ¦ On the page: #25 ¦ without Leaving notes out, On the page
+0.00   everything by hand: Leaving notes out: without octaves | #24 ¦ On the page: #25 ¦ without Leaving notes out, On the page
+0.00 “repeats”
+    Leaving notes out: without repeated notes | #27= Leave out the grey notes, which you have just played. You need the tune, the bass and one note of each chord. Keep going.
+    On the page: #25
+    The strong beats: #3
+    One note of each chord: #22
+    What the app plays: Only the metronome.
+    What counts: #5
+    What costs nothing: #6
+    The wrong line: #17
+    words Beat, Bar, Quarter, eighth, sixteenth, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth
+0.00   waits: Leaving notes out: without repeated notes | #28= Leave out the grey notes, which you have just played. You need the tune, the bass and one note of each chord. No beat: play it as you like, then press Done. ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   in a check-up: Leaving notes out: without repeated notes | #27 | in a check-up ¦ In a check-up: #11 ¦ words  ¦ without Leaving notes out, One note of each chord, The wrong line, words Beat, Bar, Quarter, eigh
+0.00   the answer is there: Leaving notes out: without repeated notes | #27 ¦ without Leaving notes out
+0.00   with its notes: Leaving notes out: without repeated notes | #27 ¦ without Leaving notes out
+0.00   everything by hand: Leaving notes out: without repeated notes | #27 ¦ without Leaving notes out
+0.00 “figures”
+    Leaving notes out: without figures | #29= Leave out the grey notes between the beats. You need the tune, the bass and one note of each chord. Keep going.
+    On the page: #25
+    The strong beats: #3
+    One note of each chord: #22
+    What the app plays: Only the metronome.
+    What counts: #5
+    What costs nothing: #6
+    The wrong line: #17
+    words Beat, Bar, Quarter, eighth, sixteenth, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth
+0.00   waits: Leaving notes out: without figures | #30= Leave out the grey notes between the beats. You need the tune, the bass and one note of each chord. No beat: play it as you like, then press Done. ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   in a check-up: Leaving notes out: without figures | #29 | in a check-up ¦ In a check-up: #11 ¦ words  ¦ without Leaving notes out, One note of each chord, The wrong line, words Beat, Bar, Quarter, eigh
+0.00   the answer is there: Leaving notes out: without figures | #29 ¦ without Leaving notes out
+0.00   with its notes: Leaving notes out: without figures | #29 ¦ without Leaving notes out
+0.00   everything by hand: Leaving notes out: without figures | #29 ¦ without Leaving notes out
+0.00 “inner”
+    Leaving notes out: without inner notes | #31= Leave out the grey notes inside the chords. You need the tune, the bass and one note of each chord. Keep going.
+    On the page: #25
+    The strong beats: #3
+    One note of each chord: #22
+    What the app plays: Only the metronome.
+    What counts: #5
+    What costs nothing: #6
+    The wrong line: #17
+    words Beat, Bar, Quarter, eighth, sixteenth, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth
+0.00   waits: Leaving notes out: without inner notes | #32= Leave out the grey notes inside the chords. You need the tune, the bass and one note of each chord. No beat: play it as you like, then press Done. ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   in a check-up: Leaving notes out: without inner notes | #31 | in a check-up ¦ In a check-up: #11 ¦ words  ¦ without Leaving notes out, One note of each chord, The wrong line, words Beat, Bar, Quarter, eigh
+0.00   the answer is there: Leaving notes out: without inner notes | #31 ¦ without Leaving notes out
+0.00   with its notes: Leaving notes out: without inner notes | #31 ¦ without Leaving notes out
+0.00   everything by hand: Leaving notes out: without inner notes | #31 ¦ without Leaving notes out
+0.00 “own”
+    Leaving notes out: your own choice | #33= Choose what to leave out: the grey disappears on the first beat. You need the tune, the bass and one note of each chord. Keep going.
+    On the page: #34= Real piano music, harder than what you can read at sight. The notes that you may leave out are grey until the first beat, and again after each bar.
+    The strong beats: #3
+    One note of each chord: #22
+    What the app plays: Only the metronome.
+    What counts: #5
+    What costs nothing: #6
+    The wrong line: #17
+    words Beat, Bar, Quarter, eighth, sixteenth, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth
+0.00   waits: Leaving notes out: your own choice | #35= Choose what to leave out: the grey disappears on the first beat. You need the tune, the bass and one note of each chord. No beat: play it as you like, then press Done. ¦ On the page: #34 ¦ What counts: #8 ¦ without Leaving notes out, On the page, What the app plays, What counts
+0.00   in a check-up: Leaving notes out: your own choice | #33 | in a check-up ¦ On the page: #34 ¦ In a check-up: #11 ¦ words  ¦ without Leaving notes out, On the page, One note of each chord, The wrong line, words Beat, Bar, Quarter, eigh
+0.00   the answer is there: Leaving notes out: your own choice | #33 ¦ On the page: #34 ¦ without Leaving notes out, On the page
+0.00   with its notes: Leaving notes out: your own choice | #33 ¦ On the page: #34 ¦ without Leaving notes out, On the page
+0.00   everything by hand: Leaving notes out: your own choice | #33 ¦ On the page: #34 ¦ without Leaving notes out, On the page
+0.00 “singer”
+    Leaving notes out: with a singer | #36= Play the bass and the chords, and the tune only where the singer has a rest. Keep going.
+    On the page: #34
+    The strong beats: #3
+    One note of each chord: #22
+    What the app plays: Only the metronome.
+    What counts: #5
+    What costs nothing: #6
+    The wrong line: #17
+    words Beat, Bar, Quarter, eighth, sixteenth, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth
+0.00   waits: Leaving notes out: with a singer | #37= Play the bass and the chords, and the tune only where the singer has a rest. No beat: play it as you like, then press Done. ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   in a check-up: Leaving notes out: with a singer | #36 | in a check-up ¦ In a check-up: #11 ¦ words  ¦ without Leaving notes out, One note of each chord, The wrong line, words Beat, Bar, Quarter, eigh
+0.00   the answer is there: Leaving notes out: with a singer | #36 ¦ without Leaving notes out
+0.00   with its notes: Leaving notes out: with a singer | #36 ¦ without Leaving notes out
+0.00   everything by hand: Leaving notes out: with a singer | #36 ¦ without Leaving notes out
+0.00 “choir”
+    Leaving notes out: with a choir | #38= Play the highest and the lowest voice, and as much of the others as you can. Keep going.
+    On the page: #34
+    The strong beats: #3
+    What the app plays: Only the metronome.
+    What counts: #5
+    What costs nothing: #6
+    The wrong line: #17
+    words Beat, Bar, Quarter, eighth, sixteenth, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord
+0.00   waits: Leaving notes out: with a choir | #39= Play the highest and the lowest voice, and as much of the others as you can. No beat: play it as you like, then press Done. ¦ What counts: #8 ¦ without Leaving notes out, What the app plays, What counts
+0.00   in a check-up: Leaving notes out: with a choir | #38 | in a check-up ¦ In a check-up: #11 ¦ words  ¦ without Leaving notes out, The wrong line, words Beat, Bar, Quarter, eigh
+0.00   the answer is there: Leaving notes out: with a choir | #38 ¦ without Leaving notes out
+0.00   with its notes: Leaving notes out: with a choir | #38 ¦ without Leaving notes out
+0.00   everything by hand: Leaving notes out: with a choir | #38 ¦ without Leaving notes out
+0.00 “stage”
+    Leaving notes out: orchestra and stage | #40= Play the tune, the bass and one note of each chord, and as much more as you can. In an opera you need the tune only where the singers have a rest. Keep going.
+    On the page: #41= Real piano music, harder than what you can read at sight. The page as it is printed. After each bar, the notes that you could have left out turn grey.
+    The strong beats: #3
+    One note of each chord: #22
+    What the app plays: Only the metronome.
+    What counts: #5
+    What costs nothing: #6
+    The wrong line: #17
+    words Beat, Bar, Quarter, eighth, sixteenth, Sharp ♯, flat ♭ and natural ♮, Octave, Key, as in C major, Chord, Root, Third, fifth, seventh, ninth
+0.00   waits: Leaving notes out: orchestra and stage | #42= Play the tune, the bass and one note of each chord, and as much more as you can. In an opera you need the tune only where the singers have a rest. No beat: play it as you like, then press Done. ¦ On the page: #41 ¦ What counts: #8 ¦ without Leaving notes out, On the page, What the app plays, What counts
+0.00   in a check-up: Leaving notes out: orchestra and stage | #40 | in a check-up ¦ On the page: #41 ¦ In a check-up: #11 ¦ words  ¦ without Leaving notes out, On the page, One note of each chord, The wrong line, words Beat, Bar, Quarter, eigh
+0.00   the answer is there: Leaving notes out: orchestra and stage | #40 ¦ On the page: #41 ¦ without Leaving notes out, On the page
+0.00   with its notes: Leaving notes out: orchestra and stage | #40 ¦ On the page: #41 ¦ without Leaving notes out, On the page
+0.00   everything by hand: Leaving notes out: orchestra and stage | #40 ¦ On the page: #41 ¦ without Leaving notes out, On the page
+0.00 “none”
+    no guide
+0.00 about it
+    Leaving notes out | #43= Music that is too hard to read at sight, played in time all the same, with fewer notes.
+    What it is good for: #44= Playing with a singer, a choir or an orchestra, where nobody waits for you. You keep the beat, the bass, the tune and the chords, and leave out octaves, repeated notes, figures and inner notes.
+    How hard: #45= The pages are up to three levels harder than what you read in Sight reading. So hard that you get 80 to 90% right: easier after mistakes, harder when it goes well.
+    From easy to hard: #46= First only the bass on the first beat of each bar, then on every strong beat, then bass and tune, then one more note for the chord. After that the page shows less and less of what you may leave out. Finally songs with a singer, music for a choir, symphonies and operas.
+    What counts: #47= The beat goes on: you play a note that counts on 90% of the strong beats and never miss two of them in a row. You also need two of three bass notes, and few wrong keys.
+    By hand: #48= Switch “Automatic” off to choose everything on this page.
+    words Beat, Bar, Octave, Chord, Bass note
+0.00 about it, everything by hand: Leaving notes out | #43 ¦ What it is good for: #44 ¦ How hard: #45 ¦ From easy to hard: #46 ¦ What counts: #47 ¦ By hand: #48 ¦ words Beat, Bar, Octave, Chord, Bass note
+0.00 about it, each once: Leaving notes out | #43 ¦ What it is good for: #44 ¦ How hard: #45 ¦ From easy to hard: #46 ¦ What counts: #47 ¦ By hand: #48 ¦ words Beat, Bar, Octave, Chord, Bass note
+0.00 about it, bars are scored: Leaving notes out | #43 ¦ What it is good for: #44 ¦ How hard: #45 ¦ From easy to hard: #46 ¦ What counts: #47 ¦ By hand: #48 ¦ words Beat, Bar, Octave, Chord, Bass note
+0.00 about it, the octave counts: Leaving notes out | #43 ¦ What it is good for: #44 ¦ How hard: #45 ¦ From easy to hard: #46 ¦ What counts: #47 ¦ By hand: #48 ¦ words Beat, Bar, Octave, Chord, Bass note
+0.00 about it, no bass is played: Leaving notes out | #43 ¦ What it is good for: #44 ¦ How hard: #45 ¦ From easy to hard: #46 ¦ What counts: #47 ¦ By hand: #48 ¦ words Beat, Bar, Octave, Chord, Bass note
+0.00 about it, numbers: Leaving notes out | #43 ¦ What it is good for: #44 ¦ How hard: #45 ¦ From easy to hard: #46 ¦ What counts: #47 ¦ By hand: #48 ¦ words Beat, Bar, Octave, Chord, Bass note
+0.00 about it, a beat: Leaving notes out | #43 ¦ What it is good for: #44 ¦ How hard: #45 ¦ From easy to hard: #46 ¦ What counts: #47 ¦ By hand: #48 ¦ words Beat, Bar, Octave, Chord, Bass note
+0.00 about it, no beat: Leaving notes out | #43 ¦ What it is good for: #44 ¦ How hard: #45 ¦ From easy to hard: #46 ¦ What counts: #47 ¦ By hand: #48 ¦ words Beat, Bar, Octave, Chord, Bass note
+0.00 about it, an echo: Leaving notes out | #43 ¦ What it is good for: #44 ¦ How hard: #45 ¦ From easy to hard: #46 ¦ What counts: #47 ¦ By hand: #48 ¦ words Beat, Bar, Octave, Chord, Bass note
+0.00 about it, the page is empty: Leaving notes out | #43 ¦ What it is good for: #44 ¦ How hard: #45 ¦ From easy to hard: #46 ¦ What counts: #47 ¦ By hand: #48 ¦ words Beat, Bar, Octave, Chord, Bass note
+0.00 about it, one key a day: Leaving notes out | #43 ¦ What it is good for: #44 ¦ How hard: #45 ¦ From easy to hard: #46 ¦ What counts: #47 ¦ By hand: #48 ¦ words Beat, Bar, Octave, Chord, Bass note
+0.00 about it, the tune is played by the player: Leaving notes out | #43 ¦ What it is good for: #44 ¦ How hard: #45 ¦ From easy to hard: #46 ¦ What counts: #47 ¦ By hand: #48 ¦ words Beat, Bar, Octave, Chord, Bass note
+0.00 about it, a line alone: Leaving notes out | #43 ¦ What it is good for: #44 ¦ How hard: #45 ¦ From easy to hard: #46 ¦ What counts: #47 ¦ By hand: #48 ¦ words Beat, Bar, Octave, Chord, Bass note
+0.00 about it, only the copy: Leaving notes out | #43 ¦ What it is good for: #44 ¦ How hard: #45 ¦ From easy to hard: #46 ¦ What counts: #47 ¦ By hand: #48 ¦ words Beat, Bar, Octave, Chord, Bass note
+0.00 about it, other bars: Leaving notes out | #43 ¦ What it is good for: #44 ¦ How hard: #49= The pages are up to three levels harder than what you read in Sight reading. So hard that you get 60 to 75% right: easier after mistakes, harder when it goes well. ¦ From easy to hard: #46 ¦ What counts: #47 ¦ By hand: #48 ¦ words Beat, Bar, Octave, Chord, Bass note
+0.00 about it, another rule: Leaving notes out | #43 ¦ What it is good for: #44 ¦ How hard: #45 ¦ From easy to hard: #46 ¦ What counts: #47 ¦ By hand: #48 ¦ words Beat, Bar, Octave, Chord, Bass note

@@ -247,8 +247,8 @@
 0.00 a rest 8: 2 staffs, 1 bar, goes on in 4/4, doubts: the voices end at different times: [3.5, 4.0] in bar 1 => [4/4, 0 sharps] R r/8 A4/4 A4/4 A4/4 _240 ; L D3/1
 0.00 a rest 16: 2 staffs, 1 bar, goes on in 4/4, doubts: the voices end at different times: [3.25, 4.0] in bar 1 => [4/4, 0 sharps] R r/16 A4/4 A4/4 A4/4 _360 ; L D3/1
 0.00 a rest 32: 2 staffs, 1 bar, goes on in 4/4, doubts: the voices end at different times: [3.125, 4.0] in bar 1 => [4/4, 0 sharps] R r/32 A4/4 A4/4 A4/4 _420 ; L D3/1
-0.00 a rest 64: 2 staffs, 1 bar, goes on in 4/4, doubts: the voices end at different times: [3.0625, 4.0] in bar 1 => [4/4, 0 sharps] R r/64 A4/4 A4/4 A4/4 _450 ; L D3/1
-0.00 a rest 128: 2 staffs, 1 bar, goes on in 4/4, doubts: the voices end at different times: [3.03125, 4.0] in bar 1 => [4/4, 0 sharps] R r/128 A4/4 A4/4 A4/4 _465 ; L D3/1
+0.00 a rest 64: 2 staffs, 1 bar, goes on in 4/4, doubts: the voices end at different times: [3.062, 4.0] in bar 1 => [4/4, 0 sharps] R r/64 A4/4 A4/4 A4/4 _450 ; L D3/1
+0.00 a rest 128: 2 staffs, 1 bar, goes on in 4/4, doubts: the voices end at different times: [3.031, 4.0] in bar 1 => [4/4, 0 sharps] R r/128 A4/4 A4/4 A4/4 _465 ; L D3/1
 0.00 a rest beside the head of another voice by -9.00 to -7.20: 2 staffs, 1 bar, goes on in 4/4 => [4/4, 0 sharps] R A4/4 A4/4 A4/4 A4/4 ; R r/4 _1440 ; L D3/1
 0.00 a rest beside the head of another voice by -6.30 to 6.30: 2 staffs, 1 bar, goes on in 4/4 => [4/4, 0 sharps] R A4/4 A4/4 A4/4 A4/4 ; L D3/1
 0.00 a rest beside the head of another voice by 7.20 to 9.00: 2 staffs, 1 bar, goes on in 4/4 => [4/4, 0 sharps] R A4/4 A4/4 A4/4 A4/4 ; R r/4 _1440 ; L D3/1

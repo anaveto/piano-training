@@ -3,529 +3,353 @@
     log 1000.000 climb quarters:1 key 0, free(1, of: 1) of 120; clean before: never, mistake before: none, clean today: [], 0 s today
     log 1000.000 line 2 ready, in time; 0 exercises stood there, 0 s to play
     log 1000.000 practice round quarters:1 in C at 0.0 from 0: Quarters and halves
-any key · left hand · 2/4 · Free tempo, round 1 of 1
+any key · left hand · on beat 1 · 4/4 · Free tempo, round 1 of 1
 0.00 what to do, number 1: Rhythm: Quarters and halves | Play the written rhythm with one hand, on any key. No beat: play it as often as you like, then press Done.
   Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
   On the page: The upper staff is for the right hand, the lower one for the left. You can play any key: from C4 up it counts as the right hand.
-  In which order: What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
+  What it is: A quarter note lasts one beat, a half note two; in 2/2 half a beat and one.
+  In which order: What comes most often in the piano pieces that the app has comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
 0.00 playing, exercise 0, row 0 · asks whether it is done · 0 of 0
     log 1000.004 hit 50 at 0 staff 1, no beat
     log 1000.304 hit 50 at 960 staff 1, no beat
     log 1000.604 hit 50 at 1440 staff 1, no beat
     log 1000.904 hit 50 at 1920 staff 1, no beat
     log 1001.204 hit 50 at 2880 staff 1, no beat
-    log 1001.504 hit 50 at 3120 staff 1, no beat
-    log 1001.804 hit 50 at 3360 staff 1, no beat
-    log 1002.104 done with quarters:1
-    log 1002.104 practice round quarters:1 in C in free tempo
-    log 1002.104 exercise quarters:1 in C at 1006.404 from 0: Quarters and halves
-any key · left hand · 2/4 · 60 quarter notes a minute · try at 60
-2.10 playing, exercise 0, row 0 · 0 of 0 · says Free tempo: now at 60
-    log 1002.404 4 beats counted before quarters:1, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-2.40 what to do, number 2: Rhythm: Quarters and halves | Play the written rhythm with one hand, on any key.
+    log 1001.504 hit 50 at 3360 staff 1, no beat
+    log 1001.804 hit 50 at 3840 staff 1, no beat
+    log 1002.104 hit 50 at 4800 staff 1, no beat
+    log 1002.404 hit 50 at 5280 staff 1, no beat
+    log 1002.704 hit 50 at 5760 staff 1, no beat
+    log 1003.004 hit 50 at 6720 staff 1, no beat
+    log 1003.304 hit 50 at 7200 staff 1, no beat
+    log 1003.604 done with quarters:1
+    log 1003.604 practice round quarters:1 in C in free tempo
+    log 1003.604 exercise quarters:1 in C at 1007.904 from 0: Quarters and halves
+any key · left hand · on beat 1 · 4/4 · 60 quarter notes a minute · try at 60
+3.60 playing, exercise 0, row 0 · 0 of 0 · says Free tempo: now at 60
+    log 1003.904 4 beats counted before quarters:1, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+3.90 what to do, number 2: Rhythm: Quarters and halves | Play the written rhythm with one hand, on any key.
   On the page: The upper staff is for the right hand, the lower one for the left. You can play any key: from C4 up it counts as the right hand.
-  The metronome: Below 60 beats a minute it also ticks between the beats, lighter and higher, dividing them as the rhythm does.
-  What counts: When you press each key, against the beat, and how long you hold it. Each note is also compared with those around it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
-  How it goes on: You work on it until it is done for the day. Perfect, it gets faster, in large steps until the first mistake. After a mistake you play it without a beat some times, so that your hands learn it right. Then it goes on from a slower tempo in smaller steps. At the fastest tempo below the mistake, at 120 beats a minute, or when it had its time, it rests until tomorrow. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself.
-  In which order: What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
-2.40 playing, exercise 1, row 1 · count 4 · 0 of 0 · says Free tempo: now at 60
-3.40 playing, exercise 1, row 1 · count 3 · 0 of 0 · says Free tempo: now at 60
-4.40 playing, exercise 1, row 1 · count 2 · 0 of 0 · says Free tempo: now at 60
-5.40 playing, exercise 1, row 1 · count 1 · 0 of 0 · says Free tempo: now at 60
-    log 1006.404 hit 50 0 ms at 0 staff 1, green, 70 ms allowed
-6.40 playing, exercise 1, row 1 · 0 of 0 · says Free tempo: now at 60
-    log 1008.356 released 50 after 1950 of 2000 ms, 1150 asked at 0
-    log 1008.404 hit 50 0 ms at 960 staff 1, green, 70 ms allowed
-8.40 playing, exercise 1, row 1 · share 1000 · 0 of 0 · says Free tempo: now at 60
-    log 1009.356 released 50 after 950 of 1000 ms, 575 asked at 960
-    log 1009.404 hit 50 0 ms at 1440 staff 1, green, 70 ms allowed
-    log 1010.356 released 50 after 950 of 1000 ms, 575 asked at 1440
-    log 1010.404 hit 50 0 ms at 1920 staff 1, green, 70 ms allowed
-    log 1012.356 released 50 after 1950 of 2000 ms, 1150 asked at 1920
-    log 1012.404 hit 50 0 ms at 2880 staff 1, green, 70 ms allowed
-    log 1012.856 released 50 after 450 of 500 ms, 100 asked at 2880
-    log 1012.904 hit 50 0 ms at 3120 staff 1, green, 70 ms allowed
-    log 1013.356 released 50 after 450 of 500 ms, 100 asked at 3120
-    log 1013.404 hit 50 0 ms at 3360 staff 1, green, 70 ms allowed
-    log 1014.404 judged quarters:1: 7 green, 0 yellow, 0 red of 7, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
-    log 1014.404 exercise quarters:1 in C right 1.0 staves [1.0, 1.0] tempo 60
-    log 1014.404 push rhythm/quarters:1 clean: clean at 60, now 80
-    log 1014.404 report Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
-    log 1014.404 exercise quarters:1 in C at 1018.904 from 0: Quarters and halves
-any key · left hand · 2/4 · 80 quarter notes a minute · faster until the first mistake
-    log 1014.404 line 3 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1014.404 6 beats counted before quarters:1, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
-    log 1014.404 released 50 after 1000 of 1000 ms, 575 asked at 3360
-14.40 playing, exercise 2, row 2 · count 6 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
-15.16 playing, exercise 2, row 2 · count 5 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
-15.90 playing, exercise 2, row 2 · count 4 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
-16.66 playing, exercise 2, row 2 · count 3 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
-17.40 playing, exercise 2, row 2 · count 2 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
-18.16 playing, exercise 2, row 2 · count 1 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
-    log 1018.904 hit 50 0 ms at 0 staff 1, green, 70 ms allowed
-18.90 playing, exercise 2, row 2 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
-    log 1020.356 released 50 after 1450 of 1500 ms, 862 asked at 0
-    log 1020.404 hit 50 0 ms at 960 staff 1, green, 70 ms allowed
-    log 1021.104 released 50 after 700 of 750 ms, 350 asked at 960
-    log 1021.156 hit 50 0 ms at 1440 staff 1, green, 70 ms allowed
-    log 1021.856 released 50 after 700 of 750 ms, 350 asked at 1440
-    log 1021.904 hit 50 0 ms at 1920 staff 1, green, 70 ms allowed
-    log 1023.356 released 50 after 1450 of 1500 ms, 862 asked at 1920
-    log 1023.404 hit 50 0 ms at 2880 staff 1, green, 70 ms allowed
-    log 1023.732 released 50 after 325 of 375 ms, 75 asked at 2880
-    log 1023.780 hit 50 0 ms at 3120 staff 1, green, 70 ms allowed
-    log 1024.104 released 50 after 325 of 375 ms, 75 asked at 3120
-    log 1024.156 hit 50 0 ms at 3360 staff 1, green, 70 ms allowed
-    log 1024.904 judged quarters:1: 7 green, 0 yellow, 0 red of 7, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
-    log 1024.904 exercise quarters:1 in C right 1.0 staves [1.0, 1.0] tempo 80
-    log 1024.904 push rhythm/quarters:1 clean: clean at 80, now 100, faster than ever
-    log 1024.904 report Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 80, now 100, faster than ever
-    log 1024.904 exercise quarters:1 in C at 1029.104 from 0: Quarters and halves
-any key · left hand · 2/4 · 100 quarter notes a minute · faster until the first mistake
-    log 1024.904 line 4 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1024.904 7 beats counted before quarters:1, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
-    log 1024.904 released 50 after 750 of 750 ms, 431 asked at 3360
-24.90 playing, exercise 3, row 3 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 80, now 100, faster than ever
-24.91 playing, exercise 3, row 3 · count 7 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 80, now 100, faster than ever
-25.50 playing, exercise 3, row 3 · count 6 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 80, now 100, faster than ever
-26.10 playing, exercise 3, row 3 · count 5 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 80, now 100, faster than ever
-26.70 playing, exercise 3, row 3 · count 4 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 80, now 100, faster than ever
-27.30 playing, exercise 3, row 3 · count 3 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 80, now 100, faster than ever
-27.90 playing, exercise 3, row 3 · count 2 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 80, now 100, faster than ever
-28.51 playing, exercise 3, row 3 · count 1 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 80, now 100, faster than ever
-    log 1029.108 hit 50 0 ms at 0 staff 1, green, 70 ms allowed
-29.11 playing, exercise 3, row 3 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 80, now 100, faster than ever
-    log 1030.256 released 50 after 1150 of 1200 ms, 690 asked at 0
-    log 1030.308 hit 50 0 ms at 960 staff 1, green, 70 ms allowed
-    log 1030.856 released 50 after 549 of 599 ms, 199 asked at 960
-    log 1030.908 hit 50 0 ms at 1440 staff 1, green, 70 ms allowed
-    log 1031.456 released 50 after 550 of 600 ms, 199 asked at 1440
-    log 1031.508 hit 50 0 ms at 1920 staff 1, green, 70 ms allowed
-    log 1032.656 released 50 after 1149 of 1199 ms, 690 asked at 1920
-    log 1032.708 hit 50 0 ms at 2880 staff 1, green, 70 ms allowed
-    log 1032.956 released 50 after 250 of 300 ms, 60 asked at 2880
-    log 1033.008 hit 50 0 ms at 3120 staff 1, green, 70 ms allowed
-    log 1033.256 released 50 after 250 of 299 ms, 60 asked at 3120
-    log 1033.308 hit 50 0 ms at 3360 staff 1, green, 70 ms allowed
-    log 1033.908 judged quarters:1: 7 green, 0 yellow, 0 red of 7, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
-    log 1033.908 exercise quarters:1 in C right 1.0 staves [1.0, 1.0] tempo 100
-    log 1033.908 push rhythm/quarters:1 clean: clean at 100, now 120, faster than ever
-    log 1033.908 report Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-    log 1033.908 exercise quarters:1 in C at 1037.904 from 0: Quarters and halves
-any key · left hand · 2/4 · 120 quarter notes a minute · faster until the first mistake
-    log 1033.908 line 5 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1033.908 8 beats counted before quarters:1, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
-    log 1033.908 released 50 after 599 of 599 ms, 345 asked at 3360
-33.91 playing, exercise 4, row 4 · count 8 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-34.41 playing, exercise 4, row 4 · count 7 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-34.91 playing, exercise 4, row 4 · count 6 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-35.41 playing, exercise 4, row 4 · count 5 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-35.91 playing, exercise 4, row 4 · count 4 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-36.41 playing, exercise 4, row 4 · count 3 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-36.91 playing, exercise 4, row 4 · count 2 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-37.41 playing, exercise 4, row 4 · count 1 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-    log 1037.908 hit 50 0 ms at 0 staff 1, green, 70 ms allowed
-37.91 playing, exercise 4, row 4 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-    log 1038.856 released 50 after 950 of 1000 ms, 575 asked at 0
-    log 1038.908 hit 50 0 ms at 960 staff 1, green, 70 ms allowed
-    log 1039.356 released 50 after 450 of 500 ms, 100 asked at 960
-    log 1039.408 hit 50 0 ms at 1440 staff 1, green, 70 ms allowed
-    log 1039.856 released 50 after 450 of 500 ms, 100 asked at 1440
-    log 1039.908 hit 50 0 ms at 1920 staff 1, green, 70 ms allowed
+  What it is: A quarter note lasts one beat, a half note two; in 2/2 half a beat and one.
+  The metronome: Below 60 beats a minute it also ticks softly between the beats, dividing them as the rhythm does.
+  What counts: When you press each key, against the beat, and how long you hold it. Up to 70 ms early or late is green, less between fast notes; what is more than twice as far off does not count. Each note is also compared with those around it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: You work on it until it is done for the day. Perfect, with nothing red and at most 10% yellow, it gets faster until the first mistake. Then you play it without a beat some times, so that your hands learn it right, and once more perfectly at the tempo before the mistake. After that, at 120 beats a minute, or when it had its time, it rests until tomorrow. The next day it goes on in smaller steps. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself. A new rhythm goes through the bar: on beat 1, on the other beats, on two, all through the bar, then mixed with others. The next step comes when this one was perfect at the full tempo.
+  In which order: What comes most often in the piano pieces that the app has comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
+3.90 playing, exercise 1, row 1 · count 4 · 0 of 0 · says Free tempo: now at 60
+4.90 playing, exercise 1, row 1 · count 3 · 0 of 0 · says Free tempo: now at 60
+5.90 playing, exercise 1, row 1 · count 2 · 0 of 0 · says Free tempo: now at 60
+6.90 playing, exercise 1, row 1 · count 1 · 0 of 0 · says Free tempo: now at 60
+    log 1007.904 hit 50 0 ms at 0 staff 1, green, 70 ms allowed
+7.90 playing, exercise 1, row 1 · 0 of 0 · says Free tempo: now at 60
+    log 1009.856 released 50 after 1950 of 2000 ms, 1150 asked at 0
+    log 1009.904 hit 50 0 ms at 960 staff 1, green, 70 ms allowed
+    log 1010.856 released 50 after 950 of 1000 ms, 200 asked at 960
+    log 1010.904 hit 50 0 ms at 1440 staff 1, green, 70 ms allowed
+    log 1011.856 released 50 after 950 of 1000 ms, 200 asked at 1440
+    log 1011.904 hit 50 0 ms at 1920 staff 1, green, 70 ms allowed
+11.90 playing, exercise 1, row 1 · share 1000 · 0 of 0 · says Free tempo: now at 60
+    log 1013.856 released 50 after 1950 of 2000 ms, 1150 asked at 1920
+    log 1013.904 hit 50 0 ms at 2880 staff 1, green, 70 ms allowed
+    log 1014.856 released 50 after 950 of 1000 ms, 200 asked at 2880
+    log 1014.904 hit 50 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1015.856 released 50 after 950 of 1000 ms, 200 asked at 3360
+    log 1015.904 hit 50 0 ms at 3840 staff 1, green, 70 ms allowed
+    log 1017.856 released 50 after 1950 of 2000 ms, 1150 asked at 3840
+    log 1017.904 hit 50 0 ms at 4800 staff 1, green, 70 ms allowed
+    log 1018.856 released 50 after 950 of 1000 ms, 200 asked at 4800
+    log 1018.904 hit 50 0 ms at 5280 staff 1, green, 70 ms allowed
+    log 1019.856 released 50 after 950 of 1000 ms, 200 asked at 5280
+    log 1019.904 hit 50 0 ms at 5760 staff 1, green, 70 ms allowed
+    log 1021.856 released 50 after 1950 of 2000 ms, 1150 asked at 5760
+    log 1021.904 hit 50 0 ms at 6720 staff 1, green, 70 ms allowed
+    log 1022.856 released 50 after 950 of 1000 ms, 200 asked at 6720
+    log 1022.904 hit 50 0 ms at 7200 staff 1, green, 70 ms allowed
+    log 1023.904 judged quarters:1: 12 green, 0 yellow, 0 red of 12, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+    log 1023.904 exercise quarters:1 in C right 1.0 staves [1.0, 1.0] tempo 60
+    log 1023.904 push rhythm/quarters:1 clean: clean at 60, now 80
+    log 1023.904 report Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+    log 1023.904 exercise quarters:1 in C at 1028.404 from 0: Quarters and halves
+any key · left hand · on beat 1 · 4/4 · 80 quarter notes a minute · faster until the first mistake
+    log 1023.904 line 3 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1023.904 6 beats counted before quarters:1, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1023.904 released 50 after 1000 of 1000 ms, 200 asked at 7200
+23.90 playing, exercise 2, row 2 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+23.91 playing, exercise 2, row 2 · count 6 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+24.66 playing, exercise 2, row 2 · count 5 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+25.40 playing, exercise 2, row 2 · count 4 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+26.16 playing, exercise 2, row 2 · count 3 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+26.90 playing, exercise 2, row 2 · count 2 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+27.66 playing, exercise 2, row 2 · count 1 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+    log 1028.408 hit 50 0 ms at 0 staff 1, green, 70 ms allowed
+28.41 playing, exercise 2, row 2 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+    log 1029.856 released 50 after 1450 of 1500 ms, 862 asked at 0
+    log 1029.908 hit 50 0 ms at 960 staff 1, green, 70 ms allowed
+    log 1030.608 released 50 after 700 of 750 ms, 150 asked at 960
+    log 1030.656 hit 50 0 ms at 1440 staff 1, green, 70 ms allowed
+    log 1031.356 released 50 after 700 of 750 ms, 150 asked at 1440
+    log 1031.408 hit 50 0 ms at 1920 staff 1, green, 70 ms allowed
+    log 1032.856 released 50 after 1450 of 1500 ms, 862 asked at 1920
+    log 1032.908 hit 50 0 ms at 2880 staff 1, green, 70 ms allowed
+    log 1033.608 released 50 after 700 of 750 ms, 150 asked at 2880
+    log 1033.656 hit 50 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1034.356 released 50 after 700 of 750 ms, 150 asked at 3360
+    log 1034.408 hit 50 0 ms at 3840 staff 1, green, 70 ms allowed
+    log 1035.856 released 50 after 1450 of 1500 ms, 862 asked at 3840
+    log 1035.908 hit 50 0 ms at 4800 staff 1, green, 70 ms allowed
+    log 1036.608 released 50 after 700 of 750 ms, 150 asked at 4800
+    log 1036.656 hit 50 0 ms at 5280 staff 1, green, 70 ms allowed
+    log 1037.356 released 50 after 700 of 750 ms, 150 asked at 5280
+    log 1037.408 hit 50 0 ms at 5760 staff 1, green, 70 ms allowed
+    log 1038.856 released 50 after 1450 of 1500 ms, 862 asked at 5760
+    log 1038.908 hit 50 0 ms at 6720 staff 1, green, 70 ms allowed
+    log 1039.608 released 50 after 700 of 750 ms, 150 asked at 6720
+    log 1039.656 hit 50 0 ms at 7200 staff 1, green, 70 ms allowed
 40.00 the player: slower
-    log 1040.004 paused; next quarters:1 at 2880, from 2880
-    log 1040.004 by hand: quarters:1 at 108
-    log 1040.004 exercise quarters:1 in C at 1044.948 from 0: Quarters and halves
-any key · left hand · 2/4 · 108 quarter notes a minute · faster until the first mistake
-40.51 playing, exercise 4, row 4 · count 8 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-41.06 playing, exercise 4, row 4 · count 7 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-41.62 playing, exercise 4, row 4 · count 6 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-42.17 playing, exercise 4, row 4 · count 5 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-42.73 playing, exercise 4, row 4 · count 4 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-43.28 playing, exercise 4, row 4 · count 3 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-43.84 playing, exercise 4, row 4 · count 2 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-44.40 playing, exercise 4, row 4 · count 1 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-    log 1044.952 hit 50 0 ms at 0 staff 1, green, 70 ms allowed
-44.95 playing, exercise 4, row 4 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-    log 1046.012 released 50 after 1061 of 1111 ms, 638 asked at 0
-    log 1046.060 hit 50 0 ms at 960 staff 1, green, 70 ms allowed
-    log 1046.568 released 50 after 505 of 555 ms, 155 asked at 960
-    log 1046.616 hit 50 0 ms at 1440 staff 1, green, 70 ms allowed
-    log 1047.124 released 50 after 505 of 555 ms, 155 asked at 1440
-    log 1047.172 hit 50 0 ms at 1920 staff 1, green, 70 ms allowed
-    log 1048.284 released 50 after 1106 of 1111 ms, 638 asked at 1920
-    log 1048.284 hit 50 0 ms at 2880 staff 1, green, 70 ms allowed
-    log 1048.512 released 50 after 227 of 277 ms, 55 asked at 2880
-    log 1048.560 hit 50 0 ms at 3120 staff 1, green, 70 ms allowed
-    log 1048.788 released 50 after 227 of 277 ms, 55 asked at 3120
-    log 1048.840 hit 50 0 ms at 3360 staff 1, green, 70 ms allowed
-    log 1049.396 judged quarters:1: 7 green, 0 yellow, 0 red of 7, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
-    log 1049.396 exercise quarters:1 in C right 1.0 staves [1.0, 1.0] tempo 108
-    log 1049.396 push rhythm/quarters:1 clean: clean at 108, now 120, faster than ever
-    log 1049.396 report Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 108, now 120, faster than ever
-    log 1049.396 exercise quarters:1 in C at 1053.392 from 0: Quarters and halves
-any key · left hand · 2/4 · 120 quarter notes a minute · faster until the first mistake
-    log 1049.396 line 6 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1049.396 8 beats counted before quarters:1, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
-    log 1049.396 released 50 after 555 of 555 ms, 319 asked at 3360
-49.40 playing, exercise 5, row 5 · count 8 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 108, now 120, faster than ever
-49.90 playing, exercise 5, row 5 · count 7 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 108, now 120, faster than ever
-50.40 playing, exercise 5, row 5 · count 6 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 108, now 120, faster than ever
-50.90 playing, exercise 5, row 5 · count 5 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 108, now 120, faster than ever
-51.40 playing, exercise 5, row 5 · count 4 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 108, now 120, faster than ever
-51.90 playing, exercise 5, row 5 · count 3 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 108, now 120, faster than ever
-52.40 playing, exercise 5, row 5 · count 2 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 108, now 120, faster than ever
-52.90 playing, exercise 5, row 5 · count 1 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 108, now 120, faster than ever
-    log 1053.396 hit 50 0 ms at 0 staff 1, green, 70 ms allowed
-53.40 playing, exercise 5, row 5 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 108, now 120, faster than ever
-    log 1054.344 released 50 after 950 of 1000 ms, 575 asked at 0
-    log 1054.396 hit 50 0 ms at 960 staff 1, green, 70 ms allowed
-    log 1054.844 released 50 after 450 of 500 ms, 100 asked at 960
-    log 1054.896 hit 50 0 ms at 1440 staff 1, green, 70 ms allowed
-    log 1055.344 released 50 after 450 of 500 ms, 100 asked at 1440
-    log 1055.396 hit 50 0 ms at 1920 staff 1, green, 70 ms allowed
-    log 1056.344 released 50 after 950 of 1000 ms, 575 asked at 1920
-    log 1056.396 hit 50 0 ms at 2880 staff 1, green, 70 ms allowed
-    log 1056.596 released 50 after 200 of 250 ms, 50 asked at 2880
-    log 1056.644 hit 50 0 ms at 3120 staff 1, green, 70 ms allowed
-    log 1056.844 released 50 after 200 of 250 ms, 50 asked at 3120
-    log 1056.896 hit 50 0 ms at 3360 staff 1, green, 70 ms allowed
-    log 1057.396 judged quarters:1: 7 green, 0 yellow, 0 red of 7, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
-    log 1057.396 exercise quarters:1 in C right 1.0 staves [1.0, 1.0] tempo 120
-    log 1057.396 push rhythm/quarters:1 clean: clean at 120, fast enough: rests until tomorrow, faster than ever; put away
-    log 1057.396 report Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 120, fast enough: rests until tomorrow, faster than ever
-    log 1057.396 put away rhythm/quarters:1: 120 of 120; on its way, 1 turns, 1 days at its goal, the last tempos [], again in 1 days
-    log 1057.396 next Quarters and halves, beat in the other hand: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:1
-    log 1057.396 next Quarters and halves, on simple notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:2
-    log 1057.396 next Quarters and halves, beat in the other hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:5
-    log 1057.396 next Quarters and halves, on simple notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:2
-    log 1057.396 next Quarters and halves, beat in the other hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:5
-    log 1057.396 next Quarters and halves, on simple notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:2
-    log 1057.396 next Quarters and halves, beat in the other hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:5
-    log 1057.396 next Quarters and halves, on simple notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:2
-    log 1057.396 next Quarters and halves, beat in the other hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:5
-    log 1057.396 next Quarters and halves, on simple notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:2
-    log 1057.396 next Quarters and halves, beat in the other hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:5
-    log 1057.396 climb eighths:1 key 0, free(1, of: 1) of 120; clean before: never, mistake before: none, clean today: [], 0 s today
-    log 1057.396 line 8 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1057.396 0 beats counted before eighths:1, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
-    log 1057.396 practice round eighths:1 in C at 0.0 from 0: Eighths
-any key · right hand · 2/4 · Free tempo, round 1 of 1
-    log 1057.396 hit 71 at 0 staff 0, no beat
-    log 1057.396 released 50 after 500 of 500 ms, 287 asked at 3360
-57.40 what to do, number 3: Rhythm: Eighths | Play the written rhythm with one hand, on any key. No beat: play it as often as you like, then press Done.
-  Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
-  On the page: The upper staff is for the right hand, the lower one for the left. You can play any key: from C4 up it counts as the right hand.
-  In which order: What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
-57.40 playing, exercise 6, row 6 · asks whether it is done · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 120, fast enough: rests until tomorrow, faster than ever
-    log 1057.700 hit 71 at 240 staff 0, no beat
-    log 1058.004 hit 71 at 480 staff 0, no beat
-    log 1058.308 hit 71 at 720 staff 0, no beat
-    log 1058.612 hit 71 at 960 staff 0, no beat
-    log 1058.916 hit 71 at 1200 staff 0, no beat
-    log 1059.220 hit 71 at 1440 staff 0, no beat
-    log 1059.524 hit 71 at 1920 staff 0, no beat
-    log 1059.828 hit 71 at 2160 staff 0, no beat
-    log 1060.132 hit 71 at 2400 staff 0, no beat
-    log 1060.436 hit 71 at 2640 staff 0, no beat
-    log 1060.740 hit 71 at 2880 staff 0, no beat
-    log 1061.044 hit 71 at 3120 staff 0, no beat
-    log 1061.348 hit 71 at 3360 staff 0, no beat
-    log 1061.652 done with eighths:1
-    log 1061.652 practice round eighths:1 in C in free tempo
-    log 1061.652 exercise eighths:1 in C at 1065.951 from 0: Eighths
-any key · right hand · 2/4 · 60 quarter notes a minute · try at 60
-61.65 playing, exercise 6, row 6 · share 1000 · 0 of 0 · says Free tempo: now at 60
-    log 1061.956 4 beats counted before eighths:1, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-61.96 what to do, number 4: Rhythm: Eighths | Play the written rhythm with one hand, on any key.
-  On the page: The upper staff is for the right hand, the lower one for the left. You can play any key: from C4 up it counts as the right hand.
-  The metronome: Below 60 beats a minute it also ticks between the beats, lighter and higher, dividing them as the rhythm does.
-  What counts: When you press each key, against the beat, and how long you hold it. Each note is also compared with those around it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
-  How it goes on: You work on it until it is done for the day. Perfect, it gets faster, in large steps until the first mistake. After a mistake you play it without a beat some times, so that your hands learn it right. Then it goes on from a slower tempo in smaller steps. At the fastest tempo below the mistake, at 120 beats a minute, or when it had its time, it rests until tomorrow. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself.
-  In which order: What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
-61.96 playing, exercise 7, row 7 · count 4 · share 1000 · 0 of 0 · says Free tempo: now at 60
-62.96 playing, exercise 7, row 7 · count 3 · share 1000 · 0 of 0 · says Free tempo: now at 60
-63.96 playing, exercise 7, row 7 · count 2 · share 1000 · 0 of 0 · says Free tempo: now at 60
-64.96 playing, exercise 7, row 7 · count 1 · share 1000 · 0 of 0 · says Free tempo: now at 60
-    log 1065.956 hit 71 0 ms at 0 staff 0, green, 70 ms allowed
-65.96 playing, exercise 7, row 7 · share 1000 · 0 of 0 · says Free tempo: now at 60
-    log 1066.456 released 71 after 494 of 500 ms, 100 asked at 0
-    log 1066.456 hit 71 0 ms at 240 staff 0, green, 70 ms allowed
-    log 1066.904 released 71 after 450 of 500 ms, 100 asked at 240
-    log 1066.956 hit 71 0 ms at 480 staff 0, green, 70 ms allowed
-    log 1067.404 released 71 after 450 of 500 ms, 100 asked at 480
-    log 1067.456 hit 71 0 ms at 720 staff 0, green, 70 ms allowed
-    log 1067.904 released 71 after 450 of 500 ms, 100 asked at 720
-    log 1067.956 hit 71 0 ms at 960 staff 0, green, 70 ms allowed
-    log 1068.404 released 71 after 450 of 500 ms, 100 asked at 960
-    log 1068.456 hit 71 0 ms at 1200 staff 0, green, 70 ms allowed
-    log 1068.904 released 71 after 450 of 500 ms, 100 asked at 1200
-    log 1068.956 hit 71 0 ms at 1440 staff 0, green, 70 ms allowed
-    log 1069.904 released 71 after 950 of 1000 ms, 575 asked at 1440
-    log 1069.956 hit 71 0 ms at 1920 staff 0, green, 70 ms allowed
+    log 1040.004 paused; next quarters:1 at 7679, from 7200
+    log 1040.004 by hand: quarters:1 at 68
+    log 1040.004 exercise quarters:1 in C at 1044.915 from 0: Quarters and halves
+any key · left hand · on beat 1 · 4/4 · 68 quarter notes a minute · faster until the first mistake
+40.51 playing, exercise 2, row 2 · count 5 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+41.39 playing, exercise 2, row 2 · count 4 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+42.27 playing, exercise 2, row 2 · count 3 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+43.15 playing, exercise 2, row 2 · count 2 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+44.04 playing, exercise 2, row 2 · count 1 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+    log 1044.916 hit 50 0 ms at 0 staff 1, green, 70 ms allowed
+44.92 playing, exercise 2, row 2 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+    log 1046.632 released 50 after 1714 of 1764 ms, 1014 asked at 0
+    log 1046.684 hit 50 0 ms at 960 staff 1, green, 70 ms allowed
+    log 1047.516 released 50 after 832 of 882 ms, 176 asked at 960
+    log 1047.564 hit 50 0 ms at 1440 staff 1, green, 70 ms allowed
+    log 1048.396 released 50 after 832 of 882 ms, 176 asked at 1440
+    log 1048.448 hit 50 0 ms at 1920 staff 1, green, 70 ms allowed
+    log 1050.160 released 50 after 1714 of 1764 ms, 1014 asked at 1920
+    log 1050.212 hit 50 0 ms at 2880 staff 1, green, 70 ms allowed
+    log 1051.044 released 50 after 832 of 882 ms, 176 asked at 2880
+    log 1051.096 hit 50 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1051.928 released 50 after 832 of 882 ms, 176 asked at 3360
+    log 1051.976 hit 50 0 ms at 3840 staff 1, green, 70 ms allowed
+    log 1053.692 released 50 after 1714 of 1764 ms, 1014 asked at 3840
+    log 1053.740 hit 50 0 ms at 4800 staff 1, green, 70 ms allowed
+    log 1054.572 released 50 after 832 of 882 ms, 176 asked at 4800
+    log 1054.624 hit 50 0 ms at 5280 staff 1, green, 70 ms allowed
+    log 1055.456 released 50 after 832 of 882 ms, 176 asked at 5280
+    log 1055.508 hit 50 0 ms at 5760 staff 1, green, 70 ms allowed
+    log 1057.220 released 50 after 1714 of 1764 ms, 1014 asked at 5760
+    log 1057.272 hit 50 0 ms at 6720 staff 1, green, 70 ms allowed
+    log 1058.104 released 50 after 832 of 882 ms, 176 asked at 6720
+    log 1058.152 hit 50 0 ms at 7200 staff 1, green, 70 ms allowed
+    log 1059.036 judged quarters:1: 12 green, 0 yellow, 0 red of 12, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+    log 1059.036 exercise quarters:1 in C right 1.0 staves [1.0, 1.0] tempo 68
+    log 1059.036 push rhythm/quarters:1 clean: clean at 68, now 88, faster than ever
+    log 1059.036 report Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 68, now 88, faster than ever
+    log 1059.036 exercise quarters:1 in C at 1063.124 from 0: Quarters and halves
+any key · left hand · on beat 1 · 4/4 · 88 quarter notes a minute · faster until the first mistake
+    log 1059.036 line 4 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1059.036 6 beats counted before quarters:1, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1059.036 released 50 after 882 of 882 ms, 176 asked at 7200
+59.04 playing, exercise 3, row 3 · count 6 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 68, now 88, faster than ever
+59.72 playing, exercise 3, row 3 · count 5 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 68, now 88, faster than ever
+60.40 playing, exercise 3, row 3 · count 4 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 68, now 88, faster than ever
+61.08 playing, exercise 3, row 3 · count 3 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 68, now 88, faster than ever
+61.76 playing, exercise 3, row 3 · count 2 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 68, now 88, faster than ever
+62.44 playing, exercise 3, row 3 · count 1 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 68, now 88, faster than ever
+    log 1063.128 hit 50 0 ms at 0 staff 1, green, 70 ms allowed
+63.13 playing, exercise 3, row 3 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 68, now 88, faster than ever
+    log 1064.440 released 50 after 1313 of 1363 ms, 784 asked at 0
+    log 1064.488 hit 50 0 ms at 960 staff 1, green, 70 ms allowed
+    log 1065.120 released 50 after 631 of 681 ms, 136 asked at 960
+    log 1065.172 hit 50 0 ms at 1440 staff 1, green, 70 ms allowed
+    log 1065.804 released 50 after 631 of 681 ms, 136 asked at 1440
+    log 1065.852 hit 50 0 ms at 1920 staff 1, green, 70 ms allowed
+    log 1067.168 released 50 after 1313 of 1363 ms, 784 asked at 1920
+    log 1067.216 hit 50 0 ms at 2880 staff 1, green, 70 ms allowed
+    log 1067.848 released 50 after 631 of 681 ms, 136 asked at 2880
+    log 1067.900 hit 50 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1068.532 released 50 after 631 of 681 ms, 136 asked at 3360
+    log 1068.580 hit 50 0 ms at 3840 staff 1, green, 70 ms allowed
+    log 1069.896 released 50 after 1313 of 1363 ms, 784 asked at 3840
+    log 1069.944 hit 50 0 ms at 4800 staff 1, green, 70 ms allowed
 70.00 the player: faster
-    log 1070.004 paused; next eighths:1 at 2160, from 1920
-    log 1070.004 by hand: eighths:1 at 80
-    log 1070.004 exercise eighths:1 in C at 1075.003 from 0: Eighths
-any key · right hand · 2/4 · 80 quarter notes a minute · try at 80
-70.51 playing, exercise 7, row 7 · count 6 · share 1000 · 0 of 0 · says Free tempo: now at 60
-71.26 playing, exercise 7, row 7 · count 5 · share 1000 · 0 of 0 · says Free tempo: now at 60
-72.01 playing, exercise 7, row 7 · count 4 · share 1000 · 0 of 0 · says Free tempo: now at 60
-72.76 playing, exercise 7, row 7 · count 3 · share 1000 · 0 of 0 · says Free tempo: now at 60
-73.51 playing, exercise 7, row 7 · count 2 · share 1000 · 0 of 0 · says Free tempo: now at 60
-74.26 playing, exercise 7, row 7 · count 1 · share 1000 · 0 of 0 · says Free tempo: now at 60
-    log 1075.008 hit 71 0 ms at 0 staff 0, green, 70 ms allowed
-75.01 playing, exercise 7, row 7 · share 1000 · 0 of 0 · says Free tempo: now at 60
-    log 1075.380 released 71 after 369 of 375 ms, 75 asked at 0
-    log 1075.380 hit 71 0 ms at 240 staff 0, green, 70 ms allowed
-    log 1075.708 released 71 after 325 of 375 ms, 75 asked at 240
-    log 1075.756 hit 71 0 ms at 480 staff 0, green, 70 ms allowed
-    log 1076.080 released 71 after 325 of 375 ms, 75 asked at 480
-    log 1076.132 hit 71 0 ms at 720 staff 0, green, 70 ms allowed
-    log 1076.456 released 71 after 325 of 375 ms, 75 asked at 720
-    log 1076.508 hit 71 0 ms at 960 staff 0, green, 70 ms allowed
-    log 1076.832 released 71 after 325 of 375 ms, 75 asked at 960
-    log 1076.880 hit 71 0 ms at 1200 staff 0, green, 70 ms allowed
-    log 1077.208 released 71 after 325 of 375 ms, 75 asked at 1200
-    log 1077.256 hit 71 0 ms at 1440 staff 0, green, 70 ms allowed
-    log 1077.956 released 71 after 700 of 750 ms, 350 asked at 1440
-    log 1078.008 hit 71 0 ms at 1920 staff 0, green, 70 ms allowed
-    log 1078.332 released 71 after 325 of 375 ms, 75 asked at 1920
-    log 1078.380 hit 71 0 ms at 2160 staff 0, green, 70 ms allowed
-    log 1078.708 released 71 after 325 of 375 ms, 75 asked at 2160
-    log 1078.756 hit 71 0 ms at 2400 staff 0, green, 70 ms allowed
-    log 1079.132 released 71 after 369 of 375 ms, 75 asked at 2400
-    log 1079.132 hit 71 0 ms at 2640 staff 0, green, 70 ms allowed
-    log 1079.456 released 71 after 325 of 375 ms, 75 asked at 2640
-    log 1079.508 hit 71 0 ms at 2880 staff 0, green, 70 ms allowed
-    log 1079.832 released 71 after 325 of 375 ms, 75 asked at 2880
-    log 1079.880 hit 71 0 ms at 3120 staff 0, green, 70 ms allowed
-    log 1080.208 released 71 after 325 of 375 ms, 75 asked at 3120
-    log 1080.256 hit 71 0 ms at 3360 staff 0, green, 70 ms allowed
-    log 1081.008 judged eighths:1: 14 green, 0 yellow, 0 red of 14, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
-    log 1081.008 exercise eighths:1 in C right 1.0 staves [1.0, 1.0] tempo 80
-    log 1081.008 push rhythm/eighths:1 clean: clean at 80, now 100
-    log 1081.008 report Eighths: 100% right · on the beat on average · ± 0 ms · clean at 80, now 100
-    log 1081.008 exercise eighths:1 in C at 1085.203 from 0: Eighths
-any key · right hand · 2/4 · 100 quarter notes a minute · faster until the first mistake
-    log 1081.008 line 9 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1081.008 7 beats counted before eighths:1, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
-    log 1081.008 released 71 after 750 of 750 ms, 431 asked at 3360
-81.01 playing, exercise 8, row 8 · share 1000 · 0 of 0 · says Eighths: 100% right · on the beat on average · ± 0 ms · clean at 80, now 100
-81.01 playing, exercise 8, row 8 · count 7 · share 1000 · 0 of 0 · says Eighths: 100% right · on the beat on average · ± 0 ms · clean at 80, now 100
-81.61 playing, exercise 8, row 8 · count 6 · share 1000 · 0 of 0 · says Eighths: 100% right · on the beat on average · ± 0 ms · clean at 80, now 100
-82.21 playing, exercise 8, row 8 · count 5 · share 1000 · 0 of 0 · says Eighths: 100% right · on the beat on average · ± 0 ms · clean at 80, now 100
-82.81 playing, exercise 8, row 8 · count 4 · share 1000 · 0 of 0 · says Eighths: 100% right · on the beat on average · ± 0 ms · clean at 80, now 100
-83.41 playing, exercise 8, row 8 · count 3 · share 1000 · 0 of 0 · says Eighths: 100% right · on the beat on average · ± 0 ms · clean at 80, now 100
-84.01 playing, exercise 8, row 8 · count 2 · share 1000 · 0 of 0 · says Eighths: 100% right · on the beat on average · ± 0 ms · clean at 80, now 100
-84.61 playing, exercise 8, row 8 · count 1 · share 1000 · 0 of 0 · says Eighths: 100% right · on the beat on average · ± 0 ms · clean at 80, now 100
-    log 1085.208 hit 71 0 ms at 0 staff 0, green, 70 ms allowed
-85.21 playing, exercise 8, row 8 · share 1000 · 0 of 0 · says Eighths: 100% right · on the beat on average · ± 0 ms · clean at 80, now 100
-    log 1085.456 released 71 after 250 of 299 ms, 60 asked at 0
-    log 1085.508 hit 71 0 ms at 240 staff 0, green, 70 ms allowed
-    log 1085.756 released 71 after 250 of 299 ms, 60 asked at 240
-    log 1085.808 hit 71 0 ms at 480 staff 0, green, 70 ms allowed
-    log 1086.056 released 71 after 250 of 300 ms, 60 asked at 480
-    log 1086.108 hit 71 0 ms at 720 staff 0, green, 70 ms allowed
-    log 1086.356 released 71 after 250 of 299 ms, 60 asked at 720
-    log 1086.408 hit 71 0 ms at 960 staff 0, green, 70 ms allowed
-    log 1086.656 released 71 after 250 of 299 ms, 60 asked at 960
-    log 1086.708 hit 71 0 ms at 1200 staff 0, green, 70 ms allowed
-    log 1086.956 released 71 after 250 of 299 ms, 60 asked at 1200
-    log 1087.008 hit 71 0 ms at 1440 staff 0, green, 70 ms allowed
-    log 1087.556 released 71 after 550 of 600 ms, 199 asked at 1440
-    log 1087.608 hit 71 0 ms at 1920 staff 0, green, 70 ms allowed
-    log 1087.856 released 71 after 250 of 299 ms, 60 asked at 1920
-    log 1087.908 hit 71 0 ms at 2160 staff 0, green, 70 ms allowed
-    log 1088.156 released 71 after 250 of 299 ms, 60 asked at 2160
-    log 1088.208 hit 71 0 ms at 2400 staff 0, green, 70 ms allowed
-    log 1088.456 released 71 after 250 of 299 ms, 60 asked at 2400
-    log 1088.508 hit 71 0 ms at 2640 staff 0, green, 70 ms allowed
-    log 1088.756 released 71 after 250 of 299 ms, 60 asked at 2640
-    log 1088.808 hit 71 0 ms at 2880 staff 0, green, 70 ms allowed
-    log 1089.056 released 71 after 250 of 300 ms, 60 asked at 2880
-    log 1089.108 hit 71 0 ms at 3120 staff 0, green, 70 ms allowed
-    log 1089.356 released 71 after 250 of 299 ms, 60 asked at 3120
-    log 1089.408 hit 71 0 ms at 3360 staff 0, green, 70 ms allowed
-    log 1090.008 judged eighths:1: 14 green, 0 yellow, 0 red of 14, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
-    log 1090.008 exercise eighths:1 in C right 1.0 staves [1.0, 1.0] tempo 100
-    log 1090.008 push rhythm/eighths:1 clean: clean at 100, now 120, faster than ever
-    log 1090.008 report Eighths: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-    log 1090.008 exercise eighths:1 in C at 1094.003 from 0: Eighths
-any key · right hand · 2/4 · 120 quarter notes a minute · faster until the first mistake
-    log 1090.008 line 10 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1090.008 8 beats counted before eighths:1, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
-    log 1090.008 released 71 after 599 of 599 ms, 345 asked at 3360
-90.01 playing, exercise 9, row 9 · count 8 · share 1000 · 0 of 0 · says Eighths: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-90.51 playing, exercise 9, row 9 · count 7 · share 1000 · 0 of 0 · says Eighths: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-91.01 playing, exercise 9, row 9 · count 6 · share 1000 · 0 of 0 · says Eighths: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-91.51 playing, exercise 9, row 9 · count 5 · share 1000 · 0 of 0 · says Eighths: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-92.01 playing, exercise 9, row 9 · count 4 · share 1000 · 0 of 0 · says Eighths: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-92.51 playing, exercise 9, row 9 · count 3 · share 1000 · 0 of 0 · says Eighths: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-93.01 playing, exercise 9, row 9 · count 2 · share 1000 · 0 of 0 · says Eighths: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-93.51 playing, exercise 9, row 9 · count 1 · share 1000 · 0 of 0 · says Eighths: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-    log 1094.008 hit 71 0 ms at 0 staff 0, green, 70 ms allowed
-94.01 playing, exercise 9, row 9 · share 1000 · 0 of 0 · says Eighths: 100% right · on the beat on average · ± 0 ms · clean at 100, now 120, faster than ever
-    log 1094.208 released 71 after 200 of 250 ms, 50 asked at 0
-    log 1094.256 hit 71 0 ms at 240 staff 0, green, 70 ms allowed
-    log 1094.456 released 71 after 200 of 250 ms, 50 asked at 240
-    log 1094.508 hit 71 0 ms at 480 staff 0, green, 70 ms allowed
-    log 1094.708 released 71 after 200 of 250 ms, 50 asked at 480
-    log 1094.756 hit 71 0 ms at 720 staff 0, green, 70 ms allowed
-    log 1094.956 released 71 after 200 of 250 ms, 50 asked at 720
-    log 1095.008 hit 71 0 ms at 960 staff 0, green, 70 ms allowed
-    log 1095.208 released 71 after 200 of 250 ms, 50 asked at 960
-    log 1095.256 hit 71 0 ms at 1200 staff 0, green, 70 ms allowed
-    log 1095.456 released 71 after 200 of 250 ms, 50 asked at 1200
-    log 1095.508 hit 71 0 ms at 1440 staff 0, green, 70 ms allowed
-    log 1095.956 released 71 after 450 of 500 ms, 100 asked at 1440
-    log 1096.008 hit 71 0 ms at 1920 staff 0, green, 70 ms allowed
-    log 1096.208 released 71 after 200 of 250 ms, 50 asked at 1920
-    log 1096.256 hit 71 0 ms at 2160 staff 0, green, 70 ms allowed
-    log 1096.456 released 71 after 200 of 250 ms, 50 asked at 2160
-    log 1096.508 hit 71 0 ms at 2400 staff 0, green, 70 ms allowed
-    log 1096.708 released 71 after 200 of 250 ms, 50 asked at 2400
-    log 1096.756 hit 71 0 ms at 2640 staff 0, green, 70 ms allowed
-    log 1096.956 released 71 after 200 of 250 ms, 50 asked at 2640
-    log 1097.008 hit 71 0 ms at 2880 staff 0, green, 70 ms allowed
-    log 1097.208 released 71 after 200 of 250 ms, 50 asked at 2880
-    log 1097.256 hit 71 0 ms at 3120 staff 0, green, 70 ms allowed
-    log 1097.456 released 71 after 200 of 250 ms, 50 asked at 3120
-    log 1097.508 hit 71 0 ms at 3360 staff 0, green, 70 ms allowed
-    log 1098.008 judged eighths:1: 14 green, 0 yellow, 0 red of 14, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
-    log 1098.008 exercise eighths:1 in C right 1.0 staves [1.0, 1.0] tempo 120
-    log 1098.008 push rhythm/eighths:1 clean: clean at 120, fast enough: rests until tomorrow, faster than ever; put away
-    log 1098.008 report Eighths: 100% right · on the beat on average · ± 0 ms · clean at 120, fast enough: rests until tomorrow, faster than ever
-    log 1098.008 put away rhythm/eighths:1: 120 of 120; on its way, 1 turns, 1 days at its goal, the last tempos [], again in 1 days
-    log 1098.008 next Quarters and halves, on simple notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:2
-    log 1098.008 climb quarters:5 key 0, free(1, of: 1) of 120; clean before: never, mistake before: none, clean today: [], 0 s today
-    log 1098.008 line 12 ready, late: the one before was over; 1 exercises stood there, 0 s to play
-    log 1098.008 0 beats counted before quarters:5, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
-    log 1098.008 practice round quarters:5 in C at 0.0 from 0: Quarters and halves, beat in the other hand
-C · 2/4 · Free tempo, round 1 of 1
-    log 1098.008 hit 48 at 0 staff 1, no beat
-    log 1098.008 hit 72 at 0 staff 0, no beat
-    log 1098.008 released 71 after 500 of 500 ms, 287 asked at 3360
-98.01 what to do, number 5: Rhythm: Quarters and halves | One hand plays the rhythm, the other the beat, with the written notes. No beat: play it as often as you like, then press Done.
+    log 1070.004 paused; next quarters:1 at 5280, from 5280
+    log 1070.004 by hand: quarters:1 at 108
+    log 1070.004 exercise quarters:1 in C at 1074.948 from 0: Quarters and halves
+any key · left hand · on beat 1 · 4/4 · 108 quarter notes a minute · faster until the first mistake
+70.51 playing, exercise 3, row 3 · count 8 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 68, now 88, faster than ever
+71.06 playing, exercise 3, row 3 · count 7 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 68, now 88, faster than ever
+71.62 playing, exercise 3, row 3 · count 6 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 68, now 88, faster than ever
+72.17 playing, exercise 3, row 3 · count 5 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 68, now 88, faster than ever
+72.73 playing, exercise 3, row 3 · count 4 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 68, now 88, faster than ever
+73.28 playing, exercise 3, row 3 · count 3 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 68, now 88, faster than ever
+73.84 playing, exercise 3, row 3 · count 2 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 68, now 88, faster than ever
+74.40 playing, exercise 3, row 3 · count 1 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 68, now 88, faster than ever
+    log 1074.952 hit 50 0 ms at 0 staff 1, green, 70 ms allowed
+74.95 playing, exercise 3, row 3 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 68, now 88, faster than ever
+    log 1076.012 released 50 after 1061 of 1111 ms, 638 asked at 0
+    log 1076.060 hit 50 0 ms at 960 staff 1, green, 70 ms allowed
+    log 1076.568 released 50 after 505 of 555 ms, 111 asked at 960
+    log 1076.616 hit 50 0 ms at 1440 staff 1, green, 70 ms allowed
+    log 1077.124 released 50 after 505 of 555 ms, 111 asked at 1440
+    log 1077.172 hit 50 0 ms at 1920 staff 1, green, 70 ms allowed
+    log 1078.232 released 50 after 1061 of 1111 ms, 638 asked at 1920
+    log 1078.284 hit 50 0 ms at 2880 staff 1, green, 70 ms allowed
+    log 1078.788 released 50 after 505 of 555 ms, 111 asked at 2880
+    log 1078.840 hit 50 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1079.344 released 50 after 505 of 555 ms, 111 asked at 3360
+    log 1079.396 hit 50 0 ms at 3840 staff 1, green, 70 ms allowed
+    log 1080.456 released 50 after 1061 of 1111 ms, 638 asked at 3840
+    log 1080.508 hit 50 0 ms at 4800 staff 1, green, 70 ms allowed
+    log 1081.012 released 50 after 505 of 555 ms, 111 asked at 4800
+    log 1081.060 hit 50 0 ms at 5280 staff 1, green, 70 ms allowed
+    log 1081.568 released 50 after 505 of 555 ms, 111 asked at 5280
+    log 1081.616 hit 50 0 ms at 5760 staff 1, green, 70 ms allowed
+    log 1082.680 released 50 after 1061 of 1111 ms, 638 asked at 5760
+    log 1082.728 hit 50 0 ms at 6720 staff 1, green, 70 ms allowed
+    log 1083.232 released 50 after 505 of 555 ms, 111 asked at 6720
+    log 1083.284 hit 50 0 ms at 7200 staff 1, green, 70 ms allowed
+    log 1083.840 judged quarters:1: 12 green, 0 yellow, 0 red of 12, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+    log 1083.840 exercise quarters:1 in C right 1.0 staves [1.0, 1.0] tempo 108
+    log 1083.840 push rhythm/quarters:1 clean: clean at 108, now 120, faster than ever
+    log 1083.840 report Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 108, now 120, faster than ever
+    log 1083.840 exercise quarters:1 in C at 1087.837 from 0: Quarters and halves
+any key · left hand · on beat 1 · 4/4 · 120 quarter notes a minute · faster until the first mistake
+    log 1083.840 line 5 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1083.840 8 beats counted before quarters:1, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1083.840 released 50 after 555 of 555 ms, 111 asked at 7200
+83.84 playing, exercise 4, row 4 · count 8 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 108, now 120, faster than ever
+84.34 playing, exercise 4, row 4 · count 7 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 108, now 120, faster than ever
+84.84 playing, exercise 4, row 4 · count 6 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 108, now 120, faster than ever
+85.34 playing, exercise 4, row 4 · count 5 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 108, now 120, faster than ever
+85.84 playing, exercise 4, row 4 · count 4 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 108, now 120, faster than ever
+86.34 playing, exercise 4, row 4 · count 3 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 108, now 120, faster than ever
+86.84 playing, exercise 4, row 4 · count 2 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 108, now 120, faster than ever
+87.34 playing, exercise 4, row 4 · count 1 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 108, now 120, faster than ever
+    log 1087.840 hit 50 0 ms at 0 staff 1, green, 70 ms allowed
+87.84 playing, exercise 4, row 4 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 108, now 120, faster than ever
+    log 1088.788 released 50 after 950 of 1000 ms, 575 asked at 0
+    log 1088.840 hit 50 0 ms at 960 staff 1, green, 70 ms allowed
+    log 1089.288 released 50 after 450 of 500 ms, 100 asked at 960
+    log 1089.340 hit 50 0 ms at 1440 staff 1, green, 70 ms allowed
+    log 1089.788 released 50 after 450 of 500 ms, 100 asked at 1440
+    log 1089.840 hit 50 0 ms at 1920 staff 1, green, 70 ms allowed
+    log 1090.840 released 50 after 994 of 1000 ms, 575 asked at 1920
+    log 1090.840 hit 50 0 ms at 2880 staff 1, green, 70 ms allowed
+    log 1091.288 released 50 after 450 of 500 ms, 100 asked at 2880
+    log 1091.340 hit 50 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1091.788 released 50 after 450 of 500 ms, 100 asked at 3360
+    log 1091.840 hit 50 0 ms at 3840 staff 1, green, 70 ms allowed
+    log 1092.788 released 50 after 950 of 1000 ms, 575 asked at 3840
+    log 1092.840 hit 50 0 ms at 4800 staff 1, green, 70 ms allowed
+    log 1093.288 released 50 after 450 of 500 ms, 100 asked at 4800
+    log 1093.340 hit 50 0 ms at 5280 staff 1, green, 70 ms allowed
+    log 1093.788 released 50 after 450 of 500 ms, 100 asked at 5280
+    log 1093.840 hit 50 0 ms at 5760 staff 1, green, 70 ms allowed
+    log 1094.788 released 50 after 950 of 1000 ms, 575 asked at 5760
+    log 1094.840 hit 50 0 ms at 6720 staff 1, green, 70 ms allowed
+    log 1095.340 released 50 after 494 of 500 ms, 100 asked at 6720
+    log 1095.340 hit 50 0 ms at 7200 staff 1, green, 70 ms allowed
+    log 1095.840 judged quarters:1: 12 green, 0 yellow, 0 red of 12, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+    log 1095.840 exercise quarters:1 in C right 1.0 staves [1.0, 1.0] tempo 120
+    log 1095.840 push rhythm/quarters:1 clean: clean at 120, fast enough for today, faster than ever; put away
+    log 1095.840 report Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 120, fast enough for today, faster than ever
+    log 1095.840 put away rhythm/quarters:1: 120 of 120, step 1 of 4 learned; on its way, 1 turns, 1 days at its goal, the last tempos [], again in 1 days
+    log 1095.840 next Quarters and halves, beat in the other hand: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:1
+    log 1095.840 next Quarters and halves, on simple notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:2
+    log 1095.840 next Quarters and halves, beat in the other hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:5
+    log 1095.840 next Quarters and halves, on simple notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:2
+    log 1095.840 next Quarters and halves, beat in the other hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:5
+    log 1095.840 next Quarters and halves, on simple notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:2
+    log 1095.840 next Quarters and halves, beat in the other hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:5
+    log 1095.840 next Quarters and halves, on simple notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:2
+    log 1095.840 next Quarters and halves, beat in the other hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:5
+    log 1095.840 next Quarters and halves, on simple notes: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:2
+    log 1095.840 next Quarters and halves, beat in the other hand: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was quarters:5
+    log 1095.840 climb eighths:1 key 0, free(1, of: 1) of 120; clean before: never, mistake before: none, clean today: [], 0 s today
+    log 1095.840 line 7 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1095.840 0 beats counted before eighths:1, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1095.840 practice round eighths:1 in C at 0.0 from 0: Eighths
+any key · left hand · on beat 1 · 4/4 · Free tempo, round 1 of 1
+    log 1095.840 released 50 after 502 of 500 ms, 100 asked at 7200
+    log 1095.840 hit 50 at 0 staff 1, no beat
+95.84 what to do, number 3: Rhythm: Eighths | Play the written rhythm with one hand, on any key. No beat: play it as often as you like, then press Done.
   Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
-  On the page: The upper staff is for the right hand, the lower one for the left. The keys count, too.
-  In which order: What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
-98.01 playing, exercise 10, row 10 · asks whether it is done · share 1000 · 0 of 0 · says Eighths: 100% right · on the beat on average · ± 0 ms · clean at 120, fast enough: rests until tomorrow, faster than ever
-    log 1098.312 hit 72 at 480 staff 0, no beat
-    log 1098.616 hit 48 at 960 staff 1, no beat
-    log 1098.616 hit 72 at 960 staff 0, no beat
-    log 1098.920 hit 72 at 1440 staff 0, no beat
-    log 1099.224 hit 48 at 1920 staff 1, no beat
-    log 1099.224 hit 72 at 1920 staff 0, no beat
-    log 1099.528 hit 72 at 2400 staff 0, no beat
-    log 1099.832 hit 48 at 2880 staff 1, no beat
-    log 1099.832 hit 72 at 2880 staff 0, no beat
-    log 1100.004 rhythm stops after 10 exercises
-100.00 stopped, exercise 10, row 10 · share 1000 · 0 of 0 · says Eighths: 100% right · on the beat on average · ± 0 ms · clean at 120, fast enough: rests until tomorrow, faster than ever
-100.00 exercise 0: quarters:1, C, 60 a minute, 3840 long, Quarters and halves
-any key · left hand · 2/4 · Free tempo, round 1 of 1, all by the player, hand 1, in free tempo
-  notes 0+960:0 0+960:50l 960+960:0 960+480:50l 1440+480:50l 1920+960:0 1920+960:50l 2880+960:0 2880+240:50l 3120+240:50l 3360+480:50l
-  marks -----------, 0.0 of 0
+  On the page: The upper staff is for the right hand, the lower one for the left. You can play any key: from C4 up it counts as the right hand.
+  What it is: Two equal notes in the time of a quarter.
+  In which order: What comes most often in the piano pieces that the app has comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
+95.84 playing, exercise 5, row 5 · asks whether it is done · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 120, fast enough for today, faster than ever
+    log 1096.144 hit 50 at 240 staff 1, no beat
+    log 1096.448 hit 50 at 480 staff 1, no beat
+    log 1096.752 hit 50 at 960 staff 1, no beat
+    log 1097.056 hit 50 at 1440 staff 1, no beat
+    log 1097.360 hit 50 at 1920 staff 1, no beat
+    log 1097.664 hit 50 at 2160 staff 1, no beat
+    log 1097.968 hit 50 at 2400 staff 1, no beat
+    log 1098.272 hit 50 at 2880 staff 1, no beat
+    log 1098.576 hit 50 at 3360 staff 1, no beat
+    log 1098.880 hit 50 at 3840 staff 1, no beat
+    log 1099.184 hit 50 at 4080 staff 1, no beat
+    log 1099.488 hit 50 at 4320 staff 1, no beat
+    log 1099.792 hit 50 at 4800 staff 1, no beat
+    log 1100.004 rhythm stops after 5 exercises
+100.00 stopped, exercise 5, row 5 · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms · clean at 120, fast enough for today, faster than ever
+100.00 exercise 0: quarters:1, C, 60 a minute, 7680 long, Quarters and halves
+any key · left hand · on beat 1 · 4/4 · Free tempo, round 1 of 1, all by the player, hand 1, in free tempo
+  notes 0+1920:0 0+960:50l 960+480:50l 1440+480:50l 1920+1920:0 1920+960:50l 2880+480:50l 3360+480:50l 3840+1920:0 3840+960:50l 4800+480:50l 5280+480:50l 5760+1920:0 5760+960:50l 6720+480:50l 7200+480:50l
+  marks ----------------, 0.0 of 0
   signs 
 
   wrong keys 
-  7 green, 0 yellow, 0 red of 7, 0 other keys; no beat; clean
-100.00 exercise 1: quarters:1, C, 60 a minute, 3840 long, Quarters and halves
-any key · left hand · 2/4 · 60 quarter notes a minute · try at 60, all by the player, hand 1
-  notes 0+960:0 0+960:50l 960+960:0 960+480:50l 1440+480:50l 1920+960:0 1920+960:50l 2880+960:0 2880+240:50l 3120+240:50l 3360+480:50l
-  marks -g-gg-g-ggg, 7.0 of 7
+  12 green, 0 yellow, 0 red of 12, 0 other keys; no beat; clean
+100.00 exercise 1: quarters:1, C, 60 a minute, 7680 long, Quarters and halves
+any key · left hand · on beat 1 · 4/4 · 60 quarter notes a minute · try at 60, all by the player, hand 1
+  notes 0+1920:0 0+960:50l 960+480:50l 1440+480:50l 1920+1920:0 1920+960:50l 2880+480:50l 3360+480:50l 3840+1920:0 3840+960:50l 4800+480:50l 5280+480:50l 5760+1920:0 5760+960:50l 6720+480:50l 7200+480:50l
+  marks -ggg-ggg-ggg-ggg, 12.0 of 12
   signs 
 
   wrong keys 
-  7 green, 0 yellow, 0 red of 7, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
-100.00 exercise 2: quarters:1, C, 80 a minute, 3840 long, Quarters and halves
-any key · left hand · 2/4 · 80 quarter notes a minute · faster until the first mistake, all by the player, hand 1
-  notes 0+960:0 0+960:50l 960+960:0 960+480:50l 1440+480:50l 1920+960:0 1920+960:50l 2880+960:0 2880+240:50l 3120+240:50l 3360+480:50l
-  marks -g-gg-g-ggg, 7.0 of 7
+  12 green, 0 yellow, 0 red of 12, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+100.00 exercise 2: quarters:1, C, 68 a minute, 7680 long, Quarters and halves
+any key · left hand · on beat 1 · 4/4 · 68 quarter notes a minute · faster until the first mistake, all by the player, hand 1
+  notes 0+1920:0 0+960:50l 960+480:50l 1440+480:50l 1920+1920:0 1920+960:50l 2880+480:50l 3360+480:50l 3840+1920:0 3840+960:50l 4800+480:50l 5280+480:50l 5760+1920:0 5760+960:50l 6720+480:50l 7200+480:50l
+  marks -ggg-ggg-ggg-ggg, 12.0 of 12
   signs 
 
   wrong keys 
-  7 green, 0 yellow, 0 red of 7, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
-100.00 exercise 3: quarters:1, C, 100 a minute, 3840 long, Quarters and halves
-any key · left hand · 2/4 · 100 quarter notes a minute · faster until the first mistake, all by the player, hand 1
-  notes 0+960:0 0+960:50l 960+960:0 960+480:50l 1440+480:50l 1920+960:0 1920+960:50l 2880+960:0 2880+240:50l 3120+240:50l 3360+480:50l
-  marks -g-gg-g-ggg, 7.0 of 7
+  12 green, 0 yellow, 0 red of 12, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+100.00 exercise 3: quarters:1, C, 108 a minute, 7680 long, Quarters and halves
+any key · left hand · on beat 1 · 4/4 · 108 quarter notes a minute · faster until the first mistake, all by the player, hand 1
+  notes 0+1920:0 0+960:50l 960+480:50l 1440+480:50l 1920+1920:0 1920+960:50l 2880+480:50l 3360+480:50l 3840+1920:0 3840+960:50l 4800+480:50l 5280+480:50l 5760+1920:0 5760+960:50l 6720+480:50l 7200+480:50l
+  marks -ggg-ggg-ggg-ggg, 12.0 of 12
   signs 
 
   wrong keys 
-  7 green, 0 yellow, 0 red of 7, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
-100.00 exercise 4: quarters:1, C, 108 a minute, 3840 long, Quarters and halves
-any key · left hand · 2/4 · 108 quarter notes a minute · faster until the first mistake, all by the player, hand 1
-  notes 0+960:0 0+960:50l 960+960:0 960+480:50l 1440+480:50l 1920+960:0 1920+960:50l 2880+960:0 2880+240:50l 3120+240:50l 3360+480:50l
-  marks -g-gg-g-ggg, 7.0 of 7
+  12 green, 0 yellow, 0 red of 12, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+100.00 exercise 4: quarters:1, C, 120 a minute, 7680 long, Quarters and halves
+any key · left hand · on beat 1 · 4/4 · 120 quarter notes a minute · faster until the first mistake, all by the player, hand 1
+  notes 0+1920:0 0+960:50l 960+480:50l 1440+480:50l 1920+1920:0 1920+960:50l 2880+480:50l 3360+480:50l 3840+1920:0 3840+960:50l 4800+480:50l 5280+480:50l 5760+1920:0 5760+960:50l 6720+480:50l 7200+480:50l
+  marks -ggg-ggg-ggg-ggg, 12.0 of 12
   signs 
 
   wrong keys 
-  7 green, 0 yellow, 0 red of 7, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
-100.00 exercise 5: quarters:1, C, 120 a minute, 3840 long, Quarters and halves
-any key · left hand · 2/4 · 120 quarter notes a minute · faster until the first mistake, all by the player, hand 1
-  notes 0+960:0 0+960:50l 960+960:0 960+480:50l 1440+480:50l 1920+960:0 1920+960:50l 2880+960:0 2880+240:50l 3120+240:50l 3360+480:50l
-  marks -g-gg-g-ggg, 7.0 of 7
+  12 green, 0 yellow, 0 red of 12, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+100.00 exercise 5: eighths:1, C, 60 a minute, 7680 long, Eighths
+any key · left hand · on beat 1 · 4/4 · Free tempo, round 1 of 1, all by the player, hand 1, in free tempo
+  notes 0+1920:0 0+240:50l 240+240:50l 480+480:50l 960+480:50l 1440+480:50l 1920+1920:0 1920+240:50l 2160+240:50l 2400+480:50l 2880+480:50l 3360+480:50l 3840+1920:0 3840+240:50l 4080+240:50l 4320+480:50l 4800+480:50l 5280+480:50l 5760+1920:0 5760+240:50l 6000+240:50l 6240+480:50l 6720+480:50l 7200+480:50l
+  marks ------------------------, 0.0 of 0
   signs 
 
   wrong keys 
-  7 green, 0 yellow, 0 red of 7, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
-100.00 exercise 6: eighths:1, C, 60 a minute, 3840 long, Eighths
-any key · right hand · 2/4 · Free tempo, round 1 of 1, all by the player, hand 0, in free tempo
-  notes 0+240:71 240+240:71 480+240:71 720+240:71 0+960:0l 960+240:71 1200+240:71 1440+480:71 960+960:0l 1920+240:71 2160+240:71 2400+240:71 2640+240:71 1920+960:0l 2880+240:71 3120+240:71 3360+480:71 2880+960:0l
-  marks ------------------, 0.0 of 0
-  signs 
-
-  wrong keys 
-  14 green, 0 yellow, 0 red of 14, 0 other keys; no beat; clean
-100.00 exercise 7: eighths:1, C, 80 a minute, 3840 long, Eighths
-any key · right hand · 2/4 · 80 quarter notes a minute · try at 80, all by the player, hand 0
-  notes 0+240:71 240+240:71 480+240:71 720+240:71 0+960:0l 960+240:71 1200+240:71 1440+480:71 960+960:0l 1920+240:71 2160+240:71 2400+240:71 2640+240:71 1920+960:0l 2880+240:71 3120+240:71 3360+480:71 2880+960:0l
-  marks gggg-ggg-gggg-ggg-, 14.0 of 14
-  signs 
-
-  wrong keys 
-  14 green, 0 yellow, 0 red of 14, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
-100.00 exercise 8: eighths:1, C, 100 a minute, 3840 long, Eighths
-any key · right hand · 2/4 · 100 quarter notes a minute · faster until the first mistake, all by the player, hand 0
-  notes 0+240:71 240+240:71 480+240:71 720+240:71 0+960:0l 960+240:71 1200+240:71 1440+480:71 960+960:0l 1920+240:71 2160+240:71 2400+240:71 2640+240:71 1920+960:0l 2880+240:71 3120+240:71 3360+480:71 2880+960:0l
-  marks gggg-ggg-gggg-ggg-, 14.0 of 14
-  signs 
-
-  wrong keys 
-  14 green, 0 yellow, 0 red of 14, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
-100.00 exercise 9: eighths:1, C, 120 a minute, 3840 long, Eighths
-any key · right hand · 2/4 · 120 quarter notes a minute · faster until the first mistake, all by the player, hand 0
-  notes 0+240:71 240+240:71 480+240:71 720+240:71 0+960:0l 960+240:71 1200+240:71 1440+480:71 960+960:0l 1920+240:71 2160+240:71 2400+240:71 2640+240:71 1920+960:0l 2880+240:71 3120+240:71 3360+480:71 2880+960:0l
-  marks gggg-ggg-gggg-ggg-, 14.0 of 14
-  signs 
-
-  wrong keys 
-  14 green, 0 yellow, 0 red of 14, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
-100.00 exercise 10: quarters:5, C, 60 a minute, 3840 long, Quarters and halves, beat in the other hand
-C · 2/4 · Free tempo, round 1 of 1, all by the player, hand both, in free tempo
-  notes 0+480:72 480+480:72 0+960:48l 960+480:72 1440+480:72 960+960:48l 1920+480:72 2400+480:72 1920+960:48l 2880+480:72 3360+480:72 2880+960:48l
-  marks gggggggggg-g, 0.0 of 0
-  signs 
-
-  wrong keys 
-  11 green, 0 yellow, 0 red of 12, 0 other keys; no beat; not to its end
+  14 green, 0 yellow, 0 red of 20, 0 other keys; no beat; not to its end
 100.00 the app played 
-100.00 beats 2.40! 3.40 4.40! 5.40 6.40! 7.40 8.40! 9.40 10.40! 11.40 12.40! 13.40 14.40! 15.15 15.90! 16.65 17.40! 18.15 18.90! 19.65 20.40! 21.15 21.90! 22.65 23.40! 24.15 24.90! 25.50! 26.10 26.70! 27.30 27.90! 28.50 29.10! 29.70 30.30! 30.90 31.50! 32.10 32.70! 33.30 33.90! 34.40 34.90! 35.40 35.90! 36.40 36.90! 37.40 37.90! 38.40 38.90! 39.40 39.90! 40.40 40.50! 41.06 41.62! 42.17 42.73! 43.28 43.84! 44.39 44.95! 45.50 46.06! 46.62 47.17! 47.73 48.28! 48.84 49.39! 49.89 50.39! 50.89 51.39! 51.89 52.39! 52.89 53.39! 53.89 54.39! 54.89 55.39! 55.89 56.39! 56.89 61.95! 62.95 63.95! 64.95 65.95! 66.95 67.95! 68.95 69.95! 70.50! 71.25 72.00! 72.75 73.50! 74.25 75.00! 75.75 76.50! 77.25 78.00! 78.75 79.50! 80.25 81.00! 81.60! 82.20 82.80! 83.40 84.00! 84.60 85.20! 85.80 86.40! 87.00 87.60! 88.20 88.80! 89.40 90.00! 90.50 91.00! 91.50 92.00! 92.50 93.00! 93.50 94.00! 94.50 95.00! 95.50 96.00! 96.50 97.00! 97.50
+100.00 beats 3.90! 4.90 5.90 6.90 7.90! 8.90 9.90 10.90 11.90! 12.90 13.90 14.90 15.90! 16.90 17.90 18.90 19.90! 20.90 21.90 22.90 23.90! 24.65 25.40! 26.15 26.90 27.65 28.40! 29.15 29.90 30.65 31.40! 32.15 32.90 33.65 34.40! 35.15 35.90 36.65 37.40! 38.15 38.90 39.65 40.40! 40.50 41.39! 42.27 43.15 44.03 44.92! 45.80 46.68 47.56 48.45! 49.33 50.21 51.09 51.97! 52.86 53.74 54.62 55.50! 56.39 57.27 58.15 59.03! 59.72 60.40! 61.08 61.76 62.44 63.12! 63.81 64.49 65.17 65.85! 66.53 67.22 67.90 68.58! 69.26 69.94 70.50! 71.06 71.62 72.17 72.73! 73.28 73.84 74.39 74.95! 75.50 76.06 76.62 77.17! 77.73 78.28 78.84 79.39! 79.95 80.50 81.06 81.62! 82.17 82.73 83.28 83.84! 84.34 84.84 85.34 85.84! 86.34 86.84 87.34 87.84! 88.34 88.84 89.34 89.84! 90.34 90.84 91.34 91.84! 92.34 92.84 93.34 93.84! 94.34 94.84 95.34
 100.00 file /course/rhythm.json
-  {"ahead":{"quarters":0},"asked":8,"began":{"quarters":309},"day":{"day":309,"done":["quarters:1","eighths:1"],"parts":{"eighths":3,"quarters":5},"tries":{"eighths:1":1,"quarters:1":1}},"items":{"eighths:1":{"due":310,"gap":0,"misses":0,"shown":true,"since":0,"stage":"learning","steps":3,"when":0},"quarters:1":{"due":310,"gap":0,"misses":0,"shown":true,"since":0,"stage":"learning","steps":3,"when":0},"quarters:2":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"quarters:5":{"due":0,"gap":0,"misses":0,"shown":false,"since":5,"stage":"learning","steps":0,"when":0}},"levels":{"eighths:1":120,"quarters:1":120},"seen":[],"times":[],"trained":{"quarters":309},"version":3}
+  {"asked":4,"day":{"day":309,"done":["quarters:1"],"parts":{"quarters":4},"tries":{"quarters:1":1}},"items":{"quarters:1":{"due":310,"gap":0,"misses":0,"shown":true,"since":0,"stage":"learning","steps":3,"when":0},"quarters:2":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"quarters:5":{"due":0,"gap":0,"misses":0,"shown":false,"since":4,"stage":"learning","steps":0,"when":0}},"levels":{"quarters:1":120},"seen":[],"times":[],"version":3}
 100.00 file /course/rhythm.json.before
   {"asked":1,"day":{"day":309,"done":[],"parts":{"quarters":1},"tries":{}},"items":{"quarters:1":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"quarters:2":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":[],"times":[],"version":3}
 100.00 file /notes/2026-11-06.jsonl
-  {"at":1793966400,"automatic":true,"beat":480,"exercise":"quarters:1","hand":1,"key":7,"kind":"practice round","notes":[[0,50,1,2,0,-1,63,1,0],[960,50,1,2,0,-1,60,1,0],[1440,50,1,2,0,-1,66,1,0],[1920,50,1,2,0,-1,66,1,0],[2880,50,1,2,0,-1,60,1,0],[3120,50,1,2,0,-1,60,1,0],[3360,50,1,2,0,-1,60,1,0]],"tempo":60,"wrong":[]}
-  {"at":1793966400,"automatic":true,"beat":480,"exercise":"quarters:1","hand":1,"key":7,"kind":"rhythm","notes":[[0,50,1,2,0,1950,61,1,0],[960,50,1,2,0,950,64,1,0],[1440,50,1,2,0,950,64,1,0],[1920,50,1,2,0,1950,61,1,0],[2880,50,1,2,0,450,67,1,0],[3120,50,1,2,0,450,67,1,0],[3360,50,1,2,0,-1,64,1,0]],"share":1,"tempo":60,"uneven":[],"wrong":[]}
-  {"at":1793966400,"automatic":true,"beat":480,"exercise":"quarters:1","hand":1,"key":7,"kind":"rhythm","notes":[[0,50,1,2,0,1450,65,1,0],[960,50,1,2,0,700,62,1,0],[1440,50,1,2,0,700,68,1,0],[1920,50,1,2,0,1450,68,1,0],[2880,50,1,2,0,325,62,1,0],[3120,50,1,2,0,325,62,1,0],[3360,50,1,2,0,-1,62,1,0]],"share":1,"tempo":80,"uneven":[],"wrong":[]}
-  {"at":1793966400,"automatic":true,"beat":480,"exercise":"quarters:1","hand":1,"key":7,"kind":"rhythm","notes":[[0,50,1,2,0,1150,63,1,0],[960,50,1,2,0,549,66,1,0],[1440,50,1,2,0,550,66,1,0],[1920,50,1,2,0,1149,63,1,0],[2880,50,1,2,0,250,60,1,0],[3120,50,1,2,0,250,60,1,0],[3360,50,1,2,0,-1,66,1,0]],"share":1,"tempo":100,"uneven":[],"wrong":[]}
-  {"at":1793966400,"automatic":true,"beat":480,"exercise":"quarters:1","hand":1,"key":7,"kind":"rhythm","notes":[[0,50,1,2,0,1061,67,1,0],[960,50,1,2,0,505,64,1,0],[1440,50,1,2,0,505,61,1,0],[1920,50,1,2,0,1106,61,1,0],[2880,50,1,2,0,227,64,1,0],[3120,50,1,2,0,227,64,1,0],[3360,50,1,2,0,-1,64,1,0]],"share":1,"tempo":108,"uneven":[],"wrong":[]}
-  {"at":1793966400,"automatic":true,"beat":480,"exercise":"quarters:1","hand":1,"key":7,"kind":"rhythm","notes":[[0,50,1,2,0,950,65,1,0],[960,50,1,2,0,450,68,1,0],[1440,50,1,2,0,450,68,1,0],[1920,50,1,2,0,950,65,1,0],[2880,50,1,2,0,200,62,1,0],[3120,50,1,2,0,200,62,1,0],[3360,50,1,2,0,-1,68,1,0]],"share":1,"tempo":120,"uneven":[],"wrong":[]}
-  {"at":1793966400,"automatic":true,"beat":480,"exercise":"eighths:1","hand":0,"key":7,"kind":"practice round","notes":[[0,71,0,2,0,-1,63,0,0],[240,71,0,2,0,-1,63,0,0],[480,71,0,2,0,-1,63,0,0],[720,71,0,2,0,-1,60,0,0],[960,71,0,2,0,-1,60,0,0],[1200,71,0,2,0,-1,60,0,0],[1440,71,0,2,0,-1,66,0,0],[1920,71,0,2,0,-1,66,0,0],[2160,71,0,2,0,-1,63,0,0],[2400,71,0,2,0,-1,63,0,0],[2640,71,0,2,0,-1,63,0,0],[2880,71,0,2,0,-1,63,0,0],[3120,71,0,2,0,-1,60,0,0],[3360,71,0,2,0,-1,60,0,0]],"tempo":60,"wrong":[]}
-  {"at":1793966400,"automatic":true,"beat":480,"even":1,"exercise":"eighths:1","hand":0,"key":7,"kind":"rhythm","notes":[[0,71,0,2,0,369,61,0,0],[240,71,0,2,0,325,67,0,0],[480,71,0,2,0,325,67,0,0],[720,71,0,2,0,325,67,0,0],[960,71,0,2,0,325,64,0,0],[1200,71,0,2,0,325,64,0,0],[1440,71,0,2,0,700,64,0,0],[1920,71,0,2,0,325,61,0,0],[2160,71,0,2,0,325,61,0,0],[2400,71,0,2,0,369,61,0,0],[2640,71,0,2,0,325,67,0,0],[2880,71,0,2,0,325,67,0,0],[3120,71,0,2,0,325,67,0,0],[3360,71,0,2,0,-1,64,0,0]],"share":1,"tempo":80,"uneven":[],"wrong":[]}
-  {"at":1793966400,"automatic":true,"beat":480,"even":1,"exercise":"eighths:1","hand":0,"key":7,"kind":"rhythm","notes":[[0,71,0,2,0,250,65,0,0],[240,71,0,2,0,250,65,0,0],[480,71,0,2,0,250,65,0,0],[720,71,0,2,0,250,62,0,0],[960,71,0,2,0,250,62,0,0],[1200,71,0,2,0,250,62,0,0],[1440,71,0,2,0,550,68,0,0],[1920,71,0,2,0,250,68,0,0],[2160,71,0,2,0,250,65,0,0],[2400,71,0,2,0,250,65,0,0],[2640,71,0,2,0,250,65,0,0],[2880,71,0,2,0,250,65,0,0],[3120,71,0,2,0,250,62,0,0],[3360,71,0,2,0,-1,62,0,0]],"share":1,"tempo":100,"uneven":[],"wrong":[]}
-  {"at":1793966400,"automatic":true,"beat":480,"even":1,"exercise":"eighths:1","hand":0,"key":7,"kind":"rhythm","notes":[[0,71,0,2,0,200,63,0,0],[240,71,0,2,0,200,60,0,0],[480,71,0,2,0,200,60,0,0],[720,71,0,2,0,200,60,0,0],[960,71,0,2,0,200,60,0,0],[1200,71,0,2,0,200,66,0,0],[1440,71,0,2,0,450,66,0,0],[1920,71,0,2,0,200,63,0,0],[2160,71,0,2,0,200,63,0,0],[2400,71,0,2,0,200,63,0,0],[2640,71,0,2,0,200,60,0,0],[2880,71,0,2,0,200,60,0,0],[3120,71,0,2,0,200,60,0,0],[3360,71,0,2,0,-1,60,0,0]],"share":1,"tempo":120,"uneven":[],"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"ends":[960,1440,1920,2880,3360,3840,4800,5280,5760,6720,7200,7680],"exercise":"quarters:1","hand":1,"key":7,"kind":"practice round","metre":[4,4,0],"notes":[[0,50,1,2,0,-1,63,1,0],[960,50,1,2,0,-1,60,1,0],[1440,50,1,2,0,-1,66,1,0],[1920,50,1,2,0,-1,66,1,0],[2880,50,1,2,0,-1,60,1,0],[3360,50,1,2,0,-1,60,1,0],[3840,50,1,2,0,-1,66,1,0],[4800,50,1,2,0,-1,63,1,0],[5280,50,1,2,0,-1,60,1,0],[5760,50,1,2,0,-1,60,1,0],[6720,50,1,2,0,-1,66,1,0],[7200,50,1,2,0,-1,63,1,0]],"tempo":60,"title":"Quarters and halves","wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"ends":[960,1440,1920,2880,3360,3840,4800,5280,5760,6720,7200,7680],"even":1,"exercise":"quarters:1","hand":1,"key":7,"kind":"rhythm","metre":[4,4,0],"notes":[[0,50,1,2,0,1950,61,1,0],[960,50,1,2,0,950,64,1,0],[1440,50,1,2,0,950,64,1,0],[1920,50,1,2,0,1950,61,1,0],[2880,50,1,2,0,950,67,1,0],[3360,50,1,2,0,950,64,1,0],[3840,50,1,2,0,1950,64,1,0],[4800,50,1,2,0,950,61,1,0],[5280,50,1,2,0,950,67,1,0],[5760,50,1,2,0,1950,64,1,0],[6720,50,1,2,0,950,61,1,0],[7200,50,1,2,0,-1,61,1,0]],"share":1,"tempo":60,"title":"Quarters and halves","uneven":[],"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"ends":[960,1440,1920,2880,3360,3840,4800,5280,5760,6720,7200,7680],"even":1,"exercise":"quarters:1","hand":1,"key":7,"kind":"rhythm","metre":[4,4,0],"notes":[[0,50,1,2,0,1714,65,1,0],[960,50,1,2,0,832,62,1,0],[1440,50,1,2,0,832,68,1,0],[1920,50,1,2,0,1714,68,1,0],[2880,50,1,2,0,832,62,1,0],[3360,50,1,2,0,832,62,1,0],[3840,50,1,2,0,1714,68,1,0],[4800,50,1,2,0,832,65,1,0],[5280,50,1,2,0,832,62,1,0],[5760,50,1,2,0,1714,62,1,0],[6720,50,1,2,0,832,68,1,0],[7200,50,1,2,0,-1,65,1,0]],"share":1,"tempo":68,"title":"Quarters and halves","uneven":[],"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"ends":[960,1440,1920,2880,3360,3840,4800,5280,5760,6720,7200,7680],"even":1,"exercise":"quarters:1","hand":1,"key":7,"kind":"rhythm","metre":[4,4,0],"notes":[[0,50,1,2,0,1061,63,1,0],[960,50,1,2,0,505,66,1,0],[1440,50,1,2,0,505,66,1,0],[1920,50,1,2,0,1061,63,1,0],[2880,50,1,2,0,505,60,1,0],[3360,50,1,2,0,505,66,1,0],[3840,50,1,2,0,1061,66,1,0],[4800,50,1,2,0,505,63,1,0],[5280,50,1,2,0,505,60,1,0],[5760,50,1,2,0,1061,66,1,0],[6720,50,1,2,0,505,63,1,0],[7200,50,1,2,0,-1,63,1,0]],"share":1,"tempo":108,"title":"Quarters and halves","uneven":[],"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"ends":[960,1440,1920,2880,3360,3840,4800,5280,5760,6720,7200,7680],"even":1,"exercise":"quarters:1","hand":1,"key":7,"kind":"rhythm","metre":[4,4,0],"notes":[[0,50,1,2,0,950,67,1,0],[960,50,1,2,0,450,64,1,0],[1440,50,1,2,0,450,61,1,0],[1920,50,1,2,0,994,61,1,0],[2880,50,1,2,0,450,64,1,0],[3360,50,1,2,0,450,64,1,0],[3840,50,1,2,0,950,61,1,0],[4800,50,1,2,0,450,67,1,0],[5280,50,1,2,0,450,64,1,0],[5760,50,1,2,0,950,64,1,0],[6720,50,1,2,0,494,61,1,0],[7200,50,1,2,0,-1,67,1,0]],"share":1,"tempo":120,"title":"Quarters and halves","uneven":[],"wrong":[]}
 100.00 file /statistics/2026-11-06.json
-  {"rhythm eighths:1":{"count":42,"points":42},"rhythm quarters:1":{"count":35,"points":35}}
+  {"rhythm quarters:1":{"count":48,"points":48}}

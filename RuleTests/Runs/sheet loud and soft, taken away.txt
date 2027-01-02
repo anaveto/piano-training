@@ -1,23 +1,23 @@
-0.00 all bars: 0 notes, ["Accent", "p", "Louder", "f", "Softer", "sfz", "pp", "Louder", "ff", "mfp", "sffz", "Louder", "mp", "ppppp", "Softer", "fffff", "fp", "sf"]
+0.00 all bars: 0 notes, ["Accent", "p", "Louder, right hand", "f", "Softer, right hand", "sfz", "pp", "Louder, right hand", "ff", "mfp", "sffz", "Louder, left hand", "mp", "ppppp", "Softer, right hand", "fffff", "fp", "sf"]
 0.00   without Accent: bar 1 right: 5. of 6: … F5:8 G5:4 accent F5:4 → … F5:8 G5:4 F5:4; and 9 more bars, to bar 10
 0.00   without p: bar 1: - p at 0
-0.00   without Louder: bar 1: - crescendo at 480, - stop at 1440
+0.00   without Louder, right hand: bar 1: - crescendo at 480, - stop at 1440
 0.00   without f: bar 1: - f at 1440
-0.00   without Softer: bar 2: - diminuendo at 0; and 1 more bars, to bar 4
+0.00   without Softer, right hand: bar 2: - diminuendo at 0; and 1 more bars, to bar 4
 0.00   without sfz: bar 2: - sfz at 960
 0.00   without pp: bar 2: - pp at 960
-0.00   without Louder: bar 4: - crescendo at 0; and 1 more bars, to bar 6
+0.00   without Louder, right hand: bar 4: - crescendo at 0; and 1 more bars, to bar 6
 0.00   without ff: bar 6: - ff at 0
 0.00   without mfp: bar 6: - mfp at 960
 0.00   without sffz: bar 6: - sffz at 1440
-0.00   without Louder: bar 7: - crescendo at 960; and 1 more bars, to bar 8
+0.00   without Louder, left hand: bar 7: - crescendo at 960; and 1 more bars, to bar 8
 0.00   without mp: bar 7: - mp at 960
 0.00   without ppppp: bar 8: - ppppp at 0
-0.00   without Softer: bar 8: - diminuendo at 1900
+0.00   without Softer, right hand: bar 8: - diminuendo at 1900
 0.00   without fffff: bar 9: - fffff at 480
 0.00   without fp: bar 9: - fp at 960
 0.00   without sf: bar 9: - sf at 1440
-0.00 the right hand: 0 notes, ["Accent", "p", "Louder", "f", "Softer", "sfz", "pp", "Louder", "ff", "mfp", "sffz", "Louder", "mp", "ppppp", "Softer", "fffff", "fp", "sf"]
+0.00 the right hand: 0 notes, ["Accent", "p", "Louder, right hand", "f", "Softer, right hand", "sfz", "pp", "Louder, right hand", "ff", "mfp", "sffz", "Louder, left hand", "mp", "ppppp", "Softer, right hand", "fffff", "fp", "sf"]
 0.00   without Accent: bar 1 right: 5. of 6: … F5:8 G5:4 accent F5:4 → … F5:8 G5:4 F5:4; and 9 more bars, to bar 10
 0.00   without p: bar 1: - p at 0
 0.00 the left hand of a bar: 0 notes, []
@@ -37,10 +37,10 @@
 0.00 over the bar line, from there: 7 notes, ["Accent", "p", "Louder", "f", "Softer"]
 0.00   without Accent: bar 1 right: 5. of 6: … F5:8 G5:4 accent F5:4 → … F5:8 G5:4 F5:4
 0.00   without p: bar 1: - p at 0
-0.00 to the last bar: 55 notes, ["Accent", "p", "Louder", "f", "Softer", "sfz", "pp", "Louder", "ff", "mfp", "sffz", "Louder", "mp", "ppppp", "Softer", "fffff", "fp", "sf"]
+0.00 to the last bar: 55 notes, ["Accent", "p", "Louder, right hand", "f", "Softer, right hand", "sfz", "pp", "Louder, right hand", "ff", "mfp", "sffz", "Louder, left hand", "mp", "ppppp", "Softer, right hand", "fffff", "fp", "sf"]
 0.00   without Accent: bar 1 right: 5. of 6: … F5:8 G5:4 accent F5:4 → … F5:8 G5:4 F5:4; and 8 more bars, to bar 9
 0.00   without p: bar 1: - p at 0
-0.00 to the last bar, from there: 55 notes, ["Accent", "p", "Louder", "f", "Softer", "sfz", "pp", "Louder", "ff", "mfp", "sffz", "Louder", "mp", "ppppp", "Softer", "fffff", "fp", "sf"]
+0.00 to the last bar, from there: 55 notes, ["Accent", "p", "Louder, right hand", "f", "Softer, right hand", "sfz", "pp", "Louder, right hand", "ff", "mfp", "sffz", "Louder, left hand", "mp", "ppppp", "Softer, right hand", "fffff", "fp", "sf"]
 0.00   without Accent: bar 1 right: 5. of 6: … F5:8 G5:4 accent F5:4 → … F5:8 G5:4 F5:4; and 8 more bars, to bar 9
 0.00   without p: bar 1: - p at 0
 0.00 to nothing: 1 notes, []

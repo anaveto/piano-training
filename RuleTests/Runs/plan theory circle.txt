@@ -1,0 +1,217 @@
+0.00 circle:major:0: Circle: C major, 1 keys from C to C
+  C is at the top. Each step clockwise is a fifth up and one sharp more, each step counterclockwise a fifth down and one flat more. Here: C major, no sharps or flats.
+0.00   C: Optional("A place is circled: play the tonic of its major key") → C major | C4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:major:1: Circle: G major, 1 keys from G to G
+  C is at the top. Each step clockwise is a fifth up and one sharp more, each step counterclockwise a fifth down and one flat more. Here: G major, 1 sharp.
+0.00   G: Optional("A place is circled: play the tonic of its major key") → G major | G4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:major:11: Circle: F major, 1 keys from F to F
+  C is at the top. Each step clockwise is a fifth up and one sharp more, each step counterclockwise a fifth down and one flat more. Here: F major, 1 flat.
+0.00   F: Optional("A place is circled: play the tonic of its major key") → F major | F4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:minor:0: Circle: A minor, 1 keys from Am to Am
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. C major and A minor: no sharps or flats.
+0.00   Am: Optional("A place is circled: play the tonic of its minor key") → A minor | A3 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:major:2: Circle: D major, 1 keys from D to D
+  C is at the top. Each step clockwise is a fifth up and one sharp more, each step counterclockwise a fifth down and one flat more. Here: D major, 2 sharps.
+0.00   D: Optional("A place is circled: play the tonic of its major key") → D major | D4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:major:10: Circle: B♭ major, 1 keys from B♭ to B♭
+  C is at the top. Each step clockwise is a fifth up and one sharp more, each step counterclockwise a fifth down and one flat more. Here: B♭ major, 2 flats.
+0.00   B♭: Optional("A place is circled: play the tonic of its major key") → B♭ major | B♭3 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:up: Circle: a fifth above, 28 keys from C♭ to D♯m
+  The next place clockwise, seven half steps up: one sharp more or one flat less. From C: G D A E B F♯ D♭ A♭ E♭ B♭ F, and C again.
+0.00   A♭m: Optional("Play the tonic a fifth above A♭ minor") → E♭ minor | E♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:down: Circle: a fifth below, 28 keys from G♭ to A♯m
+  The next place counterclockwise, seven half steps down or five up: one flat more or one sharp less. From C: F B♭ E♭ A♭ D♭ G♭ B E A D G, and C again.
+0.00   Em: Optional("Play the tonic a fifth below E minor") → A minor | A3 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:minor:1: Circle: E minor, 1 keys from Em to Em
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. G major and E minor: 1 sharp.
+0.00   Em: Optional("A place is circled: play the tonic of its minor key") → E minor | E4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:minor:11: Circle: D minor, 1 keys from Dm to Dm
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. F major and D minor: 1 flat.
+0.00   Dm: Optional("A place is circled: play the tonic of its minor key") → D minor | D4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:inner:0: Circle: C major to its relative minor, 1 keys from C to C
+  The relative minor has the same signature, and its tonic is three half steps lower. C major and A minor: no sharps or flats.
+0.00   C: Optional("C major: play the tonic of its relative minor") → A minor | A3 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:outer:0: Circle: A minor to its relative major, 1 keys from Am to Am
+  The relative major has the same signature, and its tonic is three half steps higher. C major and A minor: no sharps or flats.
+0.00   Am: Optional("A minor: play the tonic of its relative major") → C major | C4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:major:3: Circle: A major, 1 keys from A to A
+  C is at the top. Each step clockwise is a fifth up and one sharp more, each step counterclockwise a fifth down and one flat more. Here: A major, 3 sharps.
+0.00   A: Optional("A place is circled: play the tonic of its major key") → A major | A3 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:major:9: Circle: E♭ major, 1 keys from E♭ to E♭
+  C is at the top. Each step clockwise is a fifth up and one sharp more, each step counterclockwise a fifth down and one flat more. Here: E♭ major, 3 flats.
+0.00   E♭: Optional("A place is circled: play the tonic of its major key") → E♭ major | E♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:number: Circle: the key with so many sharps or flats, 30 keys from C♭ to A♯m
+  Go so many steps from C at the top: clockwise for sharps, counterclockwise for flats. 3 sharps are G, D, A: A major. The minor key is inside it, three half steps lower.
+0.00   G: Optional("1 sharp: play the tonic of the major key") → G major | G4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:count: Circle: how many sharps or flats a key has, 30 keys from C♭ to A♯m
+  Its steps from the top: clockwise each one is a sharp more, counterclockwise a flat more. D is two steps clockwise: 2 sharps. A minor key has the signs of its relative major.
+0.00   A♭m: Optional("How many sharps or flats has A♭ minor?") → A♭ minor: 7 flats | C4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:find: Circle: the place of a key, 30 keys from C♭ to A♯m
+  Clockwise from C: G D A E B F♯, one sharp more each. Counterclockwise: F B♭ E♭ A♭ D♭ G♭, one flat more each. A minor key stands inside its relative major.
+0.00   Am: Optional("Where does A minor stand?") → A minor, at the top | C4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:minor:2: Circle: B minor, 1 keys from Bm to Bm
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. D major and B minor: 2 sharps.
+0.00   Bm: Optional("A place is circled: play the tonic of its minor key") → B minor | B3 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:minor:10: Circle: G minor, 1 keys from Gm to Gm
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. B♭ major and G minor: 2 flats.
+0.00   Gm: Optional("A place is circled: play the tonic of its minor key") → G minor | G4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:inner:1: Circle: G major to its relative minor, 1 keys from G to G
+  The relative minor has the same signature, and its tonic is three half steps lower. G major and E minor: 1 sharp.
+0.00   G: Optional("G major: play the tonic of its relative minor") → E minor | E4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:inner:11: Circle: F major to its relative minor, 1 keys from F to F
+  The relative minor has the same signature, and its tonic is three half steps lower. F major and D minor: 1 flat.
+0.00   F: Optional("F major: play the tonic of its relative minor") → D minor | D4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:both:0: Circle: C major and A minor, 1 keys from C to C
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. C major and A minor: no sharps or flats.
+0.00   C: Optional("A place is circled: play its major and its minor tonic") → C major, A minor | C4 A3 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:outer:1: Circle: E minor to its relative major, 1 keys from Em to Em
+  The relative major has the same signature, and its tonic is three half steps higher. G major and E minor: 1 sharp.
+0.00   Em: Optional("E minor: play the tonic of its relative major") → G major | G4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:outer:11: Circle: D minor to its relative major, 1 keys from Dm to Dm
+  The relative major has the same signature, and its tonic is three half steps higher. F major and D minor: 1 flat.
+0.00   Dm: Optional("D minor: play the tonic of its relative major") → F major | F4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:major:4: Circle: E major, 1 keys from E to E
+  C is at the top. Each step clockwise is a fifth up and one sharp more, each step counterclockwise a fifth down and one flat more. Here: E major, 4 sharps.
+0.00   E: Optional("A place is circled: play the tonic of its major key") → E major | E4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:major:8: Circle: A♭ major, 1 keys from A♭ to A♭
+  C is at the top. Each step clockwise is a fifth up and one sharp more, each step counterclockwise a fifth down and one flat more. Here: A♭ major, 4 flats.
+0.00   A♭: Optional("A place is circled: play the tonic of its major key") → A♭ major | A♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:last: Circle: the sharp or flat that a key adds, 28 keys from C♭ to A♯m
+  All other signs stay. Clockwise the new sharp is the 7 of the major key: C♯ in D major. Counterclockwise the new flat is its 4: E♭ in B♭ major. A minor key has the signs of its relative major.
+0.00   A♭m: Optional("A♭ minor adds one flat to E♭ minor: play it") → F♭ | F♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:minor:3: Circle: F♯ minor, 1 keys from F♯m to F♯m
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. A major and F♯ minor: 3 sharps.
+0.00   F♯m: Optional("A place is circled: play the tonic of its minor key") → F♯ minor | F♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:minor:9: Circle: C minor, 1 keys from Cm to Cm
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. E♭ major and C minor: 3 flats.
+0.00   Cm: Optional("A place is circled: play the tonic of its minor key") → C minor | C4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:inner:2: Circle: D major to its relative minor, 1 keys from D to D
+  The relative minor has the same signature, and its tonic is three half steps lower. D major and B minor: 2 sharps.
+0.00   D: Optional("D major: play the tonic of its relative minor") → B minor | B3 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:inner:10: Circle: B♭ major to its relative minor, 1 keys from B♭ to B♭
+  The relative minor has the same signature, and its tonic is three half steps lower. B♭ major and G minor: 2 flats.
+0.00   B♭: Optional("B♭ major: play the tonic of its relative minor") → G minor | G4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:both:1: Circle: G major and E minor, 1 keys from G to G
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. G major and E minor: 1 sharp.
+0.00   G: Optional("A place is circled: play its major and its minor tonic") → G major, E minor | G4 E4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:both:11: Circle: F major and D minor, 1 keys from F to F
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. F major and D minor: 1 flat.
+0.00   F: Optional("A place is circled: play its major and its minor tonic") → F major, D minor | F4 D4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:outer:2: Circle: B minor to its relative major, 1 keys from Bm to Bm
+  The relative major has the same signature, and its tonic is three half steps higher. D major and B minor: 2 sharps.
+0.00   Bm: Optional("B minor: play the tonic of its relative major") → D major | D4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:outer:10: Circle: G minor to its relative major, 1 keys from Gm to Gm
+  The relative major has the same signature, and its tonic is three half steps higher. B♭ major and G minor: 2 flats.
+0.00   Gm: Optional("G minor: play the tonic of its relative major") → B♭ major | B♭3 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:major:5: Circle: B or C♭ major, 2 keys from B to C♭
+  C is at the top. Each step clockwise is a fifth up and one sharp more, each step counterclockwise a fifth down and one flat more. Here: B major, 5 sharps; C♭ major, 7 flats.
+0.00   C♭: Optional("A place is circled: play the tonic of its major key") → B major or C♭ major | C♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:major:7: Circle: D♭ or C♯ major, 2 keys from D♭ to C♯
+  C is at the top. Each step clockwise is a fifth up and one sharp more, each step counterclockwise a fifth down and one flat more. Here: D♭ major, 5 flats; C♯ major, 7 sharps.
+0.00   D♭: Optional("A place is circled: play the tonic of its major key") → D♭ major or C♯ major | D♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:minor:4: Circle: C♯ minor, 1 keys from C♯m to C♯m
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. E major and C♯ minor: 4 sharps.
+0.00   C♯m: Optional("A place is circled: play the tonic of its minor key") → C♯ minor | C♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:minor:8: Circle: F minor, 1 keys from Fm to Fm
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. A♭ major and F minor: 4 flats.
+0.00   Fm: Optional("A place is circled: play the tonic of its minor key") → F minor | F4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:inner:3: Circle: A major to its relative minor, 1 keys from A to A
+  The relative minor has the same signature, and its tonic is three half steps lower. A major and F♯ minor: 3 sharps.
+0.00   A: Optional("A major: play the tonic of its relative minor") → F♯ minor | F♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:inner:9: Circle: E♭ major to its relative minor, 1 keys from E♭ to E♭
+  The relative minor has the same signature, and its tonic is three half steps lower. E♭ major and C minor: 3 flats.
+0.00   E♭: Optional("E♭ major: play the tonic of its relative minor") → C minor | C4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:both:2: Circle: D major and B minor, 1 keys from D to D
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. D major and B minor: 2 sharps.
+0.00   D: Optional("A place is circled: play its major and its minor tonic") → D major, B minor | D4 B3 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:both:10: Circle: B♭ major and G minor, 1 keys from B♭ to B♭
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. B♭ major and G minor: 2 flats.
+0.00   B♭: Optional("A place is circled: play its major and its minor tonic") → B♭ major, G minor | B♭3 G4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:outer:3: Circle: F♯ minor to its relative major, 1 keys from F♯m to F♯m
+  The relative major has the same signature, and its tonic is three half steps higher. A major and F♯ minor: 3 sharps.
+0.00   F♯m: Optional("F♯ minor: play the tonic of its relative major") → A major | A3 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:outer:9: Circle: C minor to its relative major, 1 keys from Cm to Cm
+  The relative major has the same signature, and its tonic is three half steps higher. E♭ major and C minor: 3 flats.
+0.00   Cm: Optional("C minor: play the tonic of its relative major") → E♭ major | E♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:major:6: Circle: F♯ or G♭ major, 2 keys from F♯ to G♭
+  C is at the top. Each step clockwise is a fifth up and one sharp more, each step counterclockwise a fifth down and one flat more. Here: F♯ major, 6 sharps; G♭ major, 6 flats.
+0.00   G♭: Optional("A place is circled: play the tonic of its major key") → F♯ major or G♭ major | G♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:minor:5: Circle: G♯ or A♭ minor, 2 keys from G♯m to A♭m
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. B major and G♯ minor: 5 sharps; C♭ major and A♭ minor: 7 flats.
+0.00   G♯m: Optional("A place is circled: play the tonic of its minor key") → G♯ minor or A♭ minor | G♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:minor:7: Circle: B♭ or A♯ minor, 2 keys from B♭m to A♯m
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. D♭ major and B♭ minor: 5 flats; C♯ major and A♯ minor: 7 sharps.
+0.00   A♯m: Optional("A place is circled: play the tonic of its minor key") → B♭ minor or A♯ minor | A♯3 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:inner:4: Circle: E major to its relative minor, 1 keys from E to E
+  The relative minor has the same signature, and its tonic is three half steps lower. E major and C♯ minor: 4 sharps.
+0.00   E: Optional("E major: play the tonic of its relative minor") → C♯ minor | C♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:inner:8: Circle: A♭ major to its relative minor, 1 keys from A♭ to A♭
+  The relative minor has the same signature, and its tonic is three half steps lower. A♭ major and F minor: 4 flats.
+0.00   A♭: Optional("A♭ major: play the tonic of its relative minor") → F minor | F4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:both:3: Circle: A major and F♯ minor, 1 keys from A to A
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. A major and F♯ minor: 3 sharps.
+0.00   A: Optional("A place is circled: play its major and its minor tonic") → A major, F♯ minor | A3 F♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:both:9: Circle: E♭ major and C minor, 1 keys from E♭ to E♭
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. E♭ major and C minor: 3 flats.
+0.00   E♭: Optional("A place is circled: play its major and its minor tonic") → E♭ major, C minor | E♭4 C4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:outer:4: Circle: C♯ minor to its relative major, 1 keys from C♯m to C♯m
+  The relative major has the same signature, and its tonic is three half steps higher. E major and C♯ minor: 4 sharps.
+0.00   C♯m: Optional("C♯ minor: play the tonic of its relative major") → E major | E4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:outer:8: Circle: F minor to its relative major, 1 keys from Fm to Fm
+  The relative major has the same signature, and its tonic is three half steps higher. A♭ major and F minor: 4 flats.
+0.00   Fm: Optional("F minor: play the tonic of its relative major") → A♭ major | A♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:round: Circle: all twelve keys clockwise, 24 keys from D♭ to D♯m
+  Each key is a fifth above the one before. From C: G D A E B F♯ D♭ A♭ E♭ B♭ F, and C again.
+0.00   Em: Optional("Play all minor tonics from E, clockwise") → E B F♯ C♯ G♯ D♯ B♭ F C G D A | E4 B3 F♯4 C♯4 G♯4 D♯4 B♭3 F4 C4 G4 D4 A3 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:minor:6: Circle: D♯ or E♭ minor, 2 keys from D♯m to E♭m
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. F♯ major and D♯ minor: 6 sharps; G♭ major and E♭ minor: 6 flats.
+0.00   E♭m: Optional("A place is circled: play the tonic of its minor key") → D♯ minor or E♭ minor | E♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:inner:5: Circle: B or C♭ major to its relative minor, 2 keys from B to C♭
+  The relative minor has the same signature, and its tonic is three half steps lower. B major and G♯ minor: 5 sharps; C♭ major and A♭ minor: 7 flats.
+0.00   B: Optional("B major: play the tonic of its relative minor") → G♯ minor | G♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:inner:7: Circle: D♭ or C♯ major to its relative minor, 2 keys from D♭ to C♯
+  The relative minor has the same signature, and its tonic is three half steps lower. D♭ major and B♭ minor: 5 flats; C♯ major and A♯ minor: 7 sharps.
+0.00   C♯: Optional("C♯ major: play the tonic of its relative minor") → A♯ minor | A♯3 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:both:4: Circle: E major and C♯ minor, 1 keys from E to E
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. E major and C♯ minor: 4 sharps.
+0.00   E: Optional("A place is circled: play its major and its minor tonic") → E major, C♯ minor | E4 C♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:both:8: Circle: A♭ major and F minor, 1 keys from A♭ to A♭
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. A♭ major and F minor: 4 flats.
+0.00   A♭: Optional("A place is circled: play its major and its minor tonic") → A♭ major, F minor | A♭4 F4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:back: Circle: all twelve keys counterclockwise, 24 keys from D♭ to D♯m
+  Each key is a fifth below the one before. From C: F B♭ E♭ A♭ D♭ G♭ B E A D G, and C again. The word BEAD is in it twice, first with flats, then without.
+0.00   B♭m: Optional("Play all minor tonics from B♭, counterclockwise") → B♭ D♯ G♯ C♯ F♯ B E A D G C F | B♭3 D♯4 G♯4 C♯4 F♯4 B3 E4 A3 D4 G4 C4 F4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:outer:5: Circle: G♯ or A♭ minor to its relative major, 2 keys from G♯m to A♭m
+  The relative major has the same signature, and its tonic is three half steps higher. B major and G♯ minor: 5 sharps; C♭ major and A♭ minor: 7 flats.
+0.00   A♭m: Optional("A♭ minor: play the tonic of its relative major") → C♭ major | C♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:outer:7: Circle: B♭ or A♯ minor to its relative major, 2 keys from B♭m to A♯m
+  The relative major has the same signature, and its tonic is three half steps higher. D♭ major and B♭ minor: 5 flats; C♯ major and A♯ minor: 7 sharps.
+0.00   B♭m: Optional("B♭ minor: play the tonic of its relative major") → D♭ major | D♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:near: Circle: the five nearest keys, 26 keys from G♭ to D♯m
+  The next places on both sides, and the relative keys of all three: none has more than one sharp or flat more or less. In a major key they are also the chords ii, iii, IV, V and vi.
+0.00   D♯m: Optional("Play each circled tonic: the keys near D♯ minor") → G♯ minor, A♯ minor, F♯ major, B major, C♯ major | G♯4 A♯3 F♯4 B3 C♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:inner:6: Circle: F♯ or G♭ major to its relative minor, 2 keys from F♯ to G♭
+  The relative minor has the same signature, and its tonic is three half steps lower. F♯ major and D♯ minor: 6 sharps; G♭ major and E♭ minor: 6 flats.
+0.00   F♯: Optional("F♯ major: play the tonic of its relative minor") → D♯ minor | D♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:both:5: Circle: B or C♭ major and G♯ or A♭ minor, 2 keys from B to C♭
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. B major and G♯ minor: 5 sharps; C♭ major and A♭ minor: 7 flats.
+0.00   C♭: Optional("A place is circled: play its major and its minor tonic") → B major or C♭ major, G♯ minor or A♭ minor | C♭4 A♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:both:7: Circle: D♭ or C♯ major and B♭ or A♯ minor, 2 keys from D♭ to C♯
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. D♭ major and B♭ minor: 5 flats; C♯ major and A♯ minor: 7 sharps.
+0.00   D♭: Optional("A place is circled: play its major and its minor tonic") → D♭ major or C♯ major, B♭ minor or A♯ minor | D♭4 B♭3 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:outer:6: Circle: D♯ or E♭ minor to its relative major, 2 keys from D♯m to E♭m
+  The relative major has the same signature, and its tonic is three half steps higher. F♯ major and D♯ minor: 6 sharps; G♭ major and E♭ minor: 6 flats.
+0.00   E♭m: Optional("E♭ minor: play the tonic of its relative major") → G♭ major | G♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:parallel: Circle: from major to the minor key with the same tonic, 12 keys from A♭ to C♯
+  With the same tonic, minor has three flats more or three sharps less: three steps counterclockwise. A major has 3 sharps, A minor none, as C major.
+0.00   E: Optional("E major becomes minor: play its relative major") → E minor, as G major: 1 sharp | G4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:both:6: Circle: F♯ or G♭ major and D♯ or E♭ minor, 2 keys from F♯ to G♭
+  The minor key stands inside the major key with the same signature, and its tonic is three half steps lower. F♯ major and D♯ minor: 6 sharps; G♭ major and E♭ minor: 6 flats.
+0.00   G♭: Optional("A place is circled: play its major and its minor tonic") → F♯ major or G♭ major, D♯ minor or E♭ minor | G♭4 E♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:other: Circle: the other name of a key, 12 keys from C♭ to A♯m
+  At the bottom sharps and flats meet: B and C♭, F♯ and G♭, C♯ and D♭ are the same keys of the piano, and so are their minor keys. The signs of both names make twelve: 5 sharps or 7 flats.
+0.00   D♯m: Optional("What is the other name of D♯ minor?") → D♯ minor and E♭ minor: the same keys of the piano | E4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 circle:none: no name, 0 keys from - to -
+  not explained
+0.00 circle:: no name, 0 keys from - to -
+  not explained

@@ -1,215 +1,175 @@
-0.00 about 4 bars at once, ends 0.50 0.50 0.50 3.00 0.50 0.50 0.50 4.30 0.50 0.50 0.50 5.00 0.50 0.50 0.50 4.30 0.50 0.50 0.50 3.00 0.50 0.50 0.50 100.00; sections [Range(0..<4), Range(4..<8), Range(8..<12), Range(12..<16), Range(16..<20), Range(20..<24)], joins [Range(3..<5), Range(7..<9), Range(11..<13), Range(15..<17), Range(19..<21)]
-0.00 day 0, firstReading#1= 
-  read: First reading — Your own tempo, as you like: you say when you are done ← play.circle.fill | Second reading — Once more, to compare with the first circle
-  sections: bars 1 to 4 — Not begun circle | Into the next section, bars 4 to 5 — Not begun circle | bars 5 to 8 — Not begun circle | Into the next section, bars 8 to 9 — Not begun circle | bars 9 to 12 — Not begun circle | Into the next section, bars 12 to 13 — Not begun circle | bars 13 to 16 — Not begun circle | Into the next section, bars 16 to 17 — Not begun circle | bars 17 to 20 — Not begun circle | Into the next section, bars 20 to 21 — Not begun circle | bars 21 to 24 — Not begun circle
-  whole: The whole piece with the metronome — When the sections are secure circle | The whole piece, free — Without a beat: the music follows you circle
-  spots []
+0.00 day 0, Cycle 1#1= 
+  whole: The whole piece in free tempo — Your own tempo, as you like: you say when you are done play.circle.fill | The whole piece with the metronome — Once, at the tempo that you played in free tempo circle
+  sections: Bars 1 to 4 — Not practised yet circle | Bars 5 to 8 — Not practised yet circle | Bars 9 to 12 — Not practised yet circle | Bars 13 to 16 — Not practised yet circle | Bars 17 to 20 — Not practised yet circle | Bars 21 to 24 — Not practised yet circle
   tempos none
-0.00   plays firstReading: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: false)
-    log 1000.000 step by step the piece: firstReading over, 24 of 24 bars, 874 of 1000 right, stood still in 2
-0.00   plays secondReading: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: false)
-    log 1000.000 step by step the piece: secondReading over, 24 of 24 bars, 884 of 1000 right, stood still in 2
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00 day 1, section(Range(0..<4))#2= 
-  read: First reading — 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached | Second reading — 88% of the notes right, stopped in 2 bars; the first time 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached
-  sections: bars 1 to 4 — Begun ← play.circle.fill | Into the next section, bars 4 to 5 — Begun circle | bars 5 to 8 — Begun circle | Into the next section, bars 8 to 9 — Begun circle | bars 9 to 12 — Begun circle | Into the next section, bars 12 to 13 — Begun circle | bars 13 to 16 — Begun circle | Into the next section, bars 16 to 17 — Begun circle | bars 17 to 20 — Begun circle | Into the next section, bars 20 to 21 — Begun circle | bars 21 to 24 — Begun circle
-  hard: bars 4 to 5 — Goes wrong again and again circle | bar 11 — Goes wrong again and again circle | bar 16 — The notes are right, but you stop there circle | bar 18 — Goes wrong again and again circle
-  whole: The whole piece with the metronome — When the sections are secure circle | The whole piece, free — Without a beat: the music follows you circle
-  spots [Range(3..<6), Range(9..<11), Range(15..<16)]
-  tempos none
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00 day 2, section(Range(0..<4))#2
-  tempos none
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00 day 3, section(Range(0..<4))#3= 
-  read: First reading — 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached | Second reading — 88% of the notes right, stopped in 2 bars; the first time 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached
-  sections: bars 1 to 4 — Begun ← play.circle.fill | Into the next section, bars 4 to 5 — Begun circle | bars 5 to 8 — Begun circle | Into the next section, bars 8 to 9 — Begun circle | bars 9 to 12 — Begun circle | Into the next section, bars 12 to 13 — Begun circle | bars 13 to 16 — Begun circle | Into the next section, bars 16 to 17 — Begun circle | bars 17 to 20 — Begun circle | Into the next section, bars 20 to 21 — Begun circle | bars 21 to 24 — Begun circle
-  hard: bars 4 to 5 — Goes wrong again and again circle | bar 11 — Goes wrong again and again circle | bar 16 — The notes are right, but you stop there circle | bar 18 — Goes wrong again and again circle
-  whole: The whole piece with the metronome — When the sections are secure circle | The whole piece, free — Without a beat: the music follows you circle
-  spots [Range(2..<6), Range(9..<11), Range(15..<16)]
-  tempos none
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00 day 4, section(Range(0..<4))#2
-  tempos none
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00 day 5, section(Range(0..<4))#2
-  tempos none
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00 day 6, section(Range(0..<4))#4= 
-  read: First reading — 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached | Second reading — 88% of the notes right, stopped in 2 bars; the first time 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached
-  sections: bars 1 to 4 — Begun ← play.circle.fill | Into the next section, bars 4 to 5 — Begun circle | bars 5 to 8 — Begun circle | Into the next section, bars 8 to 9 — Begun circle | bars 9 to 12 — Begun circle | Into the next section, bars 12 to 13 — Begun circle | bars 13 to 16 — Begun circle | Into the next section, bars 16 to 17 — Begun circle | bars 17 to 20 — Begun circle | Into the next section, bars 20 to 21 — Begun circle | bars 21 to 24 — Begun circle
-  hard: bar 5 — Goes wrong again and again circle | bar 11 — Goes wrong again and again circle | bar 16 — The notes are right, but you stop there circle | bar 18 — Goes wrong again and again circle
-  whole: The whole piece with the metronome — When the sections are secure circle | The whole piece, free — Without a beat: the music follows you circle
-  spots [Range(3..<6), Range(9..<11), Range(15..<16)]
-  tempos none
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00 day 7, section(Range(0..<4))#2
-  tempos none
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00 day 8, section(Range(0..<4))#2
-  tempos none
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00 day 9, section(Range(0..<4))#4
-  tempos none
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(4..<8)): Part(id: "the piece", bars: Range(4..<8), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(4..<8)): Part(id: "the piece", bars: Range(4..<8), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(4..<8)): Part(id: "the piece", bars: Range(4..<8), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00 other sections [Range(0..<5), Range(5..<12), Range(12..<24)], as suggested false
-0.00 day 10, section(Range(5..<12))#5= 
-  read: First reading — 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached | Second reading — 88% of the notes right, stopped in 2 bars; the first time 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached
-  sections: bars 1 to 5 — Secure; play it again another day checkmark.circle reached | Into the next section, bars 5 to 6 — Secure; play it again another day checkmark.circle reached | bars 6 to 12 — Begun ← play.circle.fill | Into the next section, bars 12 to 13 — Begun circle | bars 13 to 24 — Begun circle
-  hard: bar 11 — Goes wrong again and again circle | bar 16 — The notes are right, but you stop there circle | bar 18 — Goes wrong again and again circle
-  whole: The whole piece with the metronome — When the sections are secure circle | The whole piece, free — Without a beat: the music follows you circle
-  spots [Range(9..<11), Range(15..<16), Range(17..<18)]
-  tempos none
-0.00   plays section(Range(5..<12)): Part(id: "the piece", bars: Range(5..<12), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(5..<12)): Part(id: "the piece", bars: Range(5..<12), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(5..<12)): Part(id: "the piece", bars: Range(5..<12), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(12..<24)): Part(id: "the piece", bars: Range(12..<24), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(12..<24)): Part(id: "the piece", bars: Range(12..<24), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00 day 11, section(Range(12..<24))#6= 
-  read: First reading — 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached | Second reading — 88% of the notes right, stopped in 2 bars; the first time 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached
-  sections: bars 1 to 5 — Secure; play it again another day checkmark.circle reached | Into the next section, bars 5 to 6 — Secure; play it again another day checkmark.circle reached | bars 6 to 12 — Secure; play it again another day checkmark.circle reached | Into the next section, bars 12 to 13 — Secure; play it again another day checkmark.circle reached | bars 13 to 24 — Begun ← play.circle.fill
-  whole: The whole piece with the metronome — When the sections are secure circle | The whole piece, free — Without a beat: the music follows you circle
-  spots [Range(3..<5), Range(15..<16), Range(17..<18)]
-  tempos none
-0.00   plays section(Range(12..<24)): Part(id: "the piece", bars: Range(12..<24), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays whole: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: false, anyway: false, asPrinted: true)
-    log 1000.000 step by step the piece: whole over, 24 of 24 bars, 984 of 1000 right, stood still in 0
-0.00   plays section(Range(5..<12)): Part(id: "the piece", bars: Range(5..<12), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(5..<12)): Part(id: "the piece", bars: Range(5..<12), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(5..<12)): Part(id: "the piece", bars: Range(5..<12), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00 day 12, free#7= 
-  read: First reading — 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached | Second reading — 88% of the notes right, stopped in 2 bars; the first time 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached
-  sections: bars 1 to 4 — Done checkmark.circle.fill reached | Into the next section, bars 4 to 5 — Done checkmark.circle.fill reached | bars 5 to 8 — Done checkmark.circle.fill reached | Into the next section, bars 8 to 9 — Done checkmark.circle.fill reached | bars 9 to 12 — Secure; play it again another day checkmark.circle reached | Into the next section, bars 12 to 13 — Done checkmark.circle.fill reached | bars 13 to 16 — Secure; play it again another day checkmark.circle reached | Into the next section, bars 16 to 17 — Secure; play it again another day checkmark.circle reached | bars 17 to 20 — Secure; play it again another day checkmark.circle reached | Into the next section, bars 20 to 21 — Done checkmark.circle.fill reached | bars 21 to 24 — Secure; play it again another day checkmark.circle reached
-  whole: The whole piece with the metronome — 98% of the notes right checkmark.circle.fill reached | The whole piece, free — Without a beat: the music follows you ← play.circle.fill
-  spots [Range(3..<5), Range(10..<11), Range(15..<16)]
-  tempos none
-0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: true)
-    log 1000.000 step by step the piece: free over, 24 of 24 bars, 1000 of 1000 right, stood still in 0
-0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: true)
-    log 1000.000 step by step the piece: free over, 24 of 24 bars, 1000 of 1000 right, stood still in 0
-0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: true)
-    log 1000.000 step by step the piece: free over, 24 of 24 bars, 989 of 1000 right, stood still in 0
-0.00   plays section(Range(16..<20)): Part(id: "the piece", bars: Range(16..<20), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(16..<20)): Part(id: "the piece", bars: Range(16..<20), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00 day 13, section(Range(16..<20))#8= 
-  read: First reading — 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached | Second reading — 88% of the notes right, stopped in 2 bars; the first time 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached
-  sections: bars 1 to 4 — Done checkmark.circle.fill reached | Into the next section, bars 4 to 5 — Done checkmark.circle.fill reached | bars 5 to 8 — Done checkmark.circle.fill reached | Into the next section, bars 8 to 9 — Done checkmark.circle.fill reached | bars 9 to 12 — Done checkmark.circle.fill reached | Into the next section, bars 12 to 13 — Done checkmark.circle.fill reached | bars 13 to 16 — Done checkmark.circle.fill reached | Into the next section, bars 16 to 17 — Done checkmark.circle.fill reached | bars 17 to 20 — Begun ← play.circle.fill | Into the next section, bars 20 to 21 — Done checkmark.circle.fill reached | bars 21 to 24 — Done checkmark.circle.fill reached
-  whole: The whole piece with the metronome — 98% of the notes right checkmark.circle.fill reached | The whole piece, free — 99% of the notes right checkmark.circle.fill reached
-  spots [Range(3..<4), Range(17..<18)]
-  tempos 109.0: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
-0.00   plays section(Range(16..<20)): Part(id: "the piece", bars: Range(16..<20), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: true)
-    log 1000.000 step by step the piece: free over, 24 of 24 bars, 1000 of 1000 right, stood still in 0
-0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: true)
-    log 1000.000 step by step the piece: free over, 24 of 24 bars, 1000 of 1000 right, stood still in 0
-0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: true)
-    log 1000.000 step by step the piece: free over, 24 of 24 bars, 1000 of 1000 right, stood still in 0
-0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: true)
-    log 1000.000 step by step the piece: free over, 24 of 24 bars, 984 of 1000 right, stood still in 0
-0.00 day 21, spot(Range(3..<4))#9= 
-  back: bar 4 — Once right, or three tries ← play.circle.fill | bar 11 — Once right, or three tries circle | The whole piece with the metronome — The last time 98% of the notes right circle
-  read: First reading — 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached | Second reading — 88% of the notes right, stopped in 2 bars; the first time 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached
-  sections: bars 1 to 4 — Done checkmark.circle.fill reached | Into the next section, bars 4 to 5 — Done checkmark.circle.fill reached | bars 5 to 8 — Done checkmark.circle.fill reached | Into the next section, bars 8 to 9 — Done checkmark.circle.fill reached | bars 9 to 12 — Begun circle | Into the next section, bars 12 to 13 — Done checkmark.circle.fill reached | bars 13 to 16 — Done checkmark.circle.fill reached | Into the next section, bars 16 to 17 — Done checkmark.circle.fill reached | bars 17 to 20 — Done checkmark.circle.fill reached | Into the next section, bars 20 to 21 — Done checkmark.circle.fill reached | bars 21 to 24 — Done checkmark.circle.fill reached
-  whole: The whole piece with the metronome — 98% of the notes right checkmark.circle.fill reached | The whole piece, free — 98% of the notes right checkmark.circle.fill reached
-  spots [Range(3..<4), Range(10..<11)]
-  tempos 109.0: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
-0.00   plays spot(Range(3..<4)): Part(id: "the piece", bars: Range(3..<4), tempo: 12, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: false, anyway: false, asPrinted: false)
-0.00   plays spot(Range(10..<11)): Part(id: "the piece", bars: Range(10..<11), tempo: 12, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: false, anyway: false, asPrinted: false)
-0.00   plays whole: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: false, anyway: false, asPrinted: true)
-    log 1000.000 step by step the piece: whole over, 24 of 24 bars, 989 of 1000 right, stood still in 0
-0.00   plays section(Range(8..<12)): Part(id: "the piece", bars: Range(8..<12), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(16..<20)): Part(id: "the piece", bars: Range(16..<20), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00 day 22, section(Range(16..<20))#10= 
-  read: First reading — 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached | Second reading — 88% of the notes right, stopped in 2 bars; the first time 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached
-  sections: bars 1 to 4 — Done checkmark.circle.fill reached | Into the next section, bars 4 to 5 — Done checkmark.circle.fill reached | bars 5 to 8 — Done checkmark.circle.fill reached | Into the next section, bars 8 to 9 — Done checkmark.circle.fill reached | bars 9 to 12 — Done checkmark.circle.fill reached | Into the next section, bars 12 to 13 — Done checkmark.circle.fill reached | bars 13 to 16 — Done checkmark.circle.fill reached | Into the next section, bars 16 to 17 — Done checkmark.circle.fill reached | bars 17 to 20 — Begun ← play.circle.fill | Into the next section, bars 20 to 21 — Done checkmark.circle.fill reached | bars 21 to 24 — Done checkmark.circle.fill reached
-  whole: The whole piece with the metronome — 99% of the notes right checkmark.circle.fill reached | The whole piece, free — 98% of the notes right checkmark.circle.fill reached
-  spots [Range(3..<4)]
-  tempos 109.0: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
-0.00   plays section(Range(16..<20)): Part(id: "the piece", bars: Range(16..<20), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(16..<20)): Part(id: "the piece", bars: Range(16..<20), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: true)
-    log 1000.000 step by step the piece: free over, 24 of 24 bars, 1000 of 1000 right, stood still in 0
-0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: true)
-    log 1000.000 step by step the piece: free over, 24 of 24 bars, 1000 of 1000 right, stood still in 0
-0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: true)
-    log 1000.000 step by step the piece: free over, 24 of 24 bars, 984 of 1000 right, stood still in 0
-0.00 day 23, section(Range(8..<12))#11= 
-  read: First reading — 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached | Second reading — 88% of the notes right, stopped in 2 bars; the first time 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached
-  sections: bars 1 to 4 — Done checkmark.circle.fill reached | Into the next section, bars 4 to 5 — Done checkmark.circle.fill reached | bars 5 to 8 — Done checkmark.circle.fill reached | Into the next section, bars 8 to 9 — Done checkmark.circle.fill reached | bars 9 to 12 — Begun ← play.circle.fill | Into the next section, bars 12 to 13 — Done checkmark.circle.fill reached | bars 13 to 16 — Done checkmark.circle.fill reached | Into the next section, bars 16 to 17 — Done checkmark.circle.fill reached | bars 17 to 20 — Done checkmark.circle.fill reached | Into the next section, bars 20 to 21 — Done checkmark.circle.fill reached | bars 21 to 24 — Done checkmark.circle.fill reached
-  whole: The whole piece with the metronome — 99% of the notes right checkmark.circle.fill reached | The whole piece, free — 98% of the notes right checkmark.circle.fill reached
-  spots [Range(3..<4), Range(10..<11)]
-  tempos 109.0: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
-0.00   plays section(Range(8..<12)): Part(id: "the piece", bars: Range(8..<12), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(8..<12)): Part(id: "the piece", bars: Range(8..<12), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(8..<12)): Part(id: "the piece", bars: Range(8..<12), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(8..<12)): Part(id: "the piece", bars: Range(8..<12), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(8..<12)): Part(id: "the piece", bars: Range(8..<12), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00 day 24, free#12= 
-  read: First reading — 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached | Second reading — 88% of the notes right, stopped in 2 bars; the first time 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached
-  sections: bars 1 to 4 — Done checkmark.circle.fill reached | Into the next section, bars 4 to 5 — Done checkmark.circle.fill reached | bars 5 to 8 — Done checkmark.circle.fill reached | Into the next section, bars 8 to 9 — Done checkmark.circle.fill reached | bars 9 to 12 — Done checkmark.circle.fill reached | Into the next section, bars 12 to 13 — Done checkmark.circle.fill reached | bars 13 to 16 — Done checkmark.circle.fill reached | Into the next section, bars 16 to 17 — Done checkmark.circle.fill reached | bars 17 to 20 — Done checkmark.circle.fill reached | Into the next section, bars 20 to 21 — Done checkmark.circle.fill reached | bars 21 to 24 — Done checkmark.circle.fill reached
-  whole: The whole piece with the metronome — 99% of the notes right checkmark.circle.fill reached | The whole piece, free — 98% of the notes right ← checkmark.circle.fill reached
-  spots [Range(3..<4), Range(10..<11)]
-  tempos 109.0: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
-0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: true)
-    log 1000.000 step by step the piece: free over, 24 of 24 bars, 1000 of 1000 right, stood still in 0
-0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: true)
-    log 1000.000 step by step the piece: free over, 24 of 24 bars, 1000 of 1000 right, stood still in 0
-0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: true)
-    log 1000.000 step by step the piece: free over, 24 of 24 bars, 989 of 1000 right, stood still in 0
-0.00   plays section(Range(16..<20)): Part(id: "the piece", bars: Range(16..<20), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays section(Range(16..<20)): Part(id: "the piece", bars: Range(16..<20), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00 day 25, section(Range(16..<20))#13= 
-  read: First reading — 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached | Second reading — 88% of the notes right, stopped in 2 bars; the first time 87% of the notes right, stopped in 2 bars checkmark.circle.fill reached
-  sections: bars 1 to 4 — Done checkmark.circle.fill reached | Into the next section, bars 4 to 5 — Done checkmark.circle.fill reached | bars 5 to 8 — Done checkmark.circle.fill reached | Into the next section, bars 8 to 9 — Done checkmark.circle.fill reached | bars 9 to 12 — Done checkmark.circle.fill reached | Into the next section, bars 12 to 13 — Done checkmark.circle.fill reached | bars 13 to 16 — Done checkmark.circle.fill reached | Into the next section, bars 16 to 17 — Done checkmark.circle.fill reached | bars 17 to 20 — Begun ← play.circle.fill | Into the next section, bars 20 to 21 — Done checkmark.circle.fill reached | bars 21 to 24 — Done checkmark.circle.fill reached
-  whole: The whole piece with the metronome — 99% of the notes right checkmark.circle.fill reached | The whole piece, free — 99% of the notes right checkmark.circle.fill reached
-  spots [Range(3..<4), Range(10..<11)]
-  tempos 109.0: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
-0.00   plays section(Range(16..<20)): Part(id: "the piece", bars: Range(16..<20), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false)
-0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: true)
-    log 1000.000 step by step the piece: free over, 24 of 24 bars, 1000 of 1000 right, stood still in 0
-0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: true)
-    log 1000.000 step by step the piece: free over, 24 of 24 bars, 1000 of 1000 right, stood still in 0
-0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: true)
-    log 1000.000 step by step the piece: free over, 24 of 24 bars, 1000 of 1000 right, stood still in 0
-0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: true)
-    log 1000.000 step by step the piece: free over, 24 of 24 bars, 984 of 1000 right, stood still in 0
+0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 10, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: false, most: nil, from: nil, to: nil, stage: Optional(RuleTests.PieceTurns.Kind.free), isAlone: false)
+    log 1000.000 piece the piece, cycle 1, free: 874 of 1000 right, errors in 9 bars, tempo 908 % of its own, clean at 0 of 10
+0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: nil, to: Optional(960), stage: Optional(RuleTests.PieceTurns.Kind.section(Range(0..<4))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 1, section(Range(0..<4)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+0.00   plays section(Range(4..<8)): Part(id: "the piece", bars: Range(4..<8), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: Optional(960), to: Optional(960), stage: Optional(RuleTests.PieceTurns.Kind.section(Range(4..<8))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 1, section(Range(4..<8)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+0.00   plays section(Range(8..<12)): Part(id: "the piece", bars: Range(8..<12), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: nil, to: Optional(960), stage: Optional(RuleTests.PieceTurns.Kind.section(Range(8..<12))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 1, section(Range(8..<12)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+0.00   plays section(Range(12..<16)): Part(id: "the piece", bars: Range(12..<16), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: Optional(960), to: Optional(960), stage: Optional(RuleTests.PieceTurns.Kind.section(Range(12..<16))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 1, section(Range(12..<16)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+0.00 day 1, Cycle 1#2= 
+  whole: The whole piece in free tempo — 87% of the notes right checkmark.circle.fill | The whole piece with the metronome — Once, at the tempo that you played in free tempo circle
+  sections: Bars 1 to 4 — Not practised yet checkmark.circle.fill | Bars 5 to 8 — Not practised yet checkmark.circle.fill | Bars 9 to 12 — Not practised yet checkmark.circle.fill | Bars 13 to 16 — Not practised yet checkmark.circle.fill | Bars 17 to 20 — Not practised yet play.circle.fill | Bars 21 to 24 — Not practised yet circle
+  tempos 109: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
+0.00   plays section(Range(16..<20)): Part(id: "the piece", bars: Range(16..<20), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: nil, to: Optional(960), stage: Optional(RuleTests.PieceTurns.Kind.section(Range(16..<20))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 1, section(Range(16..<20)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+0.00   plays section(Range(20..<24)): Part(id: "the piece", bars: Range(20..<24), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: Optional(960), to: nil, stage: Optional(RuleTests.PieceTurns.Kind.section(Range(20..<24))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 1, section(Range(20..<24)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+    log 1000.000 piece the piece: cycle 1 is over, 1 cycles of others come before the next
+0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 109, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: true, most: nil, from: nil, to: nil, stage: Optional(RuleTests.PieceTurns.Kind.free), isAlone: false)
+    log 1000.000 piece the piece, cycle 2, free: 884 of 1000 right, errors in 8 bars, tempo 908 % of its own, clean at 0 of 109
+0.00   plays metronome: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: false, anyway: false, asPrinted: true, most: nil, from: nil, to: nil, stage: Optional(RuleTests.PieceTurns.Kind.metronome), isAlone: false)
+    log 1000.000 piece the piece, cycle 2, metronome: 889 of 1000 right, errors in 8 bars, tempo 908 % of its own, clean at 0 of 12
+0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: nil, to: Optional(960), stage: Optional(RuleTests.PieceTurns.Kind.section(Range(0..<4))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 2, section(Range(0..<4)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+0.00 day 2, Cycle 2#3= 
+  whole: The whole piece in free tempo — 88% of the notes right checkmark.circle.fill | The whole piece with the metronome — 89% of the notes right checkmark.circle.fill
+  sections: Bars 1 to 4 — Practised after the mistakes checkmark.circle.fill | Bars 5 to 8 — Mistakes with the metronome play.circle.fill | Bars 9 to 12 — Mistakes with the metronome circle | Bars 13 to 16 — Mistakes with the metronome circle | Bars 17 to 20 — Mistakes with the metronome circle | Bars 21 to 24 — Mistakes with the metronome circle
+  hard: Bars 4 to 5 — Goes wrong again and again circle | Bar 11 — Goes wrong again and again circle | Bar 16 — The notes are right, but you stop there circle | Bar 18 — Goes wrong again and again circle
+  tempos 109: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
+0.00   plays section(Range(4..<8)): Part(id: "the piece", bars: Range(4..<8), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: Optional(960), to: Optional(960), stage: Optional(RuleTests.PieceTurns.Kind.section(Range(4..<8))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 2, section(Range(4..<8)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+0.00   plays section(Range(8..<12)): Part(id: "the piece", bars: Range(8..<12), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: nil, to: Optional(960), stage: Optional(RuleTests.PieceTurns.Kind.section(Range(8..<12))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 2, section(Range(8..<12)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+0.00   plays section(Range(12..<16)): Part(id: "the piece", bars: Range(12..<16), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: Optional(960), to: Optional(960), stage: Optional(RuleTests.PieceTurns.Kind.section(Range(12..<16))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 2, section(Range(12..<16)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+0.00   plays section(Range(16..<20)): Part(id: "the piece", bars: Range(16..<20), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: nil, to: Optional(960), stage: Optional(RuleTests.PieceTurns.Kind.section(Range(16..<20))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 2, section(Range(16..<20)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+0.00   plays section(Range(20..<24)): Part(id: "the piece", bars: Range(20..<24), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: Optional(960), to: nil, stage: Optional(RuleTests.PieceTurns.Kind.section(Range(20..<24))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 2, section(Range(20..<24)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+    log 1000.000 piece the piece: cycle 2 is over, 2 cycles of others come before the next
+0.00 day 3, Cycle 3, after 2 cycles of other pieces#4= 
+  whole: The whole piece in free tempo — 88% of the notes right play.circle.fill | The whole piece with the metronome — 89% of the notes right circle
+  sections: Bars 1 to 4 — Practised after the mistakes circle | Bars 5 to 8 — Practised after the mistakes circle | Bars 9 to 12 — Practised after the mistakes circle | Bars 13 to 16 — Practised after the mistakes circle | Bars 17 to 20 — Practised after the mistakes circle | Bars 21 to 24 — Practised after the mistakes circle
+  hard: Bars 4 to 5 — Goes wrong again and again circle | Bar 11 — Goes wrong again and again circle | Bar 16 — The notes are right, but you stop there circle | Bar 18 — Goes wrong again and again circle
+  tempos 109: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
+0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 109, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: true, most: nil, from: nil, to: nil, stage: Optional(RuleTests.PieceTurns.Kind.free), isAlone: false)
+    log 1000.000 piece the piece, cycle 3, free: 884 of 1000 right, errors in 8 bars, tempo 908 % of its own, clean at 0 of 109
+0.00   plays metronome: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: false, anyway: false, asPrinted: true, most: nil, from: nil, to: nil, stage: Optional(RuleTests.PieceTurns.Kind.metronome), isAlone: false)
+    log 1000.000 piece the piece, cycle 3, metronome: 889 of 1000 right, errors in 8 bars, tempo 908 % of its own, clean at 0 of 12
+0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: nil, to: Optional(960), stage: Optional(RuleTests.PieceTurns.Kind.section(Range(0..<4))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 3, section(Range(0..<4)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+0.00   plays section(Range(4..<8)): Part(id: "the piece", bars: Range(4..<8), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: Optional(960), to: Optional(960), stage: Optional(RuleTests.PieceTurns.Kind.section(Range(4..<8))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 3, section(Range(4..<8)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+0.00   plays section(Range(8..<12)): Part(id: "the piece", bars: Range(8..<12), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: nil, to: Optional(960), stage: Optional(RuleTests.PieceTurns.Kind.section(Range(8..<12))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 3, section(Range(8..<12)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+0.00 day 4, Cycle 3#5= 
+  whole: The whole piece in free tempo — 88% of the notes right checkmark.circle.fill | The whole piece with the metronome — 89% of the notes right checkmark.circle.fill
+  sections: Bars 1 to 4 — Practised after the mistakes checkmark.circle.fill | Bars 5 to 8 — Practised after the mistakes checkmark.circle.fill | Bars 9 to 12 — Practised after the mistakes checkmark.circle.fill | Bars 13 to 16 — Mistakes with the metronome play.circle.fill | Bars 17 to 20 — Mistakes with the metronome circle | Bars 21 to 24 — Mistakes with the metronome circle
+  hard: Bars 3 to 5 — Goes wrong again and again circle | Bar 7 — Goes wrong again and again circle | Bar 11 — Goes wrong again and again circle | Bars 15 to 16 — Goes wrong again and again circle | Bars 18 to 19 — Goes wrong again and again circle | Bar 23 — Goes wrong again and again circle
+  tempos 109: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
+0.00   plays section(Range(12..<16)): Part(id: "the piece", bars: Range(12..<16), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: Optional(960), to: Optional(960), stage: Optional(RuleTests.PieceTurns.Kind.section(Range(12..<16))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 3, section(Range(12..<16)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+0.00   plays section(Range(16..<20)): Part(id: "the piece", bars: Range(16..<20), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: nil, to: Optional(960), stage: Optional(RuleTests.PieceTurns.Kind.section(Range(16..<20))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 3, section(Range(16..<20)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+0.00   plays section(Range(20..<24)): Part(id: "the piece", bars: Range(20..<24), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: Optional(960), to: nil, stage: Optional(RuleTests.PieceTurns.Kind.section(Range(20..<24))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 3, section(Range(20..<24)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+    log 1000.000 piece the piece: cycle 3 is over, 4 cycles of others come before the next
+0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 109, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: true, most: nil, from: nil, to: nil, stage: Optional(RuleTests.PieceTurns.Kind.free), isAlone: false)
+    log 1000.000 piece the piece, cycle 4, free: 956 of 1000 right, errors in 8 bars, tempo 908 % of its own, clean at 0 of 109
+0.00   plays metronome: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: false, anyway: false, asPrinted: true, most: nil, from: nil, to: nil, stage: Optional(RuleTests.PieceTurns.Kind.metronome), isAlone: false)
+    log 1000.000 piece the piece, cycle 4, metronome: 874 of 1000 right, errors in 9 bars, tempo 908 % of its own, clean at 0 of 12
+0.00 day 5, Cycle 4#6= 
+  whole: The whole piece in free tempo — 96% of the notes right checkmark.circle.fill | The whole piece with the metronome — 87% of the notes right checkmark.circle.fill
+  sections: Bars 1 to 4 — Mistakes with the metronome play.circle.fill | Bars 5 to 8 — Mistakes with the metronome circle | Bars 9 to 12 — Mistakes with the metronome circle | Bars 13 to 16 — Mistakes with the metronome circle | Bars 17 to 20 — Mistakes with the metronome circle | Bars 21 to 24 — Mistakes with the metronome circle
+  hard: Bars 4 to 5 — Goes wrong again and again circle | Bar 11 — Goes wrong again and again circle | Bar 16 — Goes wrong again and again circle | Bar 18 — Goes wrong again and again circle
+  tempos 109: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
+0.00   plays section(Range(0..<4)): Part(id: "the piece", bars: Range(0..<4), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: nil, to: Optional(960), stage: Optional(RuleTests.PieceTurns.Kind.section(Range(0..<4))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 4, section(Range(0..<4)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+0.00   plays section(Range(4..<8)): Part(id: "the piece", bars: Range(4..<8), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: Optional(960), to: Optional(960), stage: Optional(RuleTests.PieceTurns.Kind.section(Range(4..<8))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 4, section(Range(4..<8)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+0.00   plays section(Range(8..<12)): Part(id: "the piece", bars: Range(8..<12), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: nil, to: Optional(960), stage: Optional(RuleTests.PieceTurns.Kind.section(Range(8..<12))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 4, section(Range(8..<12)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+0.00   plays section(Range(12..<16)): Part(id: "the piece", bars: Range(12..<16), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: Optional(960), to: Optional(960), stage: Optional(RuleTests.PieceTurns.Kind.section(Range(12..<16))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 4, section(Range(12..<16)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+0.00   plays section(Range(16..<20)): Part(id: "the piece", bars: Range(16..<20), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: nil, to: Optional(960), stage: Optional(RuleTests.PieceTurns.Kind.section(Range(16..<20))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 4, section(Range(16..<20)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+0.00 day 6, Cycle 4#7= 
+  whole: The whole piece in free tempo — 96% of the notes right checkmark.circle.fill | The whole piece with the metronome — 87% of the notes right checkmark.circle.fill
+  sections: Bars 1 to 4 — Practised after the mistakes checkmark.circle.fill | Bars 5 to 8 — Practised after the mistakes checkmark.circle.fill | Bars 9 to 12 — Practised after the mistakes checkmark.circle.fill | Bars 13 to 16 — Practised after the mistakes checkmark.circle.fill | Bars 17 to 20 — Practised after the mistakes checkmark.circle.fill | Bars 21 to 24 — Mistakes with the metronome play.circle.fill
+  hard: Bars 4 to 5 — Goes wrong again and again circle | Bar 11 — Goes wrong again and again circle | Bar 16 — Goes wrong again and again circle | Bar 18 — Goes wrong again and again circle
+  tempos 109: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
+0.00   plays section(Range(20..<24)): Part(id: "the piece", bars: Range(20..<24), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: Optional(960), to: nil, stage: Optional(RuleTests.PieceTurns.Kind.section(Range(20..<24))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 4, section(Range(20..<24)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+    log 1000.000 piece the piece: cycle 4 is over, 8 cycles of others come before the next
+0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 109, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: true, most: nil, from: nil, to: nil, stage: Optional(RuleTests.PieceTurns.Kind.free), isAlone: false)
+    log 1000.000 piece the piece, cycle 5, free: 937 of 1000 right, errors in 4 bars, tempo 908 % of its own, clean at 0 of 109
+0.00   plays metronome: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: false, anyway: false, asPrinted: true, most: nil, from: nil, to: nil, stage: Optional(RuleTests.PieceTurns.Kind.metronome), isAlone: false)
+    log 1000.000 piece the piece, cycle 5, metronome: 963 of 1000 right, errors in 3 bars, tempo 908 % of its own, clean at 0 of 12
+0.00   plays section(Range(8..<12)): Part(id: "the piece", bars: Range(8..<12), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: nil, to: Optional(960), stage: Optional(RuleTests.PieceTurns.Kind.section(Range(8..<12))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 5, section(Range(8..<12)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+0.00   plays section(Range(16..<20)): Part(id: "the piece", bars: Range(16..<20), tempo: 10, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: true, anyway: false, asPrinted: false, most: Optional(12), from: nil, to: Optional(960), stage: Optional(RuleTests.PieceTurns.Kind.section(Range(16..<20))), isAlone: false)
+0.00     free, 12 wrong, free, free, free, free
+    log 1000.000 piece the piece, cycle 5, section(Range(16..<20)): 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+    log 1000.000 piece the piece: cycle 5 is over, put away for 7 days
+0.00 day 7, Put away for now, back in 6 days#8= 
+  whole: The whole piece in free tempo — 94% of the notes right play.circle.fill | The whole piece with the metronome — 96% of the notes right circle
+  sections: Bars 1 to 4 — Not practised yet circle | Bars 5 to 8 — Not practised yet circle | Bars 9 to 12 — Practised after the mistakes circle | Bars 13 to 16 — Not practised yet circle | Bars 17 to 20 — Practised after the mistakes circle | Bars 21 to 24 — Not practised yet circle
+  hard: Bar 5 — Goes wrong again and again circle | Bar 9 — Goes wrong again and again circle | Bar 11 — Goes wrong again and again circle | Bar 18 — Goes wrong again and again circle
+  tempos 109: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
+0.00 day 8, Put away for now, back in 5 days#8
+  tempos 109: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
+0.00 day 9, Put away for now, back in 4 days#8
+  tempos 109: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
+0.00 other sections: Bars 1 to 5, Bars 6 to 12, Bars 13 to 24, as suggested false
+0.00 day 10, Put away for now, back in 3 days#9= 
+  whole: The whole piece in free tempo — 94% of the notes right play.circle.fill | The whole piece with the metronome — 96% of the notes right circle
+  sections: Bars 1 to 5 — Not practised yet circle | Bars 6 to 12 — Practised after the mistakes circle | Bars 13 to 24 — Practised after the mistakes circle
+  hard: Bar 5 — Goes wrong again and again circle | Bar 9 — Goes wrong again and again circle | Bar 11 — Goes wrong again and again circle | Bar 18 — Goes wrong again and again circle
+  tempos 109: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
+0.00 day 11, Put away for now, back in 2 days#9
+  tempos 109: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
+0.00 other sections: Bars 1 to 4, Bars 5 to 8, Bars 9 to 12, Bars 13 to 16, Bars 17 to 20, Bars 21 to 24, as suggested true
+0.00 day 12, Put away for now, back in 1 day#8
+  tempos 109: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
+0.00 day 13, Put away for now, back today#8
+  tempos 109: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
+0.00   plays free: Part(id: "the piece", bars: Range(0..<24), tempo: 109, sharps: nil, hand: nil, isFree: true, repeats: false, pushes: false, anyway: false, asPrinted: true, most: nil, from: nil, to: nil, stage: Optional(RuleTests.PieceTurns.Kind.free), isAlone: false)
+    log 1000.000 piece the piece, cycle 6, free: 994 of 1000 right, errors in 1 bars, tempo 908 % of its own, clean at 0 of 109
+0.00   plays metronome: Part(id: "the piece", bars: Range(0..<24), tempo: 12, sharps: nil, hand: nil, isFree: false, repeats: false, pushes: false, anyway: false, asPrinted: true, most: nil, from: nil, to: nil, stage: Optional(RuleTests.PieceTurns.Kind.metronome), isAlone: false)
+    log 1000.000 piece the piece, cycle 6, metronome: 1000 of 1000 right, errors in 0 bars, tempo 908 % of its own, clean at 0 of 12
+    log 1000.000 piece the piece: cycle 6 is over, put away for 14 days
+0.00 day 21, Put away for now, back in 6 days#10= 
+  whole: The whole piece in free tempo — 99% of the notes right play.circle.fill | The whole piece with the metronome — 100% of the notes right circle
+  sections: Bars 1 to 4 — Not practised yet circle | Bars 5 to 8 — Not practised yet circle | Bars 9 to 12 — Not practised yet circle | Bars 13 to 16 — Not practised yet circle | Bars 17 to 20 — Not practised yet circle | Bars 21 to 24 — Not practised yet circle
+  tempos 109: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
+0.00 day 22, Put away for now, back in 5 days#10
+  tempos 109: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
+0.00 day 23, Put away for now, back in 4 days#10
+  tempos 109: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
+0.00 day 24, Put away for now, back in 3 days#10
+  tempos 109: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
+0.00 day 25, Put away for now, back in 2 days#10
+  tempos 109: 1 70, 2 83, 3 96, 4 109, 5 122, 6 135, 7 148, 8 71, 10 97, 11 110, 12 123, 13 136, 14 149, 15 72, 16 85, 17 98, 19 124, 20 137, 21 150, 22 73, 23 86, 24 99
 0.00 bars 1 bar 1, a section begins begins first | 2 bar 2 | 3 bar 3 | 4 bar 4 | 5 bar 5, a section begins begins | 6 bar 6 | 7 bar 7 | 8 bar 8 | 9 bar 9, a section begins begins | 10 bar 10 | 11 bar 11 | 12 bar 12 | 13 bar 13, a section begins begins | 14 bar 14 | 15 bar 15 | 16 bar 16 | 17 bar 17, a section begins begins | 18 bar 18 | 19 bar 19 | 20 bar 20 | 21 bar 21, a section begins begins | 22 bar 22 | 23 bar 23 | 24 bar 24; turned [0, 8, 12, 16, 20] [0, 4, 12, 16, 20] [4, 8, 12, 16, 20]
-0.00 holds done done begun done done done; way Optional(RuleTests.Way(readings: [RuleTests.Way.Reading(day: 309, share: 0.8741046831955923, slow: 2), RuleTests.Way.Reading(day: 309, share: 0.8845730027548209, slow: 2)], begins: nil, wholes: [RuleTests.Way.Reading(day: 320, share: 0.984297520661157, slow: 0), RuleTests.Way.Reading(day: 330, share: 0.9895316804407713, slow: 0)], frees: [RuleTests.Way.Reading(day: 331, share: 1.0, slow: 0), RuleTests.Way.Reading(day: 331, share: 1.0, slow: 0), RuleTests.Way.Reading(day: 331, share: 0.984297520661157, slow: 0), RuleTests.Way.Reading(day: 333, share: 1.0, slow: 0), RuleTests.Way.Reading(day: 333, share: 1.0, slow: 0), RuleTests.Way.Reading(day: 333, share: 0.9895316804407713, slow: 0), RuleTests.Way.Reading(day: 334, share: 1.0, slow: 0), RuleTests.Way.Reading(day: 334, share: 1.0, slow: 0), RuleTests.Way.Reading(day: 334, share: 1.0, slow: 0), RuleTests.Way.Reading(day: 334, share: 0.984297520661157, slow: 0)], curve: Optional([Optional(70.0), Optional(83.0), Optional(96.0), Optional(109.0), Optional(122.0), Optional(135.0), Optional(148.0), Optional(71.0), nil, Optional(97.0), Optional(110.0), Optional(123.0), Optional(136.0), Optional(149.0), Optional(72.0), Optional(85.0), Optional(98.0), nil, Optional(124.0), Optional(137.0), Optional(150.0), Optional(73.0), Optional(86.0), Optional(99.0)])))
+0.00 way Optional(RuleTests.Way(readings: [RuleTests.Way.Reading(day: 309, share: 0.874, slow: 0)], begins: nil, wholes: [RuleTests.Way.Reading(day: 310, share: 0.889, slow: 0), RuleTests.Way.Reading(day: 312, share: 0.889, slow: 0), RuleTests.Way.Reading(day: 313, share: 0.874, slow: 0), RuleTests.Way.Reading(day: 315, share: 0.963, slow: 0), RuleTests.Way.Reading(day: 322, share: 1.0, slow: 0)], frees: [RuleTests.Way.Reading(day: 310, share: 0.884, slow: 0), RuleTests.Way.Reading(day: 312, share: 0.884, slow: 0), RuleTests.Way.Reading(day: 313, share: 0.956, slow: 0), RuleTests.Way.Reading(day: 315, share: 0.937, slow: 0), RuleTests.Way.Reading(day: 322, share: 0.994, slow: 0)], curve: Optional([Optional(70.0), Optional(83.0), Optional(96.0), Optional(109.0), Optional(122.0), Optional(135.0), Optional(148.0), Optional(71.0), nil, Optional(97.0), Optional(110.0), Optional(123.0), Optional(136.0), Optional(149.0), Optional(72.0), Optional(85.0), Optional(98.0), nil, Optional(124.0), Optional(137.0), Optional(150.0), Optional(73.0), Optional(86.0), Optional(99.0)]), starts: nil, known: nil))

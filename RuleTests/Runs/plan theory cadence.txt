@@ -6,10 +6,10 @@
 0.00   C♯: Optional("Play a perfect cadence in C♯ major") → G♯ – C♯ | G♯3+B♯3+D♯4 C♯4+E♯4+G♯4 | given  | names V I | lacks [[], []] may [[6], []] others [] | signature 0  
 0.00 cadence:major:half: Half cadence in major, 15 keys from C♭ to C♯
   It stops on V, like a question. In C major: C – G.
-0.00   C♭: Optional("Play a half cadence in C♭ major") → C♭ – G♭ | C♭4+E♭4+G♭4 G♭3+B♭3+D♭4 | given  | names I V | lacks [[], []] may [[], [4]] others ["0: F♭3+A♭3+C♭4 D♭4+F♭4+A♭4 A♭3+C♭4+E♭4"] | signature 0  
-0.00   C: Optional("Play a half cadence in C major") → C – G | C4+E4+G4 G3+B3+D4 | given  | names I V | lacks [[], []] may [[], [5]] others ["0: F3+A3+C4 D4+F4+A4 A3+C4+E4"] | signature 0  
+0.00   C♭: Optional("Play a half cadence in C♭ major") → C♭ – G♭ | C♭4+E♭4+G♭4 G♭3+B♭3+D♭4 | given  | names I V | lacks [[], []] may [[], [4]] others ["0: IV F♭3+A♭3+C♭4 lacks [] says F♭ – G♭ / ii D♭4+F♭4+A♭4 lacks [] says D♭m – G♭ / vi A♭3+C♭4+E♭4 lacks [] says A♭m – G♭ / iii E♭4+G♭4+B♭4 lacks [] says E♭m – G♭ / V/V D♭4+F4+A♭4 lacks [] says D♭ – G♭ / vii°/V F3+A♭3+C♭4 lacks [] says Fdim – G♭ / ii7 D♭4+F♭4+A♭4+C♭5 lacks [8] says D♭m7 – G♭ / IVmaj7 F♭3+A♭3+C♭4+E♭4 lacks [11] says F♭maj7 – G♭ / vi7 A♭3+C♭4+E♭4+G♭4 lacks [3] says A♭m7 – G♭ / Imaj7 C♭4+E♭4+G♭4+B♭4 lacks [6] says C♭maj7 – G♭ / iii7 E♭4+G♭4+B♭4+D♭5 lacks [10] says E♭m7 – G♭ / V7/V D♭4+F4+A♭4+C♭5 lacks [8] says D♭7 – G♭ / vii°7/V F3+A♭3+C♭4+E𝄫4 lacks [] says Fdim7 – G♭ / viiø7/V F3+A♭3+C♭4+E♭4 lacks [] says Fm7♭5 – G♭"] | signature 0  
+0.00   C: Optional("Play a half cadence in C major") → C – G | C4+E4+G4 G3+B3+D4 | given  | names I V | lacks [[], []] may [[], [5]] others ["0: IV F3+A3+C4 lacks [] says F – G / ii D4+F4+A4 lacks [] says Dm – G / vi A3+C4+E4 lacks [] says Am – G / iii E3+G3+B3 lacks [] says Em – G / V/V D4+F♯4+A4 lacks [] says D – G / vii°/V F♯3+A3+C4 lacks [] says F♯dim – G / ii7 D4+F4+A4+C5 lacks [9] says Dm7 – G / IVmaj7 F3+A3+C4+E4 lacks [0] says Fmaj7 – G / vi7 A3+C4+E4+G4 lacks [4] says Am7 – G / Imaj7 C4+E4+G4+B4 lacks [7] says Cmaj7 – G / iii7 E3+G3+B3+D4 lacks [11] says Em7 – G / V7/V D4+F♯4+A4+C5 lacks [9] says D7 – G / vii°7/V F♯3+A3+C4+E♭4 lacks [] says F♯dim7 – G / viiø7/V F♯3+A3+C4+E4 lacks [] says F♯m7♭5 – G"] | signature 0  
 0.00     besides it: It stops on V, like a question. In G major: G – D.
-0.00   C♯: Optional("Play a half cadence in C♯ major") → C♯ – G♯ | C♯4+E♯4+G♯4 G♯3+B♯3+D♯4 | given  | names I V | lacks [[], []] may [[], [6]] others ["0: F♯3+A♯3+C♯4 D♯4+F♯4+A♯4 A♯3+C♯4+E♯4"] | signature 0  
+0.00   C♯: Optional("Play a half cadence in C♯ major") → C♯ – G♯ | C♯4+E♯4+G♯4 G♯3+B♯3+D♯4 | given  | names I V | lacks [[], []] may [[], [6]] others ["0: IV F♯3+A♯3+C♯4 lacks [] says F♯ – G♯ / ii D♯4+F♯4+A♯4 lacks [] says D♯m – G♯ / vi A♯3+C♯4+E♯4 lacks [] says A♯m – G♯ / iii E♯3+G♯3+B♯3 lacks [] says E♯m – G♯ / V/V D♯4+F𝄪4+A♯4 lacks [] says D♯ – G♯ / vii°/V F𝄪3+A♯3+C♯4 lacks [] says F𝄪dim – G♯ / ii7 D♯4+F♯4+A♯4+C♯5 lacks [10] says D♯m7 – G♯ / IVmaj7 F♯3+A♯3+C♯4+E♯4 lacks [1] says F♯maj7 – G♯ / vi7 A♯3+C♯4+E♯4+G♯4 lacks [5] says A♯m7 – G♯ / Imaj7 C♯4+E♯4+G♯4+B♯4 lacks [8] says C♯maj7 – G♯ / iii7 E♯3+G♯3+B♯3+D♯4 lacks [0] says E♯m7 – G♯ / V7/V D♯4+F𝄪4+A♯4+C♯5 lacks [10] says D♯7 – G♯ / vii°7/V F𝄪3+A♯3+C♯4+E4 lacks [] says F𝄪dim7 – G♯ / viiø7/V F𝄪3+A♯3+C♯4+E♯4 lacks [] says F𝄪m7♭5 – G♯"] | signature 0  
 0.00 cadence:minor:perfect: Perfect cadence in minor, 15 keys from A♭m to A♯m
   V, then home: the strongest ending. In C minor: G – Cm.
 0.00   A♭m: Optional("Play a perfect cadence in A♭ minor") → E♭ – A♭m | E♭4+G4+B♭4 A♭3+C♭4+E♭4 | given  | names V i | lacks [[], []] may [[1], []] others [] | signature 0  
@@ -38,10 +38,10 @@
 0.00   C♯: Optional("Play the cadence IV–V–I in C♯ major") → F♯ – G♯ – C♯ | F♯3+A♯3+C♯4 G♯3+B♯3+D♯4 C♯4+E♯4+G♯4 | given  | names IV V I | lacks [[], [], []] may [[], [6], []] others [] | signature 0  
 0.00 cadence:minor:half: Half cadence in minor, 15 keys from A♭m to A♯m
   It stops on V, like a question. In C minor: Cm – G.
-0.00   A♭m: Optional("Play a half cadence in A♭ minor") → A♭m – E♭ | A♭3+C♭4+E♭4 E♭4+G4+B♭4 | given  | names i V | lacks [[], []] may [[], [1]] others ["0: D♭4+F♭4+A♭4 B♭3+D♭4+F♭4 F♭3+A♭3+C♭4"] | signature 0  
-0.00   Am: Optional("Play a half cadence in A minor") → Am – E | A3+C4+E4 E3+G♯3+B3 | given  | names i V | lacks [[], []] may [[], [2]] others ["0: D4+F4+A4 B3+D4+F4 F3+A3+C4"] | signature 0  
-0.00   G♯m: Optional("Play a half cadence in G♯ minor") → G♯m – D♯ | G♯3+B3+D♯4 D♯4+F𝄪4+A♯4 | given  | names i V | lacks [[], []] may [[], [1]] others ["0: C♯4+E4+G♯4 A♯3+C♯4+E4 E3+G♯3+B3"] | signature 0  
-0.00   A♯m: Optional("Play a half cadence in A♯ minor") → A♯m – E♯ | A♯3+C♯4+E♯4 E♯3+G𝄪3+B♯3 | given  | names i V | lacks [[], []] may [[], [3]] others ["0: D♯4+F♯4+A♯4 B♯3+D♯4+F♯4 F♯3+A♯3+C♯4"] | signature 0  
+0.00   A♭m: Optional("Play a half cadence in A♭ minor") → A♭m – E♭ | A♭3+C♭4+E♭4 E♭4+G4+B♭4 | given  | names i V | lacks [[], []] may [[], [1]] others ["0: iv D♭4+F♭4+A♭4 lacks [] says D♭m – E♭ / ii° B♭3+D♭4+F♭4 lacks [] says B♭dim – E♭ / ♭VI F♭3+A♭3+C♭4 lacks [] says F♭ – E♭ / ♭II B𝄫3+D♭4+F♭4 lacks [] says B𝄫 – E♭ / V/V B♭3+D4+F4 lacks [] says B♭ – E♭ / vii°/V D4+F4+A♭4 lacks [] says Ddim – E♭ / iv7 D♭4+F♭4+A♭4+C♭5 lacks [8] says D♭m7 – E♭ / iiø7 B♭3+D♭4+F♭4+A♭4 lacks [] says B♭m7♭5 – E♭ / ♭VImaj7 F♭3+A♭3+C♭4+E♭4 lacks [11] says F♭maj7 – E♭ / V7/V B♭3+D4+F4+A♭4 lacks [5] says B♭7 – E♭ / vii°7/V D4+F4+A♭4+C♭5 lacks [] says Ddim7 – E♭ / It+6 F♭4+A♭4+D5 lacks [] says It+6 – E♭ / Fr+6 F♭4+A♭4+B♭4+D5 lacks [] says Fr+6 – E♭ / Ger+6 F♭4+A♭4+C♭5+D5 lacks [] says Ger+6 – E♭"] | signature 0  
+0.00   Am: Optional("Play a half cadence in A minor") → Am – E | A3+C4+E4 E3+G♯3+B3 | given  | names i V | lacks [[], []] may [[], [2]] others ["0: iv D4+F4+A4 lacks [] says Dm – E / ii° B3+D4+F4 lacks [] says Bdim – E / ♭VI F3+A3+C4 lacks [] says F – E / ♭II B♭3+D4+F4 lacks [] says B♭ – E / V/V B3+D♯4+F♯4 lacks [] says B – E / vii°/V D♯4+F♯4+A4 lacks [] says D♯dim – E / iv7 D4+F4+A4+C5 lacks [9] says Dm7 – E / iiø7 B3+D4+F4+A4 lacks [] says Bm7♭5 – E / ♭VImaj7 F3+A3+C4+E4 lacks [0] says Fmaj7 – E / V7/V B3+D♯4+F♯4+A4 lacks [6] says B7 – E / vii°7/V D♯4+F♯4+A4+C5 lacks [] says D♯dim7 – E / It+6 F3+A3+D♯4 lacks [] says It+6 – E / Fr+6 F3+A3+B3+D♯4 lacks [] says Fr+6 – E / Ger+6 F3+A3+C4+D♯4 lacks [] says Ger+6 – E"] | signature 0  
+0.00   G♯m: Optional("Play a half cadence in G♯ minor") → G♯m – D♯ | G♯3+B3+D♯4 D♯4+F𝄪4+A♯4 | given  | names i V | lacks [[], []] may [[], [1]] others ["0: iv C♯4+E4+G♯4 lacks [] says C♯m – D♯ / ii° A♯3+C♯4+E4 lacks [] says A♯dim – D♯ / ♭VI E3+G♯3+B3 lacks [] says E – D♯ / ♭II A3+C♯4+E4 lacks [] says A – D♯ / V/V A♯3+C𝄪4+E♯4 lacks [] says A♯ – D♯ / vii°/V C𝄪4+E♯4+G♯4 lacks [] says C𝄪dim – D♯ / iv7 C♯4+E4+G♯4+B4 lacks [8] says C♯m7 – D♯ / iiø7 A♯3+C♯4+E4+G♯4 lacks [] says A♯m7♭5 – D♯ / ♭VImaj7 E3+G♯3+B3+D♯4 lacks [11] says Emaj7 – D♯ / V7/V A♯3+C𝄪4+E♯4+G♯4 lacks [5] says A♯7 – D♯ / vii°7/V C𝄪4+E♯4+G♯4+B4 lacks [] says C𝄪dim7 – D♯ / It+6 E4+G♯4+C𝄪5 lacks [] says It+6 – D♯ / Fr+6 E4+G♯4+A♯4+C𝄪5 lacks [] says Fr+6 – D♯ / Ger+6 E4+G♯4+B4+C𝄪5 lacks [] says Ger+6 – D♯"] | signature 0  
+0.00   A♯m: Optional("Play a half cadence in A♯ minor") → A♯m – E♯ | A♯3+C♯4+E♯4 E♯3+G𝄪3+B♯3 | given  | names i V | lacks [[], []] may [[], [3]] others ["0: iv D♯4+F♯4+A♯4 lacks [] says D♯m – E♯ / ii° B♯3+D♯4+F♯4 lacks [] says B♯dim – E♯ / ♭VI F♯3+A♯3+C♯4 lacks [] says F♯ – E♯ / ♭II B3+D♯4+F♯4 lacks [] says B – E♯ / V/V B♯3+D𝄪4+F𝄪4 lacks [] says B♯ – E♯ / vii°/V D𝄪3+F𝄪3+A♯3 lacks [] says D𝄪dim – E♯ / iv7 D♯4+F♯4+A♯4+C♯5 lacks [10] says D♯m7 – E♯ / iiø7 B♯3+D♯4+F♯4+A♯4 lacks [] says B♯m7♭5 – E♯ / ♭VImaj7 F♯3+A♯3+C♯4+E♯4 lacks [1] says F♯maj7 – E♯ / V7/V B♯3+D𝄪4+F𝄪4+A♯4 lacks [7] says B♯7 – E♯ / vii°7/V D𝄪3+F𝄪3+A♯3+C♯4 lacks [] says D𝄪dim7 – E♯ / It+6 F♯3+A♯3+D𝄪4 lacks [] says It+6 – E♯ / Fr+6 F♯3+A♯3+B♯3+D𝄪4 lacks [] says Fr+6 – E♯ / Ger+6 F♯3+A♯3+C♯4+D𝄪4 lacks [] says Ger+6 – E♯"] | signature 0  
 0.00 cadence:major:deceptive: Deceptive cadence in major, 15 keys from C♭ to C♯
   After V comes not home but a chord close to it: a surprise. In C major: G – Am.
 0.00   C♭: Optional("Play a deceptive cadence in C♭ major") → G♭ – A♭m | G♭3+B♭3+D♭4 A♭3+C♭4+E♭4 | given  | names V vi | lacks [[], []] may [[4], []] others [] | signature 0  
@@ -49,13 +49,13 @@
 0.00   C: Optional("Play a deceptive cadence in C major") → G – Am | G3+B3+D4 A3+C4+E4 | given  | names V vi | lacks [[], []] may [[5], []] others [] | signature 0  
 0.00     besides it: After V comes not home but a chord close to it: a surprise. In G major: D – Em.
 0.00   C♯: Optional("Play a deceptive cadence in C♯ major") → G♯ – A♯m | G♯3+B♯3+D♯4 A♯3+C♯4+E♯4 | given  | names V vi | lacks [[], []] may [[6], []] others [] | signature 0  
-0.00 cadence:minor:full: Cadence IV–V–I in minor, 15 keys from A♭m to A♯m
+0.00 cadence:minor:full: Cadence iv–V–i in minor, 15 keys from A♭m to A♯m
   Away from home, to V, and back. In C minor: Fm – G – Cm.
-0.00   A♭m: Optional("Play the cadence IV–V–I in A♭ minor") → D♭m – E♭ – A♭m | D♭4+F♭4+A♭4 E♭4+G4+B♭4 A♭3+C♭4+E♭4 | given  | names iv V i | lacks [[], [], []] may [[], [1], []] others [] | signature 0  
-0.00   Am: Optional("Play the cadence IV–V–I in A minor") → Dm – E – Am | D4+F4+A4 E3+G♯3+B3 A3+C4+E4 | given  | names iv V i | lacks [[], [], []] may [[], [2], []] others [] | signature 0  
-0.00   C♯m: Optional("Play the cadence IV–V–I in C♯ minor") → F♯m – G♯ – C♯m | F♯3+A3+C♯4 G♯3+B♯3+D♯4 C♯4+E4+G♯4 | given  | names iv V i | lacks [[], [], []] may [[], [6], []] others [] | signature 0  
-0.00   A♯m: Optional("Play the cadence IV–V–I in A♯ minor") → D♯m – E♯ – A♯m | D♯4+F♯4+A♯4 E♯3+G𝄪3+B♯3 A♯3+C♯4+E♯4 | given  | names iv V i | lacks [[], [], []] may [[], [3], []] others [] | signature 0  
-0.00 cadence:minor:two: ii–V–I in minor, 15 keys from A♭m to A♯m
+0.00   A♭m: Optional("Play the cadence iv–V–i in A♭ minor") → D♭m – E♭ – A♭m | D♭4+F♭4+A♭4 E♭4+G4+B♭4 A♭3+C♭4+E♭4 | given  | names iv V i | lacks [[], [], []] may [[], [1], []] others [] | signature 0  
+0.00   Am: Optional("Play the cadence iv–V–i in A minor") → Dm – E – Am | D4+F4+A4 E3+G♯3+B3 A3+C4+E4 | given  | names iv V i | lacks [[], [], []] may [[], [2], []] others [] | signature 0  
+0.00   C♯m: Optional("Play the cadence iv–V–i in C♯ minor") → F♯m – G♯ – C♯m | F♯3+A3+C♯4 G♯3+B♯3+D♯4 C♯4+E4+G♯4 | given  | names iv V i | lacks [[], [], []] may [[], [6], []] others [] | signature 0  
+0.00   A♯m: Optional("Play the cadence iv–V–i in A♯ minor") → D♯m – E♯ – A♯m | D♯4+F♯4+A♯4 E♯3+G𝄪3+B♯3 A♯3+C♯4+E♯4 | given  | names iv V i | lacks [[], [], []] may [[], [3], []] others [] | signature 0  
+0.00 cadence:minor:two: iiø7–V7–i7 in minor, 15 keys from A♭m to A♯m
   The usual ending in jazz: each root is a fifth below the one before. In C minor: Dm7♭5 – G7 – Cm7.
 0.00   A♭m: Optional("Play iiø7–V7–i7 in A♭ minor") → B♭m7♭5 – E♭7 – A♭m7 | B♭3+D♭4+F♭4+A♭4 E♭4+G4+B♭4+D♭5 A♭3+C♭4+E♭4+G♭4 | given  | names iiø7 V7 i7 | lacks [[], [10], [3]] may [[], [], []] others [] | signature 0  
 0.00   Fm: Optional("Play iiø7–V7–i7 in F minor") → Gm7♭5 – C7 – Fm7 | G3+B♭3+D♭4+F4 C4+E4+G4+B♭4 F3+A♭3+C4+E♭4 | given  | names iiø7 V7 i7 | lacks [[], [7], [0]] may [[], [], []] others [] | signature 0  
@@ -75,24 +75,24 @@
 0.00   A♯m: Optional("Play a deceptive cadence in A♯ minor") → E♯ – F♯ | E♯3+G𝄪3+B♯3 F♯3+A♯3+C♯4 | given  | names V ♭VI | lacks [[], []] may [[3], []] others [] | signature 0  
 0.00 cadence:major:backdoor: Backdoor cadence in major, 15 keys from C♭ to C♯
   Home from below: ♭VII7, a whole step below I, instead of V7. In C major: Fm7 – B♭7 – Cmaj7.
-0.00   C♭: Optional("Play the backdoor cadence, iv7–♭VII7–Imaj7, in C♭ major") → F♭m7 – A7 – C♭maj7 | F♭3+A𝄫3+C♭4+E𝄫4 A3+C♯4+E4+G4 C♭4+E♭4+G♭4+B♭4 | given  | names iv7 ♭VII7 Imaj7 | lacks [[11], [4], [6]] may [[], [], []] others [] | signature 0  
+0.00   C♭: Optional("Play the backdoor cadence, iv7–♭VII7–Imaj7, in C♭ major") → F♭m7 – B𝄫7 – C♭maj7 | F♭3+A𝄫3+C♭4+E𝄫4 B𝄫3+D♭4+F♭4+A𝄫4 C♭4+E♭4+G♭4+B♭4 | given  | names iv7 ♭VII7 Imaj7 | lacks [[11], [4], [6]] may [[], [], []] others [] | signature 0  
 0.00   C: Optional("Play the backdoor cadence, iv7–♭VII7–Imaj7, in C major") → Fm7 – B♭7 – Cmaj7 | F3+A♭3+C4+E♭4 B♭3+D4+F4+A♭4 C4+E4+G4+B4 | given  | names iv7 ♭VII7 Imaj7 | lacks [[0], [5], [7]] may [[], [], []] others [] | signature 0  
 0.00     besides it: Home from below: ♭VII7, a whole step below I, instead of V7. In G major: Cm7 – F7 – Gmaj7.
 0.00   D: Optional("Play the backdoor cadence, iv7–♭VII7–Imaj7, in D major") → Gm7 – C7 – Dmaj7 | G3+B♭3+D4+F4 C4+E4+G4+B♭4 D4+F♯4+A4+C♯5 | given  | names iv7 ♭VII7 Imaj7 | lacks [[2], [7], [9]] may [[], [], []] others [] | signature 0  
 0.00   C♯: Optional("Play the backdoor cadence, iv7–♭VII7–Imaj7, in C♯ major") → F♯m7 – B7 – C♯maj7 | F♯3+A3+C♯4+E4 B3+D♯4+F♯4+A4 C♯4+E♯4+G♯4+B♯4 | given  | names iv7 ♭VII7 Imaj7 | lacks [[1], [6], [8]] may [[], [], []] others [] | signature 0  
 0.00 cadence:minor:neapolitan: Neapolitan cadence in minor, 15 keys from A♭m to A♯m
-  Before V, a major chord on the 2nd note, lowered a half step. In C minor: D♭ – G – Cm.
-0.00   A♭m: Optional("Play a neapolitan cadence in A♭ minor") → A – E♭ – A♭m | A3+C♯4+E4 E♭4+G4+B♭4 A♭3+C♭4+E♭4 | given  | names ♭II V i | lacks [[], [], []] may [[], [1], []] others [] | signature 0  
-0.00   E♭m: Optional("Play a neapolitan cadence in E♭ minor") → F♭ – B♭ – E♭m | F♭3+A♭3+C♭4 B♭3+D4+F4 E♭4+G♭4+B♭4 | given  | names ♭II V i | lacks [[], [], []] may [[], [8], []] others [] | signature 0  
-0.00   Am: Optional("Play a neapolitan cadence in A minor") → B♭ – E – Am | B♭3+D4+F4 E3+G♯3+B3 A3+C4+E4 | given  | names ♭II V i | lacks [[], [], []] may [[], [2], []] others [] | signature 0  
-0.00   A♯m: Optional("Play a neapolitan cadence in A♯ minor") → B – E♯ – A♯m | B3+D♯4+F♯4 E♯3+G𝄪3+B♯3 A♯3+C♯4+E♯4 | given  | names ♭II V i | lacks [[], [], []] may [[], [3], []] others [] | signature 0  
+  Before V, a major chord on the 2nd note, lowered a half step; in pieces mostly with its third as the lowest note, ♭II6. In C minor: D♭ – G – Cm.
+0.00   A♭m: Optional("Play a Neapolitan cadence in A♭ minor") → B𝄫 – E♭ – A♭m | B𝄫3+D♭4+F♭4 E♭4+G4+B♭4 A♭3+C♭4+E♭4 | given  | names ♭II V i | lacks [[], [], []] may [[], [1], []] others [] | signature 0  
+0.00   E♭m: Optional("Play a Neapolitan cadence in E♭ minor") → F♭ – B♭ – E♭m | F♭3+A♭3+C♭4 B♭3+D4+F4 E♭4+G♭4+B♭4 | given  | names ♭II V i | lacks [[], [], []] may [[], [8], []] others [] | signature 0  
+0.00   Am: Optional("Play a Neapolitan cadence in A minor") → B♭ – E – Am | B♭3+D4+F4 E3+G♯3+B3 A3+C4+E4 | given  | names ♭II V i | lacks [[], [], []] may [[], [2], []] others [] | signature 0  
+0.00   A♯m: Optional("Play a Neapolitan cadence in A♯ minor") → B – E♯ – A♯m | B3+D♯4+F♯4 E♯3+G𝄪3+B♯3 A♯3+C♯4+E♯4 | given  | names ♭II V i | lacks [[], [], []] may [[], [3], []] others [] | signature 0  
 0.00 cadence:major:neapolitan: Neapolitan cadence in major, 15 keys from C♭ to C♯
-  Before V, a major chord on the 2nd note, lowered a half step. In C major: D♭ – G – C.
-0.00   C♭: Optional("Play a neapolitan cadence in C♭ major") → C – G♭ – C♭ | C4+E4+G4 G♭3+B♭3+D♭4 C♭4+E♭4+G♭4 | given  | names ♭II V I | lacks [[], [], []] may [[], [4], []] others [] | signature 0  
-0.00   C: Optional("Play a neapolitan cadence in C major") → D♭ – G – C | D♭4+F4+A♭4 G3+B3+D4 C4+E4+G4 | given  | names ♭II V I | lacks [[], [], []] may [[], [5], []] others [] | signature 0  
-0.00     besides it: Before V, a major chord on the 2nd note, lowered a half step. In G major: A♭ – D – G.
-0.00   G: Optional("Play a neapolitan cadence in G major") → A♭ – D – G | A♭3+C4+E♭4 D4+F♯4+A4 G3+B3+D4 | given  | names ♭II V I | lacks [[], [], []] may [[], [0], []] others [] | signature 0  
-0.00   C♯: Optional("Play a neapolitan cadence in C♯ major") → D – G♯ – C♯ | D4+F♯4+A4 G♯3+B♯3+D♯4 C♯4+E♯4+G♯4 | given  | names ♭II V I | lacks [[], [], []] may [[], [6], []] others [] | signature 0  
+  Before V, a major chord on the 2nd note, lowered a half step; in pieces mostly with its third as the lowest note, ♭II6. In C major: D♭ – G – C.
+0.00   C♭: Optional("Play a Neapolitan cadence in C♭ major") → D𝄫 – G♭ – C♭ | D𝄫4+F♭4+A𝄫4 G♭3+B♭3+D♭4 C♭4+E♭4+G♭4 | given  | names ♭II V I | lacks [[], [], []] may [[], [4], []] others [] | signature 0  
+0.00   C: Optional("Play a Neapolitan cadence in C major") → D♭ – G – C | D♭4+F4+A♭4 G3+B3+D4 C4+E4+G4 | given  | names ♭II V I | lacks [[], [], []] may [[], [5], []] others [] | signature 0  
+0.00     besides it: Before V, a major chord on the 2nd note, lowered a half step; in pieces mostly with its third as the lowest note, ♭II6. In G major: A♭ – D – G.
+0.00   G: Optional("Play a Neapolitan cadence in G major") → A♭ – D – G | A♭3+C4+E♭4 D4+F♯4+A4 G3+B3+D4 | given  | names ♭II V I | lacks [[], [], []] may [[], [0], []] others [] | signature 0  
+0.00   C♯: Optional("Play a Neapolitan cadence in C♯ major") → D – G♯ – C♯ | D4+F♯4+A4 G♯3+B♯3+D♯4 C♯4+E♯4+G♯4 | given  | names ♭II V I | lacks [[], [], []] may [[], [6], []] others [] | signature 0  
 0.00 cadence:none: no name, 15 keys from C♭ to C♯
   not explained
 0.00   C♭: none

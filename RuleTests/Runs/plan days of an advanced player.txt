@@ -1,487 +1,740 @@
 0.00 day 0
-0.00   Keys, intervals, analysis · checkUp · Check-up: finds where to begin → 15 in 300 s, 93% right, 5 min, Learned: 0 of 731 taken as learned, each comes back on two days; next: A4 on the treble staff
-0.00   Rhythm · checkUp · Check-up: finds where to begin → 5 in 300 s, 100% right, 5 min, Learned: 5 of 260 taken as learned, each comes back on two days; next: Eighths, in real pieces
-0.00   Playing by ear · checkUp · Check-up: finds where to begin → 15 in 300 s, 100% right, 5 min, Learned: 0 of 12 taken as learned, each comes back on two days; next: Melodies, about level 7.6 by ear
+0.00   Keys, intervals, analysis · checkUp · Check-up: finds where to begin → 15 in 300 s, 100% right, 5 min, Learned: 0 of 556 taken as learned, each comes back on two days; next: A4 on the treble staff
+0.00   Rhythm · checkUp · Check-up: finds where to begin → 5 in 300 s, 100% right, 5 min, Learned: 5 of 292 taken as learned, each comes back on two days; next: Eighths, in real pieces
+0.00   Playing by ear · checkUp · Check-up: finds where to begin → 15 in 300 s, 93% right, 5 min, Learned: 0 of 144 taken as learned, each comes back on two days; next: Both hands, level 3
 0.00 day 1
 0.00   Sight reading · checkUp · Check-up: finds where to begin → 1 in 14 s, 100% right, < 1 min, Learned: sight reading begins at level 1.2 to read
-0.00   Progressions · checkUp · Check-up: finds where to begin → 15 in 300 s, 87% right, 5 min, Learned: 0 of 7785 taken as learned, each comes back on two days; next: ii7 V7 Imaj7 in A♭, bass note, left hand
-0.00   Transposing at sight · checkUp · Check-up: finds where to begin → 15 in 300 s, 100% right, 5 min, Learned: 4 of 29 taken as learned, each comes back on two days; next: One line, a half step up or down
-0.00   Rhythm: Rests on the beat · area · New: not learned yet → 1 in 60 s, 100% right, 1 min, Learned: Rests on the beat
-0.00   Keys, intervals, analysis: Intervals above and below a note · area · Among the weakest: 3% learned → 9 in 183 s, 100% right, 3 min, Learned: Whole step below
-0.00   Sight reading · area · Among the weakest: 9% learned → 9 in 186 s, 89% right, 3 min, Learned: C, level 1.0 to read (the book's grade 2)
+0.00   Transposing at sight · checkUp · Check-up: finds where to begin → 15 in 300 s, 93% right, 5 min, Learned: 3 of 29 taken as learned, each comes back on two days; next: One line, a half step up or down
+0.00   Progressions · checkUp · Check-up: finds where to begin → 15 in 300 s, 93% right, 5 min, Learned: 0 of 9225 taken as learned, each comes back on two days; next: One chord in C, chord on its root, left hand
+0.00   Playing by ear: Melodies · area · New: 18% learned → 12 in 237 s, 100% right, 4 min, Learned: Melodies, about level 0.5 by ear, Melodies, about level 1.0 by ear
+0.00   Rhythm: Quarters and halves · area · New: 75% learned → 1 in 60 s, 100% right, 1 min
 0.00 day 2
-0.00   Playing by ear: Melodies · area · Among the weakest: 24% learned, last worked on 2 days ago → 9 in 174 s, 100% right, 3 min, Learned: Melodies, about level 0.5 by ear, Melodies, about level 1.0 by ear
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 1% learned, last worked on 2 days ago → 1 in 26 s, 100% right, < 1 min
-0.00   Keys, intervals, analysis: Names of the keys · area · Among the weakest: 9% learned, last worked on 2 days ago → 9 in 174 s, 89% right, 3 min, Learned: The key G
-0.00   Transposing at sight · area · Among the weakest: 18% learned → 7 in 140 s, 100% right, 2 min, Learned: One line, a whole step up or down, One line, a third up or down
-0.00   Rhythm: Eighths · area · Among the weakest: 21% learned, last worked on 2 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Sight reading: Free tempo · area · New, and among the weakest: 27% learned → 9 in 183 s, 100% right, 3 min, Learned: Am, level 1.0 to read (the book's grade 2), G, level 1.0 to read (the book's grade 2), F, level 1.0 to read (the book's grade 2), D, level 1.0 to read (the book's grade 2)
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 186 s, 100% right, 3 min, Learned: E♭, level 1.0 to read (the book's grade 2), B♭, level 1.0 to read (the book's grade 2), Dm, level 1.0 to read (the book's grade 2)
+0.00   Playing by ear: Real pieces with both hands · area · New: 5% learned → 12 in 240 s, 92% right, 4 min, Learned: Both hands, level 2
+0.00   Sight reading: Free tempo · area · New: 20% learned → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading · area · New: 11% learned → 1 in 20 s, 100% right, < 1 min
+0.00   Transposing at sight · area · 12% learned, last worked on yesterday → 7 in 149 s, 100% right, 2 min, Learned: A tune that you know, moved a whole step, a fourth or a fifth, One line, a whole step up or down
+0.00   Rhythm: Eighths · area · New: 21% learned → 1 in 120 s, 100% right, 2 min
+0.00   Rhythm: Rests on the beat · area · New: not learned yet → 1 in 60 s, 100% right, 1 min, Learned: Rests on the beat
+0.00   Keys, intervals, analysis: Names of the keys · area · New: 14% learned → 12 in 243 s, 100% right, 4 min, Learned: The key D, The key G
+0.00   Transposing at sight · free · Other music each time → 9 in 177 s, 100% right, 3 min, Learned: One line, a third up or down, One line, a half step up or down
 0.00 day 3
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 1% learned, last worked on 3 days ago → 9 in 174 s, 89% right, 3 min, Learned: One chord in G, chord on its root, left hand, One chord in C, chord on its root, left hand
-0.00   Keys, intervals, analysis: Intervals above and below a note · area · Among the weakest: 10% learned, last worked on 2 days ago → 9 in 177 s, 100% right, 3 min, Learned: Whole step above, Half step below
-0.00   Rhythm: Rests on the beat · area · Among the weakest: 21% learned, last worked on 2 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Transposing at sight · area · Among the weakest: 24% learned → 9 in 177 s, 100% right, 3 min
-0.00   Sight reading · area · 28% learned → 9 in 180 s, 100% right, 3 min, Learned: Em, level 1.0 to read (the book's grade 2), Gm, level 1.0 to read (the book's grade 2), Cm, level 1.0 to read (the book's grade 2)
-0.00   Playing by ear: Melodies · area · 37% learned → 1 in 20 s, 100% right, < 1 min, Learned: Melodies, about level 1.5 by ear
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 180 s, 100% right, 3 min, Learned: A, level 1.0 to read (the book's grade 2), A♭, level 1.0 to read (the book's grade 2), C, level 1.9 to read (the book's grade 4)
+0.00   Playing by ear: Melodies · area · 36% learned, last worked on 2 days ago → 12 in 249 s, 100% right, 4 min, Learned: Melodies, about level 1.5 by ear, Melodies, about level 2.2 by ear, Melodies, about level 3.4 by ear, Melodies, about level 4.0 by ear
+0.00   Sight reading: Free tempo · area · 23% learned, last worked on yesterday → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading · area · 13% learned, last worked on yesterday → 1 in 17 s, 100% right, < 1 min
+0.00   Transposing at sight · area · 31% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 26 s, 100% right, < 1 min, Learned: C, level 1.0 to read (the book's grade 2)
+0.00   Transposing at sight · free · Other music each time → 4 in 74 s, 100% right, 1 min
+0.00   Rhythm: Quarters and halves · area · 74% learned, last worked on 2 days ago → 1 in 120 s, 100% right, 2 min
+0.00   Rhythm: Ties over the beat · area · New: not learned yet → 1 in 120 s, 100% right, 2 min, Learned: Ties over the beat
+0.00   Progressions: Chord on its root, left hand · area · New: 1% learned → 12 in 237 s, 100% right, 4 min, Learned: One chord in G, chord on its root, left hand
 0.00 day 4
-0.00   Playing by ear: Melodies · area · 38% learned, last worked on 2 days ago → 9 in 183 s, 100% right, 3 min, Learned: Melodies, about level 2.2 by ear
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 4% learned, last worked on 3 days ago → 9 in 186 s, 100% right, 3 min, Learned: One chord in G, bass note, left hand, One chord in C, bass note, left hand, One chord in D, bass note, left hand, ii7 V7 Imaj7 in F, bass note, left hand, Two chords: I IV in G, bass note, left hand, Two chords: I V in G, bass note, left hand, ii7 V7 Imaj7 in E♭, bass note, left hand, Two chords: I IV in C, bass note, left hand, One chord in A, bass note, left hand
-0.00   Keys, intervals, analysis: Names of the keys · area · Among the weakest: 16% learned, last worked on 2 days ago → 9 in 174 s, 100% right, 3 min, Learned: The key D, The key A
-0.00   Rhythm: Eighths · area · Among the weakest: 21% learned, last worked on 2 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Transposing at sight · area · 32% learned → 7 in 131 s, 100% right, 2 min, Learned: One line, a half step up or down, One line with accidentals, a half or whole step up or down
-0.00   Sight reading: Free tempo · area · 51% learned, last worked on 2 days ago → 9 in 183 s, 100% right, 3 min, Learned: E, level 1.0 to read (the book's grade 2), Am, level 1.9 to read (the book's grade 4), Bm, level 1.0 to read (the book's grade 2)
+0.00   Rhythm: Eighths · area · 21% learned, last worked on 2 days ago → 1 in 84 s, 100% right, 1 min
+0.00   Rhythm: Rests on the beat · area · 21% learned, last worked on 2 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Sight reading: Free tempo · area · 29% learned, last worked on yesterday → 1 in 14 s, 100% right, < 1 min, Learned: Am, level 1.0 to read (the book's grade 2)
+0.00   Sight reading · area · 19% learned, last worked on yesterday → 1 in 17 s, 0% right, < 1 min
+0.00   Transposing at sight · area · 34% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 4 in 74 s, 75% right, 1 min, Learned: A tune over the notes I and V, a whole step up or down
+0.00   Playing by ear: Whole tunes · area · New: not learned yet → 12 in 240 s, 100% right, 4 min, Learned: “Tune 40”, “Tune 28”
+0.00   Keys, intervals, analysis: Intervals above and below a note · area · New: 3% learned → 12 in 237 s, 92% right, 4 min, Learned: Whole step above
+0.00   Transposing at sight · free · Other music each time → 9 in 180 s, 89% right, 3 min, Learned: One line with accidentals, a half or whole step up or down
 0.00 day 5
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 4% learned, last worked on 2 days ago → 9 in 186 s, 89% right, 3 min, Learned: One chord in D, chord on its root, left hand, ii7 V7 Imaj7 in F, chord on its root, left hand, Two chords: I IV in G, chord on its root, left hand, Two chords: I V in G, chord on its root, left hand, Two chords: I V in C, chord on its root, left hand
-0.00   Keys, intervals, analysis: Intervals above and below a note · area · Among the weakest: 18% learned, last worked on 2 days ago → 9 in 174 s, 100% right, 3 min, Learned: Half step above, Fourth above
-0.00   Rhythm: Rests on the beat · area · Among the weakest: 21% learned, last worked on 2 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Transposing at sight · area · 38% learned → 1 in 14 s, 100% right, < 1 min
-0.00   Sight reading · area · 47% learned → 9 in 186 s, 100% right, 3 min, Learned: G, level 1.9 to read (the book's grade 4), Fm, level 1.0 to read (the book's grade 2), F, level 1.9 to read (the book's grade 4), F♯m, level 1.0 to read (the book's grade 2)
-0.00   Playing by ear: Melodies · area · 46% learned → 9 in 174 s, 100% right, 3 min, Learned: Melodies, about level 2.8 by ear, Melodies, about level 3.4 by ear, Melodies, about level 4.0 by ear, Melodies, about level 4.7 by ear
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 9 in 177 s, 89% right, 3 min, Learned: Melodies, about level 5.4 by ear, Melodies, about level 6.3 by ear, Melodies, about level 7.6 by ear
+0.00   Rhythm: Dotted quarters · area · New: not learned yet → 1 in 60 s, 100% right, 1 min, Learned: Dotted quarters
+0.00   Rhythm: Syncopated eighths · area · New: not learned yet → 1 in 60 s, 100% right, 1 min, Learned: Syncopated eighths
+0.00   Rhythm: Quarters and halves · area · 74% learned, last worked on 2 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Sight reading: Free tempo · area · 29% learned, last worked on yesterday → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading · area · 19% learned, last worked on yesterday → 1 in 17 s, 100% right, < 1 min
+0.00   Transposing at sight · area · 43% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 23 s, 100% right, < 1 min, Learned: F, level 1.0 to read (the book's grade 2)
+0.00   Playing by ear: Real pieces with both hands · area · 18% learned, last worked on 3 days ago → 12 in 240 s, 92% right, 4 min, Learned: Both hands, level 1
+0.00   Progressions: Bass note, left hand · area · 4% learned, last worked on 4 days ago → 12 in 237 s, 100% right, 4 min, Learned: One chord in G, bass note, left hand, One chord in C, bass note, left hand, One chord in D, bass note, left hand, ii7 V7 Imaj7 in F, bass note, left hand, Two chords: I IV in G, bass note, left hand, Two chords: I V in G, bass note, left hand, ii7 V7 Imaj7 in E♭, bass note, left hand, Two chords: I V in C, bass note, left hand, Two chords: I IV in C, bass note, left hand, ii7 V7 Imaj7 in C, bass note, left hand, ii7 V7 Imaj7 in B♭, bass note, left hand, One chord in A, bass note, left hand
+0.00   Transposing at sight · free · Other music each time → 9 in 180 s, 100% right, 3 min, Learned: A tune over the chords I, ii, IV and V, a half or whole step up or down
 0.00 day 6
-0.00   Transposing at sight · area · 39% learned, last worked on 2 days ago → 8 in 163 s, 100% right, 3 min
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 8% learned, last worked on 2 days ago → 9 in 186 s, 100% right, 3 min, Learned: Two chords: I V in C, bass note, left hand, ii7 V7 Imaj7 in C, bass note, left hand, ii7 V7 Imaj7 in B♭, bass note, left hand
-0.00   Rhythm: Eighths · area · Among the weakest: 21% learned, last worked on 2 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Keys, intervals, analysis: Names of the keys · area · Among the weakest: 24% learned, last worked on 2 days ago → 9 in 186 s, 89% right, 3 min, Learned: The key C, The key B
-0.00   Sight reading: Free tempo · area · 63% learned, last worked on 2 days ago → 9 in 174 s, 100% right, 3 min, Learned: D, level 1.9 to read (the book's grade 4), C♯m, level 1.0 to read (the book's grade 2), E♭, level 1.9 to read (the book's grade 4)
-0.00   Playing by ear: Melodies · area · 68% learned → 5 in 100 s, 100% right, 2 min
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 177 s, 100% right, 3 min, Learned: A tune over the notes I and V, a whole step up or down, A tune over the chords I, ii, IV and V, a half or whole step up or down, A line in each hand, a whole step up or down, A line in each hand, a third up or down
+0.00   Rhythm: Ties over the beat · area · 21% learned, last worked on 3 days ago → 1 in 84 s, 100% right, 1 min
+0.00   Rhythm: Eighths · area · 21% learned, last worked on 2 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Playing by ear: Melodies · area · 53% learned, last worked on 3 days ago → 12 in 240 s, 100% right, 4 min, Learned: Melodies, about level 4.7 by ear, Melodies, about level 5.4 by ear, Melodies, about level 6.3 by ear, Melodies, about level 7.6 by ear, Melodies, about level 9.5 by ear
+0.00   Sight reading · area · 21% learned, last worked on yesterday → 1 in 17 s, 100% right, < 1 min, Learned: G, level 1.0 to read (the book's grade 2)
+0.00   Sight reading: Free tempo · area · 33% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min
+0.00   Transposing at sight · area · 50% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 4 in 86 s, 100% right, 1 min, Learned: A line in each hand, a whole step up or down, A line in each hand, a third up or down
+0.00   Keys, intervals, analysis: Names of the keys · area · 25% learned, last worked on 4 days ago → 12 in 231 s, 92% right, 4 min, Learned: The key A, The key E, The key C, The key B
+0.00   Rhythm: Rests on the beat · area · 21% learned, last worked on 2 days ago → 1 in 120 s, 100% right, 2 min
 0.00 day 7
-0.00   Keys, intervals, analysis: Notes on the staff · area · New: not learned yet → 1 in 23 s, 100% right, < 1 min
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 7% learned, last worked on 2 days ago → 6 in 126 s, 83% right, 2 min, Learned: Two chords: I IV in C, chord on its root, left hand
-0.00   Transposing at sight · area · 51% learned → 9 in 174 s, 100% right, 3 min
-0.00   Sight reading · area · 60% learned → 4 in 77 s, 100% right, 1 min, Learned: D♭, level 1.0 to read (the book's grade 2), B♭, level 1.9 to read (the book's grade 4)
-0.00   Playing by ear: Melodies · area · 73% learned → 9 in 180 s, 100% right, 3 min
-0.00   Rhythm: Quarters and halves · area · 75% learned, last worked on 7 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 180 s, 89% right, 3 min, Learned: B♭m, level 1.0 to read (the book's grade 2), Dm, level 1.9 to read (the book's grade 4), B, level 1.0 to read (the book's grade 2), Em, level 1.9 to read (the book's grade 4)
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 183 s, 100% right, 3 min, Learned: G♭, level 1.0 to read (the book's grade 2), Gm, level 1.9 to read (the book's grade 4), E♭m, level 1.0 to read (the book's grade 2), Cm, level 1.9 to read (the book's grade 4)
+0.00   Rhythm: Eighths off the beat · area · New: not learned yet → 1 in 120 s, 100% right, 2 min, Learned: Eighths off the beat
+0.00   Rhythm: Dotted eighths · area · New: not learned yet → 1 in 120 s, 100% right, 2 min, Learned: Dotted eighths
+0.00   Playing by ear: Whole tunes with their bass · area · New: not learned yet → 12 in 231 s, 92% right, 4 min, Learned: “Tune 40” with its bass
+0.00   Sight reading · area · 24% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min, Learned: D, level 1.0 to read (the book's grade 2)
+0.00   Sight reading: Free tempo · area · 36% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min
+0.00   Transposing at sight · area · 53% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 14 s, 100% right, < 1 min, Learned: E♭, level 1.0 to read (the book's grade 2)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 3 in 69 s, 100% right, 1 min
+0.00   Progressions: Root and close chord · area · New: not learned yet → 12 in 231 s, 100% right, 4 min
+0.00   Playing by ear: Whole tunes · area · 8% learned, last worked on 3 days ago → 12 in 243 s, 100% right, 4 min, Learned: “Tune 22”
 0.00 day 8
-0.00   Keys, intervals, analysis: Notes on the staff · area · Among the weakest: 2% learned, last worked on 8 days ago → 9 in 186 s, 100% right, 3 min
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 11% learned, last worked on 2 days ago → 9 in 174 s, 100% right, 3 min
-0.00   Rhythm: Rests on the beat · area · Among the weakest: 21% learned, last worked on 3 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Transposing at sight · area · 57% learned → 1 in 14 s, 100% right, < 1 min
-0.00   Playing by ear: Melodies · area · 82% learned → 4 in 86 s, 50% right, 1 min
-0.00   Sight reading: Free tempo · area · 82% learned, last worked on 2 days ago → 9 in 174 s, 100% right, 3 min, Learned: G♯m, level 1.0 to read (the book's grade 2), A, level 1.9 to read (the book's grade 4), F♯, level 1.0 to read (the book's grade 2)
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 9 in 177 s, 89% right, 3 min
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 180 s, 100% right, 3 min, Learned: A♭, level 1.9 to read (the book's grade 4), C, level 3.4 to read (the book's grade 6)
+0.00   Rhythm: Dotted quarters · area · 21% learned, last worked on 3 days ago → 1 in 120 s, 100% right, 2 min
+0.00   Rhythm: Syncopated eighths · area · 21% learned, last worked on 3 days ago → 1 in 120 s, 100% right, 2 min
+0.00   Playing by ear: Real pieces with both hands · area · 33% learned, last worked on 3 days ago → 12 in 237 s, 92% right, 4 min, Learned: Both hands, level 3, Both hands, level 4, Both hands, level 5, Both hands, level 6
+0.00   Sight reading · area · 27% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · area · 39% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min, Learned: B♭, level 1.0 to read (the book's grade 2)
+0.00   Transposing at sight · area · 54% learned, last worked on yesterday → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 4 in 80 s, 100% right, 1 min
+0.00   Keys, intervals, analysis: Notes on the staff · area · New: not learned yet → 12 in 243 s, 100% right, 4 min
 0.00 day 9
-0.00   Transposing at sight · area · 56% learned, last worked on 2 days ago → 9 in 183 s, 100% right, 3 min, Learned: A line in each hand, a half step up or down
-0.00   Rhythm: Ties over the beat · area · New: not learned yet → 1 in 60 s, 100% right, 1 min, Learned: Ties over the beat
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 8% learned, last worked on 2 days ago → 9 in 183 s, 100% right, 3 min, Learned: ii7 V7 Imaj7 in E♭, chord on its root, left hand
-0.00   Keys, intervals, analysis: Intervals above and below a note · area · Among the weakest: 23% learned, last worked on 4 days ago → 8 in 160 s, 75% right, 3 min, Learned: Minor third below, Minor third above
-0.00   Playing by ear: Melodies · area · 82% learned → 9 in 177 s, 100% right, 3 min, Learned: Melodies, about level 2.8 by ear
-0.00   Sight reading · area · 86% learned → 9 in 180 s, 100% right, 3 min, Learned: D♯m, level 1.0 to read (the book's grade 2), E, level 1.9 to read (the book's grade 4), Am, level 3.4 to read (the book's grade 6)
-0.00   the weakest: Keys, intervals, analysis: Notes on the staff (9% learned; Keys, intervals, analysis had its turn today) | Progressions: Chord on its root, left hand (11% learned; it had its turn today) | Progressions: Bass note, left hand (14% learned; Progressions had its turn today) | Rhythm: Eighths (21% learned; Rhythm had its turn today) | Rhythm: Ties over the beat (21% learned; it had its turn today) | Keys, intervals, analysis: Intervals above and below a note (27% learned; it had its turn today) | Rhythm: Rests on the beat (28% learned; Rhythm had its turn today) | Keys, intervals, analysis: Names of the keys (32% learned; Keys, intervals, analysis had its turn today)
-0.00   next: Transposing at sight, Everything had its turn today; this one never runs out
+0.00   Rhythm: Quarters and halves · area · 71% learned, last worked on 4 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Ties over the beat · area · 21% learned, last worked on 3 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Eighths · area · 21% learned, last worked on 3 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Playing by ear: Melodies · area · 66% learned, last worked on 3 days ago → 12 in 243 s, 92% right, 4 min, Learned: Melodies, about level 2.8 by ear
+0.00   Sight reading · area · 31% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · area · 43% learned, last worked on yesterday → 1 in 14 s, 100% right, < 1 min
+0.00   Transposing at sight · area · 57% learned, last worked on yesterday → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 23 s, 100% right, < 1 min, Learned: Dm, level 1.0 to read (the book's grade 2)
+0.00   Transposing at sight · free · Other music each time → 4 in 77 s, 100% right, 1 min
+0.00   Progressions: Chord on its root, left hand · area · 4% learned, last worked on 6 days ago → 12 in 249 s, 100% right, 4 min, Learned: One chord in C, chord on its root, left hand, One chord in D, chord on its root, left hand, ii7 V7 Imaj7 in F, chord on its root, left hand, Two chords: I IV in G, chord on its root, left hand, Two chords: I V in G, chord on its root, left hand, ii7 V7 Imaj7 in E♭, chord on its root, left hand, Two chords: I V in C, chord on its root, left hand, Two chords: I IV in C, chord on its root, left hand, ii7 V7 Imaj7 in C, chord on its root, left hand, ii7 V7 Imaj7 in B♭, chord on its root, left hand, One minor chord in Am, chord on its root, left hand
+0.00   Rhythm: Rests on the beat · area · 21% learned, last worked on 3 days ago → 1 in 144 s, 100% right, 2 min
+0.00   the weakest: Playing by ear: Whole tunes with chords (New: not learned yet) | Progressions: Held chords (New: not learned yet) | Rhythm: Sixteenths (New: not learned yet) | Keys, intervals, analysis: Scales and modes (New: not learned yet) | Progressions: Root and close chord (4% learned, last worked on 2 days ago) | Playing by ear: Whole tunes with their bass (6% learned, last worked on 2 days ago) | Progressions: Bass note, left hand (8% learned, last worked on 4 days ago) | Keys, intervals, analysis: Intervals above and below a note (10% learned, last worked on 5 days ago)
+0.00   next: Transposing at sight, Other music each time
 0.00   skills: 
-0.00   Playing by ear: 10 of 12, 0.918
-0.00   Progressions: 7 of 7785, 0.030
-0.00   Sight reading: 42 of 150, 0.964
-0.00   Rhythm: 1 of 260, 0.059
-0.00   Keys, intervals, analysis: 0 of 731, 0.058
-0.00   Transposing at sight: 12 of 29, 0.615
-0.00   10 days in a row, 10 at the most, 10 days, today 3 min 3 min 3 min 1 min 3 min 3 min
+0.00   Playing by ear: 5 of 24, 0 whole tunes, 0.330
+0.00   Progressions: 0 of 9225, 0.018
+0.00   Sight reading: 8 of 150, 0.394
+0.00   Rhythm: 0 of 292, 0.079
+0.00   Keys, intervals, analysis: 0 of 556, 0.061
+0.00   Transposing at sight: 12 of 29, 0.592
+0.00   10 days in a row, 10 at the most, 10 days, today 1 min 2 min 0 min 5 min 4 min 4 min
 0.00 day 10
-0.00   Keys, intervals, analysis: Scales and modes · area · New: not learned yet → 1 in 20 s, 100% right, < 1 min
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 14% learned, last worked on 2 days ago → 6 in 123 s, 83% right, 2 min
-0.00   Rhythm: Eighths · area · Among the weakest: 20% learned, last worked on 4 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Transposing at sight · area · 61% learned → 6 in 114 s, 100% right, 2 min, Learned: A tune over chords, a whole step up or down, A tune over chords, a third up or down
-0.00   Playing by ear: Melodies · area · 92% learned → 4 in 86 s, 75% right, 1 min
-0.00   Sight reading: Free tempo · area · 98% learned, last worked on 2 days ago → 9 in 174 s, 100% right, 3 min, Learned: C♯, level 1.0 to read (the book's grade 2), Bm, level 1.9 to read (the book's grade 4), G, level 3.4 to read (the book's grade 6)
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 177 s, 100% right, 3 min, Learned: A tune over chords, a half step up or down
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 180 s, 100% right, 3 min, Learned: A♯m, level 1.0 to read (the book's grade 2)
+0.00   Rhythm: Sixteenths · area · New: not learned yet → 1 in 120 s, 100% right, 2 min, Learned: Sixteenths
+0.00   Rhythm: Eighths and sixteenths · area · New: not learned yet → 1 in 120 s, 100% right, 2 min, Learned: Eighths and sixteenths
+0.00   Sight reading · area · 34% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min, Learned: Em, level 1.0 to read (the book's grade 2)
+0.00   Sight reading: Free tempo · area · 46% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min
+0.00   Transposing at sight · area · 59% learned, last worked on yesterday → 1 in 14 s, 100% right, < 1 min, Learned: A line in each hand, a half step up or down
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 26 s, 100% right, < 1 min, Learned: Gm, level 1.0 to read (the book's grade 2)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Keys, intervals, analysis: Intervals above and below a note · area · 10% learned, last worked on 6 days ago → 12 in 243 s, 92% right, 4 min, Learned: Whole step below, Half step below
+0.00   Playing by ear: Whole tunes with chords · area · New: not learned yet → 12 in 240 s, 92% right, 4 min, Learned: “Tune 40” with chords, “Tune 28” with chords
 0.00 day 11
-0.00   Keys, intervals, analysis: Scales and modes · area · Among the weakest: 1% learned, last worked on 11 days ago → 3 in 69 s, 100% right, 1 min
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 11% learned, last worked on 2 days ago → 9 in 174 s, 100% right, 3 min, Learned: One chord in C, chord on its root, left hand
-0.00   Rhythm: Rests on the beat · area · Among the weakest: 19% learned, last worked on 3 days ago → 1 in 60 s, 100% right, 1 min, Learned: Rests on the beat, beat in the other hand
-0.00   Transposing at sight · area · 67% learned → 1 in 14 s, 100% right, < 1 min
-0.00   Playing by ear: Melodies · area · 83% learned → 9 in 186 s, 100% right, 3 min, Learned: Melodies, about level 9.5 by ear
-0.00   Sight reading · area · 100% learned → 9 in 174 s, 89% right, 3 min, Learned: Fm, level 1.9 to read (the book's grade 4), F, level 3.4 to read (the book's grade 6), C♭, level 1.0 to read (the book's grade 2)
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 9 in 177 s, 78% right, 3 min
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 180 s, 100% right, 3 min, Learned: F♯m, level 1.9 to read (the book's grade 4), D, level 3.4 to read (the book's grade 6), A♭m, level 1.0 to read (the book's grade 2)
+0.00   Rhythm: Eighths off the beat · area · 20% learned, last worked on 4 days ago → 1 in 84 s, 100% right, 1 min
+0.00   Rhythm: Dotted eighths · area · 20% learned, last worked on 4 days ago → 1 in 84 s, 100% right, 1 min
+0.00   Transposing at sight · area · 59% learned, last worked on yesterday → 1 in 23 s, 0% right, < 1 min
+0.00   Sight reading: Free tempo · area · 51% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min, Learned: Cm, level 1.0 to read (the book's grade 2)
+0.00   Sight reading · area · 40% learned, last worked on yesterday → 1 in 14 s, 100% right, < 1 min, Learned: A, level 1.0 to read (the book's grade 2)
+0.00   Transposing at sight · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 14 s, 100% right, < 1 min, Learned: A♭, level 1.0 to read (the book's grade 2)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Progressions: Bass note, left hand · area · 8% learned, last worked on 6 days ago → 12 in 243 s, 100% right, 4 min, Learned: Two chords: I IV in D, bass note, left hand
+0.00   Playing by ear: Whole tunes with their bass · area · 6% learned, last worked on 4 days ago → 12 in 240 s, 100% right, 4 min, Learned: “Tune 28” with its bass
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 100% right, < 1 min, Learned: C, level 1.9 to read (the book's grade 4)
 0.00 day 12
-0.00   Transposing at sight · area · 65% learned, last worked on 2 days ago → 9 in 183 s, 100% right, 3 min, Learned: A lead sheet, a whole step up or down
-0.00   Keys, intervals, analysis: Notes on the staff · area · Among the weakest: 8% learned, last worked on 4 days ago → 9 in 186 s, 100% right, 3 min, Learned: A4 on the treble staff
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 13% learned, last worked on 2 days ago → 9 in 174 s, 89% right, 3 min
-0.00   Rhythm: Ties over the beat · area · Among the weakest: 21% learned, last worked on 3 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · area · 81% learned → 6 in 114 s, 83% right, 2 min, Learned: Melodies, about level 1.5 by ear
-0.00   Sight reading: Free tempo · area · 98% learned, last worked on 2 days ago → 9 in 186 s, 89% right, 3 min, Learned: C♯m, level 1.9 to read (the book's grade 4), E♭, level 3.4 to read (the book's grade 6)
+0.00   Rhythm: Dotted quarters · area · 20% learned, last worked on 4 days ago → 1 in 84 s, 100% right, 1 min
+0.00   Rhythm: Syncopated eighths · area · 20% learned, last worked on 4 days ago → 1 in 84 s, 100% right, 1 min
+0.00   Transposing at sight · area · 58% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading · area · 49% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · area · 61% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min, Learned: E, level 1.0 to read (the book's grade 2)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Keys, intervals, analysis: Names of the keys · area · 33% learned, last worked on 6 days ago → 12 in 237 s, 100% right, 4 min, Learned: The key F, The key C♯
+0.00   Playing by ear: Whole tunes · area · 16% learned, last worked on 5 days ago → 12 in 249 s, 100% right, 4 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 14 s, 100% right, < 1 min, Learned: Am, level 1.9 to read (the book's grade 4)
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min, Learned: Bm, level 1.0 to read (the book's grade 2)
+0.00   Sight reading · free · Other music each time → 1 in 23 s, 100% right, < 1 min
 0.00 day 13
-0.00   Keys, intervals, analysis: Scales and modes · area · Among the weakest: 1% learned, last worked on 2 days ago → 1 in 14 s, 100% right, < 1 min
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 13% learned, last worked on 2 days ago → 4 in 86 s, 100% right, 1 min, Learned: ii7 V7 Imaj7 in C, chord on its root, left hand
-0.00   Rhythm: Eighths · area · Among the weakest: 21% learned, last worked on 3 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Transposing at sight · area · 70% learned → 9 in 186 s, 100% right, 3 min
-0.00   Playing by ear: Melodies · area · 84% learned → 9 in 174 s, 100% right, 3 min, Learned: Melodies, about level 5.4 by ear
-0.00   Sight reading · area · 100% learned → 9 in 177 s, 100% right, 3 min, Learned: D♭, level 1.9 to read (the book's grade 4), B♭, level 3.4 to read (the book's grade 6), B♭m, level 1.9 to read (the book's grade 4), Dm, level 3.4 to read (the book's grade 6)
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 180 s, 89% right, 3 min, Learned: A lead sheet, a third up or down, A lead sheet, a half step up or down
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 183 s, 100% right, 3 min, Learned: B, level 1.9 to read (the book's grade 4), Em, level 3.4 to read (the book's grade 6), G♭, level 1.9 to read (the book's grade 4)
+0.00   Rhythm: Quarters and halves · area · 71% learned, last worked on 4 days ago → 1 in 120 s, 100% right, 2 min
+0.00   Rhythm: Ties over the beat · area · 20% learned, last worked on 4 days ago → 1 in 120 s, 100% right, 2 min
+0.00   Transposing at sight · area · 60% learned, last worked on yesterday → 1 in 17 s, 100% right, < 1 min, Learned: A tune over chords, a whole step up or down
+0.00   Sight reading: Free tempo · area · 67% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading · area · 56% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 6 in 126 s, 100% right, 2 min, Learned: A tune over chords, a third up or down
+0.00   Progressions: Held chords · area · New: not learned yet → 12 in 231 s, 92% right, 4 min
+0.00   Playing by ear: Real pieces with both hands · area · 43% learned, last worked on 5 days ago → 12 in 243 s, 92% right, 4 min, Learned: Both hands, level 8
 0.00 day 14
-0.00   Keys, intervals, analysis: Scales and modes · area · Among the weakest: 3% learned, last worked on 3 days ago → 3 in 60 s, 67% right, 1 min
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 15% learned, last worked on 2 days ago → 6 in 126 s, 100% right, 2 min, Learned: Two chords: I IV in G, bass note, left hand
-0.00   Rhythm: Rests on the beat · area · 25% learned, last worked on 3 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Transposing at sight · area · 76% learned → 1 in 17 s, 100% right, < 1 min
-0.00   Playing by ear: Melodies · area · 92% learned → 4 in 83 s, 100% right, 1 min, Learned: Melodies, about level 9.5 by ear
-0.00   Sight reading: Free tempo · area · 98% learned, last worked on 2 days ago → 9 in 186 s, 100% right, 3 min, Learned: Gm, level 3.4 to read (the book's grade 6), E♭m, level 1.9 to read (the book's grade 4), Cm, level 3.4 to read (the book's grade 6)
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 9 in 174 s, 89% right, 3 min
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 177 s, 89% right, 3 min, Learned: G♯m, level 1.9 to read (the book's grade 4), A, level 3.4 to read (the book's grade 6), F♯, level 1.9 to read (the book's grade 4)
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 180 s, 100% right, 3 min, Learned: A♭, level 3.4 to read (the book's grade 6), C, level 4.6 to read (the book's grade 8), D♯m, level 1.9 to read (the book's grade 4)
+0.00   Rhythm: Eighths · area · 20% learned, last worked on 5 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Rests on the beat · area · 20% learned, last worked on 5 days ago → 1 in 144 s, 100% right, 2 min
+0.00   Sight reading: Free tempo · area · 68% learned, last worked on yesterday → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading · area · 58% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min, Learned: G, level 1.9 to read (the book's grade 4)
+0.00   Transposing at sight · area · 65% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 0% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 17 s, 100% right, < 1 min, Learned: A tune over chords, a half step up or down
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min, Learned: Fm, level 1.0 to read (the book's grade 2)
+0.00   Sight reading · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Keys, intervals, analysis: Scales and modes · area · New: not learned yet → 12 in 231 s, 100% right, 4 min
+0.00   Playing by ear: Melodies · area · 70% learned, last worked on 5 days ago → 12 in 243 s, 92% right, 4 min
+0.00   Sight reading · free · Other music each time → 1 in 26 s, 100% right, < 1 min, Learned: F, level 1.9 to read (the book's grade 4)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 14 s, 0% right, < 1 min
 0.00 day 15
-0.00   Transposing at sight · area · 73% learned, last worked on 2 days ago → 7 in 143 s, 100% right, 2 min, Learned: A hymn, a whole step up or down, A hymn, a third up or down
-0.00   Keys, intervals, analysis: Scales and modes · area · New: not learned yet → 9 in 177 s, 100% right, 3 min
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 13% learned, last worked on 2 days ago → 9 in 180 s, 89% right, 3 min
-0.00   Rhythm: Ties over the beat · area · Among the weakest: 21% learned, last worked on 3 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · area · 88% learned → 7 in 149 s, 100% right, 2 min
-0.00   Sight reading · area · 100% learned → 1 in 14 s, 100% right, < 1 min
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 186 s, 100% right, 3 min
+0.00   Rhythm: Ritardando · area · New: not learned yet → 1 in 120 s, 100% right, 2 min, Learned: Ritardando
+0.00   Rhythm: Sixteenth rests · area · New: not learned yet → 1 in 120 s, 100% right, 2 min, Learned: Sixteenth rests
+0.00   Playing by ear: Whole tunes with chords · area · 7% learned, last worked on 5 days ago → 12 in 249 s, 83% right, 4 min, Learned: “Tune 22” with chords
+0.00   Transposing at sight · area · 65% learned, last worked on yesterday → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading · area · 59% learned, last worked on yesterday → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · area · 71% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 14 s, 100% right, < 1 min, Learned: F♯m, level 1.0 to read (the book's grade 2)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 17 s, 100% right, < 1 min, Learned: D, level 1.9 to read (the book's grade 4)
+0.00   Sight reading · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Progressions: Root and close chord · area · 4% learned, last worked on 8 days ago → 12 in 240 s, 100% right, 4 min, Learned: One chord in G, root and close chord, One chord in C, root and close chord, One chord in D, root and close chord, ii7 V7 Imaj7 in F, root and close chord, Two chords: I IV in G, root and close chord, Two chords: I V in G, root and close chord, ii7 V7 Imaj7 in E♭, root and close chord, Two chords: I V in C, root and close chord, Two chords: I IV in C, root and close chord, ii7 V7 Imaj7 in C, root and close chord, ii7 V7 Imaj7 in B♭, root and close chord, One minor chord in Am, root and close chord
 0.00 day 16
-0.00   Sight reading · area · 100% learned, last worked on 2 days ago → 7 in 131 s, 100% right, 2 min, Learned: E, level 3.4 to read (the book's grade 6), Am, level 4.6 to read (the book's grade 8)
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 14% learned, last worked on 2 days ago → 9 in 183 s, 100% right, 3 min, Learned: ii7 V7 Imaj7 in C, bass note, left hand
-0.00   Keys, intervals, analysis: Names of the keys · area · 28% learned, last worked on 10 days ago → 9 in 186 s, 89% right, 3 min, Learned: The key E, The key F, The key F♯
-0.00   Rhythm: Quarters and halves · area · 64% learned, last worked on 9 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Transposing at sight · area · 82% learned → 6 in 117 s, 100% right, 2 min, Learned: A hymn, a half step up or down, A hymn with accidentals, up to a third up or down
-0.00   Playing by ear: Melodies · area · 93% learned → 4 in 83 s, 75% right, 1 min
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 9 in 186 s, 89% right, 3 min
+0.00   Rhythm: Sixteenths · area · 19% learned, last worked on 6 days ago → 1 in 84 s, 100% right, 1 min
+0.00   Rhythm: Eighths and sixteenths · area · 19% learned, last worked on 6 days ago → 1 in 84 s, 100% right, 1 min
+0.00   Playing by ear: Whole tunes with their bass · area · 14% learned, last worked on 5 days ago → 12 in 249 s, 100% right, 4 min, Learned: “Tune 16” with its bass, “Tune 52” with its bass, “Tune 22” with its bass
+0.00   Transposing at sight · area · 65% learned, last worked on yesterday → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading · area · 65% learned, last worked on yesterday → 1 in 17 s, 100% right, < 1 min, Learned: C♯m, level 1.0 to read (the book's grade 2)
+0.00   Sight reading: Free tempo · area · 77% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 26 s, 100% right, < 1 min, Learned: E♭, level 1.9 to read (the book's grade 4)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Keys, intervals, analysis: Notes on the staff · area · 12% learned, last worked on 8 days ago → 1 in 26 s, 100% right, < 1 min
+0.00   Playing by ear: Whole tunes · area · 23% learned, last worked on 4 days ago → 12 in 231 s, 100% right, 4 min, Learned: “Tune 16”, “Tune 52”, “Tune 0”, “Tune 21”
+0.00   Transposing at sight · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 100% right, < 1 min, Learned: D♭, level 1.0 to read (the book's grade 2)
 0.00 day 17
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 15% learned, last worked on 2 days ago → 9 in 174 s, 100% right, 3 min, Learned: One minor chord in Am, chord on its root, left hand
-0.00   Rhythm: Eighths · area · Among the weakest: 20% learned, last worked on 4 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Keys, intervals, analysis: Intervals above and below a note · area · Among the weakest: 24% learned, last worked on 8 days ago → 1 in 14 s, 100% right, < 1 min
-0.00   Playing by ear: Melodies · area · 84% learned → 5 in 100 s, 100% right, 2 min
-0.00   Transposing at sight · area · 84% learned → 9 in 186 s, 100% right, 3 min
-0.00   Sight reading: Free tempo · area · 96% learned, last worked on 3 days ago → 9 in 174 s, 100% right, 3 min, Learned: C♯, level 1.9 to read (the book's grade 4), Bm, level 3.4 to read (the book's grade 6)
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 177 s, 100% right, 3 min, Learned: G, level 4.6 to read (the book's grade 8), A♯m, level 1.9 to read (the book's grade 4), Fm, level 3.4 to read (the book's grade 6)
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 180 s, 100% right, 3 min, Learned: F, level 4.6 to read (the book's grade 8), C♭, level 1.9 to read (the book's grade 4), F♯m, level 3.4 to read (the book's grade 6)
+0.00   Keys, intervals, analysis: Notes on the staff · area · 12% learned, last worked on 9 days ago → 12 in 231 s, 100% right, 4 min, Learned: A4 on the treble staff, G4 on the treble staff
+0.00   Rhythm: Eighths off the beat · area · 19% learned, last worked on 6 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Rhythm: Dotted eighths · area · 19% learned, last worked on 6 days ago → 1 in 120 s, 100% right, 2 min
+0.00   Playing by ear: Real pieces with both hands · area · 56% learned, last worked on 4 days ago → 12 in 240 s, 75% right, 4 min, Learned: Both hands, level 9
+0.00   Transposing at sight · area · 67% learned, last worked on yesterday → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading · area · 72% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min, Learned: B♭, level 1.9 to read (the book's grade 4)
+0.00   Sight reading: Free tempo · area · 83% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 6 in 126 s, 100% right, 2 min
+0.00   Rhythm: Dotted quarters · area · 20% learned, last worked on 5 days ago → 1 in 108 s, 100% right, 2 min
 0.00 day 18
-0.00   Keys, intervals, analysis: Intervals above and below a note · area · Among the weakest: 24% learned, last worked on 9 days ago → 3 in 69 s, 67% right, 1 min, Learned: Fourth below
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 16% learned, last worked on 2 days ago → 9 in 174 s, 100% right, 3 min, Learned: Two chords: I IV in D, bass note, left hand, ii7 V7 Imaj7 in A♭, bass note, left hand
-0.00   Rhythm: Rests on the beat · area · Among the weakest: 20% learned, last worked on 4 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · area · 88% learned → 8 in 151 s, 88% right, 3 min, Learned: Melodies, about level 1.5 by ear, Melodies, about level 4.0 by ear
-0.00   Transposing at sight · area · 88% learned → 9 in 180 s, 100% right, 3 min, Learned: A song’s accompaniment, a whole step up or down, A song’s accompaniment, a third up or down
-0.00   Sight reading · area · 100% learned → 1 in 20 s, 100% right, < 1 min
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 180 s, 100% right, 3 min, Learned: A song’s accompaniment, a half step up or down, A part for clarinet or trumpet, a whole step or a third down
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 9 in 183 s, 89% right, 3 min
+0.00   Rhythm: Syncopated eighths · area · 19% learned, last worked on 6 days ago → 1 in 120 s, 100% right, 2 min
+0.00   Rhythm: Quarters and halves · area · 69% learned, last worked on 5 days ago → 1 in 144 s, 100% right, 2 min
+0.00   Playing by ear: Melodies · area · 74% learned, last worked on 4 days ago → 12 in 249 s, 83% right, 4 min
+0.00   Sight reading · area · 73% learned, last worked on yesterday → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · area · 85% learned, last worked on yesterday → 1 in 17 s, 100% right, < 1 min, Learned: B♭m, level 1.0 to read (the book's grade 2)
+0.00   Transposing at sight · area · 70% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 0% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Progressions: Chord on its root, left hand · area · 8% learned, last worked on 9 days ago → 12 in 240 s, 100% right, 4 min
 0.00 day 19
-0.00   Sight reading: Free tempo · area · 98% learned, last worked on 2 days ago → 9 in 186 s, 89% right, 3 min, Learned: D, level 4.6 to read (the book's grade 8), A♭m, level 1.9 to read (the book's grade 4), C♯m, level 3.4 to read (the book's grade 6), E♭, level 4.6 to read (the book's grade 8)
-0.00   Keys, intervals, analysis: Scales and modes · area · Among the weakest: 8% learned, last worked on 4 days ago → 9 in 174 s, 89% right, 3 min, Learned: Major scale, Natural minor scale
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 16% learned, last worked on 2 days ago → 9 in 177 s, 100% right, 3 min, Learned: ii7 V7 Imaj7 in B♭, chord on its root, left hand, One chord in A, chord on its root, left hand, Two chords: I IV in D, chord on its root, left hand
-0.00   Rhythm: Ties over the beat · area · Among the weakest: 20% learned, last worked on 4 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · area · 84% learned → 9 in 177 s, 100% right, 3 min
-0.00   Transposing at sight · area · 94% learned → 8 in 163 s, 100% right, 3 min, Learned: A part for horn or saxophone, a fifth or a sixth down, Music of all kinds, up to a fifth up or down
-0.00   the weakest: Keys, intervals, analysis: Scales and modes (15% learned; it had its turn today) | Keys, intervals, analysis: Notes on the staff (17% learned; Keys, intervals, analysis had its turn today) | Progressions: Chord on its root, left hand (18% learned; it had its turn today) | Progressions: Bass note, left hand (19% learned; Progressions had its turn today) | Rhythm: Rests on the beat (21% learned; Rhythm had its turn today) | Rhythm: Eighths (21% learned; Rhythm had its turn today) | Keys, intervals, analysis: Intervals above and below a note (27% learned; Keys, intervals, analysis had its turn today) | Rhythm: Ties over the beat (28% learned; it had its turn today)
-0.00   next: Sight reading, Everything had its turn today; this one never runs out
+0.00   Rhythm: Ties over the beat · area · 19% learned, last worked on 6 days ago → 1 in 84 s, 100% right, 1 min
+0.00   Rhythm: Eighths · area · 20% learned, last worked on 5 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Playing by ear: Whole tunes with chords · area · 11% learned, last worked on 4 days ago → 12 in 249 s, 100% right, 4 min
+0.00   Transposing at sight · area · 71% learned, last worked on yesterday → 1 in 14 s, 100% right, < 1 min, Learned: A lead sheet, a whole step up or down
+0.00   Sight reading: Free tempo · area · 87% learned, last worked on yesterday → 1 in 17 s, 100% right, < 1 min, Learned: Dm, level 1.9 to read (the book's grade 4)
+0.00   Sight reading · area · 77% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 23 s, 100% right, < 1 min, Learned: A lead sheet, a third up or down
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 14 s, 100% right, < 1 min, Learned: B, level 1.0 to read (the book's grade 2)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 23 s, 100% right, < 1 min, Learned: Em, level 1.9 to read (the book's grade 4)
+0.00   Keys, intervals, analysis: Intervals above and below a note · area · 17% learned, last worked on 9 days ago → 12 in 240 s, 100% right, 4 min, Learned: Half step above, Perfect fourth above, Minor third above
+0.00   Playing by ear: Whole tunes with their bass · area · 23% learned, last worked on 3 days ago → 12 in 237 s, 100% right, 4 min, Learned: “Tune 4” with its bass
+0.00   the weakest: Progressions: Open chord (New: not learned yet) | Keys, intervals, analysis: Scale degrees (New: not learned yet) | Rhythm: Ritardando, then in tempo (New: not learned yet) | Progressions: Held chords (3% learned, last worked on 6 days ago) | Progressions: Root and close chord (8% learned, last worked on 4 days ago) | Keys, intervals, analysis: Scales and modes (11% learned, last worked on 5 days ago) | Progressions: Bass note, left hand (11% learned, last worked on 8 days ago) | Progressions: Chord on its root, left hand (14% learned, last worked on yesterday)
+0.00   next: Sight reading, Other music each time
 0.00   skills: 
-0.00   Playing by ear: 9 of 12, 0.912
-0.00   Progressions: 21 of 7785, 0.043
-0.00   Sight reading: 84 of 150, 0.990
-0.00   Rhythm: 2 of 260, 0.058
-0.00   Keys, intervals, analysis: 1 of 731, 0.082
-0.00   Transposing at sight: 25 of 29, 0.966
-0.00   20 days in a row, 20 at the most, 20 days, today 3 min 3 min 3 min 1 min 3 min 3 min
+0.00   Playing by ear: 12 of 24, 6 whole tunes, 0.472
+0.00   Progressions: 1 of 9225, 0.029
+0.00   Sight reading: 30 of 150, 0.869
+0.00   Rhythm: 0 of 292, 0.096
+0.00   Keys, intervals, analysis: 0 of 556, 0.108
+0.00   Transposing at sight: 16 of 29, 0.719
+0.00   20 days in a row, 20 at the most, 20 days, today 2 min 1 min 4 min 2 min 0 min 8 min
 0.00 day 20
-0.00   Keys, intervals, analysis: Notes on the staff · area · Among the weakest: 16% learned, last worked on 8 days ago → 9 in 186 s, 100% right, 3 min, Learned: G4 on the treble staff, B4 on the treble staff
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 18% learned, last worked on 2 days ago → 9 in 174 s, 100% right, 3 min, Learned: Two chords: I V in D, bass note, left hand, One chord in E, bass note, left hand, ii7–V7 Imaj7 in F, bass note, left hand
-0.00   Rhythm: Eighths · area · Among the weakest: 21% learned, last worked on 3 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · area · 91% learned → 5 in 100 s, 100% right, 2 min
-0.00   Transposing at sight · area · 97% learned → 4 in 74 s, 100% right, 1 min
-0.00   Sight reading · area · 98% learned → 4 in 77 s, 100% right, 1 min, Learned: D♭, level 3.4 to read (the book's grade 6), B♭, level 4.6 to read (the book's grade 8)
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 180 s, 100% right, 3 min, Learned: B♭m, level 3.4 to read (the book's grade 6), Dm, level 4.6 to read (the book's grade 8), B, level 3.4 to read (the book's grade 6), Em, level 4.6 to read (the book's grade 8)
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 183 s, 100% right, 3 min, Learned: G♭, level 3.4 to read (the book's grade 6), Gm, level 4.6 to read (the book's grade 8), E♭m, level 3.4 to read (the book's grade 6), Cm, level 4.6 to read (the book's grade 8)
+0.00   Rhythm: Rests on the beat · area · 19% learned, last worked on 6 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Ritardando, then in tempo · area · New: not learned yet → 1 in 60 s, 100% right, 1 min, Learned: Ritardando, then in tempo
+0.00   Rhythm: Triplets · area · New: not learned yet → 1 in 60 s, 100% right, 1 min, Learned: Triplets
+0.00   Playing by ear: Whole tunes · area · 31% learned, last worked on 4 days ago → 1 in 17 s, 100% right, < 1 min
+0.00   Transposing at sight · area · 70% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading · area · 82% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · area · 93% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min, Learned: G♭, level 1.0 to read (the book's grade 2)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min, Learned: Gm, level 1.9 to read (the book's grade 4)
+0.00   Transposing at sight · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Progressions: Bass note, left hand · area · 11% learned, last worked on 9 days ago → 12 in 237 s, 100% right, 4 min
+0.00   Rhythm: Ritardando · area · 20% learned, last worked on 5 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 26 s, 100% right, < 1 min, Learned: A lead sheet, a half step up or down
+0.00   Sight reading · free · Other music each time → 1 in 14 s, 100% right, < 1 min, Learned: E♭m, level 1.0 to read (the book's grade 2)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 17 s, 100% right, < 1 min, Learned: Cm, level 1.9 to read (the book's grade 4)
+0.00   Transposing at sight · free · Other music each time → 1 in 20 s, 100% right, < 1 min, Learned: A hymn, a whole step up or down
+0.00   Sight reading · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min, Learned: G♯m, level 1.0 to read (the book's grade 2)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min, Learned: A, level 1.9 to read (the book's grade 4)
+0.00   Keys, intervals, analysis: Names of the keys · area · 41% learned, last worked on 8 days ago → 12 in 249 s, 100% right, 4 min, Learned: The key F♯, The key B♭, The key A♭
 0.00 day 21
-0.00   Keys, intervals, analysis: Scale degrees · area · New: not learned yet → 9 in 186 s, 100% right, 3 min
-0.00   Rhythm: Dotted quarters · area · New: not learned yet → 1 in 132 s, 100% right, 2 min, Learned: Dotted quarters
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 18% learned, last worked on 2 days ago → 9 in 186 s, 89% right, 3 min, Learned: ii7 V7 Imaj7 in A♭, chord on its root, left hand, Two chords: I V in D, chord on its root, left hand, One chord in E, chord on its root, left hand
-0.00   Playing by ear: Melodies · area · 92% learned → 4 in 74 s, 75% right, 1 min, Learned: Melodies, about level 2.8 by ear
-0.00   Transposing at sight · area · 97% learned → 4 in 77 s, 100% right, 1 min
-0.00   Sight reading: Free tempo · area · 98% learned, last worked on 2 days ago → 1 in 23 s, 100% right, < 1 min, Learned: G♯m, level 3.4 to read (the book's grade 6)
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 177 s, 100% right, 3 min
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 9 in 180 s, 100% right, 3 min
+0.00   Playing by ear: Whole tunes · area · 31% learned, last worked on 5 days ago → 1 in 14 s, 100% right, < 1 min
+0.00   Rhythm: Sixteenth rests · area · 19% learned, last worked on 6 days ago → 1 in 84 s, 100% right, 1 min
+0.00   Rhythm: Sixteenths · area · 20% learned, last worked on 5 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Transposing at sight · area · 73% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading · area · 91% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 14 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 20 s, 100% right, < 1 min, Learned: F♯, level 1.0 to read (the book's grade 2)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 23 s, 100% right, < 1 min, Learned: A♭, level 1.9 to read (the book's grade 4)
+0.00   Transposing at sight · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Progressions: Open chord · area · New: not learned yet → 12 in 243 s, 100% right, 4 min
+0.00   Rhythm: Eighths and sixteenths · area · 20% learned, last worked on 5 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Eighths off the beat · area · 20% learned, last worked on 4 days ago → 1 in 96 s, 100% right, 2 min
+0.00   Transposing at sight · free · Other music each time → 9 in 186 s, 89% right, 3 min, Learned: A hymn, a third up or down, A hymn, a half step up or down
 0.00 day 22
-0.00   Sight reading: Free tempo · area · 96% learned, last worked on 3 days ago → 9 in 183 s, 100% right, 3 min, Learned: A, level 4.6 to read (the book's grade 8), F♯, level 3.4 to read (the book's grade 6), A♭, level 4.6 to read (the book's grade 8), C, level 5.5 to read (the book's grade 10), D♯m, level 3.4 to read (the book's grade 6)
-0.00   Keys, intervals, analysis: Scales and modes · area · Among the weakest: 14% learned, last worked on 3 days ago → 9 in 186 s, 100% right, 3 min, Learned: Harmonic minor scale, Melodic minor scale, Major sixth-diminished scale
-0.00   Rhythm: Rests on the beat · area · Among the weakest: 19% learned, last worked on 4 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 20% learned, last worked on 2 days ago → 9 in 186 s, 100% right, 3 min, Learned: ii7 V7 Imaj7 in G, bass note, left hand, Two chords: I IV in A, bass note, left hand
-0.00   Playing by ear: Melodies · area · 94% learned → 4 in 74 s, 50% right, 1 min
-0.00   Transposing at sight · area · 99% learned → 4 in 77 s, 100% right, 1 min
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 180 s, 100% right, 3 min, Learned: E, level 4.6 to read (the book's grade 8), Am, level 5.5 to read (the book's grade 10), C♯, level 3.4 to read (the book's grade 6), Bm, level 4.6 to read (the book's grade 8)
+0.00   Playing by ear: Whole tunes · area · 32% learned, last worked on 6 days ago → 12 in 231 s, 100% right, 4 min, Learned: “Tune 24”
+0.00   Rhythm: Dotted eighths · area · 20% learned, last worked on 5 days ago → 1 in 84 s, 100% right, 1 min
+0.00   Rhythm: Dotted quarters · area · 20% learned, last worked on 5 days ago → 1 in 96 s, 100% right, 2 min
+0.00   Sight reading · area · 95% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min, Learned: C, level 3.4 to read (the book's grade 6)
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 14 s, 100% right, < 1 min, Learned: D♯m, level 1.0 to read (the book's grade 2)
+0.00   Transposing at sight · area · 77% learned, last worked on yesterday → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Keys, intervals, analysis: Scale degrees · area · New: not learned yet → 12 in 249 s, 100% right, 4 min
+0.00   Rhythm: Syncopated eighths · area · 20% learned, last worked on 4 days ago → 1 in 84 s, 100% right, 1 min
+0.00   Rhythm: Quarters and halves · area · 71% learned, last worked on 4 days ago → 1 in 84 s, 100% right, 1 min
 0.00 day 23
-0.00   Rhythm: Ties over the beat · area · Among the weakest: 13% learned, last worked on 4 days ago → 1 in 60 s, 100% right, 1 min, Learned: Ties over the beat, beat in the other hand
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 19% learned, last worked on 2 days ago → 1 in 23 s, 100% right, < 1 min
-0.00   Keys, intervals, analysis: Intervals above and below a note · area · Among the weakest: 23% learned, last worked on 5 days ago → 5 in 100 s, 80% right, 2 min, Learned: Major third below, Major third above
-0.00   Playing by ear: Melodies · area · 83% learned → 6 in 126 s, 83% right, 2 min, Learned: Melodies, about level 6.3 by ear
-0.00   Sight reading · area · 100% learned → 4 in 74 s, 100% right, 1 min, Learned: G, level 5.5 to read (the book's grade 10), A♯m, level 3.4 to read (the book's grade 6)
-0.00   Transposing at sight · area · 100% learned → 4 in 77 s, 100% right, 1 min
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 180 s, 100% right, 3 min, Learned: Fm, level 4.6 to read (the book's grade 8), F, level 5.5 to read (the book's grade 10), C♭, level 3.4 to read (the book's grade 6), F♯m, level 4.6 to read (the book's grade 8)
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 183 s, 100% right, 3 min
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 9 in 186 s, 78% right, 3 min
+0.00   Playing by ear: Real pieces with both hands · area · 44% learned, last worked on 6 days ago → 12 in 243 s, 92% right, 4 min, Learned: Both hands, level 10
+0.00   Rhythm: Ties over the beat · area · 20% learned, last worked on 4 days ago → 1 in 120 s, 100% right, 2 min
+0.00   Rhythm: Eighths · area · 20% learned, last worked on 4 days ago → 1 in 120 s, 100% right, 2 min
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 17 s, 100% right, < 1 min
+0.00   Transposing at sight · area · 77% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading · area · 98% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min, Learned: E, level 1.9 to read (the book's grade 4)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 100% right, < 1 min, Learned: Am, level 3.4 to read (the book's grade 6)
+0.00   Transposing at sight · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 23 s, 100% right, < 1 min, Learned: C♯, level 1.0 to read (the book's grade 2)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 100% right, < 1 min, Learned: Bm, level 1.9 to read (the book's grade 4)
+0.00   Progressions: Held chords · area · 3% learned, last worked on 10 days ago → 12 in 231 s, 100% right, 4 min, Learned: One chord in G, chords on 1 and 3, One chord in G, chords on every beat, One minor chord in Am, chords on 1 and 3, One minor chord in Am, chords on every beat, I IV V I in G, chords on 1 and 3, I IV I V in G, chords on every beat, Four chords in G, chords on 1 and 3, vi IV V I in C, chords on 1 and 3, Four chords in G, chords on every beat, Fifties in C, chords on every beat
 0.00 day 24
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 18% learned, last worked on 3 days ago → 8 in 151 s, 100% right, 3 min, Learned: One minor chord in Em, chord on its root, left hand, ii7–V7 Imaj7 in F, chord on its root, left hand
-0.00   Keys, intervals, analysis: Scale degrees · area · Among the weakest: 8% learned, last worked on 3 days ago → 9 in 180 s, 100% right, 3 min, Learned: 5 in major
-0.00   Rhythm: Eighths · area · Among the weakest: 13% learned, last worked on 4 days ago → 1 in 60 s, 100% right, 1 min, Learned: Eighths, beat in the other hand
-0.00   Playing by ear: Melodies · area · 82% learned → 1 in 23 s, 100% right, < 1 min
-0.00   Sight reading: Free tempo · area · 98% learned, last worked on 2 days ago → 9 in 177 s, 100% right, 3 min, Learned: D, level 5.5 to read (the book's grade 10), A♭m, level 3.4 to read (the book's grade 6), C♯m, level 4.6 to read (the book's grade 8), E♭, level 5.5 to read (the book's grade 10), D♭, level 4.6 to read (the book's grade 8)
-0.00   Transposing at sight · area · 100% learned → 3 in 63 s, 100% right, 1 min
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 186 s, 100% right, 3 min, Learned: B♭, level 5.5 to read (the book's grade 10), B♭m, level 4.6 to read (the book's grade 8), Dm, level 5.5 to read (the book's grade 10), B, level 4.6 to read (the book's grade 8), Em, level 5.5 to read (the book's grade 10)
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 174 s, 100% right, 3 min, Learned: G♭, level 4.6 to read (the book's grade 8), Gm, level 5.5 to read (the book's grade 10), E♭m, level 4.6 to read (the book's grade 8), Cm, level 5.5 to read (the book's grade 10)
+0.00   Playing by ear: Melodies · area · 67% learned, last worked on 6 days ago → 12 in 243 s, 83% right, 4 min, Learned: Melodies, about level 4.7 by ear
+0.00   Rhythm: Syncopated sixteenths · area · New: not learned yet → 1 in 60 s, 100% right, 1 min, Learned: Syncopated sixteenths
+0.00   Rhythm: Three to a beat · area · New: not learned yet → 1 in 60 s, 100% right, 1 min, Learned: Three to a beat
+0.00   Rhythm: Rests on the beat · area · 20% learned, last worked on 4 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Transposing at sight · area · 76% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min
+0.00   Keys, intervals, analysis: Scales and modes · area · 10% learned, last worked on 10 days ago → 12 in 240 s, 100% right, 4 min, Learned: Major scale, Natural minor scale, Harmonic minor scale
+0.00   Playing by ear: Whole tunes with chords · area · 18% learned, last worked on 5 days ago → 12 in 237 s, 92% right, 4 min, Learned: “Tune 16” with chords, “Tune 4” with chords, “Tune 28” with chords, “Tune 24” with chords
 0.00 day 25
-0.00   Playing by ear: Melodies · area · 81% learned, last worked on 2 days ago → 9 in 177 s, 89% right, 3 min, Learned: Melodies, about level 2.8 by ear
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 19% learned, last worked on 3 days ago → 3 in 63 s, 100% right, 1 min, Learned: ii7–V7 Imaj7 in E♭, bass note, left hand, Two chords: I V in A, bass note, left hand
-0.00   Rhythm: Dotted quarters · area · Among the weakest: 20% learned, last worked on 4 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Keys, intervals, analysis: Names of the keys · area · 36% learned, last worked on 9 days ago → 9 in 183 s, 100% right, 3 min, Learned: The key B♭, The key C♯
-0.00   Sight reading · area · 100% learned → 3 in 60 s, 100% right, 1 min, Learned: G♯m, level 4.6 to read (the book's grade 8), A, level 5.5 to read (the book's grade 10)
-0.00   Transposing at sight · area · 100% learned → 4 in 77 s, 100% right, 1 min
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 1 in 23 s, 100% right, < 1 min
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 9 in 177 s, 100% right, 3 min, Learned: Melodies, about level 9.5 by ear
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 180 s, 89% right, 3 min, Learned: F♯, level 4.6 to read (the book's grade 8), A♭, level 5.5 to read (the book's grade 10), D♯m, level 4.6 to read (the book's grade 8), E, level 5.5 to read (the book's grade 10)
+0.00   Playing by ear: Whole tunes with their bass · area · 27% learned, last worked on 6 days ago → 12 in 249 s, 100% right, 4 min, Learned: “Tune 13” with its bass
+0.00   Rhythm: Ritardando, then in tempo · area · 20% learned, last worked on 5 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Triplets · area · 20% learned, last worked on 5 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Ritardando · area · 20% learned, last worked on 5 days ago → 1 in 84 s, 100% right, 1 min
+0.00   Sight reading: Free tempo · area · 98% learned, last worked on 2 days ago → 1 in 23 s, 100% right, < 1 min
+0.00   Transposing at sight · area · 73% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min, Learned: A song’s accompaniment, a whole step up or down
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 14 s, 100% right, < 1 min, Learned: G, level 3.4 to read (the book's grade 6)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 17 s, 100% right, < 1 min, Learned: A♯m, level 1.0 to read (the book's grade 2)
+0.00   Transposing at sight · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 14 s, 100% right, < 1 min, Learned: Fm, level 1.9 to read (the book's grade 4)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 17 s, 100% right, < 1 min, Learned: F, level 3.4 to read (the book's grade 6)
+0.00   Progressions: Root and close chord · area · 7% learned, last worked on 10 days ago → 12 in 243 s, 100% right, 4 min
+0.00   Playing by ear: Whole tunes · area · 39% learned, last worked on 3 days ago → 12 in 240 s, 100% right, 4 min, Learned: “Tune 6”, “Tune 54”, “Tune 9”, “Tune 45”
 0.00 day 26
-0.00   Rhythm: Rests on the beat · area · Among the weakest: 12% learned, last worked on 4 days ago → 1 in 132 s, 100% right, 2 min, Learned: Rests on the beat, on simple notes
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 18% learned, last worked on 2 days ago → 9 in 180 s, 100% right, 3 min
-0.00   Keys, intervals, analysis: Notes on the staff · area · Among the weakest: 25% learned, last worked on 6 days ago → 9 in 183 s, 100% right, 3 min, Learned: C5 on the treble staff, F4 on the treble staff
-0.00   Playing by ear: Melodies · area · 87% learned → 3 in 60 s, 100% right, 1 min, Learned: Melodies, about level 1.5 by ear
-0.00   Sight reading: Free tempo · area · 98% learned, last worked on 2 days ago → 9 in 177 s, 89% right, 3 min, Learned: C♯, level 4.6 to read (the book's grade 8), Bm, level 5.5 to read (the book's grade 10), A♯m, level 4.6 to read (the book's grade 8)
-0.00   Transposing at sight · area · 100% learned → 3 in 63 s, 100% right, 1 min
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 186 s, 89% right, 3 min, Learned: Fm, level 5.5 to read (the book's grade 10), C♭, level 4.6 to read (the book's grade 8), F♯m, level 5.5 to read (the book's grade 10), A♭m, level 4.6 to read (the book's grade 8)
+0.00   Playing by ear: Real pieces with both hands · area · 61% learned, last worked on 3 days ago → 12 in 237 s, 83% right, 4 min, Learned: Both hands, level 8
+0.00   Rhythm: Sixteenth rests · area · 20% learned, last worked on 5 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Sixteenths · area · 20% learned, last worked on 5 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Eighths and sixteenths · area · 20% learned, last worked on 5 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Transposing at sight · area · 72% learned, last worked on yesterday → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 26 s, 100% right, < 1 min, Learned: C♭, level 1.0 to read (the book's grade 2)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 14 s, 100% right, < 1 min, Learned: F♯m, level 1.9 to read (the book's grade 4)
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 23 s, 100% right, < 1 min, Learned: D, level 3.4 to read (the book's grade 6)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 100% right, < 1 min, Learned: A♭m, level 1.0 to read (the book's grade 2)
+0.00   Keys, intervals, analysis: Notes on the staff · area · 23% learned, last worked on 9 days ago → 12 in 231 s, 100% right, 4 min, Learned: B4 on the treble staff, E4 on the treble staff, F3 on the bass staff, D5 on the treble staff
+0.00   Playing by ear: Melodies · area · 67% learned, last worked on 2 days ago → 12 in 243 s, 100% right, 4 min, Learned: Melodies, about level 2.2 by ear, Melodies, about level 5.4 by ear, Melodies, about level 6.3 by ear, Melodies, about level 7.6 by ear
 0.00 day 27
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 18% learned, last worked on 2 days ago → 9 in 174 s, 100% right, 3 min
-0.00   Keys, intervals, analysis: Scales and modes · area · Among the weakest: 23% learned, last worked on 5 days ago → 1 in 26 s, 100% right, < 1 min
-0.00   Rhythm: Quarters and halves · area · 61% learned, last worked on 11 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · area · 90% learned → 4 in 86 s, 75% right, 1 min
-0.00   Sight reading · area · 100% learned → 4 in 74 s, 75% right, 1 min, Learned: C♯m, level 5.5 to read (the book's grade 10), D♭, level 5.5 to read (the book's grade 10)
-0.00   Transposing at sight · area · 100% learned → 4 in 77 s, 100% right, 1 min
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 180 s, 89% right, 3 min
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 9 in 183 s, 78% right, 3 min
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 186 s, 100% right, 3 min, Learned: B♭m, level 5.5 to read (the book's grade 10), B, level 5.5 to read (the book's grade 10), G♭, level 5.5 to read (the book's grade 10), E♭m, level 5.5 to read (the book's grade 10), G♯m, level 5.5 to read (the book's grade 10)
+0.00   Rhythm: Eighths off the beat · area · 19% learned, last worked on 6 days ago → 1 in 120 s, 100% right, 2 min
+0.00   Playing by ear: Whole tunes with chords · area · 24% learned, last worked on 3 days ago → 12 in 231 s, 83% right, 4 min, Learned: “Tune 0” with chords, “Tune 21” with chords
+0.00   Transposing at sight · area · 70% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 23 s, 0% right, < 1 min
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min, Learned: E♭, level 3.4 to read (the book's grade 6)
+0.00   Transposing at sight · free · Other music each time → 1 in 23 s, 100% right, < 1 min, Learned: A hymn with accidentals, up to a third up or down
+0.00   Sight reading · free · Other music each time → 1 in 26 s, 100% right, < 1 min, Learned: C♯m, level 1.9 to read (the book's grade 4)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Progressions: Chord on its root, left hand · area · 10% learned, last worked on 9 days ago → 1 in 17 s, 100% right, < 1 min
+0.00   Playing by ear: Whole tunes with their bass · area · 38% learned, last worked on 2 days ago → 12 in 243 s, 92% right, 4 min, Learned: “Tune 24” with its bass, “Tune 21” with its bass, “Tune 25” with its bass, “Tune 6” with its bass
+0.00   Transposing at sight · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 14 s, 0% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 17 s, 100% right, < 1 min, Learned: D♭, level 1.9 to read (the book's grade 4)
+0.00   Transposing at sight · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 100% right, < 1 min
 0.00 day 28
-0.00   Keys, intervals, analysis: Scales and modes · area · Among the weakest: 23% learned, last worked on 6 days ago → 9 in 174 s, 100% right, 3 min
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 18% learned, last worked on 2 days ago → 4 in 77 s, 100% right, 1 min, Learned: ii7 V7 Imaj7 in G, chord on its root, left hand, Two chords: I IV in A, chord on its root, left hand
-0.00   Rhythm: Ties over the beat · area · Among the weakest: 20% learned, last worked on 5 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · area · 82% learned → 1 in 26 s, 100% right, < 1 min
-0.00   Sight reading: Free tempo · area · 98% learned, last worked on 2 days ago → 9 in 174 s, 100% right, 3 min, Learned: F♯, level 5.5 to read (the book's grade 10), D♯m, level 5.5 to read (the book's grade 10), C♯, level 5.5 to read (the book's grade 10), A♯m, level 5.5 to read (the book's grade 10)
-0.00   Transposing at sight · area · 100% learned → 4 in 77 s, 100% right, 1 min
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 180 s, 89% right, 3 min, Learned: C♭, level 5.5 to read (the book's grade 10), A♭m, level 5.5 to read (the book's grade 10)
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 183 s, 78% right, 3 min
+0.00   Progressions: Chord on its root, left hand · area · 10% learned, last worked on 10 days ago → 12 in 231 s, 100% right, 4 min
+0.00   Rhythm: Dotted eighths · area · 19% learned, last worked on 6 days ago → 1 in 120 s, 100% right, 2 min
+0.00   Rhythm: Dotted quarters · area · 19% learned, last worked on 6 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Transposing at sight · area · 70% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 14 s, 100% right, < 1 min, Learned: B♭, level 3.4 to read (the book's grade 6)
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 17 s, 100% right, < 1 min, Learned: B♭m, level 1.9 to read (the book's grade 4)
+0.00   Sight reading · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 26 s, 100% right, < 1 min, Learned: Dm, level 3.4 to read (the book's grade 6)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 14 s, 100% right, < 1 min, Learned: B, level 1.9 to read (the book's grade 4)
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Playing by ear: Whole tunes · area · 42% learned, last worked on 3 days ago → 12 in 249 s, 100% right, 4 min, Learned: “Tune 4”, “Tune 13”, “Tune 25”, “Tune 1”
+0.00   Rhythm: Syncopated eighths · area · 19% learned, last worked on 6 days ago → 1 in 120 s, 100% right, 2 min
 0.00 day 29
-0.00   Playing by ear: Melodies · area · 79% learned, last worked on 2 days ago → 3 in 60 s, 67% right, 1 min
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 19% learned, last worked on 2 days ago → 5 in 100 s, 100% right, 2 min, Learned: Two chords: I IV in E, bass note, left hand, ii7–V7 Imaj7 in C, bass note, left hand
-0.00   Keys, intervals, analysis: Intervals above and below a note · area · Among the weakest: 19% learned, last worked on 6 days ago → 9 in 177 s, 89% right, 3 min
-0.00   Rhythm: Eighths · area · Among the weakest: 20% learned, last worked on 5 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Transposing at sight · area · 98% learned → 6 in 126 s, 100% right, 2 min
-0.00   Sight reading: Free tempo · area · 100% learned → 4 in 74 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 1 in 26 s, 100% right, < 1 min
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 174 s, 89% right, 3 min
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 177 s, 100% right, 3 min
-0.00   the weakest: Keys, intervals, analysis: Scale degrees (17% learned; Keys, intervals, analysis had its turn today) | Progressions: Chord on its root, left hand (18% learned; Progressions had its turn today) | Progressions: Bass note, left hand (20% learned; it had its turn today) | Rhythm: Dotted quarters (20% learned; Rhythm had its turn today) | Rhythm: Ties over the beat (21% learned; Rhythm had its turn today) | Rhythm: Rests on the beat (22% learned; Rhythm had its turn today) | Rhythm: Eighths (22% learned; it had its turn today) | Keys, intervals, analysis: Intervals above and below a note (31% learned; it had its turn today)
-0.00   next: Transposing at sight, Everything had its turn today; this one never runs out
+0.00   Rhythm: Quarters and halves · area · 66% learned, last worked on 7 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Playing by ear: Real pieces with both hands · area · 62% learned, last worked on 3 days ago → 12 in 243 s, 92% right, 4 min, Learned: Both hands, level 4, Both hands, level 12
+0.00   Transposing at sight · area · 68% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 14 s, 100% right, < 1 min, Learned: Em, level 3.4 to read (the book's grade 6)
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 17 s, 100% right, < 1 min, Learned: G♭, level 1.9 to read (the book's grade 4)
+0.00   Transposing at sight · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 14 s, 0% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min, Learned: Gm, level 3.4 to read (the book's grade 6)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min, Learned: E♭m, level 1.9 to read (the book's grade 4)
+0.00   Keys, intervals, analysis: Intervals above and below a note · area · 23% learned, last worked on 10 days ago → 1 in 23 s, 100% right, < 1 min
+0.00   Playing by ear: Melodies · area · 84% learned, last worked on 3 days ago → 12 in 240 s, 100% right, 4 min
+0.00   Transposing at sight · free · Other music each time → 1 in 17 s, 0% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 23 s, 0% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 14 s, 100% right, < 1 min, Learned: Cm, level 3.4 to read (the book's grade 6)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   the weakest: Progressions: Close chord, left hand (New: not learned yet) | Progressions: Open chord (5% learned, last worked on 8 days ago) | Progressions: Bass note, left hand (6% learned, last worked on 9 days ago) | Progressions: Held chords (7% learned, last worked on 6 days ago) | Progressions: Root and close chord (12% learned, last worked on 4 days ago) | Progressions: Chord on its root, left hand (16% learned, last worked on yesterday) | Playing by ear: Whole tunes with chords (26% learned, last worked on 2 days ago) | Playing by ear: Whole tunes with their bass (43% learned, last worked on 2 days ago)
+0.00   next: Progressions: Bass note, left hand, 6% learned, last worked on 9 days ago
 0.00   skills: 
-0.00   Playing by ear: 8 of 12, 0.770
-0.00   Progressions: 39 of 7785, 0.044
-0.00   Sight reading: 150 of 150, 1.000
-0.00   Rhythm: 4 of 260, 0.063
-0.00   Keys, intervals, analysis: 3 of 731, 0.126
-0.00   Transposing at sight: 28 of 29, 0.986
-0.00   30 days in a row, 30 at the most, 30 days, today 7 min 2 min 3 min 1 min 2 min 1 min
+0.00   Playing by ear: 14 of 24, 13 whole tunes, 0.589
+0.00   Progressions: 22 of 9225, 0.034
+0.00   Sight reading: 64 of 150, 1.000
+0.00   Rhythm: 1 of 292, 0.112
+0.00   Keys, intervals, analysis: 3 of 556, 0.132
+0.00   Transposing at sight: 23 of 29, 0.688
+0.00   30 days in a row, 30 at the most, 30 days, today 4 min 2 min < 1 min 1 min 0 min 8 min
 0.00 day 41
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 7% learned, last worked on 13 days ago → 7 in 149 s, 100% right, 2 min
-0.00   Keys, intervals, analysis: Scale degrees · area · Among the weakest: 13% learned, last worked on 17 days ago → 9 in 174 s, 89% right, 3 min, Learned: 1 in major, 3 in major, 2 in major
-0.00   Rhythm: Rests on the beat · area · Among the weakest: 13% learned, last worked on 15 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · area · 52% learned, last worked on 12 days ago → 9 in 174 s, 89% right, 3 min, Learned: Melodies, about level 1.0 by ear
-0.00   Transposing at sight · area · 67% learned, last worked on 12 days ago → 4 in 77 s, 100% right, 1 min, Learned: Music of all kinds, up to a fifth up or down
-0.00   Sight reading: Free tempo · area · 80% learned, last worked on 12 days ago → 3 in 63 s, 100% right, 1 min
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 186 s, 89% right, 3 min
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 9 in 174 s, 100% right, 3 min, Learned: Melodies, about level 6.3 by ear, Melodies, about level 9.5 by ear
+0.00   Keys, intervals, analysis: Intervals above and below a note · area · 16% learned, last worked on 22 days ago → 12 in 240 s, 100% right, 4 min, Learned: Minor third below
+0.00   Rhythm: Ties over the beat · area · 15% learned, last worked on 18 days ago → 1 in 84 s, 100% right, 1 min
+0.00   Playing by ear: Whole tunes with chords · area · 18% learned, last worked on 14 days ago → 12 in 243 s, 100% right, 4 min, Learned: “Tune 25” with chords, “Tune 6” with chords
+0.00   Sight reading: Free tempo · area · 80% learned, last worked on 12 days ago → 1 in 26 s, 100% right, < 1 min, Learned: G♯m, level 1.9 to read (the book's grade 4)
+0.00   Transposing at sight · area · 33% learned, last worked on 12 days ago → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading · area · 100% learned, last worked on 12 days ago → 1 in 17 s, 100% right, < 1 min, Learned: A, level 3.4 to read (the book's grade 6)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 14 s, 100% right, < 1 min, Learned: F♯, level 1.9 to read (the book's grade 4)
+0.00   Transposing at sight · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 20 s, 100% right, < 1 min, Learned: A♭, level 3.4 to read (the book's grade 6)
+0.00   Progressions: Bass note, left hand · area · 2% learned, last worked on 21 days ago → 1 in 23 s, 100% right, < 1 min
+0.00   Playing by ear: Whole tunes with their bass · area · 21% learned, last worked on 14 days ago → 12 in 240 s, 100% right, 4 min, Learned: “Tune 0” with its bass, “Tune 9” with its bass
 0.00 day 42
-0.00   Keys, intervals, analysis: Key signatures · area · New: not learned yet → 1 in 26 s, 100% right, < 1 min
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 7% learned, last worked on 13 days ago → 9 in 174 s, 89% right, 3 min
-0.00   Rhythm: Dotted quarters · area · Among the weakest: 15% learned, last worked on 17 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · area · 86% learned → 4 in 74 s, 100% right, 1 min, Learned: Melodies, about level 2.8 by ear
-0.00   Transposing at sight · area · 88% learned → 4 in 77 s, 100% right, 1 min
-0.00   Sight reading: Free tempo · area · 100% learned → 3 in 63 s, 100% right, 1 min
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 186 s, 100% right, 3 min
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 174 s, 89% right, 3 min
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 177 s, 100% right, 3 min
+0.00   Rhythm: Eighths · area · 15% learned, last worked on 19 days ago → 1 in 144 s, 100% right, 2 min
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min
+0.00   Transposing at sight · area · 42% learned, last worked on yesterday → 1 in 23 s, 0% right, < 1 min
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 14 s, 100% right, < 1 min, Learned: C, level 4.6 to read (the book's grade 8)
+0.00   Transposing at sight · free · Other music each time → 1 in 17 s, 100% right, < 1 min, Learned: A song’s accompaniment, a half step up or down
+0.00   Sight reading · free · Other music each time → 1 in 20 s, 100% right, < 1 min, Learned: D♯m, level 1.9 to read (the book's grade 4)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Progressions: Bass note, left hand · area · 2% learned, last worked on 22 days ago → 12 in 237 s, 92% right, 4 min
+0.00   Playing by ear: Whole tunes · area · 31% learned, last worked on 14 days ago → 12 in 249 s, 92% right, 4 min
+0.00   Transposing at sight · free · Other music each time → 9 in 174 s, 100% right, 3 min, Learned: A song’s accompaniment, a third up or down, A part for clarinet or trumpet, a whole step or a third down
 0.00 day 43
-0.00   Keys, intervals, analysis: Key signatures · area · Among the weakest: 1% learned, last worked on 43 days ago → 6 in 123 s, 83% right, 2 min
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 11% learned, last worked on 2 days ago → 4 in 77 s, 100% right, 1 min, Learned: ii7–V7 Imaj7 in E♭, chord on its root, left hand, Two chords: I V in A, chord on its root, left hand
-0.00   Rhythm: Ties over the beat · area · Among the weakest: 15% learned, last worked on 15 days ago → 1 in 120 s, 100% right, 2 min
-0.00   Playing by ear: Melodies · area · 92% learned → 4 in 77 s, 100% right, 1 min
-0.00   Sight reading: Free tempo · area · 100% learned → 3 in 63 s, 100% right, 1 min
-0.00   Transposing at sight · area · 95% learned → 3 in 60 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 9 in 177 s, 100% right, 3 min
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 180 s, 89% right, 3 min
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 183 s, 89% right, 3 min
+0.00   Rhythm: Triplets with long notes and rests · area · New: not learned yet → 1 in 120 s, 100% right, 2 min, Learned: Triplets with long notes and rests
+0.00   Rhythm: Three to a beat, sixteenths · area · New: not learned yet → 1 in 36 s, 100% right, 1 min, Learned: Three to a beat, sixteenths
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 17 s, 100% right, < 1 min, Learned: E, level 3.4 to read (the book's grade 6)
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min, Learned: Am, level 4.6 to read (the book's grade 8)
+0.00   Transposing at sight · area · 48% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 17 s, 0% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min, Learned: C♯, level 1.9 to read (the book's grade 4)
+0.00   Sight reading · free · Other music each time → 1 in 23 s, 100% right, < 1 min, Learned: Bm, level 3.4 to read (the book's grade 6)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Keys, intervals, analysis: Names of the keys · area · 30% learned, last worked on 23 days ago → 12 in 231 s, 100% right, 4 min, Learned: The key D♭
+0.00   Playing by ear: Real pieces with both hands · area · 39% learned, last worked on 14 days ago → 12 in 243 s, 75% right, 4 min, Learned: Both hands, level 5
+0.00   Sight reading · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 14 s, 100% right, < 1 min, Learned: G, level 4.6 to read (the book's grade 8)
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min, Learned: A♯m, level 1.9 to read (the book's grade 4)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 23 s, 100% right, < 1 min
 0.00 day 44
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 11% learned, last worked on 2 days ago → 3 in 60 s, 100% right, 1 min, Learned: ii7–V7 Imaj7 in B♭, bass note, left hand, ii7–V7 Imaj7 in A♭, bass note, left hand, Two chords: I V in E, bass note, left hand
-0.00   Rhythm: Eighths · area · Among the weakest: 15% learned, last worked on 15 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Keys, intervals, analysis: Intervals above and below a note · area · Among the weakest: 20% learned, last worked on 15 days ago → 9 in 174 s, 100% right, 3 min, Learned: Fifth below
-0.00   Playing by ear: Melodies · area · 96% learned → 4 in 77 s, 75% right, 1 min
-0.00   Sight reading: Free tempo · area · 100% learned → 1 in 23 s, 100% right, < 1 min
-0.00   Transposing at sight · area · 98% learned → 4 in 77 s, 100% right, 1 min
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 180 s, 100% right, 3 min
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 9 in 183 s, 89% right, 3 min
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 186 s, 89% right, 3 min
+0.00   Rhythm: Syncopated sixteenths · area · 15% learned, last worked on 20 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Playing by ear: Melodies · area · 62% learned, last worked on 15 days ago → 12 in 231 s, 92% right, 4 min
+0.00   Transposing at sight · area · 47% learned, last worked on yesterday → 1 in 20 s, 0% right, < 1 min
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min, Learned: Fm, level 3.4 to read (the book's grade 6)
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min, Learned: F, level 4.6 to read (the book's grade 8)
+0.00   Transposing at sight · free · Other music each time → 1 in 14 s, 100% right, < 1 min, Learned: Music of all kinds, up to a fifth up or down
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 23 s, 0% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 100% right, < 1 min, Learned: C♭, level 1.9 to read (the book's grade 4)
+0.00   Sight reading · free · Other music each time → 1 in 14 s, 100% right, < 1 min, Learned: F♯m, level 3.4 to read (the book's grade 6)
+0.00   Progressions: Close chord, left hand · area · New: not learned yet → 1 in 17 s, 100% right, < 1 min
+0.00   Playing by ear: Whole tunes with chords · area · 29% learned, last worked on 3 days ago → 12 in 243 s, 100% right, 4 min, Learned: “Tune 9” with chords, “Tune 45” with chords, “Tune 27” with chords
+0.00   Transposing at sight · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 23 s, 100% right, < 1 min, Learned: D, level 4.6 to read (the book's grade 8)
+0.00   Sight reading · free · Other music each time → 1 in 26 s, 100% right, < 1 min, Learned: A♭m, level 1.9 to read (the book's grade 4)
+0.00   Transposing at sight · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 20 s, 100% right, < 1 min
 0.00 day 45
-0.00   Sight reading: Free tempo · area · 98% learned, last worked on 2 days ago → 4 in 74 s, 100% right, 1 min
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 11% learned, last worked on 2 days ago → 7 in 140 s, 100% right, 2 min
-0.00   Keys, intervals, analysis: Notes on the staff · area · 25% learned, last worked on 19 days ago → 9 in 186 s, 100% right, 3 min, Learned: E4 on the treble staff, F3 on the bass staff
-0.00   Rhythm: Quarters and halves · area · 53% learned, last worked on 18 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · area · 91% learned → 6 in 117 s, 100% right, 2 min, Learned: Melodies, about level 2.8 by ear, Melodies, about level 9.5 by ear
-0.00   Transposing at sight · area · 100% learned → 3 in 69 s, 100% right, 1 min
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 1 in 14 s, 100% right, < 1 min
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 9 in 186 s, 100% right, 3 min
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 174 s, 100% right, 3 min
+0.00   Progressions: Close chord, left hand · area · New: 1% learned → 1 in 23 s, 100% right, < 1 min
+0.00   Rhythm: Three to a beat · area · 14% learned, last worked on 21 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Rests on the beat · area · 14% learned, last worked on 21 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Ritardando, then in tempo · area · 15% learned, last worked on 20 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Playing by ear: Whole tunes with their bass · area · 29% learned, last worked on 4 days ago → 12 in 243 s, 100% right, 4 min, Learned: “Tune 45” with its bass, “Tune 27” with its bass
+0.00   Transposing at sight · area · 45% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min, Learned: A part for horn or saxophone, a fifth or a sixth down
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 14 s, 100% right, < 1 min, Learned: C♯m, level 3.4 to read (the book's grade 6)
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 17 s, 100% right, < 1 min, Learned: E♭, level 4.6 to read (the book's grade 8)
+0.00   Transposing at sight · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 14 s, 100% right, < 1 min, Learned: A part for clarinet or trumpet, a whole step or a third down
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 17 s, 100% right, < 1 min, Learned: D♭, level 3.4 to read (the book's grade 6)
+0.00   Sight reading · free · Other music each time → 1 in 20 s, 100% right, < 1 min, Learned: B♭, level 4.6 to read (the book's grade 8)
+0.00   Rhythm: Triplets · area · 15% learned, last worked on 20 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Ritardando · area · 15% learned, last worked on 20 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Sixteenth rests · area · 15% learned, last worked on 19 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Playing by ear: Whole tunes · area · 40% learned, last worked on 3 days ago → 12 in 237 s, 92% right, 4 min
 0.00 day 46
-0.00   Keys, intervals, analysis: Key signatures · area · Among the weakest: 1% learned, last worked on 3 days ago → 5 in 100 s, 100% right, 2 min
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 11% learned, last worked on 2 days ago → 7 in 140 s, 86% right, 2 min
-0.00   Rhythm: Rests on the beat · area · Among the weakest: 16% learned, last worked on 5 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · area · 97% learned → 3 in 69 s, 100% right, 1 min
-0.00   Sight reading: Free tempo · area · 100% learned → 4 in 74 s, 100% right, 1 min
-0.00   Transposing at sight · area · 100% learned → 4 in 77 s, 100% right, 1 min
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 180 s, 100% right, 3 min
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 183 s, 100% right, 3 min
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 1 in 17 s, 100% right, < 1 min
+0.00   Progressions: Close chord, left hand · area · New: 1% learned → 12 in 249 s, 100% right, 4 min, Learned: ii7 V7 Imaj7 in F, close chord, left hand, Two chords: I IV in G, close chord, left hand
+0.00   Rhythm: Sixteenths · area · 15% learned, last worked on 20 days ago → 1 in 120 s, 100% right, 2 min
+0.00   Rhythm: Eighths and sixteenths · area · 15% learned, last worked on 20 days ago → 1 in 120 s, 100% right, 2 min
+0.00   Playing by ear: Real pieces with both hands · area · 56% learned, last worked on 3 days ago → 12 in 243 s, 92% right, 4 min, Learned: Both hands, level 7
+0.00   Transposing at sight · area · 45% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min, Learned: B♭m, level 3.4 to read (the book's grade 6)
+0.00   Sight reading · free · Other music each time → 1 in 23 s, 100% right, < 1 min, Learned: Dm, level 4.6 to read (the book's grade 8)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 17 s, 100% right, < 1 min, Learned: B, level 3.4 to read (the book's grade 6)
+0.00   Sight reading · free · Other music each time → 1 in 20 s, 100% right, < 1 min, Learned: Em, level 4.6 to read (the book's grade 8)
 0.00 day 47
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 13% learned, last worked on 2 days ago → 3 in 69 s, 100% right, 1 min, Learned: Two chords: I IV in E, chord on its root, left hand, ii7–V7 Imaj7 in C, chord on its root, left hand
-0.00   Rhythm: Dotted quarters · area · Among the weakest: 20% learned, last worked on 5 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Keys, intervals, analysis: Scales and modes · area · Among the weakest: 23% learned, last worked on 19 days ago → 9 in 186 s, 100% right, 3 min, Learned: Chromatic scale, Bebop dominant scale
-0.00   Sight reading: Free tempo · area · 100% learned → 4 in 74 s, 100% right, 1 min
-0.00   Transposing at sight · area · 100% learned → 4 in 77 s, 100% right, 1 min
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 180 s, 89% right, 3 min
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 183 s, 100% right, 3 min
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 186 s, 78% right, 3 min
+0.00   Playing by ear: Melodies · area · 75% learned, last worked on 3 days ago → 12 in 249 s, 100% right, 4 min, Learned: Melodies, about level 3.4 by ear
+0.00   Rhythm: Eighths off the beat · area · 15% learned, last worked on 20 days ago → 1 in 84 s, 100% right, 1 min
+0.00   Rhythm: Dotted eighths · area · 15% learned, last worked on 19 days ago → 1 in 84 s, 100% right, 1 min
+0.00   Transposing at sight · area · 45% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min, Learned: A song’s accompaniment, a third up or down
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 17 s, 100% right, < 1 min, Learned: G♭, level 3.4 to read (the book's grade 6)
+0.00   Sight reading · free · Other music each time → 1 in 20 s, 100% right, < 1 min, Learned: Gm, level 4.6 to read (the book's grade 8)
+0.00   Transposing at sight · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Keys, intervals, analysis: Key signatures · area · New: not learned yet → 12 in 237 s, 100% right, 4 min
+0.00   Playing by ear: Whole tunes with chords · area · 33% learned, last worked on 3 days ago → 1 in 23 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 14 s, 100% right, < 1 min, Learned: E♭m, level 3.4 to read (the book's grade 6)
 0.00 day 48
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 11% learned, last worked on 2 days ago → 9 in 174 s, 100% right, 3 min, Learned: ii7–V7 Imaj7 in B♭, bass note, left hand, One chord in F, bass note, left hand
-0.00   Rhythm: Ties over the beat · area · Among the weakest: 18% learned, last worked on 5 days ago → 1 in 120 s, 100% right, 2 min
-0.00   Keys, intervals, analysis: Names of the keys · area · 26% learned, last worked on 23 days ago → 1 in 14 s, 100% right, < 1 min
-0.00   Sight reading: Free tempo · area · 100% learned → 3 in 60 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · area · 98% learned, last worked on 2 days ago → 4 in 77 s, 100% right, 1 min
-0.00   Transposing at sight · area · 100% learned → 3 in 63 s, 67% right, 1 min
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 9 in 186 s, 78% right, 3 min
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 174 s, 100% right, 3 min
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 177 s, 100% right, 3 min
+0.00   Rhythm: Dotted quarters · area · 15% learned, last worked on 20 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Syncopated eighths · area · 15% learned, last worked on 20 days ago → 1 in 84 s, 100% right, 1 min
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min, Learned: Cm, level 4.6 to read (the book's grade 8)
+0.00   Transposing at sight · area · 45% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 23 s, 100% right, < 1 min, Learned: G♯m, level 3.4 to read (the book's grade 6)
+0.00   Sight reading · free · Other music each time → 1 in 26 s, 100% right, < 1 min, Learned: A, level 4.6 to read (the book's grade 8)
+0.00   Transposing at sight · free · Other music each time → 2 in 31 s, 50% right, 1 min
+0.00   Progressions: Open chord · area · 3% learned, last worked on 27 days ago → 12 in 243 s, 92% right, 4 min, Learned: One chord in C, open chord, One chord in D, open chord, Two chords: I IV in G, open chord, Two chords: I V in G, open chord, Two chords: I V in C, open chord, Two chords: I IV in C, open chord, One minor chord in Am, open chord, One chord in A, open chord, Two chords: I IV in D, open chord, Two chords: I V in D, open chord
+0.00   Playing by ear: Whole tunes with chords · area · 31% learned, last worked on 4 days ago → 12 in 240 s, 92% right, 4 min, Learned: “Tune 13” with chords, “Tune 1” with chords
+0.00   Transposing at sight · free · Other music each time → 9 in 186 s, 78% right, 3 min
 0.00 day 49
-0.00   Keys, intervals, analysis: Names of the keys · area · 26% learned, last worked on 24 days ago → 9 in 180 s, 100% right, 3 min
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 13% learned, last worked on 2 days ago → 8 in 169 s, 100% right, 3 min
-0.00   Rhythm: Eighths · area · Among the weakest: 18% learned, last worked on 5 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · area · 87% learned → 8 in 160 s, 88% right, 3 min
-0.00   Sight reading: Free tempo · area · 100% learned → 1 in 26 s, 100% right, < 1 min
-0.00   Transposing at sight · area · 100% learned → 4 in 74 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 9 in 177 s, 100% right, 3 min, Learned: Melodies, about level 5.4 by ear
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 180 s, 100% right, 3 min
-0.00   the weakest: Keys, intervals, analysis: Key signatures (3% learned; Keys, intervals, analysis had its turn today) | Progressions: Bass note, left hand (13% learned; Progressions had its turn today) | Progressions: Chord on its root, left hand (15% learned; it had its turn today) | Rhythm: Rests on the beat (17% learned; Rhythm had its turn today) | Rhythm: Ties over the beat (19% learned; Rhythm had its turn today) | Rhythm: Dotted quarters (21% learned; Rhythm had its turn today) | Keys, intervals, analysis: Scale degrees (24% learned; Keys, intervals, analysis had its turn today) | Rhythm: Eighths (26% learned; it had its turn today)
-0.00   next: Playing by ear: Melodies, Everything had its turn today; this one never runs out
+0.00   Rhythm: Quarters and halves · area · 39% learned, last worked on 20 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Ties over the beat · area · 19% learned, last worked on 8 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Eighths · area · 19% learned, last worked on 7 days ago → 1 in 144 s, 100% right, 2 min
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min
+0.00   Transposing at sight · area · 52% learned, last worked on yesterday → 1 in 14 s, 100% right, < 1 min, Learned: A part for clarinet or trumpet, a whole step or a third down
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 17 s, 100% right, < 1 min, Learned: F♯, level 3.4 to read (the book's grade 6)
+0.00   Keys, intervals, analysis: Scale degrees · area · 8% learned, last worked on 27 days ago → 12 in 243 s, 83% right, 4 min, Learned: 5 in major, 1 in major
+0.00   Playing by ear: Whole tunes with their bass · area · 30% learned, last worked on 4 days ago → 12 in 240 s, 100% right, 4 min, Learned: “Tune 1” with its bass, “Tune 51” with its bass, “Tune 48” with its bass
+0.00   Transposing at sight · free · Other music each time → 9 in 186 s, 100% right, 3 min
+0.00   the weakest: Rhythm: Three to a beat, with rests (New: not learned yet) | Progressions: Ballad (New: not learned yet) | Keys, intervals, analysis: Keys on the circle of fifths (New: not learned yet) | Progressions: Chord on its root, left hand (1% learned, last worked on 21 days ago) | Progressions: Held chords (5% learned, last worked on 26 days ago) | Progressions: Close chord, left hand (5% learned, last worked on 3 days ago) | Progressions: Root and close chord (8% learned, last worked on 24 days ago) | Keys, intervals, analysis: Key signatures (8% learned, last worked on 2 days ago)
+0.00   next: Rhythm: Three to a beat, with rests, New: not learned yet
 0.00   skills: 
-0.00   Playing by ear: 10 of 12, 0.938
-0.00   Progressions: 48 of 7785, 0.034
-0.00   Sight reading: 150 of 150, 1.000
-0.00   Rhythm: 5 of 260, 0.062
-0.00   Keys, intervals, analysis: 3 of 731, 0.151
-0.00   Transposing at sight: 29 of 29, 1.000
-0.00   9 days in a row, 30 at the most, 39 days, today < 1 min 4 min 3 min 1 min 3 min 6 min
+0.00   Playing by ear: 17 of 24, 30 whole tunes, 0.573
+0.00   Progressions: 25 of 9225, 0.028
+0.00   Sight reading: 97 of 150, 1.000
+0.00   Rhythm: 2 of 292, 0.112
+0.00   Keys, intervals, analysis: 8 of 556, 0.129
+0.00   Transposing at sight: 27 of 29, 0.633
+0.00   9 days in a row, 30 at the most, 39 days, today 1 min 3 min 4 min 4 min 0 min 4 min
 0.00 day 50
-0.00   Sight reading: Free tempo · area · 98% learned, last worked on 2 days ago → 3 in 69 s, 100% right, 1 min
-0.00   Keys, intervals, analysis: Key signatures · area · Among the weakest: 3% learned, last worked on 4 days ago → 9 in 174 s, 100% right, 3 min, Learned: Signature of F major
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 13% learned, last worked on 2 days ago → 4 in 77 s, 100% right, 1 min, Learned: v7 I7 IVmaj7 in E♭, bass note, left hand, iii7 VI7 ii7 V7 in E♭, bass note, left hand
-0.00   Rhythm: Rests on the beat · area · Among the weakest: 17% learned, last worked on 4 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · area · 94% learned → 4 in 77 s, 75% right, 1 min
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 180 s, 100% right, 3 min
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 183 s, 78% right, 3 min
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 1 in 17 s, 100% right, < 1 min
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 183 s, 89% right, 3 min
+0.00   Rhythm: Three to a beat, with rests · area · New: not learned yet → 1 in 60 s, 100% right, 1 min, Learned: Three to a beat, with rests
+0.00   Rhythm: Changing metres · area · New: not learned yet → 1 in 60 s, 100% right, 1 min, Learned: Changing metres
+0.00   Rhythm: Triplets with long notes and rests · area · 19% learned, last worked on 7 days ago → 1 in 84 s, 100% right, 1 min
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min, Learned: A♭, level 4.6 to read (the book's grade 8)
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min
+0.00   Transposing at sight · area · 62% learned, last worked on yesterday → 1 in 14 s, 0% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min, Learned: C, level 5.5 to read (the book's grade 10)
+0.00   Transposing at sight · free · Other music each time → 4 in 80 s, 100% right, 1 min
+0.00   Progressions: Held chords · area · 5% learned, last worked on 27 days ago → 12 in 243 s, 100% right, 4 min
+0.00   Playing by ear: Whole tunes · area · 36% learned, last worked on 5 days ago → 12 in 240 s, 92% right, 4 min, Learned: “Tune 45”, “Tune 27”, “Tune 48”, “Tune 57”, “Tune 37”
+0.00   Transposing at sight · free · Other music each time → 9 in 186 s, 100% right, 3 min, Learned: A song’s accompaniment, a third up or down
 0.00 day 51
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 15% learned, last worked on 2 days ago → 3 in 60 s, 100% right, 1 min, Learned: ii7–V7 Imaj7 in B♭, chord on its root, left hand, iiø7 V7♭9 i7 in Gm, chord on its root, left hand
-0.00   Rhythm: Dotted quarters · area · Among the weakest: 20% learned, last worked on 4 days ago → 1 in 120 s, 100% right, 2 min
-0.00   Keys, intervals, analysis: Scale degrees · area · Among the weakest: 23% learned, last worked on 10 days ago → 9 in 174 s, 89% right, 3 min, Learned: 4 in major
-0.00   Playing by ear: Melodies · area · 92% learned → 9 in 177 s, 100% right, 3 min
-0.00   Sight reading: Free tempo · area · 100% learned → 3 in 63 s, 67% right, 1 min
-0.00   Transposing at sight · area · 100% learned → 3 in 60 s, 100% right, 1 min
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 177 s, 100% right, 3 min
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 180 s, 100% right, 3 min
+0.00   Rhythm: Three to a beat, sixteenths · area · 19% learned, last worked on 8 days ago → 1 in 36 s, 100% right, 1 min
+0.00   Rhythm: Syncopated sixteenths · area · 19% learned, last worked on 7 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Three to a beat · area · 19% learned, last worked on 6 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min, Learned: D♯m, level 3.4 to read (the book's grade 6)
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min
+0.00   Transposing at sight · area · 75% learned, last worked on yesterday → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Keys, intervals, analysis: Scales and modes · area · 14% learned, last worked on 27 days ago → 12 in 243 s, 100% right, 4 min, Learned: Melodic minor scale, Major sixth-diminished scale, Bebop dominant scale
+0.00   Playing by ear: Real pieces with both hands · area · 68% learned, last worked on 5 days ago → 12 in 240 s, 92% right, 4 min, Learned: Both hands, level 6, Both hands, level 8
+0.00   Transposing at sight · free · Other music each time → 9 in 186 s, 100% right, 3 min
 0.00 day 52
-0.00   Keys, intervals, analysis: Keys of real pieces · area · New: not learned yet → 9 in 183 s, 89% right, 3 min
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 12% learned, last worked on 2 days ago → 1 in 17 s, 100% right, < 1 min
-0.00   Rhythm: Ties over the beat · area · Among the weakest: 18% learned, last worked on 4 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · area · 97% learned → 3 in 63 s, 100% right, 1 min, Learned: Melodies, about level 9.5 by ear
-0.00   Sight reading: Free tempo · area · 100% learned → 3 in 60 s, 100% right, 1 min
-0.00   Transposing at sight · area · 100% learned → 4 in 77 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 9 in 180 s, 100% right, 3 min
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 183 s, 89% right, 3 min
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 186 s, 100% right, 3 min
+0.00   Rhythm: Rests on the beat · area · 19% learned, last worked on 7 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Ritardando, then in tempo · area · 19% learned, last worked on 7 days ago → 1 in 120 s, 100% right, 2 min
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min, Learned: E, level 4.6 to read (the book's grade 8)
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min, Learned: Am, level 5.5 to read (the book's grade 10)
+0.00   Transposing at sight · area · 92% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Transposing at sight · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 23 s, 100% right, < 1 min, Learned: C♯, level 3.4 to read (the book's grade 6)
+0.00   Sight reading · free · Other music each time → 1 in 26 s, 100% right, < 1 min, Learned: Bm, level 4.6 to read (the book's grade 8)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Progressions: Root and close chord · area · 7% learned, last worked on 27 days ago → 12 in 237 s, 100% right, 4 min
+0.00   Playing by ear: Melodies · area · 89% learned, last worked on 5 days ago → 12 in 249 s, 100% right, 4 min
+0.00   Sight reading · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 17 s, 100% right, < 1 min, Learned: G, level 5.5 to read (the book's grade 10)
+0.00   Sight reading · free · Other music each time → 1 in 20 s, 100% right, < 1 min, Learned: A♯m, level 3.4 to read (the book's grade 6)
 0.00 day 53
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 12% learned, last worked on 3 days ago → 9 in 174 s, 100% right, 3 min
-0.00   Keys, intervals, analysis: Chords in real pieces · area · New: not learned yet → 9 in 177 s, 89% right, 3 min
-0.00   Rhythm: Eighths · area · Among the weakest: 12% learned, last worked on 4 days ago → 1 in 132 s, 100% right, 2 min, Learned: Eighths, on simple notes
-0.00   Playing by ear: Melodies · area · 98% learned → 1 in 26 s, 100% right, < 1 min
-0.00   Sight reading: Free tempo · area · 100% learned → 4 in 74 s, 100% right, 1 min
-0.00   Transposing at sight · area · 100% learned → 4 in 77 s, 100% right, 1 min
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 180 s, 89% right, 3 min
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 183 s, 78% right, 3 min
+0.00   Rhythm: Triplets · area · 19% learned, last worked on 8 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Ritardando · area · 19% learned, last worked on 8 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Sixteenth rests · area · 19% learned, last worked on 8 days ago → 1 in 96 s, 100% right, 2 min
+0.00   Playing by ear: Whole tunes with chords · area · 30% learned, last worked on 5 days ago → 12 in 237 s, 100% right, 4 min, Learned: “Tune 54” with chords
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 14 s, 100% right, < 1 min, Learned: Fm, level 4.6 to read (the book's grade 8)
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min, Learned: F, level 5.5 to read (the book's grade 10)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 100% right, < 1 min, Learned: C♭, level 3.4 to read (the book's grade 6)
+0.00   Sight reading · free · Other music each time → 1 in 14 s, 100% right, < 1 min, Learned: F♯m, level 4.6 to read (the book's grade 8)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Keys, intervals, analysis: Notes on the staff · area · 22% learned, last worked on 27 days ago → 1 in 20 s, 100% right, < 1 min
+0.00   Playing by ear: Whole tunes with their bass · area · 28% learned, last worked on 4 days ago → 12 in 249 s, 92% right, 4 min, Learned: “Tune 57” with its bass, “Tune 37” with its bass, “Tune 49” with its bass
 0.00 day 54
-0.00   Playing by ear: Melodies · area · 96% learned, last worked on 2 days ago → 3 in 60 s, 67% right, 1 min
-0.00   Keys, intervals, analysis: Key signatures · area · Among the weakest: 7% learned, last worked on 4 days ago → 9 in 177 s, 100% right, 3 min, Learned: Signature of C major
-0.00   Rhythm: Rests on the beat · area · Among the weakest: 11% learned, last worked on 4 days ago → 1 in 60 s, 100% right, 1 min, Learned: Rests on the beat, in real pieces
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 14% learned, last worked on 3 days ago → 9 in 177 s, 89% right, 3 min
-0.00   Sight reading: Free tempo · area · 100% learned → 3 in 63 s, 67% right, 1 min
-0.00   Transposing at sight · area · 100% learned → 3 in 60 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 1 in 26 s, 0% right, < 1 min
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 174 s, 100% right, 3 min
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 177 s, 100% right, 3 min
+0.00   Keys, intervals, analysis: Notes on the staff · area · 23% learned, last worked on 28 days ago → 12 in 231 s, 92% right, 4 min, Learned: F4 on the treble staff, G3 on the bass staff
+0.00   Rhythm: Sixteenths · area · 19% learned, last worked on 8 days ago → 1 in 84 s, 100% right, 1 min
+0.00   Rhythm: Eighths and sixteenths · area · 19% learned, last worked on 8 days ago → 1 in 84 s, 100% right, 1 min
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 14 s, 100% right, < 1 min, Learned: D, level 5.5 to read (the book's grade 10)
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min, Learned: A♭m, level 3.4 to read (the book's grade 6)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 23 s, 0% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 100% right, < 1 min, Learned: C♯m, level 4.6 to read (the book's grade 8)
+0.00   Sight reading · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Playing by ear: Whole tunes · area · 36% learned, last worked on 4 days ago → 12 in 237 s, 100% right, 4 min, Learned: “Tune 42”
+0.00   Rhythm: Eighths off the beat · area · 19% learned, last worked on 7 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Dotted eighths · area · 19% learned, last worked on 7 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Dotted quarters · area · 19% learned, last worked on 6 days ago → 1 in 60 s, 100% right, 1 min
 0.00 day 55
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 16% learned, last worked on 2 days ago → 3 in 63 s, 100% right, 1 min, Learned: v7 I7 IVmaj7 in F, bass note, left hand, iii7 VI7 ii7 V7 in F, bass note, left hand
-0.00   Rhythm: Dotted quarters · area · Among the weakest: 20% learned, last worked on 4 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Keys, intervals, analysis: Intervals above and below a note · area · Among the weakest: 25% learned, last worked on 11 days ago → 9 in 183 s, 100% right, 3 min, Learned: Fourth above, Octave below
-0.00   Playing by ear: Melodies · area · 84% learned → 9 in 186 s, 100% right, 3 min
-0.00   Sight reading: Free tempo · area · 100% learned → 4 in 74 s, 100% right, 1 min
-0.00   Transposing at sight · area · 100% learned → 4 in 77 s, 100% right, 1 min
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 180 s, 100% right, 3 min
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 9 in 183 s, 100% right, 3 min, Learned: Melodies, about level 1.5 by ear, Melodies, about level 9.5 by ear
+0.00   Rhythm: Syncopated eighths · area · 19% learned, last worked on 7 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Quarters and halves · area · 42% learned, last worked on 6 days ago → 1 in 144 s, 100% right, 2 min
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min, Learned: E♭, level 5.5 to read (the book's grade 10)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 14 s, 100% right, < 1 min, Learned: D♭, level 4.6 to read (the book's grade 8)
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Progressions: Chord on its root, left hand · area · Not learned yet, last worked on 27 days ago → 12 in 249 s, 100% right, 4 min, Learned: One chord in A, chord on its root, left hand, Two chords: I IV in D, chord on its root, left hand
+0.00   Playing by ear: Real pieces with both hands · area · 73% learned, last worked on 4 days ago → 12 in 231 s, 92% right, 4 min, Learned: Both hands, level 11
+0.00   Rhythm: Ties over the beat · area · 19% learned, last worked on 6 days ago → 1 in 120 s, 100% right, 2 min
 0.00 day 56
-0.00   Keys, intervals, analysis: Chords in real pieces · area · Among the weakest: 3% learned, last worked on 3 days ago → 1 in 17 s, 100% right, < 1 min
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 17% learned, last worked on 2 days ago → 4 in 83 s, 100% right, 1 min, Learned: iiø7 V7♭9 i7 in Dm, chord on its root, left hand, ii7–V7 Imaj7 in A♭, chord on its root, left hand
-0.00   Rhythm: Ties over the beat · area · Among the weakest: 18% learned, last worked on 4 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · area · 94% learned → 3 in 69 s, 100% right, 1 min
-0.00   Sight reading: Free tempo · area · 100% learned → 4 in 74 s, 100% right, 1 min
-0.00   Transposing at sight · area · 100% learned → 4 in 77 s, 100% right, 1 min
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 180 s, 89% right, 3 min
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 183 s, 89% right, 3 min
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 186 s, 100% right, 3 min
+0.00   Rhythm: Eighths · area · 19% learned, last worked on 7 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: 3 against 2 · area · New: not learned yet → 1 in 48 s, 100% right, 1 min, Learned: 3 against 2
+0.00   Rhythm: Thirty-seconds · area · New: not learned yet → 1 in 24 s, 100% right, < 1 min, Learned: Thirty-seconds
+0.00   Rhythm: Three to a beat, with rests · area · 19% learned, last worked on 6 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 20 s, 0% right, < 1 min
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min, Learned: B♭m, level 4.6 to read (the book's grade 8)
+0.00   Sight reading · free · Other music each time → 1 in 26 s, 100% right, < 1 min, Learned: B♭, level 5.5 to read (the book's grade 10)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 14 s, 100% right, < 1 min
+0.00   Keys, intervals, analysis: Intervals above and below a note · area · 24% learned, last worked on 15 days ago → 12 in 237 s, 100% right, 4 min, Learned: Perfect fourth below, Major third below, Major third above, Perfect fifth below
+0.00   Playing by ear: Melodies · area · 93% learned, last worked on 4 days ago → 12 in 249 s, 92% right, 4 min
+0.00   Rhythm: Changing metres · area · 19% learned, last worked on 6 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Triplets with long notes and rests · area · 19% learned, last worked on 6 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Three to a beat, sixteenths · area · 20% learned, last worked on 5 days ago → 1 in 36 s, 100% right, 1 min
 0.00 day 57
-0.00   Keys, intervals, analysis: Chords in real pieces · area · Among the weakest: 4% learned, last worked on 4 days ago → 4 in 74 s, 50% right, 1 min, Learned: V in real pieces in major
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 16% learned, last worked on 2 days ago → 9 in 177 s, 100% right, 3 min
-0.00   Rhythm: Quarters and halves · area · 60% learned, last worked on 12 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · area · 94% learned → 4 in 77 s, 100% right, 1 min
-0.00   Sight reading: Free tempo · area · 100% learned → 3 in 63 s, 100% right, 1 min
-0.00   Transposing at sight · area · 100% learned → 3 in 60 s, 100% right, 1 min
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 9 in 177 s, 100% right, 3 min
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 180 s, 100% right, 3 min
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 9 in 183 s, 89% right, 3 min
+0.00   Playing by ear: Whole tunes with chords · area · 30% learned, last worked on 4 days ago → 12 in 249 s, 100% right, 4 min
+0.00   Rhythm: Syncopated sixteenths · area · 19% learned, last worked on 6 days ago → 1 in 120 s, 100% right, 2 min
+0.00   Rhythm: Three to a beat · area · 19% learned, last worked on 6 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min, Learned: Dm, level 5.5 to read (the book's grade 10)
+0.00   Sight reading · free · Other music each time → 1 in 26 s, 0% right, < 1 min
+0.00   Progressions: Bass note, left hand · area · 9% learned, last worked on 15 days ago → 12 in 231 s, 100% right, 4 min, Learned: ii7 V7 Imaj7 in A♭, bass note, left hand, Two chords: I V in D, bass note, left hand
+0.00   Playing by ear: Whole tunes with their bass · area · 24% learned, last worked on 4 days ago → 12 in 243 s, 100% right, 4 min, Learned: “Tune 54” with its bass, “Tune 33” with its bass
 0.00 day 58
-0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 17% learned, last worked on 2 days ago → 8 in 160 s, 100% right, 3 min
-0.00   Rhythm: Eighths · area · Among the weakest: 19% learned, last worked on 5 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Keys, intervals, analysis: Notes on the staff · area · 34% learned, last worked on 13 days ago → 9 in 174 s, 89% right, 3 min, Learned: D5 on the treble staff, E3 on the bass staff
-0.00   Playing by ear: Melodies · area · 97% learned → 4 in 77 s, 100% right, 1 min
-0.00   Sight reading: Free tempo · area · 100% learned → 1 in 23 s, 100% right, < 1 min
-0.00   Transposing at sight · area · 100% learned → 4 in 77 s, 75% right, 1 min
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 180 s, 100% right, 3 min
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 9 in 183 s, 100% right, 3 min
+0.00   Playing by ear: Whole tunes · area · 35% learned, last worked on 4 days ago → 12 in 240 s, 100% right, 4 min
+0.00   Rhythm: Rests on the beat · area · 19% learned, last worked on 6 days ago → 1 in 60 s, 100% right, 1 min
+0.00   Rhythm: Ritardando, then in tempo · area · 19% learned, last worked on 6 days ago → 1 in 144 s, 100% right, 2 min
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading · area · 99% learned, last worked on yesterday → 1 in 26 s, 100% right, < 1 min, Learned: B, level 4.6 to read (the book's grade 8)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 14 s, 100% right, < 1 min, Learned: Em, level 5.5 to read (the book's grade 10)
+0.00   Sight reading · free · Other music each time → 1 in 17 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 23 s, 100% right, < 1 min, Learned: G♭, level 4.6 to read (the book's grade 8)
+0.00   Keys, intervals, analysis: Names of the keys · area · 26% learned, last worked on 15 days ago → 12 in 240 s, 92% right, 4 min, Learned: The key E♭, The key C♭
+0.00   Playing by ear: Real pieces with both hands · area · 81% learned, last worked on 3 days ago → 12 in 237 s, 83% right, 4 min, Learned: Both hands, level 12
 0.00 day 59
-0.00   Sight reading: Free tempo · area · 98% learned, last worked on 2 days ago → 3 in 60 s, 67% right, 1 min
-0.00   Keys, intervals, analysis: Chords in real pieces · area · Among the weakest: 3% learned, last worked on 2 days ago → 9 in 177 s, 100% right, 3 min
-0.00   Rhythm: Rests on the beat · area · Among the weakest: 17% learned, last worked on 5 days ago → 1 in 60 s, 100% right, 1 min
-0.00   Progressions: Bass note, left hand · area · Among the weakest: 19% learned, last worked on 2 days ago → 4 in 77 s, 100% right, 1 min, Learned: ii7–V7 Imaj7 in G, bass note, left hand, II7 ii7 V7 Imaj7 in F, bass note, left hand
-0.00   Playing by ear: Melodies · area · 100% learned → 3 in 63 s, 100% right, 1 min
-0.00   Transposing at sight · area · 100% learned → 3 in 60 s, 100% right, 1 min
-0.00   Sight reading · free · Everything had its turn today; this one never runs out → 9 in 177 s, 100% right, 3 min
-0.00   Sight reading: Free tempo · free · Everything had its turn today; this one never runs out → 1 in 23 s, 100% right, < 1 min
-0.00   Transposing at sight · free · Everything had its turn today; this one never runs out → 9 in 177 s, 100% right, 3 min
-0.00   Playing by ear: Melodies · free · Everything had its turn today; this one never runs out → 9 in 180 s, 100% right, 3 min
-0.00   the weakest: Keys, intervals, analysis: Chords in real pieces (6% learned; it had its turn today) | Keys, intervals, analysis: Key signatures (13% learned; Keys, intervals, analysis had its turn today) | Rhythm: Rests on the beat (19% learned; it had its turn today) | Rhythm: Ties over the beat (19% learned; Rhythm had its turn today) | Rhythm: Eighths (19% learned; Rhythm had its turn today) | Progressions: Bass note, left hand (20% learned; it had its turn today) | Progressions: Chord on its root, left hand (20% learned; Progressions had its turn today) | Rhythm: Dotted quarters (20% learned; Rhythm had its turn today)
-0.00   next: Transposing at sight, Everything had its turn today; this one never runs out
-0.00   skills: 
-0.00   Playing by ear: 12 of 12, 1.000
-0.00   Progressions: 58 of 7785, 0.047
-0.00   Sight reading: 150 of 150, 1.000
-0.00   Rhythm: 6 of 260, 0.060
-0.00   Keys, intervals, analysis: 5 of 731, 0.173
-0.00   Transposing at sight: 29 of 29, 1.000
-0.00   19 days in a row, 30 at the most, 49 days, today 4 min 4 min 3 min 1 min 1 min 4 min
-0.00 what it says at last: Chords in real pieces 87% of 23, 0 days ago | Scale degrees 89% of 18, 8 days ago | Keys with up to 3 signs 94% of 111, 0 days ago | Notes on the staff 94% of 18, 1 days ago | Keys with up to 3 signs 95% of 147, 0 days ago | Melodies 95% of 187, 0 days ago | Keys with 4 signs and more 96% of 24, 0 days ago | Key signatures 97% of 30, 5 days ago | Keys with 4 signs and more 98% of 40, 0 days ago | Intervals above and below a note 100% of 18, 4 days ago | Half step below 0% of 0, 30 days ago | Whole step below 0% of 0, 30 days ago | Major third below 0% of 0, 36 days ago | Fourth below 0% of 0, 30 days ago | Major third above 0% of 0, 36 days ago | ♭6 in minor 0% of 1, 8 days ago | Harmonic minor scale 0% of 0, 31 days ago | Lydian scale 0% of 0, 31 days ago | Major scale 0% of 0, 37 days ago | Melodic minor scale 0% of 0, 31 days ago | Natural minor scale 0% of 0, 37 days ago | Mixolydian scale 0% of 0, 31 days ago | 4 in minor 50% of 2, 8 days ago | Keys of real pieces 89% of 9, 7 days ago | Minor seventh below 100% of 1, 4 days ago | Octave below 100% of 2, 4 days ago | Minor third below 100% of 1, 15 days ago | Fifth below 100% of 1, 15 days ago | Minor sixth below 100% of 1, 15 days ago | Major sixth below 100% of 1, 4 days ago | Half step above 100% of 1, 4 days ago | Octave above 100% of 2, 4 days ago | Whole step above 100% of 1, 4 days ago | Minor third above 100% of 1, 15 days ago | Fourth above 100% of 2, 4 days ago | Fifth above 100% of 1, 15 days ago | Minor sixth above 100% of 2, 4 days ago | Major sixth above 100% of 1, 4 days ago | Names of the keys 100% of 10, 10 days ago | Scales and modes 100% of 9, 12 days ago | 1 in major 100% of 1, 18 days ago | 7 in major 100% of 1, 18 days ago | 2 in major 100% of 2, 8 days ago | 3 in major 100% of 1, 18 days ago | 4 in major 100% of 2, 8 days ago | 5 in major 100% of 1, 18 days ago | 6 in major 100% of 1, 18 days ago | 1 in minor 100% of 1, 8 days ago | ♭7 in minor 100% of 1, 8 days ago | 2 in minor 100% of 1, 8 days ago | ♭3 in minor 100% of 1, 18 days ago | 5 in minor 100% of 2, 8 days ago | Bebop dominant scale 100% of 1, 12 days ago | Chromatic scale 100% of 1, 12 days ago | Dorian scale 100% of 1, 12 days ago | Jazz minor scale 100% of 1, 12 days ago | Major pentatonic scale 100% of 1, 12 days ago | Minor pentatonic scale 100% of 1, 12 days ago | Minor sixth-diminished scale 100% of 1, 12 days ago | Phrygian scale 100% of 1, 12 days ago | Major sixth-diminished scale 100% of 1, 12 days ago
+0.00   Playing by ear: Melodies · area · 86% learned, last worked on 3 days ago → 12 in 249 s, 92% right, 4 min
+0.00   Rhythm: Triplets · area · 19% learned, last worked on 6 days ago → 1 in 120 s, 100% right, 2 min
+0.00   Rhythm: Ritardando · area · 19% learned, last worked on 6 days ago → 1 in 144 s, 100% right, 2 min
+0.00   Sight reading: Free tempo · area · 100% learned, last worked on yesterday → 1 in 20 s, 100% right, < 1 min, Learned: Gm, level 5.5 to read (the book's grade 10)
+0.00   Sight reading · area · 100% learned, last worked on yesterday → 1 in 23 s, 100% right, < 1 min
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 26 s, 100% right, < 1 min
+0.00   Sight reading · free · Other music each time → 1 in 14 s, 100% right, < 1 min, Learned: E♭m, level 4.6 to read (the book's grade 8)
+0.00   Sight reading: Free tempo · free · Other music each time → 1 in 17 s, 100% right, < 1 min, Learned: Cm, level 5.5 to read (the book's grade 10)
+0.00   Sight reading · free · Other music each time → 1 in 20 s, 100% right, < 1 min
+0.00   Progressions: Ballad · area · New: not learned yet → 12 in 249 s, 100% right, 4 min
+0.00   Playing by ear: Whole tunes with chords · area · 50% learned, last worked on 2 days ago → 12 in 231 s, 100% right, 4 min, Learned: “Tune 51” with chords, “Tune 57” with chords, “Tune 37” with chords, “Tune 42” with chords
+0.00   the weakest: Keys, intervals, analysis: Keys on the circle of fifths (New: not learned yet) | Rhythm: 2 against 3 (New: not learned yet) | Progressions: Close chord, left hand (4% learned, last worked on 13 days ago) | Progressions: Root and close chord (6% learned, last worked on 7 days ago) | Keys, intervals, analysis: Key signatures (7% learned, last worked on 12 days ago) | Progressions: Open chord (8% learned, last worked on 11 days ago) | Progressions: Held chords (10% learned, last worked on 9 days ago) | Progressions: Chord on its root, left hand (12% learned, last worked on 4 days ago)
+0.00   next: Rhythm: Sixteenth rests, 19% learned, last worked on 6 days ago
+0.00   skills: Not played for 7 days
+0.00   Playing by ear: 18 of 24, 39 whole tunes, 0.625
+0.00   Progressions: 37 of 9225, 0.048
+0.00   Sight reading: 124 of 150, 1.000
+0.00   Rhythm: 2 of 292, 0.114
+0.00   Keys, intervals, analysis: 14 of 556, 0.160
+0.00   Transposing at sight: 29 of 29, 0.801
+0.00   19 days in a row, 30 at the most, 49 days, today 2 min 0 min 0 min 4 min 4 min 8 min
+0.00 what it says at last: Real pieces with both hands 87% of 60, 1 days ago | Keys with 4 signs and more 94% of 65, 0 days ago | Keys with up to 3 signs 95% of 79, 1 days ago | Melodies 95% of 60, 0 days ago | Whole tunes 95% of 60, 1 days ago | Keys with up to 3 signs 95% of 248, 0 days ago | Names of the keys 96% of 24, 1 days ago | Whole tunes with their bass 98% of 60, 2 days ago | Whole tunes with chords 99% of 73, 0 days ago | Keys with 4 signs and more 100% of 18, 1 days ago | Intervals above and below a note 100% of 24, 3 days ago | Octave below 0% of 0, 40 days ago | Perfect fourth above 0% of 0, 40 days ago | Minor sixth above 0% of 0, 40 days ago | 2 in major 0% of 1, 10 days ago | Chromatic scale 0% of 0, 35 days ago | Dorian scale 0% of 0, 35 days ago | Phrygian scale 0% of 0, 35 days ago | 7 in major 50% of 2, 10 days ago | Scale degrees 83% of 12, 10 days ago | Notes on the staff 92% of 13, 5 days ago | Half step below 100% of 1, 18 days ago | Minor seventh below 100% of 1, 3 days ago | Whole step below 100% of 2, 3 days ago | Minor third below 100% of 2, 3 days ago | Major third below 100% of 2, 3 days ago | Perfect fourth below 100% of 1, 3 days ago | Perfect fifth below 100% of 2, 3 days ago | Minor sixth below 100% of 1, 18 days ago | Major sixth below 100% of 1, 3 days ago | Half step above 100% of 3, 3 days ago | Minor seventh above 100% of 1, 3 days ago | Octave above 100% of 1, 18 days ago | Whole step above 100% of 2, 18 days ago | Minor third above 100% of 1, 18 days ago | Major third above 100% of 1, 3 days ago | Perfect fifth above 100% of 1, 3 days ago | Major sixth above 100% of 1, 18 days ago | Scales and modes 100% of 12, 8 days ago | Key signatures 100% of 12, 12 days ago | 1 in major 100% of 2, 10 days ago | 3 in major 100% of 1, 10 days ago | 4 in major 100% of 1, 10 days ago | 5 in major 100% of 2, 10 days ago | 6 in major 100% of 2, 10 days ago | 1 in minor 100% of 1, 10 days ago | Bebop dominant scale 100% of 1, 8 days ago | Harmonic minor scale 100% of 1, 8 days ago | Jazz minor scale 100% of 1, 8 days ago | Lydian scale 100% of 1, 8 days ago | Major scale 100% of 1, 8 days ago | Major pentatonic scale 100% of 1, 8 days ago | Melodic minor scale 100% of 1, 8 days ago | Natural minor scale 100% of 1, 8 days ago | Minor pentatonic scale 100% of 1, 8 days ago | Minor sixth-diminished scale 100% of 1, 8 days ago | Mixolydian scale 100% of 1, 8 days ago | Major sixth-diminished scale 100% of 1, 8 days ago

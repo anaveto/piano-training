@@ -1,836 +1,864 @@
     log 1000.000 notes starts
 0.00 nothing asked, playing · 0 of 0 · turn listen · gone -
     log 1000.500 notes starts
-    log 1000.500 quiz progression:I-vi-IV-V asked in C, time 1, notes alone
+    log 1000.500 quiz voices:3 asked in C, time 1, notes alone
     log 1000.500 line 1 ready, in time; 0 exercises stood there, 0 s to play
     log 1000.500 line 2 ready, in time; 1 exercises stood there, 5 s to play
-    log 1000.500 to hear: progression:I-vi-IV-V at 1001.0
-0.50 what to do, number 1: Progressions | Play the chords of the progression, in any position.
-  What to do: The first chord is on the staff. Listen to the lowest notes first: they carry the progression. The sign at the top says when to listen and when to play. “Skip” goes on without the answer, and nothing counts.
-  What counts: Only the notes, each in any octave. In a chord a note may be doubled in another octave. A wrong key turns red, and you go on looking. What you found with the first key counts for your level.
+    log 1000.500 to hear: voices:3 at 1001.0
+0.50 what to do, number 1: Two voices at once | Play both lines that you hear, note by note.
+  What to do: The first two notes are on the staff. Follow the lower line first, then the upper one. Some notes stay while the other line moves on: do not play them again. The sign at the top says when to listen and when to play. “Skip” goes on without the answer, and nothing counts. “Too easy” takes all of its level as known, and a harder one comes. “Too hard” goes back to the level before, and pressed again to the one before that.
+  What counts: Only the notes, in any octave that you stay in. A wrong key turns red, and you go on looking. What you found with the first key counts for your level. A key far above or below the staff is drawn in the nearest octave that has room.
+  The level: 5 is about as hard as grade 5 of ABRSM, the British exam board. By ear that is the app's own estimate.
   How it goes on: There is no count-off, no beat and no hurry. The last note found, the next one sounds. If you played on to the end with a wrong key on the way, you hear the same once more. You can also ask for that yourself, as often as you like, with the pedal or with “Hear it again”. Skip leaves it.
 0.50 a row, playing, round 0, says -, share -1, hidden 0, asks again · 0 of 0 · turn listen · gone -
-    log 1000.600 the app plays 16 notes of progression:I-vi-IV-V at 1001.0
-    log 1006.336 0 beats counted before progression:I-vi-IV-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1006.336 exercise progression:I-vi-IV-V in C at 0.0 from 0: Progression in C
+    log 1000.600 the app plays 10 notes of voices:3 at 1001.0
+    log 1005.000 0 beats counted before voices:3, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1005.000 exercise voices:3 in C at 0.0 from 0: Two voices in C
 in free tempo
-    log 1006.336 sought 60: right, 0 of 4 found
-    log 1006.336 sought 67: right, 0 of 4 found
-    log 1006.336 sought 64: right, 1 of 4 found
-    log 1006.636 sought 60: right, 1 of 4 found
-    log 1006.636 sought 69: right, 1 of 4 found
-    log 1006.636 sought 64: right, 2 of 4 found
-    log 1006.936 sought 60: right, 2 of 4 found
-    log 1006.936 sought 65: right, 2 of 4 found
-    log 1006.936 sought 69: right, 3 of 4 found
-    log 1007.236 sought 62: right, 3 of 4 found
-    log 1007.236 sought 67: right, 3 of 4 found
-    log 1007.236 sought 71: right, 4 of 4 found
-    log 1007.240 quiz progression:I-vi-IV-V correct, time 1, 1.0 of the points: 12 green, 0 yellow, 0 red of 12, 0 other keys; no beat; clean
-    log 1007.240 answer after 1.233 s, any time is quick
-    log 1007.240 course Fifties right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1007.240 report Fifties: C – Am – F – G · 100% right
-    log 1007.240 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1007.240 notes stops after 2 exercises: the last one is over
-7.24 the player, 0: right
-7.24 what to do: nothing
-7.24 a row, stopped, round 1, says Fifties: C – Am – F – G · 100% right, share -1, hidden 0 · 1 of 1 · turn - · gone -
-    log 1008.040 notes starts
-    log 1008.040 quiz progression:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½ asked in D♭, time 1, notes alone
-    log 1008.040 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1008.040 line 2 ready, in time; 1 exercises stood there, 5 s to play
-    log 1008.040 to hear: progression:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½ at 1008.540
-8.04 what to do: number 1
-8.04 a row, playing, round 0, says Fifties: C – Am – F – G · 100% right, share -1, hidden 0, asks again · 1 of 1 · turn listen · gone -
-    log 1008.140 the app plays 40 notes of progression:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½ at 1008.540
-    log 1013.876 0 beats counted before progression:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1013.876 exercise progression:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½ in D♭ at 0.0 from 0: Progression in D♭
-in free tempo
-    log 1013.876 sought 61: right, 0 of 8 found
-    log 1013.876 sought 68: right, 0 of 8 found
-    log 1013.876 sought 65: right, 0 of 8 found
-    log 1013.876 sought 70: right, 1 of 8 found
-    log 1014.176 sought 62: right, 1 of 8 found
-    log 1014.176 sought 68: right, 1 of 8 found
-    log 1014.176 sought 65: right, 1 of 8 found
-    log 1014.176 sought 70: right, 2 of 8 found
-    log 1014.476 sought 61: right, 2 of 8 found
-    log 1014.476 sought 66: right, 2 of 8 found
-    log 1014.476 sought 63: right, 2 of 8 found
-    log 1014.476 sought 70: right, 3 of 8 found
-    log 1014.776 sought 66: right, 3 of 8 found
-    log 1014.776 sought 68: right, 3 of 8 found
-    log 1014.776 sought 60: right, 3 of 8 found
-    log 1014.776 sought 63: right, 4 of 8 found
-    log 1015.076 sought 68: right, 4 of 8 found
-    log 1015.076 sought 65: right, 4 of 8 found
-    log 1015.076 sought 60: right, 4 of 8 found
-    log 1015.076 sought 63: right, 5 of 8 found
-    log 1015.376 sought 62: right, 5 of 8 found
-    log 1015.376 sought 68: right, 5 of 8 found
-    log 1015.376 sought 65: right, 5 of 8 found
-    log 1015.376 sought 58: right, 6 of 8 found
-    log 1015.676 sought 61: right, 6 of 8 found
-    log 1015.676 sought 66: right, 6 of 8 found
-    log 1015.676 sought 63: right, 6 of 8 found
-    log 1015.676 sought 58: right, 7 of 8 found
-    log 1015.976 sought 66: right, 7 of 8 found
-    log 1015.976 sought 56: right, 7 of 8 found
-    log 1015.976 sought 60: right, 7 of 8 found
-    log 1015.976 sought 63: right, 8 of 8 found
-    log 1015.980 quiz progression:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½ correct, time 1, 1.0 of the points: 32 green, 0 yellow, 0 red of 32, 0 other keys; no beat; clean
-    log 1015.980 answer after 2.433 s, any time is quick
-    log 1015.980 course Rhythm changes, beginning right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1015.980 report Rhythm changes, beginning: D♭6 – B♭7 – E♭m7 – A♭7 – Fm7 – B♭7 – E♭m7 – A♭7 · 100% right
-    log 1015.980 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1015.980 notes stops after 2 exercises: the last one is over
-15.98 the player, 1: right
-15.98 what to do: nothing
-15.98 a row, stopped, round 1, says Rhythm changes, beginning: D♭6 – B♭7 – E♭m7 – A♭7 – Fm7 – B♭7 – E♭m7 – A♭7 · 100% right, share -1, hidden 0 · 2 of 2 · turn - · gone -
-    log 1016.780 notes starts
-    log 1016.780 quiz bass:iv7-♭VII7-Imaj7*2 asked in D♭, time 1, notes alone
-    log 1016.780 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1016.780 line 2 ready, in time; 1 exercises stood there, 5 s to play
-    log 1016.780 to hear: bass:iv7-♭VII7-Imaj7*2 at 1017.280
-16.78 what to do, number 2: Bass lines | Play the lowest notes of the progression, one after the other.
-  What to do: The first chord is on the staff. Listen to the lowest notes first: they carry the progression. The sign at the top says when to listen and when to play. “Skip” goes on without the answer, and nothing counts.
-  What counts: Only the notes, each in any octave. A wrong key turns red, and you go on looking. What you found with the first key counts for your level.
+    log 1005.000 sought 60: right, 0 of 5 found
+    log 1005.000 sought 64: right, 1 of 5 found
+    log 1005.300 sought 67: right, 1 of 5 found
+    log 1005.300 sought 59: right, 2 of 5 found
+    log 1005.600 sought 60: right, 2 of 5 found
+    log 1005.600 sought 64: right, 3 of 5 found
+    log 1005.900 sought 60: right, 3 of 5 found
+    log 1005.900 sought 67: right, 4 of 5 found
+    log 1006.200 sought 60: right, 4 of 5 found
+    log 1006.200 sought 64: right, 5 of 5 found
+    log 1006.204 quiz voices:3 correct, time 1, 1.0 of the points: 10 green, 0 yellow, 0 red of 10, 0 other keys; no beat; clean
+    log 1006.204 answer after 1.533 s, any time is quick
+    log 1006.204 course Two voices, about level 7.0 by ear right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1006.204 report C+E B+G C+E C+G C+E · 100% right
+    log 1006.204 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1006.204 notes stops after 2 exercises: the last one is over
+6.20 the player, 0: right
+6.20 what to do: nothing
+6.20 a row, stopped, round 1, says C+E B+G C+E C+G C+E · 100% right, share 1000, hidden 0 · 1 of 1 · turn - · gone -
+    log 1006.704 notes starts
+    log 1006.704 quiz bass:♭VI7-V7♭9-i7*2 asked in Am, time 1, notes alone
+    log 1006.704 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1006.704 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1006.704 to hear: bass:♭VI7-V7♭9-i7*2 at 1007.204
+6.70 what to do, number 2: Bass lines | Play the lowest notes of the progression, one after the other.
+  What to do: The first chord is on the staff. Listen to the lowest notes first: they carry the progression. The sign at the top says when to listen and when to play. “Skip” goes on without the answer, and nothing counts. “Too easy” takes all of its level as known, and a harder one comes. “Too hard” goes back to the level before, and pressed again to the one before that.
+  What counts: Only the notes, each in any octave. A wrong key turns red, and you go on looking. What you found with the first key counts for your level. A key far above or below the staff is drawn in the nearest octave that has room.
   How it goes on: There is no count-off, no beat and no hurry. The last note found, the next one sounds. If you played on to the end with a wrong key on the way, you hear the same once more. You can also ask for that yourself, as often as you like, with the pedal or with “Hear it again”. Skip leaves it.
-16.78 a row, playing, round 0, says Rhythm changes, beginning: D♭6 – B♭7 – E♭m7 – A♭7 – Fm7 – B♭7 – E♭m7 – A♭7 · 100% right, share -1, hidden 0, asks again · 2 of 2 · turn listen · gone -
-    log 1016.880 the app plays 15 notes of bass:iv7-♭VII7-Imaj7*2 at 1017.280
-    log 1022.616 0 beats counted before bass:iv7-♭VII7-Imaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1022.616 exercise bass:iv7-♭VII7-Imaj7*2 in D♭ at 0.0 from 0: Bass line in D♭
+6.70 a row, playing, round 0, says C+E B+G C+E C+G C+E · 100% right, share -1, hidden 0, asks again · 1 of 1 · turn listen · gone -
+    log 1006.804 the app plays 15 notes of bass:♭VI7-V7♭9-i7*2 at 1007.204
+    log 1012.540 0 beats counted before bass:♭VI7-V7♭9-i7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1012.540 exercise bass:♭VI7-V7♭9-i7*2 in Am at 0.0 from 0: Bass line in Am
 in free tempo
-    log 1022.616 sought 42: right, 1 of 3 found
-    log 1022.916 sought 47: right, 2 of 3 found
-    log 1023.216 sought 49: right, 3 of 3 found
-    log 1023.220 quiz bass:iv7-♭VII7-Imaj7*2 correct, time 1, 1.0 of the points: 3 green, 0 yellow, 0 red of 3, 0 other keys; no beat; clean
-    log 1023.220 answer after 0.933 s, any time is quick
-    log 1023.220 course Bass line of Backdoor right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1023.220 report Backdoor: G♭m7 – C♭7 – D♭maj7 · 100% right
-    log 1023.220 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1023.220 notes stops after 2 exercises: the last one is over
-23.22 the player, 2: right
-23.22 what to do: nothing
-23.22 a row, stopped, round 1, says Backdoor: G♭m7 – C♭7 – D♭maj7 · 100% right, share -1, hidden 0 · 3 of 3 · turn - · gone -
-    log 1024.020 notes starts
-    log 1024.020 quiz voices:5 asked in C, time 1, notes alone
-    log 1024.020 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1024.020 line 2 ready, in time; 1 exercises stood there, 5 s to play
-    log 1024.020 to hear: voices:5 at 1024.520
-24.02 what to do, number 3: Two voices at once | Play both lines that you hear, note by note.
-  What to do: The first two notes are on the staff. Follow the lower line first, then the upper one. Some notes stay while the other line moves on: do not play them again. The sign at the top says when to listen and when to play. “Skip” goes on without the answer, and nothing counts.
-  What counts: Only the notes, in any octave that you stay in. A wrong key turns red, and you go on looking. What you found with the first key counts for your level.
+    log 1012.540 sought 41: right, 1 of 3 found
+    log 1012.840 sought 40: right, 2 of 3 found
+    log 1013.140 sought 45: right, 3 of 3 found
+    log 1013.144 quiz bass:♭VI7-V7♭9-i7*2 correct, time 1, 1.0 of the points: 3 green, 0 yellow, 0 red of 3, 0 other keys; no beat; clean
+    log 1013.144 answer after 0.933 s, any time is quick
+    log 1013.144 course Bass line of ♭VI7 V7♭9 i7 right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1013.144 report F7 – E7 – Am7 · 100% right
+    log 1013.144 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1013.144 notes stops after 2 exercises: the last one is over
+13.14 the player, 1: right
+13.14 what to do: nothing
+13.14 a row, stopped, round 1, says F7 – E7 – Am7 · 100% right, share 1000, hidden 0 · 2 of 2 · turn - · gone -
+    log 1013.644 notes starts
+    log 1013.644 quiz mode:wholeHalf asked in F♯m, time 1, notes alone
+    log 1013.644 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1013.644 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1013.644 to hear: mode:wholeHalf at 1014.144
+13.64 what to do, number 3: Scales and modes | Play the scale you hear, from its lowest note up to the octave.
+  What to do: Listen for the half steps: in a major scale between 3 and 4 and between 7 and 8. A low third makes it minor, a high fourth or a low second gives a mode its colour. The sign at the top says when to listen and when to play. “Skip” goes on without the answer, and nothing counts. “Too easy” takes all of its level as known, and a harder one comes. “Too hard” goes back to the level before, and pressed again to the one before that.
+  What counts: Only the notes, in any octave that you stay in. A wrong key turns red, and you go on looking. What you found with the first key counts for your level. A key far above or below the staff is drawn in the nearest octave that has room.
   How it goes on: There is no count-off, no beat and no hurry. The last note found, the next one sounds. If you played on to the end with a wrong key on the way, you hear the same once more. You can also ask for that yourself, as often as you like, with the pedal or with “Hear it again”. Skip leaves it.
-24.02 a row, playing, round 0, says Backdoor: G♭m7 – C♭7 – D♭maj7 · 100% right, share -1, hidden 0, asks again · 3 of 3 · turn listen · gone -
-    log 1024.124 the app plays 10 notes of voices:5 at 1024.520
-    log 1029.188 0 beats counted before voices:5, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1029.188 exercise voices:5 in C at 0.0 from 0: Two voices in C
+13.64 a row, playing, round 0, says F7 – E7 – Am7 · 100% right, share -1, hidden 0, asks again · 2 of 2 · turn listen · gone -
+    log 1013.744 the app plays 9 notes of mode:wholeHalf at 1014.144
+    log 1017.812 0 beats counted before mode:wholeHalf, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1017.812 exercise mode:wholeHalf in F♯m at 0.0 from 0: A scale
 in free tempo
-    log 1029.188 sought 61: wrong, 0 of 6 found
-    log 1029.492 sought 67: right, 0 of 6 found
-    log 1029.492 sought 71: right, 1 of 6 found
-    log 1029.796 sought 61: wrong, 1 of 6 found
-    log 1030.100 sought 72: right, 2 of 6 found
-    log 1030.404 sought 61: wrong, 2 of 6 found
-    log 1030.708 sought 62: right, 2 of 6 found
-    log 1030.708 sought 71: right, 3 of 6 found
-    log 1031.012 sought 61: wrong, 3 of 6 found
-    log 1031.316 sought 69: right, 3 of 6 found
-    log 1031.316 sought 60: right, 4 of 6 found
-    log 1031.620 sought 61: wrong, 4 of 6 found
-    log 1031.924 sought 59: right, 5 of 6 found
-    log 1032.228 sought 61: wrong, 5 of 6 found
-    log 1032.532 sought 60: right, 5 of 6 found
-    log 1032.532 sought 64: right, 6 of 6 found
-    log 1032.536 quiz voices:5 incorrect, time 1, 0.0 of the points: 10 green, 0 yellow, 0 red of 10, 6 other keys; no beat; clean; red at 0 staff 1: C♯ is not asked for here; red at 480 staff 1: C♯ is not asked for here; red at 960 staff 1: C♯ is not asked for here; red at 1440 staff 1: C♯ is not asked for here; red at 1920 staff 1: C♯ is not asked for here; red at 2400 staff 1: C♯ is not asked for here
-    log 1032.536 answer after 3.677 s, any time is quick
-    log 1032.536 course Two voices, about level 9.0 by ear wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1032.536 report G+B C D+B C+A B C+E · 0% found with the first key
-    log 1032.536 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1032.536 notes stops after 2 exercises: the last one is over
-32.54 what to do: nothing
-32.54 a row, stopped, round 1, says G+B C D+B C+A B C+E · 0% found with the first key, share -1, hidden 0 · 3 of 4 · turn - · gone -
-    log 1033.336 notes starts
-    log 1033.336 quiz mode:harmonic asked in F♯m, time 1, notes alone
-    log 1033.336 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1033.336 line 2 ready, in time; 1 exercises stood there, 5 s to play
-    log 1033.336 to hear: mode:harmonic at 1033.835
-    log 1033.440 the app plays 8 notes of mode:harmonic at 1033.835
-    log 1037.172 0 beats counted before mode:harmonic, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1037.172 exercise mode:harmonic in F♯m at 0.0 from 0: A scale
-in free tempo
-    log 1037.172 sought 66: right, 1 of 8 found
-    log 1037.476 sought 68: right, 2 of 8 found
-    log 1037.780 sought 69: right, 3 of 8 found
-    log 1038.084 sought 71: right, 4 of 8 found
-    log 1038.388 sought 73: right, 5 of 8 found
-    log 1038.692 sought 74: right, 6 of 8 found
-    log 1038.996 sought 77: right, 7 of 8 found
-    log 1039.300 sought 78: right, 8 of 8 found
-    log 1039.304 quiz mode:harmonic correct, time 1, 1.0 of the points: 8 green, 0 yellow, 0 red of 8, 0 other keys; no beat; clean
-    log 1039.304 answer after 2.461 s, any time is quick
-    log 1039.304 course Harmonic minor scale right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1039.304 report F♯ harmonic minor scale · 100% right
-    log 1039.304 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1039.304 notes stops after 2 exercises: the last one is over
-39.30 the player, 3: wrong, then right
-39.30 a row, stopped, round 1, says F♯ harmonic minor scale · 100% right, share -1, hidden 0 · 4 of 5 · turn - · gone -
-    log 1040.104 notes starts
-    log 1040.104 quiz mode:phrygian asked in Am, time 1, notes alone
-    log 1040.104 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1040.104 line 2 ready, in time; 1 exercises stood there, 5 s to play
-    log 1040.104 to hear: mode:phrygian at 1040.603
-40.10 what to do, number 4: Scales and modes | Play the scale you hear, from its lowest note up to the octave.
-  What to do: Listen for the half steps: in a major scale between 3 and 4 and between 7 and 8. A low third makes it minor, a high fourth or a low second gives a mode its colour. The sign at the top says when to listen and when to play. “Skip” goes on without the answer, and nothing counts.
-  What counts: Only the notes, in any octave that you stay in. A wrong key turns red, and you go on looking. What you found with the first key counts for your level.
+    log 1017.812 sought 66: right, 1 of 9 found
+    log 1018.112 sought 68: right, 2 of 9 found
+    log 1018.412 sought 69: right, 3 of 9 found
+    log 1018.712 sought 71: right, 4 of 9 found
+    log 1019.012 sought 72: right, 5 of 9 found
+    log 1019.312 sought 74: right, 6 of 9 found
+    log 1019.612 sought 75: right, 7 of 9 found
+    log 1019.912 sought 77: right, 8 of 9 found
+    log 1020.212 sought 78: right, 9 of 9 found
+    log 1020.216 quiz mode:wholeHalf correct, time 1, 1.0 of the points: 9 green, 0 yellow, 0 red of 9, 0 other keys; no beat; clean
+    log 1020.216 answer after 2.733 s, any time is quick
+    log 1020.216 course Whole-half diminished scale right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1020.216 report F♯ whole-half diminished scale · 100% right
+    log 1020.216 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1020.216 notes stops after 2 exercises: the last one is over
+20.22 the player, 2: right
+20.22 what to do: nothing
+20.22 a row, stopped, round 1, says F♯ whole-half diminished scale · 100% right, share 1000, hidden 0 · 3 of 3 · turn - · gone -
+    log 1020.716 notes starts
+    log 1020.716 quiz progression:I-vi-IV-V asked in A, time 1, notes alone
+    log 1020.716 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1020.716 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1020.716 to hear: progression:I-vi-IV-V at 1021.216
+20.72 what to do, number 4: Progressions | Play the chords of the progression, in any position.
+  What to do: The first chord is on the staff. Listen to the lowest notes first: they carry the progression. The sign at the top says when to listen and when to play. “Skip” goes on without the answer, and nothing counts. “Too easy” takes all of its level as known, and a harder one comes. “Too hard” goes back to the level before, and pressed again to the one before that.
+  What counts: Only the notes, each in any octave. In a chord a note may be doubled in another octave. A wrong key turns red, and you go on looking. What you found with the first key counts for your level. A key far above or below the staff is drawn in the nearest octave that has room.
   How it goes on: There is no count-off, no beat and no hurry. The last note found, the next one sounds. If you played on to the end with a wrong key on the way, you hear the same once more. You can also ask for that yourself, as often as you like, with the pedal or with “Hear it again”. Skip leaves it.
-40.10 a row, playing, round 0, says F♯ harmonic minor scale · 100% right, share -1, hidden 0, asks again · 4 of 5 · turn listen · gone -
-    log 1040.208 the app plays 8 notes of mode:phrygian at 1040.603
-    log 1043.940 0 beats counted before mode:phrygian, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1043.940 exercise mode:phrygian in Am at 0.0 from 0: A scale
+20.72 a row, playing, round 0, says F♯ whole-half diminished scale · 100% right, share -1, hidden 0, asks again · 3 of 3 · turn listen · gone -
+    log 1020.816 the app plays 16 notes of progression:I-vi-IV-V at 1021.216
+    log 1026.552 0 beats counted before progression:I-vi-IV-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1026.552 exercise progression:I-vi-IV-V in A at 0.0 from 0: Progression in A
 in free tempo
-    log 1043.940 sought 64: right, 1 of 8 found
-    log 1044.244 sought 65: right, 2 of 8 found
-    log 1044.548 sought 67: right, 3 of 8 found
-    log 1044.852 sought 69: right, 4 of 8 found
-    log 1045.156 sought 71: right, 5 of 8 found
-    log 1045.460 sought 72: right, 6 of 8 found
-    log 1045.764 sought 74: right, 7 of 8 found
-    log 1046.068 sought 76: right, 8 of 8 found
-    log 1046.072 quiz mode:phrygian correct, time 1, 1.0 of the points: 8 green, 0 yellow, 0 red of 8, 0 other keys; no beat; clean
-    log 1046.072 answer after 2.461 s, any time is quick
-    log 1046.072 course Phrygian scale right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1046.072 report E Phrygian scale · 100% right
-    log 1046.072 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1046.072 notes stops after 2 exercises: the last one is over
-46.07 the player, 4: right
-46.07 what to do: nothing
-46.07 a row, stopped, round 1, says E Phrygian scale · 100% right, share -1, hidden 0 · 5 of 6 · turn - · gone -
-    log 1046.872 notes starts
-    log 1046.872 quiz progression:IV-V-iii-vi asked in A, time 1, notes alone
-    log 1046.872 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1046.872 line 2 ready, in time; 1 exercises stood there, 5 s to play
-    log 1046.872 to hear: progression:IV-V-iii-vi at 1047.371
-46.87 what to do: number 1
-46.87 a row, playing, round 0, says E Phrygian scale · 100% right, share -1, hidden 0, asks again · 5 of 6 · turn listen · gone -
-    log 1046.872 to hear once more: progression:IV-V-iii-vi
-    log 1046.872 the app plays 16 notes of progression:IV-V-iii-vi at 1046.971
-    log 1052.308 0 beats counted before progression:IV-V-iii-vi, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1052.308 exercise progression:IV-V-iii-vi in A at 0.0 from 0: Progression in A
+    log 1026.552 sought 60: wrong, 0 of 4 found
+    log 1026.856 sought 69: right, 0 of 4 found
+    log 1026.856 sought 73: right, 0 of 4 found
+    log 1026.856 sought 76: right, 1 of 4 found
+    log 1027.160 sought 60: wrong, 1 of 4 found
+    log 1027.464 sought 69: right, 1 of 4 found
+    log 1027.464 sought 73: right, 1 of 4 found
+    log 1027.464 sought 78: right, 2 of 4 found
+    log 1027.768 sought 60: wrong, 2 of 4 found
+    log 1028.072 sought 69: right, 2 of 4 found
+    log 1028.072 sought 78: right, 2 of 4 found
+    log 1028.072 sought 74: right, 3 of 4 found
+    log 1028.376 sought 60: wrong, 3 of 4 found
+    log 1028.680 sought 68: right, 3 of 4 found
+    log 1028.680 sought 76: right, 3 of 4 found
+    log 1028.680 sought 71: right, 4 of 4 found
+    log 1028.684 quiz progression:I-vi-IV-V incorrect, time 1, 0.0 of the points: 12 green, 0 yellow, 0 red of 12, 4 other keys; no beat; clean; red at 0 staff 0: C♮ is not asked for here; red at 960 staff 0: C♮ is not asked for here; red at 1920 staff 0: C♮ is not asked for here; red at 2880 staff 0: C♮ is not asked for here
+    log 1028.684 answer after 2.461 s, any time is quick
+    log 1028.684 course Fifties wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1028.684 report Fifties: A – F♯m – D – E · 0% found with the first key
+    log 1028.684 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1028.684 notes stops after 2 exercises: the last one is over
+28.68 what to do: nothing
+28.68 a row, stopped, round 1, says Fifties: A – F♯m – D – E · 0% found with the first key, share 0, hidden 0 · 3 of 4 · turn - · gone -
+    log 1029.184 notes starts
+    log 1029.184 quiz bass:I-V/3-vi-V asked in D♭, time 1, notes alone
+    log 1029.184 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1029.184 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1029.184 to hear: bass:I-V/3-vi-V at 1029.683
+    log 1029.288 the app plays 16 notes of bass:I-V/3-vi-V at 1029.683
+    log 1035.020 0 beats counted before bass:I-V/3-vi-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1035.020 exercise bass:I-V/3-vi-V in D♭ at 0.0 from 0: Bass line in D♭
 in free tempo
-    log 1052.308 sought 62: right, 0 of 4 found
-    log 1052.308 sought 66: right, 0 of 4 found
-    log 1052.308 sought 69: right, 1 of 4 found
-    log 1052.612 sought 68: right, 1 of 4 found
-    log 1052.612 sought 64: right, 1 of 4 found
-    log 1052.612 sought 71: right, 2 of 4 found
-    log 1052.916 sought 73: right, 2 of 4 found
-    log 1052.916 sought 68: right, 2 of 4 found
-    log 1052.916 sought 64: right, 3 of 4 found
-    log 1053.220 sought 69: right, 3 of 4 found
-    log 1053.220 sought 66: right, 3 of 4 found
-    log 1053.220 sought 73: right, 4 of 4 found
-    log 1053.224 quiz progression:IV-V-iii-vi correct, time 1, 1.0 of the points: 12 green, 0 yellow, 0 red of 12, 0 other keys; no beat; clean
-    log 1053.224 answer after 1.245 s, any time is quick
-    log 1053.224 course IV V iii vi right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1053.224 report D – E – C♯m – F♯m · 100% right
-    log 1053.224 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1053.224 notes stops after 2 exercises: the last one is over
-53.22 the player, 5: once more, then right
-53.22 what to do: nothing
-53.22 a row, stopped, round 1, says D – E – C♯m – F♯m · 100% right, share -1, hidden 0 · 6 of 7 · turn - · gone -
-    log 1054.024 notes starts
-    log 1054.024 quiz progression:Imaj7-♭iii°7-ii7-V7 asked in C, time 1, notes alone
-    log 1054.024 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1054.024 line 2 ready, in time; 1 exercises stood there, 5 s to play
-    log 1054.024 to hear: progression:Imaj7-♭iii°7-ii7-V7 at 1054.523
-54.02 what to do: number 1
-54.02 a row, playing, round 0, says D – E – C♯m – F♯m · 100% right, share -1, hidden 0, asks again · 6 of 7 · turn listen · gone -
-    log 1054.024 paused; next progression:Imaj7-♭iii°7-ii7-V7 at 0, from 0
-    log 1054.024 skipped: progression:Imaj7-♭iii°7-ii7-V7
-    log 1054.024 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1054.024 notes stops after 2 exercises: nothing comes after it
-54.02 the player, 6: skip
-54.02 what to do: nothing
-54.02 a row, stopped, round 0, says D – E – C♯m – F♯m · 100% right, share -1, hidden 0 · 6 of 7 · turn - · gone -
-    log 1054.024 notes starts
-    log 1054.024 quiz mode:kumoi asked in B♭m, time 1, notes alone
-    log 1054.024 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1054.024 line 2 ready, in time; 1 exercises stood there, 2 s to play
-    log 1054.024 to hear: mode:kumoi at 1054.523
-54.02 what to do: number 4
-54.02 a row, playing, round 0, says D – E – C♯m – F♯m · 100% right, share -1, hidden 0, asks again · 6 of 7 · turn listen · gone -
-54.02 the player, 7: I don't know
-    log 1060.228 0 beats counted before mode:kumoi, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1060.228 exercise mode:kumoi in B♭m at 0.0 from 0: A scale
+    log 1035.020 sought 49: right, 1 of 4 found
+    log 1035.324 sought 48: right, 2 of 4 found
+    log 1035.628 sought 46: right, 3 of 4 found
+    log 1035.932 sought 44: right, 4 of 4 found
+    log 1035.936 quiz bass:I-V/3-vi-V correct, time 1, 1.0 of the points: 4 green, 0 yellow, 0 red of 4, 0 other keys; no beat; clean
+    log 1035.936 answer after 1.245 s, any time is quick
+    log 1035.936 course Bass line of I V/3 vi V right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1035.936 report D♭ – A♭/C – B♭m – A♭ · 100% right
+    log 1035.936 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1035.936 notes stops after 2 exercises: the last one is over
+35.94 the player, 3: wrong, then right
+35.94 a row, stopped, round 1, says D♭ – A♭/C – B♭m – A♭ · 100% right, share 1000, hidden 0 · 4 of 5 · turn - · gone -
+    log 1036.436 notes starts
+    log 1036.436 quiz voices:2 asked in D♭, time 1, notes alone
+    log 1036.436 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1036.436 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1036.436 to hear: voices:2 at 1036.935
+36.44 what to do: number 1
+36.44 a row, playing, round 0, says D♭ – A♭/C – B♭m – A♭ · 100% right, share -1, hidden 0, asks again · 4 of 5 · turn listen · gone -
+    log 1036.540 the app plays 10 notes of voices:2 at 1036.935
+    log 1040.940 0 beats counted before voices:2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1040.940 exercise voices:2 in D♭ at 0.0 from 0: Two voices in D♭
 in free tempo
-    log 1060.228 sought 58: right, 1 of 6 found
-    log 1060.532 sought 60: right, 2 of 6 found
-    log 1060.836 sought 61: right, 3 of 6 found
-    log 1061.140 sought 65: right, 4 of 6 found
-    log 1061.444 sought 67: right, 5 of 6 found
-    log 1061.748 sought 70: right, 6 of 6 found
-    log 1061.752 quiz mode:kumoi correct, time 1, 1.0 of the points: 6 green, 0 yellow, 0 red of 6, 0 other keys; no beat; clean
-    log 1061.752 answer after 1.853 s, any time is quick
-    log 1061.752 course Kumoi scale right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1061.752 report B♭ Kumoi · 100% right
-    log 1061.752 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1061.752 notes stops after 2 exercises: the last one is over
-61.75 the player, 8: one key and a rest, then right
-61.75 what to do: nothing
-61.75 a row, stopped, round 1, says B♭ Kumoi · 100% right, share -1, hidden 0 · 7 of 8 · turn - · gone -
-    log 1062.552 notes starts
-    log 1062.552 quiz bass:I-♭VII-IV-I asked in C, time 1, notes alone
-    log 1062.552 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1062.552 line 2 ready, in time; 1 exercises stood there, 5 s to play
-    log 1062.552 to hear: bass:I-♭VII-IV-I at 1063.051
-62.55 what to do: number 2
-62.55 a row, playing, round 0, says B♭ Kumoi · 100% right, share -1, hidden 0, asks again · 7 of 8 · turn listen · gone -
-    log 1062.656 the app plays 16 notes of bass:I-♭VII-IV-I at 1063.051
-    log 1068.388 0 beats counted before bass:I-♭VII-IV-I, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1068.388 exercise bass:I-♭VII-IV-I in C at 0.0 from 0: Bass line in C
+    log 1040.940 sought 61: right, 0 of 5 found
+    log 1040.940 sought 70: right, 1 of 5 found
+    log 1041.244 sought 60: right, 1 of 5 found
+    log 1041.244 sought 68: right, 2 of 5 found
+    log 1041.548 sought 61: right, 2 of 5 found
+    log 1041.548 sought 70: right, 3 of 5 found
+    log 1041.852 sought 66: right, 3 of 5 found
+    log 1041.852 sought 63: right, 4 of 5 found
+    log 1042.156 sought 65: right, 4 of 5 found
+    log 1042.156 sought 61: right, 5 of 5 found
+    log 1042.160 quiz voices:2 correct, time 1, 1.0 of the points: 10 green, 0 yellow, 0 red of 10, 0 other keys; no beat; clean
+    log 1042.160 answer after 1.549 s, any time is quick
+    log 1042.160 course Two voices, about level 6.2 by ear right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1042.160 report D♭+B♭ C+A♭ D♭+B♭ E♭+G♭ D♭+F · 100% right
+    log 1042.160 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1042.160 notes stops after 2 exercises: the last one is over
+42.16 the player, 4: right
+42.16 what to do: nothing
+42.16 a row, stopped, round 1, says D♭+B♭ C+A♭ D♭+B♭ E♭+G♭ D♭+F · 100% right, share 1000, hidden 0 · 5 of 6 · turn - · gone -
+    log 1042.660 notes starts
+    log 1042.660 quiz progression:i-♭III-♭VII-♭VI asked in F♯m, time 1, notes alone
+    log 1042.660 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1042.660 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1042.660 to hear: progression:i-♭III-♭VII-♭VI at 1043.159
+42.66 what to do: number 4
+42.66 a row, playing, round 0, says D♭+B♭ C+A♭ D♭+B♭ E♭+G♭ D♭+F · 100% right, share -1, hidden 0, asks again · 5 of 6 · turn listen · gone -
+    log 1042.660 to hear once more: progression:i-♭III-♭VII-♭VI
+    log 1042.660 the app plays 16 notes of progression:i-♭III-♭VII-♭VI at 1042.759
+    log 1048.096 0 beats counted before progression:i-♭III-♭VII-♭VI, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1048.096 exercise progression:i-♭III-♭VII-♭VI in F♯m at 0.0 from 0: Progression in F♯m
 in free tempo
-    log 1068.388 sought 61: wrong, 0 of 4 found
-    log 1068.692 sought 48: right, 1 of 4 found
-    log 1068.996 sought 61: wrong, 1 of 4 found
-    log 1069.300 sought 46: right, 2 of 4 found
-    log 1069.604 sought 61: wrong, 2 of 4 found
-    log 1069.908 sought 41: right, 3 of 4 found
-    log 1070.212 sought 61: wrong, 3 of 4 found
-    log 1070.516 sought 48: right, 4 of 4 found
-    log 1070.520 quiz bass:I-♭VII-IV-I incorrect, time 1, 0.0 of the points: 4 green, 0 yellow, 0 red of 4, 4 other keys; no beat; clean; red at 0 staff 0: C♯ is not asked for here; red at 960 staff 0: C♯ is not asked for here; red at 1920 staff 0: C♯ is not asked for here; red at 2880 staff 0: C♯ is not asked for here
-    log 1070.520 answer after 2.461 s, any time is quick
-    log 1070.520 course Bass line of I ♭VII IV I wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1070.520 report C – B♭ – F – C · 0% found with the first key
-    log 1070.520 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1070.520 notes stops after 2 exercises: the last one is over
-70.52 what to do: nothing
-70.52 a row, stopped, round 1, says C – B♭ – F – C · 0% found with the first key, share -1, hidden 0 · 7 of 9 · turn - · gone -
-    log 1071.320 notes starts
-    log 1071.320 quiz progression:IV-I/3-ii-V asked in D♭, time 1, notes alone
-    log 1071.320 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1071.320 line 2 ready, in time; 1 exercises stood there, 5 s to play
-    log 1071.320 to hear: progression:IV-I/3-ii-V at 1071.819
-73.52 what to do: number 1
-73.52 a row, playing, round 0, says C – B♭ – F – C · 0% found with the first key, share -1, hidden 0, asks again · 7 of 9 · turn listen · gone -
-    log 1073.524 the app plays 16 notes of progression:IV-I/3-ii-V at 1071.819
-    log 1077.156 0 beats counted before progression:IV-I/3-ii-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1077.156 exercise progression:IV-I/3-ii-V in D♭ at 0.0 from 0: Progression in D♭
+    log 1048.096 sought 69: right, 0 of 4 found
+    log 1048.096 sought 66: right, 0 of 4 found
+    log 1048.096 sought 73: right, 1 of 4 found
+    log 1048.400 sought 69: right, 1 of 4 found
+    log 1048.400 sought 73: right, 1 of 4 found
+    log 1048.400 sought 64: right, 2 of 4 found
+    log 1048.704 sought 68: right, 2 of 4 found
+    log 1048.704 sought 64: right, 2 of 4 found
+    log 1048.704 sought 71: right, 3 of 4 found
+    log 1049.008 sought 69: right, 3 of 4 found
+    log 1049.008 sought 66: right, 3 of 4 found
+    log 1049.008 sought 74: right, 4 of 4 found
+    log 1049.012 quiz progression:i-♭III-♭VII-♭VI correct, time 1, 1.0 of the points: 12 green, 0 yellow, 0 red of 12, 0 other keys; no beat; clean
+    log 1049.012 answer after 1.245 s, any time is quick
+    log 1049.012 course i ♭III ♭VII ♭VI right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1049.012 report F♯m – A – E – D · 100% right
+    log 1049.012 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1049.012 notes stops after 2 exercises: the last one is over
+49.01 the player, 5: once more, then right
+49.01 what to do: nothing
+49.01 a row, stopped, round 1, says F♯m – A – E – D · 100% right, share 1000, hidden 0 · 6 of 7 · turn - · gone -
+    log 1049.512 notes starts
+    log 1049.512 quiz bass:I-IV-V-VI7-II*2 asked in C, time 1, notes alone
+    log 1049.512 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1049.512 line 2 ready, in time; 1 exercises stood there, 7 s to play
+    log 1049.512 to hear: bass:I-IV-V-VI7-II*2 at 1050.011
+49.51 what to do: number 2
+49.51 a row, playing, round 0, says F♯m – A – E – D · 100% right, share -1, hidden 0, asks again · 6 of 7 · turn listen · gone -
+    log 1049.512 paused; next bass:I-IV-V-VI7-II*2 at 0, from 0
+    log 1049.512 skipped: bass:I-IV-V-VI7-II*2
+    log 1049.512 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1049.512 notes stops after 2 exercises: nothing comes after it
+49.51 the player, 6: skip
+49.51 what to do: nothing
+49.51 a row, stopped, round 0, says F♯m – A – E – D · 100% right, share -1, hidden 0 · 6 of 7 · turn - · gone -
+    log 1049.512 notes starts
+    log 1049.512 quiz bass:IV-I-V-vi asked in A, time 1, notes alone
+    log 1049.512 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1049.512 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1049.512 to hear: bass:IV-I-V-vi at 1050.011
+49.51 what to do: number 2
+49.51 a row, playing, round 0, says F♯m – A – E – D · 100% right, share -1, hidden 0, asks again · 6 of 7 · turn listen · gone -
+49.51 the player, 7: I don't know
+    log 1049.616 the app plays 16 notes of bass:IV-I-V-vi at 1050.011
+    log 1055.352 0 beats counted before bass:IV-I-V-vi, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1055.352 exercise bass:IV-I-V-vi in A at 0.0 from 0: Bass line in A
 in free tempo
-    log 1077.156 sought 62: wrong, 0 of 4 found
-    log 1077.460 sought 73: right, 0 of 4 found
-    log 1077.460 sought 66: right, 0 of 4 found
-    log 1077.460 sought 70: right, 1 of 4 found
-    log 1077.764 sought 62: wrong, 1 of 4 found
-    log 1078.068 sought 73: right, 1 of 4 found
-    log 1078.068 sought 65: right, 1 of 4 found
-    log 1078.068 sought 68: right, 2 of 4 found
-    log 1078.372 sought 62: wrong, 2 of 4 found
-    log 1078.676 sought 66: right, 2 of 4 found
-    log 1078.676 sought 75: right, 2 of 4 found
-    log 1078.676 sought 70: right, 3 of 4 found
-    log 1078.980 sought 62: wrong, 3 of 4 found
-    log 1079.284 sought 68: right, 3 of 4 found
-    log 1079.284 sought 75: right, 3 of 4 found
-    log 1079.284 sought 72: right, 4 of 4 found
-    log 1079.288 quiz progression:IV-I/3-ii-V incorrect, time 1, 0.0 of the points: 12 green, 0 yellow, 0 red of 12, 4 other keys; no beat; clean; red at 0 staff 0: D♮ is not asked for here; red at 960 staff 0: D♮ is not asked for here; red at 1920 staff 0: D♮ is not asked for here; red at 2880 staff 0: D♮ is not asked for here
-    log 1079.288 answer after 2.461 s, any time is quick
-    log 1079.288 course IV I/3 ii V wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1079.288 report G♭ – D♭/F – E♭m – A♭ · 0% found with the first key
-    log 1079.288 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1079.288 notes stops after 2 exercises: the last one is over
-79.29 what to do: nothing
-79.29 a row, stopped, round 1, says G♭ – D♭/F – E♭m – A♭ · 0% found with the first key, share -1, hidden 0 · 7 of 10 · turn - · gone -
-    log 1080.088 notes starts
-    log 1080.088 quiz progression:i-♭VI-iv-V asked in Am, time 1, notes alone
-    log 1080.088 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1080.088 line 2 ready, in time; 1 exercises stood there, 5 s to play
-    log 1080.088 to hear: progression:i-♭VI-iv-V at 1080.587
-82.29 what to do: number 1
-82.29 a row, playing, round 0, says G♭ – D♭/F – E♭m – A♭ · 0% found with the first key, share -1, hidden 0, asks again · 7 of 10 · turn listen · gone -
-    log 1082.292 the app plays 16 notes of progression:i-♭VI-iv-V at 1080.587
-    log 1085.924 0 beats counted before progression:i-♭VI-iv-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1085.924 exercise progression:i-♭VI-iv-V in Am at 0.0 from 0: Progression in Am
+55.71 a row, playing, round 1, says F♯m – A – E – D · 100% right, share -1, hidden 0, asks again · 6 of 7 · turn play · gone -
+    log 1055.716 sought 50: right, 1 of 4 found
+    log 1056.020 sought 45: right, 2 of 4 found
+    log 1056.324 sought 40: right, 3 of 4 found
+    log 1056.628 sought 42: right, 4 of 4 found
+    log 1056.632 quiz bass:IV-I-V-vi correct, time 1, 1.0 of the points: 4 green, 0 yellow, 0 red of 4, 0 other keys; no beat; clean
+    log 1056.632 answer after 1.245 s, any time is quick
+    log 1056.632 course Bass line of IV I V vi right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1056.632 report D – A – E – F♯m · 100% right
+    log 1056.632 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1056.632 notes stops after 2 exercises: the last one is over
+56.63 the player, 8: one key and a rest, then right
+56.63 what to do: nothing
+56.63 a row, stopped, round 1, says D – A – E – F♯m · 100% right, share 1000, hidden 0 · 7 of 8 · turn - · gone -
+    log 1057.132 notes starts
+    log 1057.132 quiz bass:I*2-V*2 asked in C, time 1, notes alone
+    log 1057.132 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1057.132 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1057.132 to hear: bass:I*2-V*2 at 1057.631
+57.13 what to do: number 2
+57.13 a row, playing, round 0, says D – A – E – F♯m · 100% right, share -1, hidden 0, asks again · 7 of 8 · turn listen · gone -
+    log 1057.236 the app plays 8 notes of bass:I*2-V*2 at 1057.631
+    log 1062.968 0 beats counted before bass:I*2-V*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1062.968 exercise bass:I*2-V*2 in C at 0.0 from 0: Bass line in C
 in free tempo
-    log 1085.924 sought 61: wrong, 0 of 4 found
-    log 1086.228 sought 69: right, 0 of 4 found
-    log 1086.228 sought 76: right, 0 of 4 found
-    log 1086.228 sought 72: right, 1 of 4 found
-    log 1086.532 sought 61: wrong, 1 of 4 found
-    log 1086.836 sought 69: right, 1 of 4 found
-    log 1086.836 sought 77: right, 1 of 4 found
-    log 1086.836 sought 72: right, 2 of 4 found
-    log 1087.140 sought 61: wrong, 2 of 4 found
-    log 1087.444 sought 69: right, 2 of 4 found
-    log 1087.444 sought 77: right, 2 of 4 found
-    log 1087.444 sought 74: right, 3 of 4 found
-    log 1087.748 sought 61: wrong, 3 of 4 found
-    log 1088.052 sought 68: right, 3 of 4 found
-    log 1088.052 sought 76: right, 3 of 4 found
-    log 1088.052 sought 71: right, 4 of 4 found
-    log 1088.056 quiz progression:i-♭VI-iv-V incorrect, time 1, 0.0 of the points: 12 green, 0 yellow, 0 red of 12, 4 other keys; no beat; clean; red at 0 staff 0: C♯ is not asked for here; red at 960 staff 0: C♯ is not asked for here; red at 1920 staff 0: C♯ is not asked for here; red at 2880 staff 0: C♯ is not asked for here
-    log 1088.056 answer after 2.461 s, any time is quick
-    log 1088.056 course i ♭VI iv V wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1088.056 report Am – F – Dm – E · 0% found with the first key
-    log 1088.056 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1088.056 notes stops after 2 exercises: the last one is over
-88.06 what to do: nothing
-88.06 a row, stopped, round 1, says Am – F – Dm – E · 0% found with the first key, share -1, hidden 0 · 7 of 11 · turn - · gone -
-    log 1088.856 notes starts
-    log 1088.856 quiz mode:minorBlues asked in F♯m, time 1, notes alone
-    log 1088.856 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1088.856 line 2 ready, in time; 1 exercises stood there, 5 s to play
-    log 1088.856 to hear: mode:minorBlues at 1089.355
-91.06 what to do: number 4
-91.06 a row, playing, round 0, says Am – F – Dm – E · 0% found with the first key, share -1, hidden 0, asks again · 7 of 11 · turn listen · gone -
-91.06 the player, 9: wrong three times
-    log 1091.056 the app plays 7 notes of mode:minorBlues at 1089.355
-    log 1091.056 paused; next mode:minorBlues at 0, from 0
-91.06 a row, paused, round 0, says Am – F – Dm – E · 0% found with the first key, share -1, hidden 0 · 7 of 11 · turn - · gone - · told
-    log 1091.056 goes on
-    log 1091.056 to hear: mode:minorBlues at 1091.555
-91.06 the player, 10: stopped and begun again
-91.06 a row, playing, round 0, says Am – F – Dm – E · 0% found with the first key, share -1, hidden 0 · 7 of 11 · turn - · gone -
-91.06 a row, playing, round 0, says Am – F – Dm – E · 0% found with the first key, share -1, hidden 0, asks again · 7 of 11 · turn listen · gone -
-    log 1091.160 the app plays 7 notes of mode:minorBlues at 1091.555
-    log 1094.560 0 beats counted before mode:minorBlues, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1094.560 exercise mode:minorBlues in F♯m at 0.0 from 0: A scale
+    log 1062.968 sought 61: wrong, 0 of 2 found
+    log 1063.272 sought 48: right, 1 of 2 found
+    log 1063.576 sought 61: wrong, 1 of 2 found
+    log 1063.880 sought 43: right, 2 of 2 found
+    log 1063.884 quiz bass:I*2-V*2 incorrect, time 1, 0.0 of the points: 2 green, 0 yellow, 0 red of 2, 2 other keys; no beat; clean; red at 0 staff 0: C♯ is not asked for here; red at 1920 staff 0: C♯ is not asked for here
+    log 1063.884 answer after 1.245 s, any time is quick
+    log 1063.884 course Bass line of Two chords: I V wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1063.884 report Two chords: I V: C – G · 0% found with the first key
+    log 1063.884 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1063.884 notes stops after 2 exercises: the last one is over
+63.88 what to do: nothing
+63.88 a row, stopped, round 1, says Two chords: I V: C – G · 0% found with the first key, share 0, hidden 0 · 7 of 9 · turn - · gone -
+    log 1064.384 notes starts
+    log 1064.384 quiz progression:I-IV-V-I-vi-II7-V*2 asked in D♭, time 1, notes alone
+    log 1064.384 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1064.384 line 2 ready, in time; 1 exercises stood there, 10 s to play
+    log 1064.384 to hear: progression:I-IV-V-I-vi-II7-V*2 at 1064.883
+    log 1064.488 the app plays 29 notes of progression:I-IV-V-I-vi-II7-V*2 at 1064.883
+66.88 what to do: number 4
+66.88 a row, playing, round 0, says Two chords: I V: C – G · 0% found with the first key, share -1, hidden 0, asks again · 7 of 9 · turn listen · gone -
+    log 1075.552 0 beats counted before progression:I-IV-V-I-vi-II7-V*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1075.552 exercise progression:I-IV-V-I-vi-II7-V*2 in D♭ at 0.0 from 0: Progression in D♭
 in free tempo
-    log 1094.560 sought 66: right, 1 of 7 found
-    log 1094.864 sought 69: right, 2 of 7 found
-    log 1095.168 sought 71: right, 3 of 7 found
-    log 1095.472 sought 72: right, 4 of 7 found
-    log 1095.776 sought 73: right, 5 of 7 found
-    log 1096.080 sought 76: right, 6 of 7 found
-    log 1096.384 sought 78: right, 7 of 7 found
-    log 1096.388 quiz mode:minorBlues correct, time 1, 1.0 of the points: 7 green, 0 yellow, 0 red of 7, 0 other keys; no beat; clean
-    log 1096.388 answer after 2.157 s, any time is quick
-    log 1096.388 course Minor blues scale right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1096.388 report F♯ minor blues · 100% right
-    log 1096.388 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1096.388 notes stops after 2 exercises: the last one is over
-96.39 the player, 11: right
-96.39 what to do: nothing
-96.39 a row, stopped, round 1, says F♯ minor blues · 100% right, share -1, hidden 0 · 8 of 12 · turn - · gone -
-    log 1097.188 notes starts
-    log 1097.188 quiz bass:I-IV-V-♭VI7-♭II*2 asked in A, time 1, notes alone
-    log 1097.188 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1097.188 line 2 ready, in time; 1 exercises stood there, 7 s to play
-    log 1097.188 to hear: bass:I-IV-V-♭VI7-♭II*2 at 1097.687
-97.19 what to do: number 2
-97.19 a row, playing, round 0, says F♯ minor blues · 100% right, share -1, hidden 0, asks again · 8 of 12 · turn listen · gone -
-    log 1097.292 the app plays 21 notes of bass:I-IV-V-♭VI7-♭II*2 at 1097.687
-    log 1105.692 0 beats counted before bass:I-IV-V-♭VI7-♭II*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1105.692 exercise bass:I-IV-V-♭VI7-♭II*2 in A at 0.0 from 0: Bass line in A
+    log 1075.552 sought 62: wrong, 0 of 7 found
+    log 1075.856 sought 65: right, 0 of 7 found
+    log 1075.856 sought 61: right, 0 of 7 found
+    log 1075.856 sought 68: right, 1 of 7 found
+    log 1076.160 sought 62: wrong, 1 of 7 found
+    log 1076.464 sought 66: right, 1 of 7 found
+    log 1076.464 sought 61: right, 1 of 7 found
+    log 1076.464 sought 70: right, 2 of 7 found
+    log 1076.768 sought 62: wrong, 2 of 7 found
+    log 1077.072 sought 60: right, 2 of 7 found
+    log 1077.072 sought 68: right, 2 of 7 found
+    log 1077.072 sought 63: right, 3 of 7 found
+    log 1077.376 sought 62: wrong, 3 of 7 found
+    log 1077.680 sought 65: right, 3 of 7 found
+    log 1077.680 sought 61: right, 3 of 7 found
+    log 1077.680 sought 68: right, 4 of 7 found
+    log 1077.984 sought 62: wrong, 4 of 7 found
+    log 1078.288 sought 65: right, 4 of 7 found
+    log 1078.288 sought 61: right, 4 of 7 found
+    log 1078.288 sought 70: right, 5 of 7 found
+    log 1078.592 sought 62: wrong, 5 of 7 found
+    log 1078.896 sought 61: right, 5 of 7 found
+    log 1078.896 sought 67: right, 5 of 7 found
+    log 1078.896 sought 63: right, 5 of 7 found
+    log 1078.896 sought 70: right, 6 of 7 found
+    log 1079.200 sought 62: wrong, 6 of 7 found
+    log 1079.504 sought 60: right, 6 of 7 found
+    log 1079.504 sought 68: right, 6 of 7 found
+    log 1079.504 sought 63: right, 7 of 7 found
+    log 1079.508 quiz progression:I-IV-V-I-vi-II7-V*2 incorrect, time 1, 0.0 of the points: 22 green, 0 yellow, 0 red of 22, 7 other keys; no beat; clean; red at 0 staff 0: D♮ is not asked for here; red at 960 staff 0: D♮ is not asked for here; red at 1920 staff 0: D♮ is not asked for here; red at 2880 staff 0: D♮ is not asked for here; red at 3840 staff 0: D♮ is not asked for here; red at 4800 staff 0: D♮ is not asked for here; red at 5760 staff 0: D♮ is not asked for here
+    log 1079.508 answer after 4.285 s, any time is quick
+    log 1079.508 course To the fifth wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1079.508 report To the fifth: D♭ – G♭ – A♭ – D♭ – B♭m – E♭7 – A♭ · 0% found with the first key
+    log 1079.508 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1079.508 notes stops after 2 exercises: the last one is over
+79.51 what to do: nothing
+79.51 a row, stopped, round 1, says To the fifth: D♭ – G♭ – A♭ – D♭ – B♭m – E♭7 – A♭ · 0% found with the first key, share 0, hidden 0 · 7 of 10 · turn - · gone -
+    log 1080.008 notes starts
+    log 1080.008 quiz progression:I-iii-IV-V asked in C, time 1, notes alone
+    log 1080.008 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1080.008 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1080.008 to hear: progression:I-iii-IV-V at 1080.507
+    log 1080.112 the app plays 16 notes of progression:I-iii-IV-V at 1080.507
+82.51 what to do: number 4
+82.51 a row, playing, round 0, says To the fifth: D♭ – G♭ – A♭ – D♭ – B♭m – E♭7 – A♭ · 0% found with the first key, share -1, hidden 0, asks again · 7 of 10 · turn listen · gone -
+    log 1085.844 0 beats counted before progression:I-iii-IV-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1085.844 exercise progression:I-iii-IV-V in C at 0.0 from 0: Progression in C
 in free tempo
-    log 1105.692 sought 45: right, 1 of 5 found
-    log 1105.996 sought 50: right, 2 of 5 found
-    log 1106.300 sought 52: right, 3 of 5 found
-    log 1106.604 sought 53: right, 4 of 5 found
-    log 1106.908 sought 46: right, 5 of 5 found
-    log 1106.912 quiz bass:I-IV-V-♭VI7-♭II*2 correct, time 1, 1.0 of the points: 5 green, 0 yellow, 0 red of 5, 0 other keys; no beat; clean
-    log 1106.912 answer after 1.549 s, any time is quick
-    log 1106.912 course Bass line of A half step up right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1106.912 report A half step up: A – D – E – F7 – B♭ · 100% right
-    log 1106.912 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1106.912 notes stops after 2 exercises: the last one is over
-106.91 the player, 12: right
-106.91 what to do: nothing
-106.91 a row, stopped, round 1, says A half step up: A – D – E – F7 – B♭ · 100% right, share -1, hidden 0 · 9 of 13 · turn - · gone -
-    log 1107.712 notes starts
-    log 1107.712 quiz progression:i*2-iv*2 asked in F♯m, time 1, notes alone
-    log 1107.712 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1107.712 line 2 ready, in time; 1 exercises stood there, 5 s to play
-    log 1107.712 to hear: progression:i*2-iv*2 at 1108.211
-107.71 what to do: number 1
-107.71 a row, playing, round 0, says A half step up: A – D – E – F7 – B♭ · 100% right, share -1, hidden 0, asks again · 9 of 13 · turn listen · gone -
-    log 1107.816 the app plays 8 notes of progression:i*2-iv*2 at 1108.211
-    log 1113.548 0 beats counted before progression:i*2-iv*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1113.548 exercise progression:i*2-iv*2 in F♯m at 0.0 from 0: Progression in F♯m
+    log 1085.844 sought 61: wrong, 0 of 4 found
+    log 1086.148 sought 60: right, 0 of 4 found
+    log 1086.148 sought 67: right, 0 of 4 found
+    log 1086.148 sought 64: right, 1 of 4 found
+    log 1086.452 sought 61: wrong, 1 of 4 found
+    log 1086.756 sought 67: right, 1 of 4 found
+    log 1086.756 sought 59: right, 1 of 4 found
+    log 1086.756 sought 64: right, 2 of 4 found
+    log 1087.060 sought 61: wrong, 2 of 4 found
+    log 1087.364 sought 57: right, 2 of 4 found
+    log 1087.364 sought 60: right, 2 of 4 found
+    log 1087.364 sought 65: right, 3 of 4 found
+    log 1087.668 sought 61: wrong, 3 of 4 found
+    log 1087.972 sought 62: right, 3 of 4 found
+    log 1087.972 sought 55: right, 3 of 4 found
+    log 1087.972 sought 59: right, 4 of 4 found
+    log 1087.976 quiz progression:I-iii-IV-V incorrect, time 1, 0.0 of the points: 12 green, 0 yellow, 0 red of 12, 4 other keys; no beat; clean; red at 0 staff 0: C♯ is not asked for here; red at 960 staff 0: C♯ is not asked for here; red at 1920 staff 0: C♯ is not asked for here; red at 2880 staff 0: C♯ is not asked for here
+    log 1087.976 answer after 2.461 s, any time is quick
+    log 1087.976 course I iii IV V wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1087.976 report C – Em – F – G · 0% found with the first key
+    log 1087.976 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1087.976 notes stops after 2 exercises: the last one is over
+87.98 what to do: nothing
+87.98 a row, stopped, round 1, says C – Em – F – G · 0% found with the first key, share 0, hidden 0 · 7 of 11 · turn - · gone -
+    log 1088.476 notes starts
+    log 1088.476 quiz progression:ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2 asked in Am, time 1, notes alone
+    log 1088.476 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1088.476 line 2 ready, in time; 1 exercises stood there, 10 s to play
+    log 1088.476 to hear: progression:ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2 at 1088.975
+    log 1088.580 the app plays 30 notes of progression:ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2 at 1088.975
+90.98 what to do: number 4
+90.98 a row, playing, round 0, says C – Em – F – G · 0% found with the first key, share -1, hidden 0, asks again · 7 of 11 · turn listen · gone -
+90.98 the player, 9: wrong three times
+    log 1090.976 paused; next progression:ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2 at 0, from 0
+90.98 a row, paused, round 0, says C – Em – F – G · 0% found with the first key, share -1, hidden 0 · 7 of 11 · turn - · gone - · told
+    log 1090.976 goes on
+    log 1090.976 to hear: progression:ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2 at 1091.475
+90.98 the player, 10: stopped and begun again
+90.98 a row, playing, round 0, says C – Em – F – G · 0% found with the first key, share -1, hidden 0 · 7 of 11 · turn - · gone -
+90.98 a row, playing, round 0, says C – Em – F – G · 0% found with the first key, share -1, hidden 0, asks again · 7 of 11 · turn listen · gone -
+    log 1091.080 the app plays 30 notes of progression:ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2 at 1091.475
+    log 1100.812 0 beats counted before progression:ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1100.812 exercise progression:ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2 in Am at 0.0 from 0: Progression in Am
 in free tempo
-    log 1113.548 sought 69: right, 0 of 2 found
-    log 1113.548 sought 66: right, 0 of 2 found
-    log 1113.548 sought 73: right, 1 of 2 found
-    log 1113.852 sought 74: right, 1 of 2 found
-    log 1113.852 sought 66: right, 1 of 2 found
-    log 1113.852 sought 71: right, 2 of 2 found
-    log 1113.856 quiz progression:i*2-iv*2 correct, time 1, 1.0 of the points: 6 green, 0 yellow, 0 red of 6, 0 other keys; no beat; clean
-    log 1113.856 answer after 0.637 s, any time is quick
-    log 1113.856 course Two minor chords: i iv right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1113.856 report Two minor chords: i iv: F♯m – Bm · 100% right
-    log 1113.856 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1113.856 notes stops after 2 exercises: the last one is over
-113.86 the player, 13: right
-113.86 what to do: nothing
-113.86 a row, stopped, round 1, says Two minor chords: i iv: F♯m – Bm · 100% right, share -1, hidden 0 · 10 of 14 · turn - · gone -
-    log 1114.656 notes starts
-    log 1114.656 quiz bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 asked in C, time 1, notes alone
-    log 1114.656 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1114.656 line 2 ready, in time; 1 exercises stood there, 10 s to play
-    log 1114.656 to hear: bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 1115.155
-114.66 what to do: number 2
-114.66 a row, playing, round 0, says Two minor chords: i iv: F♯m – Bm · 100% right, share -1, hidden 0, asks again · 10 of 14 · turn listen · gone -
-    log 1114.760 the app plays 35 notes of bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 1115.155
-    log 1125.824 0 beats counted before bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1125.824 exercise bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 in C at 0.0 from 0: Bass line in C
+    log 1100.812 sought 59: right, 0 of 6 found
+    log 1100.812 sought 62: right, 0 of 6 found
+    log 1100.812 sought 66: right, 0 of 6 found
+    log 1100.812 sought 69: right, 1 of 6 found
+    log 1101.116 sought 59: right, 1 of 6 found
+    log 1101.116 sought 62: right, 1 of 6 found
+    log 1101.116 sought 64: right, 1 of 6 found
+    log 1101.116 sought 68: right, 2 of 6 found
+    log 1101.420 sought 61: right, 2 of 6 found
+    log 1101.420 sought 64: right, 2 of 6 found
+    log 1101.420 sought 68: right, 2 of 6 found
+    log 1101.420 sought 57: right, 3 of 6 found
+    log 1101.724 sought 62: right, 3 of 6 found
+    log 1101.724 sought 65: right, 3 of 6 found
+    log 1101.724 sought 57: right, 3 of 6 found
+    log 1101.724 sought 60: right, 4 of 6 found
+    log 1102.028 sought 59: right, 4 of 6 found
+    log 1102.028 sought 55: right, 4 of 6 found
+    log 1102.028 sought 62: right, 4 of 6 found
+    log 1102.028 sought 65: right, 5 of 6 found
+    log 1102.332 sought 59: right, 5 of 6 found
+    log 1102.332 sought 55: right, 5 of 6 found
+    log 1102.332 sought 64: right, 5 of 6 found
+    log 1102.332 sought 60: right, 6 of 6 found
+    log 1102.336 quiz progression:ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2 correct, time 1, 1.0 of the points: 24 green, 0 yellow, 0 red of 24, 0 other keys; no beat; clean
+    log 1102.336 answer after 1.853 s, any time is quick
+    log 1102.336 course A minor third up right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1102.336 report A minor third up: Bm7 – E7 – Amaj7 – Dm7 – G7 – Cmaj7 · 100% right
+    log 1102.336 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1102.336 notes stops after 2 exercises: the last one is over
+102.34 the player, 11: right
+102.34 what to do: nothing
+102.34 a row, stopped, round 1, says A minor third up: Bm7 – E7 – Amaj7 – Dm7 – G7 – Cmaj7 · 100% right, share 1000, hidden 0 · 8 of 12 · turn - · gone -
+    log 1102.836 notes starts
+    log 1102.836 quiz progression:I-V-I-I7-IV*2 asked in D♭, time 1, notes alone
+    log 1102.836 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1102.836 line 2 ready, in time; 1 exercises stood there, 7 s to play
+    log 1102.836 to hear: progression:I-V-I-I7-IV*2 at 1103.335
+102.84 what to do: number 4
+102.84 a row, playing, round 0, says A minor third up: Bm7 – E7 – Amaj7 – Dm7 – G7 – Cmaj7 · 100% right, share -1, hidden 0, asks again · 8 of 12 · turn listen · gone -
+    log 1102.940 the app plays 21 notes of progression:I-V-I-I7-IV*2 at 1103.335
+    log 1111.340 0 beats counted before progression:I-V-I-I7-IV*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1111.340 exercise progression:I-V-I-I7-IV*2 in D♭ at 0.0 from 0: Progression in D♭
 in free tempo
-    log 1125.824 sought 68: wrong, 0 of 7 found
-    log 1126.128 sought 42: right, 1 of 7 found
-    log 1126.432 sought 68: wrong, 1 of 7 found
-    log 1126.736 sought 47: right, 2 of 7 found
-    log 1127.040 sought 68: wrong, 2 of 7 found
-    log 1127.344 sought 40: right, 3 of 7 found
-    log 1127.648 sought 68: wrong, 3 of 7 found
-    log 1127.952 sought 45: right, 4 of 7 found
-    log 1128.256 sought 68: wrong, 4 of 7 found
-    log 1128.560 sought 50: right, 5 of 7 found
-    log 1128.864 sought 68: wrong, 5 of 7 found
-    log 1129.168 sought 43: right, 6 of 7 found
-    log 1129.472 sought 68: wrong, 6 of 7 found
-    log 1129.776 sought 48: right, 7 of 7 found
-    log 1129.780 quiz bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 incorrect, time 1, 0.0 of the points: 7 green, 0 yellow, 0 red of 7, 7 other keys; no beat; clean; red at 0 staff 0: G♯ is not asked for here; red at 960 staff 0: G♯ is not asked for here; red at 1920 staff 0: G♯ is not asked for here; red at 2880 staff 0: G♯ is not asked for here; red at 3840 staff 0: G♯ is not asked for here; red at 4800 staff 0: G♯ is not asked for here; red at 5760 staff 0: G♯ is not asked for here
-    log 1129.780 answer after 4.285 s, any time is quick
-    log 1129.780 course Bass line of ♯ivø7 VII7 iii7 VI7 ii7 V7 Imaj7 wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1129.780 report F♯m7♭5 – B7 – Em7 – A7 – Dm7 – G7 – Cmaj7 · 0% found with the first key
-    log 1129.780 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1129.780 notes stops after 2 exercises: the last one is over
-129.78 what to do: nothing
-129.78 a row, stopped, round 1, says F♯m7♭5 – B7 – Em7 – A7 – Dm7 – G7 – Cmaj7 · 0% found with the first key, share -1, hidden 0 · 10 of 15 · turn - · gone -
-    log 1130.580 notes starts
-    log 1130.580 quiz progression:i-iv-♭VII-♭III-♭VI-ii°-V-i asked in B♭m, time 1, notes alone
-    log 1130.580 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1130.580 line 2 ready, in time; 1 exercises stood there, 10 s to play
-    log 1130.580 to hear: progression:i-iv-♭VII-♭III-♭VI-ii°-V-i at 1131.079
-    log 1130.684 the app plays 32 notes of progression:i-iv-♭VII-♭III-♭VI-ii°-V-i at 1131.079
-    log 1141.748 0 beats counted before progression:i-iv-♭VII-♭III-♭VI-ii°-V-i, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1141.748 exercise progression:i-iv-♭VII-♭III-♭VI-ii°-V-i in B♭m at 0.0 from 0: Progression in B♭m
+    log 1111.340 sought 65: right, 0 of 5 found
+    log 1111.340 sought 61: right, 0 of 5 found
+    log 1111.340 sought 68: right, 1 of 5 found
+    log 1111.644 sought 60: right, 1 of 5 found
+    log 1111.644 sought 68: right, 1 of 5 found
+    log 1111.644 sought 63: right, 2 of 5 found
+    log 1111.948 sought 65: right, 2 of 5 found
+    log 1111.948 sought 61: right, 2 of 5 found
+    log 1111.948 sought 68: right, 3 of 5 found
+    log 1112.252 sought 59: right, 3 of 5 found
+    log 1112.252 sought 61: right, 3 of 5 found
+    log 1112.252 sought 68: right, 3 of 5 found
+    log 1112.252 sought 65: right, 4 of 5 found
+    log 1112.556 sought 66: right, 4 of 5 found
+    log 1112.556 sought 61: right, 4 of 5 found
+    log 1112.556 sought 58: right, 5 of 5 found
+    log 1112.560 quiz progression:I-V-I-I7-IV*2 correct, time 1, 1.0 of the points: 16 green, 0 yellow, 0 red of 16, 0 other keys; no beat; clean
+    log 1112.560 answer after 1.549 s, any time is quick
+    log 1112.560 course To the fourth right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1112.560 report To the fourth: D♭ – A♭ – D♭ – D♭7 – G♭ · 100% right
+    log 1112.560 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1112.560 notes stops after 2 exercises: the last one is over
+112.56 the player, 12: right
+112.56 what to do: nothing
+112.56 a row, stopped, round 1, says To the fourth: D♭ – A♭ – D♭ – D♭7 – G♭ · 100% right, share 1000, hidden 0 · 9 of 13 · turn - · gone -
+    log 1113.060 notes starts
+    log 1113.060 quiz bass:iii7-VI7-ii7-V7 asked in D♭, time 1, notes alone
+    log 1113.060 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1113.060 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1113.060 to hear: bass:iii7-VI7-ii7-V7 at 1113.559
+113.06 what to do: number 2
+113.06 a row, playing, round 0, says To the fourth: D♭ – A♭ – D♭ – D♭7 – G♭ · 100% right, share -1, hidden 0, asks again · 9 of 13 · turn listen · gone -
+    log 1113.164 the app plays 20 notes of bass:iii7-VI7-ii7-V7 at 1113.559
+    log 1118.896 0 beats counted before bass:iii7-VI7-ii7-V7, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1118.896 exercise bass:iii7-VI7-ii7-V7 in D♭ at 0.0 from 0: Bass line in D♭
 in free tempo
-    log 1141.748 sought 65: right, 0 of 8 found
-    log 1141.748 sought 61: right, 0 of 8 found
-    log 1141.748 sought 58: right, 1 of 8 found
-    log 1142.052 sought 66: right, 1 of 8 found
-    log 1142.052 sought 63: right, 1 of 8 found
-    log 1142.052 sought 58: right, 2 of 8 found
-    log 1142.356 sought 60: right, 2 of 8 found
-    log 1142.356 sought 68: right, 2 of 8 found
-    log 1142.356 sought 63: right, 3 of 8 found
-    log 1142.660 sought 65: right, 3 of 8 found
-    log 1142.660 sought 61: right, 3 of 8 found
-    log 1142.660 sought 68: right, 4 of 8 found
-    log 1142.964 sought 66: right, 4 of 8 found
-    log 1142.964 sought 61: right, 4 of 8 found
-    log 1142.964 sought 70: right, 5 of 8 found
-    log 1143.268 sought 66: right, 5 of 8 found
-    log 1143.268 sought 63: right, 5 of 8 found
-    log 1143.268 sought 72: right, 6 of 8 found
-    log 1143.572 sought 69: right, 6 of 8 found
-    log 1143.572 sought 65: right, 6 of 8 found
-    log 1143.572 sought 72: right, 7 of 8 found
-    log 1143.876 sought 73: right, 7 of 8 found
-    log 1143.876 sought 65: right, 7 of 8 found
-    log 1143.876 sought 70: right, 8 of 8 found
-    log 1143.880 quiz progression:i-iv-♭VII-♭III-♭VI-ii°-V-i correct, time 1, 1.0 of the points: 24 green, 0 yellow, 0 red of 24, 0 other keys; no beat; clean
-    log 1143.880 answer after 2.461 s, any time is quick
-    log 1143.880 course Circle of fifths right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1143.880 report Circle of fifths: B♭m – E♭m – A♭ – D♭ – G♭ – Cdim – F – B♭m · 100% right
-    log 1143.880 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1143.880 notes stops after 2 exercises: the last one is over
-143.88 the player, 14: wrong, then right
-143.88 a row, stopped, round 1, says Circle of fifths: B♭m – E♭m – A♭ – D♭ – G♭ – Cdim – F – B♭m · 100% right, share -1, hidden 0 · 11 of 16 · turn - · gone -
-    log 1144.680 notes starts
-    log 1144.680 quiz mode:hirajoshi asked in B♭m, time 1, notes alone
-    log 1144.680 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1144.680 line 2 ready, in time; 1 exercises stood there, 2 s to play
-    log 1144.680 to hear: mode:hirajoshi at 1145.179
-144.68 what to do: number 4
-144.68 a row, playing, round 0, says Circle of fifths: B♭m – E♭m – A♭ – D♭ – G♭ – Cdim – F – B♭m · 100% right, share -1, hidden 0, asks again · 11 of 16 · turn listen · gone -
-    log 1144.784 the app plays 6 notes of mode:hirajoshi at 1145.179
-    log 1147.848 0 beats counted before mode:hirajoshi, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1147.848 exercise mode:hirajoshi in B♭m at 0.0 from 0: A scale
+    log 1118.896 sought 41: right, 1 of 4 found
+    log 1119.200 sought 46: right, 2 of 4 found
+    log 1119.504 sought 51: right, 3 of 4 found
+    log 1119.808 sought 44: right, 4 of 4 found
+    log 1119.812 quiz bass:iii7-VI7-ii7-V7 correct, time 1, 1.0 of the points: 4 green, 0 yellow, 0 red of 4, 0 other keys; no beat; clean
+    log 1119.812 answer after 1.245 s, any time is quick
+    log 1119.812 course Bass line of iii7 VI7 ii7 V7 right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1119.812 report Fm7 – B♭7 – E♭m7 – A♭7 · 100% right
+    log 1119.812 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1119.812 notes stops after 2 exercises: the last one is over
+119.81 the player, 13: right
+119.81 what to do: nothing
+119.81 a row, stopped, round 1, says Fm7 – B♭7 – E♭m7 – A♭7 · 100% right, share 1000, hidden 0 · 10 of 14 · turn - · gone -
+    log 1120.312 notes starts
+    log 1120.312 quiz mode:melodic asked in B♭m, time 1, notes alone
+    log 1120.312 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1120.312 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1120.312 to hear: mode:melodic at 1120.811
+120.31 what to do: number 3
+120.31 a row, playing, round 0, says Fm7 – B♭7 – E♭m7 – A♭7 · 100% right, share -1, hidden 0, asks again · 10 of 14 · turn listen · gone -
+    log 1120.416 the app plays 8 notes of mode:melodic at 1120.811
+    log 1124.148 0 beats counted before mode:melodic, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1124.148 exercise mode:melodic in B♭m at 0.0 from 0: A scale
 in free tempo
-    log 1147.848 sought 58: right, 1 of 6 found
-    log 1148.152 sought 60: right, 2 of 6 found
-    log 1148.456 sought 61: right, 3 of 6 found
-    log 1148.760 sought 65: right, 4 of 6 found
-    log 1149.064 sought 66: right, 5 of 6 found
-    log 1149.368 sought 70: right, 6 of 6 found
-    log 1149.372 quiz mode:hirajoshi correct, time 1, 1.0 of the points: 6 green, 0 yellow, 0 red of 6, 0 other keys; no beat; clean
-    log 1149.372 answer after 1.853 s, any time is quick
-    log 1149.372 course Hirajoshi scale right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1149.372 report B♭ Hirajoshi · 100% right
-    log 1149.372 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1149.372 notes stops after 2 exercises: the last one is over
-149.37 the player, 15: right
-149.37 what to do: nothing
-149.37 a row, stopped, round 1, says B♭ Hirajoshi · 100% right, share -1, hidden 0 · 12 of 17 · turn - · gone -
-    log 1150.172 notes starts
-    log 1150.172 quiz bass:IV-I/3-ii-V asked in A, time 1, notes alone
-    log 1150.172 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1150.172 line 2 ready, in time; 1 exercises stood there, 5 s to play
-    log 1150.172 to hear: bass:IV-I/3-ii-V at 1150.671
-150.17 what to do: number 2
-150.17 a row, playing, round 0, says B♭ Hirajoshi · 100% right, share -1, hidden 0, asks again · 12 of 17 · turn listen · gone -
-    log 1150.172 to hear once more: bass:IV-I/3-ii-V
-    log 1150.172 the app plays 16 notes of bass:IV-I/3-ii-V at 1150.271
-    log 1155.608 0 beats counted before bass:IV-I/3-ii-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1155.608 exercise bass:IV-I/3-ii-V in A at 0.0 from 0: Bass line in A
+    log 1124.148 sought 62: wrong, 0 of 8 found
+    log 1124.452 sought 58: right, 1 of 8 found
+    log 1124.756 sought 62: wrong, 1 of 8 found
+    log 1125.060 sought 60: right, 2 of 8 found
+    log 1125.364 sought 62: wrong, 2 of 8 found
+    log 1125.668 sought 61: right, 3 of 8 found
+    log 1125.972 sought 62: wrong, 3 of 8 found
+    log 1126.276 sought 63: right, 4 of 8 found
+    log 1126.580 sought 62: wrong, 4 of 8 found
+    log 1126.884 sought 65: right, 5 of 8 found
+    log 1127.188 sought 62: wrong, 5 of 8 found
+    log 1127.492 sought 67: right, 6 of 8 found
+    log 1127.796 sought 62: wrong, 6 of 8 found
+    log 1128.100 sought 69: right, 7 of 8 found
+    log 1128.404 sought 62: wrong, 7 of 8 found
+    log 1128.708 sought 70: right, 8 of 8 found
+    log 1128.712 quiz mode:melodic incorrect, time 1, 0.0 of the points: 8 green, 0 yellow, 0 red of 8, 8 other keys; no beat; clean; red at 0 staff 0: D♮ is not asked for here; red at 240 staff 0: D♮ is not asked for here; red at 480 staff 0: D♮ is not asked for here; red at 720 staff 0: D♮ is not asked for here; red at 960 staff 0: D♮ is not asked for here; red at 1200 staff 0: D♮ is not asked for here; red at 1440 staff 0: D♮ is not asked for here; red at 1680 staff 0: D♮ is not asked for here
+    log 1128.712 answer after 4.893 s, any time is quick
+    log 1128.712 course Melodic minor scale wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1128.712 report B♭ melodic minor scale · 0% found with the first key
+    log 1128.712 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1128.712 notes stops after 2 exercises: the last one is over
+128.71 what to do: nothing
+128.71 a row, stopped, round 1, says B♭ melodic minor scale · 0% found with the first key, share 0, hidden 0 · 10 of 15 · turn - · gone -
+    log 1129.212 notes starts
+    log 1129.212 quiz mode:minorBlues asked in Am, time 1, notes alone
+    log 1129.212 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1129.212 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1129.212 to hear: mode:minorBlues at 1129.711
+    log 1129.316 the app plays 7 notes of mode:minorBlues at 1129.711
+    log 1132.716 0 beats counted before mode:minorBlues, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1132.716 exercise mode:minorBlues in Am at 0.0 from 0: A scale
 in free tempo
-    log 1155.608 sought 50: right, 1 of 4 found
-    log 1155.912 sought 49: right, 2 of 4 found
-    log 1156.216 sought 47: right, 3 of 4 found
-    log 1156.520 sought 40: right, 4 of 4 found
-    log 1156.524 quiz bass:IV-I/3-ii-V correct, time 1, 1.0 of the points: 4 green, 0 yellow, 0 red of 4, 0 other keys; no beat; clean
-    log 1156.524 answer after 1.245 s, any time is quick
-    log 1156.524 course Bass line of IV I/3 ii V right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1156.524 report D – A/C♯ – Bm – E · 100% right
-    log 1156.524 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1156.524 notes stops after 2 exercises: the last one is over
-156.52 the player, 16: once more, then right
-156.52 what to do: nothing
-156.52 a row, stopped, round 1, says D – A/C♯ – Bm – E · 100% right, share -1, hidden 0 · 13 of 18 · turn - · gone -
-    log 1157.324 notes starts
-    log 1157.324 quiz mode:minorPentatonic asked in Am, time 1, notes alone
-    log 1157.324 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1157.324 line 2 ready, in time; 1 exercises stood there, 2 s to play
-    log 1157.324 to hear: mode:minorPentatonic at 1157.823
-157.32 what to do: number 4
-157.32 a row, playing, round 0, says D – A/C♯ – Bm – E · 100% right, share -1, hidden 0, asks again · 13 of 18 · turn listen · gone -
-    log 1157.324 paused; next mode:minorPentatonic at 0, from 0
-    log 1157.324 skipped: mode:minorPentatonic
-    log 1157.324 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1157.324 notes stops after 2 exercises: nothing comes after it
-157.32 the player, 17: skip
-157.32 what to do: nothing
-157.32 a row, stopped, round 0, says D – A/C♯ – Bm – E · 100% right, share -1, hidden 0 · 13 of 18 · turn - · gone -
-    log 1157.324 notes starts
-    log 1157.324 quiz progression:I-I/3-IV-V asked in A, time 1, notes alone
-    log 1157.324 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1157.324 line 2 ready, in time; 1 exercises stood there, 5 s to play
-    log 1157.324 to hear: progression:I-I/3-IV-V at 1157.823
-157.32 what to do: number 1
-157.32 a row, playing, round 0, says D – A/C♯ – Bm – E · 100% right, share -1, hidden 0, asks again · 13 of 18 · turn listen · gone -
-157.32 the player, 18: I don't know
-    log 1163.528 0 beats counted before progression:I-I/3-IV-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1163.528 exercise progression:I-I/3-IV-V in A at 0.0 from 0: Progression in A
+    log 1132.716 sought 57: right, 1 of 7 found
+    log 1133.020 sought 60: right, 2 of 7 found
+    log 1133.324 sought 62: right, 3 of 7 found
+    log 1133.628 sought 63: right, 4 of 7 found
+    log 1133.932 sought 64: right, 5 of 7 found
+    log 1134.236 sought 67: right, 6 of 7 found
+    log 1134.540 sought 69: right, 7 of 7 found
+    log 1134.544 quiz mode:minorBlues correct, time 1, 1.0 of the points: 7 green, 0 yellow, 0 red of 7, 0 other keys; no beat; clean
+    log 1134.544 answer after 2.157 s, any time is quick
+    log 1134.544 course Minor blues scale right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1134.544 report A minor blues · 100% right
+    log 1134.544 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1134.544 notes stops after 2 exercises: the last one is over
+134.54 the player, 14: wrong, then right
+134.54 a row, stopped, round 1, says A minor blues · 100% right, share 1000, hidden 0 · 11 of 16 · turn - · gone -
+    log 1135.044 notes starts
+    log 1135.044 quiz progression:I-V-ii-IV asked in A, time 1, notes alone
+    log 1135.044 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1135.044 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1135.044 to hear: progression:I-V-ii-IV at 1135.543
+135.04 what to do: number 4
+135.04 a row, playing, round 0, says A minor blues · 100% right, share -1, hidden 0, asks again · 11 of 16 · turn listen · gone -
+    log 1135.148 the app plays 16 notes of progression:I-V-ii-IV at 1135.543
+    log 1140.880 0 beats counted before progression:I-V-ii-IV, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1140.880 exercise progression:I-V-ii-IV in A at 0.0 from 0: Progression in A
 in free tempo
-    log 1163.528 sought 69: right, 0 of 4 found
-    log 1163.528 sought 73: right, 0 of 4 found
-    log 1163.528 sought 76: right, 1 of 4 found
-    log 1163.832 sought 69: right, 1 of 4 found
-    log 1163.832 sought 73: right, 1 of 4 found
-    log 1163.832 sought 76: right, 2 of 4 found
-    log 1164.136 sought 69: right, 2 of 4 found
-    log 1164.136 sought 78: right, 2 of 4 found
-    log 1164.136 sought 74: right, 3 of 4 found
-    log 1164.440 sought 68: right, 3 of 4 found
-    log 1164.440 sought 76: right, 3 of 4 found
-    log 1164.440 sought 71: right, 4 of 4 found
-    log 1164.444 quiz progression:I-I/3-IV-V correct, time 1, 1.0 of the points: 12 green, 0 yellow, 0 red of 12, 0 other keys; no beat; clean
-    log 1164.444 answer after 1.245 s, any time is quick
-    log 1164.444 course I I/3 IV V right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1164.444 report A – A/C♯ – D – E · 100% right
-    log 1164.444 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1164.444 notes stops after 2 exercises: the last one is over
-164.44 the player, 19: one key and a rest, then right
-164.44 what to do: nothing
-164.44 a row, stopped, round 1, says A – A/C♯ – D – E · 100% right, share -1, hidden 0 · 14 of 19 · turn - · gone -
-    log 1165.244 notes starts
-    log 1165.244 quiz mode:majorPentatonic asked in D♭, time 1, notes alone
-    log 1165.244 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1165.244 line 2 ready, in time; 1 exercises stood there, 2 s to play
-    log 1165.244 to hear: mode:majorPentatonic at 1165.743
-165.24 what to do: number 4
-165.24 a row, playing, round 0, says A – A/C♯ – D – E · 100% right, share -1, hidden 0, asks again · 14 of 19 · turn listen · gone -
-    log 1165.348 the app plays 6 notes of mode:majorPentatonic at 1165.743
-    log 1168.412 0 beats counted before mode:majorPentatonic, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1168.412 exercise mode:majorPentatonic in D♭ at 0.0 from 0: A scale
+    log 1140.880 sought 69: right, 0 of 4 found
+    log 1140.880 sought 73: right, 0 of 4 found
+    log 1140.880 sought 76: right, 1 of 4 found
+    log 1141.184 sought 68: right, 1 of 4 found
+    log 1141.184 sought 76: right, 1 of 4 found
+    log 1141.184 sought 71: right, 2 of 4 found
+    log 1141.488 sought 74: right, 2 of 4 found
+    log 1141.488 sought 66: right, 2 of 4 found
+    log 1141.488 sought 71: right, 3 of 4 found
+    log 1141.792 sought 69: right, 3 of 4 found
+    log 1141.792 sought 66: right, 3 of 4 found
+    log 1141.792 sought 74: right, 4 of 4 found
+    log 1141.796 quiz progression:I-V-ii-IV correct, time 1, 1.0 of the points: 12 green, 0 yellow, 0 red of 12, 0 other keys; no beat; clean
+    log 1141.796 answer after 1.245 s, any time is quick
+    log 1141.796 course I V ii IV right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1141.796 report A – E – Bm – D · 100% right
+    log 1141.796 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1141.796 notes stops after 2 exercises: the last one is over
+141.80 the player, 15: right
+141.80 what to do: nothing
+141.80 a row, stopped, round 1, says A – E – Bm – D · 100% right, share 1000, hidden 0 · 12 of 17 · turn - · gone -
+    log 1142.296 notes starts
+    log 1142.296 quiz progression:Imaj7-vi7-ii7-V7 asked in C, time 1, notes alone
+    log 1142.296 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1142.296 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1142.296 to hear: progression:Imaj7-vi7-ii7-V7 at 1142.795
+142.30 what to do: number 4
+142.30 a row, playing, round 0, says A – E – Bm – D · 100% right, share -1, hidden 0, asks again · 12 of 17 · turn listen · gone -
+    log 1142.296 to hear once more: progression:Imaj7-vi7-ii7-V7
+    log 1142.296 the app plays 20 notes of progression:Imaj7-vi7-ii7-V7 at 1142.395
+    log 1147.732 0 beats counted before progression:Imaj7-vi7-ii7-V7, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1147.732 exercise progression:Imaj7-vi7-ii7-V7 in C at 0.0 from 0: Progression in C
 in free tempo
-    log 1168.412 sought 60: wrong, 0 of 6 found
-    log 1168.716 sought 61: right, 1 of 6 found
-    log 1169.020 sought 60: wrong, 1 of 6 found
-    log 1169.324 sought 63: right, 2 of 6 found
-    log 1169.628 sought 60: wrong, 2 of 6 found
-    log 1169.932 sought 65: right, 3 of 6 found
-    log 1170.236 sought 60: wrong, 3 of 6 found
-    log 1170.540 sought 68: right, 4 of 6 found
-    log 1170.844 sought 60: wrong, 4 of 6 found
-    log 1171.148 sought 70: right, 5 of 6 found
-    log 1171.452 sought 60: wrong, 5 of 6 found
-    log 1171.756 sought 73: right, 6 of 6 found
-    log 1171.760 quiz mode:majorPentatonic incorrect, time 1, 0.0 of the points: 6 green, 0 yellow, 0 red of 6, 6 other keys; no beat; clean; red at 0 staff 0: C is not asked for here; red at 240 staff 0: C is not asked for here; red at 480 staff 0: C is not asked for here; red at 720 staff 0: C is not asked for here; red at 960 staff 0: C is not asked for here; red at 1200 staff 0: C is not asked for here
-    log 1171.760 answer after 3.677 s, any time is quick
-    log 1171.760 course Major pentatonic scale wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1171.760 report D♭ major pentatonic · 0% found with the first key
-    log 1171.760 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1171.760 notes stops after 2 exercises: the last one is over
-171.76 what to do: nothing
-171.76 a row, stopped, round 1, says D♭ major pentatonic · 0% found with the first key, share -1, hidden 0 · 14 of 20 · turn - · gone -
-    log 1172.560 notes starts
-    log 1172.560 quiz progression:v7-I7-IVmaj7*2 asked in D♭, time 1, notes alone
-    log 1172.560 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1172.560 line 2 ready, in time; 1 exercises stood there, 5 s to play
-    log 1172.560 to hear: progression:v7-I7-IVmaj7*2 at 1173.059
-174.76 what to do: number 1
-174.76 a row, playing, round 0, says D♭ major pentatonic · 0% found with the first key, share -1, hidden 0, asks again · 14 of 20 · turn listen · gone -
-    log 1174.764 the app plays 15 notes of progression:v7-I7-IVmaj7*2 at 1173.059
-    log 1178.396 0 beats counted before progression:v7-I7-IVmaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1178.396 exercise progression:v7-I7-IVmaj7*2 in D♭ at 0.0 from 0: Progression in D♭
+    log 1147.732 sought 64: right, 0 of 4 found
+    log 1147.732 sought 67: right, 0 of 4 found
+    log 1147.732 sought 71: right, 0 of 4 found
+    log 1147.732 sought 60: right, 1 of 4 found
+    log 1148.036 sought 64: right, 1 of 4 found
+    log 1148.036 sought 67: right, 1 of 4 found
+    log 1148.036 sought 69: right, 1 of 4 found
+    log 1148.036 sought 60: right, 2 of 4 found
+    log 1148.340 sought 62: right, 2 of 4 found
+    log 1148.340 sought 65: right, 2 of 4 found
+    log 1148.340 sought 60: right, 2 of 4 found
+    log 1148.340 sought 69: right, 3 of 4 found
+    log 1148.644 sought 59: right, 3 of 4 found
+    log 1148.644 sought 62: right, 3 of 4 found
+    log 1148.644 sought 67: right, 3 of 4 found
+    log 1148.644 sought 65: right, 4 of 4 found
+    log 1148.648 quiz progression:Imaj7-vi7-ii7-V7 correct, time 1, 1.0 of the points: 16 green, 0 yellow, 0 red of 16, 0 other keys; no beat; clean
+    log 1148.648 answer after 1.245 s, any time is quick
+    log 1148.648 course Turnaround right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1148.648 report Turnaround: Cmaj7 – Am7 – Dm7 – G7 · 100% right
+    log 1148.648 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1148.648 notes stops after 2 exercises: the last one is over
+148.65 the player, 16: once more, then right
+148.65 what to do: nothing
+148.65 a row, stopped, round 1, says Turnaround: Cmaj7 – Am7 – Dm7 – G7 · 100% right, share 1000, hidden 0 · 13 of 18 · turn - · gone -
+    log 1149.148 notes starts
+    log 1149.148 quiz progression:I-V-vi-IV asked in A, time 1, notes alone
+    log 1149.148 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1149.148 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1149.148 to hear: progression:I-V-vi-IV at 1149.647
+149.15 what to do: number 4
+149.15 a row, playing, round 0, says Turnaround: Cmaj7 – Am7 – Dm7 – G7 · 100% right, share -1, hidden 0, asks again · 13 of 18 · turn listen · gone -
+    log 1149.148 paused; next progression:I-V-vi-IV at 0, from 0
+    log 1149.148 skipped: progression:I-V-vi-IV
+    log 1149.148 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1149.148 notes stops after 2 exercises: nothing comes after it
+149.15 the player, 17: skip
+149.15 what to do: nothing
+149.15 a row, stopped, round 0, says Turnaround: Cmaj7 – Am7 – Dm7 – G7 · 100% right, share -1, hidden 0 · 13 of 18 · turn - · gone -
+    log 1149.148 notes starts
+    log 1149.148 quiz bass:i-iv-V-i asked in B♭m, time 1, notes alone
+    log 1149.148 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1149.148 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1149.148 to hear: bass:i-iv-V-i at 1149.647
+149.15 what to do: number 2
+149.15 a row, playing, round 0, says Turnaround: Cmaj7 – Am7 – Dm7 – G7 · 100% right, share -1, hidden 0, asks again · 13 of 18 · turn listen · gone -
+149.15 the player, 18: I don't know
+    log 1149.252 the app plays 16 notes of bass:i-iv-V-i at 1149.647
+    log 1154.988 0 beats counted before bass:i-iv-V-i, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1154.988 exercise bass:i-iv-V-i in B♭m at 0.0 from 0: Bass line in B♭m
 in free tempo
-    log 1178.396 sought 60: wrong, 0 of 3 found
-    log 1178.700 sought 68: right, 0 of 3 found
-    log 1178.700 sought 71: right, 0 of 3 found
-    log 1178.700 sought 75: right, 0 of 3 found
-    log 1178.700 sought 78: right, 1 of 3 found
-    log 1179.004 sought 60: wrong, 1 of 3 found
-    log 1179.308 sought 73: right, 1 of 3 found
-    log 1179.308 sought 68: right, 1 of 3 found
-    log 1179.308 sought 71: right, 1 of 3 found
-    log 1179.308 sought 77: right, 2 of 3 found
-    log 1179.612 sought 60: wrong, 2 of 3 found
-    log 1179.916 sought 66: right, 2 of 3 found
-    log 1179.916 sought 73: right, 2 of 3 found
-    log 1179.916 sought 77: right, 2 of 3 found
-    log 1179.916 sought 70: right, 3 of 3 found
-    log 1179.920 quiz progression:v7-I7-IVmaj7*2 incorrect, time 1, 0.0 of the points: 12 green, 0 yellow, 0 red of 12, 3 other keys; no beat; clean; red at 0 staff 0: C is not asked for here; red at 960 staff 0: C is not asked for here; red at 1920 staff 0: C is not asked for here
-    log 1179.920 answer after 1.853 s, any time is quick
-    log 1179.920 course v7 I7 IVmaj7 wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1179.920 report A♭m7 – D♭7 – G♭maj7 · 0% found with the first key
-    log 1179.920 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1179.920 notes stops after 2 exercises: the last one is over
-179.92 what to do: nothing
-179.92 a row, stopped, round 1, says A♭m7 – D♭7 – G♭maj7 · 0% found with the first key, share -1, hidden 0 · 14 of 21 · turn - · gone -
-    log 1180.720 notes starts
-    log 1180.720 quiz mode:minorSixthDiminished asked in Am, time 1, notes alone
-    log 1180.720 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1180.720 line 2 ready, in time; 1 exercises stood there, 5 s to play
-    log 1180.720 to hear: mode:minorSixthDiminished at 1181.219
-182.92 what to do: number 4
-182.92 a row, playing, round 0, says A♭m7 – D♭7 – G♭maj7 · 0% found with the first key, share -1, hidden 0, asks again · 14 of 21 · turn listen · gone -
-    log 1182.924 the app plays 9 notes of mode:minorSixthDiminished at 1181.219
-    log 1184.888 0 beats counted before mode:minorSixthDiminished, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1184.888 exercise mode:minorSixthDiminished in Am at 0.0 from 0: A scale
+155.35 a row, playing, round 1, says Turnaround: Cmaj7 – Am7 – Dm7 – G7 · 100% right, share -1, hidden 0, asks again · 13 of 18 · turn play · gone -
+    log 1155.352 sought 46: right, 1 of 4 found
+    log 1155.656 sought 51: right, 2 of 4 found
+    log 1155.960 sought 53: right, 3 of 4 found
+    log 1156.264 sought 46: right, 4 of 4 found
+    log 1156.268 quiz bass:i-iv-V-i correct, time 1, 1.0 of the points: 4 green, 0 yellow, 0 red of 4, 0 other keys; no beat; clean
+    log 1156.268 answer after 1.245 s, any time is quick
+    log 1156.268 course Bass line of i iv V i right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1156.268 report B♭m – E♭m – F – B♭m · 100% right
+    log 1156.268 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1156.268 notes stops after 2 exercises: the last one is over
+156.27 the player, 19: one key and a rest, then right
+156.27 what to do: nothing
+156.27 a row, stopped, round 1, says B♭m – E♭m – F – B♭m · 100% right, share 1000, hidden 0 · 14 of 19 · turn - · gone -
+    log 1156.768 notes starts
+    log 1156.768 quiz progression:Imaj7-♭iii°7-ii7-V7 asked in C, time 1, notes alone
+    log 1156.768 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1156.768 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1156.768 to hear: progression:Imaj7-♭iii°7-ii7-V7 at 1157.267
+156.77 what to do: number 4
+156.77 a row, playing, round 0, says B♭m – E♭m – F – B♭m · 100% right, share -1, hidden 0, asks again · 14 of 19 · turn listen · gone -
+    log 1156.872 the app plays 20 notes of progression:Imaj7-♭iii°7-ii7-V7 at 1157.267
+    log 1162.604 0 beats counted before progression:Imaj7-♭iii°7-ii7-V7, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1162.604 exercise progression:Imaj7-♭iii°7-ii7-V7 in C at 0.0 from 0: Progression in C
 in free tempo
-    log 1184.888 sought 61: wrong, 0 of 9 found
-    log 1185.192 sought 57: right, 1 of 9 found
-    log 1185.496 sought 61: wrong, 1 of 9 found
-    log 1185.800 sought 59: right, 2 of 9 found
-    log 1186.104 sought 61: wrong, 2 of 9 found
-    log 1186.408 sought 60: right, 3 of 9 found
-    log 1186.712 sought 61: wrong, 3 of 9 found
-    log 1187.016 sought 62: right, 4 of 9 found
-    log 1187.320 sought 61: wrong, 4 of 9 found
-    log 1187.624 sought 64: right, 5 of 9 found
-    log 1187.928 sought 61: wrong, 5 of 9 found
-    log 1188.232 sought 65: right, 6 of 9 found
-    log 1188.536 sought 61: wrong, 6 of 9 found
-    log 1188.840 sought 66: right, 7 of 9 found
-    log 1189.144 sought 61: wrong, 7 of 9 found
-    log 1189.448 sought 68: right, 8 of 9 found
-    log 1189.752 sought 61: wrong, 8 of 9 found
-    log 1190.056 sought 69: right, 9 of 9 found
-    log 1190.060 quiz mode:minorSixthDiminished incorrect, time 1, 0.0 of the points: 9 green, 0 yellow, 0 red of 9, 9 other keys; no beat; clean; red at 0 staff 0: C♯ is not asked for here; red at 240 staff 0: C♯ is not asked for here; red at 480 staff 0: C♯ is not asked for here; red at 720 staff 0: C♯ is not asked for here; red at 960 staff 0: C♯ is not asked for here; red at 1200 staff 0: C♯ is not asked for here; red at 1440 staff 0: C♯ is not asked for here; red at 1680 staff 0: C♯ is not asked for here; red at 1920 staff 0: C♯ is not asked for here
-    log 1190.060 answer after 5.501 s, any time is quick
-    log 1190.060 course Minor sixth-diminished scale wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1190.060 report A minor sixth-diminished · 0% found with the first key
-    log 1190.060 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1190.060 notes stops after 2 exercises: the last one is over
-190.06 what to do: nothing
-190.06 a row, stopped, round 1, says A minor sixth-diminished · 0% found with the first key, share -1, hidden 0 · 14 of 22 · turn - · gone -
-    log 1190.860 notes starts
-    log 1190.860 quiz progression:i-♭VII-♭VI-♭VII asked in F♯m, time 1, notes alone
-    log 1190.860 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1190.860 line 2 ready, in time; 1 exercises stood there, 5 s to play
-    log 1190.860 to hear: progression:i-♭VII-♭VI-♭VII at 1191.359
-193.06 what to do: number 1
-193.06 a row, playing, round 0, says A minor sixth-diminished · 0% found with the first key, share -1, hidden 0, asks again · 14 of 22 · turn listen · gone -
-193.06 the player, 20: wrong three times
-    log 1193.060 the app plays 16 notes of progression:i-♭VII-♭VI-♭VII at 1191.359
-    log 1193.060 paused; next progression:i-♭VII-♭VI-♭VII at 0, from 0
-193.06 a row, paused, round 0, says A minor sixth-diminished · 0% found with the first key, share -1, hidden 0 · 14 of 22 · turn - · gone - · told
-    log 1193.060 goes on
-    log 1193.060 to hear: progression:i-♭VII-♭VI-♭VII at 1193.559
-193.06 the player, 21: stopped and begun again
-193.06 a row, playing, round 0, says A minor sixth-diminished · 0% found with the first key, share -1, hidden 0 · 14 of 22 · turn - · gone -
-193.06 a row, playing, round 0, says A minor sixth-diminished · 0% found with the first key, share -1, hidden 0, asks again · 14 of 22 · turn listen · gone -
-    log 1193.164 the app plays 16 notes of progression:i-♭VII-♭VI-♭VII at 1193.559
-    log 1198.896 0 beats counted before progression:i-♭VII-♭VI-♭VII, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1198.896 exercise progression:i-♭VII-♭VI-♭VII in F♯m at 0.0 from 0: Progression in F♯m
+    log 1162.604 sought 61: wrong, 0 of 4 found
+    log 1162.908 sought 64: right, 0 of 4 found
+    log 1162.908 sought 67: right, 0 of 4 found
+    log 1162.908 sought 71: right, 0 of 4 found
+    log 1162.908 sought 60: right, 1 of 4 found
+    log 1163.212 sought 61: wrong, 1 of 4 found
+    log 1163.516 sought 66: right, 1 of 4 found
+    log 1163.516 sought 69: right, 1 of 4 found
+    log 1163.516 sought 60: right, 1 of 4 found
+    log 1163.516 sought 63: right, 2 of 4 found
+    log 1163.820 sought 61: wrong, 2 of 4 found
+    log 1164.124 sought 62: right, 2 of 4 found
+    log 1164.124 sought 65: right, 2 of 4 found
+    log 1164.124 sought 60: right, 2 of 4 found
+    log 1164.124 sought 69: right, 3 of 4 found
+    log 1164.428 sought 61: wrong, 3 of 4 found
+    log 1164.732 sought 59: right, 3 of 4 found
+    log 1164.732 sought 62: right, 3 of 4 found
+    log 1164.732 sought 67: right, 3 of 4 found
+    log 1164.732 sought 65: right, 4 of 4 found
+    log 1164.736 quiz progression:Imaj7-♭iii°7-ii7-V7 incorrect, time 1, 0.0 of the points: 16 green, 0 yellow, 0 red of 16, 4 other keys; no beat; clean; red at 0 staff 0: C♯ is not asked for here; red at 960 staff 0: C♯ is not asked for here; red at 1920 staff 0: C♯ is not asked for here; red at 2880 staff 0: C♯ is not asked for here
+    log 1164.736 answer after 2.461 s, any time is quick
+    log 1164.736 course Imaj7 ♭iii°7 ii7 V7 wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1164.736 report Cmaj7 – E♭dim7 – Dm7 – G7 · 0% found with the first key
+    log 1164.736 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1164.736 notes stops after 2 exercises: the last one is over
+164.74 what to do: nothing
+164.74 a row, stopped, round 1, says Cmaj7 – E♭dim7 – Dm7 – G7 · 0% found with the first key, share 0, hidden 0 · 14 of 20 · turn - · gone -
+    log 1165.236 notes starts
+    log 1165.236 quiz mode:minor6Pentatonic asked in B♭m, time 1, notes alone
+    log 1165.236 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1165.236 line 2 ready, in time; 1 exercises stood there, 2 s to play
+    log 1165.236 to hear: mode:minor6Pentatonic at 1165.735
+    log 1165.340 the app plays 6 notes of mode:minor6Pentatonic at 1165.735
+167.74 what to do: number 3
+167.74 a row, playing, round 0, says Cmaj7 – E♭dim7 – Dm7 – G7 · 0% found with the first key, share -1, hidden 0, asks again · 14 of 20 · turn listen · gone -
+    log 1168.404 0 beats counted before mode:minor6Pentatonic, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1168.404 exercise mode:minor6Pentatonic in B♭m at 0.0 from 0: A scale
 in free tempo
-    log 1198.896 sought 69: right, 0 of 4 found
-    log 1198.896 sought 66: right, 0 of 4 found
-    log 1198.896 sought 73: right, 1 of 4 found
-    log 1199.200 sought 68: right, 1 of 4 found
-    log 1199.200 sought 64: right, 1 of 4 found
-    log 1199.200 sought 71: right, 2 of 4 found
-    log 1199.504 sought 62: right, 2 of 4 found
-    log 1199.504 sought 66: right, 2 of 4 found
-    log 1199.504 sought 69: right, 3 of 4 found
-    log 1199.808 sought 68: right, 3 of 4 found
-    log 1199.808 sought 64: right, 3 of 4 found
-    log 1199.808 sought 71: right, 4 of 4 found
-    log 1199.812 quiz progression:i-♭VII-♭VI-♭VII correct, time 1, 1.0 of the points: 12 green, 0 yellow, 0 red of 12, 0 other keys; no beat; clean
-    log 1199.812 answer after 1.245 s, any time is quick
-    log 1199.812 course i ♭VII ♭VI ♭VII right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1199.812 report F♯m – E – D – E · 100% right
-    log 1199.812 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1199.812 notes stops after 2 exercises: the last one is over
-199.81 the player, 22: right
-199.81 what to do: nothing
-199.81 a row, stopped, round 1, says F♯m – E – D – E · 100% right, share -1, hidden 0 · 15 of 23 · turn - · gone -
-    log 1200.612 notes starts
-    log 1200.612 quiz bass:viiø7-III7-vi7*2 asked in D♭, time 1, notes alone
-    log 1200.612 line 1 ready, in time; 0 exercises stood there, 0 s to play
-    log 1200.612 line 2 ready, in time; 1 exercises stood there, 5 s to play
-    log 1200.612 to hear: bass:viiø7-III7-vi7*2 at 1201.111
-200.61 what to do: number 2
-200.61 a row, playing, round 0, says F♯m – E – D – E · 100% right, share -1, hidden 0, asks again · 15 of 23 · turn listen · gone -
-    log 1200.716 the app plays 15 notes of bass:viiø7-III7-vi7*2 at 1201.111
-    log 1206.448 0 beats counted before bass:viiø7-III7-vi7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
-    log 1206.448 exercise bass:viiø7-III7-vi7*2 in D♭ at 0.0 from 0: Bass line in D♭
+    log 1168.404 sought 60: wrong, 0 of 6 found
+    log 1168.708 sought 58: right, 1 of 6 found
+    log 1169.012 sought 60: wrong, 1 of 6 found
+    log 1169.316 sought 61: right, 2 of 6 found
+    log 1169.620 sought 60: wrong, 2 of 6 found
+    log 1169.924 sought 63: right, 3 of 6 found
+    log 1170.228 sought 60: wrong, 3 of 6 found
+    log 1170.532 sought 65: right, 4 of 6 found
+    log 1170.836 sought 60: wrong, 4 of 6 found
+    log 1171.140 sought 67: right, 5 of 6 found
+    log 1171.444 sought 60: wrong, 5 of 6 found
+    log 1171.748 sought 70: right, 6 of 6 found
+    log 1171.752 quiz mode:minor6Pentatonic incorrect, time 1, 0.0 of the points: 6 green, 0 yellow, 0 red of 6, 6 other keys; no beat; clean; red at 0 staff 0: C is not asked for here; red at 240 staff 0: C is not asked for here; red at 480 staff 0: C is not asked for here; red at 720 staff 0: C is not asked for here; red at 960 staff 0: C is not asked for here; red at 1200 staff 0: C is not asked for here
+    log 1171.752 answer after 3.677 s, any time is quick
+    log 1171.752 course Minor 6 pentatonic scale wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1171.752 report B♭ minor 6 pentatonic · 0% found with the first key
+    log 1171.752 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1171.752 notes stops after 2 exercises: the last one is over
+171.75 what to do: nothing
+171.75 a row, stopped, round 1, says B♭ minor 6 pentatonic · 0% found with the first key, share 0, hidden 0 · 14 of 21 · turn - · gone -
+    log 1172.252 notes starts
+    log 1172.252 quiz bass:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½ asked in A, time 1, notes alone
+    log 1172.252 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1172.252 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1172.252 to hear: bass:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½ at 1172.751
+    log 1172.356 the app plays 40 notes of bass:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½ at 1172.751
+174.75 what to do: number 2
+174.75 a row, playing, round 0, says B♭ minor 6 pentatonic · 0% found with the first key, share -1, hidden 0, asks again · 14 of 21 · turn listen · gone -
+    log 1178.088 0 beats counted before bass:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1178.088 exercise bass:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½ in A at 0.0 from 0: Bass line in A
 in free tempo
-    log 1206.448 sought 48: right, 1 of 3 found
-    log 1206.752 sought 41: right, 2 of 3 found
-    log 1207.056 sought 46: right, 3 of 3 found
-    log 1207.060 quiz bass:viiø7-III7-vi7*2 correct, time 1, 1.0 of the points: 3 green, 0 yellow, 0 red of 3, 0 other keys; no beat; clean
-    log 1207.060 answer after 0.941 s, any time is quick
-    log 1207.060 course Bass line of viiø7 III7 vi7 right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
-    log 1207.060 report Cm7♭5 – F7 – B♭m7 · 100% right
-    log 1207.060 no exercise after the 2 on the page: nothing was found; the last one stands there
-    log 1207.060 notes stops after 2 exercises: the last one is over
-207.06 the player, 23: right
-207.06 what to do: nothing
-207.06 a row, stopped, round 1, says Cm7♭5 – F7 – B♭m7 · 100% right, share -1, hidden 0 · 16 of 24 · turn - · gone -
-207.06 a row, stopped, round 1, says Cm7♭5 – F7 – B♭m7 · 100% right, share -1, hidden 0 · 16 of 24 · turn - · gone - · told
-207.06 the app played 16 40 15 10 8 8 16 16 16 16 7 7 21 8 35 32 6 16 6 15 9 16 16 15
-207.06 file /course/notes.json
-  {"asked":24,"day":{"day":309,"done":[],"parts":{"bass":6,"mode":7,"progression":10,"voices":1},"tries":{}},"items":{"60":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"64":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"bass:I-♭VII-IV-I":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"bass:I-IV-V-♭VI7-♭II*2":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"bass:IV-I\/3-ii-V":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"bass:iv7-♭VII7-Imaj7*2":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"bass:viiø7-III7-vi7*2":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"mode:harmonic":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"mode:hirajoshi":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"mode:kumoi":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"mode:majorPentatonic":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"mode:minorBlues":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"mode:minorSixthDiminished":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"mode:phrygian":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:i-♭VI-iv-V":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:i-♭VII-♭VI-♭VII":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:I-I\/3-IV-V":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:i-iv-♭VII-♭III-♭VI-ii°-V-i":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:I-vi-IV-V":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:i*2-iv*2":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:IV-I\/3-ii-V":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:IV-V-iii-vi":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:v7-I7-IVmaj7*2":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"side:12":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"voices:5":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0}},"seen":[],"times":[],"version":3}
-207.06 file /course/notes.json.before
-  {"asked":1,"day":{"day":309,"done":[],"parts":{"progression":1},"tries":{}},"items":{"60":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"64":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"side:12":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":[],"times":[],"version":3}
-207.06 file /notes/2026-11-06.jsonl
-  {"at":1793966400,"automatic":false,"chord":"progression:I-vi-IV-V","kind":"byear","notes":[60,64,67,60,64,69,60,65,69,62,67,71],"played":[60,67,64,60,69,64,60,65,69,62,67,71],"right":true,"seconds":1.233,"symbol":"7","velocities":[60,60,60,60,60,60,60,60,60,60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"progression:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½","kind":"byear","notes":[61,65,68,70,62,65,68,70,61,63,66,70,60,63,66,68,60,63,65,68,58,62,65,68,58,61,63,66,56,60,63,66],"played":[61,68,65,70,62,68,65,70,61,66,63,70,66,68,60,63,68,65,60,63,62,68,65,58,61,66,63,58,66,56,60,63],"right":true,"seconds":2.433,"symbol":"2","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"bass:iv7-♭VII7-Imaj7*2","kind":"byear","notes":[42,47,49],"played":[42,47,49],"right":true,"seconds":0.933,"symbol":"2","velocities":[60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"voices:5","kind":"byear","notes":[67,71,72,62,71,60,69,59,60,64],"played":[61,67,71,61,72,61,62,71,61,69,60,61,59,61,60,64],"right":false,"seconds":3.677,"symbol":"7","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"mode:harmonic","kind":"byear","notes":[66,68,69,71,73,74,77,78],"played":[66,68,69,71,73,74,77,78],"right":true,"seconds":2.461,"symbol":"25","velocities":[60,60,60,60,60,60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"mode:phrygian","kind":"byear","notes":[64,65,67,69,71,72,74,76],"played":[64,65,67,69,71,72,74,76],"right":true,"seconds":2.461,"symbol":"22","velocities":[60,60,60,60,60,60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"progression:IV-V-iii-vi","kind":"byear","notes":[62,66,69,64,68,71,64,68,73,66,69,73],"played":[62,66,69,68,64,71,73,68,64,69,66,73],"right":true,"seconds":1.245,"symbol":"10","velocities":[60,60,60,60,60,60,60,60,60,60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"mode:kumoi","kind":"byear","notes":[58,60,61,65,67,70],"played":[58,60,61,65,67,70],"right":true,"seconds":1.853,"symbol":"17","velocities":[60,60,60,60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"bass:I-♭VII-IV-I","kind":"byear","notes":[48,46,41,48],"played":[61,48,61,46,61,41,61,48],"right":false,"seconds":2.461,"symbol":"7","velocities":[60,60,60,60,60,60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"progression:IV-I\/3-ii-V","kind":"byear","notes":[66,70,73,65,68,73,66,70,75,68,72,75],"played":[62,73,66,70,62,73,65,68,62,66,75,70,62,68,75,72],"right":false,"seconds":2.461,"symbol":"2","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"progression:i-♭VI-iv-V","kind":"byear","notes":[69,72,76,69,72,77,69,74,77,68,71,76],"played":[61,69,76,72,61,69,77,72,61,69,77,74,61,68,76,71],"right":false,"seconds":2.461,"symbol":"22","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"mode:minorBlues","kind":"byear","notes":[66,69,71,72,73,76,78],"played":[66,69,71,72,73,76,78],"right":true,"seconds":2.157,"symbol":"25","velocities":[60,60,60,60,60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"bass:I-IV-V-♭VI7-♭II*2","kind":"byear","notes":[45,50,52,53,46],"played":[45,50,52,53,46],"right":true,"seconds":1.549,"symbol":"10","velocities":[60,60,60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"progression:i*2-iv*2","kind":"byear","notes":[66,69,73,66,71,74],"played":[69,66,73,74,66,71],"right":true,"seconds":0.637,"symbol":"25","velocities":[60,60,60,60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2","kind":"byear","notes":[42,47,40,45,50,43,48],"played":[68,42,68,47,68,40,68,45,68,50,68,43,68,48],"right":false,"seconds":4.285,"symbol":"7","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"progression:i-iv-♭VII-♭III-♭VI-ii°-V-i","kind":"byear","notes":[58,61,65,58,63,66,60,63,68,61,65,68,61,66,70,63,66,72,65,69,72,65,70,73],"played":[65,61,58,66,63,58,60,68,63,65,61,68,66,61,70,66,63,72,69,65,72,73,65,70],"right":true,"seconds":2.461,"symbol":"17","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"mode:hirajoshi","kind":"byear","notes":[58,60,61,65,66,70],"played":[58,60,61,65,66,70],"right":true,"seconds":1.853,"symbol":"17","velocities":[60,60,60,60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"bass:IV-I\/3-ii-V","kind":"byear","notes":[50,49,47,40],"played":[50,49,47,40],"right":true,"seconds":1.245,"symbol":"10","velocities":[60,60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"progression:I-I\/3-IV-V","kind":"byear","notes":[69,73,76,69,73,76,69,74,78,68,71,76],"played":[69,73,76,69,73,76,69,78,74,68,76,71],"right":true,"seconds":1.245,"symbol":"10","velocities":[60,60,60,60,60,60,60,60,60,60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"mode:majorPentatonic","kind":"byear","notes":[61,63,65,68,70,73],"played":[60,61,60,63,60,65,60,68,60,70,60,73],"right":false,"seconds":3.677,"symbol":"2","velocities":[60,60,60,60,60,60,60,60,60,60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"progression:v7-I7-IVmaj7*2","kind":"byear","notes":[68,71,75,78,68,71,73,77,66,70,73,77],"played":[60,68,71,75,78,60,73,68,71,77,60,66,73,77,70],"right":false,"seconds":1.853,"symbol":"2","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"mode:minorSixthDiminished","kind":"byear","notes":[57,59,60,62,64,65,66,68,69],"played":[61,57,61,59,61,60,61,62,61,64,61,65,61,66,61,68,61,69],"right":false,"seconds":5.501,"symbol":"22","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"progression:i-♭VII-♭VI-♭VII","kind":"byear","notes":[66,69,73,64,68,71,62,66,69,64,68,71],"played":[69,66,73,68,64,71,62,66,69,68,64,71],"right":true,"seconds":1.245,"symbol":"25","velocities":[60,60,60,60,60,60,60,60,60,60,60,60]}
-  {"at":1793966400,"automatic":false,"chord":"bass:viiø7-III7-vi7*2","kind":"byear","notes":[48,41,46],"played":[48,41,46],"right":true,"seconds":0.941,"symbol":"2","velocities":[60,60,60]}
-207.06 file /statistics/2026-11-06.json
-  {"notes bass:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2":{"count":1,"points":0},"notes bass:I-♭VII-IV-I":{"count":1,"points":0},"notes bass:I-IV-V-♭VI7-♭II*2":{"count":1,"points":1},"notes bass:IV-I\/3-ii-V":{"count":1,"points":1},"notes bass:iv7-♭VII7-Imaj7*2":{"count":1,"points":1},"notes bass:viiø7-III7-vi7*2":{"count":1,"points":1},"notes mode:harmonic":{"count":1,"points":1},"notes mode:hirajoshi":{"count":1,"points":1},"notes mode:kumoi":{"count":1,"points":1},"notes mode:majorPentatonic":{"count":1,"points":0},"notes mode:minorBlues":{"count":1,"points":1},"notes mode:minorSixthDiminished":{"count":1,"points":0},"notes mode:phrygian":{"count":1,"points":1},"notes progression:i-♭VI-iv-V":{"count":1,"points":0},"notes progression:i-♭VII-♭VI-♭VII":{"count":1,"points":1},"notes progression:I-I\/3-IV-V":{"count":1,"points":1},"notes progression:i-iv-♭VII-♭III-♭VI-ii°-V-i":{"count":1,"points":1},"notes progression:I-vi-IV-V":{"count":1,"points":1},"notes progression:i*2-iv*2":{"count":1,"points":1},"notes progression:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½":{"count":1,"points":1},"notes progression:IV-I\/3-ii-V":{"count":1,"points":0},"notes progression:IV-V-iii-vi":{"count":1,"points":1},"notes progression:v7-I7-IVmaj7*2":{"count":1,"points":0},"notes voices:5":{"count":1,"points":0}}
+    log 1178.088 sought 60: wrong, 0 of 8 found
+    log 1178.392 sought 45: right, 1 of 8 found
+    log 1178.696 sought 60: wrong, 1 of 8 found
+    log 1179.000 sought 42: right, 2 of 8 found
+    log 1179.304 sought 60: wrong, 2 of 8 found
+    log 1179.608 sought 47: right, 3 of 8 found
+    log 1179.912 sought 60: wrong, 3 of 8 found
+    log 1180.216 sought 40: right, 4 of 8 found
+    log 1180.520 sought 60: wrong, 4 of 8 found
+    log 1180.824 sought 37: right, 5 of 8 found
+    log 1181.128 sought 60: wrong, 5 of 8 found
+    log 1181.432 sought 42: right, 6 of 8 found
+    log 1181.736 sought 60: wrong, 6 of 8 found
+    log 1182.040 sought 47: right, 7 of 8 found
+    log 1182.344 sought 60: wrong, 7 of 8 found
+    log 1182.648 sought 40: right, 8 of 8 found
+    log 1182.652 quiz bass:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½ incorrect, time 1, 0.0 of the points: 8 green, 0 yellow, 0 red of 8, 8 other keys; no beat; clean; red at 0 staff 0: C♮ is not asked for here; red at 480 staff 0: C♮ is not asked for here; red at 960 staff 0: C♮ is not asked for here; red at 1440 staff 0: C♮ is not asked for here; red at 1920 staff 0: C♮ is not asked for here; red at 2400 staff 0: C♮ is not asked for here; red at 2880 staff 0: C♮ is not asked for here; red at 3360 staff 0: C♮ is not asked for here
+    log 1182.652 answer after 4.893 s, any time is quick
+    log 1182.652 course Bass line of Rhythm changes, beginning wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1182.652 report Rhythm changes, beginning: A6 – F♯7 – Bm7 – E7 – C♯m7 – F♯7 – Bm7 – E7 · 0% found with the first key
+    log 1182.652 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1182.652 notes stops after 2 exercises: the last one is over
+182.65 what to do: nothing
+182.65 a row, stopped, round 1, says Rhythm changes, beginning: A6 – F♯7 – Bm7 – E7 – C♯m7 – F♯7 – Bm7 – E7 · 0% found with the first key, share 0, hidden 0 · 14 of 22 · turn - · gone -
+    log 1183.152 notes starts
+    log 1183.152 quiz progression:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 asked in D♭, time 1, notes alone
+    log 1183.152 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1183.152 line 2 ready, in time; 1 exercises stood there, 10 s to play
+    log 1183.152 to hear: progression:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 1183.651
+    log 1183.256 the app plays 35 notes of progression:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 1183.651
+185.65 what to do: number 4
+185.65 a row, playing, round 0, says Rhythm changes, beginning: A6 – F♯7 – Bm7 – E7 – C♯m7 – F♯7 – Bm7 – E7 · 0% found with the first key, share -1, hidden 0, asks again · 14 of 22 · turn listen · gone -
+185.65 the player, 20: wrong three times
+    log 1185.652 paused; next progression:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 0, from 0
+185.65 a row, paused, round 0, says Rhythm changes, beginning: A6 – F♯7 – Bm7 – E7 – C♯m7 – F♯7 – Bm7 – E7 · 0% found with the first key, share -1, hidden 0 · 14 of 22 · turn - · gone - · told
+    log 1185.652 goes on
+    log 1185.652 to hear: progression:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 1186.151
+185.65 the player, 21: stopped and begun again
+185.65 a row, playing, round 0, says Rhythm changes, beginning: A6 – F♯7 – Bm7 – E7 – C♯m7 – F♯7 – Bm7 – E7 · 0% found with the first key, share -1, hidden 0 · 14 of 22 · turn - · gone -
+185.65 a row, playing, round 0, says Rhythm changes, beginning: A6 – F♯7 – Bm7 – E7 – C♯m7 – F♯7 – Bm7 – E7 · 0% found with the first key, share -1, hidden 0, asks again · 14 of 22 · turn listen · gone -
+    log 1185.756 the app plays 35 notes of progression:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 1186.151
+    log 1196.820 0 beats counted before progression:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1196.820 exercise progression:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 in D♭ at 0.0 from 0: Progression in D♭
+in free tempo
+    log 1196.820 sought 73: right, 0 of 7 found
+    log 1196.820 sought 67: right, 0 of 7 found
+    log 1196.820 sought 77: right, 0 of 7 found
+    log 1196.820 sought 70: right, 1 of 7 found
+    log 1197.124 sought 67: right, 1 of 7 found
+    log 1197.124 sought 76: right, 1 of 7 found
+    log 1197.124 sought 70: right, 1 of 7 found
+    log 1197.124 sought 72: right, 2 of 7 found
+    log 1197.428 sought 68: right, 2 of 7 found
+    log 1197.428 sought 75: right, 2 of 7 found
+    log 1197.428 sought 65: right, 2 of 7 found
+    log 1197.428 sought 72: right, 3 of 7 found
+    log 1197.732 sought 68: right, 3 of 7 found
+    log 1197.732 sought 65: right, 3 of 7 found
+    log 1197.732 sought 74: right, 3 of 7 found
+    log 1197.732 sought 70: right, 4 of 7 found
+    log 1198.036 sought 66: right, 4 of 7 found
+    log 1198.036 sought 73: right, 4 of 7 found
+    log 1198.036 sought 63: right, 4 of 7 found
+    log 1198.036 sought 70: right, 5 of 7 found
+    log 1198.340 sought 66: right, 5 of 7 found
+    log 1198.340 sought 68: right, 5 of 7 found
+    log 1198.340 sought 63: right, 5 of 7 found
+    log 1198.340 sought 72: right, 6 of 7 found
+    log 1198.644 sought 61: right, 6 of 7 found
+    log 1198.644 sought 68: right, 6 of 7 found
+    log 1198.644 sought 65: right, 6 of 7 found
+    log 1198.644 sought 72: right, 7 of 7 found
+    log 1198.648 quiz progression:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 correct, time 1, 1.0 of the points: 28 green, 0 yellow, 0 red of 28, 0 other keys; no beat; clean
+    log 1198.648 answer after 2.157 s, any time is quick
+    log 1198.648 course ♯ivø7 VII7 iii7 VI7 ii7 V7 Imaj7 right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1198.648 report Gm7♭5 – C7 – Fm7 – B♭7 – E♭m7 – A♭7 – D♭maj7 · 100% right
+    log 1198.648 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1198.648 notes stops after 2 exercises: the last one is over
+198.65 the player, 22: right
+198.65 what to do: nothing
+198.65 a row, stopped, round 1, says Gm7♭5 – C7 – Fm7 – B♭7 – E♭m7 – A♭7 – D♭maj7 · 100% right, share 1000, hidden 0 · 15 of 23 · turn - · gone -
+    log 1199.148 notes starts
+    log 1199.148 quiz bass:i-iv-♭VII-♭III asked in F♯m, time 1, notes alone
+    log 1199.148 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1199.148 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1199.148 to hear: bass:i-iv-♭VII-♭III at 1199.647
+199.15 what to do: number 2
+199.15 a row, playing, round 0, says Gm7♭5 – C7 – Fm7 – B♭7 – E♭m7 – A♭7 – D♭maj7 · 100% right, share -1, hidden 0, asks again · 15 of 23 · turn listen · gone -
+    log 1199.252 the app plays 16 notes of bass:i-iv-♭VII-♭III at 1199.647
+    log 1204.984 0 beats counted before bass:i-iv-♭VII-♭III, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1204.984 exercise bass:i-iv-♭VII-♭III in F♯m at 0.0 from 0: Bass line in F♯m
+in free tempo
+    log 1204.984 sought 42: right, 1 of 4 found
+    log 1205.288 sought 47: right, 2 of 4 found
+    log 1205.592 sought 40: right, 3 of 4 found
+    log 1205.896 sought 45: right, 4 of 4 found
+    log 1205.900 quiz bass:i-iv-♭VII-♭III correct, time 1, 1.0 of the points: 4 green, 0 yellow, 0 red of 4, 0 other keys; no beat; clean
+    log 1205.900 answer after 1.245 s, any time is quick
+    log 1205.900 course Bass line of i iv ♭VII ♭III right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1205.900 report F♯m – Bm – E – A · 100% right
+    log 1205.900 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1205.900 notes stops after 2 exercises: the last one is over
+205.90 the player, 23: right
+205.90 what to do: nothing
+205.90 a row, stopped, round 1, says F♯m – Bm – E – A · 100% right, share 1000, hidden 0 · 16 of 24 · turn - · gone -
+205.90 a row, stopped, round 1, says F♯m – Bm – E – A · 100% right, share 1000, hidden 0 · 16 of 24 · turn - · gone - · told
+205.90 the app played 10 15 9 16 16 10 16 16 8 29 16 30 30 21 20 8 7 16 20 16 20 6 40 35 35 16
+205.90 file /course/notes.json
+  {"asked":24,"day":{"day":309,"done":[],"parts":{"bass":8,"mode":4,"progression":10,"voices":2},"tries":{}},"items":{"60":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"64":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"bass:♭VI7-V7♭9-i7*2":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"bass:i-iv-♭VII-♭III":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"bass:i-iv-V-i":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"bass:I-V\/3-vi-V":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"bass:I*2-V*2":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"bass:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"bass:iii7-VI7-ii7-V7":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"bass:IV-I-V-vi":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"mode:melodic":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"mode:minor6Pentatonic":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"mode:minorBlues":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"mode:wholeHalf":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:i-♭III-♭VII-♭VI":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:I-iii-IV-V":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:I-IV-V-I-vi-II7-V*2":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:I-V-I-I7-IV*2":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:I-V-ii-IV":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:I-vi-IV-V":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:Imaj7-♭iii°7-ii7-V7":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"progression:Imaj7-vi7-ii7-V7":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"side:12":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"voices:2":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"voices:3":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0}},"seen":[],"times":[],"version":3}
+205.90 file /course/notes.json.before
+  {"asked":1,"day":{"day":309,"done":[],"parts":{"voices":1},"tries":{}},"items":{"60":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"64":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"side:12":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":[],"times":[],"version":3}
+205.90 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":false,"chord":"voices:3","kind":"byear","notes":[60,64,59,67,60,64,60,67,60,64],"played":[60,64,67,59,60,64,60,67,60,64],"right":true,"says":"C+E B+G C+E C+G C+E","seconds":1.533,"symbol":"7","velocities":[60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"bass:♭VI7-V7♭9-i7*2","kind":"byear","notes":[41,40,45],"played":[41,40,45],"right":true,"says":"F7 – E7 – Am7","seconds":0.933,"symbol":"22","velocities":[60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"mode:wholeHalf","kind":"byear","notes":[66,68,69,71,72,74,75,77,78],"played":[66,68,69,71,72,74,75,77,78],"right":true,"says":"F♯ whole-half diminished scale","seconds":2.733,"symbol":"25","velocities":[60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"progression:I-vi-IV-V","kind":"byear","notes":[69,73,76,69,73,78,69,74,78,68,71,76],"played":[60,69,73,76,60,69,73,78,60,69,78,74,60,68,76,71],"right":false,"says":"Fifties: A – F♯m – D – E","seconds":2.461,"symbol":"10","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"bass:I-V\/3-vi-V","kind":"byear","notes":[49,48,46,44],"played":[49,48,46,44],"right":true,"says":"D♭ – A♭\/C – B♭m – A♭","seconds":1.245,"symbol":"2","velocities":[60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"voices:2","kind":"byear","notes":[61,70,60,68,61,70,63,66,61,65],"played":[61,70,60,68,61,70,66,63,65,61],"right":true,"says":"D♭+B♭ C+A♭ D♭+B♭ E♭+G♭ D♭+F","seconds":1.549,"symbol":"2","velocities":[60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"progression:i-♭III-♭VII-♭VI","kind":"byear","notes":[66,69,73,64,69,73,64,68,71,66,69,74],"played":[69,66,73,69,73,64,68,64,71,69,66,74],"right":true,"says":"F♯m – A – E – D","seconds":1.245,"symbol":"25","velocities":[60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"bass:I-IV-V-VI7-II*2","how":"skipped","kind":"left","notes":[48,41,43,45,50],"says":"A whole step up: C – F – G – A7 – D","symbol":"7","training":"notes"}
+  {"at":1793966400,"automatic":false,"chord":"bass:IV-I-V-vi","kind":"byear","notes":[50,45,40,42],"played":[50,45,40,42],"right":true,"says":"D – A – E – F♯m","seconds":1.245,"symbol":"10","velocities":[60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"bass:I*2-V*2","kind":"byear","notes":[48,43],"played":[61,48,61,43],"right":false,"says":"Two chords: I V: C – G","seconds":1.245,"symbol":"7","velocities":[60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"progression:I-IV-V-I-vi-II7-V*2","kind":"byear","notes":[61,65,68,61,66,70,60,63,68,61,65,68,61,65,70,61,63,67,70,60,63,68],"played":[62,65,61,68,62,66,61,70,62,60,68,63,62,65,61,68,62,65,61,70,62,61,67,63,70,62,60,68,63],"right":false,"says":"To the fifth: D♭ – G♭ – A♭ – D♭ – B♭m – E♭7 – A♭","seconds":4.285,"symbol":"2","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"progression:I-iii-IV-V","kind":"byear","notes":[60,64,67,59,64,67,57,60,65,55,59,62],"played":[61,60,67,64,61,67,59,64,61,57,60,65,61,62,55,59],"right":false,"says":"C – Em – F – G","seconds":2.461,"symbol":"7","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"progression:ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2","kind":"byear","notes":[59,62,66,69,59,62,64,68,57,61,64,68,57,60,62,65,55,59,62,65,55,59,60,64],"played":[59,62,66,69,59,62,64,68,61,64,68,57,62,65,57,60,59,55,62,65,59,55,64,60],"right":true,"says":"A minor third up: Bm7 – E7 – Amaj7 – Dm7 – G7 – Cmaj7","seconds":1.853,"symbol":"22","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"progression:I-V-I-I7-IV*2","kind":"byear","notes":[61,65,68,60,63,68,61,65,68,59,61,65,68,58,61,66],"played":[65,61,68,60,68,63,65,61,68,59,61,68,65,66,61,58],"right":true,"says":"To the fourth: D♭ – A♭ – D♭ – D♭7 – G♭","seconds":1.549,"symbol":"2","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"bass:iii7-VI7-ii7-V7","kind":"byear","notes":[41,46,51,44],"played":[41,46,51,44],"right":true,"says":"Fm7 – B♭7 – E♭m7 – A♭7","seconds":1.245,"symbol":"2","velocities":[60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"mode:melodic","kind":"byear","notes":[58,60,61,63,65,67,69,70],"played":[62,58,62,60,62,61,62,63,62,65,62,67,62,69,62,70],"right":false,"says":"B♭ melodic minor scale","seconds":4.893,"symbol":"17","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"mode:minorBlues","kind":"byear","notes":[57,60,62,63,64,67,69],"played":[57,60,62,63,64,67,69],"right":true,"says":"A minor blues","seconds":2.157,"symbol":"22","velocities":[60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"progression:I-V-ii-IV","kind":"byear","notes":[69,73,76,68,71,76,66,71,74,66,69,74],"played":[69,73,76,68,76,71,74,66,71,69,66,74],"right":true,"says":"A – E – Bm – D","seconds":1.245,"symbol":"10","velocities":[60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"progression:Imaj7-vi7-ii7-V7","kind":"byear","notes":[60,64,67,71,60,64,67,69,60,62,65,69,59,62,65,67],"played":[64,67,71,60,64,67,69,60,62,65,60,69,59,62,67,65],"right":true,"says":"Turnaround: Cmaj7 – Am7 – Dm7 – G7","seconds":1.245,"symbol":"7","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"progression:I-V-vi-IV","how":"skipped","kind":"left","notes":[69,73,76,68,71,76,69,73,78,69,74,78],"says":"Four chords: A – E – F♯m – D","symbol":"10","training":"notes"}
+  {"at":1793966400,"automatic":false,"chord":"bass:i-iv-V-i","kind":"byear","notes":[46,51,53,46],"played":[46,51,53,46],"right":true,"says":"B♭m – E♭m – F – B♭m","seconds":1.245,"symbol":"17","velocities":[60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"progression:Imaj7-♭iii°7-ii7-V7","kind":"byear","notes":[60,64,67,71,60,63,66,69,60,62,65,69,59,62,65,67],"played":[61,64,67,71,60,61,66,69,60,63,61,62,65,60,69,61,59,62,67,65],"right":false,"says":"Cmaj7 – E♭dim7 – Dm7 – G7","seconds":2.461,"symbol":"7","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"mode:minor6Pentatonic","kind":"byear","notes":[58,61,63,65,67,70],"played":[60,58,60,61,60,63,60,65,60,67,60,70],"right":false,"says":"B♭ minor 6 pentatonic","seconds":3.677,"symbol":"17","velocities":[60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"bass:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½","kind":"byear","notes":[45,42,47,40,37,42,47,40],"played":[60,45,60,42,60,47,60,40,60,37,60,42,60,47,60,40],"right":false,"says":"Rhythm changes, beginning: A6 – F♯7 – Bm7 – E7 – C♯m7 – F♯7 – Bm7 – E7","seconds":4.893,"symbol":"10","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"progression:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2","kind":"byear","notes":[67,70,73,77,67,70,72,76,65,68,72,75,65,68,70,74,63,66,70,73,63,66,68,72,61,65,68,72],"played":[73,67,77,70,67,76,70,72,68,75,65,72,68,65,74,70,66,73,63,70,66,68,63,72,61,68,65,72],"right":true,"says":"Gm7♭5 – C7 – Fm7 – B♭7 – E♭m7 – A♭7 – D♭maj7","seconds":2.157,"symbol":"2","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":false,"chord":"bass:i-iv-♭VII-♭III","kind":"byear","notes":[42,47,40,45],"played":[42,47,40,45],"right":true,"says":"F♯m – Bm – E – A","seconds":1.245,"symbol":"25","velocities":[60,60,60,60]}
+205.90 file /statistics/2026-11-06.json
+  {"notes bass:♭VI7-V7♭9-i7*2":{"count":1,"points":1},"notes bass:i-iv-♭VII-♭III":{"count":1,"points":1},"notes bass:i-iv-V-i":{"count":1,"points":1},"notes bass:I-V\/3-vi-V":{"count":1,"points":1},"notes bass:I*2-V*2":{"count":1,"points":0},"notes bass:I6*½-VI7*½-ii7*½-V7*½-iii7*½-VI7*½-ii7*½-V7*½":{"count":1,"points":0},"notes bass:iii7-VI7-ii7-V7":{"count":1,"points":1},"notes bass:IV-I-V-vi":{"count":1,"points":1},"notes mode:melodic":{"count":1,"points":0},"notes mode:minor6Pentatonic":{"count":1,"points":0},"notes mode:minorBlues":{"count":1,"points":1},"notes mode:wholeHalf":{"count":1,"points":1},"notes progression:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2":{"count":1,"points":1},"notes progression:i-♭III-♭VII-♭VI":{"count":1,"points":1},"notes progression:I-iii-IV-V":{"count":1,"points":0},"notes progression:I-IV-V-I-vi-II7-V*2":{"count":1,"points":0},"notes progression:I-V-I-I7-IV*2":{"count":1,"points":1},"notes progression:I-V-ii-IV":{"count":1,"points":1},"notes progression:I-vi-IV-V":{"count":1,"points":0},"notes progression:ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2":{"count":1,"points":1},"notes progression:Imaj7-♭iii°7-ii7-V7":{"count":1,"points":0},"notes progression:Imaj7-vi7-ii7-V7":{"count":1,"points":1},"notes voices:2":{"count":1,"points":1},"notes voices:3":{"count":1,"points":1}}

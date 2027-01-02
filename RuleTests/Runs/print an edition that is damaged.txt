@@ -1,0 +1,3 @@
+0.00 read: not a MusicXML file
+0.00 for the printer: a damaged MEI file
+0.00 printed: a damaged MEI file

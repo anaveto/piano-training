@@ -23,10 +23,10 @@
 0.00     besides it: Another chord of the same kind whose root is six half steps away: both have the same third and seventh, swapped. For G7: D♭7.
 0.00   C♯: Optional("Play the tritone substitute of C♯7") → G7 | G3+B3+D4+F4 | given  | names  | lacks [[2]] may [] others [] | signature 0  
 0.00 tones:dim7: Third and seventh of dim7, 15 keys from C♭ to C♯
-  The two notes that tell you what kind of chord it is; root and fifth do not. Of Cdim7: E♭ B𝄫.
+  The third and the seventh. Here the low fifth belongs to the kind of chord, too. Of Cdim7: E♭ B𝄫.
 0.00   C♭: Optional("Play the third and the seventh of C♭dim7") → E𝄫 A♭ | E𝄫4+A♭4 | given  | names  | lacks [] may [] others [] | signature 0  
 0.00   C: Optional("Play the third and the seventh of Cdim7") → E♭ B𝄫 | E♭4+B𝄫4 | given  | names  | lacks [] may [] others [] | signature 0  
-0.00     besides it: The two notes that tell you what kind of chord it is; root and fifth do not. Of Gdim7: B♭ F♭.
+0.00     besides it: The third and the seventh. Here the low fifth belongs to the kind of chord, too. Of Gdim7: B♭ F♭.
 0.00   F♯: Optional("Play the third and the seventh of F♯dim7") → A E♭ | A4+E♭5 | given  | names  | lacks [] may [] others [] | signature 0  
 0.00   C♯: Optional("Play the third and the seventh of C♯dim7") → E B♭ | E4+B♭4 | given  | names  | lacks [] may [] others [] | signature 0  
 0.00 tones:relative:minor: Relative minor, 15 keys from C♭ to C♯
@@ -43,10 +43,10 @@
 0.00   G♯m: Optional("Play the tonic chord of the relative major of G♯ minor") → B major | B3+D♯4+F♯4 | given  | names  | lacks [] may [] others [] | signature 0  
 0.00   A♯m: Optional("Play the tonic chord of the relative major of A♯ minor") → C♯ major | C♯4+E♯4+G♯4 | given  | names  | lacks [] may [] others [] | signature 0  
 0.00 tones:m7♭5: Third and seventh of m7♭5, 15 keys from A♭m to A♯m
-  The two notes that tell you what kind of chord it is; root and fifth do not. Of Cm7♭5: E♭ B♭.
+  The third and the seventh. Here the low fifth belongs to the kind of chord, too. Of Cm7♭5: E♭ B♭.
 0.00   A♭m: Optional("Play the third and the seventh of A♭m7♭5") → C♭ G♭ | C♭5+G♭5 | given  | names  | lacks [] may [] others [] | signature 0  
 0.00   Cm: Optional("Play the third and the seventh of Cm7♭5") → E♭ B♭ | E♭4+B♭4 | given  | names  | lacks [] may [] others [] | signature 0  
-0.00     besides it: The two notes that tell you what kind of chord it is; root and fifth do not. Of Gm7♭5: B♭ F.
+0.00     besides it: The third and the seventh. Here the low fifth belongs to the kind of chord, too. Of Gm7♭5: B♭ F.
 0.00   Am: Optional("Play the third and the seventh of Am7♭5") → C G | C4+G4 | given  | names  | lacks [] may [] others [] | signature 0  
 0.00   A♯m: Optional("Play the third and the seventh of A♯m7♭5") → C♯ G♯ | C♯4+G♯4 | given  | names  | lacks [] may [] others [] | signature 0  
 0.00 tones:m(maj7): Third and seventh of m(maj7), 15 keys from A♭m to A♯m

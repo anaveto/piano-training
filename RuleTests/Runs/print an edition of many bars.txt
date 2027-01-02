@@ -1,0 +1,28 @@
+0.00 read: not a MusicXML file
+0.00 "Little" "" by "" "" from "" "", 40 bars, free 0 0 0 0 0 0 4 4 0 0 0 0 0 0 4 4 0 0 0 0 0 0 4 4 0 0 0 0 0 0 4 4 0 0 0 0 0 0 4 4
+0.00 notes print-1 0 print-1, print-2 0 print-2, print-3 0 print-3, print-4 0 print-4, print-5 0 print-5, print-6 1 print-6, print-7 1 print-7, print-8 1 print-8, print-9 1 print-9, print-10 1 print-10, print-11 2 print-11, print-12 2 print-12, print-13 2 print-13, print-14 2 print-14, print-15 2 print-15, print-16 3 print-16, print-17 3 print-17, print-18 3 print-18, print-19 3 print-19, print-20 3 print-20, print-21 4 print-21, print-22 4 print-22, print-23 4 print-23, print-24 4 print-24, print-25 4 print-25, print-26 5 print-26, print-27 5 print-27, print-28 5 print-28, print-29 5 print-29, print-30 5 print-30, print-31 6 print-31, print-32 6 print-32, print-33 6 print-33, print-34 6 print-34, print-35 6 print-35, print-36 7 print-36, print-37 7 print-37, print-38 7 print-38, print-39 7 print-39, print-40 8 print-40, print-41 8 print-41, print-42 8 print-42, print-43 8 print-43, print-44 8 print-44, print-45 9 print-45, print-46 9 print-46, print-47 9 print-47, print-48 9 print-48, … 4424 signs, all of them: 23c67bafdb712490
+0.00 lines at []
+mei[meiversion:5.0 xmlns:http://www.music-encoding.org/ns/mei](meiHead(fileDesc(titleStmt(title=Little (i=tune)) pubStmt)) music(body(mdiv(score(scoreDef[meter.count:4 meter.unit:4](staffGrp(staffDef[clef.line:2 clef.shape:G lines:5 n:1] staffDef[clef.line:4 clef.shape:F lines:5 n:2])) section(measure[n:1](staff[n:1](layer[n:1](note[dur:4 oct:5 pname:c xml:id:print-1] note[dur:4 oct:5 pname:d xml:id:print-2] note[dur:4 oct:5 pname:e xml:id:print-3] note[dur:4 oct:5 pname:f xml:id:print-4])) staff[n:2](layer[n:1](note[dur:1 oct:3 pname:c xml:id:print-5]))) measure[n:2](staff[n:1](layer[n:1](note[dur:4 oct:5 pname:c xml:id:print-6] note[dur:4 oct:5 pname:d xml:id:print-7] note[dur:4 oct:5 pname:e xml:id:print-8] note[dur:4 oct:5 pname:f xml:id:print-9])) staff[n:2](layer[n:1](note[dur:1 oct:3 pname:c xml:id:print-10]))) measure[n:3](staff[n:1](layer[n:1](note[dur:4 oct:5 pname:c xml:id:print-11] note[dur:4 oct:5 pname:d xml:id:print-12] note[dur:4 oct:5 pname:e xml:id:print-13] note[dur: … 11148 signs, all of them: 80a60f7335f6d612
+0.00 lines at [1, 2, 5]
+1 lines 4165aeb3dd8962d9
+0.00 lines at [0, 3, 99]
+1 lines 262385f0b22873df
+0.00 with fingers of one's own: mei[meiversion:5.0 xmlns:http://www.music-encoding.org/ns/mei](meiHead(fileDesc(titleStmt(title=Little (i=tune)) pubStmt)) music(body(mdiv(score(scoreDef[meter.count:4 meter.unit:4](staffGrp(staffDef[clef.line:2 clef.shape:G lines:5 n:1] staffDef[clef.line:4 clef.shape:F lines:5 n:2])) section(measure[n:1](staff[n:1](layer[n:1](note[dur:4 oct:5 pname:c xml:id:print-1] note[dur:4 oct:5 pname:d xml:id:print-2] note[dur:4 oct:5 pname:e xml:id:print-3] note[dur:4 oct:5 pname:f xml:id:print-4])) staff[n:2](layer[n:1](note[dur:1 oct:3 pname:c xml:id:print-5])) fing[startid:#print-1]=5) measure[n:2](staff[n:1](layer[n:1](note[dur:4 oct:5 pname:c xml:id:print-6] note[dur:4 oct:5 pname:d xml:id:print-7] note[dur:4 oct:5 pname:e xml:id:print-8] note[dur:4 oct:5 pname:f xml:id:print-9])) staff[n:2](layer[n:1](note[dur:1 oct:3 pname:c xml:id:print-10]))) measure[n:3](staff[n:1](layer[n:1](note[dur:4 oct:5 pname:c xml:id:print-11] note[dur:4 oct:5 pname:d xml:id:prin … 11245 signs, all of them: 1540057b3e83a4f6
+0.00 "Little" "", right [], foot "", missing [], starts left false, sides [[0]], free ["4"]
+page 0: line 0 at 31.4, line 1 at 27.6, line 2 at 23.8, line 3 at 20, line 4 at 16.2, line 5 at 12.4, line 6 at 8.7, line 7 at 4.9
+line 0: 5 bars ["45", "79.3", "113.5", "147.8", "182"], scale 1, staves ["4.9", "27.5"], from 2.6 to 27.7, right 182.1, 25 notes, touching []
+  112 lines 24dc88d8538f607a
+line 1: 5 bars ["41.5", "76.6", "111.8", "146.9", "182"], scale 1, staves ["40.5", "63.2"], from 36.2 to 63.3, right 182.1, 24 notes, touching []
+  109 lines aa9fb66a442809db
+line 2: 5 bars ["41.5", "76.6", "111.8", "146.9", "182"], scale 1, staves ["76.1", "98.8"], from 71.1 to 98.9, right 182.1, 25 notes, touching []
+  109 lines 14020305970d4c2b
+line 3: 5 bars ["41.5", "76.6", "111.8", "146.9", "182"], scale 1, staves ["111.8", "134.5"], from 106.6 to 134.6, right 182.1, 24 notes, touching []
+  109 lines f9bcb876b6433265
+line 4: 5 bars ["41.5", "76.6", "111.8", "146.9", "182"], scale 1, staves ["147.4", "170.1"], from 142.4 to 170.2, right 182.1, 24 notes, touching []
+  109 lines 330fb096bafb6049
+line 5: 5 bars ["41.5", "76.6", "111.8", "146.9", "182"], scale 1, staves ["183.1", "205.7"], from 177.9 to 205.9, right 182.1, 25 notes, touching []
+  109 lines 7cbc6b161de8c690
+line 6: 5 bars ["41.5", "76.6", "111.8", "146.9", "182"], scale 1, staves ["218.7", "241.4"], from 213.6 to 241.5, right 182.1, 24 notes, touching []
+  109 lines 8953db2908d47c9d
+line 7: 5 bars ["41.5", "76.6", "111.8", "146.9", "182"], scale 1, staves ["254.3", "277"], from 249.2 to 277.1, right 182.1, 24 notes, touching []
+  109 lines feafeaf41483307c

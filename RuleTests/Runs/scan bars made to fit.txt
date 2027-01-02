@@ -10,7 +10,7 @@
 0.00 notes too many, bar 1, 960 too long: D: a dotted quarter in place of a half; E: a sixteenth in place of a quarter; F: a sixteenth in place of a quarter | bar 1: 4/4 | right 0 C5:2, 960 D5:4., 1680 E5:16, 1800 F5:16 | left 0 C3:4, 480 E3:4, 960 G3:4, 1440 E3:4
 0.00 both, bar 1, 3840 too long: C: a dotted quarter in place of a half; D: a thirty-second in place of a half; E: a thirty-second in place of a half and 3 more | bar 1: 4/4 | right 0 C5:4., 720 D5:32, 780 E5:32, 840 F5:32, 900 G5:32, 960 A5:2 | left 0 C3:1
 0.00 two voices, bar 1, -480 too long: D: a dotted half in place of a quarter | bar 1: 4/4 | right 0 C5:4, 480 D5:2. | right 0 E4:2, 960 F4:4 | left 0 C3:4, 480 E3:4, 960 G3:4, 1440 E3:4
-0.00 nothing but a rest, bar 1, -1440 too long: a silence was put in | bar 1: 4/4 | right 0 rest:4, 480 rest:2. | left 0 rest:4, 480 rest:2.
+0.00 nothing but a rest, bar 1, -1440 too long: a silence was put in | bar 1: 4/4 | right 0 rest:4, 480 rest:4, 960 rest:2 | left 0 rest:4, 480 rest:4, 960 rest:2
 0.00 in three, bar 1, -720 too long: D: a half in place of an eighth | bar 1: 3/4 | right 0 C5:4, 480 D5:2 | left 0 C3:2.
 0.00 in three, bar 2, 480 too long: C: a quarter in place of a half | bar 2: right 0 C5:4, 480 D5:2 | left 0 C3:2.
 0.00 in three eighths, bar 1, -360 too long: D: a quarter in place of a sixteenth | bar 1: 3/8 | right 0 C5:8, 240 D5:4 | left 0 C3:4.

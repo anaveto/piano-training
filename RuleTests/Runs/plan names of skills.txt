@@ -17,39 +17,39 @@
 0.00 c.root.9: On A, chords, 15 answers; 35 such as chords 9:m, chords 9:m7, chords 9:maj7 … chords 9:maj13♯11
 0.00 c.written: Other ways of writing, chords, 15 answers; 0 such as  … -
 0.00 e: Notes and chords by ear, notes, 15 answers; 0 such as  … -
-0.00 e.chord.m7: m7 chord, notes, 15 answers; 2 such as notes chord:m7:0, notes chord:m7:2 … notes chord:m7:2
+0.00 e.chord.m7: m7 chord, notes, 15 answers; 4 such as notes chord:m7:0, rapid chord:m7:0, rapid chord:m7:2 … rapid chord:m7:3
 0.00 e.degree.minor3: ♭3 in minor, notes, 15 answers; 0 such as  … -
 0.00 e.down.0:  down, notes, 15 answers; 0 such as  … -
 0.00 e.down.12: Octave down, notes, 15 answers; 0 such as  … -
 0.00 e.interval.u1: Half step up, notes, 15 answers; 0 such as  … -
 0.00 e.keys.few: Keys with up to 3 signs, notes, 15 answers; 0 such as  … -
-0.00 e.kind.bass: Bass lines, notes, 15 answers; 11 such as notes bass:I*2-IV*2, notes bass:I-IV-I-V, notes bass:IV-I-V-vi … notes bass:I-IV-V-VI7-II*2
-0.00 e.kind.chord: Chords, notes, 15 answers; 15 such as notes chord::0, notes chord::1, notes chord:sus4:0 … notes chord:13♭9:0
-0.00 e.kind.degree: Scale degrees, notes, 15 answers; 3 such as notes degree:major2, notes degree:major6, notes degree:minor6 … notes degree:minor6
-0.00 e.kind.interval: Intervals, notes, 15 answers; 12 such as notes interval:u4, notes interval:t12, notes interval:u8 … notes interval:d13
-0.00 e.kind.mode: Scales and modes, notes, 15 answers; 4 such as notes mode:minor, notes mode:sixthDiminished, notes mode:bebop … notes mode:wholeHalf
-0.00 e.note.0: C, notes, 15 answers; 2 such as notes 60, notes 72 … notes 72
-0.00 e.note.1: C♯, notes, 15 answers; 0 such as  … -
-0.00 e.note.10: A♯, notes, 15 answers; 0 such as  … -
-0.00 e.note.11: B, notes, 15 answers; 0 such as  … -
-0.00 e.note.2: D, notes, 15 answers; 0 such as  … -
-0.00 e.note.3: D♯, notes, 15 answers; 0 such as  … -
-0.00 e.note.4: E, notes, 15 answers; 0 such as  … -
-0.00 e.note.5: F, notes, 15 answers; 2 such as notes 65, notes 77 … notes 77
-0.00 e.note.6: F♯, notes, 15 answers; 1 such as notes 54 … notes 54
-0.00 e.note.7: G, notes, 15 answers; 1 such as notes 55 … notes 55
-0.00 e.note.8: G♯, notes, 15 answers; 2 such as notes 68, notes 80 … notes 80
-0.00 e.note.9: A, notes, 15 answers; 0 such as  … -
-0.00 e.row.2: 2 notes in a row, notes, 15 answers; 0 such as  … -
-0.00 e.row.4: 4 notes in a row, notes, 15 answers; 0 such as  … -
-0.00 e.turn.1: Chords, first inversion, notes, 15 answers; 1 such as notes chord::1 … notes chord::1
-0.00 e.turn.2: Chords, second inversion, notes, 15 answers; 2 such as notes chord:m7:2, notes chord:m7♭5:2 … notes chord:m7♭5:2
+0.00 e.kind.bass: Bass lines, notes, 15 answers; 14 such as notes bass:I*2-IV*2, notes bass:I-IV-I-V, notes bass:IV-I-V-vi … notes bass:I-V/3-vi-I/5-IV-I/3-ii-V
+0.00 e.kind.chord: Chords, notes, 15 answers; 64 such as notes chord::0, notes chord::1, notes chord:sus4:0 … rapid chord:13♯11:0
+0.00 e.kind.degree: Scale degrees, notes, 15 answers; 3 such as notes degree:major2, notes degree:minor11, notes degree:minor4 … notes degree:minor4
+0.00 e.kind.interval: Intervals, notes, 15 answers; 25 such as notes interval:u3, notes interval:t12, notes interval:u8 … rapid interval:t13
+0.00 e.kind.mode: Scales and modes, notes, 15 answers; 6 such as notes mode:minor, notes mode:minorPentatonic, notes mode:majorBlues … notes mode:altered
+0.00 e.note.0: C, notes, 15 answers; 10 such as notes 60, notes 48, rapid 60 … rapid 108
+0.00 e.note.1: C♯, notes, 15 answers; 8 such as notes 61, rapid 61, rapid 73 … rapid 97
+0.00 e.note.10: A♯, notes, 15 answers; 9 such as notes 58, rapid 70, rapid 58 … rapid 106
+0.00 e.note.11: B, notes, 15 answers; 8 such as rapid 71, rapid 59, rapid 83 … rapid 107
+0.00 e.note.2: D, notes, 15 answers; 7 such as rapid 62, rapid 74, rapid 50 … rapid 98
+0.00 e.note.3: D♯, notes, 15 answers; 7 such as rapid 63, rapid 51, rapid 75 … rapid 99
+0.00 e.note.4: E, notes, 15 answers; 7 such as rapid 64, rapid 52, rapid 76 … rapid 100
+0.00 e.note.5: F, notes, 15 answers; 8 such as notes 77, rapid 65, rapid 53 … rapid 101
+0.00 e.note.6: F♯, notes, 15 answers; 7 such as rapid 66, rapid 54, rapid 78 … rapid 102
+0.00 e.note.7: G, notes, 15 answers; 7 such as rapid 67, rapid 55, rapid 79 … rapid 103
+0.00 e.note.8: G♯, notes, 15 answers; 8 such as notes 80, rapid 68, rapid 56 … rapid 104
+0.00 e.note.9: A, notes, 15 answers; 8 such as rapid 69, rapid 57, rapid 81 … rapid 105
+0.00 e.row.2: 2 notes in a row, notes, 15 answers; 1 such as notes x2 … notes x2
+0.00 e.row.4: 4 notes in a row, notes, 15 answers; 1 such as notes x4 … notes x4
+0.00 e.turn.1: Chords, first inversion, notes, 15 answers; 8 such as notes chord::1, notes chord:maj7:1, rapid chord::1 … rapid chord:m(maj7):1
+0.00 e.turn.2: Chords, second inversion, notes, 15 answers; 10 such as notes chord:7:2, notes chord:maj7:2, rapid chord::2 … rapid chord:m(maj7):2
 0.00 e.up.1: Half step up, notes, 15 answers; 0 such as  … -
 0.00 e.up.13: More than an octave up, notes, 15 answers; 0 such as  … -
 0.00 e.up.2: Whole step up, notes, 15 answers; 0 such as  … -
 0.00 e.up.3: Minor third up, notes, 15 answers; 0 such as  … -
 0.00 e.up.4: Major third up, notes, 15 answers; 0 such as  … -
-0.00 e.up.5: Fourth up, notes, 15 answers; 0 such as  … -
+0.00 e.up.5: Perfect fourth up, notes, 15 answers; 0 such as  … -
 0.00 f: Sight reading, keys, 60 notes; 0 such as  … -
 0.00 f.c.m7: In music: Chords like Cm7, keys, 60 notes; 30 such as chords 7:m7, chords 9:m7, chords 0:m7 … chords 8:m7|11
 0.00 f.h.3/2: In music: 3/2, keys, 60 notes; 0 such as  … -
@@ -65,20 +65,20 @@
 0.00 h.ratio.none: ratio.none, rhythm, 60 notes; 0 such as  … -
 0.00 h.triplets: Triplets, rhythm, 60 notes; 4 such as rhythm triplets:1, rhythm triplets:2, rhythm triplets:5 … rhythm triplets:4
 0.00 i: Improvisation, solo, 60 notes; 0 such as  … -
-0.00 i.keys.few: Keys with up to 3 signs, solo, 60 notes; 696 such as harmony ii7*½-V7*½-Imaj7:guide:6, harmony ii7-V7-Imaj7*2:guide:8, harmony iiø7-V7♭9-i7*2:guide:19 … solo ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2:altered:23
-0.00 i.keys.many: Keys with 4 signs and more, solo, 60 notes; 798 such as harmony ii7*½-V7*½-Imaj7:guide:3, harmony ii7-V7-Imaj7*2:guide:2, harmony ii7-V7-Imaj7*2:guide:1 … solo ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2:altered:27
+0.00 i.keys.few: Keys with up to 3 signs, solo, 60 notes; 725 such as harmony ii7-V7-Imaj7*2:guide:6, harmony ii7-V7-Imaj7*2:guide:5, harmony ii7-V7-Imaj7*2:guide:8 … solo ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2:altered:23
+0.00 i.keys.many: Keys with 4 signs and more, solo, 60 notes; 800 such as harmony II7*2-ii7-V7-Imaj7*2:guide:3, harmony ii7-V7-Imaj7*2:guide:1, harmony ♭VI7-V7♭9-i7*2:guide:18 … solo ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2:altered:27
 0.00 i.shown.symbols: By the chord symbols, solo, 60 notes; 0 such as  … -
-0.00 i.way.fours: Trading fours, solo, 60 notes; 240 such as solo I*2-V*2:fours:8, solo i*2:fours:22, solo I*2:fours:12 … solo Imaj7*2-♯ivø7-VII7-IIImaj7*2:fours:1
-0.00 i.way.guide: Guide tones, solo, 60 notes; 328 such as harmony ii7*½-V7*½-Imaj7:guide:6, harmony ii7-V7-Imaj7*2:guide:8, harmony ii7*½-V7*½-Imaj7:guide:3 … solo ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2:guide:15
-0.00 i.way.motif: A motif, solo, 60 notes; 234 such as solo I*2:motif:8, solo I*2:motif:9, solo I*2:motif:4 … solo ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2:motif:17
+0.00 i.way.fours: Trading fours, solo, 60 notes; 216 such as solo I*2-V*2:fours:8, solo i*2:fours:22, solo I*2:fours:12 … solo Imaj7*2-♯ivø7-VII7-IIImaj7*2:fours:1
+0.00 i.way.guide: Guide tones, solo, 60 notes; 341 such as harmony ii7-V7-Imaj7*2:guide:6, harmony ii7-V7-Imaj7*2:guide:5, harmony ii7-V7-Imaj7*2:guide:8 … solo ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2:guide:15
+0.00 i.way.motif: A motif, solo, 60 notes; 235 such as solo I*2:motif:8, solo I*2:motif:9, solo I*2:motif:4 … solo ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2:motif:17
 0.00 i.way.none: way.none, solo, 60 notes; 0 such as  … -
-0.00 i.way.scale: Scale of each chord, solo, 60 notes; 234 such as solo I*2-IV*2:scale:6, solo I*2-IV*2:scale:9, solo I*2-IV*2:scale:5 … solo Imaj7*2-♯ivø7-VII7-IIImaj7*2:scale:13
-0.00 i.way.tones: Chord tones, solo, 60 notes; 239 such as solo I*2-V*2:tones:7, solo I*2-V*2:tones:6, solo I*2-IV*2:tones:5 … solo Imaj7*2-♯ivø7-VII7-IIImaj7*2:tones:13
+0.00 i.way.scale: Scale of each chord, solo, 60 notes; 263 such as solo I*2-IV*2:scale:6, solo I*2-IV*2:scale:9, solo I*2-IV*2:scale:5 … solo Imaj7*2-♯ivø7-VII7-IIImaj7*2:scale:13
+0.00 i.way.tones: Chord tones, solo, 60 notes; 262 such as solo I*2-V*2:tones:7, solo I*2-V*2:tones:6, solo I*2-IV*2:tones:5 … solo Imaj7*2-♯ivø7-VII7-IIImaj7*2:tones:14
 0.00 l: Lead sheets, leads, 60 notes; 0 such as  … -
 0.00 l.hand.0: Right hand, leads, 60 notes; 0 such as  … -
 0.00 l.hand.1: Left hand, leads, 60 notes; 0 such as  … -
-0.00 l.keys.few: Keys with up to 3 signs, leads, 60 notes; 0 such as  … -
-0.00 l.keys.many: Keys with 4 signs and more, leads, 60 notes; 0 such as  … -
+0.00 l.keys.few: Keys with up to 3 signs, leads, 60 notes; 6 such as rhythm eighths:1, rhythm eighths:2, rhythm swing:1 … rhythm bossa:2
+0.00 l.keys.many: Keys with 4 signs and more, leads, 60 notes; 6 such as rhythm eighths:5, rhythm eighths:4, rhythm swing:5 … rhythm bossa:4
 0.00 l.shown.notes: With the notes, leads, 60 notes; 0 such as  … -
 0.00 l.shown.symbols: By the chord symbols, leads, 60 notes; 0 such as  … -
 0.00 l.way.none: way.none, leads, 60 notes; 0 such as  … -
@@ -94,34 +94,32 @@
 0.00 m.hand.1: Left hand, transposing, 60 notes; 0 such as  … -
 0.00 m.keys.few: Keys with up to 3 signs, transposing, 60 notes; 0 such as  … -
 0.00 m.keys.many: Keys with 4 signs and more, transposing, 60 notes; 0 such as  … -
-0.00 m.kind.five: Five fingers, transposing, 60 notes; 4 such as transposing five:1, transposing five:2, transposing five:3 … transposing five:4
+0.00 m.kind.five: Five fingers, transposing, 60 notes; 10 such as fingers five:1, fingers five:2, fingers five:3 … transposing five:4
 0.00 m.kind.hymns: A hymn, transposing, 60 notes; 4 such as transposing hymns:20, transposing hymns:21, transposing hymns:22 … transposing hymns:23
 0.00 p: Progressions, harmony, 60 notes; 0 such as  … -
 0.00 p.hand.0: Right hand, harmony, 60 notes; 0 such as  … -
 0.00 p.hand.1: Left hand, harmony, 60 notes; 0 such as  … -
-0.00 p.keys.few: Keys with up to 3 signs, harmony, 60 notes; 797 such as harmony I*2:root:8, harmony I*2-V*2:root:8, harmony ii7-V7-Imaj7*2:root:5 … solo ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2:guide:24
-0.00 p.keys.many: Keys with 4 signs and more, harmony, 60 notes; 1007 such as harmony ii7*½-V7*½-Imaj7:root:3, harmony I*2:position:11, harmony ii7-V7-Imaj7*2:close:3 … solo ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2:guide:15
+0.00 p.keys.few: Keys with up to 3 signs, harmony, 60 notes; 992 such as harmony I*2:root:8, harmony I*2-V*2:root:8, harmony ii7-V7-Imaj7*2:root:5 … solo ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2:guide:24
+0.00 p.keys.many: Keys with 4 signs and more, harmony, 60 notes; 1099 such as harmony ii7*½-V7*½-Imaj7:root:3, harmony I*2:position:11, harmony I*2-IV*2:left:11 … solo ii7-V7-Imaj7-iv7-♭VII7-♭IIImaj7*2:guide:15
 0.00 p.shown.notes: With the notes, harmony, 60 notes; 0 such as  … -
 0.00 p.shown.numerals: By the numerals, harmony, 60 notes; 0 such as  … -
 0.00 p.shown.symbols: By the chord symbols, harmony, 60 notes; 0 such as  … -
 0.00 p.voicing.close: Root and close chord, harmony, 60 notes; 237 such as harmony ii7-V7-Imaj7*2:close:6, harmony I*2-V*2:close:8, harmony I*2-V*2:close:7 … harmony I-IV-I-III7-vi*2:close:0
 0.00 p.voicing.none: voicing.none, harmony, 60 notes; 0 such as  … -
-0.00 p.voicing.rootless: Rootless, left hand, harmony, 60 notes; 95 such as harmony ii7-V7-Imaj7*2:rootless:3, harmony ii7*½-V7*½-Imaj7:rootless:5, harmony iii7-VI7-ii7-V7:rootless:7 … harmony Imaj7*2-♯ivø7-VII7-IIImaj7*2:rootless:0
+0.00 p.voicing.rootless: Rootless, left hand, harmony, 60 notes; 113 such as harmony ii7-V7-Imaj7*2:rootless:4, harmony iiø7-V7♭9-i7*2:rootless:22, harmony ii7*½-V7*½-Imaj7:rootless:8 … harmony Imaj7*2-i7-IV7-♭VIImaj7*2:rootless:0
 0.00 r: Sight reading, keys, 60 notes; 0 such as  … -
 0.00 r.accidentals: Accidentals, keys, 60 notes; 0 such as  … -
 0.00 r.flats.1: 1 to 3 flats, keys, 60 notes; 49 such as chords 5:6, chords 7:5, chords 1:6 … technique 6:brokenOctaves:6
 0.00 r.leap: Leaps of a sixth and more, keys, 60 notes; 0 such as  … -
-0.00 r.ledger.0.down: Right hand below the staff, keys, 60 notes; 0 such as  … -
-0.00 r.ledger.1.up: Left hand above the staff, keys, 60 notes; 0 such as  … -
+0.00 r.ledger.0.down: Right hand on ledger lines below, keys, 60 notes; 0 such as  … -
+0.00 r.ledger.1.up: Left hand on ledger lines above, keys, 60 notes; 0 such as  … -
 0.00 r.left: Left hand, keys, 60 notes; 0 such as  … -
 0.00 r.none: none, keys, 60 notes; 0 such as  … -
-0.00 r.offbeat: Entries off the beat, keys, 60 notes; 0 such as  … -
 0.00 r.right: Right hand, keys, 60 notes; 0 such as  … -
 0.00 r.score: Three and four staves, keys, 60 notes; 0 such as  … -
 0.00 r.sharps.1: 1 to 3 sharps, keys, 60 notes; 47 such as chords 0:9, chords 3:9, chords 1:9 … technique 9:brokenOctaves:8
 0.00 r.sharps.4: 4 to 7 sharps, keys, 60 notes; 61 such as chords 10:13, chords 0:13, chords 5:13 … technique 6:octaves:14
 0.00 r.signs.0: Keys without signs, keys, 60 notes; 14 such as chords 4:7, chords 6:7, keys 2:7 … technique 7:brokenOctaves:7
-0.00 r.syncopes: Syncopation, keys, 60 notes; 0 such as  … -
 0.00 t: Scales and exercises, technique, 60 notes; 0 such as  … -
 0.00 t.even: Evenness, technique, 60 notes; 0 such as  … -
 0.00 t.form.none: form.none, technique, 60 notes; 0 such as  … -
@@ -141,15 +139,15 @@
 0.00 y.figures.6: Figured bass 6, theory, 15 answers; 0 such as  … -
 0.00 y.keys.few: Keys with up to 3 signs, theory, 15 answers; 0 such as  … -
 0.00 y.keys.many: Keys with 4 signs and more, theory, 15 answers; 0 such as  … -
-0.00 y.kind.above: Intervals above and below a note, theory, 15 answers; 3 such as theory above:u12, theory above:u6, theory above:ud7 … theory above:ud7
-0.00 y.kind.cadence: Cadences, theory, 15 answers; 31 such as technique cadence:alberti:5, technique cadence:waltz:9, technique cadence:spread:7 … theory cadence:major:deceptive
+0.00 y.kind.above: Intervals above and below a note, theory, 15 answers; 8 such as theory above:d4, theory above:u7, theory above:u9 … theory above:dA6
+0.00 y.kind.cadence: Cadences, theory, 15 answers; 31 such as technique cadence:alberti:5, technique cadence:waltz:9, technique cadence:spread:7 … theory cadence:minor:plagal
 0.00 y.kind.figures: Figured bass, theory, 15 answers; 2 such as theory figures:7, theory figures:4/3 … theory figures:4/3
-0.00 y.kind.numeral: Roman numerals, theory, 15 answers; 36 such as theory numeral:major:ii, theory numeral:major:V6, theory numeral:major:V4/2 … theory numeral:major:vii°/IV
-0.00 y.kind.scale: Scales and modes, theory, 15 answers; 7 such as theory scale:dorian, theory scale:minorSixthDiminished, theory scale:majorPentatonic … theory scale:augmentedScale
-0.00 y.kind.tones: Guide tones, relatives, substitutes, theory, 15 answers; 3 such as theory tones:7, theory tones:dim7, theory tones:relative:minor … theory tones:relative:minor
+0.00 y.kind.numeral: Roman numerals, theory, 15 answers; 32 such as theory numeral:major:V, theory numeral:major:vi, theory numeral:major:V7/ii … theory numeral:minor:vii°/V
+0.00 y.kind.scale: Scales and modes, theory, 15 answers; 9 such as theory scale:sixthDiminished, theory scale:bebop, theory scale:lydian … theory scale:augmentedScale
+0.00 y.kind.tones: Guide tones, relatives, substitutes, theory, 15 answers; 3 such as theory tones:tritone, theory tones:relative:major, theory tones:m7♭5 … theory tones:m7♭5
 0.00 y.numeral.major:V7: V7 in major, theory, 15 answers; 0 such as  … -
-0.00 y.scale.dorian: Dorian scale, theory, 15 answers; 1 such as theory scale:dorian … theory scale:dorian
-0.00 y.tones.7: Third and seventh of 7, theory, 15 answers; 1 such as theory tones:7 … theory tones:7
+0.00 y.scale.dorian: Dorian scale, theory, 15 answers; 0 such as  … -
+0.00 y.tones.7: Third and seventh of 7, theory, 15 answers; 0 such as  … -
 0.00 shell:2: l.way.shell l.keys.few
 0.00 walking:-5: l.way.walking l.keys.many
 0.00 block:0: l.keys.few

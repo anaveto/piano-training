@@ -50,7 +50,7 @@
 0.00 a line near an area: 2 staffs, 1 bar, goes on in 4/4 => [4/4, 0 sharps] R A4~/2 A4/2 ; L D3/1
 0.00 a line farther from it: 2 staffs, 1 bar, goes on in 4/4 => [4/4, 0 sharps] R A4~/2 A4/2 ; L D3/1
 0.00 three points: 2 staffs, 1 bar, goes on in 4/4 => [4/4, 0 sharps] R A4/2 A4/2 ; L D3/1
-0.00 higher than wide: 2 staffs, 1 bar, goes on in 4/4 => [4/4, 0 sharps] R A4/2 A4/2 ; L D3/1
+0.00 higher than wide: 2 staffs, 1 bar, goes on in 4/4, doubts: a curve without its notes in bar 1 => [4/4, 0 sharps] R A4/2 A4/2 ; L D3/1
 0.00 a curve above, stems (true, true): 2 staffs, 1 bar, goes on in 4/4 => [4/4, 0 sharps] R B4~/2 B4/2 ; L D3/1
 0.00 a curve above, stems (false, false): 2 staffs, 1 bar, goes on in 4/4 => [4/4, 0 sharps] R B4~/2 B4/2 ; L D3/1
 0.00 a curve above, stems (true, false): 2 staffs, 1 bar, goes on in 4/4 => [4/4, 0 sharps] R B4~/2 B4/2 ; L D3/1

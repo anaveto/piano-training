@@ -1,0 +1,29 @@
+0.00 “take”
+    no guide
+0.00 “none”
+    no guide
+0.00 about it
+    Performing | #1= Playing a piece once, from beginning to end, as before listeners.
+    What it is good for: #2= The first time decides: on a stage you can try the piano with a few notes at most. You learn to begin cold and to go on after a slip.
+    The cold start: #3= The piece that you are working on, first thing in the day. The first key begins it; there is no second one that day. The piece can be changed before that.
+    While you play: #4= No beat, no colours, no pause: the pedals only sound. If you do not know where to go on, tap the page: it names the next place.
+    What is said afterwards: #5= First whether you reached the end. Then where you stopped, and whether you went on, left something out or went back. Then how many of the notes came, and whether the tempo held. A slower tempo does not count against you here.
+    A stop: #6= Longer than 2 seconds more than the music asks for; at a fermata, a rest or the end of a section 5 seconds.
+    The steps: #7= A short piece once; your own piece cold; going on when the page goes dark; beginning anywhere; by heart; several pieces in a row; with listeners; a recital.
+    words Beat
+0.00 about it, everything by hand: Performing | #1 ¦ What it is good for: #2 ¦ The cold start: #3 ¦ While you play: #4 ¦ What is said afterwards: #5 ¦ A stop: #6 ¦ The steps: #7 ¦ words Beat
+0.00 about it, each once: Performing | #1 ¦ What it is good for: #2 ¦ The cold start: #3 ¦ While you play: #4 ¦ What is said afterwards: #5 ¦ A stop: #6 ¦ The steps: #7 ¦ words Beat
+0.00 about it, bars are scored: Performing | #1 ¦ What it is good for: #2 ¦ The cold start: #3 ¦ While you play: #4 ¦ What is said afterwards: #5 ¦ A stop: #6 ¦ The steps: #7 ¦ words Beat
+0.00 about it, the octave counts: Performing | #1 ¦ What it is good for: #2 ¦ The cold start: #3 ¦ While you play: #4 ¦ What is said afterwards: #5 ¦ A stop: #6 ¦ The steps: #7 ¦ words Beat
+0.00 about it, no bass is played: Performing | #1 ¦ What it is good for: #2 ¦ The cold start: #3 ¦ While you play: #4 ¦ What is said afterwards: #5 ¦ A stop: #6 ¦ The steps: #7 ¦ words Beat
+0.00 about it, numbers: Performing | #1 ¦ What it is good for: #2 ¦ The cold start: #3 ¦ While you play: #4 ¦ What is said afterwards: #5 ¦ A stop: #6 ¦ The steps: #7 ¦ words Beat
+0.00 about it, a beat: Performing | #1 ¦ What it is good for: #2 ¦ The cold start: #3 ¦ While you play: #4 ¦ What is said afterwards: #5 ¦ A stop: #6 ¦ The steps: #7 ¦ words Beat
+0.00 about it, no beat: Performing | #1 ¦ What it is good for: #2 ¦ The cold start: #3 ¦ While you play: #4 ¦ What is said afterwards: #5 ¦ A stop: #6 ¦ The steps: #7 ¦ words Beat
+0.00 about it, an echo: Performing | #1 ¦ What it is good for: #2 ¦ The cold start: #3 ¦ While you play: #4 ¦ What is said afterwards: #5 ¦ A stop: #6 ¦ The steps: #7 ¦ words Beat
+0.00 about it, the page is empty: Performing | #1 ¦ What it is good for: #2 ¦ The cold start: #3 ¦ While you play: #4 ¦ What is said afterwards: #5 ¦ A stop: #6 ¦ The steps: #7 ¦ words Beat
+0.00 about it, one key a day: Performing | #1 ¦ What it is good for: #2 ¦ The cold start: #3 ¦ While you play: #4 ¦ What is said afterwards: #5 ¦ A stop: #6 ¦ The steps: #7 ¦ words Beat
+0.00 about it, the tune is played by the player: Performing | #1 ¦ What it is good for: #2 ¦ The cold start: #3 ¦ While you play: #4 ¦ What is said afterwards: #5 ¦ A stop: #6 ¦ The steps: #7 ¦ words Beat
+0.00 about it, a line alone: Performing | #1 ¦ What it is good for: #2 ¦ The cold start: #3 ¦ While you play: #4 ¦ What is said afterwards: #5 ¦ A stop: #6 ¦ The steps: #7 ¦ words Beat
+0.00 about it, only the copy: Performing | #1 ¦ What it is good for: #2 ¦ The cold start: #3 ¦ While you play: #4 ¦ What is said afterwards: #5 ¦ A stop: #6 ¦ The steps: #7 ¦ words Beat
+0.00 about it, other bars: Performing | #1 ¦ What it is good for: #2 ¦ The cold start: #3 ¦ While you play: #4 ¦ What is said afterwards: #5 ¦ A stop: #6 ¦ The steps: #7 ¦ words Beat
+0.00 about it, another rule: Performing | #1 ¦ What it is good for: #2 ¦ The cold start: #3 ¦ While you play: #4 ¦ What is said afterwards: #5 ¦ A stop: #6 ¦ The steps: #7 ¦ words Beat
