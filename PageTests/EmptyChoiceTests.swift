@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// A training whose choice holds nothing, before Automatic practice.
-@MainActor @Suite(.serialized) struct EmptyChoiceTests {
+@MainActor @Suite(.serialized, .shown) struct EmptyChoiceTests {
     init() { Drawn.step("silent") }
 
     /// Major scales in no major key are nothing: the first page says that the training is left out. With another one beside it practice goes through that alone, and by itself there is none.

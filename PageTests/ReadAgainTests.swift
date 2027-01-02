@@ -4,7 +4,7 @@ import Testing
 @testable import PianoTraining
 
 /// A piece from a photo that a later version of the app reads better: what its page says, and what the user does about it. Whose bar it is, is in RuleTests/KeptReadingTests.swift.
-@MainActor @Suite(.serialized) struct ReadAgainTests {
+@MainActor @Suite(.serialized, .shown) struct ReadAgainTests {
     init() { Made.begin() }
 
     /// Bar 5 is the user's. The newer version reads bars 3, 5 and 7 otherwise: one note a step lower.

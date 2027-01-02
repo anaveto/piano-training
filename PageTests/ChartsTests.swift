@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// The charts of Free play: each comes and goes with its button, goes with what is played, and leaves the notes their room.
-@MainActor @Suite(.serialized) struct ChartsTests {
+@MainActor @Suite(.serialized, .shown) struct ChartsTests {
     init() {
         Drawn.step("silent")
         UserDefaults.standard.removeObject(forKey: "freePlayCharts")

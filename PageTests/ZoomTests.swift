@@ -6,7 +6,7 @@ import Testing
 private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).insetBy(dx: -4, dy: -4) } }
 
 /// Two fingers make a page of notes larger while it is changed: what lies between them stays there, each note is reached, and all other gestures stay as they are.
-@MainActor @Suite(.serialized) struct ZoomTests {
+@MainActor @Suite(.serialized, .shown) struct ZoomTests {
     typealias Spot = Engraving.Spot
     /// Chords with notes beside each other, and two hands that nearly touch.
     nonisolated static let chords = Sheet("C5:4 C5+D5+E5+G5:4 A4+C5+E5+G5+B5:2 | C4+E4:2 D4:2", "C3:4 C3+E3+G3+C4:4 G2+B2+D3+F3+G3:2 | A3+C4:2 B3:2")

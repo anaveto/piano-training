@@ -4,7 +4,7 @@ import WebKit
 @testable import PianoTraining
 
 /// The page of Piano Marvel. A page made up here stands in the place of the site, with the marks of its player (read in its public scripts, 1 January 2027), and writes down what reaches it.
-@MainActor @Suite(.serialized) struct MarvelTests {
+@MainActor @Suite(.serialized, .shown) struct MarvelTests {
     private let long = 40.0
     nonisolated private static let head = #"""
     <!doctype html><html><head><meta name="viewport" content="width=device-width"><style>

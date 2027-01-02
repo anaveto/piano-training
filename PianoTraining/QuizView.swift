@@ -13,7 +13,7 @@ struct QuizView: View {
 
     var body: some View {
         TrainingView(title: trainer.course.subject.title, trainer: trainer, settings: $settings, isCovered: chooses,
-                     isEmpty: settings.lacksQuestions(trainer.course.subject), share: trainer.course.subject == .theory ? 0.2 : 0.29) {
+                     isEmpty: settings.lacksQuestions(trainer.course.subject), share: trainer.course.subject == .theory ? 0.2 : 0.29, hasPassage: trainer.question?.example != nil) {
             AskedView(trainer: trainer, settings: settings)
         } controls: {
             QuizSettings(settings: $settings, course: trainer.course, chooses: $chooses)
@@ -278,15 +278,20 @@ struct PhrasesView: View {
     }
 }
 
-/// A passage and what is below it: in a small window the passage keeps the height in which it can be read, and what is below gives way as far as it can.
+/// A passage and what is below it: in a small window the passage keeps the height in which it can be read, and what is below gives way as far as it can. Asked how high it is, it says so for the width in which it can be read.
 private struct PassageLayout: Layout {
     /// As wide as this the notes are large enough, where the window has the room.
     static let least = 640.0, space = 14.0
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize { proposal.replacingUnspecifiedDimensions(by: CGSize(width: Self.least, height: 300)) }
+    private func height(_ view: LayoutSubview, _ width: Double, _ height: CGFloat?) -> Double { view.sizeThatFits(ProposedViewSize(width: width, height: height)).height }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? Self.least
+        return CGSize(width: width, height: proposal.height ?? height(subviews[0], min(width, Self.least), nil) + Self.space + height(subviews[1], width, nil))
+    }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        func height(_ index: Int, _ width: Double, _ height: CGFloat?) -> Double { subviews[index].sizeThatFits(ProposedViewSize(width: width, height: height)).height }
+        func height(_ index: Int, _ width: Double, _ height: CGFloat?) -> Double { self.height(subviews[index], width, height) }
         let passage = height(0, min(bounds.width, Self.least), nil), usual = height(1, bounds.width, nil), least = height(1, bounds.width, 0)
         let below = max(least, min(usual, bounds.height - Self.space - passage)), above = max(0, bounds.height - Self.space - below)
         subviews[0].place(at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: above))
@@ -294,7 +299,7 @@ private struct PassageLayout: Layout {
     }
 }
 
-/// A passage of a real piece, with the notes that are asked for in colour. What it is from stands there with the answer.
+/// A passage of a real piece, with the notes that are asked for in colour. What it is from stands there with the answer. Lines that find no room in the size in which they can be read scroll.
 struct ExampleView: View {
     let example: Example
     let isOpen: Bool
@@ -304,16 +309,24 @@ struct ExampleView: View {
     var body: some View {
         VStack(spacing: 8) {
             if let plate {
-                // All lines have the same size, however high each one is.
-                VStack(spacing: 0) {
-                    ForEach(plate.engraving.lines.indices, id: \.self) { SheetLine(plate: plate, number: $0, chosen: example.coloured(isOpen), hidden: example.covered(isOpen)) }
+                ViewThatFits(in: .vertical) {
+                    lines(plate)
+                    lines(plate).frame(maxWidth: PassageLayout.least)
+                    ScrollView { lines(plate).frame(maxWidth: PassageLayout.least).frame(maxWidth: .infinity) }.scrollIndicatorsFlash(onAppear: true)
                 }
-                .aspectRatio(SheetLine.width / Double(plate.engraving.piece.lines.reduce(0) { $0 + $1.height }), contentMode: .fit)
             }
             Text(example.words(isOpen)).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onChange(of: "\(example.id) \(example.key.rawValue) \(example.marked?.lowerBound ?? 0) \(isOpen)", initial: true) { plate = (isOpen ? example.open ?? example.piece : example.piece).map { Plate($0, without: example.covered(isOpen)) } }
+    }
+
+    /// All lines have the same size, however high each one is.
+    private func lines(_ plate: Plate) -> some View {
+        VStack(spacing: 0) {
+            ForEach(plate.engraving.lines.indices, id: \.self) { SheetLine(plate: plate, number: $0, chosen: example.coloured(isOpen), hidden: example.covered(isOpen)) }
+        }
+        .aspectRatio(SheetLine.width / Double(plate.engraving.piece.lines.reduce(0) { $0 + $1.height }), contentMode: .fit)
     }
 }
 

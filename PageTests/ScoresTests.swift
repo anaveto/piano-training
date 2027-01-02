@@ -5,7 +5,7 @@ import WebKit
 @testable import PianoTraining
 
 /// The scores of a piece: the ways to one, what came in, and its pages. The pages, notes and answers of the web are made here.
-@MainActor @Suite(.serialized, .enabled(if: PieceList.isThere)) struct ScoresTests {
+@MainActor @Suite(.serialized, .shown, .enabled(if: PieceList.isThere)) struct ScoresTests {
     private let piece = ScorePiece(id: "scan", title: "Rondo in C major", composer: "Beethoven, Ludwig van")
     private let list = PieceList(Made.packed(["composers": [["name": "Beethoven", "given": "Ludwig van"]], "works": [["id": "scan", "c": 0, "t": "Rondo in C major", "n": "Op. 51 No. 1", "play": 6]], "titles": []]))
 
@@ -187,7 +187,7 @@ import WebKit
 @MainActor @Observable private final class Shows { var scores = false; var practises = false }
 
 /// What lies over the page of a piece is as high as the page, held across too: also where a field of it was written in before.
-@MainActor @Suite(.serialized) struct SheetsTests {
+@MainActor @Suite(.serialized, .shown) struct SheetsTests {
     enum Kind: CaseIterable { case web, pages, print, scores, practise }
 
     @Test(arguments: Kind.allCases, [false, true]) func high(_ kind: Kind, _ wasTyping: Bool) async throws {

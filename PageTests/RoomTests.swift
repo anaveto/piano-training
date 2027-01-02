@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// The question of a training that asks, with the rows of errors and the settings around it.
-@MainActor @Suite(.serialized) struct RoomTests {
+@MainActor @Suite(.serialized, .shown) struct RoomTests {
     /// Windows from a third of an iPad to a whole one, upright, low and across, with the smallest and the largest text.
     nonisolated static let rooms: [(CGSize, DynamicTypeSize)] = [Drawn.upright, Drawn.across, CGSize(width: 800, height: 820), CGSize(width: 585, height: 820), CGSize(width: 400, height: 1180)].flatMap { size in
         [DynamicTypeSize.xSmall, .large, .xxxLarge, .accessibility5].map { (size, $0) }

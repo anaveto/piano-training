@@ -49,7 +49,7 @@ extension Visit {
 }
 
 /// What is asked by ear, and on a passage of real music: each kind as it stands open, after a wrong answer, and once it is found. The keys are given as a keyboard sends them.
-@MainActor @Suite(.serialized) struct AskedTests {
+@MainActor @Suite(.serialized, .shown) struct AskedTests {
     /// The whole tunes with what is chosen of them.
     private struct Chosen: View {
         @State private var own = Quiz(.shift)

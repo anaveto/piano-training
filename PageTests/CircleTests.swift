@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// The circle of fifths on the page of Theory: blank while something is asked, with the names afterwards, on the keys and under the finger.
-@MainActor @Suite(.serialized) struct CircleTests {
+@MainActor @Suite(.serialized, .shown) struct CircleTests {
     init() { Drawn.step("silent") }
 
     /// Windows from a narrow one to a whole iPad.

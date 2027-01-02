@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// What the app says without being asked, over the pages, and the pedals and keys that take it away, start and pause. When a message comes stands in tools/check-verdict.swift.
-@MainActor @Suite(.serialized) struct MessageTests {
+@MainActor @Suite(.serialized, .shown) struct MessageTests {
     private let text = "1 min of practice: time for a short break"
 
     init() {
@@ -135,7 +135,7 @@ import Testing
             let sign = try #require(app.all.first { $0.label!.hasPrefix("Press ") && $0.label!.contains(" to start. ") }, "\(said): no sign"), picture = app.drawn.picture, scale = picture.scale
             Attachment.record([UInt8](picture.pngData()!), named: "sign \(said).png")
             let place = CGRect(x: sign.frame.minX * scale, y: sign.frame.minY * scale, width: sign.frame.width * scale, height: sign.frame.height * scale)
-            let read = try UIImage(cgImage: try #require(picture.cgImage?.cropping(to: place))).words()
+            let read = try await UIImage(cgImage: try #require(picture.cgImage?.cropping(to: place))).words()
             let missing = sign.label!.components(separatedBy: CharacterSet.letters.inverted).filter { $0.count > 2 && !read.contains($0.lowercased()) }
             #expect(missing.isEmpty && !read.contains("…"), "\(said): not read \(missing), in \(read)")
             #expect(app.drawn.window.bounds.contains(sign.frame), "\(said): \(sign.frame) goes over the edge")

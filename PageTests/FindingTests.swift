@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// Finding mistakes: a passage sounds twice or once, and it is said which one is wrong, where, and what it is. The app's log has the answer; the page has it once it is given.
-@MainActor @Suite(.serialized) struct FindingTests {
+@MainActor @Suite(.serialized, .shown) struct FindingTests {
     nonisolated static let steps = Finding.Step.allCases.filter { $0 != .own }, across: [Finding.Step] = [.hands, .hard, .alone, .heart]
 
     init() { for step in ["leave", "silent"] { Drawn.step(step) } }

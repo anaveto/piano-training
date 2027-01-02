@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// How the page tests wait: on a full Mac they fail only for what the app does.
-@MainActor @Suite(.serialized) struct VisitTests {
+@MainActor @Suite(.serialized, .shown) struct VisitTests {
     /// The look at the page takes longer than the limit; what the app did meanwhile is still seen.
     @Test func aSlowLook() async throws {
         let app = try await Visit(on: Text("A page"))

@@ -4,7 +4,7 @@ import Testing
 
 /// Pianists and the player side by side: before anything was played, while it is played, and what stands there once it is compared. The pianists and their playing are made up here; none has a video, so nothing is loaded.
 /// Which places differ is in tools/check-alike.swift.
-@MainActor @Suite(.serialized) struct BesideTests {
+@MainActor @Suite(.serialized, .shown) struct BesideTests {
     private let first = "Ada Example", second = "Ben Example", sheet = Made.sheet(16)
     private let begin = "Play the piece or a passage in your own way first, before you hear anybody."
 

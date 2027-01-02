@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// Bars of a piece are chosen by a finger (BarChoice.swift): the same way in the whole app, here on the page of a piece.
-@MainActor @Suite(.serialized) struct BarsTests {
+@MainActor @Suite(.serialized, .shown) struct BarsTests {
     /// The page of a piece of 60 bars, open.
     @MainActor private struct Page {
         let app: Visit

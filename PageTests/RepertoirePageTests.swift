@@ -4,7 +4,7 @@ import Testing
 @testable import PianoTraining
 
 /// The page of the repertoire and the page of a piece of it, with a small list made here; its levels are made up.
-@MainActor @Suite(.serialized, .enabled(if: PieceList.isThere)) struct RepertoirePageTests {
+@MainActor @Suite(.serialized, .shown, .enabled(if: PieceList.isThere)) struct RepertoirePageTests {
     /// Five composers with pieces for each area, a sonata with its movements, one that only scans hold, and a title without a level.
     private func list() -> PieceList {
         let many = (0..<5).flatMap { c in (1...4).map { level in

@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// What is chosen to read, and the exercises on lines whose caption, symbols or grey notes say how they are played: changing metres, tempo changes, lead sheets, songs for progressions, and music of which notes may be left out.
-@MainActor @Suite(.serialized) struct LinesTests {
+@MainActor @Suite(.serialized, .shown) struct LinesTests {
     init() { Drawn.step("silent") }
 
     /// Lead sheets by itself, with a progress of its own.

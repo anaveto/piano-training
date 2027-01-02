@@ -10,6 +10,21 @@ private struct Acts: ViewModifier {
     }
 }
 
+extension Trait where Self == IssueHandlingTrait {
+    /// What stands on the page when something is not as expected: its picture and its words. `Visit.wait` tells them itself.
+    static var shown: Self {
+        .compactMapIssues { issue in
+            guard Thread.isMainThread, !issue.comments.contains(where: { $0.rawValue.hasPrefix("not within ") }) else { return issue }
+            MainActor.assumeIsolated {
+                guard let page = Visit.now, !page.drawn.window.isHidden else { return }
+                if let picture = page.drawn.picture.pngData() { Attachment.record([UInt8](picture), named: "not as expected.png") }
+                Attachment.record(page.everything.map { "\($0.label!) | \($0.value ?? "") | \($0.frame)\($0.isVisible ? "" : " out of sight")" }.joined(separator: "\n"), named: "not as expected.txt")
+            }
+            return issue
+        }
+    }
+}
+
 /// The app from its first page on, used with a finger in its own process: every touch is a real one that has to reach what lies there, and nothing waits longer
 /// than the app does. The iPad is held upright: on a page turned across no touch arrives, `PagesTests` looks at those. The touches are those of https://github.com/lyft/Hammer.
 @MainActor final class Visit {
@@ -18,6 +33,8 @@ private struct Acts: ViewModifier {
     var keepsKeys = false
     /// The page of a case that failed before its end would go on hearing the keys.
     private static var last: Drawn?
+    /// The one whose page stands, for what a failure shows.
+    fileprivate static weak var now: Visit?
 
     /// `settings`: those that differ from the first ones. `kept`: everything is as the visit before left it. `size`: of a window beside another app; one across can be read, not touched, an upright one may be low. `type`: how large the text is.
     init(_ settings: String = "{}", _ size: CGSize = Drawn.upright, kept: Bool = false, type: DynamicTypeSize = .large, statistics: Statistics? = nil, reads: Bool = true) async throws {
@@ -39,6 +56,7 @@ private struct Acts: ViewModifier {
         Self.last = drawn
         drawn.window.makeKey()
         hand = try await EventGenerator(window: drawn.window)
+        Self.now = self
         try await see("Automatic practice")
         try await drawn.settle()
         try await wait(10, "no keyboard is connected") { Drawn.midi.connected != nil }
@@ -58,6 +76,7 @@ private struct Acts: ViewModifier {
         drawn = Drawn(page.environment(\.scenePhase, .active), size, kept: kept)
         drawn.window.makeKey()
         hand = try await EventGenerator(window: drawn.window)
+        Self.now = self
         try await drawn.settle()
     }
 

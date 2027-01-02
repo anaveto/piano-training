@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// Sight reading with whole pieces as it stands on the iPad: the two settings on its page, and the music in every size of window. What comes, and how it is judged, stands in RuleTests/WholePiecesTests.swift.
-@MainActor @Suite(.serialized, .enabled(if: Library.hasWholes, "this copy of the app has no whole pieces")) struct WholePiecesPageTests {
+@MainActor @Suite(.serialized, .shown, .enabled(if: Library.hasWholes, "this copy of the app has no whole pieces")) struct WholePiecesPageTests {
     nonisolated static let sizes = [Drawn.upright, Drawn.across, CGSize(width: 744, height: 1133), CGSize(width: 1133, height: 744), CGSize(width: 1024, height: 1366), CGSize(width: 585, height: 820), CGSize(width: 400, height: 1180)]
 
     init() { Drawn.step("silent") }

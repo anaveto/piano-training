@@ -6,20 +6,20 @@ struct Walls<Exercises: View>: OpenPage {
     /// `between`: one page has let go of the keys before the next one takes them.
     private enum Showing { case opening, wall(Stop), between(Stop?), exercises }
 
-    private let player: Player, statistics: Statistics, course: Course, settings: Settings, practice: Practice?, subject: Subject, waiting: Bool, item: String?, pick: UUID?
+    private let player: Player, statistics: Statistics, course: Course, settings: Settings, practice: Practice?, subject: Subject, waiting: Bool, item: String?, pick: UUID?, anyway: Bool
     private let exercises: (Bool, @escaping StopButton.Ask) -> Exercises
     @State private var showing = Showing.opening
     /// Whether the page waits for the pedal: only the first one.
     @State private var waits: Bool
 
-    /// `item`: the passage of Fingering that was chosen by hand, with the tap that chose it.
-    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, item: String? = nil, pick: UUID? = nil, @ViewBuilder exercises: @escaping (_ waits: Bool, _ ask: @escaping StopButton.Ask) -> Exercises) {
+    /// `item`: the passage of Fingering that was chosen by hand, with the tap that chose it. `anyway`: the exercises come also where they had their turn today; it makes another page, as what `exercises` holds is not seen from here.
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, item: String? = nil, pick: UUID? = nil, anyway: Bool = false, @ViewBuilder exercises: @escaping (_ waits: Bool, _ ask: @escaping StopButton.Ask) -> Exercises) {
         (self.player, self.statistics, self.course, self.settings, self.practice, self.exercises) = (player, statistics, course, settings, practice, exercises)
-        (subject, self.waiting, self.item, self.pick) = (course.subject, waiting, item, pick)
+        (subject, self.waiting, self.item, self.pick, self.anyway) = (course.subject, waiting, item, pick, anyway)
         _waits = State(initialValue: waiting)
     }
 
-    nonisolated static func == (one: Self, other: Self) -> Bool { one.subject == other.subject && one.waiting == other.waiting && one.practice === other.practice && one.pick == other.pick && one.settings == other.settings }
+    nonisolated static func == (one: Self, other: Self) -> Bool { one.subject == other.subject && one.waiting == other.waiting && one.practice === other.practice && one.pick == other.pick && one.anyway == other.anyway && one.settings == other.settings }
 
     /// Its music is made only when the page opens.
     private func open() {

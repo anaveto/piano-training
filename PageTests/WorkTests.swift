@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// A training at work while the menu of the settings lies over it.
-@MainActor @Suite(.serialized) struct WorkTests {
+@MainActor @Suite(.serialized, .shown) struct WorkTests {
     /// Opens the menu, stays so many seconds, and closes it.
     private func menu(_ app: Visit, _ title: String? = nil, _ seconds: Double = 0, _ place: SourceLocation = #_sourceLocation) async throws {
         try await app.tap("Settings", .button, place)

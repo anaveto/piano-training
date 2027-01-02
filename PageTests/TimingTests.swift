@@ -5,7 +5,7 @@ import Testing
 
 /// "it should also always be possible to manually increase or decrease the tempo" – "you should always have a button to just do something in a free tempo instead of with the metronome": above the music of every
 /// training with a beat, always in the same place. What follows from a touch stands in RuleTests/ByHandTests.swift.
-@MainActor @Suite(.serialized) struct TimingTests {
+@MainActor @Suite(.serialized, .shown) struct TimingTests {
     nonisolated static let all: [Subject] = [.keys, .rhythm, .technique, .harmony, .leads, .transposing, .passages, .byEar, .notes, .solo] + (Others.isThere ? [.others] : [])
     /// Where a training has free tempo by itself at first, it is set to the metronome; by ear one is chosen that has a beat. Without "heard" the settings would be read as those of an old version, in which every kind is on.
     private static let own: [Subject: String] = [.harmony: #""harmony":{"isFree":false}"#, .byEar: #""autoByEar":false,"heard":{},"byEar":{"kinds":["melody"],"chosen":["melody:6"],"isFree":false}"#,

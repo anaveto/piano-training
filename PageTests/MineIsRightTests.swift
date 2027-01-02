@@ -4,7 +4,7 @@ import Testing
 
 /// The player's own verdict before the app's, on a page of notes, of a question, of a symbol and of improvisation: what stands there while it is asked, and the two side by side.
 /// Which mistakes count as found, and what counts at last, is in tools/check-verdict.swift, check-verdict-questions.swift and check-verdict-solo.swift.
-@MainActor @Suite(.serialized) struct MineIsRightTests {
+@MainActor @Suite(.serialized, .shown) struct MineIsRightTests {
     private let told = "You: (correct|incorrect)\\. The app: (correct|incorrect)\\..*"
 
     /// The training, what the player says there, how the test piano plays, and settings with which an exercise is short.

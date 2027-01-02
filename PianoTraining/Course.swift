@@ -302,9 +302,10 @@ final class Course {
         Speeds.shared.room = settings.room
         Returning.shared.share = settings.practiceBack
         // A page takes them over as it opens, and all trainings as the settings open and close: thousands of items are listed only where that makes others. Passages, and the chords that the player found, come in beside the settings.
-        let wanted = subject == .technique ? Pieces.shared.wanted : []
-        if subject == .passages || subject == .transposing || made.map({ $0.settings == settings && $0.wanted == wanted }) != true {
-            made = (settings, wanted)
+        let wanted = subject == .technique ? Pieces.shared.wanted : [], own = listed(settings)
+        if self.settings != settings { self.settings = settings }
+        if subject == .passages || subject == .transposing || made.map({ $0.settings == own && $0.wanted == wanted }) != true {
+            made = (own, wanted)
             list(settings, wanted: Set(wanted))
         }
         settleCheckUp()
@@ -315,8 +316,15 @@ final class Course {
     /// What the items were listed from: the settings, and of Technique the patterns that a passage asks for.
     @ObservationIgnored private var made: (settings: Settings, wanted: [String])?
 
+    /// As far as the items are made from them: a single area that is off goes from the list in Automatic practice alone, and from its own training. Each switch on the page "Areas" had all trainings listed anew.
+    private func listed(_ settings: Settings) -> Settings {
+        var own = settings
+        own.practiceWithoutAreas = off(settings)
+        return own
+    }
+    private func off(_ settings: Settings) -> Set<String> { settings.leavesAreas ? settings.practiceWithoutAreas.filter { $0 == subject.rawValue || $0.hasPrefix(subject.rawValue + ".") } : [] }
+
     private func list(_ settings: Settings, wanted: Set<String>) {
-        self.settings = settings
         let (all, order) = switch subject {
         case .notes: (Settings.woven(settings.noteItems.filter { hasPieces || !$0.hasPrefix("r:") }, settings.heard.path), settings.noteOrder)
         case .chords: (Self.chords(settings), settings.chordOrder)
@@ -350,7 +358,7 @@ final class Course {
             : subject == .notes ? !settings.room.range.contains(settings.autoLow) || !settings.room.range.contains(settings.autoHigh) : 10 * there.count < 9 * all.count)
         isCut = subject == .passages ? !settings.room.isWhole && there.isEmpty && Pieces.shared.items(on: .whole).contains(where: settings.playing.takes) : there.count < all.count
         // In automatic practice areas that are off do not come, not even in the check-up.
-        let off = settings.leavesAreas ? settings.practiceWithoutAreas.filter { $0 == subject.rawValue || $0.hasPrefix(subject.rawValue + ".") } : [], left = off.isEmpty ? there : there.filter { !off.contains(Area(subject: subject, part: part(of: $0)).id) }
+        let off = off(settings), left = off.isEmpty ? there : there.filter { !off.contains(Area(subject: subject, part: part(of: $0)).id) }
         // What the user's order does not name comes after it.
         let places = Dictionary(order.enumerated().map { ($1, $0) }) { first, _ in first }
         path = (left.isEmpty ? there : left).enumerated().sorted { (places[$0.element] ?? order.count + $0.offset) < (places[$1.element] ?? order.count + $1.offset) }.map(\.element)

@@ -116,6 +116,8 @@ struct SoloStage: View {
                 Text(text).font(.title2.bold()).multilineTextAlignment(.center).lineLimit(look.lines).minimumScaleFactor(0.5)
                     // It says nothing while the work waits. At the lower end the sign would take its height from the keys.
                     .frame(maxWidth: .infinity).overlay { if !panel { sign?.fixedSize(horizontal: false, vertical: true) } }.overlay(alignment: .leading) { CountBadge(left: look.left) }.padding(.top, 8)
+                    // Above the keys, which come after it: a long one in a small window reaches over their upper end.
+                    .zIndex(1)
                 if let own = trainer.repeated { Button("Once more in \(own.key.name)", systemImage: "arrow.counterclockwise") { look.onceMore { goOn() } } }
                 // Between the chords, which are tapped, and the keyboard, which gives it its height.
                 if panel, let sign { sign.clipShape(.rect(cornerRadius: 16)) }

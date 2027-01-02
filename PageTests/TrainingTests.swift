@@ -4,7 +4,7 @@ import Vision
 @testable import PianoTraining
 
 /// The pages of the trainings: the pedal that starts and pauses them, what is chosen on them, and how they look.
-@MainActor @Suite(.serialized) struct TrainingTests {
+@MainActor @Suite(.serialized, .shown) struct TrainingTests {
     /// No pedal starts a take of Performing: PerformingTests.
     nonisolated static let asked: [Subject] = [.notes, .byEar, .chords, .theory], played = Subject.there.filter { ![.passages, .performing].contains($0) && !asked.contains($0) }
     private let sign = "Press the play button in the top right (or the middle pedal) to start. Press it again to pause.", left = "Press the play button in the top right (or the left pedal) to start. Press it again to pause."
@@ -517,12 +517,21 @@ extension UIImage {
     func count(in area: CGRect, _ isSo: (Int, Int, Int) -> Bool) -> Int { points(area).all.filter(isSo).count }
 
     /// The print on it in small letters, line after line without a space; a word that is cut off ends with "…". A line that a bar covers by half is read as dots, too, with no word before them.
-    func words() throws -> String {
-        let request = VNRecognizeTextRequest()
-        (request.recognitionLevel, request.usesLanguageCorrection) = (.accurate, false)
-        try VNImageRequestHandler(cgImage: cgImage!).perform([request])
-        return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.map { $0.lowercased().replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "...", with: "…").drop { $0 == "…" } }.joined()
+    /// One picture after the other, on a thread of its own: Vision waits for threads of Swift's tasks, and as many readings at once as there are cores wait for each other for ever.
+    func words() async throws -> String {
+        let image = cgImage!
+        return try await withCheckedThrowingContinuation { go in
+            Self.reader.async {
+                go.resume(with: Result {
+                    let request = VNRecognizeTextRequest()
+                    (request.recognitionLevel, request.usesLanguageCorrection) = (.accurate, false)
+                    try VNImageRequestHandler(cgImage: image).perform([request])
+                    return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.map { $0.lowercased().replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "...", with: "…").drop { $0 == "…" } }.joined()
+                })
+            }
+        }
     }
+    private static let reader = DispatchQueue(label: "reader of pictures")
 
     /// The box around all that is dark there, in points of the screen.
     func ink(in area: CGRect) -> CGRect? {

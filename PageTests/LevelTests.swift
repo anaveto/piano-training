@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// "Too hard", "Skip" and "Too easy" on the pages of all trainings: they stand there, nothing lies on them, and a finger reaches them. What they mean stands in RuleTests/LevelsTests.swift.
-@MainActor @Suite(.serialized) struct LevelTests {
+@MainActor @Suite(.serialized, .shown) struct LevelTests {
     /// iPad mini, 11 and 13 inch, upright and across, and a narrow window beside another app.
     nonisolated static let sizes = [CGSize(width: 744, height: 1133), CGSize(width: 1133, height: 744), Drawn.upright, Drawn.across, CGSize(width: 1032, height: 1376), CGSize(width: 1376, height: 1032), CGSize(width: 375, height: 1133)]
     nonisolated static let trainings = Subject.there.filter { $0 != .passages }

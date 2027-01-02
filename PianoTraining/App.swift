@@ -724,6 +724,8 @@ struct TrainingView<Question: View, Controls: View>: View {
     var share = 0.38
     /// The question needs the whole width: the rows of errors stand beside the settings.
     var isBroad = false
+    /// A passage of a piece stands in the question: that has the height that it needs before the rows of errors and the settings have theirs.
+    var hasPassage = false
     /// It comes to an end by itself, and the button begins it again.
     var repeats = false
     @ViewBuilder let question: Question
@@ -742,7 +744,7 @@ struct TrainingView<Question: View, Controls: View>: View {
     var body: some View {
         GeometryReader { area in
             let wide = AskedPage.isAcross(area.size)
-            QuestionLayout(isAcross: wide, isBroad: isBroad, needs: subject == .chords ? 450 * type...450 * type : 420 * type...500 * type, most: share * area.size.height) {
+            QuestionLayout(isAcross: wide, isBroad: isBroad, hasPassage: hasPassage, needs: subject == .chords ? 450 * type...450 * type : 420 * type...500 * type, most: share * area.size.height) {
                 question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
                     .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress, isEmpty: isEmpty, repeats: repeats, isTitled: true) { if !$0 { trainer.start(settings) } }
                 // As many rows as there is height for.
@@ -790,6 +792,8 @@ struct QuestionLayout: Layout {
     let isAcross: Bool
     /// Across, the question has the whole width, and the rows of errors stand beside the settings.
     var isBroad = false
+    /// The question says itself how high it is: with lines of a piece more than others.
+    var hasPassage = false
     /// The height that a staff or a symbol needs with the words and buttons around it, the same for every question, so that nothing moves from one to the next: at least, and
     /// where there is more than that and the rows take, before the settings have any of it.
     let needs: ClosedRange<Double>
@@ -810,9 +814,10 @@ struct QuestionLayout: Layout {
             put(2, bounds.minX, bounds.maxY - under, wide, settings)
             return
         }
-        let usual = min(most, height(2, bounds.width, nil)), least = min(usual, Self.leastSettings), room = bounds.height - needs.lowerBound - Self.space
+        let own = hasPassage ? height(0, wide, nil) : 0
+        let usual = min(most, height(2, bounds.width, nil)), least = min(usual, Self.leastSettings), room = bounds.height - max(needs.lowerBound, own) - Self.space
         let under = isAcross ? 0 : height(1, errorsWide, room - least - Self.space)
-        let settings = min(usual, max(least, bounds.height - needs.upperBound - Self.space - (under > 0 ? under + Self.space : 0))), above = bounds.height - settings - Self.space
+        let settings = min(usual, max(least, bounds.height - max(needs.upperBound, own) - Self.space - (under > 0 ? under + Self.space : 0))), above = bounds.height - settings - Self.space
         let errors = isAcross ? height(1, errorsWide, above) : under
         put(0, bounds.minX, bounds.minY, wide, isAcross || errors == 0 ? above : above - errors - Self.space)
         put(1, bounds.maxX - errorsWide, isAcross ? bounds.minY + (above - errors) / 2 : bounds.minY + above - errors, errorsWide, errors)

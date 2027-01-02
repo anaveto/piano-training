@@ -51,7 +51,7 @@ import Testing
 }
 
 /// Nothing that a finger does keeps the app from answering for longer than its own log lets pass: every page, the settings and their pages, their search, the first exercise of each training.
-@MainActor @Suite(.serialized) struct StillTests {
+@MainActor @Suite(.serialized, .shown) struct StillTests {
     /// What the log of the app writes down is 0.4 s on the iPad.
     static let most = 0.4
 

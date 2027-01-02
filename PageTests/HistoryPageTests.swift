@@ -4,7 +4,7 @@ import Testing
 @testable import PianoTraining
 
 /// The history as it is used: from the first page to an entry, and from there back to the piano. The record is made up.
-@MainActor @Suite(.serialized) struct HistoryPageTests {
+@MainActor @Suite(.serialized, .shown) struct HistoryPageTests {
     private let folder = emptyFolder()
     init() throws {
         Made.begin()

@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// The sounds of the metronome: chosen on their page, on that of a training and while it ticks, and played by the piano or by the iPad.
-@MainActor @Suite(.serialized) struct SoundTests {
+@MainActor @Suite(.serialized, .shown) struct SoundTests {
     let player = Drawn.player
 
     /// As at the first start, but that everything sounds from the piano.

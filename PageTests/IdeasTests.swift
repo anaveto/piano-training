@@ -4,7 +4,7 @@ import Testing
 
 /// Improvisation from copying to one's own, and over whole songs: what stands there while the app plays, while the player copies, and while something of one's own is asked for. Nobody plays:
 /// the round goes on by its beat. What a copy or a change is worth is in tools/check-ideas.swift and tools/check-solo.swift.
-@MainActor @Suite(.serialized) struct IdeasTests {
+@MainActor @Suite(.serialized, .shown) struct IdeasTests {
     init() { Drawn.step("silent") }
 
     private func open(_ solo: String, automatic: Bool = false, _ size: CGSize) async throws -> Visit {

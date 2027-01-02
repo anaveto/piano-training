@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// Accompanying in a style, on its pages: where the styles are chosen, and the page of numbers that stands there in place of notes. What is right in a style is in RuleTests/StyleTests.swift.
-@MainActor @Suite(.serialized) struct StylePageTests {
+@MainActor @Suite(.serialized, .shown) struct StylePageTests {
     init() { for step in ["leave", "silent"] { Drawn.step(step) } }
 
     private func leads(_ way: String, _ keys: String) -> String { #"{"waitForPedal":false,"autoLeads":false,"leads":{"ways":["\#(way)"],"rhythms":["country","bossa","funk"],"keys":[\#(keys)],"tunes":["ewld-1110"],"tempo":180,"listens":false}}"# }

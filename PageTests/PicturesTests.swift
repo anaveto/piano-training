@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// Trainings at work, as pictures for the page of the repository (docs/release.md). What is practised in them is made up, the music is free.
-@MainActor @Suite(.serialized) struct PicturesTests {
+@MainActor @Suite(.serialized, .shown) struct PicturesTests {
     init() { for name in ["perfect", "exact"] { Drawn.step(name) } }
 
     private func keep(_ app: Visit, _ name: String) { Attachment.record([UInt8](app.drawn.picture.pngData()!), named: name + ".png") }

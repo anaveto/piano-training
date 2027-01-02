@@ -4,7 +4,7 @@ import Testing
 @testable import PianoTraining
 
 /// The first page: its cards, the ways from it and back, and what stays as it was left.
-@MainActor @Suite(.serialized) struct HomeTests {
+@MainActor @Suite(.serialized, .shown) struct HomeTests {
     /// The numbers are closed at first, all of them on the screen of an iPad held upright; they open by a tap, and stay so at the next start.
     @Test(arguments: [("Weakest area", "Skills"), ("Past 7 days", "7 days Scales and exercises: ")]) func numbersStayAsTheyWereLeft(_ name: String, _ inside: String) async throws {
         var app = try await Visit()

@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// The minutes and the answers: on the first page with their targets, and on the page of all statistics.
-@MainActor @Suite(.serialized) struct NumbersTests {
+@MainActor @Suite(.serialized, .shown) struct NumbersTests {
     init() { UserDefaults.standard.removeObject(forKey: "targets") }
 
     /// Seconds of each training by how many days ago, and answers of today by their item.
@@ -67,7 +67,7 @@ import Testing
             try await app.drawn.through { screen in
                 let picture = app.drawn.picture
                 Attachment.record([UInt8](picture.pngData()!), named: "\(page) \(Int(width)) \(type) \(screen).png")
-                reads.append(Task.detached { try picture.words() })
+                reads.append(Task { try await picture.words() })
                 wide += app.everything.filter { $0.traits.contains(.staticText) && ($0.frame.minX < -1 || $0.frame.maxX > width + 1) }.map(\.label!)
             }
             var read = ""

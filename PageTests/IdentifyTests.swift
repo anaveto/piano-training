@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// "What is this piece?" with keys that are given at their times: what the page says of what was found. That the right piece is found is in tools/check-identify.swift.
-@MainActor @Suite(.serialized, .enabled(if: PieceSearch.isThere, "this copy of the app has no collection to search in")) struct IdentifyTests {
+@MainActor @Suite(.serialized, .shown, .enabled(if: PieceSearch.isThere, "this copy of the app has no collection to search in")) struct IdentifyTests {
     /// Für Elise from its beginning, one step after the other.
     static let elise = "76 75 76 75 76 71 74 72 69+45 52 57 60 64 69 71+40 52 56 64 68 71 72+45 52 57 64 76 75 76 75 76 71 74 72 69+45 52 57 60 64 69 71+40 52 56 64 72 71 69+45 52 57"
     /// Keys that no piece has in this order.

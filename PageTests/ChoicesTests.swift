@@ -4,7 +4,7 @@ import Testing
 @testable import PianoTraining
 
 /// What the player chooses on a page: a number that is typed, an exercise once more or left out, a training that is skipped, and what is played though it rests today.
-@MainActor @Suite(.serialized) struct ChoicesTests {
+@MainActor @Suite(.serialized, .shown) struct ChoicesTests {
     private let sign = "Press the play button in the top right (or the middle pedal) to start. Press it again to pause."
 
     init() { Drawn.step("silent") }

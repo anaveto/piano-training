@@ -42,6 +42,25 @@ import Testing
         #expect(said(.rhythm).isSubset(of: ["check-up first", "not begun"]))
     }
 
+    /// A switch on the page "Areas" holds in Automatic practice: there its exercises do not come, and in the training itself they still do, whichever way it was switched before.
+    @Test func anAreaThatIsOff() {
+        var settings = Settings()
+        let courses = Courses(settings, folder), all = courses.rhythm.path, part = courses.rhythm.parts[1], own = courses.rhythm.members[part] ?? []
+        #expect(!own.isEmpty && own.count < all.count)
+        func path(_ isOff: Bool, _ isAutomatic: Bool) -> [String] {
+            settings.practiceWithoutAreas = isOff ? [Area(subject: .rhythm, part: part).id] : []
+            settings.leavesAreas = isAutomatic
+            courses.adopt(settings)
+            #expect(courses.rhythm.settings.practiceWithoutAreas == settings.practiceWithoutAreas)
+            return courses.rhythm.path
+        }
+        #expect(path(true, false) == all)
+        #expect(path(true, true) == all.filter { !own.contains($0) })
+        #expect(path(false, true) == all)
+        #expect(path(true, true).count == all.count - own.count)
+        #expect(path(true, false) == all && path(false, false) == all)
+    }
+
     @Test(arguments: Subject.allCases) func aChangeReachesEveryTraining(_ subject: Subject) {
         let courses = Courses(Settings(), folder)
         var other = Settings()

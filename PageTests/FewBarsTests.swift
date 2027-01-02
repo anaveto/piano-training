@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// From a page, or from a piece that is there, to an exercise of a few bars (FewBarsView.swift). The music is made up; what a picture holds is read in `testWayFewBars`.
-@MainActor @Suite(.serialized) struct FewBarsTests {
+@MainActor @Suite(.serialized, .shown) struct FewBarsTests {
     /// The first page of a made-up piece, as the app prints it.
     private func picture() throws -> URL {
         let score = try PrintedScore(Made.sheet(16).written(over: nil), title: "Little tune", composer: ""), paper = score.paper.page, scale = 8.0, format = UIGraphicsImageRendererFormat()

@@ -4,7 +4,7 @@ import Testing
 @testable import PianoTraining
 
 /// Performing: the cold start of the day, what is said of a take, and the steps on the way to a recital. The test piano plays a take as the app's log names its keys: with "stops" it waits once in the middle, with "exact" it does not.
-@MainActor @Suite(.serialized) struct PerformingTests {
+@MainActor @Suite(.serialized, .shown) struct PerformingTests {
     private let cold = "Cold start: Little tune", change = "Little tune, change", begins = "The first key begins. From there on to the end, whatever happens."
     private let whole = "To the end, without a stop."
 

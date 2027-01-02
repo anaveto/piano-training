@@ -4,7 +4,7 @@ import Testing
 @testable import PianoTraining
 
 /// Fingering: a passage without numbers, one's own fingers told on five keys, another way beside them, both played, and the one that is kept. Which fingers the app finds is in tools/check-fingers.swift, when a passage counts as done in check-fingering.swift.
-@MainActor @Suite(.serialized) struct FingeringTests {
+@MainActor @Suite(.serialized, .shown) struct FingeringTests {
     private let asks = "which fingers were they?", done = "That’s it"
 
     init() { for step in ["leave", "silent"] { Drawn.step(step) } }

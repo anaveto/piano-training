@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// No keyboard is connected: every page opens and says so, what is answered by a tap runs, and the rest goes on when the keyboard is back.
-@MainActor @Suite(.serialized) struct WithoutKeyboardTests {
+@MainActor @Suite(.serialized, .shown) struct WithoutKeyboardTests {
     private let sign = "Press the play button in the top right (or the middle pedal) to start. Press it again to pause."
 
     init() { Drawn.step("silent") }

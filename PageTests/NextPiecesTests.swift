@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// The repertoire beyond the app's own list: what the libraries know, what was rated and why, what is left out, and what the next pieces are to train. The list and the libraries' answers are made up.
-@MainActor @Suite(.serialized, .enabled(if: PieceList.isThere)) struct NextPiecesTests {
+@MainActor @Suite(.serialized, .shown, .enabled(if: PieceList.isThere)) struct NextPiecesTests {
     private func list() -> PieceList {
         let areas = ["dynamics", "voicing", "leaps", "octaves", "chords"], kinds = ["dance", "nocturne", "study", "nocturne"]
         func piece(_ c: Int, _ level: Int) -> [String: Any] {

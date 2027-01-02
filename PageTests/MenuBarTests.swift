@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// The menu bar of the iPad: below the system's own settings those of the page that is open.
-@MainActor @Suite(.serialized) struct MenuBarTests {
+@MainActor @Suite(.serialized, .shown) struct MenuBarTests {
     /// What the app puts into the menus while the system builds them.
     private final class Menus: NSObject, UIMenuBuilder {
         var system: UIMenuSystem { .main }

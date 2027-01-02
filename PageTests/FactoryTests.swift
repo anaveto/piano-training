@@ -4,7 +4,7 @@ import WebKit
 @testable import PianoTraining
 
 /// The page of Sight Reading Factory. A page made up here stands in the place of the site and writes down what reaches it; the pedals and the keys are those of the test piano.
-@MainActor @Suite(.serialized) struct FactoryTests {
+@MainActor @Suite(.serialized, .shown) struct FactoryTests {
     private let long = 40.0
     nonisolated private static let head = #"""
     <!doctype html><html><head><meta name="viewport" content="width=device-width"><script>

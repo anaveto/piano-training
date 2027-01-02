@@ -5,7 +5,7 @@ import Testing
 
 /// "it must be communicated clearly somehow": the page of a progression says from which note its first chord goes up, where that is not its root, and the info button has examples in C major. What is asked
 /// for, and what is right, stands in RuleTests/ChordsFreeTests.swift and NearTests.swift.
-@MainActor @Suite(.serialized) struct ChordPageTests {
+@MainActor @Suite(.serialized, .shown) struct ChordPageTests {
     init() {
         for step in ["leave", "silent"] { Drawn.step(step) }
         // In a check-up each exercise begins on the root.

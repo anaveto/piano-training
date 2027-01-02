@@ -5,7 +5,7 @@ import Testing
 @testable import PianoTraining
 
 /// From a photo or from pages to the editor: what the app says, asks and keeps on the way. Whole pages go through the reader in testWayPhoto, testWayPDF and testWayShare (UITests/Ways.swift).
-@MainActor @Suite(.serialized, .enabled(if: PhotoReader.isThere, "this copy of the app has no reader")) struct PhotoTests {
+@MainActor @Suite(.serialized, .shown, .enabled(if: PhotoReader.isThere, "this copy of the app has no reader")) struct PhotoTests {
     private let folder = emptyFolder(), end = End()
     init() { (Pieces.shared, Originals.shared) = (Pieces(folder), Originals(emptyFolder())) }
     private final class End { var isLeft = false, work: Work? }

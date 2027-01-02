@@ -4,7 +4,7 @@ import Testing
 
 /// "Where does it stop?" on the page of an exercise: the groups by themselves, the place, what to change there, both ways, and back to the exercises. The test piano goes wrong in the second group and with the old way.
 /// When an exercise counts as stopped, and what is tried next, is in tools/check-wall.swift.
-@MainActor @Suite(.serialized) struct WallTests {
+@MainActor @Suite(.serialized, .shown) struct WallTests {
     private let ask = "Where does it stop?"
 
     init() { for step in ["leave", "loud"] { Drawn.step(step) } }

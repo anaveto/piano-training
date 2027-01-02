@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// The pages of the user's pieces: a piece is written, played, changed and deleted, its passages go into the training. All music is made up.
-@MainActor @Suite(.serialized) struct PieceTests {
+@MainActor @Suite(.serialized, .shown) struct PieceTests {
     /// Can be tapped and is not switched off.
     private func isOn(_ app: Visit, _ name: String) -> Bool { app.one(name, .button)?.traits.contains(.notEnabled) == false }
 

@@ -4,7 +4,7 @@ import Testing
 @testable import PianoTraining
 
 /// The note editor with a page as the reader gives it: what a finger, a keyboard with letters and a piano do in it, and what it says. What each sign does to the notes is in RuleTests/CorrectTests.swift.
-@MainActor @Suite(.serialized) struct EditorTests {
+@MainActor @Suite(.serialized, .shown) struct EditorTests {
     /// Bar 5 is too short: its eighths were read as a part of a triplet. Bar 1 has a small note without a stroke.
     nonisolated static let page = Sheet("E5:4 D5:8g C5:4 G4:2 | E5:4 C5:4 D5:4 D5:4 | F5:8 E5:8 D5:4 C5:2 | A4:8 B4:8 C5:8 D5:8 B4:2 | G5:2 C5:8t D5:8t E5:8 F5:8 | C5:2 D5:4 E5:4 | D5:4 E5:4 F5:4 E5:4 | C5:2. G4:4 | E5:4 E5:4 D5:4 C5:4 | C5:1",
                             "C3:2 E3:2 | G3:1 | C3:1 | G2:1 | C3:1 | A2:1 | G2:1 | C3:1 | C3+G3:1 | C3+E3:1")

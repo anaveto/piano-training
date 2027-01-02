@@ -4,7 +4,7 @@ import Testing
 @testable import PianoTraining
 
 /// The player's own verdict before the app's, on the pages: nothing is told before it, it comes by a tap, a pedal or a key, a place is marked, and the work goes on. What follows from which answer stands in tools/check-verdict*.swift.
-@MainActor @Suite(.serialized) struct VerdictTests {
+@MainActor @Suite(.serialized, .shown) struct VerdictTests {
     nonisolated static let music: [Subject] = [.keys, .rhythm, .technique, .harmony, .leads, .transposing, .passages, .byEar], asked: [Subject] = [.notes, .chords, .theory, .solo]
     private let question = "How did it go?", place = "Where was it? Tap the place, or play its key"
     /// Each exercise at once in time, and short.
@@ -373,10 +373,10 @@ import Testing
 
 // The two that take over three minutes each are groups of their own, which run beside the others.
 
-@MainActor @Suite(.serialized) struct VerdictSheetTests {
+@MainActor @Suite(.serialized, .shown) struct VerdictSheetTests {
     @Test(arguments: VerdictTests.music) func sheetMusic(_ subject: Subject) async throws { try await VerdictTests().sheetMusic(subject) }
 }
 
-@MainActor @Suite(.serialized) struct VerdictPracticeTests {
+@MainActor @Suite(.serialized, .shown) struct VerdictPracticeTests {
     @Test(arguments: VerdictTests.asked + [.byEar, .rhythm]) func automaticPractice(_ subject: Subject) async throws { try await VerdictTests().automaticPractice(subject) }
 }

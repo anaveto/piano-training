@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// Playing with others: the other part above one's own, what is covered or asked for, and what is said at the end. How the app follows and leads is in tools/check-others.swift and tools/check-together.swift.
-@MainActor @Suite(.serialized) struct OthersTests {
+@MainActor @Suite(.serialized, .shown) struct OthersTests {
     /// Two in time with each other; the test piano is.
     nonisolated static let near = "[0-9]{1,2} thousandths of a second apart.*"
     /// Each step, what is said of it, and how the iPad is held.

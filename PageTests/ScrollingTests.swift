@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// "It should always be possible to scroll": a finger draws the music while it goes on, back to what was played and ahead to what comes, and the music takes the page back with its next line.
-@MainActor @Suite(.serialized) struct ScrollingTests {
+@MainActor @Suite(.serialized, .shown) struct ScrollingTests {
     init() { Drawn.step("silent") }
 
     /// Lines of three heights with the music at one of them, as all pages of music have them; `taps`: what reached the page under the finger; `tops`: where the layout has put each line. Of a line that is half over the upper edge the snapshot told 0 where it was drawn at 26.

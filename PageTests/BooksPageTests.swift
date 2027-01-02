@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// The page of the user's books, and the page of a book: printed ones from a table made here, and one that is a file.
-@MainActor @Suite(.serialized, .enabled(if: PieceList.isThere)) struct BooksPageTests {
+@MainActor @Suite(.serialized, .shown, .enabled(if: PieceList.isThere)) struct BooksPageTests {
     private let list = PieceList(Made.packed(["composers": [["name": "Chopin", "given": "Frédéric"], ["name": "Beethoven", "given": "Ludwig van"], ["name": "Field", "given": "John"]], "works": [
         ["id": "chopin-op9-1", "c": 0, "t": "Nocturne in B-flat minor", "n": "Op. 9 No. 1", "of": "Nocturnes", "play": 4, "read": 4, "era": 2, "bars": 24, "trains": ["dynamics": 90, "chords": 80]], ["id": "chopin-op9-2", "c": 0, "t": "Nocturne in E-flat major", "n": "Op. 9 No. 2", "of": "Nocturnes", "play": 4, "read": 4, "era": 2, "bars": 24, "trains": ["dynamics": 90, "chords": 80]],
         ["id": "beethoven-woo59", "c": 1, "t": "Für Elise", "n": "WoO 59", "play": 4, "read": 4, "era": 1, "bars": 24, "trains": ["leaps": 90, "octaves": 80]], ["id": "field-h24", "c": 2, "t": "Rondo in E-flat major", "n": "H 24", "play": 4, "read": 4, "era": 1, "bars": 24, "trains": ["voicing": 90]]

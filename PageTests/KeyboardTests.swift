@@ -4,7 +4,7 @@ import Testing
 @testable import PianoTraining
 
 /// Every keyboard on the first page: a new one is offered and paired there, the paired ones stand beside each other, and each has its own settings and its own number of keys.
-@MainActor @Suite(.serialized) struct KeyboardTests {
+@MainActor @Suite(.serialized, .shown) struct KeyboardTests {
     init() { Drawn.step("silent"); _ = Self.counted }
 
     /// Beside the page the app counts what lies on 25 keys. In the slow build of the tests that takes minutes, and on slow cores the page then stands still for up to 24 seconds.

@@ -5,7 +5,7 @@ import WebKit
 @testable import PianoTraining
 
 /// Great pianists beside one's own playing: who is there, videos chosen on YouTube's page, and what is said of two playings. The pianists, the piece and the page of YouTube are made up.
-@MainActor @Suite(.serialized) struct PerformancesPageTests {
+@MainActor @Suite(.serialized, .shown) struct PerformancesPageTests {
     private static let pianists = ["Ada Aller", "Ben Bauer", "Cleo Carver", "Dora Dahl", "Emil Eriksen", "Fay Flores", "Gus Grant", "Hal Hidalgo", "Ida Ivanova", "Jon Jansen", "Kay Klein", "Lou Lindqvist"]
     private static let video = "AbC_dEf-123"
 

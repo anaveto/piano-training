@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// The sheet of the print: papers, the height of the staff, and a fingering that is written with a tap on its note.
-@MainActor @Suite(.serialized) struct PrintTests {
+@MainActor @Suite(.serialized, .shown) struct PrintTests {
     @Test func papersSizesAndAFinger() async throws {
         Made.begin()
         let own = Made.piece(12), app = try await Visit()
