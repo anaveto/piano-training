@@ -20,6 +20,16 @@ import Testing
         #expect(read.sheet.slursInWords == ["right 1.1 to 1.4"] && read.said[0].hasSuffix("16 of 16 heads found again"))
     }
 
+    /// The reader says a place that is nearer to the head beside it, of a note as high: the notes of a hand stand one after the other, so each has its own head, with its own finger.
+    @Test(arguments: [(1, -4.5), (0, 4.5)], [0, 1]) func twoNotesDoNotShareAHead(_ read: (event: Int, off: Double), _ staff: Int) throws {
+        let page = PrintedPage(right: [[5, 5, 7, 6], [7, 6, 5, 6]], left: [[2, 2, 3, 1], [1, 2, 3, 2]])
+        for (beat, digit) in [1, 2, 3, 4].enumerated() { page.text("\(digit)", PrintedPage.x(0, 480 * beat), staff == 0 ? PrintedPage.over(0, 1) : PrintedPage.under(0, 2.6)) }
+        page.change { $0.bars[0].voices[staff].events[read.event].spot!.x += read.off * PrintedPage.u }
+        let found = try page.read(), hand = staff == 0 ? "right" : "left"
+        #expect(found.said[0].hasSuffix("16 of 16 heads found again"))
+        #expect(found.sheet.fingersInWords == ["\(hand) 1.1: 1", "\(hand) 1.2: 2", "\(hand) 1.3: 3", "\(hand) 1.4: 4"])
+    }
+
     // MARK: Slurs
 
     /// Over the right hand and under the left one.
