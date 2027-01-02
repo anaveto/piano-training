@@ -256,15 +256,15 @@ struct Number: Row {
     var spins: Bool { stops != nil }
     let text: (Int) -> String
 
-    /// `spins`: where the ends move with other settings, so that the row does not change with them; `isTempo`: the same for a tempo, which has all its buttons.
-    init(_ words: Words, usual: Int?, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, spins: Bool = false, isTempo: Bool = false, text: @escaping (Int) -> String) {
+    /// `spins`: where the ends move with other settings, so that the row does not change with them.
+    init(_ words: Words, usual: Int?, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, spins: Bool? = nil, text: @escaping (Int) -> String) {
         (self.words, _value, self.range, self.step, self.text) = (words.usual(usual.map(text)), value, range, step, text)
-        stops = spins || isTempo || Stops.areMany(range, step) ? Stops(range, step: step, isTempo: isTempo) : nil
+        stops = spins ?? Stops.areMany(range, step) ? Stops(range, step: step) : nil
     }
     /// On stops of its own.
     init(_ words: Words, _ value: Binding<Int>, _ stops: Stops, text: @escaping (Int) -> String) { (self.words, _value, range, step, self.stops, self.text) = (words, value, stops.range, 1, stops, text) }
-    init(_ name: String, _ about: String?, usual: Int?, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, spins: Bool = false, isTempo: Bool = false, text: @escaping (Int) -> String) {
-        self.init(Words(name, about), usual: usual, value, range, step: step, spins: spins, isTempo: isTempo, text: text)
+    init(_ name: String, _ about: String?, usual: Int?, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, spins: Bool? = nil, text: @escaping (Int) -> String) {
+        self.init(Words(name, about), usual: usual, value, range, step: step, spins: spins, text: text)
     }
 
     var typed: TypedNumber { TypedNumber(words.name, $value, range, text) }
@@ -639,12 +639,7 @@ struct BareNumber<Value: Strideable>: Row {
 
     #if !RULES
     var body: some View {
-        if let spinner {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) { number.spoken; spinner.frame(width: spinner.stops.ways.count > 1 ? spinner.usual : 250) }
-                VStack(spacing: 6) { number.spoken; spinner }
-            }
-        } else {
+        if let spinner { HStack(spacing: 12) { number.spoken; spinner.frame(width: 250) } } else {
             Stepper(value: $value, in: range, step: step) { number }.fixedSize().accessibilityLabel(words.name).accessibilityHint(words.about ?? "")
         }
     }
@@ -746,7 +741,7 @@ struct Seconds: Row {
     #if !RULES
     var body: some View {
         if spins {
-            Spun(words: words, typed: typed, spinner: Spinner(words.name, inTenths, Stops(tenths), by: 1, label: { (Double($0) / 10).formatted(.number.precision(.fractionLength(1))) }) { Self.said(Double($0) / 10) })
+            Spun(words: words, typed: typed, spinner: Spinner(words.name, inTenths, Stops(tenths), by: "1", label: { (Double($0) / 10).formatted(.number.precision(.fractionLength(1))) }) { Self.said(Double($0) / 10) })
         } else {
             Labeled(words) { Stepper(value: stepped, in: least...most, step: 0.1) { typed }.fixedSize().accessibilityLabel(words.name) }
         }
@@ -761,13 +756,11 @@ struct Limit: Row {
     @Binding var value: Int
     let range: ClosedRange<Int>
     let step: Int
-    /// A tempo has the spinner, however few are left between its ends.
-    let isTempo: Bool
-    var spins: Bool { isTempo || Stops.areMany(range, step) }
+    let spins: Bool
     let text: (Int) -> String
 
-    init(_ words: Words, usual: Int?, on: Binding<Bool>, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int, isTempo: Bool = false, text: @escaping (Int) -> String) {
-        (self.words, _on, _value, self.range, self.step, self.isTempo, self.text) = (words.usual(usual.map(text)), on, value, range, step, isTempo, text)
+    init(_ words: Words, usual: Int?, on: Binding<Bool>, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int, spins: Bool? = nil, text: @escaping (Int) -> String) {
+        (self.words, _on, _value, self.range, self.step, self.spins, self.text) = (words.usual(usual.map(text)), on, value, range, step, spins ?? Stops.areMany(range, step), text)
     }
     init(_ name: String, _ about: String?, usual: Int?, on: Binding<Bool>, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int, text: @escaping (Int) -> String) {
         self.init(Words(name, about), usual: usual, on: on, value, range, step: step, text: text)
@@ -793,7 +786,7 @@ struct Limit: Row {
             Explanation(about: words.about)
             if on, spins {
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 16) { Spacer(minLength: 0); typed.spoken; spinner.frame(width: spinner.usual) }
+                    HStack(spacing: 16) { Spacer(minLength: 0); typed.spoken; spinner.frame(width: 310) }
                     VStack(alignment: .leading, spacing: 4) { typed.spoken; spinner }
                 }
                 .padding(.top, 4)
@@ -805,7 +798,7 @@ struct Limit: Row {
 
     @ViewBuilder private var name: some View { Text(words.name); Spacer(minLength: 0) }
     var typed: TypedNumber { TypedNumber(words.name, $value, range, text) }
-    var spinner: Spinner { Spinner(words.name, $value, range, step: step, isTempo: isTempo, text: text) }
+    private var spinner: Spinner { Spinner(words.name, $value, range, step: step, text: text) }
     private var stepper: some View { Stepper(value: $value, in: range, step: step) { typed } }
     private var toggle: some View { Toggle(words.name, nil, isOn: $on).labelsHidden() }
 }
@@ -832,7 +825,7 @@ struct ChordCount: Row {
     }
     var spinner: Spinner {
         let all = all
-        return Spinner(words.name, shown(all), Stops(upTo: all), by: 10, label: { "\($0)" }) { text($0, all) }
+        return Spinner(words.name, shown(all), Stops(upTo: all), by: "10", label: { "\($0)" }) { text($0, all) }
     }
 
     /// All stays all, also when more chords are allowed later.
