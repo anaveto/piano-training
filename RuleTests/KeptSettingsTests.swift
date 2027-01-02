@@ -15,7 +15,7 @@ extension Settings {
         var lists: [String: Any] = [
             "keyRange": [48, 72], "levels": [10, 20, 30, 40, 50, 60, 70, 80], "rightColor": [0.1, 0.2, 0.3], "offColor": [0.2, 0.3, 0.4], "wrongColor": [0.3, 0.4, 0.5], "bindings": ["start": [1021], "pause": [Int]()], "typed": ["undo": [["key": "u", "held": 1 << 20] as [String: Any]], "redo": [Int]()],
             "rhythm.metres": [metre], "rhythm.own": [metre], "leads.swings": ["a tune": true], "reading.chosen": ["Jazz"], "harmony.chosenOwn": "a left hand", "options.into": -3, "playing.options.into": -3, "spare.options.into": -3, "reading.others": true, "spare.reading.others": true, "solo.always": "copy", "solo.songs": ["a tune"], "solo.songKeys": [2], "leads.accompaniment": "a left hand",
-            "byEar.kinds": ["melody"], "shifted.kinds": ["phrase"], "heard.kinds": ["chord"], "theory.kinds": ["name"], "options.hands": 0, "playing.options.hands": 0, "technique.drill.hands": 0,
+            "byEar.kinds": ["melody"], "shifted.kinds": ["phrase"], "heard.kinds": ["chord"], "theory.kinds": ["name"], "options.hands": 0, "playing.options.hands": 0, "technique.drill.hands": 0, "fingering.hands": 0, "solo.notes": 2,
             "readings": ["evenings": ["kinds": [String](), "metres": [String](), "marks": [String](), "byAmount": true] as [String: Any]], "playing.shade": ["shape": "Fading", "low": 2, "high": 5, "beats": 0] as [String: Any],
         ]
         for name in ["byEar", "heard", "shifted", "theory"] { lists.merge(["\(name).begins": ["whole": "One phrase"], "\(name).heardKeys": [3], "\(name).far": [2]] as [String: Any]) { $1 } }
@@ -126,6 +126,55 @@ extension Settings {
         let start = start()
         #expect(start.settings == Settings())
         #expect(start.log.contains { $0.hasSuffix("ERROR all settings begin anew, \(text.utf8.count) bytes kept as settings.json") }, "\(start.log)")
+    }
+
+    /// A word is taken by a number, and there is none for another one: the page with its row opens all the same, and has the nearest.
+    @Test(arguments: [(-1, "one", "Once", "Right"), (4, "all", "4 times", "Both"), (1000, "all", "4 times", "Both")]) func aNumberWithoutAWord(_ number: Int, notes: String, times: String, hands: String) throws {
+        keep(#"{"heard":{},"autoSolo":false,"autoTechnique":false,"solo":{"notes":\#(number),"goal":"own","ways":["tones"]},"technique":{"drill":{"repeats":\#(number),"hands":\#(number)}},"fingering":{"hands":\#(number)},"options":{"hands":\#(number)}}"#)
+        let own = start().settings, menu = OpenMenu { $0 = own }
+        #expect(try menu.says("Notes of each chord", Subject.solo.title) == notes)
+        #expect((own.solo.notes, own.technique.drill.repeats) == (notes == "one" ? 1 : 3, times == "Once" ? 1 : 4))
+        #expect([own.technique.drill.hands, own.fingering.hands, own.options.hands] == Array(repeating: hands == "Right" ? 0 : 2, count: 3))
+    }
+
+    /// The lowest note above the highest one: both as at first. One of them alone goes as far as its row does.
+    @Test func twoThatHaveChangedPlaces() {
+        keep(#"{"heard":{},"autoLow":80,"autoHigh":50,"solo":{"first":200,"most":-5},"leads":{"first":-5,"most":90},"practiceLow":60,"practiceHigh":61}"#)
+        let own = start().settings, first = Settings()
+        #expect((own.autoLow, own.autoHigh) == (first.autoLow, first.autoHigh))
+        #expect((own.solo.first, own.solo.most) == (first.solo.first, first.solo.most))
+        #expect((own.leads.first, own.leads.most) == (20, 90))
+        #expect((own.practiceLow, own.practiceHigh) == (first.practiceLow, first.practiceHigh))
+    }
+
+    /// A keyboard is kept with as few keys as none is built with.
+    @Test(arguments: [-1000, 0, 1]) func keysThatNoKeyboardHas(_ keys: Int) {
+        keep(#"{"heard":{},"keyCount":\#(keys)}"#)
+        #expect(start().settings.room.range == 48...48)
+    }
+
+    /// Every number of the settings at once, far from what a button sets: no page ends the app.
+    @Test(arguments: [-1000, -1, 0, 1, 4, 1000]) func anyNumberInEveryRow(_ number: Int) throws {
+        func changed(_ value: Any) -> Any {
+            if let group = value as? [String: Any] { return group.mapValues(changed) }
+            return value is Int && CFGetTypeID(value as CFTypeRef) != CFBooleanGetTypeID() ? number : value
+        }
+        let first = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Settings()))
+        UserDefaults.standard.set(try JSONSerialization.data(withJSONObject: changed(first)), forKey: "settings")
+        let own = start().settings
+        for isAutomatic in [true, false] {
+            let menu = OpenMenu {
+                $0 = own
+                ($0.autoNotes, $0.autoChords, $0.autoKeys, $0.autoHarmony, $0.autoSolo, $0.autoLeads, $0.autoTransposing, $0.autoRhythm, $0.autoTechnique, $0.autoByEar, $0.autoTheory) = (isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic)
+            }
+            var left = [""] + Subject.allCases.map(\.title), rows = 0
+            while let page = left.popLast() {
+                let lines = menu.lines(page)
+                for line in lines where line.row != nil { _ = line.says; rows += 1 }
+                if page.components(separatedBy: " › ").count < 3 { left += lines.filter { $0.row == nil && !["Order", "Tunes"].contains($0.name) && !Subject.allCases.map(\.title).contains($0.name) }.map { page.isEmpty ? $0.name : "\(page) › \($0.name)" } }
+            }
+            #expect(rows > 300)
+        }
     }
 
     // MARK: While the app is open
