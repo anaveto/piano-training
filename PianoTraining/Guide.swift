@@ -70,7 +70,7 @@ struct Guide: Equatable {
     private static func tries(_ settings: Settings) -> String {
         "You hear the same question again and have a second try. If that goes wrong, too, the right notes stand on the staff and sound, and you have \(Trainer.answer.formatted()) seconds to play them. \(soon(settings.nextAfter)) the next question sounds."
     }
-    private static func climb(_ settings: Settings) -> String { "You work on it until it is done for the day. Perfect, with nothing red and at most \(settings.strict.offs)% yellow, it gets faster, in large steps until the first mistake. After a mistake you play it without a beat some times, so that your hands learn it right. Then it goes on from a slower tempo in smaller steps. At the fastest tempo below the mistake, at \(Climb.fastest) beats a minute, or when it had its time, it rests until tomorrow. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself." }
+    private static func climb(_ settings: Settings) -> String { "You work on it until it is done for the day. Perfect, with nothing red and at most \(settings.strict.offs)% yellow, it gets faster until the first mistake. Then you play it without a beat some times, so that your hands learn it right, and once more perfectly at the tempo before the mistake. After that, at \(Climb.fastest) beats a minute, or when it had its time, it rests until tomorrow. The next day it goes on in smaller steps. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself." }
 
     /// Ways to transpose.
     private static let byFingers = "Put your hand on its new place with the same fingers. Then go as the line goes: a step up on the page is a step up in the other key, a leap of a fifth a leap of a fifth."
@@ -841,7 +841,7 @@ extension Guide {
                 "How hard": share,
                 "What comes": "Short extracts from real pieces of many styles, in every key, and exercises with Bach’s harmony. “What to read” sets styles, composers and what the music has to contain.",
                 "Whole pieces": Library.hasWholes ? "Pieces of up to \(Settings.said(seconds: settings.wholeMost)) at full tempo, from the first bar to the last; of a sonata or a suite one whole movement. Automatic practice gives them as much time as extracts. By hand, “Extracts or whole pieces” chooses, and “Longest whole piece” sets how long they may be." : nil,
-                "Free tempo": "There is no beat. Play it as you like, stop, begin again: nothing is wrong. Press Done, or the pedal, when you are ready to go on. It is for music that is too hard to read in time.",
+                "Free tempo": "There is no beat. Play it as you like, stop, begin again: nothing is wrong. Once you have played all the notes in order, Done or the pedal goes on. It is for music that is too hard to read in time.",
                 "By hand": own])
         case .rhythm:
             return Guide("Rhythm", "Written rhythms, first for one hand, then for both.", [

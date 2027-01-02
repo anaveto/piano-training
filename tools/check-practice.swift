@@ -574,7 +574,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     }
     /// So long at the piano; `then` ends it.
     func work(_ practice: Practice, _ minutes: Double, then: (@MainActor (Practice) -> Void)? = nil) {
-        practice.begin(started: true); statistics.begin(practice.blocks.last!.subject, now: clock); practice.practise()
+        practice.begin(); statistics.begin(practice.blocks.last!.subject, now: clock); practice.practise()
         for _ in 0..<Int(minutes * 4) { clock += 15; practice.practise() }
         (then ?? close)(practice)
     }
@@ -657,7 +657,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     begin()
     let practice = session()
     while let block = practice.block, isOwn(block) || block.home != .technique { work(practice, 5) }
-    practice.begin(started: true); practice.leaveOut(); practice.finish(share: nil)
+    practice.begin(); practice.leaveOut(); practice.finish(share: nil)
     var others: [Practice.Block] = []
     while others.count < 40, let block = practice.block { others.append(block); work(practice, 5) }
     expect("Scales and exercises not today: the bars that were added come all the same", others.contains(where: isOwn) && !others.contains { $0.home == .technique && !isOwn($0) } && practice.without == [.technique])
@@ -667,7 +667,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     let own = session()
     while let block = own.block, !isOwn(block) { work(own, 5) }
     let left = own.block?.part
-    own.begin(started: true); own.leaveOut(); own.finish(share: nil)
+    own.begin(); own.leaveOut(); own.finish(share: nil)
     var rest: [String] = []
     for _ in 0..<40 { guard let block = own.block else { break }; if isOwn(block) { rest.append(block.part!) }; work(own, 5) }
     expect("one of them not today: the two others come, \(rest)", rest.count == 2 && !rest.contains(left ?? "") && own.without.isEmpty)
@@ -684,7 +684,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     // A rhythm that is not worked to its end.
     while let block = third.block, block.subject != .rhythm { work(third, 5) }
     let part = third.block?.part ?? "", rhythm = courses[.rhythm]!
-    third.begin(started: true)
+    third.begin()
     let item = rhythm.next()
     if var climb = rhythm.climb(rhythm: item) {
         _ = climb.count(round(of: climb, true), settings.push)
@@ -705,7 +705,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     expect("a check-up waits in each training but Pieces, Improvisation and what needs chord symbols: \(checks.count)", checks.count == 8)
     let looked = session()
     var kinds: [Practice.Block] = []
-    for _ in 0..<16 { guard let block = looked.block else { break }; kinds.append(block); looked.begin(started: true); if block.kind == .checkUp { courses[block.subject]!.leaveCheckUp() }; clock += 60; looked.practise(); looked.finish(share: nil) }
+    for _ in 0..<16 { guard let block = looked.block else { break }; kinds.append(block); looked.begin(); if block.kind == .checkUp { courses[block.subject]!.leaveCheckUp() }; clock += 60; looked.practise(); looked.finish(share: nil) }
     print("-- the check-ups: \(kinds.map { ($0.kind == .checkUp ? "check-up " : "") + name($0) }.joined(separator: ", "))")
     expect("each comes, two other fields between two of one", kinds.filter { $0.kind == .checkUp }.count >= 8 && gap(kinds) >= 2)
     looked.end(); tomorrow()

@@ -71,6 +71,8 @@ final class Course {
         var byHand: [String: Double]?
         /// How often each tempo in them was too fast: until the first time it grows in large steps.
         var fails: [String: Int]?
+        /// The day on which it was too fast last.
+        var fellOn: [String: Int]?
         /// How the last extracts went against their levels, and the levels on each day of reading.
         var results: [Fit.Result]?
         var curve: [Reached]?
@@ -1986,10 +1988,11 @@ extension Course {
         let fails = fails(group), steps = settings.push.steps, most = Double(fails == 0 ? steps.first : fails == 1 ? steps.second : steps.third) * beat.pace(group)
         let gradual = old * pow(1 + Double(beat.step) / 100, (isPlacing ? 2 : 1) * off(share))
         // Up in the steps of a climb, in the small ones by how much of it was right; down by that alone.
-        let new = isPlacing || share <= middle ? gradual : fails < 2 ? old + most : min(old + most, gradual)
+        let new = isPlacing || share <= middle ? gradual : fell(group) ? old : fails < 2 ? old + most : min(old + most, gradual)
         if !isFree, own == nil {
             saved.levels = (saved.levels ?? [:]).merging([group: new]) { $1 }
             if !isPlacing { saved.fails = (saved.fails ?? [:]).merging([group: fails + (share < hard ? 1 : 0)]) { $1 } }
+            if !isPlacing, share < hard { fall(group) }
         }
         if subject == .leads {
             let charts = LeadWay.chart.rawValue
@@ -2011,8 +2014,9 @@ extension Course {
 
     /// How often this tempo was too fast.
     private func fails(_ group: String) -> Int { saved.fails?[group] ?? (saved.levels?[group] == nil ? 0 : 2) }
-    /// The player says so: from now on it grows in smaller steps.
-    func wasTooFast(_ group: String) { saved.fails = (saved.fails ?? [:]).merging([group: fails(group) + 1]) { $1 } }
+    /// It went wrong: today it gets no faster any more.
+    private func fall(_ group: String) { saved.fellOn = (saved.fellOn ?? [:]).filter { $0.value == today() }.merging([group: today()]) { $1 } }
+    private func fell(_ group: String) -> Bool { saved.fellOn?[group] == today() }
 
     /// How far a share is off the middle of the band: 1 at its ends, 3 at the most.
     func off(_ share: Double) -> Double {
@@ -2121,7 +2125,8 @@ extension Course {
             fill()
             return save()
         }
-        let old = tempo(rhythm: item), new = old * pow(1 + Double(settings.rhythm.step) / 100, (isPlacing ? 2 : 1) * off(share))
+        let old = tempo(rhythm: item), new = !isPlacing && fell(item) && share > middle ? old : old * pow(1 + Double(settings.rhythm.step) / 100, (isPlacing ? 2 : 1) * off(share))
+        if !isPlacing, share < hard { fall(item) }
         saved.levels = (saved.levels ?? [:]).merging([item: new]) { $1 }
         if way == Rhythm.piece, !alone { set(level: min(10, max(1, pieceLevel + (isPlacing ? 0.6 : 0.2) * off(share))), of: "~piece") }
         log.notice("tempo of \(item, privacy: .public) \(old) to \(self.tempo(rhythm: item)): \(share)")

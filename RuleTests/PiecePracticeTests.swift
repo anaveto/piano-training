@@ -43,7 +43,7 @@ import Testing
     /// What the card names is played to its end, so much of it right.
     private func play(_ practice: Practice, _ share: Double = 1) throws -> String {
         let step = try #require(practice.block?.piece), work = try #require(Pieces.shared[step.id])
-        practice.begin(started: true)
+        practice.begin()
         #expect(practice.part != nil)
         if let bars = step.kind.bars {
             let id = PieceTurns.shared.part(bars, of: work).speed
@@ -97,7 +97,7 @@ import Testing
     @Test func skipped() throws {
         offer("a", "b")
         let practice = practice()
-        practice.begin(started: true)
+        practice.begin()
         practice.finish(share: nil, isSkipped: true)
         #expect(practice.block?.piece.map(name) == "b free")
         #expect(PieceTurns.shared.turns["a"]?.read == nil)
@@ -109,7 +109,7 @@ import Testing
         offer("a", "b")
         let practice = practice()
         _ = try play(practice)
-        practice.begin(started: true)
+        practice.begin()
         let again = self.practice()
         #expect(again.block?.piece.map(name) == "a bars 1 to 4" && again.block?.goesOn == true)
     }

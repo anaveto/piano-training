@@ -55,14 +55,69 @@ import Testing
         #expect(desk.run.running && reader.playing == round && !reader.passages[round].isDone, "it goes on with another round")
     }
 
-    @Test(arguments: free) func afterItsFirstKeyThePedalEndsAFreeRound(_ subject: Subject) async throws {
-        let desk = try Bench(subject, Self.beat), reader = try #require(desk.reader)
+    struct Free: Sendable, CustomTestStringConvertible {
+        let subject: Subject, saved: String
+        /// Any key counts for its rhythm: none is wrong.
+        var isTapped = false
+        var testDescription: String { "\(subject.rawValue) \(saved)" }
+    }
+    /// Music in free tempo from its first exercise on, and the rounds in free tempo before the same in time.
+    nonisolated static let freely: [Free] = [
+        .init(subject: .keys, saved: #"{"autoKeys":false,"readsFree":true}"#), .init(subject: .technique, saved: "{}"), .init(subject: .technique, saved: #"{"autoTechnique":false,"technique":{"isFree":true,"materials":["major"],"keys":[7]}}"#),
+        .init(subject: .rhythm, saved: "{}", isTapped: true), .init(subject: .harmony, saved: #"{"harmony":{"isFree":false}}"#), .init(subject: .passages, saved: "{}"), .init(subject: .leads, saved: "{}"), .init(subject: .transposing, saved: "{}"),
+        .init(subject: .spare, saved: #"{"spare":{"isFree":true,"listens":false}}"#)]
+    /// It was begun, and a round in free tempo stands there: where the first one is in time, after the mistakes that bring it.
+    private func opened(_ own: Free) async throws -> Bench {
+        let desk = try Bench(own.subject, own.saved), reader = try #require(desk.reader)
         desk.pedal()
-        await desk.go(1)
-        let round = reader.playing, own = try desk.passage(), key = try #require(own.piece.notes.first { $0.key > 0 }).key + own.shift
-        desk.press(key)
+        await desk.fails { reader.asksDone }
+        try #require(reader.asksDone)
+        return desk
+    }
+
+    /// "i got a sight reading free tempo session, pressed the middle pedal to unpause out of habit, and it skipped the entire session": at first, after one note and before the last one it pauses and goes on. Wrong keys between do not count against it.
+    /// Once all was played it ends the round.
+    @Test(arguments: freely) func thePedalEndsAFreeRoundOnlyOnceAllWasPlayed(_ own: Free) async throws {
+        let desk = try await opened(own), reader = try #require(desk.reader), round = reader.playing, count = try desk.moments
+        try #require(count > 1)
+        for played in [0, 1, count - 1] {
+            await desk.plays(played, slips: !own.isTapped)
+            #expect(reader.asksDone && reader.awaitsNotes, "after \(played) of \(count)")
+            desk.pedal()
+            #expect(!desk.run.running && desk.run.button(desk.around) == .goOn && reader.playing == round && !reader.passages[round].isDone, "after \(played) of \(count) it does not pause")
+            desk.pedal()
+            await desk.go(0.5)
+            #expect(desk.run.running && reader.playing == round && !reader.passages[round].isDone, "after \(played) of \(count) it does not go on")
+        }
+        await desk.plays(count, slips: !own.isTapped)
+        #expect(reader.asksDone && !reader.awaitsNotes && reader.playing == round)
         desk.pedal()
-        #expect(desk.run.running, "it pauses")
+        #expect(desk.run.running && reader.passages[round].isDone)
+    }
+
+    /// "you haven't actually played all of the notes": one that was left out keeps it open, until it is played with all that come after it.
+    @Test(arguments: freely.filter { !$0.isTapped }) func aNoteThatWasLeftOutKeepsItOpen(_ own: Free) async throws {
+        let desk = try await opened(own), reader = try #require(desk.reader), round = reader.playing, count = try desk.moments
+        await desk.plays(count, without: count / 2)
+        #expect(reader.awaitsNotes)
+        desk.pedal()
+        #expect(!desk.run.running && !reader.passages[round].isDone)
+        desk.pedal()
+        desk.fromTheStart()
+        await desk.plays(count)
+        #expect(!reader.awaitsNotes && reader.playing == round)
+    }
+
+    /// "the point of waiting for the middle pedal with free tempo sections is so that you can play it through more than once": it stays until the pedal, however often it is played.
+    @Test(arguments: freely) func itCanBePlayedMoreThanOnce(_ own: Free) async throws {
+        let desk = try await opened(own), reader = try #require(desk.reader), round = reader.playing, count = try desk.moments
+        for _ in 1...3 {
+            desk.fromTheStart()
+            await desk.plays(count)
+            await desk.go(5)
+            #expect(reader.playing == round && !reader.passages[round].isDone && reader.asksDone && !reader.awaitsNotes)
+        }
+        desk.pedal()
         #expect(reader.passages[round].isDone)
     }
 
@@ -365,6 +420,34 @@ import Testing
         run.key(key, true, at: Clock.now, velocity: 64, around)
         look()
     }
+
+    /// How many moments the round that stands there has, one after the other.
+    var moments: Int { get throws {
+        let own = try passage(), notes = own.piece.notes
+        return Set(notes.indices.filter { own.isPlayed($0) && notes[$0].key > 0 && notes[$0].end > notes[$0].start }.map { notes[$0].start }).count
+    } }
+    /// Plays what comes in time with every third moment left out, until something is so; in free tempo nothing.
+    func fails(until isSo: () -> Bool) async {
+        hand?.change = { [unowned self] number, tick, _, hit in
+            let own = reader!.passages[number].piece.notes
+            return Set(own.map(\.start)).sorted().firstIndex(of: tick).map { $0 % 3 == 1 } == true ? [] : [hit]
+        }
+        await go(900, until: isSo)
+    }
+    /// Goes on with the round in free tempo until so many of its moments were played, and does not say that it is done. `slips`: a wrong key before each; `without`: this one is left out.
+    func plays(_ count: Int, slips: Bool = false, without: Int? = nil) async {
+        guard let hand, let reader, count > 0 else { return }
+        let round = reader.playing
+        (hand.due, hand.ends, hand.slips) = (Clock.now, false, true)
+        hand.change = { _, _, _, hit in
+            if hand.free.next - 1 == without { return [] }
+            return slips ? [Hit(key: hand.stranger(round), on: hit.on, off: hit.off), hit] : [hit]
+        }
+        await go(300) { hand.free.number == round && hand.free.next >= count }
+        hand.due = .infinity
+    }
+    /// The hand begins with the round anew.
+    func fromTheStart() { hand?.free = (-1, 0) }
 
     /// Lets time go by, up to `seconds` or until something is so. Nobody plays.
     func go(_ seconds: Double, until isDone: () -> Bool = { false }) async {

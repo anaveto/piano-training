@@ -1917,6 +1917,13 @@ final class Passage {
     @ObservationIgnored private var struck: [(time: Double, run: Int)?] = []
     /// What was struck in its place at any time, however often it was begun again.
     @ObservationIgnored private var everStruck: Set<Int> = []
+    /// How far its notes were struck one after the other, and by which key each one is known.
+    @ObservationIgnored private var order = InOrder([])
+    /// When a free left hand last struck one of its chords.
+    @ObservationIgnored private var stroke = -Double.infinity
+    @ObservationIgnored private var names: [Int] = []
+    /// All of them were: it can be ended.
+    private(set) var isThrough = false
     /// The last note that counted was struck with the key of one before it that may be left out: from this tick on those are still to come.
     @ObservationIgnored private var ahead: Int?
     /// Every place takes the same key, so that no key says where the hands are.
@@ -1942,7 +1949,7 @@ final class Passage {
             if now != bar { starts.insert(step) }
             bar = now
         }
-        let names = dues.map { isAnywhere($0) || $0.notes.contains(where: isLow) || isAfloat && tapping?.isAnywhere == true ? Follower.anywhere + $0.key % 12 : $0.key }
+        names = dues.map { isAnywhere($0) || $0.notes.contains(where: isLow) || isAfloat && tapping?.isAnywhere == true ? Follower.anywhere + $0.key % 12 : $0.key }
         (early, ahead) = ([], nil)
         // A free left hand plays any tones of its chord, as many as it likes: not one of them leads on.
         let free = dues.indices.filter { !dues[$0].tones.isEmpty }.map { ($0, Follower.Free(tones: dues[$0].tones, isLow: dues[$0].isLow, top: dues[$0].top)) }
@@ -1950,6 +1957,10 @@ final class Passage {
         hands = Follower(steps, names: names, sides: dues.map(\.staff), starts: starts, free: Dictionary(uniqueKeysWithValues: free), chords: chords)
         isBlind = steps.count > 1 && Set(steps.map { $0.map { names[$0] }.sorted() }).count == 1
         (struck, everStruck, over) = (Array(repeating: nil, count: steps.count), [], steps.isEmpty ? 0 : nil)
+        stroke = -.infinity
+        // Of a free left hand nobody asks for all tones: one of them will do where nothing else is struck.
+        order = InOrder(steps.map { step in let own = step.filter { dues[$0].tones.isEmpty }; return own.isEmpty ? [step[0]] : own })
+        isThrough = order.isThrough
     }
 
     /// As if it had not begun: it is counted off once more.
@@ -2038,6 +2049,7 @@ final class Passage {
         guard isScheduled, over == nil, var hands else { return nil }
         if spare != nil { (hasBegun, pressed) = (true, pressed + 1) }
         let now = Double(place), before = step > 0 ? Double(begin(dues[steps[step - 1][0]])) : now, names = [key, Follower.anywhere + key % 12]
+        hear(key, as: names, at: time)
         // The keys of an ornament and those beside its note, and grace notes. Their hand does not go on with them while a note of its own is still to come: the next ones may have the same keys.
         let strokes = ornaments.filter { isNear(key, $0) && lasts($0) }
         let busy = Set(strokes.map { dues[$0.due].staff } + graces.filter { $0.key == key && isNext($0.start) }.map(\.staff))
@@ -2115,6 +2127,19 @@ final class Passage {
         if again != nil || !strokes.isEmpty && !isBegun { early.formUnion(new.filter { dues[$0].key == key && !strokes.map(\.due).contains($0) }) }
         for index in new { log.notice("hit \(self.dues[index].key) \(self.place(index), privacy: .public), no beat") }
         return isBlind ? nil : .right
+    }
+
+    /// Whether all of it was played now, which opens its end.
+    private func hear(_ key: Int, as names: [Int], at time: Double) {
+        var isStroke = false
+        order.hear { dues[$0].staff } isIt: { note in
+            guard !dues[note].tones.isEmpty else { return names.contains(self.names[note]) }
+            // The keys of one chord are one stroke, and not the strokes after it as well.
+            isStroke = time - stroke > 0.1 && key < dues[note].top && dues.contains { $0.on == dues[note].on && $0.tones.contains(key % 12) }
+            return isStroke
+        }
+        if isStroke { stroke = time }
+        if order.isThrough, !isThrough { isThrough = true }
     }
 
     /// A key in the search for what was heard. Nobody has to say that it is found.

@@ -12,6 +12,14 @@ import Testing
         let stops = Stops(20...300)
         #expect(stops.jumped(now, -1) == less && stops.jumped(now, 1) == more)
     }
+    /// "there should be +/-20 and 40 buttons as well": to the end at most, as well.
+    @Test(arguments: [(100, 2, 120), (100, 4, 140), (100, -2, 80), (100, -4, 60), (50, -4, 20), (280, 4, 300), (20, -2, nil), (300, 4, nil), (400, -4, 260)] as [(Int, Int, Int?)]) func theFurtherButtons(_ now: Int, _ way: Int, _ then: Int?) {
+        #expect(Stops(20...300).jumped(now, way) == then)
+    }
+    /// Another number than a tempo has those that can be pressed twice: of 0 to 100 all, of 4 to 60 up to 20, of 1 to 30 only 10.
+    @Test(arguments: [(0...100, 1, [1, 2, 4]), (4...60, 1, [1, 2]), (1...30, 1, [1]), (0...3000, 50, [1, 2, 4]), (1...Int.max, 1, [1, 2, 4])]) func whichButtons(_ range: ClosedRange<Int>, _ step: Int, _ ways: [Int]) {
+        #expect(Stops(range, step: step).ways == ways)
+    }
     /// The wheel stops on each tempo, from the first to the last.
     @Test func eachTempo() { #expect(Stops(20...300).all == Array(20...300)) }
     /// What went by fives or tens goes by ones now. Milliseconds in fifties go by tens and a hundred, the notes of scales by one beat of sixteenths and ten.
@@ -45,10 +53,10 @@ import Testing
     @Test func whatIsWritten() {
         let tempo = Spinner("Tempo", .constant(60), 20...300) { "\($0) quarter notes a minute" }, key = Spinner("Keys", .constant(60), 36...84) { "\(keyNames[$0 % 12])\($0 / 12 - 1)" }
         let late = Spinner("Late", .constant(300), 0...2000, step: 50) { $0 == 0 ? "never" : "\($0) ms" }
-        #expect(tempo.by == "10" && tempo.label(61) == "61" && tempo.text(61) == "61 quarter notes a minute")
-        #expect(key.label(60) == "C4" && key.by == "10" && late.by == "100" && late.label(310) == "310")
+        #expect([-4, -2, -1, 1, 2, 4].map(tempo.by) == ["−40", "−20", "−10", "+10", "+20", "+40"] && tempo.label(61) == "61" && tempo.text(61) == "61 quarter notes a minute")
+        #expect(key.label(60) == "C4" && key.by(1) == "+10" && late.by(1) == "+100" && late.by(-4) == "−400" && late.label(310) == "310")
         let levels = Spinner("Harder", .constant(5), 0...60) { "\(Double($0) / 10)" }
-        #expect(levels.by == "1" && levels.label(15) == "1.5")
+        #expect(levels.by(1) == "+1" && levels.by(-2) == "−2" && levels.label(15) == "1.5")
     }
     /// A tempo that the app may choose: before 20 one stop for that, and ten more from there is 20.
     @Test func asItGoes() throws {
@@ -71,7 +79,7 @@ import Testing
         #expect((BareNumber("Number", nil, .constant(5), range, step: step) { "\($0)" }.spinner != nil) == spins)
     }
 
-    /// Every row in which a tempo or another number of beats, notes or ticks a minute is set has it, on every page of the settings, also where its ends move with another setting.
+    /// Every row in which a tempo or another number of beats, notes or ticks a minute is set has it, with its six buttons, on every page of the settings, also where its ends move with another setting.
     @Test func everyTempo() throws {
         var seen: Set<String> = [], wrong: [String] = []
         for change in SettingsRowsTests.trainings + SettingsRowsTests.shared {
@@ -79,8 +87,9 @@ import Testing
             for own in change.before { try menu.set(own.name, own.said, change.page) }
             for line in menu.lines(change.page) where line.says.contains("a minute") {
                 seen.insert(line.name)
-                let spins = line.row is Tempo || (line.row as? Number)?.spins == true || (line.row as? Limit)?.spins == true
-                if !spins { wrong.append("\(change.page): \(line.name)") }
+                let ways = line.row is Tempo ? [1, 2, 4] : (line.row as? Number)?.stops?.ways ?? (line.row as? Limit).flatMap { $0.spins ? $0.spinner.stops.ways : nil }
+                // By how much a tempo changes is none itself: of 50 at the most, two presses of 40 do not fit.
+                if ways != (line.name.hasSuffix("tempo change") ? [1, 2] : [1, 2, 4]) { wrong.append("\(change.page): \(line.name) \(ways ?? [])") }
             }
         }
         #expect(seen.isSuperset(of: ["Tempo", "Slowest tempo", "Goal tempo for rhythms"]), "\(seen.sorted())")
@@ -89,7 +98,7 @@ import Testing
     /// A goal that the player set low leaves few tempos below it; it is a tempo all the same.
     @Test func aTempoWithFewStops() throws {
         let row = try #require(OpenMenu { ($0.rhythm.most, $0.push.firstTempo) = (30, 30) }.line("Slowest tempo", "Rhythm").row as? Limit)
-        #expect(row.range == 20...30 && row.spins)
+        #expect(row.range == 20...30 && row.spins && row.spinner.stops.ways == [1, 2, 4])
     }
     /// The dynamic signs, whose ends are their neighbours, look alike, however near these are.
     @Test func allEightSignsAlike() { #expect(OpenMenu { $0.levels = [10, 20, 30, 90, 100, 110, 120, 127] }.lines("Loudness signs").compactMap { ($0.row as? Number)?.spins } == Array(repeating: true, count: 8)) }

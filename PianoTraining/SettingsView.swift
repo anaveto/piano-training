@@ -767,7 +767,7 @@ struct TrainingRows: Rowed {
         } header: {
             Text("Automatic mode")
         } footer: {
-            Text("A rhythm gets faster while it is perfect, in the same bars each time, in large steps until the first mistake. Then you play it some times in free tempo, and it goes on from the tempo that was perfect, in smaller steps. The fastest tempo below the mistake is the last one of the day. It is known when it was perfect at its goal tempo on \(counted(settings.goalDays, "day")). How large the steps are stands under “\(Words.gettingFaster.name)”.")
+            Text("A rhythm gets faster while it is perfect, in the same bars each time, until the first mistake. Then you play it some times in free tempo, and once more at the tempo that was perfect. After that it rests until the next day, and goes on then in smaller steps. It is known when it was perfect at its goal tempo on \(counted(settings.goalDays, "day")). How large the steps are stands under “\(Words.gettingFaster.name)”.")
         }
         Section {
             let usual = first.rhythm.bending, end = { (share: Int) in "to \(share)% of the tempo" }
@@ -798,7 +798,7 @@ struct TrainingRows: Rowed {
     @Tree private var technique: some Part {
         let own = settings.technique
         Section {
-            Number("The check-up begins at", "The check-up begins at this tempo and gets faster while it goes well.", usual: first.technique.first, $settings.technique.first, 20...own.most, step: 20, spins: true) { "\($0) notes a minute" }
+            Number("The check-up begins at", "The check-up begins at this tempo and gets faster while it goes well.", usual: first.technique.first, $settings.technique.first, 20...own.most, step: 20, isTempo: true) { "\($0) notes a minute" }
             Goal(subject: .technique)
             Slowest(subject: .technique)
             Number("Wider leaps come when these are clean at", "When the present leaps are perfect at this share of their goal tempo, wider ones come in. Lower: sooner.", usual: first.technique.opens, $settings.technique.opens, 20...100, step: 5) { "\($0)% of the goal tempo" }
@@ -963,7 +963,7 @@ struct Goal: Rowed {
 
     var rows: some Part {
         if subject == .rhythm { Tempo(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, settings.push.firstTempo...300) { "\($0) beats a minute" } } else {
-            Number(.goalScales, usual: first.technique.most, $settings.technique.most, settings.technique.first...1200, step: 20, spins: true) { "\($0) notes a minute, sixteenths at \($0 / 4)" }
+            Number(.goalScales, usual: first.technique.most, $settings.technique.most, settings.technique.first...1200, step: 20, isTempo: true) { "\($0) notes a minute, sixteenths at \($0 / 4)" }
         }
     }
 }
@@ -983,7 +983,7 @@ struct Slowest: Rowed {
     var rows: some Part {
         let all = $settings, usual = Settings.first[slowest: subject]
         Limit(Words.slowest.usual(usual == 0 ? "off" : nil), usual: usual == 0 ? nil : usual, on: Binding { all.wrappedValue[slowest: subject] > 0 } set: { all.wrappedValue[slowest: subject] = $0 ? min(most, max(60, usual)) : 0 },
-              Binding { max(Climb.slowest, all.wrappedValue[slowest: subject]) } set: { all.wrappedValue[slowest: subject] = $0 }, Climb.slowest...max(Climb.slowest, most), step: 5, spins: true) { "\($0) beats a minute" }
+              Binding { max(Climb.slowest, all.wrappedValue[slowest: subject]) } set: { all.wrappedValue[slowest: subject] = $0 }, Climb.slowest...max(Climb.slowest, most), step: 5, isTempo: true) { "\($0) beats a minute" }
     }
 }
 
@@ -1223,7 +1223,7 @@ struct DoneButton: View {
     let keys: [Int], isPedal: Bool
     let action: () -> Void
 
-    /// `isPedal`: the pedal says the same now. Where it does not yet, its name keeps its place.
+    /// `isPedal`: it can be ended now, by the pedal too. Until then the button is grey, and says what it waits for.
     init(_ title: String = "Done", keys: [Int], isPedal: Bool = true, action: @escaping () -> Void) { (self.title, self.keys, self.isPedal, self.action) = (title, keys, isPedal, action) }
 
     #if !RULES
@@ -1231,12 +1231,17 @@ struct DoneButton: View {
         Button(action: action) {
             VStack(spacing: 0) {
                 Text(title).font(.title3.bold())
-                if !keys.isEmpty { Text("or \(Act.names(keys))").font(.footnote).opacity(isPedal ? 1 : 0) }
+                ZStack {
+                    if !keys.isEmpty { Text("or \(Act.names(keys))").opacity(isPedal ? 1 : 0) }
+                    Text(Self.waits).opacity(isPedal ? 0 : 1)
+                }
+                .font(.footnote)
             }
             .fixedSize().frame(minWidth: 130, minHeight: 44)
         }
-        .buttonStyle(.main).accessibilityLabel(title)
+        .buttonStyle(.main).disabled(!isPedal).accessibilityLabel(title).accessibilityHint(isPedal ? "" : Self.waits)
     }
+    private static let waits = "after all notes"
     #endif
 }
 
@@ -1294,8 +1299,9 @@ struct TimingBar: View {
 
     /// In free tempo there is none to change; it keeps its place.
     private func tempo(_ now: Timing) -> some View {
-        Spinner("Tempo", Binding { now.tempo } set: { engine.set(tempo: $0) }, Timing.range) { "\($0) beats a minute" }
-            .frame(minWidth: 220, idealWidth: 270, maxWidth: 330).disabled(now.isFree).opacity(now.isFree ? 0.35 : 1)
+        // As it is at this moment: a second press can come before the page is drawn again.
+        Spinner("Tempo", Binding { engine.timing?.tempo ?? now.tempo } set: { engine.set(tempo: $0) }, Timing.range, isTempo: true) { "\($0) beats a minute" }
+            .frame(minWidth: 220, idealWidth: 420, maxWidth: 480).disabled(now.isFree).opacity(now.isFree ? 0.35 : 1)
     }
     private func beat(_ now: Timing) -> some View {
         SwiftUI.Picker("Beat", selection: Binding { now.isFree } set: { engine.set(free: $0) }) {

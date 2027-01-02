@@ -83,7 +83,7 @@ final class EarTrainer: Asking {
     var turn: Turn? { switch part { case .notes: notes.turn; case .short: short.turn; case .rows: rows.turn } }
     var takesTurns: Bool { true }
     var asksDone: Bool { part == .rows && rows.asksDone }
-    var awaitsKey: Bool { part == .rows && rows.awaitsKey }
+    var awaitsNotes: Bool { part == .rows && rows.awaitsNotes }
     func done() { rows.done() }
     var asksAgain: Bool { part == .rows && rows.asksAgain }
     /// A whole tune, and what is played in one's own way, is heard again after a mistake, and not when the pedal asks for it.
