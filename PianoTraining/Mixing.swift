@@ -5,8 +5,12 @@ import Foundation
 struct Mixing {
     /// So far it looks back.
     static let reach = 60
-    /// A missed one that has waited for so many questions more than its distance comes before all others. The more there are of them the longer, or hardly anything else would come.
-    static func patience(_ missed: Int) -> Int { max(12, 4 * missed) }
+    /// Where many were missed only some are at work: those that went wrong most often in a row, of these the last ones, and two that wait longest, so that none is lost. With all of them at once
+    /// the one that always goes wrong came back after 20 to 30 questions among 36 and 60, as rarely as one that was missed once.
+    static let hand = (often: 3, waiting: 2)
+    /// One that goes wrong again and again comes before all others once it has waited for so many questions more than its distance. Any other that was missed waits the longer the more there are of
+    /// them, or hardly anything else would come.
+    static func patience(_ missed: Int = 0) -> Int { max(12, 3 * missed) }
     /// Of a hundred questions so many go to what was missed, once its distance has passed; fewer while too much goes wrong.
     static let share = (usual: 40, easier: 20)
 
