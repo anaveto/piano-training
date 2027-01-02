@@ -18,7 +18,7 @@ final class Course {
         var when = 0
         /// Known, or one step from it: the day from which on the next right answer counts, and the days to the one after.
         var due = 0, gap = 0
-        /// Known: misses in a row.
+        /// Misses in a row.
         var misses = 0
         /// Being learned: since which question.
         var since = 0
@@ -869,8 +869,10 @@ final class Course {
         if pace == .harder, drilled.count < 2 * rule.most, !learning.contains(where: isNew), let item = further, item != other { bring(item) }
         // A missed one comes back often, with changing ones between.
         if !subject.isPlayed, gentle == 0 {
-            let all = items(.learning).filter { self[$0].steps == 0 && !isNew($0) }, missed = free(all).filter { saved.asked >= self[$0].when }, patience = Mixing.patience(all.count)
-            if let item = longest(missed.filter { saved.asked >= self[$0].when + patience }) ?? (Int.random(in: 0..<100) < (pace == .easier ? Mixing.share.easier : Mixing.share.usual) ? pick(missed) : nil) {
+            let all = items(.learning).filter { self[$0].steps == 0 && !isNew($0) }
+            let often = all.filter { self[$0].misses > 0 }.sorted { (min(3, self[$0].misses), self[$0].when) > (min(3, self[$1].misses), self[$1].when) }.prefix(Mixing.hand.often)
+            let waiting = all.filter { !often.contains($0) }.sorted { self[$0].when < self[$1].when }.prefix(Mixing.hand.waiting), missed = free(Array(often + waiting)).filter { saved.asked >= self[$0].when }
+            if let item = longest(missed.filter { saved.asked >= self[$0].when + (often.contains($0) ? Mixing.patience() : Mixing.patience(all.count)) }) ?? (Int.random(in: 0..<100) < (pace == .easier ? Mixing.share.easier : Mixing.share.usual) ? pick(missed) : nil) {
                 return take(item, "it was missed")
             }
         }
@@ -965,6 +967,7 @@ final class Course {
                 (state.stage, state.steps, state.misses, state.since) = (.learning, needed, 0, saved.asked)
             }
         }
+        if state.stage == .learning { state.misses = right ? 0 : state.misses + 1 }
         if state.stage == .learning, !right {
             state.steps = rule.loss == 0 ? 0 : max(0, state.steps - rule.loss)
             state.when = saved.asked + distance(1, rule)
@@ -1437,16 +1440,19 @@ extension Course {
 
     /// By hand: one of the chosen kinds by chance; notes one after the other where the chosen notes give none of them.
     func row(after previous: [Int]) -> EarRow {
-        for kind in settings.rowKinds.shuffled() {
+        // After "Too easy" and "Too hard" so many more or fewer at once.
+        var chosen = settings
+        (chosen.count, chosen.rowBars) = (swaps.count(settings.count), swaps.count(settings.rowBars))
+        for kind in chosen.rowKinds.shuffled() {
             if kind == EarRow.single { break }
-            var items = settings.rowItems.filter { $0.hasPrefix(kind) }
+            var items = chosen.rowItems.filter { $0.hasPrefix(kind) }
             while let item = another(of: items) {
                 if let own = EarMusic.shared.row(item, from: swaps.of(settings.notes), most: most(item)) { return own }
                 items.removeAll { $0 == item }
             }
         }
-        if swaps.count(settings.count) == 1, let note = another(of: swaps.of(settings.notes).map(String.init)).flatMap({ Int($0) }) { return EarRow([note]) }
-        return EarRow(nextQuestion(from: swaps.of(settings.notes), count: swaps.count(settings.count), after: previous))
+        if chosen.count == 1, let note = another(of: swaps.of(settings.notes).map(String.init)).flatMap({ Int($0) }) { return EarRow([note]) }
+        return EarRow(nextQuestion(from: swaps.of(settings.notes), count: chosen.count, after: previous))
     }
 
     /// Bars of a piece have more notes with each step.
@@ -2066,8 +2072,36 @@ extension Course {
     /// The next one of an area, or of all. One whose pieces all need more keys than there are waits for a keyboard that has them.
     func owedPiece(in part: String?) -> String? {
         guard settings.technique.pieces else { return nil }
-        return owed.first { group in (part == nil || patterns[part!]?.contains(group) == true || part == Area.keys && Syllabus.lines[group] != nil) && Figures.isThere(group, on: settings.room) }
+        // One that was begun today goes on until it is put away.
+        let open = Speeds.shared.climbs.filter { $0.key.hasPrefix("extract/") && $0.value.day == today() && !$0.value.isOver }.keys.sorted().compactMap { Figures.extract(Speeds.name($0))?.group }
+        return (open + owed).first { group in (part == nil || patterns[part!]?.contains(group) == true || part == Area.keys && Syllabus.lines[group] != nil) && Figures.isThere(group, on: settings.room) }
     }
+    /// The extract with the pattern of a group that is at work: it has its turn whenever one with this pattern comes, as an exercise has, until it is done, or got no faster for so many turns. Else another one, about as hard as what
+    /// went well. None of them twice on a day.
+    func extract(_ group: String, not last: String?) -> String? {
+        guard let figure = Figures.name(group) else { return nil }
+        let speeds = Speeds.shared, room = settings.room
+        func isOpen(_ id: String, _ row: RhythmBook.Row) -> Bool { speeds.records[id].map { !$0.isDone && $0.gap == 0 } != false && !speeds.rests(id, row.key.rawValue) }
+        let begun = Set((Array(speeds.last.keys) + speeds.climbs.keys).filter { $0.hasPrefix("extract/") }.map(Speeds.name)).sorted().filter { id in
+            Figures.extract(id).map { Figures.name($0.group) == figure && isOpen(id, $0.row) && (room.isWhole || Library.shared.reach($0.row.extract).fits(room, sharps: $0.row.key.sharps)) } == true
+        }
+        func order(_ id: String) -> (Int, Int) { (speeds.climbs(today: id).isEmpty ? 0 : 1, speeds.days[id] ?? 0) }
+        return begun.max { order($0) < order($1) }
+            ?? Figures.row(group, pieceLevel(figure: figure), in: fast(group), not: last, on: room) { isOpen(Figures.id($0, group), $0) }.map { Figures.id($0, group) }
+    }
+    /// It is worked as an exercise is, by itself and chosen by hand: from the tempo of the piece on faster while it is clean, up to a fifth more. Nothing if it had its turn today.
+    func climb(extract id: String, _ push: Push) -> Climb? {
+        guard let (group, row) = Figures.extract(id) else { return nil }
+        let tempo = Figures.own(row) ?? Figures.tempo(Syllabus.lines[group] == nil ? speed(group) : Double(reached(inKeys: group).speed), row)
+        return Speeds.shared.climb(id, [row.key.rawValue], start: tempo, most: Figures.goal(tempo), limit: Climb.unlimited, least: least, reads: settings[practice: subject] != .off, from: tempo, push)
+    }
+    /// It was put away for today.
+    func climbed(extract id: String, _ climb: Climb) {
+        let rule = rule
+        Speeds.shared.settle(id, [climb.key], goal: Int((0.99 * Double(climb.end)).rounded(.down)), days: settings.goalDays, gaps: (rule.days, rule.gap), stuck: (settings.stuckTurns, settings.stuckDays))
+        log.notice("put away \(id, privacy: .public): \(Speeds.shared.records[id]!.account(self.today()), privacy: .public)")
+    }
+
     /// Takes the next one, of the area that is trained.
     func takePiece() -> String? {
         guard let next = owedPiece(in: focus) else { return nil }

@@ -589,15 +589,25 @@ private struct Finger: View {
                 .scrollPosition($position)
                 .onScrollGeometryChange(for: Double.self) { $0.contentOffset.y } action: { hand.moves(to: $1, lines, height: height) }
                 .onScrollPhaseChange { _, phase, scroll in
-                    if phase == .interacting { hand.begins(top: top, offset: scroll.geometry.contentOffset.y) }
-                    if phase == .idle { hand.rests() }
+                    let offset = scroll.geometry.contentOffset.y
+                    if phase == .interacting { hand.begins(top: top, offset: offset); hand.moves(to: offset, lines, height: height) }
+                    if phase == .idle {
+                        hand.rests()
+                        // As far as the lines above are high, now that they were drawn: from elsewhere the first line could not be reached.
+                        go(to: lines.way(from: 0, to: hand.at ?? Double(top)))
+                    }
                 }
                 // Unseen it goes along with the music, so that it ends where the lines do.
-                .onScrollGeometryChange(for: Double.self) { $0.contentSize.height } action: { _, _ in if !isAway { position.scrollTo(y: above) } }
-                .onChange(of: isAway ? nil : above, initial: true) { if !isAway { position.scrollTo(y: above) } }
+                .onScrollGeometryChange(for: Double.self) { $0.contentSize.height } action: { _, _ in if !isAway { go(to: above) } }
+                .onChange(of: isAway ? nil : above, initial: true) { if !isAway { go(to: above) } }
                 .onDisappear { hand.rests() }
                 .accessibilityHidden(true)
         }
+    }
+
+    private func go(to place: Double) {
+        hand.stands(at: place)
+        position.scrollTo(y: place)
     }
 }
 

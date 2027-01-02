@@ -142,9 +142,9 @@ struct Rota {
     /// The steps of pieces that were played in this session.
     var steps: [PieceTurns.Step] = []
 
-    /// How long one thing takes with all its tries, in seconds: as the logs of December 2026 have it, until this player's own time is known.
+    /// How long one thing takes with all its tries, in seconds: as the logs up to 2 January 2027 have it, until this player's own time is known.
     /// A whole piece as an extract, by its bars: half of those of up to three minutes have more than 18 to 20 in place of four.
-    static let usual: [String: Double] = ["round notes": 64, "round chords": 49, "round theory": 192, "byEar": 57, "round byEar": 100, "keys": 147, "keys free": 52, "keys \(Area.pieces)": 600, "keys \(Area.freePieces)": 240, "transposing": 147, "rhythm": 222, "technique": 240, "technique Dynamics": 240, "technique \(Area.keys)": 240, "passages": 220, "harmony": 300, "round harmony": 300]
+    static let usual: [String: Double] = ["round notes": 64, "round chords": 49, "round theory": 192, "byEar": 57, "round byEar": 100, "keys": 55, "keys free": 52, "keys \(Area.pieces)": 600, "keys \(Area.freePieces)": 240, "transposing": 100, "rhythm": 222, "technique": 240, "technique Dynamics": 240, "technique \(Area.keys)": 90, "passages": 220, "harmony": 300, "round harmony": 300]
 
     private var today: Int { courses.values.first?.today() ?? 0 }
     /// Other music or other questions each time: it may come again on the same day.
@@ -272,12 +272,17 @@ struct Rota {
     }
 
     /// What comes of one training when it is asked for, whether or not it had its turn: what waited longest. Nothing where it is switched off or left out today.
-    func first(of subject: Subject) -> Practice.Need? {
+    /// `below`: the lowest level of the training in which nothing is easier; the one that begins nearest below it goes before what waited longer.
+    func first(of subject: Subject, below level: Int? = nil) -> Practice.Need? {
+        guard let course = courses[subject] else { return nil }
+        let isOff = { Area(subject: subject, part: $0).isOff(settings) }
+        if let level, !course.awaitsPlacement, !Practice.waits(subject, all), let part = course.area(below: level, but: isOff) { return told(need(course, part, .area, "")) }
         for rests in [true, false] {
             let all = lines(Field(Area(subject: subject, part: "")), rests: rests).filter { $0.need.subject == subject }
             if let own = all.enumerated().min(by: { (waited($0.element.line, $0.element.need), $0.offset) < (waited($1.element.line, $1.element.need), $1.offset) }) { return told(own.element.need) }
         }
-        return nil
+        guard !course.awaitsPlacement, !Practice.waits(subject, all) else { return nil }
+        return course.parts.filter { !isOff($0) && course.hasWork($0) }.min { course.last($0) ?? -1 < course.last($1) ?? -1 }.map { told(need(course, $0, .area, "")) }
     }
 
     /// The shortest of what can follow in the same session after `own`.

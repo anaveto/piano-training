@@ -73,13 +73,20 @@ extension Course {
         let all = ladder.filter { (isUp ? levelOf[$0]! > at || waited.contains($0) : levelOf[$0]! < at) && !isElsewhere(home($0)) }
         return all.map { thing -> (thing: String, turn: [Int]) in
             let far = abs(levelOf[thing]! - at), isSame = area.contains(home(thing)), by = isUp ? rank(thing) : -rank(thing)
-            // One level farther in its own kind is as near as the next one in another.
-            return (thing, [waited.contains(thing) ? 0 : 1, isSame ? max(1, far - 1) : far, isSame ? 0 : 1, far, isLike(thing) ? 0 : 1, passed.contains(thing) ? 1 : 0, isUp || isBegun(thing) ? 0 : 1, by])
+            // One level farther in its own kind is as near as the next one in another; what was too easy before is that far.
+            return (thing, [waited.contains(thing) ? 0 : 1, isSame && !passed.contains(thing) ? max(1, far - 1) : far, isSame ? 0 : 1, far, isLike(thing) ? 0 : 1, passed.contains(thing) ? 1 : 0, isUp || isBegun(thing) ? 0 : 1, by])
         }.sorted { $0.turn.lexicographicallyPrecedes($1.turn) }.map(\.thing)
     }
 
     /// Where no level is below, its own has easier things, too: the easiest one first.
     private func easier(than own: String) -> [String] { ladder.filter { levelOf[$0] == levelOf[own] && rank($0) < rank(own) && !isElsewhere(home($0)) } }
+    /// For one who comes from a harder training, where nothing is below this level: the area that begins nearest below it and has something left to learn, also where it had its turn today. Nothing where there are no such areas.
+    func area(below level: Int, but isOff: (String) -> Bool) -> String? {
+        guard !climbs, subject != .keys else { return nil }
+        let first = Dictionary(ladder.filter { !things[$0]!.allSatisfy(isThere) }.map { (home($0), levelOf[$0]!) }, uniquingKeysWith: min)
+        let open = parts.filter { first[$0] != nil && !isOff($0) && hasWork($0) }, easier = open.filter { first[$0]! < level }
+        return easier.max { first[$0]! < first[$1]! } ?? open.min { first[$0]! < first[$1]! }
+    }
     /// What waits until this is known.
     private func waited(for own: String) -> Set<String> { Set(held.filter { thing($0.value) == own }.keys) }
 
@@ -318,7 +325,7 @@ extension Course {
             let there = self.level(ofGroup: exercise.group), far = abs(there - at), isSame = part == family
             guard isUp ? there > at : isLowest ? there == at && height(ofGroup: exercise.group) < here : there < at, let key = exercise.keys.first(where: { $0 == own.key }) ?? exercise.keys.first(where: { $0 == other }) ?? exercise.keys.first, isUp ? isOpen(exercise, key) : held["\(exercise.id):\(key)"] == nil else { return nil }
             if isLowest { return (Rung(exercise: exercise, key: key), [Int(100 * height(ofGroup: exercise.group)), place, rank], part) }
-            return (Rung(exercise: exercise, key: key), [isSame ? max(1, far - 1) : far, isSame ? 0 : 1, far, isUp || isBegun(exercise) ? 0 : 1, place, isUp ? rank : -rank], part)
+            return (Rung(exercise: exercise, key: key), [isSame && !isPast(exercise) ? max(1, far - 1) : far, isSame ? 0 : 1, far, isUp || isBegun(exercise) ? 0 : 1, place, isUp ? rank : -rank], part)
         } }.sorted { $0.turn.lexicographicallyPrecedes($1.turn) } }
         for next in isUp ? all(false) : all(false) + all(true) { if focus == nil || next.part == focus || turnTo?(next.part) == true { return next.rung } }
         return nil
@@ -434,11 +441,12 @@ extension Course {
 
     /// At the upper edge for some seconds: what came of it, and "Undo".
     func tell(_ said: Said, _ undo: @escaping () -> Void) {
-        if said.next != nil || said.isAgain { call(.next) }
         var said = said
         // Automatic practice goes on in the easier or harder training; one that does not come today is not named there.
         let back = said.beside.flatMap { passTo?($0, said.level) }
         if passTo != nil, back == nil { said.beside = nil }
+        // What begins anew does so at once, too, where nothing else of its area is left.
+        if said.next != nil || said.isAgain || said.level == .hard && back == nil && !isAtRest(said.item) { call(.next) }
         Notices.shared.tell(.init(id: "level", text: words(said, goesOn: back != nil), icon: said.level.icon, button: "Undo") { [self, said] in
             log.notice("undone: \(said.level.rawValue, privacy: .public)")
             undo()
@@ -523,9 +531,11 @@ struct Swaps {
             next = all.firstIndex(of: own).flatMap { at in said.level == .easy ? all[(at + 1)...].first : all[..<at].last }
         // Steps are chosen, not single passages or kinds of mistakes.
         case .fingers, .mistakes: (own, next) = (course.part(of: item), next.map(course.part))
-        case .notes where item.hasPrefix("x"):
-            more += said.level == .easy ? 1 : -1
-            return nil
+        // Which other kinds come is chosen: several notes get one more or one less, and where no note is harder alone, two of the chosen ones follow each other.
+        case .notes where Int(item) == nil || next.map { Int($0) == nil } == true:
+            let old = Int(item) == nil ? Int(String(item.reversed().prefix { $0.isNumber }.reversed())) ?? 1 : 1, new = min(item.hasPrefix("r:") ? 8 : .max, max(1, old + (said.level == .easy ? 1 : -1)))
+            (more, places, left) = (more + new - old, [:], [])
+            return new == old || new == 1 ? nil : (Int(item) == nil ? String(item.prefix(item.count - "\(old)".count)) : "x") + "\(new)"
         default: break
         }
         put(next, for: own, said.level)

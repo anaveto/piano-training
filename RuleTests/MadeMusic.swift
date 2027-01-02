@@ -154,7 +154,7 @@ import Foundation
         })).write(to: folder.appending(path: "Made.rhythms"))
     }
 
-    /// Thirty tunes of three extracts with eight bars, in major and minor, over the chords that most tunes have and over others.
+    /// Sixty tunes of three extracts with eight bars, in major and minor, over the chords that most tunes have and over others.
     private static func leads() throws -> Data {
         var dice = Dice(state: 2)
         // Letters and half steps above the tonic, and the kind of chord.
@@ -162,8 +162,8 @@ import Foundation
         let major: [[Chord]] = [[(0, 0, ""), (4, 7, "7")], [(0, 0, "maj7"), (5, 9, "m7"), (1, 2, "m7"), (4, 7, "7")], [(0, 0, ""), (3, 5, ""), (4, 7, "7"), (0, 0, "6")], [(1, 2, "m7"), (4, 7, "7"), (0, 0, "maj7")], [(0, 0, "7"), (3, 5, "7"), (0, 0, "7"), (4, 7, "9")],
                                 [(0, 0, "maj7"), (6, 10, "7"), (5, 9, "7"), (5, 8, "7"), (4, 7, "7")]]
         let minor: [[Chord]] = [[(0, 0, "m"), (4, 7, "7")], [(0, 0, "m7"), (3, 5, "m7"), (4, 7, "7")], [(1, 2, "m7b5"), (4, 7, "7b9"), (0, 0, "m6")], [(0, 0, "m"), (6, 10, ""), (5, 8, ""), (4, 7, "7")]]
-        return try packed(json: (0..<30).map { number -> [String: Any] in
-            let isMinor = number % 4 == 3, times = [Sheet.Time(), Sheet.Time(), .init(beats: 3, unit: 4)], time = times[number % 3], style = ["Jazz", "Folk", "Bossa Nova"][number / 10]
+        return try packed(json: (0..<60).map { number -> [String: Any] in
+            let isMinor = number % 4 == 3, times = [Sheet.Time(), Sheet.Time(), .init(beats: 3, unit: 4)], time = times[number % 3], style = ["Jazz", "Folk", "Bossa Nova"][number / 10 % 3]
             let all = (0..<3).map { place -> [String: Any] in
                 let sharps = [0, -1, 1, -2, 2, -3][number % 6], level = 1 + (number + 3 * place) % 8, chords = dice.one(isMinor ? minor : major), (own, _) = sheet(min(5, level), &dice, time: time, sharps: sharps, isMinor: isMinor, bars: 8)
                 let bars = own.bars.enumerated().map { bar, own -> [String: Any] in
