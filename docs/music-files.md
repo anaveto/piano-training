@@ -24,7 +24,7 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 | `Identify.notes` | "What is this piece?" | the button is not there |
 | `Performances.data`, `Performances-2.data` and so on | Great performances | the home page has no Great performances; "Side by side" has only the videos and recordings that the player adds |
 
-The author's copy of the app holds about 72,000 extracts from 10,000 pieces for Sight reading, 1,723 tunes for Lead sheets and 2,270 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
+The author's copy of the app holds about 72,000 extracts from 10,000 pieces for Sight reading, 1,681 tunes for Lead sheets and 2,270 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
 
 ## Extracts for Sight reading: NAME.scores
 

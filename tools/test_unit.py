@@ -136,14 +136,30 @@ class Run(unittest.TestCase):
         code, said = self.rules(AT_ONCE="4")
         self.assertEqual((code, said[-1].split(";")[0]), (0, "2 passed, 0 failed")); self.assertEqual(sorted(l.split("--filter ")[1] for l in self.asked()), [r"\.ATests/", r"\.BTests/"])
 
+    def test_a_suite_in_two_programs_is_measured_as_one(self):
+        kept = Path(self.top, "build/rules.seconds"); kept.parent.mkdir(exist_ok=True); kept.write_text("ATests 90.0\nATests/first 50.0\nATests/second 40.0\n")
+        for name, seconds in [("first", 3), ("second", 2)]: self.says(f"ATests/{name}", "◇ Suite ATests started.", f"◇ Test {name}() started.", f"✔ Test {name}() passed after {seconds}.000 seconds.", f"✔ Suite ATests passed after {seconds}.000 seconds.")
+        code, said = self.rules("ATests", AT_ONCE="2"); self.assertEqual((code, said[-1].split(";")[0]), (0, "2 passed, 0 failed")); self.assertEqual(kept.read_text(), "ATests 5.0\nATests/first 3.0\nATests/second 2.0\n")
+
+    def test_nothing_is_kept_of_a_test_that_is_named_by_a_sentence(self):
+        """Each tree reads the file by its own rule, and older ones take the second word for the seconds: no run of theirs got past its build (2 January 2027)."""
+        self.says("ATests", "◇ Suite ATests started.", "◇ Test \"Its name has words\" started.", "✔ Test \"Its name has words\" passed after 3.000 seconds.", "✔ Suite ATests passed after 3.000 seconds.")
+        self.assertEqual(self.rules("ATests")[0], 0); self.assertEqual(Path(self.top, "build/rules.seconds").read_text(), "ATests 3.0\n")
+
     def test_what_one_tree_has_measured_serves_all_trees_of_its_clone(self):
         """Of some tests of a suite nothing is kept, and a build of another kind, in a folder of its own, leaves the times as they are."""
         subprocess.run(["git", "init", "-q", self.top], check=True); there = Path(self.top, ".git/rules.seconds"); there.write_text("ATests 9.0\nCTests 5.0\n")
         self.says("ATests", "✔ Test first() passed after 0.001 seconds.", "✔ Suite ATests passed after 3.000 seconds."); self.says("ATests/first", "✔ Test first() passed after 0.001 seconds.", "✔ Suite ATests passed after 1.000 seconds.")
         self.rules("ATests/first"); self.assertEqual(there.read_text(), "ATests 9.0\nCTests 5.0\n")
         self.rules("ATests", UNIT=self.top + "/build/other"); self.assertEqual(there.read_text(), "ATests 9.0\nCTests 5.0\n")
-        self.rules("ATests"); self.assertEqual(there.read_text(), "ATests 3.0\nCTests 5.0\n")
+        self.rules("ATests"); self.assertEqual(there.read_text(), "ATests 3.0\nATests/first 0.001\nCTests 5.0\n")
         self.assertEqual([f.name for f in there.parent.glob("rules.seconds*")], ["rules.seconds"])
+
+    def test_a_test_named_by_a_sentence_stands_among_the_seconds(self):
+        """Another tree keeps the seconds of single tests in the same file, and some of them are named in words."""
+        subprocess.run(["git", "init", "-q", self.top], check=True); there = Path(self.top, ".git/rules.seconds"); there.write_text('ATests 9.0\nCTests/"The page goes past its edges" 0.5\n')
+        self.says("ATests", "✔ Test first() passed after 0.001 seconds.", "✔ Suite ATests passed after 3.000 seconds.")
+        self.assertEqual(self.rules("ATests")[1][-1].split(";")[0], "1 passed, 0 failed"); self.assertEqual(there.read_text(), 'ATests 3.0\nCTests/"The page goes past its edges" 0.5\n')
 
     def test_a_failure_is_told_once_with_what_stands_beside_it(self):
         issue = ["✘ Test first() recorded an issue at ATests.swift:3:5: Expectation failed: (a → 1) == 2", "↳ the left hand alone", "↳ a → false"]
@@ -293,6 +309,13 @@ class Parts(unittest.TestCase):
 
     def test_the_longest_suites_begin_first_each_where_the_least_waits(self):
         self.assertEqual(unit.groups(["A", "B", "C", "D"], {"A": 1, "B": 9, "C": 5, "D": 3}, 2), [["B"], ["C", "D", "A"]])
+
+    def test_a_long_suite_is_shared_out_test_by_test(self):
+        """A test that is new to it takes as long as one of the others. A suite measured as a whole only, one that is short, and a test that was asked for stay as they are."""
+        text = "struct ATests {\n    @Test func one() {}\n    @Test func two() {}\n    @Test func new() {}\n}\nstruct BTests {\n    @Test func one() {}\n}\n"; long = {"ATests": 90, "ATests/one": 80, "ATests/two": 10, "BTests": 15, "BTests/one": 15}
+        self.assertEqual(unit.groups(["ATests", "BTests"], long, 2, text), [["ATests/one"], ["ATests/new", "BTests", "ATests/two"]])
+        self.assertEqual(unit.groups(["ATests", "BTests"], {"ATests": 90, "BTests": 15}, 2, text), [["ATests"], ["BTests"]])
+        self.assertEqual(unit.groups(["ATests/two", "BTests"], long, 2, text), [["BTests"], ["ATests/two"]])
 
     def test_suites_never_measured_are_spread_and_no_group_is_empty(self):
         self.assertEqual(unit.groups(["A", "B", "C"], {}, 2), [["A", "C"], ["B"]]); self.assertEqual(unit.groups(["A"], {}, 4), [["A"]])

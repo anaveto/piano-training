@@ -142,18 +142,27 @@ private struct Acts: ViewModifier {
         try await drawn.settle()
     }
 
-    /// The button beside a spinner, -10 or +10.
+    /// The nearest button beside a spinner, as -10 or +10.
     func jump(_ name: String, up: Bool, _ times: Int = 1, _ place: SourceLocation = #_sourceLocation) async throws {
         try await scroll(to: name, [], begins: false, place)
         let end = up ? " more" : " less"
         func own() -> ElementSnapshot? {
-            all.filter { one in one.traits.contains(.button) && one.label!.hasSuffix(end) && one.label!.range(of: ", ", options: .backwards).map { row in one.label![..<row.lowerBound] }.map { name == $0 || name.hasSuffix(", " + $0) } == true }.first { isReached($0) }
+            all.filter { one in one.traits.contains(.button) && one.label!.hasSuffix(end) && one.label!.range(of: ", ", options: .backwards).map { row in one.label![..<row.lowerBound] }.map { name == $0 || name.hasSuffix(", " + $0) } == true }
+                .filter { isReached($0) }.min { by($0) < by($1) }
         }
+        func by(_ one: ElementSnapshot) -> Double { one.label!.dropLast(end.count).split(separator: " ").last.flatMap { Double($0) } ?? 0 }
         for _ in 0..<times {
             guard let it = own() else { return _ = Issue.record("\(name) has no button for ten\(end); there: \(all.compactMap(\.label).prefix(60))", sourceLocation: place) }
             try await hand.fingerTap(at: CGPoint(x: it.frame.midX, y: it.frame.midY))
             try await drawn.settle()
         }
+    }
+
+    /// What stands in the middle of a wheel at this moment, also while it turns.
+    func middle(_ wheel: UIView) -> String? {
+        func labels(_ view: UIView) -> [UILabel] { view.subviews.flatMap { one in (one as? UILabel).map { [$0] } ?? labels(one) } }
+        func off(_ label: UILabel) -> CGFloat { abs(label.convert(CGPoint(x: label.bounds.midX, y: label.bounds.midY), to: wheel).x - wheel.bounds.midX) }
+        return labels(wheel).filter { $0.text?.isEmpty == false }.min { off($0) < off($1) }?.text
     }
 
     /// The wheel of a row with a spinner.

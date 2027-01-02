@@ -60,13 +60,18 @@ import Testing
     static let aboutPages: Set = ["How it goes", "When it gets no faster", "By hand", "The cold start", "While you play", "What is said afterwards", "The same music again", "Which music comes", "Where its fingers come from", "Small and large hands", "How fast",
                                   "1. Find the place", "3. Play both ways", "4. The days after", "If it does not help", "What the app knows"]
 
-    /// What the guides teach beside the tables, by training and head: the different texts of all items.
-    static var guides: [Entry] {
-        let items: [Subject: [String]] = [
+    /// What a guide can be asked for in each training.
+    static var items: [Subject: [String]] {
+        [
             .notes: [""], .rapid: [""], .chords: [""], .keys: [""], .passages: [""], .byEar: Quiz.Kind.allCases.compactMap { kind in Quiz.items.first { Quiz.kind($0) == kind } }, .theory: Quiz.Kind.allCases.compactMap { kind in Quiz.theory.first { Quiz.kind($0) == kind } },
             .harmony: Progression.all.map { "\($0.id):close" }, .leads: LeadWay.allCases.map(\.rawValue), .transposing: Transposing.steps.enumerated().map { "\($1.kind.rawValue):\($0 + 1)" },
             .rhythm: Skill.all.flatMap { ["\($0.id):1", "\($0.id):\(Rhythm.piece)"] } + Ratio.ready.map { "\($0.id):1" }, .technique: Material.all.flatMap { own in Drill.usual(own).flatMap { $0 == .reach ? Leap.ready.map { "\(own.id):\($0.id):7" } : $0 == .pattern ? [] : ["\(own.id):\($0.short):7"] } }, .solo: SoloWay.allCases.map { "\(Progression.all[0].id):\($0.rawValue)" },
             .fingers: Fingering.Stage.allCases.map { "\($0.rawValue):1" }, .mistakes: Finding.all, .others: OthersStep.allCases.flatMap { step in (1...3).map { "\(step.rawValue):\($0)" } }]
+    }
+
+    /// What the guides teach beside the tables, by training and head: the different texts of all items.
+    static var guides: [Entry] {
+        let items = Self.items
         // Each of them with all that can stand beside the music.
         let facts = Guide.Facts(key: "D major", isSwung: true, isEither: true)
         return Subject.allCases.flatMap { subject -> [Entry] in

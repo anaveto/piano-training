@@ -159,7 +159,10 @@ import Testing
         #expect(!own.verdict.isOpen && answers() == 1)
         await go(20) { own.phase == .answering }
         own.key(64, true)
-        #expect(own.isRight == true && !own.verdict.isOpen && answers() == 2)
+        #expect(own.isRight == true && !own.verdict.isOpen)
+        // It is counted once the picture stands.
+        await go(0.06)
+        #expect(answers() == 2)
         own.stop()
     }
 
@@ -315,6 +318,8 @@ import Testing
         let before = try #require(ListsBefore.next(nil, own, statistics))
         #expect(before.session == [:] && before.all == [:] && before.learning == own.course.learning && Set(before.steps.keys) == Set(before.learning))
         own.notes.key(65, true)
+        // It is counted once the picture stands.
+        await go(0.06)
         #expect(statistics.session(.notes) == ["64": Tally(points: 0, count: 1)])
         #expect(ListsBefore.next(before, own, statistics) == before)
         await go(20) { own.notes.phase == .answering }

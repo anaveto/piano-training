@@ -12,7 +12,7 @@ import Testing
             Length of each note | 0.5 | duration
             Silence after each note | 0.4 | spacing
             Pause after you let go | 1.5 | nextAfter
-            Play the answer | off | repeatCorrect
+            Play the answer | on | repeatCorrect
             Known after | 9 | noteRule
             Notes in a row, at most | 5 | autoCount
             Introduce a new note by itself | off | showNew
@@ -465,8 +465,8 @@ import Testing
             A new exercise after slower ones | 60 | push
             The next day begins at | 70 | push
             Faster until the first mistake by | 30 | push
-            After one mistake by | 15 | push
-            After more mistakes by | 3 | push
+            After one day with a mistake by | 15 | push
+            After more such days by | 3 | push
             Perfect times before it rests | 2 | push
             Longest time for one exercise | 20 | push
             """),

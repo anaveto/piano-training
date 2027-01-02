@@ -259,7 +259,7 @@ struct PieceView: OpenPage {
         .sheet(isPresented: $desk.showsPages) { if let original = desk.original { NavigationStack { ScorePages(taken: original, player: player, close: { desk.showsPages = false }) { desk.show($0) } }.presentationSizing(.page) } }
         .sheet(isPresented: $desk.showsScores) { if let piece { ScoresSheet(piece: piece, player: player) { desk.show($0) } } }
         .navigationDestination(item: $desk.other) { Same(PieceView(player: player, statistics: statistics, course: course, id: $0)) }
-        .navigationDestination(item: $desk.part) { Same(SightReadingView(player, statistics, course, settings, waiting: false, part: $0)) }
+        .navigationDestination(item: $desk.part) { Same(SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal, part: $0)) }
         .modifier(ReturnCount(work: id, isPlayed: desk.part != nil))
         .fullScreenCover(item: $desk.draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .task(id: piece?.sheet) { await engrave() }
@@ -435,7 +435,7 @@ struct PieceView: OpenPage {
         }
         .font(.title3)
         .padding(.horizontal, 20).padding(.vertical, 14)
-        .navigationDestination(item: $desk.drill) { Same(SightReadingView(player, statistics, Course($0.subject, $0.settings), $0.settings, waiting: false)) }
+        .navigationDestination(item: $desk.drill) { Same(SightReadingView(player, statistics, Course($0.subject, $0.settings), $0.settings, waiting: $0.settings.waitForPedal)) }
     }
 
     /// Chosen bars, else how the last plays of a bar went.

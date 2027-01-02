@@ -42,6 +42,14 @@ import Testing
         Case(testDescription: "a syncopation", time: [4, 4], right: "C5:8 D5:4 E5:8 G5:2", moves: [0, 240, 480, 720, 960, 1440]),
         Case(testDescription: "triplets, then a dotted half note", time: [4, 4], right: "C5:8t D5:8t E5:8t F5:2.", moves: [0, 160, 320, 480, 960, 1440]),
         Case(testDescription: "the left hand moves, the right one holds", time: [4, 4], right: "C5:1", left: "C3:8 D3:8 r:4 E3:2", moves: [0, 240, 480, 960, 1440]),
+        // "While holding the chord in measure 3, the position indicator got stuck": its stem goes through the whole staff, as a bar line does.
+        Case(testDescription: "a chord is held to the end of the bar", time: [4, 4], right: "D4:2 D4+F#4+A4:2", moves: [0, 480, 960, 1440]),
+        Case(testDescription: "a chord, then rests", time: [4, 4], right: "D4+F#4+A4:4 r:4 r:2", moves: [0, 480, 960, 1440]),
+        Case(testDescription: "2/4, a chord", time: [2, 4], right: "D4+F#4+A4:2", moves: [0, 480]),
+        Case(testDescription: "3/4, a chord with a dot", time: [3, 4], right: "D4+F#4+A4:2.", moves: [0, 480, 960]),
+        Case(testDescription: "3/2, a chord, then a rest", time: [3, 2], right: "D4:2 D4+F#4+A4:2 r:2", moves: [0, 960, 1920]),
+        Case(testDescription: "6/8, a chord with a dot", time: [6, 8], right: "D4+F#4+A4:2.", moves: [0, 720]),
+        Case(testDescription: "a chord over the left hand's half notes", time: [4, 4], right: "r:4 D4+F#4+A4:2.", left: "D3:2 D3:2", moves: [0, 480, 960, 1440]),
         Case(testDescription: "a whole note after an upbeat", time: [4, 4], right: "C5:1", upbeat: 480, moves: [0, 480, 960, 1440]),
         Case(testDescription: "2/4, a half note", time: [2, 4], right: "C5:2", moves: [0, 480]),
         Case(testDescription: "3/4, a dotted half note", time: [3, 4], right: "C5:2.", moves: [0, 480, 960]),
@@ -57,6 +65,18 @@ import Testing
         Case(testDescription: "7/8, a bar of rest", time: [7, 8], moves: [0, 480, 960]),
     ]) func noteByNoteItGoesOnWithEachBeatToo(_ own: Case) throws {
         #expect(moves(try places(own)) == own.moves)
+    }
+
+    /// The exercises of the syllabus: on each of their beats it goes on, at least as far as half of it is wide.
+    @Test(arguments: [Syllabus.keys[2], Syllabus.keys[3]]) func inEachExerciseItGoesOnWithEachBeat(_ key: MusicKey) throws {
+        for own in Syllabus.Line.allCases.flatMap({ $0.targets(in: key) }) {
+            let piece = try own.drill.piece(in: key, theEngraver), beats = Beats(piece)
+            for line in piece.lines {
+                let all = Set(stride(from: line.start, to: line.end, by: 40).map { beats[beats.number(at: Double($0))].tick }).sorted().filter { $0 >= line.start }
+                let places = all.map { line.cursor(Double($0) + 0.01, .notes, beat: $0, bars: piece.begins, edges: line.edges) }
+                for (tick, step) in zip(all.dropFirst(), zip(places, places.dropFirst()).map { $1 - $0 }) { #expect(step > Double(Engraver.space), "\(own.id) in \(key.name), at tick \(tick)") }
+            }
+        }
     }
 
     /// Set to beats or to bars it goes on with these alone, whatever is played between them.

@@ -73,6 +73,11 @@ enum Sources {
         "OMT intervals": "https://viva.pressbooks.pub/openmusictheory/chapter/intervals/",
         "OMT inversion": "https://viva.pressbooks.pub/openmusictheory/chapter/inversion/",
         "OMT jazz voicings": "https://viva.pressbooks.pub/openmusictheory/chapter/jazz-voicings/",
+        "Siskind, Solo Jazz Piano, B": "https://jeremysiskind.com/wp-content/uploads/2022/12/Chapter-B-1.pdf",
+        "Smith, Jazz Theory": "https://www.saxonline.it/wordpress/wp-content/uploads/2011/10/JazzTheory.pdf",
+        "bass range, Jazzify": "https://en.jazzify.jp/blog/jazz-piano-left-hand-bass/",
+        "bass leaps, Texas": "https://oertx.highered.texas.gov/courseware/lesson/2232/student-old/?task=10",
+        "part writing, Smey": "https://davesmey.com/theory/partwritingrules.pdf",
         "OMT leading-tone chord": "https://viva.pressbooks.pub/openmusictheory/chapter/leading-tone-chord/",
         "OMT minor scales": "https://viva.pressbooks.pub/openmusictheory/chapter/minor-scales/",
         "OMT modal mixture": "https://viva.pressbooks.pub/openmusictheory/chapter/modal-mixture/",
@@ -294,7 +299,7 @@ enum Sources {
     answers tune | 0e400a62 | Wikipedia harmonization; OMT modal mixture
     answers voices | d711b1ea | OMT intervals
     answers aims | 75e853c7 | OMT ii V I; OMT roman numerals
-    answers backed | 720f2fc4 | Foundations of Aural Skills; OMT chord symbols; OMT jazz voicings
+    answers backed | 11a699cc | Foundations of Aural Skills; OMT chord symbols; OMT jazz voicings
     answers between | d019f2a3 | OMT tonicization
     answers built | 068e373c | Puget Sound AABA form; Puget Sound ABAC form; Wikipedia twelve bars
     answers carry | 3c97c1fe | Wikipedia sequence; Wikipedia circle progression
@@ -310,13 +315,13 @@ enum Sources {
     answers pattern | 45308cdb | Wikipedia sequence
     answers repeats | 65f3df06 | Wikipedia repeat sign; Wikipedia da capo; Wikipedia dal segno; Dolmetsch repeats
     answers returns | 4ab6b7f5 | Wikipedia bridge; Puget Sound verse and chorus
-    answers roots | 6781986d | Foundations of Aural Skills; OMT chord symbols; OMT jazz voicings
+    answers roots | 1bf9b60b | Foundations of Aural Skills; OMT chord symbols; OMT jazz voicings
     answers section | 05191eed | Wikipedia bridge; Puget Sound verse and chorus
     answers sign | 9e643abd | Dolmetsch articulation; Wikipedia octave; Wikipedia dynamics
     answers subject | a656284a | Wikipedia fugue; invention, Playable Book
     answers suits | d2dc0220 | Puget Sound chord and scale; OMT chord scales
     answers swap | 8079ef00 | Wikipedia tritone substitution; Wikipedia backdoor; OMT modal mixture; OMT substitutions
-    answers whole | 49c0ac23 | Foundations of Aural Skills
+    answers whole | a4ff1a9d | Foundations of Aural Skills
     answers word | 35961e16 | Wikipedia musical terms
     changes blues | 47dca691 | OMT blues harmony; Wikipedia twelve bars
     changes cadence | bddca523 | OMT cadences; OMT V7
@@ -461,6 +466,7 @@ enum Sources {
     guide harmony, the numerals | ceaca7f7 | OMT roman numerals; Wikipedia circle progression
     guide harmony, In C major | ff59291c | Keyboard Skills; OMT inversion; OMT chord symbols
     guide harmony, From chord to chord | ef177399 | Keyboard Skills; Heacox; Puget Sound voice leading
+    guide harmony, Where the bass note lies | 4e708727 | Siskind, Solo Jazz Piano, B; Smith, Jazz Theory; bass range, Jazzify; bass leaps, Texas; part writing, Smey
     guide keys, Even or swung | 4dea7686 | OMT swing
     guide keys, In another key | e95eb3a6 | Wikipedia transposition
     guide keys, “Swing” over the music | ab7ec368 | OMT swing
@@ -479,11 +485,13 @@ enum Sources {
     guide leads, What the signs mean | f5df03fc | Wikipedia Nashville numbers; Nashville numbers, Premier Guitar
     guide leads, Which styles come | 0a09e8e6 | none: an order of the app
     guide leads, “Swing” over the music | 32e320ae | OMT swing
+    guide leads, Where the bass note lies | 5c0aeab4 | Siskind, Solo Jazz Piano, B; Smith, Jazz Theory; bass range, Jazzify; bass leaps, Texas; part writing, Smey
     guide mistakes, From easy to hard | b82dc220 | Flossmann, errors of pianists; none: an order of the app
     guide mistakes, The kinds of mistakes | 78818546 | Flossmann, errors of pianists; Dan Piano Studio, pedal; none: names of the app for what is heard
     guide mistakes, What it is good for | cf6d9c81 | none: says what the training is for
     guide notes, From easy to hard | 4232da1b | none: syllabi ask for intervals and melodies from a given note, not for single notes: an order of the app
     guide notes, What helps | 89cbc5ca | Foundations of Aural Skills
+    guide notes, After a mistake | 84e35305 | none: it says what the app does next
     guide others, Getting back in | e0bb03a8 | Tissimo, duet
     guide others, How to follow | 70db8ae8 | Pract, accompanying a singer; Wikipedia tempo
     guide others, How to lead | 72a105b5 | Natalya Plays Piano, with a singer; Wikipedia tempo
@@ -513,14 +521,14 @@ enum Sources {
     guide theory, The level | 8e8a1037 | none: the app's own scale, held against the grades of ABRSM
     guide transposing, A way to do it | 50dc6c02 | Wikipedia transposition; OMT clefs
     guide transposing, From easy to hard | 3dd4c9df | none: an order, by the app's count of the keys that music is in
-    lead bass | 763b02bf | Wikipedia lead sheet; OMT jazz voicings
+    lead bass | 34f947ab | Wikipedia lead sheet; OMT jazz voicings
     lead block | b194699f | Wikipedia lead sheet; OMT jazz voicings
     lead fills | 916febfe | Wikipedia lead sheet; OMT jazz voicings
     lead guide | 9600e8b5 | OMT jazz voicings; Mulholland and Hojnacki
     lead left | e0faf9c7 | Wikipedia lead sheet; OMT jazz voicings
     lead position | bf4cb055 | Wikipedia lead sheet; OMT jazz voicings
     lead rootless | 9210b866 | rootless voicings, Piano With Jonny; Mulholland and Hojnacki
-    lead roots | 8bbdf49f | Wikipedia lead sheet; OMT jazz voicings
+    lead roots | 79297baf | Wikipedia lead sheet; OMT jazz voicings
     lead shell | 774be4aa | shell voicings, Jazz Piano Master
     lead spread | 1a5dfbc8 | two-hand voicings, Learn Jazz Standards; Mulholland and Hojnacki
     lead stride | c3e25072 | Wikipedia stride
@@ -996,7 +1004,7 @@ enum Sources {
     voicing left | 423e62ce | OMT chord symbols; OMT jazz voicings
     voicing open | acd709fc | Wikipedia voicing
     voicing position | 14850001 | OMT chord symbols; OMT jazz voicings
-    voicing root | 3af87b24 | OMT chord symbols; OMT jazz voicings
+    voicing root | 482640f5 | OMT chord symbols; OMT jazz voicings
     voicing rootless | 94046586 | rootless voicings, Piano With Jonny; Mulholland and Hojnacki
     voicing shell | 18a118db | shell voicings, Jazz Piano Master
     voicing spread | 3e92ad5d | two-hand voicings, Learn Jazz Standards; Mulholland and Hojnacki

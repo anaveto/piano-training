@@ -32,7 +32,7 @@ import Testing
 
     /// The right answer stands there and sounds once more; then the page is empty again for the next question.
     @Test func theAnswerStandsThereUntilTheNextQuestion() async throws {
-        let (trainer, settings) = byHand()
+        let (trainer, settings) = byHand { $0.repeatCorrect = true }
         trainer.enter(); trainer.start(settings)
         await trainer.answer(statistics, right: false)
         #expect(trainer.incorrect && trainer.phase == .answering)

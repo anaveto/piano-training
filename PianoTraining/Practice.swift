@@ -81,6 +81,9 @@ final class Practice {
     @ObservationIgnored private let turnsOfDay: Turns
     /// In the seconds of the block: when the last thing began that it has: a round of questions, a piece of music or an exercise, with all its tries.
     @ObservationIgnored private var begun = 0.0
+    /// How much had been asked, and left before its end, when that began.
+    @ObservationIgnored private var counted = 0
+    @ObservationIgnored private var lefts = 0
     /// The block waits for the pedal.
     @ObservationIgnored private(set) var waits = false
     @ObservationIgnored var now: () -> Date = { .now }
@@ -321,8 +324,8 @@ final class Practice {
     /// Only a new session waits for the pedal: what follows in one comes as the next exercise of a training does.
     var asksPedal: Bool { settings.waitForPedal && !(blocks.count > 1 && block?.goesOn == true) }
 
-    /// The card was seen: the training stands there, and begins with the pedal unless this has `started` it on the card.
-    func begin(started: Bool = false) {
+    /// The card was seen: the training stands there, and begins with the pedal. "every session starts paused and you press the middle pedal to start a session": also where the pedal has opened it.
+    func begin() {
         guard stage == .card, let block, let course = courses[block.subject] else { return }
         part = block.piece.flatMap { PieceTurns.shared.part(of: $0, settings) }
         if let step = block.piece {
@@ -330,7 +333,7 @@ final class Practice {
             Pieces.shared.stepped = nil
             stood = (Pieces.shared[step.id]?.plays ?? [:], PieceTurns.shared.turns[step.id])
         }
-        waits = asksPedal && !started
+        waits = asksPedal
         course.adopt(settings)
         course.focus(on: block.piece == nil ? block.part : nil)
         course.turnTo = { [weak self] in self?.turn(to: $0) ?? false }
@@ -339,7 +342,8 @@ final class Practice {
         firm = Set(course.path.filter(course.isFirm))
         _ = course.takeCall()
         isLeft = false
-        (more, turns, ending, climb, ahead, beside, asked, begun) = (0, course.turnsDone, nil, nil, nil, nil, 0, block.seconds)
+        (more, turns, ending, climb, ahead, beside, asked) = (0, course.turnsDone, nil, nil, nil, nil, 0)
+        count(from: block.seconds)
         if !resumes { turnsOfDay.begin(block.field, line(block), Area(subject: block.subject, part: block.part ?? "").id, isNew: !block.goesOn, day) }
         resumes = false
         before = (turnsOfDay.sessions(day).last?.seconds ?? block.seconds) - block.seconds
@@ -360,7 +364,8 @@ final class Practice {
         course.focus(on: part)
         turnsOfDay.begin(block.field, line(blocks[blocks.count - 1]), Area(subject: block.subject, part: part).id, isNew: false, day)
         // A round of questions goes on, with others.
-        (turns, begun) = (course.turnsDone, step(block) == 1 ? block.seconds : begun)
+        turns = course.turnsDone
+        if step(block) == 1 { count(from: block.seconds) }
         look()
         keep()
         write("turn", reason: "nothing harder was left in \(block.part ?? "it")")
@@ -369,7 +374,7 @@ final class Practice {
 
     /// "Too hard" on the easiest of a training, or "Too easy" on the hardest: another training has what is easier or harder, and comes next. What leads back from there.
     private func pass(to subject: Subject, _ level: Level) -> (() -> Void)? {
-        guard stage == .training, let block, var next = choice.first(of: subject) else { return nil }
+        guard stage == .training, let block, var next = choice.first(of: subject, below: level == .hard ? courses[block.subject]?.levelOf.values.min() : nil) else { return nil }
         next.reason = "\(level == .hard ? "Easier" : "Harder") than \(block.subject.title)"
         beside = next
         let own = need(block), id = block.id
@@ -414,13 +419,16 @@ final class Practice {
         guard stage == .training, let block, let course = courses[block.subject] else { return true }
         // A step of a piece ends by itself.
         if block.piece != nil { return false }
-        let time = block.seconds + after
+        // Nobody knows beforehand how long four bars in free tempo take: what stands on the page takes as long as others did.
+        let isFree = block.part == Area.free && block.kind != .checkUp
+        let time = max(block.seconds + after, after > 0 && isFree ? begun + Double(max(1, asked - counted)) * length(need(block)) : 0)
         // Pages with sheet music bring the first one without this question, and may ask for the next one before a key was struck.
         if asked == 0, isFollowing || time - begun >= 1 { asked = 1 }
         if ends(block, course, time) { return true }
         // In rapid fire nothing may stand between two questions.
         if asked % step(block) == 0, block.subject != .rapid {
-            learn(block, until: time)
+            // While something stands on the page nothing is over: then it is known at the end how long all of it took.
+            if after < 1 { learn(block, until: block.seconds) }
             look()
         }
         asked += 1
@@ -476,25 +484,28 @@ final class Practice {
 
     /// How long one thing takes the player with all its tries, in seconds: as those before it, and the one at hand counts for a fifth.
     private func length(_ block: Block, until time: Double) -> Double {
-        let own = max(0, time - begun)
+        let own = max(0, time - begun) / Double(max(1, things(block)))
         return Self.lengths[kind(need(block))].map { $0 + (own - $0) / 5 } ?? own
     }
     private func learn(_ block: Block, until time: Double) {
-        if asked > 0, time - begun >= 1 { Self.lengths[kind(need(block))] = length(block, until: time) }
-        begun = time
+        // What was left says nothing of how long it takes.
+        if time - begun >= 1, lefts == statistics.notes.lefts { for _ in 0..<things(block) { Self.lengths[kind(need(block))] = length(block, until: time) } }
+        count(from: time)
     }
+    private func things(_ block: Block) -> Int { (asked - counted) / step(block) }
+    private func count(from time: Double) { (begun, counted, lefts) = (time, asked, statistics.notes.lefts) }
     /// More of the same follows: improvisation, lead sheets and playing with others have no end of their own.
     private func isAlike(_ block: Block) -> Bool { more > 0 || [.solo, .leads, .others].contains(block.subject) }
     /// The next one of these takes as long as those before; after the first one ever as long as that took, if it was longer than expected.
-    private func length(ofNext block: Block, at time: Double) -> Double { Self.lengths[kind(need(block))] ?? max(length(need(block)), time - begun) }
+    private func length(ofNext block: Block, at time: Double) -> Double { Self.lengths[kind(need(block))] ?? max(length(need(block)), length(block, until: time)) }
     private func length(_ need: Need) -> Double { need.kind == .checkUp ? 150 : need.subject == .rapid ? Double(settings.rapid.minutes) * 60 : need.piece?.seconds ?? Self.lengths[kind(need)] ?? Rota.usual[kind(need)] ?? 120 }
     /// What is of one kind takes about as long.
     private func kind(_ need: Need) -> String {
         (need.kind == .checkUp ? "check-up " : Rota.isBrief(need.subject, settings) ? "round " : "") + need.subject.rawValue + (need.area.isReading || [Area.dynamics, Area.keys].contains(need.part) ? " \(need.part!)" : "")
     }
     private static var lengths: [String: Double] {
-        get { UserDefaults.standard.dictionary(forKey: "usualLengths") as? [String: Double] ?? [:] }
-        set { UserDefaults.standard.set(newValue, forKey: "usualLengths") }
+        get { UserDefaults.standard.dictionary(forKey: "playedLengths") as? [String: Double] ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: "playedLengths") }
     }
 
     /// For the page: the shortest of what could follow.

@@ -409,8 +409,8 @@ func handleLine(_ line: String) throws {
         (left, moments) = (left + 1, [])
         leave()
     }
-    // A piece in free tempo or a take: one moment after the other, a third of a second apart, with a pause in the middle, where two are left out; "perfect" leaves out none. Then the
-    // pedal says that it is done. In a take nothing is left out, the pause is a stop, unless all is to be "exact", and the end comes by itself.
+    // A piece in free tempo or a take: one moment after the other, a third of a second apart, with a pause in the middle, where a wrong key is struck twice; "perfect" strikes none. Then the
+    // pedal says that it is done, which it does only once all of its notes were struck. In a take there is no wrong key, the pause is a stop, unless all is to be "exact", and the end comes by itself.
     // What the app says of a key in it, "free 55: not what comes", is no music.
     let isTake = text.hasPrefix("take ") && text.dropFirst(5).first?.isNumber == true
     if text.hasPrefix("free ") && !text.contains(":") || isTake {
@@ -422,8 +422,9 @@ func handleLine(_ line: String) throws {
                 guard own == left else { return }
                 if !isTake {
                     let middle = moments.count / 2
+                    let keys = moments.flatMap { $0.split(separator: "+").compactMap { Int($0) } }
+                    if !perfect, moments.count > 7, let wrong = (60...72).first(where: { key in !keys.contains { $0 % 12 == key % 12 } }) { moments.insert(contentsOf: ["\(wrong)", "\(wrong)"], at: middle) }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 3.5 + Double(moments.count) * 0.33) { if own == left { command("pedal") } }
-                    if !perfect, moments.count > 7 { moments.replaceSubrange(middle..<middle + 2, with: ["", ""]) }
                 }
                 strike(moments, every: 0.33, pause: !isTake ? 2 : exact ? 0 : 6)
                 moments = []

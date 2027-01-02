@@ -50,7 +50,7 @@ struct SetUpPage<Rows: View, More: View>: View {
                 .font(.title3)
             }
             if let lacks = page.lacks { Text(lacks).font(.title3).foregroundStyle(.secondary) }
-            StartButton(settings: settings, isDisabled: page.isOff, isCovered: opens.isCovered(isCovered), subject: subject) { opens.start(byPedal: $0) }
+            StartButton(settings: settings, isDisabled: page.isOff, isCovered: opens.isCovered(isCovered), subject: subject) { opens.start() }
         }
         .onPaper()
         .navigationTitle(subject.title)
@@ -59,7 +59,7 @@ struct SetUpPage<Rows: View, More: View>: View {
         .sheet(isPresented: $opens.showsSettings) { SettingsMenu(subject: subject) }
         .sheet(isPresented: $opens.showsProgress) { ProgressSheet(subject: subject, color: settings.color(.wrong), course: page.levels) }
         .navigationDestination(isPresented: $opens.isBegun) {
-            let waiting = opens.waits(settings)
+            let waiting = settings.waitForPedal
             switch subject {
             case .solo: Same(SoloPage(player, statistics, course, settings, waiting: waiting))
             case .others: Same(OthersPage(player, statistics, course, settings, waiting: waiting))
@@ -71,7 +71,7 @@ struct SetUpPage<Rows: View, More: View>: View {
             }
         }
         .onChange(of: settings) { course.adopt(settings) }
-        .onChange(of: calls) { opens.start(byPedal: false) }
+        .onChange(of: calls) { opens.start() }
         .onAppear {
             // Another training may have changed them since this page was made.
             course.adopt(settings)

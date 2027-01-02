@@ -97,7 +97,21 @@ In Progressions and Lead sheets most ways of playing ask for each chord close to
 - What counts is the chord as it was played. After a wrong one the position on the page is right as well.
 - The first chord may lie in any position, unless the page names its lowest note: “right hand from B up”. As long as the hands lie as on the page, or whole octaves away, what the page writes is right.
 - In another position the whole chord is red. The app says once which position is right and why: how far both were, or that the hand went with the bass.
-- A bass note by itself may lie in any octave. A chord on its root has one position. "The octave has to be right" asks for the very keys of the page.
+- A chord on its root has its root at the bottom. "The octave has to be right" asks for the very keys of the page.
+
+## Where a bass note lies
+
+A chord symbol names no octave, but the bass has its place. Books on lead sheets put it low, about from C2 to G3 and under all other notes, and lead it from note to note: a step is played as a step, a fourth or a fifth goes up or down, a seventh is not leapt, and nothing goes farther than an octave. Progressions, Lead sheets and the styles follow this wherever the left hand has the bass and its notes are not on the page:
+
+- After C3 the G of the next chord is right as G2 or G3; G1, G4 and G5 are red. After E2 comes D2, not D3.
+- It is measured from the bass note that was played, not from the one on the page. The first one may begin in any octave up to G3.
+- A note above G3, or one that is not the lowest of what is struck with it, is red. A chord on its root may lie higher.
+- After a wrong one the octave of the page is right as well, and what follows from the last right one. Where the note before was missed, its distance does not count.
+- On a small keyboard another octave is right where the near one has no key.
+- Where the left hand is free, and by ear, only the note counts.
+- What is right in another octave than the page has it is drawn where it was played.
+
+The bass lines that the app writes and plays keep the same rule. One that goes down step by step for more than an octave may end below C2, for otherwise it would have to leap a seventh.
 
 ## Progressions
 
@@ -133,11 +147,11 @@ Each stroke is judged by its exact moment and against those around it. The app s
 
 "Get faster when perfect" finds the fastest tempo at which an exercise is clean, and moves it.
 
-1. One exercise in one key is worked until it is done for the day, always with the same notes. Whenever it begins, the first round is in free tempo and not graded. A new one then comes at 60 beats a minute. Clean, it gets faster by 20 beats a minute, as long as nothing went wrong in it that day, up to 120 beats a minute or its lower goal. There it is done, and the next one comes: what is easy takes four rounds. An exercise of Scales and exercises comes back in [shorter notes](automatic-practice.md#shorter-notes) later. Only a real piece whose own tempo is faster goes on, up to that tempo.
-2. After a mistake come four rounds in free tempo. Then a new exercise comes at 40, and after another mistake at 20. One that was clean before goes back to the fastest tempo that was clean, and from there on by 10 beats a minute, after a second mistake by 5. Clean at the fastest tempo below the mistake, it rests until the next day; how many clean rounds it takes there can be set, one at first.
+1. One exercise in one key is worked until it is done for the day, always with the same notes. Whenever it begins, the first round is in free tempo and not graded. A new one then comes at 60 beats a minute. Clean, it gets faster by 20 beats a minute, as long as it never went wrong, up to 120 beats a minute or its lower goal. There it is done, and the next one comes: what is easy takes four rounds. An exercise of Scales and exercises comes back in [shorter notes](automatic-practice.md#shorter-notes) later. Only a real piece whose own tempo is faster goes on, up to that tempo.
+2. The first mistake ends the climb of the day. Four rounds in free tempo follow, then one clean round at the fastest tempo that was clean before it, and the exercise rests until the next day; how many clean rounds it takes there can be set. What was not clean yet that day comes 10 beats a minute slower, a new exercise at 40, and after another mistake at 20; clean there, it rests as well.
 3. After three failed rounds in a row come four last rounds in free tempo. Then it rests until the next day. A longest time can be set: then the first failed round after it is the last.
 4. Below a slowest tempo the app does not go by itself: at first 60 in Rhythm, none in the other trainings. Each training has its own. At it an exercise that goes wrong is tried once more, and then rests.
-5. Each further day begins, after its round in free tempo, at 60% of the last limit, and again with the large steps. In Automatic practice an exercise of Scales and exercises, a progression and a passage have one key a day.
+5. Each further day begins, after its round in free tempo, at 60% of the last limit. It gets faster by 10 beats a minute after one day that ended at a mistake, by 5 after two or more. In Automatic practice an exercise of Scales and exercises, a progression and a passage have one key a day.
 
 What is chosen by hand with a set tempo goes the same way, up to that tempo, also above 120: clean there it is learned, and the next exercise or the next bars follow. The first tempo is 60, or the set one where that is slower. A rhythm on notes, or a progression with the metronome, with numerals alone or in another pattern, is an exercise of its own with its own notes.
 

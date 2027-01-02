@@ -31,8 +31,8 @@ enum Turn: Equatable { case listen, soon(Int), play }
     func guide(_ settings: Settings) -> Guide?
     /// What is played now ends only when the player says so.
     var asksDone: Bool { get }
-    /// Nothing was played in it yet: the pedal pauses.
-    var awaitsKey: Bool { get }
+    /// Not all of its notes were played in order yet: the pedal pauses, and the button for the end is grey.
+    var awaitsNotes: Bool { get }
     func done()
     /// What was heard is looked for: when the player says so, it is heard once more.
     var asksAgain: Bool { get }
@@ -62,7 +62,7 @@ extension Engine {
     var isTapped: Bool { get { false } set {} }
     var hasBeat: Bool { true }
     var asksDone: Bool { false }
-    var awaitsKey: Bool { false }
+    var awaitsNotes: Bool { false }
     func done() {}
     var asksAgain: Bool { false }
     var willAskAgain: Bool? { nil }
@@ -149,8 +149,11 @@ extension SightReader: Engine, HasTiming {
 
 extension Act {
     /// What stands before the start and in every pause, in the user's words.
-    /// `own`: the pedals and keys that start; `pause`, `again`: those that pause and that play once more, where they are others.
-    static func sign(_ own: [Int], pause: [Int]? = nil, again: [Int]? = nil, button: String? = nil, hasKeyboard: Bool, sparesRight: Bool = false, hearsAgain: Bool = false, pauses: Bool = true) -> String {
+    /// `own`: the pedals and keys that start; `pause`, `again`: those that pause and that play once more, where they are others. `opens`: the button only leads there, and it stands ready.
+    static func sign(_ own: [Int], pause: [Int]? = nil, again: [Int]? = nil, button: String? = nil, opens: Bool = false, hasKeyboard: Bool, sparesRight: Bool = false, hearsAgain: Bool = false, pauses: Bool = true) -> String {
+        if let button, opens, pauses {
+            return "Press \(button)\(hasKeyboard && !own.isEmpty ? " (or \(Act.names(own)))" : ""). Then it stands ready: p" + sign(own, pause: pause, again: again, hasKeyboard: hasKeyboard, sparesRight: sparesRight, hearsAgain: hearsAgain).dropFirst()
+        }
         let pausing = (pause ?? own).filter { !sparesRight || $0 != 64 }, again = again ?? own
         let start = "Press \(button ?? "the play button in the top right")\(hasKeyboard && !own.isEmpty ? " (or \(Act.names(own)))" : "") to start. "
         if !pauses { return start + "There is no pause." }
@@ -357,7 +360,7 @@ struct PedalSign: View {
     }
 
     private var words: some View {
-        let text = Act.sign(settings[act: .start], pause: settings[act: .pause], again: settings[act: .again], button: button, hasKeyboard: midi.connected != nil, sparesRight: sparesRight, hearsAgain: hearsAgain, pauses: pauses)
+        let text = Act.sign(settings[act: .start], pause: settings[act: .pause], again: settings[act: .again], button: button, opens: settings.waitForPedal, hasKeyboard: midi.connected != nil, sparesRight: sparesRight, hearsAgain: hearsAgain, pauses: pauses)
         return ViewThatFits(in: .horizontal) {
             Text(text).font(.title2).lineLimit(1)
             // As many lines as it takes: cut off it would not say how to pause.
@@ -405,7 +408,7 @@ extension Act {
         switch self {
         case .start: Words("Start and go on", "Begins an exercise, and goes on after a pause. On the pages before it presses “Start”, “Begin now”, “Play” or “Practise in every key”.")
         case .pause: Words("Pause", "The right pedal does not pause where it belongs to the music.")
-        case .done: Words("Done in free tempo", "Says that you are done with the round, once you have struck a key.")
+        case .done: Words("Done in free tempo", "Says that you are done with the round, once you have played all its notes in order. Until then the same pedal pauses.")
         case .again: Words("Hear it again", "By ear, in free tempo: plays once more what you look for.")
         case .no: Words("Incorrect, or the first one", "The left one of the two buttons.")
         case .yes: Words("Correct, or the second one", "The right one of the two buttons.")
@@ -495,12 +498,12 @@ struct StartButton: View {
     var isCovered = false
     /// The training that it begins.
     let subject: Subject
-    let start: (_ byPedal: Bool) -> Void
+    let start: () -> Void
     private var isOff: Bool { isDisabled || midi.connected == nil }
 
     var body: some View {
         VStack(spacing: 12) {
-            Button { start(false) } label: { Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12) }
+            Button(action: start) { Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12) }
                 .buttonStyle(.main)
                 .disabled(isOff)
             ZStack {
@@ -512,7 +515,7 @@ struct StartButton: View {
             }
         }
         .padding(.bottom, 24)
-        .onPedal(.start) { if !isOff, !isCovered { start(true) } }
+        .onPedal(.start) { if !isOff, !isCovered { start() } }
     }
 }
 #endif

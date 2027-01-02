@@ -124,15 +124,17 @@ import Testing
         return (seconds, isGood)
     }
 
-    @Test(arguments: players) func daysOfPractice(_ player: Player) throws {
+    @Test(arguments: players) func daysOfPractice(_ player: Player) async throws {
         UserDefaults.standard.register(defaults: ["checkUp": player.hasCheckUps])
         var settings = try Settings(saved: Data(player.saved.utf8)), run = WholeRun(), number = 0, blocks = 0
         let home = scratch.appending(path: UUID().uuidString), statistics = Statistics(home.appending(path: "statistics")), map = SkillMap(home)
         let courses: [Subject: Course] = Dictionary(uniqueKeysWithValues: player.subjects.map { ($0, Course($0, settings, home.appending(path: "course"))) })
+        await known(settings)
         for day in 0..<player.days where !player.away.contains(day) {
             Today.held = Self.noon + Double(day) * 86400
             if let change = player.changes[day] {
                 change(&settings)
+                await known(settings)
                 courses.values.forEach { $0.adopt(settings) }
             }
             let practice = Practice(courses, statistics, settings)
@@ -141,7 +143,7 @@ import Testing
             run.say("day \(day)")
             while practice.stage != .done, practice.total < player.minutes * 60, practice.blocks.count < 30 {
                 guard let block = practice.block, let course = courses[block.subject] else { break }
-                practice.begin(started: true)
+                practice.begin()
                 practice.practise()
                 blocks += 1
                 let isSkipped = player.skips > 0 && blocks % player.skips == 0, isLeft = player.leaves > 0 && blocks % player.leaves == 0
@@ -183,7 +185,7 @@ import Testing
     // MARK: One session
 
     /// What the player does in one.
-    enum Deed: Sendable { case begin, pedal, wait(Double), play(Int, Bool), rest, more, leaveOut, skip, end, set(@Sendable (inout Settings) -> Void), finish(Double?), empty, closed }
+    enum Deed: Sendable { case begin, wait(Double), play(Int, Bool), rest, more, leaveOut, skip, end, set(@Sendable (inout Settings) -> Void), finish(Double?), empty, closed }
     struct Plan: Sendable, CustomTestStringConvertible {
         let name: String, saved: String, subjects: [Subject], deeds: [Deed]
         var hasCheckUps = false
@@ -192,7 +194,7 @@ import Testing
 
     nonisolated static let plans: [Plan] = [
         Plan(name: "one after the other", saved: #"{"practiceBlock":2,"practiceShort":1,"practiceStall":1,"practiceLength":9}"#, subjects: [.notes, .theory, .rhythm, .solo],
-             deeds: [.begin, .play(12, true), .pedal, .play(12, false), .begin, .wait(20), .rest, .wait(90), .play(4, true), .finish(0.7), .begin, .play(30, true), .begin, .play(30, true), .begin, .play(30, true)]),
+             deeds: [.begin, .play(12, true), .begin, .play(12, false), .begin, .wait(20), .rest, .wait(90), .play(4, true), .finish(0.7), .begin, .play(30, true), .begin, .play(30, true), .begin, .play(30, true)]),
         Plan(name: "more of this and less of that", saved: #"{"practiceBlock":3,"practiceShort":1,"practiceStall":2}"#, subjects: [.chords, .byEar, .transposing, .theory],
              deeds: [.begin, .play(5, true), .more, .play(14, true), .more, .play(9, false), .skip, .begin, .play(1, true), .skip, .begin, .leaveOut, .skip, .begin, .play(3, true), .empty, .begin, .play(20, true), .begin, .play(30, false), .end]),
         Plan(name: "its settings are changed", saved: #"{"practiceBlock":4}"#, subjects: [.notes, .chords, .rhythm, .technique],
@@ -226,8 +228,7 @@ import Testing
         run.say("first " + state())
         for deed in plan.deeds {
             switch deed {
-            case .begin: practice.begin(started: true); practice.practise()
-            case .pedal: practice.begin(); practice.practise()
+            case .begin: practice.begin(); practice.practise()
             case .wait(let seconds): Today.held! += seconds; practice.practise()
             case .play(let most, let isRight):
                 guard let block = practice.block, let course = courses[block.subject], practice.stage == .training else { break }
@@ -612,10 +613,12 @@ import Testing
 
     // MARK: The home screen and the start pages
 
-    @Test func theHomeScreen() throws {
+    @Test func theHomeScreen() async throws {
         var run = WholeRun()
         for saved in ["{}", #"{"hidden":["keys","leads","transposing","freePlay"]}"#, #"{"practiceWithout":["notes","chords","keys","leads"]}"#, #"{"technique":{"chosen":true,"materials":["major"],"keys":[15]}}"#, #"{"keyCount":25,"mostKeys":25,"technique":{"chosen":true,"materials":["major"],"forms":["Scale or arpeggio"],"keys":[9]},"rhythm":{"chosen":true,"skills":[]}}"#] {
-            let settings = try Settings(saved: Data(saved.utf8)), courses = Courses(settings, scratch.appending(path: UUID().uuidString)), offer = courses.offer(settings)
+            let settings = try Settings(saved: Data(saved.utf8))
+            await known(settings)
+            let courses = Courses(settings, scratch.appending(path: UUID().uuidString)), offer = courses.offer(settings)
             run.say("\(saved): offer \(offer.isOpen) \(offer.words ?? "-"); notices \(courses.notices(settings, lost: ["lost: one"])); empty \(courses.empty(settings).map(\.rawValue)); shown \(settings.shown.map(\.rawValue))")
             for (hasTunes, hasMusic) in [(true, true), (false, true), (true, false)] { run.say("  tunes \(hasTunes) music \(hasMusic): \(courses.all(settings, hasTunes: hasTunes, hasMusic: hasMusic).keys.map(\.rawValue).sorted())") }
             for columns in 1...3 { let cards = Category.cards(settings, columns: columns); run.say("  \(columns) columns: " + (0..<columns).map { Category.column($0, of: columns, cards).map { "\($0.rawValue) (\($0.places(settings).map { "\($0.id) \($0.title)" }.joined(separator: ", ")))" }.joined(separator: " ") }.joined(separator: " / ")) }
@@ -660,11 +663,10 @@ import Testing
             for isEmpty in [false, true] { let page = StartPage(course: course, settings: settings, statistics: statistics, isEmpty: isEmpty); run.say("\(saved) \(subject.rawValue): off \(page.isOff), lacks \(page.lacks ?? "-"), levels \(page.levels != nil), errors \(page.hasErrors)") }
             statistics.begin(.theory); statistics.add(.theory, [("above:u4", false)])
         } }
-        var opens = StartOpens(), settings = Settings()
-        for waits in [true, false] { for step in 0..<4 {
-            settings.waitForPedal = waits
-            if step == 1 { opens.start(byPedal: false) } else if step == 2 { opens.start(byPedal: true) } else if step == 3 { opens.playAnyway(); opens.showsSettings = waits }
-            run.say("waits \(waits), step \(step): begun \(opens.isBegun), anyway \(opens.anyway), waits \(opens.waits(settings)), covered \(opens.isCovered(false)) \(opens.isCovered(true))")
+        var opens = StartOpens()
+        for shows in [true, false] { for step in 0..<3 {
+            if step == 1 { opens.start() } else if step == 2 { opens.playAnyway(); opens.showsSettings = shows }
+            run.say("settings \(shows), step \(step): begun \(opens.isBegun), anyway \(opens.anyway), covered \(opens.isCovered(false)) \(opens.isCovered(true))")
         } }
         try run.compare("plan start pages")
     }
@@ -1024,7 +1026,7 @@ import Testing
             // How much music the app has is no work of the training.
             Log.lines.removeAll { $0.contains(" extracts of ") }
             let state = "\(work.button(now).rawValue), sign \(work.sign(now).map { "\($0)" } ?? "none")\(work.isOn ? ", on" : "")\(work.running ? ", runs" : "")\(work.isReady ? ", ready" : "")\(work.began ? ", began" : "")\(work.canStart(now) ? ", can start" : "")\(work.isOver(now) ? ", over" : "")\(work.isAway(now) ? ", away" : "")\(work.isAbove(now) ? ", above" : "")"
-            let more = "turn \(engine.turn.map { "\($0)" } ?? "-")\(engine.asksDone ? ", asks done" : "")\(engine.awaitsKey ? ", awaits a key" : "")\(engine.asksAgain ? ", asks again" : "")\(engine.isAtEnd ? ", at its end" : "")\(engine.isBetween ? ", between" : "")\(engine.verdict.isOpen ? ", verdict" : ""), sounds \(desk.sounds), \(Int(desk.statistics.today(own.subject, now: Date(timeIntervalSince1970: Clock.now)))) s, notices \(Notices.shared.isAtWork) \(Notices.shared.breakAfter)"
+            let more = "turn \(engine.turn.map { "\($0)" } ?? "-")\(engine.asksDone ? ", asks done" : "")\(engine.awaitsNotes ? ", awaits a key" : "")\(engine.asksAgain ? ", asks again" : "")\(engine.isAtEnd ? ", at its end" : "")\(engine.isBetween ? ", between" : "")\(engine.verdict.isOpen ? ", verdict" : ""), sounds \(desk.sounds), \(Int(desk.statistics.today(own.subject, now: Date(timeIntervalSince1970: Clock.now)))) s, notices \(Notices.shared.isAtWork) \(Notices.shared.breakAfter)"
             run.say("\(what): " + (state + "; " + more == last ? "the same" : state + "; " + more))
             last = state + "; " + more
         }

@@ -257,6 +257,8 @@ import Vision
         try await app.tap("Automatic practice")
         try await app.tap("Begin now")
         try await app.see(subject.title)
+        // It stands there paused until it is started.
+        try await app.tap("Begin")
         try await app.see("Pause")
         try await app.tap("What to do")
         func explains() -> Bool { app.all.contains { one in ["What ", "On the page", "1. Listen"].contains { one.label!.hasPrefix($0) } && one.label != "What to do" } }
@@ -290,7 +292,7 @@ import Vision
         try await app.wait(20, "no row of three") { app.one("Line 1, ", begins: true) != nil && app.says("3 notes") }
         let kept = Settings.load()
         #expect(kept.changes(since: Store.shared.settings).isEmpty)
-        #expect(!kept.repeatCorrect && kept.count == 3 && !kept.autoNotes, "\(kept.changes(since: Settings()))")
+        #expect(kept.repeatCorrect && kept.count == 3 && !kept.autoNotes, "\(kept.changes(since: Settings()))")
         try await app.close()
     }
 
