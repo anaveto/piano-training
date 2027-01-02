@@ -145,7 +145,7 @@ import Testing
     }
 
     /// The answer that stood there is played too late, just as the next question comes: nobody can answer that one so soon, and the key counts for nothing.
-    @Test(arguments: [("60", false), ("60", true), ("interval:t7", false), ("chord::0", false)]) func aKeyTooLateForTheShownAnswer(_ kind: (String, Bool)) async throws {
+    @Test(arguments: kinds) func aKeyTooLateForTheShownAnswer(_ kind: (String, Bool)) async throws {
         let desk = try Desk(kind)
         await desk.opens()
         let asked = desk.asked
@@ -174,8 +174,8 @@ import Testing
         let desk = try Desk(kind, #","nextAfter":\#(after)"#)
         await desk.opens()
         await desk.play(desk.asked)
-        await go(after - 0.02)
-        #expect(desk.heard.count == 1)
+        await go(max(0, after - 0.02))
+        #expect(after == 0 || desk.heard.count == 1)
         await go(0.05)
         #expect(desk.heard.count == 2)
         desk.own.stop()

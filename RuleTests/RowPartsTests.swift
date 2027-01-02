@@ -150,7 +150,7 @@ import Testing
     @Test func notesByHandAreKept() throws {
         let menu = OpenMenu { $0.keys = [0, 4, 7] }
         try menu.set("Automatic", "off", "Notes and chords by ear")
-        try menu.set("Play the answer", "off", "Notes and chords by ear")
+        try menu.set("Play the answer", "on", "Notes and chords by ear")
         Number("Notes in a row", nil, usual: nil, Stored().projectedValue.count, 1...Int.max) { "\($0)" }.set("3")
         #expect(Settings.load().changes(since: Settings()).sorted() == ["autoNotes", "count", "keys", "repeatCorrect"])
         #expect(Settings.load().keys == [0, 4, 7] && Settings.load().count == 3)

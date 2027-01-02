@@ -31,6 +31,7 @@ final class EarTrainer: Asking {
             guard let self else { return true }
             guard Quiz.kind($0) != nil else { return false }
             part = .short
+            short.isUnplayed = notes.isUnplayed
             short.ask($0, settings)
             return true
         }
@@ -38,6 +39,7 @@ final class EarTrainer: Asking {
             guard let self else { return true }
             guard Quiz.kind($0) == nil else { return false }
             part = .notes
+            notes.isUnplayed = short.isUnplayed
             notes.ask($0, settings)
             return true
         }

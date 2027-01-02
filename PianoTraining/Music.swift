@@ -333,7 +333,7 @@ struct Settings: Codable, Equatable {
     /// The kinds of rows that are asked by hand (EarRow.together), and how many bars of a piece at once.
     var rowKinds: Set = ["x"]
     var rowBars = 1
-    var repeatCorrect = true
+    var repeatCorrect = false
     var roots = Set(0..<12)
     var chords = Set(ChordType.allCases)
     /// Time that a correct chord's sheet music stands before the next one; where the app plays the chord, before and
