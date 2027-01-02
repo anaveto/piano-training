@@ -3,13 +3,6 @@ import os
 import SwiftUI
 import Testing
 
-/// Another thread has its part in it: waits until it is so, and no longer than it takes to see that it never comes.
-@MainActor func comes(_ isSo: () -> Bool) async -> Bool {
-    let end = ContinuousClock.now + .seconds(20)
-    while !isSo(), ContinuousClock.now < end { await Task.yield() }
-    return isSo()
-}
-
 /// Lets time go by until it is over.
 @MainActor func over(_ work: @escaping @MainActor () async -> Void) async {
     var isOver = false
