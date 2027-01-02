@@ -61,16 +61,16 @@ import Testing
     }
 
     /// Back to the first line and ahead to the last one, far more than a page away, and from there back to the music.
-    @Test(arguments: sizes) func toBothEnds(_ size: CGSize) async throws {
-        let music = Music(), (app, top) = try await open(music, size), bottom = top + size.height
-        music.now = 20
-        try await app.wait(3, "line 20") { place(app, 20).map { abs($0 - top) < 0.5 } == true }
-        for (points, line, isThere) in [(900.0, 0, { abs(place(app, 0)! - top) < 1 }), (-900, 39, { abs(place(app, 39)! + Page.heights[0] - bottom) < 1 })] as [(Double, Int, () -> Bool)] {
-            for _ in 0..<40 { if app.one("Line \(line)") != nil, isThere() { break }; try await draw(app, points, size) }
-            #expect(app.one("Line \(line)") != nil && isThere() && isWhole(app), "\(app.all.compactMap(\.label))")
+    @Test(arguments: zip(sizes, [40, 26, 14])) func toBothEnds(_ size: CGSize, _ count: Int) async throws {
+        let music = Music(), (app, top) = try await open(music, size), bottom = top + size.height, middle = count / 2, last = count - 1
+        (music.now, music.count) = (middle, count)
+        try await app.wait(3, "line \(middle)") { place(app, middle).map { abs($0 - top) < 0.5 } == true }
+        for (points, line, isThere) in [(900.0, 0, { place(app, 0).map { abs($0 - top) < 1 } == true }), (-900, last, { place(app, last).map { abs($0 + Page.heights[last % 3] - bottom) < 1 } == true })] as [(Double, Int, () -> Bool)] {
+            for _ in 0..<12 { if isThere() { break }; try await draw(app, points, size) }
+            #expect(isThere() && isWhole(app), "line \(line) at \(place(app, line) ?? .nan), the page from \(top) to \(bottom): \(app.all.compactMap(\.label))")
         }
-        music.now = 21
-        try await app.wait(3, "the music takes the page back") { place(app, 21).map { abs($0 - top) < 0.5 } == true }
+        music.now = middle + 1
+        try await app.wait(3, "the music takes the page back") { place(app, middle + 1).map { abs($0 - top) < 0.5 } == true }
         #expect(isWhole(app))
         try await app.close()
     }

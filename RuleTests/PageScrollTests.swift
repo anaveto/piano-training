@@ -79,14 +79,24 @@ import Testing
         #expect(page.at == 1.25)
     }
 
-    /// The page goes with the finger from the touch on, not from the moment when it was clear that it is no tap: or each finger would leave it a little behind, and the first line out of reach.
-    @Test(arguments: [(2, 1.5), (3, 2.5)] as [(Int, Double)]) func fromTheTouchOn(_ top: Int, _ at: Double) {
+    /// The page goes with the finger from where it stood, not from the moment when it was clear that this is no tap: or each finger would leave it a little behind, and the first line out of reach.
+    /// A scroll view that is not where it was sent counts from where it is.
+    @Test(arguments: [(280, 200, 1.5), (420, 320, 1.5)] as [(Double, Double, Double)]) func fromWhereItStood(_ first: Double, _ last: Double, _ at: Double) {
         let page = PageScroll()
-        page.touches(top: 2, offset: 300)
-        // Where the next line was played in between, the page has moved by that, and the finger counts from there.
-        page.begins(top: top, offset: top == 2 ? 280 : 225)
-        page.moves(to: 200, lines, height: 300)
+        page.stands(at: 300)
+        page.begins(top: 2, offset: first)
+        page.moves(to: last, lines, height: 300)
         #expect(page.at == at)
+    }
+
+    /// Ten points below the top the first move of a finger is already the last one that there is room for: it brings the first line to the top all the same.
+    @Test func theLastFewPoints() {
+        let page = drawn(-290)
+        page.rests()
+        page.stands(at: 10)
+        page.begins(top: 2, offset: 0)
+        page.moves(to: 0, lines, height: 300)
+        #expect(page.at.map { abs($0) < 0.001 } == true)
     }
 
     /// A line counts as high as it was drawn; before that, and after the page has become wider, as it is reckoned.
