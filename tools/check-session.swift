@@ -1632,7 +1632,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     var all = trainings.map { ($0.name, $0.subject, $0.isCheckUp, $0.part, false, $0.set) }
     all += [("technique, loudness", .technique, false, false, true, { _ in }), ("rhythm, an echo", .rhythm, false, false, false, { ($0.autoRhythm, $0.rhythm.kind) = (false, .echo) })]
     for (name, subject, isCheckUp, isPart, isLoudness, set) in all where CommandLine.arguments.count < 3 || name.hasPrefix(CommandLine.arguments[2]) {
-        let isRead = [.keys, .leads, .transposing].contains(subject) || name.hasSuffix("echo")
+        let isRead = [.keys, .spare, .leads, .transposing].contains(subject) || name.hasSuffix("echo")
         if isRead, isCheckUp { continue }
         for way in isRead ? [PracticeRound.free] : [.free, .beat, .off] {
             fresh(isCheckUp); Pieces.shared = Pieces(home())
@@ -1664,7 +1664,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 for (index, number) in page.enumerated() {
                     let own = reader.passages[number], name = unit(number), what = "day \(day)\(isAgain ? " again" : ""), \(number) \(name)"
                     if isRead {
-                        if number == page[0], own.isPractice || own.isFree { odd.append("\(what): not in time") }
+                        if number == page[0], own.isPractice || own.isFree != (subject == .spare && settings.spare.isFree) { odd.append("\(what): not in time") }
                         continue
                     }
                     guard seen.insert(name).inserted else { continue }
@@ -1918,7 +1918,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 if trainer.question?.item != question.item || trainer.question?.key != question.key || trainer.question?.notes != question.notes { odd.append("\(way): another question") }
                 right()
             }
-            wait(0.5) { trainer.phase == .shown }
+            // The answer is counted a moment after it stands there.
+            wait(1) { trainer.phase == .shown && trainer.score.answers == 1 }
             let isClean = isPaused && way != "paused after a mistake"
             if trainer.phase != .shown || trainer.score.answers != 1 || trainer.score.right != (isClean ? 1 : 0) || trainer.helps { odd.append("\(way): \(trainer.phase), \(trainer.score.right) of \(trainer.score.answers), helps \(trainer.helps)") }
             trainer.stop()
@@ -2352,6 +2353,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             if way == "paused after a mistake" { pause() }
             if way.hasPrefix("paused") { wait(0.02); wait(5) { trainer.phase == .answering }; if trainer.question != question { odd.append("\(way): another question") } }
             question.forEach { trainer.key($0, true) }
+            wait(1) { trainer.phase == .shown && trainer.score.answers == 1 }
             if trainer.phase != .shown || trainer.score.answers != 1 || trainer.score.right != (isClean ? 1 : 0) { odd.append("\(way): \(trainer.phase), \(trainer.score.right) of \(trainer.score.answers)") }
             trainer.stop()
         }

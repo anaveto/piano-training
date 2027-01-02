@@ -156,8 +156,15 @@ import Testing
         try await tap("Automatic practice", app, calm: 3, as: "Automatic practice opens")
         try await tap("Begin now", app, calm: 3, as: "Automatic practice: the first training")
         try await tap("Begin", app, calm: 3, as: "Automatic practice: the first turn")
-        // Fingering has a passage in place of a question.
-        for turn in 2...4 { try await tap(app.one("Another passage") == nil ? "Skip" : "Another passage", app, calm: 3, as: "Automatic practice: turn \(turn)") }
+        // Fingering has a passage in place of a question. Which of the two stands there is known once the next one has come.
+        for turn in 2...4 {
+            var next = ""
+            try await app.wait(10, "nothing to go on with") {
+                next = ["Skip", "Another passage"].first { app.isReached(app.one($0, .button)) } ?? ""
+                return !next.isEmpty
+            }
+            try await tap(next, app, calm: 3, as: "Automatic practice: turn \(turn)")
+        }
         try await app.close()
     }
 

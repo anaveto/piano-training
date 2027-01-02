@@ -159,6 +159,20 @@ import Testing
         #expect(after.add(number: "KPSZ-0500")?.id == "817388" && after.add(number: "817388")?.id == "817388" && after.all.count == 2)
     }
 
+    /// The table is compared beside the page: a book that gets a piece by hand or goes in the meantime stays as the user left it.
+    @Test func changedWhileTheTableIsRead() throws {
+        var bare = preludes; bare["l"] = nil
+        let books = Books(root, list, table([bare]), silent), new = table([preludes, refused], given: ["817388"])
+        books.add(number: "9780739036877")
+        let found = Books.compared(books.all, new, BookReader(list, new), [])
+        #expect(found.mine["9780739036877"]?.new.lines.count == 2 && found.given.map(\.book.id) == ["817388"])
+        books.change("9780739036877", try #require(list["beethoven-woo59"]))
+        books.renew(new, found)
+        #expect(books["9780739036877"]?.byHand == ["beethoven-woo59"] && books["9780739036877"]?.lines.count == 2 && books.all.map(\.id) == ["817388", "9780739036877"])
+        books.remove("9780739036877")
+        #expect(books.all.map(\.id) == ["817388"])
+    }
+
     /// A file with everything may be older than the table: the book that comes out of it gets its contents, though this table was compared before. What was put in by hand stays.
     @Test func booksOutOfAnOlderFile() async throws {
         let table = table([preludes, nocturnes]), books = Books(root, list, table, silent)

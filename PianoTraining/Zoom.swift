@@ -23,6 +23,8 @@ import SwiftUI
     @ObservationIgnored private var form: (width: Double, heads: Double)?
     /// The middle of what is seen of the page, from its corner: before a turn that is about to come, the old one.
     @ObservationIgnored private var middle = CGPoint.zero
+    /// The corner of what was seen just before the page took another size. A page that gets smaller than that is moved to its new edge at once, before `fit` hears of the turn: what was in the middle would be lost.
+    @ObservationIgnored private var corner: CGPoint?
     @ObservationIgnored private weak var page: UIScrollView?
     @ObservationIgnored private var size: NSKeyValueObservation?
     @ObservationIgnored private lazy var pinch = Pinch(target: self, action: #selector(pinched))
@@ -53,7 +55,14 @@ import SwiftUI
         page = new
         new?.addGestureRecognizer(pinch)
         new?.panGestureRecognizer.addTarget(self, action: #selector(drawn))
-        size = new?.observe(\.contentSize) { [weak self] _, _ in MainActor.assumeIsolated { self?.settle() } }
+        size = new?.observe(\.contentSize, options: .prior) { [weak self] _, change in MainActor.assumeIsolated { change.isPrior ? self?.changes() : self?.settle() } }
+    }
+
+    /// The page is about to take another size. That holds for this step of its layout only.
+    private func changes() {
+        guard corner == nil, !isTurning, let page else { return }
+        corner = page.bounds.origin
+        DispatchQueue.main.async { [weak self] in self?.corner = nil }
     }
 
     fileprivate func stands(_ id: AnyHashable, _ frame: CGRect?, _ owner: UUID) {
@@ -70,8 +79,7 @@ import SwiftUI
     private func rest() {
         resting?.cancel()
         resting = Task { [weak self] in
-            // In small steps: while the iPad is busy the time passes, but no line comes to its place, and the page would stay at its left edge.
-            for _ in 0..<20 { do { try await Task.sleep(for: .milliseconds(15)) } catch { return } }
+            do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
             guard let self else { return }
             if isTurning, let page { log.detail("zoom: rests at \(Int(page.bounds.minX)) and \(Int(page.bounds.minY)) of \(Int(page.contentSize.width)) x \(Int(page.contentSize.height))") }
             (held, isTurning) = (nil, false)
@@ -99,7 +107,8 @@ import SwiftUI
         if isLarger, let page, old != (width, heads) { log.detail("zoom: the page's place was \(Int(old.width)) wide, now \(Int(width)), at \(Int(page.bounds.minX)) and \(Int(page.bounds.minY)) of \(Int(page.contentSize.width)) x \(Int(page.contentSize.height))") }
         if isLarger, !isPinched, let page, old.width > 0, old != (width, heads) {
             // Both change one after the other, and then the height, too: what was in the middle before the first of them counts.
-            if !isTurning || held == nil { hold(CGPoint(x: page.bounds.minX + middle.x, y: page.bounds.minY + middle.y)) }
+            let corner = corner ?? page.bounds.origin
+            if !isTurning || held == nil { hold(CGPoint(x: corner.x + middle.x, y: corner.y + middle.y)) }
             isTurning = true
             reach(width * new / heads / (old.width * scale / old.heads))
             rest()

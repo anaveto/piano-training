@@ -619,7 +619,8 @@ func obey(_ line: String) throws {
     case "turned": turned = true
     case "stands": standing = Double(mach_absolute_time()) * Double(timebase.numer) / Double(timebase.denom) / 1e9
     case "goes": standing = nil
-    case "silent": silent = true; say("step silent")
+    // What it still had to play goes, too: the rest of a round in free tempo and the pedal at its end came into the next test, and ended the break that this one looked at.
+    case "silent": (silent, left, moments) = (true, left + 1, []); leave(); say("step silent")
     case "loud": silent = false; say("step loud")
     case "quit": exit(0)
     default: try handleLine(line)

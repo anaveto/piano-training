@@ -81,7 +81,7 @@ func check(_ name: String, _ isRight: Bool, _ more: String = "") { if !isRight {
 
     clicks = []
     app.end()
-    app.begin(voice: false)
+    app.begin()
     app.whenKnown { clicks.append($0) }
     await wait(50)
     check("the next time it is asked again, and the piano clicks", clicks == [true] && app.state == .signedIn && piano.got.count == count + 2)
@@ -90,12 +90,12 @@ func check(_ name: String, _ isRight: Bool, _ more: String = "") { if !isRight {
     for (gap, farewell, delay) in [0, 20, 41, 120].flatMap({ gap in [0, 10, 41, 45, 80, 200, 600].flatMap { farewell in [0, 37, 53].map { (gap, farewell, $0) } } }) {
         (piano, app) = pair()
         (piano.farewell, piano.delay) = (farewell, delay)
-        app.begin(voice: true)
+        app.begin(voice: Kawai.voice)
         await wait(90)
         app.end()
         if gap > 0 { await wait(gap) }
         clicks = []
-        app.begin(voice: true)
+        app.begin(voice: Kawai.voice)
         app.whenKnown { clicks.append($0) }
         await wait(farewell + 3 * delay + 60)
         app.whenKnown { clicks.append($0) }
@@ -107,7 +107,7 @@ func check(_ name: String, _ isRight: Bool, _ more: String = "") { if !isRight {
     check("out and in again in 84 ways", true)
     (piano, app) = pair()
     piano.farewell = 30
-    app.begin(voice: false)
+    app.begin()
     await wait(50)
     app.end()
     await wait(80)
@@ -116,7 +116,7 @@ func check(_ name: String, _ isRight: Bool, _ more: String = "") { if !isRight {
     piano.isHeld = true
     clicks = []
     let asked = ContinuousClock.now
-    app.begin(voice: false)
+    app.begin()
     app.whenKnown { clicks.append($0) }
     await until { !clicks.isEmpty }
     check("no answer in time: the iPad clicks, and not before the 300 ms are over", clicks == [false] && app.state == .refused && .now - asked >= .milliseconds(300))

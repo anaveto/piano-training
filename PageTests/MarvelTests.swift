@@ -74,7 +74,7 @@ import WebKit
 
     /// "Continue with Google", "Apple" and "Facebook" each open a window of their own, which hands the sign-in over to the page and closes. What the app adds to the site is not in it.
     @Test func aWindowOfItsOwn() async throws {
-        let app = try await open(Self.opens("window.open('/second', 'sign-in', 'width=500,height=600')"), and: #"<button style="position:fixed;inset:0" onclick="opener.postMessage('signed in, ' + typeof pianoTraining + ' ' + typeof webkit?.messageHandlers?.site, '*'); close()">Sign in</button>"#)
+        let app = try await open(Self.opens("window.open('/second', 'sign-in', 'width=500,height=600')"), and: Self.seeing + #"<button style="position:fixed;inset:0" onclick="opener.postMessage('signed in, ' + typeof pianoTraining + ' ' + typeof webkit?.messageHandlers?.site, '*'); close()">Sign in</button>"#)
         try await press(app)
         try await app.wait(long, "the second window") { pages(app).contains { $0.url?.path() == "/second" && !$0.isLoading } }
         try await app.see("Close")
@@ -88,6 +88,8 @@ import WebKit
         try await app.drawn.settle()
         try await app.touch(middle(app, second))
         try await wait(app, "the sign-in") { $0.last?.hasPrefix("signed in") == true }
+        // What came of the touch there, for whoever looks for the cause.
+        if try await said(app).count < 2 { Issue.record("in the second window: \(try await second.evaluateJavaScript("[opener ? 'knows the first' : 'knows no other', ...seen].join(', ')"))") }
         #expect(try await said(app) == ["pressed", "signed in, undefined undefined"])
         try await app.gone("Close")
         try await app.close()
@@ -148,6 +150,8 @@ import WebKit
 
     // MARK: The stand-in
 
+    /// A page that notes what reaches it.
+    private static let seeing = "<script>var seen = []; for (const kind of ['touchstart', 'touchend', 'touchcancel', 'click', 'error']) addEventListener(kind, event => seen.push(kind + (event.message ? ': ' + event.message : '')), true)</script>"
     private static func opens(_ script: String) -> String { head + "<script>addEventListener('message', event => tell(event.data))</script><button style=\"position:fixed;inset:0 0 100px 0\" onclick=\"tell('pressed'); \(script)\">Continue</button><script>show('played')</script>" }
     private func press(_ app: Visit) async throws {
         try await app.touch(middle(app, try #require(page(app))))

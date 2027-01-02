@@ -1118,42 +1118,67 @@ final class Books {
         }
     }
 
-    /// With a new table, once: beside the page, as it takes half a second to read. A shelf that is gone by then reads nothing any more.
+    /// With a new table, once: beside the page, as the table takes half a second to read and the books another one. A shelf that is gone by then reads nothing any more.
     private func compare() {
         let mark = given?.mark ?? BookTable.mark(BookTable.own)
         guard !mark.isEmpty, mark != seen.table else { return }
+        let books = all, had = Set(seen.given), list = reader.list
         Task { [weak self, given] in
             guard self != nil else { return }
-            let table = await Task.detached { given ?? .shared }.value
-            self?.renew(table)
+            let (table, new) = await Task.detached {
+                let table = given ?? .shared
+                return (table, Self.compared(books, table, BookReader(list, given), had))
+            }.value
+            self?.renew(table, new)
         }
     }
 
+    /// What a table says of books: what each of them becomes, and those that it gives, with what stands in them.
+    struct Compared {
+        var mine: [String: (was: Book, new: Book, lines: [BookReader.Line])] = [:], given: [(numbers: Set<String>, book: Book, lines: [BookReader.Line])] = []
+    }
+    /// `had`: the numbers of books that a table gave before.
+    nonisolated static func compared(_ books: [Book], _ table: BookTable, _ reader: BookReader, _ had: Set<String>) -> Compared {
+        var out = Compared()
+        for own in books { out.mine[own.id] = better(own, table, reader) }
+        for text in table.given.reversed() {
+            // A book may have several numbers: it is given once, by whichever.
+            let book = table[text].map(reader.tidy) ?? Book(id: BookNumber.plain(text)), numbers = Set([book.id, BookNumber.plain(text)])
+            out.given.append((numbers, book, numbers.isDisjoint(with: had) ? reader.read(book) : []))
+        }
+        return out
+    }
+
+    nonisolated private static func better(_ own: Book, _ table: BookTable, _ reader: BookReader) -> (was: Book, new: Book, lines: [BookReader.Line])? {
+        var book = own
+        if let entry = table[own.id].map(reader.tidy) {
+            // What the user has said stays; the same book may get its contents.
+            guard own.isChosen != true || entry.title == own.title else { return nil }
+            if own.isChosen != true { book.unsure = entry.unsure }
+            (book.title, book.composer, book.publisher, book.edition) = (entry.title, entry.composer, entry.publisher, entry.edition)
+            if !entry.lines.isEmpty { book.lines = entry.lines }
+        } else { book = reader.tidy(own) }
+        return book == own ? nil : (own, book, reader.read(book))
+    }
+
     /// What the table knows better than an old copy takes its place, and the books that it gives come in. Pieces put in by hand stay.
-    func renew(_ table: BookTable) {
+    func renew(_ table: BookTable, _ new: Compared? = nil) {
         guard table.mark != seen.table else { return }
+        let new = new ?? Self.compared(all, table, reader, Set(seen.given))
         var renewed: [String] = []
         for place in all.indices {
             let own = all[place]
-            var book = own
-            if let entry = table[own.id].map(reader.tidy) {
-                // What the user has said stays; the same book may get its contents.
-                guard own.isChosen != true || entry.title == own.title else { continue }
-                if own.isChosen != true { book.unsure = entry.unsure }
-                (book.title, book.composer, book.publisher, book.edition) = (entry.title, entry.composer, entry.publisher, entry.edition)
-                if !entry.lines.isEmpty { book.lines = entry.lines }
-            } else { book = reader.tidy(own) }
-            guard book != own else { continue }
-            (all[place], read[own.id]) = (book, reader.read(book))
+            // One that the user has changed meanwhile is looked at as it is now.
+            guard let (_, book, lines) = new.mine[own.id].flatMap({ $0.was == own ? $0 : Self.better(own, table, reader) }) else { continue }
+            (all[place], read[own.id]) = (book, lines)
             renewed.append("\(own.id) “\(own.title)”, \(own.lines.count) lines: “\(book.title)”, \(book.lines.count) lines")
         }
         var came: [String] = []
-        for text in table.given.reversed() {
-            // A book may have several numbers: it is given once, by whichever.
-            let book = table[text].map(reader.tidy) ?? Book(id: BookNumber.plain(text)), numbers = Set([book.id, BookNumber.plain(text)]), isSeen = !numbers.isDisjoint(with: seen.given)
+        for (numbers, book, lines) in new.given {
+            let isSeen = !numbers.isDisjoint(with: seen.given)
             seen.given += numbers.subtracting(seen.given).sorted()
             guard !isSeen, self[book.id] == nil else { continue }
-            read[book.id] = reader.read(book)
+            read[book.id] = lines
             all.insert(book, at: 0)
             came.append("\(book.id) “\(book.title)”")
         }
