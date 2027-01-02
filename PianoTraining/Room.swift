@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// The keys that the keyboard in use has. A small one has buttons that move them by octaves: whether something lies on it is asked of the tones from which to which it goes, in whichever octave.
 struct Room: Equatable, Hashable {
@@ -34,7 +35,7 @@ struct Room: Equatable, Hashable {
     /// All keys from the lowest to the highest one are there, in one of the octaves.
     func fits(_ lowest: Int, _ highest: Int) -> Bool { isWhole || ((lowest - low) % 12 + 12) % 12 + highest - lowest < keys }
     func fits(_ all: some Sequence<Int>) -> Bool { isWhole || Self.ends(all).map { fits($0.low, $0.high) } ?? true }
-    private static func ends(_ all: some Sequence<Int>) -> (low: Int, high: Int)? {
+    static func ends(_ all: some Sequence<Int>) -> (low: Int, high: Int)? {
         var ends: (low: Int, high: Int)?
         for key in all { ends = (min(key, ends?.low ?? key), max(key, ends?.high ?? key)) }
         return ends
@@ -282,10 +283,21 @@ extension Harmony {
 extension Drill {
     /// With both hands, if need be over one octave: what goes too far then does so over more of them. A test is played over all of its octaves. Of a leap one of its passages has to.
     static func isLying(_ item: String, _ room: Room) -> Bool {
-        guard let (group, key) = split(item), var own = Drill(group) else { return true }
-        if own.exam == nil { own.octaves = 1 }
-        return own.form == .reach ? !own.passages(in: key, room).isEmpty : room.fits(own.hands(in: key).joined().joined().map(\.key))
+        guard let own = ends(item) else { return true }
+        return own.contains { room.fits($0.low, $0.high) }
     }
+    /// The lowest and the highest key of it, of a leap those of each of its passages: the same for every keyboard. Nothing where it has no keys.
+    private static func ends(_ item: String) -> [(low: Int, high: Int)]? {
+        if let own = known.withLock({ $0[item] }) { return own }
+        guard let (group, key) = split(item), var own = Drill(group) else { return nil }
+        if own.exam == nil { own.octaves = 1 }
+        func here() -> (low: Int, high: Int)? { Room.ends(own.hands(in: key).joined().joined().map(\.key)) }
+        let all = own.form == .reach ? (0..<own.leap.passages).map { own.seed = $0; return here() } : [here()]
+        guard !all.contains(where: { $0 == nil }) else { return nil }
+        known.withLock { $0[item] = all.compactMap(\.self) }
+        return all.compactMap(\.self)
+    }
+    private static let known = OSAllocatedUnfairLock<[String: [(low: Int, high: Int)]]>(initialState: [:])
     /// The numbers of the passages of a leap that lie there.
     private func passages(in key: MusicKey, _ room: Room) -> [Int] {
         (0..<leap.passages).filter { number in
