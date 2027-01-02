@@ -98,7 +98,7 @@ struct TechniqueStart: Rowed {
         Only(!figuresInPieces.isEmpty) {
             When(!settings.autoTechnique, "Automatic", "off") {
                 Section {
-                    Toggle("In real pieces", "In place of the exercises, bars of real pieces that have them. Easy ones first, harder ones as they go well.", isOn: $settings.technique.inPieces).padding(.vertical, 6)
+                    Toggle("In real pieces", "In place of the exercises, bars of real pieces that have them, from the tempo of the piece up to a fifth more. Easy ones first, harder ones as they go well.", isOn: $settings.technique.inPieces).padding(.vertical, 6)
                 } footer: { if own.inPieces, !missing.isEmpty { Text("No pieces with: \(missing.joined(separator: ", ")).") } }
             }
         }
@@ -112,9 +112,10 @@ struct TechniqueTempo: Rowed {
 
     var rows: some Part {
         When(!settings.autoTechnique, "Automatic", "off") {
-                        Tempo(.tempo, usual: nil, $settings.technique.tempo, 20...300) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
+                        // A real piece has its own tempo, and is always worked up from there.
+                        Tempo(.tempo, usual: nil, $settings.technique.tempo, 20...300) { "\($0) quarter notes a minute" }.padding(.vertical, 6).disabled(own.inPieces && !own.isFree)
                         Toggle(.free, isOn: $settings.technique.isFree).padding(.vertical, 6)
-                        Toggle(.pushes, isOn: $settings.technique.pushes).disabled(own.isFree)
+                        Toggle(.pushes, isOn: $settings.technique.pushes).disabled(own.isFree || own.inPieces)
         }
     }
 }

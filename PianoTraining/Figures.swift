@@ -40,14 +40,33 @@ import Foundation
     }
 
     /// One that has the pattern of a group, about as hard as `level`, in one of the keys if there is any.
-    static func row(_ group: String, _ level: Double, in keys: Set<MusicKey> = [], not last: String? = nil, on room: Room = .whole) -> RhythmBook.Row? {
-        name(group).flatMap { book.row($0, level, in: keys, not: last, fits: room.isWhole ? nil : { lies($0, room) }) }
+    static func row(_ group: String, _ level: Double, in keys: Set<MusicKey> = [], not last: String? = nil, on room: Room = .whole, _ isOpen: (RhythmBook.Row) -> Bool = { _ in true }) -> RhythmBook.Row? {
+        name(group).flatMap { book.row($0, level, in: keys, not: last, fits: { (room.isWhole || lies($0, room)) && isOpen($0) }) }
     }
     private static func lies(_ row: RhythmBook.Row, _ room: Room) -> Bool { Library.shared.reach(row.extract).fits(room, sharps: row.key.sharps) }
     /// There is one that lies on the keys.
     static func isThere(_ group: String, on room: Room) -> Bool { room.isWhole || name(group).map { book.all($0).contains { lies($0, room) } } ?? true }
 
-    /// Beats a minute for an extract: somewhat slower than the exercise was clean, as there is more to read than the pattern. `speed`: its notes a minute.
+    /// The name under which the speed of an extract is kept, which is worked as an exercise is: "extract/lieder_12:4-7/major:run".
+    nonisolated static func id(_ row: RhythmBook.Row, _ group: String) -> String { "extract/\(row.id)/\(group)" }
+    /// Which one that is, and the exercise whose pattern it has.
+    static func extract(_ id: String) -> (group: String, row: RhythmBook.Row)? {
+        let parts = id.split(separator: "/", maxSplits: 2).map(String.init)
+        guard parts.count == 3, parts[0] == "extract", let row = name(parts[2]).flatMap({ book.all($0).first { $0.id == parts[1] } }) else { return nil }
+        return (parts[2], row)
+    }
+
+    /// Quarter notes a minute at which the piece itself goes where the extract begins, by its whole score: the mark on the page, else the tempo word, else what the marked pieces of its style and metre have (docs/music-files.md). Nothing where the app has no
+    /// whole score of it.
+    static func own(_ row: RhythmBook.Row) -> Int? {
+        let library = Library.shared, extract = library.extracts[row.extract], work = library.work(row.extract).id
+        guard let sheet = Library.whole(of: work), let bar = Library.wholes.bar(extract.bar, line: extract.line, of: work), sheet.bars.indices.contains(bar) else { return nil }
+        return max(Climb.slowest, Int(sheet.speed(at: bar).rounded()))
+    }
+    /// "The target tempo is the piece's tempo plus 20%", to the nearest whole beat.
+    nonisolated static func goal(_ tempo: Int) -> Int { (12 * tempo + 5) / 10 }
+
+    /// The same where no score says it: somewhat slower than the exercise was clean, as there is more to read than the pattern. `speed`: its notes a minute.
     nonisolated static func tempo(_ speed: Double, _ row: RhythmBook.Row) -> Int {
         Int(min(100, max(40, 0.7 * speed / Double(max(1, row.density)))).rounded())
     }
