@@ -623,6 +623,8 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
     private(set) var hand: Hand?
     /// For nothing of these there is any music.
     var lacks: Set<Subject> = []
+    /// What stands there waits for the pedal.
+    private var waits = false
 
     init(_ subjects: [Subject], _ settings: Settings = Settings(), in home: URL = scratch.appending(path: UUID().uuidString)) {
         statistics = Statistics(home.appending(path: "statistics"))
@@ -633,11 +635,11 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
         UserDefaults.standard.removeObject(forKey: "usualLengths")
     }
 
-    /// The card is over, and the page of the training stands there: it begins at once, or waits for the pedal.
+    /// The card is over, and the page of the training stands there. `started`: the pedal is pressed at once; else it waits for it.
     func begin(started: Bool = true) {
-        practice.begin(started: started)
+        practice.begin()
         guard practice.stage == .training, let subject = practice.block?.subject, let course = courses[subject] else { return }
-        run(subject, course)
+        run(subject, course, isStarted: started)
     }
 
     /// From its own page instead of Automatic practice.
@@ -646,8 +648,9 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
         run(subject, courses[subject]!)
     }
 
-    private func run(_ subject: Subject, _ course: Course) {
-        let settings = alone ?? practice.settings, waits = alone == nil && practice.waits
+    private func run(_ subject: Subject, _ course: Course, isStarted: Bool = true) {
+        let settings = alone ?? practice.settings
+        waits = !isStarted && practice.waits
         hand = nil
         switch subject {
         case .notes: ask(EarTrainer(player, statistics, course))
@@ -692,7 +695,7 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
     private func round(_ own: some Engine & Graded, _ start: (Bool) -> Void) {
         engine = own
         if alone == nil { practice.attend(own) }
-        start(alone == nil && practice.waits)
+        start(waits)
     }
 
     /// The block is worked to its end with nobody at the piano, each thing of it in so many seconds. There is a sign every 20 seconds, for a longer gap than `idle` counts as a pause.
@@ -714,7 +717,7 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
         engine = own
         if alone == nil { practice.attend(own) }
         own.enter()
-        if alone != nil || !practice.waits { own.start(alone ?? practice.settings) }
+        if !waits { own.start(alone ?? practice.settings) }
     }
 
     /// The pedal, after a pause or at the beginning.

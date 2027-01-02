@@ -134,7 +134,7 @@ func expect(_ name: String, _ ok: Bool, _ more: String = "") { if !ok { failed +
     UserDefaults.standard.register(defaults: ["checkUp": true])
     var settings = Settings(); (settings.firstWait, settings.finding.spacing, settings.finding.fix, settings.finding.tempo) = (0.02, 0.05, 0, 160)
     let (reader, player, statistics, _) = session(.mistakes, settings), practice = Practice([.mistakes: reader.course], statistics, settings), finder = MistakeFinder(player, statistics, reader.course)
-    practice.start(); practice.begin(started: true)
+    practice.start(); practice.begin()
     expect("Automatic practice begins with its check-up", practice.block?.subject == .mistakes && practice.block?.kind == .checkUp)
     var isEnded = false, asked: [String] = [], odd: [String] = []
     finder.enter(); finder.isOver = { if practice.isOver() { isEnded = true }; return isEnded }
@@ -154,7 +154,7 @@ func expect(_ name: String, _ ok: Bool, _ more: String = "") { if !ok { failed +
     finder.stop(); practice.finish(share: 1)
     // The next block is one area; it ends when its time is over, between two questions.
     expect("the next block is an area of it", practice.block?.kind == .area && practice.stage == .card, "\(practice.block?.title ?? "-")")
-    practice.begin(started: true); isEnded = false
+    practice.begin(); isEnded = false
     finder.enter(); finder.start(practice.settings)
     wait(10) { finder.question != nil && finder.phase == .asking }
     let part = practice.block?.part, item = finder.question?.item ?? ""

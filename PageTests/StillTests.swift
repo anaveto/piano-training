@@ -134,7 +134,8 @@ import Testing
     @Test func automaticPractice() async throws {
         let app = try await Visit(kept: true, reads: false)
         try await tap("Automatic practice", app, calm: 3, as: "Automatic practice opens")
-        try await tap("Begin now", app, calm: 3, as: "Automatic practice: the first turn")
+        try await tap("Begin now", app, calm: 3, as: "Automatic practice: the first training")
+        try await tap("Begin", app, calm: 3, as: "Automatic practice: the first turn")
         // Fingering has a passage in place of a question.
         for turn in 2...4 { try await tap(app.one("Another passage") == nil ? "Skip" : "Another passage", app, calm: 3, as: "Automatic practice: turn \(turn)") }
         try await app.close()

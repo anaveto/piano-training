@@ -427,6 +427,7 @@ final class Fingerer {
     /// Of a passage that came back: the rounds in free tempo before it is graded.
     var free: String? { rounds.isLoose ? "in free tempo" : phase == .play ? climb?.free : nil }
     var asksDone: Bool { rounds.isFree }
+    var awaitsNotes: Bool { rounds.awaitsNotes }
     /// The player is done with the round in free tempo.
     func done() {
         guard asksDone else { return }
@@ -619,6 +620,8 @@ final class RoundPlayer {
     private(set) var beat: Int?
     /// It is played in free tempo until the player says that it is over.
     private(set) var isFree = false
+    /// Not all of its notes were struck in order yet.
+    var awaitsNotes: Bool { isFree && passage?.isThrough == false }
     /// The player left out the beat of what comes at speed, and played it so many times.
     var isLoose = false { didSet { times = 0 } }
     @ObservationIgnored private var times = 0

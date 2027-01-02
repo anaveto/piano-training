@@ -20,6 +20,15 @@ import Testing
         #expect(Act.sign(own, button: button, hasKeyboard: hasKeyboard, sparesRight: sparesRight, hearsAgain: hearsAgain) == words)
     }
 
+    /// "every session starts paused and you press the middle pedal to start a session": the button, or the pedal, on the page before only opens it. A performance begins there; where nothing waits for the pedal, so does everything.
+    @Test(arguments: [
+        ([66], "“Start”", true, true, "Press “Start” (or the middle pedal). Then it stands ready: press the play button in the top right (or the middle pedal) to start. Press it again to pause."),
+        ([66], "“Begin now”", false, true, "Press “Begin now”. Then it stands ready: press the play button in the top right to start. Press it again to pause."),
+        ([66], "“Start”", true, false, "Press “Start” (or the middle pedal) to start. There is no pause."),
+    ]) func thePageBeforeOnlyOpensIt(_ own: [Int], _ button: String, _ hasKeyboard: Bool, _ pauses: Bool, _ words: String) {
+        #expect(Act.sign(own, button: button, opens: true, hasKeyboard: hasKeyboard, pauses: pauses) == words)
+    }
+
     /// Two that play the same once more are named as two.
     @Test func twoPedalsPlayItOnceMore() {
         #expect(Act.sign([66, 1060], hasKeyboard: true, hearsAgain: true) == "Press the play button in the top right (or the middle pedal or the key C4) to start. Press the button again to pause, the middle pedal or the key C4 play the same once more.")

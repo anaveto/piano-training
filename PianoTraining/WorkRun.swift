@@ -86,7 +86,7 @@ final class WorkRun {
         if isOn, pressed == 64, engine.usesRightPedal { return true }
         switch act {
         // In free tempo, once a key was struck.
-        case .done where running && engine.asksDone && !engine.awaitsKey: engine.done()
+        case .done where running && engine.asksDone && !engine.awaitsNotes: engine.done()
         case .again where running && engine.asksAgain: engine.replay()
         case .pause where isOn, .start where !isOn: toggle(now)
         default: return false

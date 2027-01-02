@@ -51,6 +51,9 @@ import Testing
         let own = try #require(Pieces.shared.all.first), keys = own.sheet.bars.map { $0.voices.flatMap { $0.events.flatMap { $0.pitches.map(\.key) } } }, written = [[60, 62, 64, 65, 69], [67, 65, 64, 62, 60, 62, 64, 65]]
         #expect(own.title == "Little tune" && keys.map(\.count) == [5, 8], "the empty bar at the end is not kept: \(keys)")
         #expect(zip(keys.joined(), written.joined()).filter { $0 != $1 }.map { $0 - $1 }.allSatisfy { (1...2).contains($0) } && keys != written, "\(keys)")
+        // The pedal opens the music, which stands there paused, and starts it.
+        Drawn.step("pedal")
+        try await app.see("Begin", within: 20)
         Drawn.step("pedal")
         try await app.wait(20, "the pedal starts") { app.one("Pause", .button) != nil }
         try await app.close()
@@ -82,6 +85,7 @@ import Testing
         try await app.tap("Listen"); try await app.see("Stop"); try await app.tap("Stop"); try await app.see("Listen")
         try await app.tap("Free tempo")
         try await app.tap("Play")
+        try await app.tap("Begin")
         try await app.see("Free tempo · ", begins: true, within: 30)
         try await app.see("Again")
         try await app.back()
@@ -89,6 +93,7 @@ import Testing
         try await app.tap("Get faster when perfect")
         #expect(app.one("Metronome")?.traits.contains(.selected) == true, "only with a beat there is a speed")
         try await app.tap("Play")
+        try await app.tap("Begin")
         try await app.wait(60, "faster after a clean one") { app.all.contains { $0.label!.contains("now 100") } }
         try await app.back()
         try await app.see("Fastest clean: 80", begins: true)
@@ -107,6 +112,7 @@ import Testing
         func isNext(_ name: String) -> Bool { app.one(name, begins: true)?.traits.contains(.selected) == true }
         #expect(isNext("The whole piece in free tempo") && !isNext("Bars 1 to 4") && app.one("Bars 5 to 6", begins: true) != nil, "\(app.all.compactMap(\.label))")
         try await app.tap("The whole piece in free tempo", begins: true)
+        try await app.tap("Begin")
         try await app.see("Free tempo · ", begins: true, within: 60)
         try await app.back()
         try await app.wait(5, "the first section is next") { isNext("Bars 1 to 4") }
@@ -115,6 +121,7 @@ import Testing
         #expect(turn.left == [.section(0..<4), .section(4..<6)] && turn.isOwn && turn.isBegun, "\(turn)")
         Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "cycle.png")
         try await app.tap("Bars 5 to 6", begins: true)
+        try await app.tap("Begin")
         try await app.wait(20, "it plays") { app.one("Pause", .button) != nil }
     }
 
@@ -252,6 +259,7 @@ import Testing
         #expect(Pieces.shared.all[0].sheet.bars.count == 1)
         try await app.tap("Free tempo")
         try await app.tap("Play")
+        try await app.tap("Begin")
         try await app.see("Free tempo · ", begins: true, within: 30)
         try await app.close()
     }

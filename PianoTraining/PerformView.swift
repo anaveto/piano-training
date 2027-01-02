@@ -65,7 +65,7 @@ struct PerformView: View {
                 if !takes.all.isEmpty { Section("Your last takes") { ForEach(takes.all.suffix(12).reversed()) { TakeRow(entry: $0, player: player, isNamed: true) } } }
             }
             .font(.title3)
-            StartButton(settings: settings, isDisabled: next == nil, isCovered: showsSettings, subject: .performing) { _ in opened = Opened(step: next) }
+            StartButton(settings: settings, isDisabled: next == nil, isCovered: showsSettings, subject: .performing) { opened = Opened(step: next) }
         }
         .onPaper()
         .navigationTitle(Subject.performing.title)
@@ -164,7 +164,7 @@ private struct StepPage: OpenPage {
                 }
             }
             .font(.title3)
-            StartButton(settings: settings, isDisabled: needed != nil || (isDrawn ? !takes.isThere(.take, limits) : music.isEmpty), isCovered: changes || chooses, subject: .performing) { _ in started = true }
+            StartButton(settings: settings, isDisabled: needed != nil || (isDrawn ? !takes.isThere(.take, limits) : music.isEmpty), isCovered: changes || chooses, subject: .performing) { started = true }
         }
         .onPaper()
         .navigationTitle(step.name)
