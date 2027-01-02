@@ -168,7 +168,6 @@ final class Soloist {
         tempo = beats
         if let item { course.set(tempo: Double(beats), for: item) } else if waiting == nil {
             settings.solo.tempo = beats
-            course.swaps.setTempo()
             onSetting? { $0.solo.tempo = beats }
         }
         again(own, runs, "at \(beats)")
@@ -321,7 +320,7 @@ final class Soloist {
             recipe = recipe(next, course.step(solo: next), notes: course.notes(solo: next), bars: course[next].stage == .known ? 0 : course.isFirm(next) ? 16 : 8)
         } else {
             if deck.isEmpty { deck = course.swaps.of(own).reversed().filter { settings.room.takes($0, of: .solo) && !missing.contains($0) } }
-            (item, tempo) = (nil, course.swaps.tempo(own.tempo, course.least))
+            (item, tempo) = (nil, own.tempo)
             recipe = deck.popLast().map { chosen($0, number: number) }
         }
         if let recipe { shows = shows(recipe.item) }

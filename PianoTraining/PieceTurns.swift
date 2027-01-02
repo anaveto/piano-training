@@ -397,7 +397,7 @@ final class PieceTurns {
     /// What a step brought, once its page is closed or its turn is over; nothing where it was left before its end.
     func finish(_ step: Step, since before: [Int: [Work.Play]], _ settings: Settings) {
         var (step, before) = (step, before)
-        // "Too easy" and "Too hard" went on to another step; what is slower than the step, or only one hand, is none.
+        // "Too easy" and "Too hard" went on to another step; only one hand is none.
         if let own = Pieces.shared.stepped {
             Pieces.shared.stepped = nil
             guard let kind = own.stage, let work = Pieces.shared[step.id] else { return }

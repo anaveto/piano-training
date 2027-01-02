@@ -115,6 +115,8 @@ final class Course {
         /// "Too easy" and "Too hard" (Levels.swift): what comes next, and what waits until another one is known.
         var wanted: String?
         var held: [String: String]?
+        /// The things whose level was too easy.
+        var passed: Set<String>?
     }
     struct Learnt: Codable { var turns = 0, day = 0 }
     /// Eight bars of a tune in which a progression stands, `shift` half steps above the key of the tune: 1 when they went well, 2 when all of the tune did.
@@ -148,8 +150,10 @@ final class Course {
     /// What one press on "Too easy" or "Too hard" speaks of, from the easiest to the hardest, and the items of each (Levels.swift).
     @ObservationIgnored private(set) var ladder: [String] = []
     @ObservationIgnored private(set) var things: [String: [String]] = [:]
-    /// Those of them that were too hard and still wait.
-    @ObservationIgnored var walls: [String] = []
+    /// The level of each of them (Heights.swift).
+    @ObservationIgnored private(set) var levelOf: [String: Int] = [:]
+    /// The level from which on all waits that is not known: the easiest one that was too hard.
+    @ObservationIgnored var wall: Int?
     /// What took the place of what is chosen by hand, in this session.
     @ObservationIgnored var swaps = Swaps()
     /// What is wanted stands on the page.
@@ -376,6 +380,7 @@ final class Course {
             // One's own playing has the mistakes that were made in it: it is no harder or easier step.
             things = Dictionary(grouping: path.filter { $0 != Finding.own }, by: thing)
             ladder = things.keys.sorted { place[things[$0]![0]]! < place[things[$1]![0]]! }
+            levelOf = graded
         }
         // Only extracts can come once more, bar by bar.
         if subject == .keys, Library.isThere, settings.reading.chosen?.contains(where: { $0 != Reading.book }) ?? true { parts += [Area.free] + (Library.hasWholes ? [Area.pieces, Area.freePieces] : []) }
@@ -506,7 +511,7 @@ final class Course {
     /// It was learned and comes back. A known question between new ones, before its day, is no more than that: nobody can tell then what comes.
     private func isBack(_ item: String) -> Bool { !isPlacing && self[item].stage == .known && (subject.isPlayed || self[item].due <= today()) }
 
-    private func isInTurn(_ item: String) -> Bool { (focus.map { part(of: item) == $0 } ?? !isElsewhere(part(of: item))) && !isPutAway(item) && !isLater(item) && isReached(item) && !skipped.contains(item) && !isHeld(item) }
+    private func isInTurn(_ item: String) -> Bool { (focus.map { part(of: item) == $0 } ?? !isElsewhere(part(of: item))) && !isPutAway(item) && !isLater(item) && isReached(item) && !skipped.contains(item) && !isPast(item) && !isHeld(item) }
 
     /// Others have to come before it: chords, or in Lead sheets the way of playing that it begins with.
     func isLater(_ item: String) -> Bool {
@@ -704,6 +709,7 @@ final class Course {
     func begin(_ gaps: [Ability] = []) {
         (back, loudness, isBrought, swaps, skipped, self.gaps) = ([:], nil, false, Swaps(), [], gaps)
         putAwayLeft(until: today() - 1)
+        look()
         if subject == .shift {
             let now = Self.learned(file.deletingLastPathComponent())
             if now != learned {
@@ -1072,6 +1078,10 @@ final class Course {
         get { saved.held ?? [:] }
         set { saved.held = newValue.isEmpty ? nil : newValue }
     }
+    var passed: Set<String> {
+        get { saved.passed ?? [] }
+        set { saved.passed = newValue.isEmpty ? nil : newValue }
+    }
     /// What comes next, whatever else has its turn. It is kept until it was answered or played.
     var wanted: String? {
         get { saved.wanted }
@@ -1101,7 +1111,7 @@ final class Course {
     func work(on item: String) {
         guard place[item] != nil else { return }
         var state = self[item]
-        if state.stage != .waiting { state = Item(); state.shown = true }
+        if state.stage != .waiting { let isMet = isMet(state); state = Item(); state.shown = isMet }
         (state.stage, state.since, state.when, state.due) = (.learning, saved.asked, saved.asked, today())
         saved.items[item] = state
     }
@@ -1825,7 +1835,7 @@ extension Course {
     /// It was never played but in a check-up. What one took as learned without asking for it was not played either.
     func isUnplayed(_ id: String) -> Bool {
         let whole = String(id.prefix { $0 != "~" })
-        return !Speeds.shared.knows(pushed(id) ?? id) && !saved.items.contains { $0.value.shown && $0.value.isTaken != true && unit($0.key) == whole }
+        return !Speeds.shared.knows(pushed(id) ?? id) && !saved.items.contains { isMet($0.value) && unit($0.key) == whole }
     }
 
     /// Where an item stands whose speed is pushed.

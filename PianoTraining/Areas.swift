@@ -176,7 +176,7 @@ extension Course {
         if part == Area.keys { return keyTurn != nil || keyWall != nil || owedPiece(in: part) != nil }
         if subject == .technique && part == Area.dynamics || Area(subject: subject, part: part).isReading { return true }
         if climbs { return exercises(in: part).contains { isOpen($0) || smaller($0).map(isOpen) ?? false } }
-        return (members[part] ?? []).contains { !isPutAway($0) && !isLater($0) && isReached($0) && !waits($0) && !isTooSoon($0) && (self[$0].stage != .known || self[$0].due <= today()) }
+        return (members[part] ?? []).contains { !isPutAway($0) && !isLater($0) && isReached($0) && !waits($0) && !isTooSoon($0) && !isHeld($0) && (self[$0].stage != .known || self[$0].due <= today()) }
     }
 
     /// What is left of it today was learned and comes back: nothing new, and nothing that a right answer would bring further.

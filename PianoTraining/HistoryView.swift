@@ -128,7 +128,7 @@ struct HistoryEntryPage: OpenPage {
             if desk.canPractise { Button("Practise it", systemImage: "play.fill") { desk.practise() }.buttonStyle(.main) }
             if desk.canListen { Button(desk.listening == nil ? "Listen" : "Stop", systemImage: desk.listening == nil ? "speaker.wave.2.fill" : "stop.fill") { desk.listening == nil ? desk.listen() : desk.hush() }.buttonStyle(.tall) }
             if let word = desk.trainWord { Button(word, systemImage: "arrow.counterclockwise") { desk.train() }.buttonStyle(.tall) }
-            if let word = desk.wholeWord { Button(word, systemImage: "music.note.list") { desk.openWhole() }.buttonStyle(.tall) }
+            ForEach(Array(desk.wholes.enumerated()), id: \.offset) { number, word in Button(word, systemImage: "music.note.list") { desk.openWhole(number) }.buttonStyle(.tall) }
         }
     }
 

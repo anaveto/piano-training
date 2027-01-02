@@ -81,6 +81,7 @@ extension Course {
         return max(1, (begun + worked - 1) / worked)
     }
     func isDone(_ exercise: Exercise) -> Bool {
+        if isPast(exercise) { return true }
         guard let record = Speeds.shared.records[exercise.id] else { return false }
         return record.isDone && !exercise.isFaster || exercise.isOnce
     }
@@ -105,6 +106,7 @@ extension Course {
 
     /// It can come today.
     func isOpen(_ exercise: Exercise) -> Bool {
+        if isPast(exercise) { return false }
         let speeds = Speeds.shared
         if speeds.restsElsewhere(exercise.id) || nextKey(exercise) == nil || exercise.variation == nil && speeds.records[exercise.id + "~part"] != nil { return false }
         if exercise.isOnce { return speeds.records[exercise.id] == nil }
@@ -118,7 +120,8 @@ extension Course {
 
     /// What was not played yet counts by the speed that the check-up found; leaps only once they were passed: no speed of the fingers says that they are met.
     func strength(_ exercise: Exercise) -> Double {
-        Speeds.shared.share(exercise.id, exercise.keys, goal: exercise.goal, expected: subject == .technique && knowsSpeed && Drill(exercise.group)?.form != .reach ? speed(exercise.group) : 0)
+        if isPast(exercise) { return 1 }
+        return Speeds.shared.share(exercise.id, exercise.keys, goal: exercise.goal, expected: subject == .technique && knowsSpeed && Drill(exercise.group)?.form != .reach ? speed(exercise.group) : 0)
     }
 
     /// How often a leap comes in music, a third of the time in minor; nothing for all else, which was not counted.

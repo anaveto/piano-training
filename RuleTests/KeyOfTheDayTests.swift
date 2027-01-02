@@ -369,42 +369,63 @@ import Testing
         #expect(rest.map(\.id) == Array(Self.first.dropFirst()), "\(rest)")
     }
 
-    /// From the first level to the last and back, press by press, none left out. Level 1 of the broken triads (one octave, hands apart, triplets at 50) asks for the same as Preparatory B, and Level 3 of the chromatic scale
-    /// (eighths at 80) for the same as Level 2: who has the one has the other.
-    @Test(arguments: ["C", "Am"], [Syllabus.Line.legato, .brokenTriads, .solidTriads, .chromatic, .arpeggio]) func pressByPress(_ name: String, _ line: Syllabus.Line) throws {
-        let learner = Learner(), course = learner.course, key = try #require(Syllabus.keys.first { $0.name == name }), all = try #require(Syllabus.steps[key.rawValue]?[line])
-        let same: String? = [.brokenTriads: "Level 1", .chromatic: "Level 3"][line], wanted = all.map(\.target.level.name).filter { $0 != same }
-        var up: [String] = [], down: [String] = [], last: (exercise: Course.Exercise, climb: Climb)?
-        while up.count < 40, let own = now(learner, all[0].name) {
-            last = own; up.append(own.exercise.level ?? "")
-            guard course.say(.easy, of: own.exercise, own.climb.key).next != nil else { break }
+    /// From the first level of the syllabus to the last and back, press by press, none left out: each brings another exercise, never the same one faster or slower, and no tempo changes.
+    @Test(arguments: ["C", "Am"]) func pressByPress(_ name: String) throws {
+        let learner = Learner(), course = learner.course, speeds = "\(Speeds.shared.last) \(Speeds.shared.best)", key = try #require(Syllabus.keys.first { $0.name == name })
+        // The first exercise of the key, whatever key the day has.
+        var item = try #require(Syllabus.steps[key.rawValue]?[.legato]?.first).name
+        func press(_ level: Level) throws -> (from: String, to: String)? {
+            let own = try #require(now(learner, item)), said = course.say(level, of: own.exercise, own.climb.key)
+            guard let next = said.next else { return nil }
+            let came = try #require(now(learner))
+            #expect(came.exercise.id != own.exercise.id, "\(own.exercise.id) again")
+            item = next
+            return (own.exercise.level ?? "", came.exercise.level ?? "")
         }
-        #expect(up == wanted)
-        while down.count < 40, let own = last, course.say(.hard, of: own.exercise, own.climb.key).next != nil {
-            last = now(learner, all[0].name); down.append(last?.exercise.level ?? "")
-        }
-        #expect(down == Array(wanted.dropLast().reversed()))
+        var up = [Syllabus.Level.preparatoryA.name], down: [String] = []
+        while up.count < 40, let next = try press(.easy) { #expect(next.from == up.last); up.append(next.to) }
+        #expect(up == Syllabus.Level.allCases.map(\.name))
+        while down.count < 40, let next = try press(.hard) { down.append(next.to) }
+        #expect(down == up.dropLast().reversed())
+        #expect("\(Speeds.shared.last) \(Speeds.shared.best)" == speeds)
     }
 
-    /// Nothing is easier than the first level: it comes slower and slower, then it rests, and the key goes on with its next exercise. Tomorrow it is there again.
-    @Test func slowerAtTheFirstLevel() throws {
-        let learner = Learner(), first = try #require(now(learner)).exercise
-        var tempos: [Int] = [], isAgain = true
-        while isAgain, tempos.count < 40, let own = now(learner), own.exercise.id == first.id {
-            tempos.append(own.climb.tempo)
-            _ = Speeds.shared.keep(own.climb, of: first.id, clean: nil)
-            isAgain = learner.course.say(.hard, of: own.exercise, own.climb.key).isAgain
+    /// What was too easy is so in every key, and does not come on the days after. What was too hard waits in every key.
+    @Test func inEveryKey() throws {
+        let learner = Learner(), course = learner.course
+        for _ in 0..<3 { let own = try #require(now(learner)); _ = course.say(.easy, of: own.exercise, own.climb.key) }
+        func levels() -> Set<String> {
+            var all: Set<String> = []
+            for _ in 0..<8 { learner.nextDay(); all.formUnion(learner.practise(upTo: 30).filter { Syllabus.lines[$0.id] != nil }.map(\.level)) }
+            return all
         }
-        #expect(tempos.count > 1 && zip(tempos, tempos.dropFirst()).allSatisfy { $0 > $1 }, "\(tempos)")
-        #expect(now(learner)?.exercise.id == Self.first[1])
+        let easy = levels()
+        #expect(!easy.isEmpty && easy.isDisjoint(with: ["Preparatory A", "Preparatory B", "Level 1"]), "\(easy.sorted())")
         learner.nextDay()
-        #expect(learner.practise(upTo: 30).contains { $0.id == first.id && $0.key == "C" })
+        let own = try #require(now(learner)), hard = try #require(own.exercise.level)
+        _ = course.say(.hard, of: own.exercise, own.climb.key)
+        let waits = try #require(Syllabus.Level.allCases.first { $0.name == hard })
+        for key in Syllabus.keys { for line in Syllabus.Line.allCases where line.suits(key) {
+            guard let next = now(learner, Syllabus.steps[key.rawValue]?[line]?.first?.name)?.exercise.level else { continue }
+            #expect(Syllabus.Level.allCases.first { $0.name == next }! < waits, "\(line) in \(key.name): \(next)")
+        } }
+    }
+
+    /// Nothing is easier than the first level: it stays at its tempo, and the message says so.
+    @Test func tooHardAtTheFirstLevel() throws {
+        let learner = Learner(), course = learner.course
+        for _ in 0..<4 {
+            let own = try #require(now(learner)), said = course.say(.hard, of: own.exercise, own.climb.key)
+            #expect(own.exercise.level == "Preparatory A" && own.exercise.id == Self.first[0] && own.climb.tempo == own.climb.say(60), "\(own)")
+            #expect(said.next == nil && course.words(said).contains("begins anew: nothing is easier here"), "\(course.words(said))")
+        }
     }
 
     /// A press by mistake: the key stands as it stood.
     @Test(arguments: Level.allCases) func undone(_ level: Level) throws {
         let learner = Learner(), course = learner.course
-        if level == .hard { _ = learner.work(upTo: 200) }
+        // From the second level there is something easier.
+        if level == .hard { let first = try #require(now(learner)); _ = course.say(.easy, of: first.exercise, first.climb.key) }
         func all() -> String { "\(course.visits) \(course.held) \(course.wanted ?? "") \(Syllabus.Line.allCases.map { course.step($0, Syllabus.keys[0]) }) \(Speeds.shared.last.sorted { $0.key < $1.key })" }
         let own = try #require(now(learner)), old = all(), back = course.wayBack()
         _ = course.say(level, of: own.exercise, own.climb.key)
