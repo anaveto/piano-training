@@ -144,6 +144,36 @@ import Testing
         desk.show(0)
         #expect(desk.shown == nil && desk.plays[0]?.count == 2)
     }
+    /// The bars of a try are shown by themselves where that tells more than the page: it is there, more than one try was graded, and this one says of its notes how they went.
+    @Test(arguments: [("right and wrong", "[0,60,0,2,0,1,60]", true), ("nothing was judged", "[0,60,0,-1,0,1,60]", false), ("the notes alone", "[0,60,0]", false), ("no notes", "", false)])
+    func whoseBarsAreShownByThemselves(_ what: String, _ note: String, _ hasBars: Bool) throws {
+        func line(_ at: Int, _ note: String) -> String { #"{"kind":"reading","at":\#(at),"exercise":"gone:1-2","key":7,"tempo":60,"share":0.5,"notes":[\#(note)],"ends":[1920],"metre":[4,4,0],"wrong":[]}"# }
+        let desk = HistoryDesk(try only(line(1, note), line(2, "[0,60,0,2,0,1,60]")), Player())
+        #expect(desk.rows.map(\.hasBars) == [false, false], "the page is not there yet")
+        desk.read()
+        #expect(desk.rows.map(\.hasBars) == [true, hasBars])
+    }
+    @Test func oneTryHasNoBarsOfItsOwn() throws {
+        let desk = HistoryDesk(try only(reading("gone:1-2", share: 0.5)), Player())
+        desk.read()
+        #expect(desk.notes != nil && desk.rows.map(\.hasBars) == [false])
+    }
+    /// Nor has a practice round, of which nothing was graded; those before and after it have theirs.
+    @Test func aPracticeRoundHasNoBarsOfItsOwn() throws {
+        let desk = HistoryDesk(try only(reading("gone:1-2", share: 0.5), reading("gone:1-2", at: 2, share: 0.5, kind: "practice round"), reading("gone:1-2", at: 3, share: 0.5)), Player())
+        desk.read()
+        #expect(desk.rows.map(\.hasBars) == [true, false, true])
+    }
+    /// How fast it was, and which hand where one played alone. In free tempo there is none to tell.
+    @Test(arguments: [("reading", nil, "tempo 60"), ("reading", 0, "tempo 60 · right hand"), ("reading", 1, "tempo 60 · left hand"), ("free", nil, ""), ("spare, no beat", nil, ""), ("free", 0, "right hand"), ("free", 1, "left hand")] as [(String, Int?, String)])
+    func theTempoAndTheHandOfATry(_ kind: String, _ hand: Int?, _ words: String) throws {
+        #expect(HistoryDesk(try only(reading("gone:1-2", share: 1, kind: kind, hand.map { ",\"hand\":\($0)" } ?? "")), Player()).rows.map(\.more) == [words])
+    }
+    /// One bar, or from the first to the last one.
+    @Test(arguments: [("gone:5-1", "bar 5"), ("gone:5-2", "bars 5 to 6"), ("gone:5-4", "bars 5 to 8"), ("gone:0-1", "bar 0")]) func theBarsOfAnExtract(_ exercise: String, _ bars: String) throws {
+        let details = HistoryThing(try only(reading(exercise, share: 1))).details
+        #expect(details.components(separatedBy: " · ").first == bars, "\(details)")
+    }
 
     // MARK: Going on with it
 
@@ -573,6 +603,22 @@ import Testing
         own.skip()
         let entry = try #require(entries(statistics).first { $0.subject == .mistakes })
         #expect(entry.isOpen)
+        own.stop()
+    }
+    /// Answered, it stands there with how it went, and it counts once.
+    @Test(.enabled(if: Library.isThere), arguments: [true, false]) func anExcerptWithAMistakeThatIsAnsweredCounts(_ isRight: Bool) async throws {
+        var settings = Settings()
+        (settings.autoFinding, settings.finding.chosen, settings.finding.kinds) = (false, ["which"], ["missed"])
+        let statistics = statistics(), own = MistakeFinder(Player(), statistics, course(.mistakes, settings))
+        own.enter(); own.start(settings)
+        await go(60) { own.phase == .asking && own.question != nil }
+        let question = try #require(own.question)
+        // Which of the two is wrong; what is said after that changes nothing.
+        own.choose(isRight ? question.wrong : 1 - question.wrong)
+        own.choose(question.wrong)
+        #expect(own.isCorrect == isRight && own.score.answers == 1 && own.score.right == (isRight ? 1 : 0))
+        let all = entries(statistics).filter { $0.subject == .mistakes }
+        #expect(all.flatMap(\.tries).map { HistoryDesk.how($0, isQuestion: true) } == [isRight ? "Right" : "Wrong"] && all.allSatisfy { !$0.isOpen })
         own.stop()
     }
     @Test func anImprovisationThatIsSkippedIsThere() throws {

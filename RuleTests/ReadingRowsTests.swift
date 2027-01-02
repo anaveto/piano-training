@@ -10,7 +10,7 @@ import Testing
         ("Zydeco", "Chenier", "Songs", [10]), ("Folk", "Trad.", "Songs", [10, 10]), ("Baroque", "Bach", "Notebook", [12, 15, 60]), ("Baroque", "Bach", "Chorales", [40]), ("Baroque", "Handel", "Suites", [30]),
     ]
     /// A file of extracts as the app reads it: each of one bar, by its number, all in 4/4 but those of Handel.
-    private static func library(_ music: [(style: String, composer: String, collection: String, levels: [Int])] = music, reach: Int = 0) throws -> Library {
+    static func library(_ music: [(style: String, composer: String, collection: String, levels: [Int])] = music, reach: Int = 0) throws -> Library {
         var rows = Data(), works: [[String: Any]] = []
         for (number, own) in music.enumerated() {
             works.append(["id": "w\(number)", "title": "A piece", "composer": own.composer, "style": own.style, "collection": own.collection, "kind": "Dance", "source": "", "licence": "", "offset": 0, "length": 0])

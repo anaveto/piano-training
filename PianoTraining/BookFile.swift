@@ -53,7 +53,7 @@ struct BookFile {
         return autoreleasepool {
             guard let picture = page.thumbnail(of: CGSize(width: box.width * scale, height: box.height * scale), for: .cropBox).drawn else { return [] }
             let words = VNRecognizeTextRequest()
-            words.usesLanguageCorrection = false
+            words.usesLanguageCorrection = false   // no fault: of 336 printed lines Vision reads 3 otherwise with it, by a letter or two
             do { try VNImageRequestHandler(cgImage: picture).perform([words]) } catch { log.error("the print of a page is not read: \(error)"); return [] }
             return (words.results ?? []).compactMap { one in
                 one.topCandidates(1).first.map { Line(text: $0.string, box: CGRect(x: one.boundingBox.minX, y: 1 - one.boundingBox.maxY, width: one.boundingBox.width, height: one.boundingBox.height)) }

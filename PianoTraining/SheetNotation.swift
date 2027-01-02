@@ -187,9 +187,8 @@ extension Sheet {
             let fuller = above.flatMap { crowd($0, bar) > crowd(self, bar) ? $0 : nil } ?? self, edges = [0] + fuller.breaks(bar, count) + [ticks(of: bar)]
             return try zip(edges, edges.dropFirst()).map { from, to in
                 let own = part(bar, from, to)
-                func isIn(_ spot: Engraving.Spot, _ sheet: Sheet) -> Bool { spot.bar == bar && !sheet.bars[bar].voices[spot.voice].events[spot.event].pitches.isEmpty }
-                var (music, notes) = try own.music(bar..<bar + 1, ties: held.filter { isIn($0.key, own) && isIn($0.value, own) }, slurs: self.slurs(slurs, of: bar, from: from, in: own), empty: empty, isPlain: above != nil, continues: from > 0)
-                if let theirs = above?.part(bar, from, to) { try own.add(theirs, others.filter { isIn($0.key, theirs) && isIn($0.value, theirs) }, bar..<bar + 1, to: music, &notes) }
+                var (music, notes) = try own.music(bar..<bar + 1, ties: held, slurs: self.slurs(slurs, of: bar, from: from, in: own), empty: empty, isPlain: above != nil, continues: from > 0)
+                if let theirs = above?.part(bar, from, to) { try own.add(theirs, others, bar..<bar + 1, to: music, &notes) }
                 return (try engraver.engrave(single ? music.alone() : music, exercise: exercise, key: key(at: bar), keeps: empty, checks: checks), notes)
             }
         }
@@ -253,7 +252,9 @@ extension Sheet {
                 }
             }
         }
-        for (from, to) in held { if let row = rows[from], let next = rows[to], row != next { broken.append((row, from, to)) } }
+        // The voices of the part above count from 100.
+        func high(_ spot: Engraving.Spot) -> Engraving.Spot { var own = spot; own.voice += 100; return own }
+        for (from, to) in held.map({ ($0.key, $0.value) }) + others.map({ (high($0.key), high($0.value)) }) { if let row = rows[from], let next = rows[to], row != next { broken.append((row, from, to)) } }
         // A bar shorter than its metre at the beginning is an upbeat.
         let time = time(at: 0), upbeat = ticks(of: 0) < time.ticks ? ticks(of: 0) : 0
         var piece = Piece(lines: pieces)
@@ -804,7 +805,7 @@ extension Sheet {
 
     /// Groups inside one another, as a file has them: each end with its number, and the count of its own notes at its beginning.
     struct TupletReader {
-        private var open: [String: [(number: Int, group: Length.Group?, over: Int?)]] = [:]
+        private var open: [String: [(number: Int, group: Length.Group?, over: Int?, unit: Int)]] = [:]
 
         /// The time of a note is that of all its groups together. Of the app's own files also one that says which notes it counts.
         mutating func read(_ note: Node, voice: String, isOwn: Bool, into length: inout Length) {
@@ -812,13 +813,13 @@ extension Sheet {
             var own = open[voice] ?? []
             for e in ends.filter({ $0.attributes["type"] == "start" }).sorted(by: { number($0) < number($1) }) {
                 let counts = ["tuplet-actual", "tuplet-normal"].map { e.number($0 + "/tuplet-number") }
-                let over = e.attributes["over"].flatMap { Int($0) }
-                own.append((number(e), counts[0].flatMap { actual in counts[1].map { Length.Group(actual: actual, normal: $0, unit: Sheet.types[e.text("tuplet-actual/tuplet-type") ?? ""] ?? 0, bracket: isOwn && e.attributes["line-shape"] != nil ? e.attributes["open"] ?? e.attributes["bracket"] == "yes" : nil, over: over) } }, over))
+                let over = e.attributes["over"].flatMap { Int($0) }, unit = Sheet.types[e.text("tuplet-actual/tuplet-type") ?? ""] ?? e.attributes["unit"].flatMap { Int($0) } ?? 0
+                own.append((number(e), counts[0].flatMap { actual in counts[1].map { Length.Group(actual: actual, normal: $0, unit: unit, bracket: isOwn && e.attributes["line-shape"] != nil ? e.attributes["open"] ?? e.attributes["bracket"] == "yes" : nil, over: over) } }, over, unit))
             }
             // One that does not say its count has what the others leave.
             if own.count(where: { $0.group == nil }) == 1, own.count > 1 || own[0].over != nil {
                 let known = own.compactMap(\.group), actual = known.reduce(1) { $0 * $1.actual }, normal = known.reduce(1) { $0 * $1.normal }
-                if actual > 0, normal > 0, length.actual % actual == 0, length.normal % normal == 0 { let place = own.firstIndex { $0.group == nil }!; own[place].group = Length.Group(actual: length.actual / actual, normal: length.normal / normal, over: own[place].over) }
+                if actual > 0, normal > 0, length.actual % actual == 0, length.normal % normal == 0 { let place = own.firstIndex { $0.group == nil }!; own[place].group = Length.Group(actual: length.actual / actual, normal: length.normal / normal, unit: own[place].unit, over: own[place].over) }
             }
             let groups = own.compactMap(\.group)
             if groups.count == own.count, groups.count > 1 || groups.count == 1 && (isOwn || groups[0].over != nil), groups.reduce(1, { $0 * $1.actual }) == length.actual, groups.reduce(1, { $0 * $1.normal }) == length.normal { length.groups = groups }
@@ -828,11 +829,20 @@ extension Sheet {
     }
 
     /// A group that goes over a bar line begins in one bar of a file and ends in a later one. Verovio knows only groups within a bar: here each bar gets its part, which says in `over`
-    /// how it goes on, and one bracket goes from the first note to the last, with the number in its middle; without a bracket the longest part has the number.
+    /// how it goes on, and one bracket goes from the first note to the last, with the number in its middle; without a bracket the longest part has the number. Where the file does not say
+    /// which notes it counts, `unit` does: in each bar for itself it would be as many of the shorter ones.
     static func partGroups(_ part: Node) {
         struct Open { let mark: Node, voice: String; var parts: [(bar: Node, first: Node, last: Node, length: Int)] = [] }
         var open: [Open] = []
         func number(_ mark: Node) -> String { mark.attributes["number"] ?? "1" }
+        /// A group as long as so many notes: what the first of its notes is to one of them.
+        func unit(_ own: Open) -> Int? {
+            let first = own.parts[0].first, whole = own.parts.reduce(0) { $0 + $1.length }
+            guard let type = Sheet.types[first.text("type") ?? ""], let long = first.number("duration"), let actual = first.number("time-modification/actual-notes"), let normal = first.number("time-modification/normal-notes") else { return nil }
+            let count = own.mark.number("tuplet-normal/tuplet-number") ?? normal
+            let share = Double(whole * normal) / Double(count * long * actual) * (2 - pow(0.5, Double(first.all("dot").count))) / Double(type)
+            return Sheet.types.values.first { abs(share * Double($0) - 1) < 0.001 }
+        }
         func add(_ mark: Node, to note: Node) { if let own = note.first("notations") { own.children.append(mark) } else { note.children.append(Node("notations", [:], [mark])) } }
         /// `label`: Verovio draws it with tools/verovio/brackets.patch.
         func bracket(_ type: String, _ note: Node, _ bar: Node, _ offset: Int, _ label: String? = nil) {
@@ -858,14 +868,15 @@ extension Sheet {
                     if last == 0 { continue }
                     let longest = own.parts.indices.max { own.parts[$0].length < own.parts[$1].length }
                     mark.attributes["open"] = mark.attributes["bracket"] ?? "yes"
+                    if mark.text("tuplet-actual/tuplet-type") == nil, let unit = unit(own) { mark.attributes["unit"] = "\(unit)" }
                     let isOpen = mark.attributes["open"] == "yes", shows = mark.attributes["show-number"] ?? "actual"
                     let actual = mark.text("tuplet-actual/tuplet-number") ?? own.parts[0].first.text("time-modification/actual-notes"), normal = mark.text("tuplet-normal/tuplet-number") ?? own.parts[0].first.text("time-modification/normal-notes")
                     for (place, part) in own.parts.enumerated().reversed() {
-                        let start = place > 0 ? mark.copy() : mark, stop = place < last ? end.copy() : end
+                        let start = place > 0 ? mark.copy() : mark
                         if place > 0 { add(start, to: part.first) }
-                        if place < last { add(stop, to: part.last) }
+                        if place < last { add(end.copy(), to: part.last) }   // no fault: Verovio and the reader end each group with its bar
                         start.attributes["over"] = "\((place < last ? 1 : 0) + (place > 0 ? 2 : 0))"
-                        (start.attributes["bracket"], stop.attributes["bracket"]) = ("no", "no")
+                        start.attributes["bracket"] = "no"
                         if isOpen || place != longest { start.attributes["show-number"] = "none" }
                     }
                     if isOpen {

@@ -367,13 +367,8 @@ struct MusicKey: Hashable, Codable, RawRepresentable {
 }
 
 extension Piece.Line {
-    /// The strokes that are ledger lines: at whole spaces from a staff, at most eight, and short. The widest is 3.8 spaces, under two notes side by side.
-    func isLedger(_ stroke: Piece.Stroke) -> Bool {
-        stroke.note == -1 && stroke.y1 == stroke.y2 && abs(stroke.x2 - stroke.x1) < 4 * 180 && staves.contains { top in
-            let below = stroke.y1 - top
-            return below % 180 == 0 && (-8 * 180..<0 ~= below || 5 * 180...12 * 180 ~= below)
-        }
-    }
+    /// The strokes that are ledger lines: at whole spaces from a staff, and short; no other short one lies so. The widest is 3.8 spaces, under two notes side by side.
+    func isLedger(_ stroke: Piece.Stroke) -> Bool { stroke.note == -1 && stroke.y1 == stroke.y2 && abs(stroke.x2 - stroke.x1) < 4 * 180 && staves.contains { (stroke.y1 - $0) % 180 == 0 } }
 
     /// The heads of its notes.
     var heads: [Piece.Glyph] { glyphs.filter { $0.note >= 0 && (0xE0A0...0xE0AF).contains($0.code & 0xFFFF % 0x2000 | 0xE000) } }

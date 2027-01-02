@@ -248,6 +248,14 @@ import Testing
         let staves = own.engraving.piece.lines[0].staves
         #expect(staves.count == 3 && staves == staves.sorted() && own.begins == [0, Self.bar])
     }
+    /// A note that is held into the next line has a curve on both, in the singer's part as in the piano's.
+    @Test(arguments: [true, false]) func aTieOfAnotherOnesPartGoesOverTheEndOfTheLine(_ isTied: Bool) throws {
+        let piano = sheet([(0, Array(repeating: "C4:1", count: 8).joined(separator: " | ")), (1, "C3:1")]), song = "G5:1 | G5:1 | G5:1 | A5:1\(isTied ? "/~" : "") | A5:1 | G5:1 | G5:1 | G5:1"
+        let own = try Plate(piano, above: MadeSheets.sheet([(0, song)])).engraving
+        try #require(own.lines == [0..<4, 4..<8])
+        #expect(own.piece.lines.map { $0.shapes.count { $0.curved && $0.note >= 0 } } == (isTied ? [1, 1] : [0, 0]))
+        #expect(own.piece.notes.filter { $0.key == 81 && $0.end > $0.start }.map { [$0.start, $0.end] } == (isTied ? [[3 * Self.bar, 5 * Self.bar]] : [[3 * Self.bar, 4 * Self.bar], [4 * Self.bar, 5 * Self.bar]]))
+    }
 
     // MARK: Bars that cannot be drawn
 

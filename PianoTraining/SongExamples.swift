@@ -35,8 +35,12 @@ struct SongPassage {
     /// "ewld-12@8-12"
     init?(_ id: String) {
         let parts = id.split(separator: "@"), ends = parts.last?.split(separator: "-").compactMap { Int($0) } ?? []
-        guard parts.count == 2, ends.count == 2, let tune = LeadBook.shared.named[String(parts[0])], let song = tune.song, ends[0] < ends[1], ends[1] <= song.count else { return nil }
-        (self.tune, bars) = (tune, ends[0]..<ends[1])
+        guard parts.count == 2, ends.count == 2, ends[0] < ends[1], let tune = LeadBook.shared.named[String(parts[0])] else { return nil }
+        self.init(tune, ends[0]..<ends[1])
+    }
+    init?(_ tune: Tune, _ bars: Range<Int>) {
+        guard let song = tune.song, bars.upperBound <= song.count else { return nil }
+        (self.tune, self.bars) = (tune, bars)
     }
 
     static func isTune(_ id: String) -> Bool { id.contains("@") }
@@ -225,8 +229,8 @@ extension Question {
     }
 
     /// Whether the scale has every note that the tune holds over the chord for a beat.
-    static func suits(_ row: ExampleBook.Row, in key: MusicKey) -> Bool {
-        guard let song = SongPassage(row.id), let letter = row.more[0] as? Int, let semitones = row.more[1] as? Int, let type = (row.more[2] as? String).flatMap(ChordType.init) else { return false }
+    static func suits(_ row: ExampleBook.Row, _ song: SongPassage, in key: MusicKey) -> Bool {
+        guard let letter = row.more[0] as? Int, let semitones = row.more[1] as? Int, let type = (row.more[2] as? String).flatMap(ChordType.init) else { return false }
         let tune = song.classes(row.from..<row.to), from = (semitones - (row.isMinor ? 9 : 0) + 12) % 12
         let slots = scale(Numeral(letter: letter, semitones: semitones, type: type), in: MusicKey(rawValue: key.sharps + (row.isMinor ? 22 : 7)), over: tune), all = Set(slots.flatMap { [$0.semitones] + $0.others })
         return tune.allSatisfy { $0.value < 480 || all.contains(($0.key - from + 12) % 12) }

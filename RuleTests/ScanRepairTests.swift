@@ -107,7 +107,7 @@ import Testing
             let notes = [(0, 2), (0, 3), (1, 0), (2, 0)].map { bar, event in ScanRepair.Change.Note(bar: bar, voice: 0, spot: music.bars[bar].voices[0].events[event].spot!, rank: 0, steps: 7, was: 0, now: 0) }
             var fixes = ScanFixes([.init(id: 0, kind: .octaveLine, bars: 0...2, staff: 0, text: "8va in @.", notes: notes)], [], in: &music)
             #expect(music.bars.map { $0.octaves ?? [] } == [[.init(staff: 0, from: 960, to: nil, up: 1)], [.init(staff: 0, to: nil, up: 1)], [.init(staff: 0, to: 480, up: 1), other]])
-            for note in own.notes { music.delete(.init(bar: note.bar, voice: 0, event: note.event, pitch: nil)) }
+            for note in own.notes.reversed() { music.delete(.init(bar: note.bar, voice: 0, event: note.event, pitch: nil)) }
             if isShorter {
                 let before = music
                 music.deleteBar(1)
@@ -116,5 +116,53 @@ import Testing
             fixes.toggle(0, in: &music)
             #expect(music.bars.map { $0.octaves ?? [] } == (isShorter ? [[], [other]] : [[], [], [other]]))
         }
+    }
+
+    /// Taken back, and then notes under it were deleted: made again, the line goes over those that are there. In a bar at its end that has none of them left there is no line, one in the middle stays under it.
+    nonisolated static let remade = [
+        ("all are there", [], [[(960, nil)], [(0, nil)], [(0, 480)]]), ("its first note gone, and the next one moved up", [(0, 2)], [[(960, nil)], [(0, nil)], [(0, 480)]]), ("the first bar without one", [(0, 2), (0, 3)], [[], [(0, nil)], [(0, 480)]]),
+        ("the middle without one", [(1, 0)], [[(960, nil)], [(0, nil)], [(0, 480)]]), ("the last bar without one", [(2, 0)], [[(960, nil)], [(0, nil)], []]),
+    ] as [(String, [(bar: Int, event: Int)], [[(from: Int, to: Int?)]])]
+    @Test(arguments: remade) func anOctaveLineMadeAgainWithoutItsNotes(_ what: String, _ gone: [(bar: Int, event: Int)], _ lines: [[(from: Int, to: Int?)]]) {
+        var music = sheet([(0, "C5:4 D5:4 E5:4 F5:4 | G5:1 | G5:4 F5:4 E5:2"), (1, "C3:1 | C3:1 | C3:1")])
+        for bar in 0...2 { for event in music.bars[bar].voices[0].events.indices { music.bars[bar].voices[0].events[event].spot = CGPoint(x: 1000 * bar + 100 * event, y: 0) } }
+        let notes = [(0, 2), (0, 3), (1, 0), (2, 0)].map { bar, event in ScanRepair.Change.Note(bar: bar, voice: 0, spot: music.bars[bar].voices[0].events[event].spot!, rank: 0, steps: 7, was: 0, now: 0) }
+        var fixes = ScanFixes([.init(id: 0, kind: .octaveLine, bars: 0...2, staff: 0, text: "8va in @.", notes: notes)], [], in: &music)
+        fixes.toggle(0, in: &music)
+        for note in gone.reversed() { music.delete(.init(bar: note.bar, voice: 0, event: note.event, pitch: nil)) }
+        fixes.toggle(0, in: &music)
+        #expect(music.bars.map { $0.octaves ?? [] } == lines.map { $0.map { .init(staff: 0, from: $0.from, to: $0.to, up: 1) } })
+    }
+
+    /// Over one note there is room for an 8, one dash or a few, and the corner. The corner comes as far behind the last dash as the dashes stand apart, behind a single one up to two and a half spaces.
+    @Test(arguments: [(1, 14.0), (1, 28), (3, 10)]) func anOctaveLineOverOneNote(_ dashes: Int, _ corner: Double) {
+        let page = PrintedPage(), x = PrintedPage.x(0, 0), y = PrintedPage.over(0, 3), last = x + 7 + 10 * Double(dashes - 1)
+        page.text("8", x - 8, y + 9.5, size: 28)
+        for dash in 0..<dashes { page.stroke([(x + 4 + 10 * Double(dash), y), (x + 10 + 10 * Double(dash), y)], 2) }
+        page.stroke([(last + corner, y - 1), (last + corner, y + 9)], 2)
+        let (sheet, changes, _) = ScanRepair.plain(page.sheet, file: file(page.sheet, seen: []), picture: page.picture())
+        #expect(changes.map(\.words) == ["8va in bar 1, right hand."])
+        #expect(sheet.bars.map { $0.voices[0].events.flatMap { $0.pitches.map(\.key) } } == [[84, 74, 76, 74], Self.plain[1]])
+    }
+
+    // MARK: A clef that the user puts in
+
+    /// A page without its picture: the notes of bar 1 tell how high a place on the staff lies, 0 for its lowest line, and by that whether the notes of bar 2 stand where the treble clef has them, or twelve places up, where the bass clef has
+    /// their keys. Three others are enough, if they are not all about as high; where higher notes stand lower nothing is known.
+    @Test(arguments: [("they stand as they are read", [5, 7, 3, 5], 10.0, 0, true), ("they stand where the new clef has them", [5, 7, 3, 5], 10, 12, false), ("three notes", [5, 7, 3], 10, 12, false), ("two notes", [3, 7], 10, 12, nil),
+                      ("two heights, a third apart", [5, 5, 7, 7], 10, 12, false), ("nearly all as high", [5, 5, 5, 7], 10, 12, nil), ("all as high", [5, 5, 5, 5], 10, 12, nil), ("upside down", [5, 7, 3, 5], -10, 0, nil)]
+        as [(String, [Int], Double, Int, Bool?)])
+    func whetherTheNotesKeepTheirPlaces(_ what: String, _ others: [Int], _ up: Double, _ off: Int, _ keeps: Bool?) {
+        let low = Sheet.Clef.treble.low
+        func bar(_ number: Int, _ places: [Int], off: Int) -> Sheet.Bar {
+            Sheet.Bar(voices: [Sheet.Voice(staff: 0, events: places.enumerated().map { beat, place in
+                var event = Sheet.Event(pitches: [Sheet.Pitch(step: low + place, alter: 0)], length: Sheet.Length(type: 4))
+                event.spot = CGPoint(x: 100 + 500 * Double(number) + 100 * Double(beat), y: 400 - up * Double(place + off))
+                return event
+            }), Sheet.Voice(staff: 1, events: [Sheet.Event(length: .init(type: 0))])])
+        }
+        var page = Sheet()
+        page.bars = [bar(0, others, off: 0), bar(1, [4, 6, 5, 4], off: off)]
+        #expect(page.keepsPlaces(Pick(bars: 1..<2, hand: 0), under: "F", in: CGSize(width: 1200, height: 800)) == keeps)
     }
 }

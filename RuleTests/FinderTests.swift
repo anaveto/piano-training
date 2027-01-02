@@ -13,6 +13,13 @@ import Testing
     @Test(arguments: [("bar", ["Bar"]), ("bars", ["Bar"]), ("bass", ["Bass"]), ("louder", ["Loud"]), ("loudest", ["Loud"]), ("loudness", ["Loud"]), ("fingering", ["Finger"]), ("fingerings", ["Finger"]), ("lower", ["Lower"]), ("low", ["Low", "Lower"])])
     func endings(_ typed: String, _ names: [String]) { #expect(found(typed, in: ["Bar", "Bass", "Loud", "Finger", "Low", "Lower"]) == names) }
 
+    /// A silent e goes with its ending, "voice" and "voicing" are one word; not so in a word of four letters, whose rest would begin others: "tune" is not "tuning", and "note" is no notation.
+    @Test(arguments: [("voice", ["Voicing"]), ("voices", ["Voicing"]), ("voicing", ["Voicing"]), ("note", ["Note"]), ("notes", ["Note"]), ("tune", ["Tune"]), ("tunes", ["Tune"])])
+    func anEAtTheEnd(_ typed: String, _ names: [String]) { #expect(found(typed, in: ["Voicing", "Notation", "Note", "Tuning", "Tune"]) == names) }
+
+    /// Nor is a word of four letters with an e the same as one without it.
+    @Test func aBareFifthIsNoBar() { #expect(found("bare", in: ["Bar", "Bare"]) == ["Bare"]) }
+
     /// The longer the word, the more of its letters may be wrong: none of three, one of up to six, two of up to ten, three of more. Two letters that changed places are less than a wrong one.
     @Test(arguments: [("abr", ["Bar"]), ("bax", []), ("pedel", ["Pedal"]), ("podol", []), ("metronme", ["Metronome"]), ("mitronume", ["Metronome"]), ("matrunime", []),
                       ("acompanemint", ["Accompaniment"]), ("accompenemint", ["Accompaniment"]), ("ackompenemint", [])])

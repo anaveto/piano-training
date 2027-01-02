@@ -172,9 +172,10 @@ final class BookReader {
         }
         return (names, numbers)
     }()
-    /// The same names by how they begin, and what was asked before: a page is read in several ways.
+    /// The same names by how they begin.
     private lazy var begins = Dictionary(grouping: named.keys.map { ($0, Array($0.utf8)) }) { $0.1.prefix(3) }
-    private var known: [String: [Int]] = [:], nearly: [String: Int?] = [:]
+    /// What was asked before: a page is read in several ways.
+    private var known: [String: [Int]] = [:]
 
     /// Read at the first title without a composer only.
     private let table: BookTable?
@@ -691,12 +692,6 @@ final class BookReader {
     }
     /// The composer whose name differs by one letter, as in a badly printed line: "Lisst", "Scriabine, A."; the text has nothing else in it.
     func near(_ text: String) -> Int? {
-        if let own = nearly[text] { return own }
-        let own = nearest(text)
-        nearly[text] = .some(own)
-        return own
-    }
-    private func nearest(_ text: String) -> Int? {
         let words = PieceList.split(text)
         guard words.count < 5 else { return nil }
         for word in words where word.count > 4 && !Self.asWords.contains(word) && !Self.tempos.contains(word) && !Self.common.contains(word) {

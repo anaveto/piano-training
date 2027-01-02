@@ -144,6 +144,25 @@ import Testing
         reader.stop()
     }
 
+    // MARK: Patterns
+
+    /// How often a place of a pattern went wrong is counted from where the pattern begins anew: in each bar, or in every second one where it is two bars long.
+    @Test(arguments: [("tresillo", [0, 1920, 3840, 5760]), ("habanera", [0, 960, 1920, 2880]), ("son32", [0, 3840]), ("son23", [0, 3840]), ("hemiola", [0, 2880])]) func whereAPatternBeginsAnew(_ id: String, _ starts: [Int]) throws {
+        let skill = try #require(Skill.named[id])
+        #expect(Rhythm.exercise(skill, with: [], in: skill.metres, bars: 4, .right, on: .tap, key: MusicKey(rawValue: 7), tempo: 60, seed: 1).starts == starts)
+    }
+    /// Any other rhythm begins anew with each beat.
+    @Test func aFigureBeginsAnewWithEachBeat() throws {
+        let own = Rhythm.exercise(try #require(Skill.named["eighths"]), with: [], in: [Metre([4], 4)], bars: 2, .right, on: .tap, key: MusicKey(rawValue: 7), tempo: 60, seed: 1)
+        #expect(own.starts == [0, 480, 960, 1440, 1920, 2400, 2880, 3360])
+    }
+    /// The bossa nova clave begins with either of its bars: the first of them has no rest before its first stroke. Begun with the second one, it had its beginning a bar before.
+    @Test(arguments: [(false, [0, 3840]), (true, [-1920, 1920, 5760])]) func aPatternThatBeginsInItsMiddle(_ isTurned: Bool, _ starts: [Int]) throws {
+        let skill = try #require(Skill.named["bossa"])
+        let own = try #require((0..<30).lazy.map { Rhythm.exercise(skill, with: [], in: skill.metres, bars: 4, .right, on: .tap, key: MusicKey(rawValue: 7), tempo: 60, seed: $0) }.first { $0.sheet.bars[0].voices[0].events[0].pitches.isEmpty == isTurned })
+        #expect(own.starts == starts)
+    }
+
     // MARK: A figure from beat to beat
 
     /// A bar of one hand by its beats: at which of them something else stands than the plain beat.

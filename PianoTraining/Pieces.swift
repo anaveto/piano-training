@@ -178,8 +178,10 @@ final class Pieces {
     /// The scores of the pieces on the page Repertoire, by their number there.
     @ObservationIgnored lazy var scores = Shelf("Repertoire", "Repertoire")
 
-    init(_ folder: URL = .applicationSupportDirectory.appending(path: "pieces")) {
+    /// `shelves`: others than those that lie in the app.
+    init(_ folder: URL = .applicationSupportDirectory.appending(path: "pieces"), shelves: [Shelf]? = nil) {
         self.folder = folder
+        if let shelves { self.shelves = shelves }
         for file in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [] where file.pathExtension == "json" {
             do {
                 var piece = try JSONDecoder().decode(Work.self, from: Data(contentsOf: file))

@@ -27,6 +27,14 @@ import Testing
     /// A note of the chord that is seen needs the line too: it stays. The line above it is there for the hidden one alone.
     @Test func aLineThatASeenNoteNeedsStays() throws { #expect(try owners("A5+C6:4 B4:4 B4:2") { notes($0, 84) } == [0, nil]) }
 
+    /// A ledger line is level, short, of no note, and lies whole spaces above or below a staff.
+    @Test(arguments: [("the first one above", -180, 0, 300, -1, true), ("the first one below", 900, 0, 300, -1, true), ("under two notes side by side", 900, 0, 700, -1, true), ("the third one above", -540, 0, 300, -1, true),
+                      ("half a space off, a dash or a bracket", -90, 0, 300, -1, false), ("a little off", 905, 0, 300, -1, false), ("slanted", 900, 30, 300, -1, false), ("long", 900, 0, 720, -1, false), ("of a note", 900, 0, 300, 0, false)])
+    func whatIsALedgerLine(_ what: String, _ below: Int, _ slant: Int, _ long: Int, _ note: Int, _ isOne: Bool) throws {
+        let line = try sheet([(0, "B4:1")]).engraved(theEngraver).piece.lines[0]
+        for top in line.staves { #expect(line.isLedger(.init(note: note, x1: 1000, y1: top + below, x2: 1000 + long, y2: top + below + slant, width: 20)) == isOne) }
+    }
+
     /// Stems and bar lines are no ledger lines, whatever is hidden.
     @Test func otherStrokesAreNone() throws {
         let piece = try sheet([(0, "A5:4 B4:4 A5:4 B4:4")]).engraved(theEngraver).piece, line = piece.lines[0], others = line.strokes.filter { !line.isLedger($0) }

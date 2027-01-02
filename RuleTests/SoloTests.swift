@@ -142,6 +142,20 @@ import Testing
         solo.stop()
     }
 
+    // MARK: When a key counts
+
+    /// While the app still plays the line, or counts, a key belongs to nothing, and so does one after the last bar. Half a beat before the first bar the player has begun.
+    @Test(arguments: [(false, -4.0, false), (false, -1, false), (false, -0.6, false), (false, -0.5, true), (false, 0.5, true), (true, -0.1, true), (true, 0, false), (true, 4, false)])
+    func keysBeforeAndAfterCountForNothing(_ isAtTheEnd: Bool, _ off: Double, _ counts: Bool) throws {
+        let own = SoloExercise(try #require(Progression.named["ii7-V7-Imaj7*2"]), .tones, in: MusicKey(rawValue: 7), plan: .init()), beat = off + (isAtTheEnd ? own.beats : 0)
+        // The line as it was played to be copied, and over the rest some of the chords' notes.
+        let copy = own.line.map { SoloExercise.Hit(key: $0.key, beat: $0.on, end: $0.off) }, rest = stride(from: own.copied, to: own.beats, by: 1).map { at in SoloExercise.Hit(key: 60 + own.moments.last { $0.from <= at }!.tones.min()!, beat: at, end: at + 1) }
+        // F♯ is in no chord of this key.
+        let plain = own.judged(copy + rest), more = own.judged(([.init(key: 66, beat: beat, end: beat + 0.1)] + copy + rest).sorted { $0.beat < $1.beat })
+        #expect(plain.line == 1 && plain.right == Double(plain.count), "\(plain.text)")
+        #expect((more.right < Double(more.count)) == counts && (more.fits.count > plain.fits.count) == counts, "\(more.text)")
+    }
+
     // MARK: The bass that the app plays
 
     /// Half notes: the root on the first beat and the fifth on the third one, below the root where it would be too high; a bass note that the symbol names stays.

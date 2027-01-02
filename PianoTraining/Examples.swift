@@ -238,7 +238,7 @@ extension Question {
             switch kind {
             case .ending: row.more.count > 6 && ExampleBook.bearsOut(rest, row.more[5] as? String ?? "", row.more[6] as? String ?? "")
             case .leads: (row.more[2] as? String).flatMap(ChordType.init).map { ExampleBook.isGoal($0, of: rest) } ?? false
-            case .suits: suits(row, in: key)
+            case .suits: SongPassage(row.id).map { suits(row, $0, in: key) } ?? false
             case .aims, .between: ExampleBook.reaches(row, parts.last ?? "")
             // Over a chord on the leading note it is the fifth.
             case .goes: !rest.hasSuffix("seventh") || (row.more.last as? String)?.hasPrefix("V") == true
