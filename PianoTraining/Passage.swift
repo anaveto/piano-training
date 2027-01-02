@@ -717,6 +717,8 @@ final class Passage {
         return [own.key] + [sign?.above.min(), sign?.below.max()].compactMap { $0 }
     }
     var lowest: Int? { ends.map { $0.low + shift } }
+    /// So many half steps above the page what the app plays beside it sounds, whose keys these are: it goes along only where it would not lie below it any more.
+    func along(_ others: [Int]) -> Int { lowest.map { low in others.contains { $0 >= low + lift } } == true ? lift : 0 }
     /// What the player is told of it: not where the app plays, nor by ear, where any octave does.
     var octaves: String? {
         tapping?.isHeard == true || tapping?.isByEar == true || settings.options.rhythmOnly ? nil : Room.octaves(lift)
@@ -1155,12 +1157,13 @@ final class Passage {
         return out
     }
 
-    /// The bass notes of the left hand that do not lie where a bass does (`BassLine`), each measured from the one before as that was played. The first one may begin in any octave up to G3. As the page goes on is right, too, and
+    /// The bass notes of the left hand that do not lie where a bass does (`BassLine`), each measured from the one before as that was played. The first one may begin in any octave up to G3. As the page goes on is right, too, on few keys where the page says that it is to be played, and
     /// after one that was not right also what follows from the last right one, and the key of the page. Where the one before did not come, nothing tells how far it is. By ear the tone alone is asked for.
     private func basses() -> [Int: Far] {
         guard let tapping, let left = tapping.basses, tapping.isAnywhere, !tapping.isByEar else { return [:] }
         let all = Dictionary(grouping: dues.indices.filter { isAnywhere(dues[$0]) }) { begin(dues[$0]) }, room = settings.room, moved = Room.moved
         let keys = room.isWhole ? 21...108 : room.range.lowerBound + moved - shift...room.range.upperBound + moved - shift
+        let lift = lift, along = along(tapping.bass.map(\.key))
         var out: [Int: Far] = [:], last: (key: Int, page: Int)?, right: Int?
         for (tick, strokes) in all.sorted(by: { $0.key < $1.key }) {
             let own = strokes.filter { dues[$0].staff == 1 }.sorted { dues[$0].key < dues[$1].key }
@@ -1172,9 +1175,9 @@ final class Passage {
             }
             let page = dues[first].key, struck = own.filter { dues[$0].struck != nil }
             // What is struck with it, and the tune that the app plays over it.
-            let others = dues.indices.filter { $0 != first && begin(dues[$0]) == tick }.compactMap { dues[$0].struck } + tapping.bass.filter { $0.start <= tick && $0.end > tick && $0.key > page }.map(\.key)
-            let most = (others.min() ?? 128) - 1, top = left == .chord ? most : min(max(BassLine.top, page), most)
-            var fits = BassLine.right(page, after: last?.key, upTo: top, on: keys)
+            let others = dues.indices.filter { $0 != first && begin(dues[$0]) == tick }.compactMap { dues[$0].struck } + tapping.bass.filter { $0.start <= tick && $0.end > tick && $0.key > page }.map { $0.key + along }
+            let most = (others.min() ?? 128) - 1, top = left == .chord ? most : min(max(BassLine.top, page + lift), most)
+            var fits = BassLine.right(page, after: last?.key, upTo: top, on: keys) + (lift == 0 ? [] : [page + lift])
             if let last {
                 fits += [last.key + page - last.page]
                 if last.key != right { fits += [page] + (right.map { BassLine.right(page, after: $0, upTo: top, on: keys) } ?? []) }
