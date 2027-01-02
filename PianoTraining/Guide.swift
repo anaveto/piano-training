@@ -113,6 +113,8 @@ struct Guide: Equatable {
         var hasKeys = false, loudness: String?, key: String?
         /// Of Scales and exercises what is on the page, with all that is different about it this time, and whether only its name stands there.
         var drill: Drill?, isNamed = false
+        /// Of Scales and exercises: the exercise for whose pattern a real piece came.
+        var figure: String?
         /// One of the pieces for those who begin to read.
         var isFirst = false
         /// The page asks for swing.
@@ -292,7 +294,7 @@ struct Guide: Equatable {
                     "What it is for": "The bars have \(Figures.isOwn(item) ? "the pattern of the exercise" : "a pattern like that of the exercise"): \(drill.name.lowercased()). Look for it before you begin.",
                     "“Swing” over the music": facts.isSwung ? swing : nil,
                     "What counts": facts.waits ? "Right notes. " + colours : "The right keys, on the beat, held as long as written; not as strict as an exercise. " + colours,
-                    "How it goes on": "Other bars each time. When they go well, the next ones with this pattern are harder."])
+                    "How it goes on": (facts.waits && !facts.isPractice ? "" : stays(settings) + " ") + "Each piece has other bars with this pattern; as they go well, the next ones are harder."])
             }
             let page: String? = !facts.isNamed && (settings.autoTechnique || settings.technique.page == .notes) ? nil
                 : "The exercise named above the staves. Its notes are hidden and appear bar by bar once you have played them" + (!settings.autoTechnique && settings.technique.page == .nothing ? "; the next key comes by itself, in the chosen order." : ".")
