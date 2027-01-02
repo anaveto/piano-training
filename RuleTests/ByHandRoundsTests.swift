@@ -214,6 +214,24 @@ import Testing
         own.compare()
         #expect(own.both?.rounds.map(\.tempo).min() == 160)
     }
+    /// In the middle of a round: nothing of it stands there or is counted any more, and with the pedal it is counted off anew.
+    @Test(arguments: ["pedal", "left", "other rules"]) func thePlaceIsBrokenOff(_ how: String) async throws {
+        let own = try await waller(.groups)
+        await go(20) { own.beat ?? -1 >= 0 }
+        let before = try #require(own.passage)
+        switch how {
+        case "pedal": own.hold()
+        case "left": own.stop()
+        default:
+            var rules = Settings()
+            rules.timing += 20
+            own.adopt(rules)
+        }
+        #expect(own.passage == nil && own.beat == nil)
+        await go(20) { own.beat != nil }
+        #expect((own.beat == nil) == (how != "other rules") && own.passage !== before)
+        own.stop()
+    }
 
     // MARK: Playing with others
 
