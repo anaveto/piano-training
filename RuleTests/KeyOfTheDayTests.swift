@@ -373,7 +373,8 @@ import Testing
     @Test(arguments: ["C", "Am"]) func pressByPress(_ name: String) throws {
         let learner = Learner(), course = learner.course, speeds = "\(Speeds.shared.last) \(Speeds.shared.best)", key = try #require(Syllabus.keys.first { $0.name == name })
         // The first exercise of the key, whatever key the day has; then what stands on the page.
-        var own = try #require(now(learner, try #require(Syllabus.steps[key.rawValue]?[.legato]?.first).name))
+        let first = try #require(Syllabus.steps[key.rawValue]?[.legato]?.first)
+        var own = try #require(now(learner, first.name))
         func press(_ level: Level) throws -> (from: String, to: String)? {
             guard let next = course.say(level, of: own.exercise, own.climb.key).next else { return nil }
             let came = try #require(now(learner), "\(next) does not come")
