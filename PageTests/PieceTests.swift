@@ -375,20 +375,22 @@ import Testing
 /// Each place that the app gives a scroll view that can be seen, from the moment when it lets it be seen.
 @MainActor private enum Places {
     static var seen: [CGFloat]?
-    static func listen() { _ = hook; seen = [] }
+    /// The lines that came up: the number wheel of the tempo and the page under the finger scroll, too.
+    private static weak var lines: UIScrollView?
+    static func listen() { _ = hook; (seen, lines) = ([], nil) }
 
     private static func scroll(in layer: CALayer) -> UIScrollView? { layer.delegate as? UIScrollView ?? layer.sublayers?.lazy.compactMap { scroll(in: $0) }.first }
     private static let hook: Void = {
         let opacity = #selector(setter: CALayer.opacity), fades = class_getInstanceMethod(CALayer.self, opacity)!
         let fade = unsafeBitCast(method_getImplementation(fades), to: (@convention(c) (CALayer, Selector, Float) -> Void).self)
         method_setImplementation(fades, imp_implementationWithBlock({ layer, value in
-            if Thread.isMainThread { MainActor.assumeIsolated { if seen != nil, layer.opacity < 0.01, value > 0.01, let own = scroll(in: layer) { seen?.append(own.contentOffset.y) } } }
+            if Thread.isMainThread { MainActor.assumeIsolated { if seen != nil, layer.opacity < 0.01, value > 0.01, let own = scroll(in: layer), lines == nil || lines === own { lines = own; seen?.append(own.contentOffset.y) } } }
             fade(layer, opacity, value)
         } as @convention(block) (CALayer, Float) -> Void))
         let bounds = #selector(setter: UIView.bounds), moves = class_getInstanceMethod(UIScrollView.self, bounds)!
         let move = unsafeBitCast(method_getImplementation(moves), to: (@convention(c) (UIScrollView, Selector, CGRect) -> Void).self)
         method_setImplementation(moves, imp_implementationWithBlock({ view, rect in
-            MainActor.assumeIsolated { if seen?.isEmpty == false { seen?.append(rect.minY) } }
+            MainActor.assumeIsolated { if seen != nil, view === lines { seen?.append(rect.minY) } }
             move(view, bounds, rect)
         } as @convention(block) (UIScrollView, CGRect) -> Void))
     }()
