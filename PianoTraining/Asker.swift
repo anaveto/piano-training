@@ -263,6 +263,8 @@ final class Asker {
     @ObservationIgnored private let counts = AfterPicture()
     /// An answer stood there and was not played: until then a key belongs to it, and not to the question that came.
     @ObservationIgnored private var early = -Double.infinity
+    /// An answer stood there and was not played, and the question after it is not open yet. Handed on where the other trainer asks that one.
+    @ObservationIgnored var isUnplayed = false
     private var down: Set<Int> { hands.down }
     /// After a wrong answer, until the question is put once more: what is right counts at once, and what is wrong is no further mistake.
     @ObservationIgnored private var searches = false
@@ -406,7 +408,7 @@ final class Asker {
         // It stands in the record once, however often its page is left and opened again.
         if let kept, asked != nil, left != kept.question.notes { leave(kept.question, "not answered"); left = kept.question.notes }
         (phase, question, attempt, done, incorrect) = (.stopped, kept?.question, nil, 0, false)
-        (taken, given) = (nil, nil)
+        (taken, given, isUnplayed) = (nil, nil, false)
     }
 
     @ObservationIgnored private var left: [Int]?
@@ -1060,7 +1062,7 @@ final class Asker {
 
     private func ask(_ again: (question: Question, isNew: Bool, helps: Bool, misses: Int, isCounted: Bool)? = nil, item given: String? = nil) async throws {
         counts.settle()
-        early = phase == .told || phase == .shown && (incorrect || isPassed) ? now + KeysDown.reaction : -.infinity
+        if phase == .told || phase == .shown && (incorrect || isPassed) { isUnplayed = true }
         (kept, wasHeard, isFound, tried, wasTold) = (nil, false, false, [], false)
         if let again {
             log.notice("the open question once more")
@@ -1177,6 +1179,8 @@ final class Asker {
             if question.part?.form == .listen { return right() }
         }
         if asked != nil { asked = now }
+        early = isUnplayed ? now + KeysDown.reaction : -.infinity
+        isUnplayed = false
         phase = .answering
     }
 

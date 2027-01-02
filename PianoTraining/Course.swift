@@ -18,7 +18,7 @@ final class Course {
         var when = 0
         /// Known, or one step from it: the day from which on the next right answer counts, and the days to the one after.
         var due = 0, gap = 0
-        /// Known: misses in a row.
+        /// Misses in a row.
         var misses = 0
         /// Being learned: since which question.
         var since = 0
@@ -869,8 +869,10 @@ final class Course {
         if pace == .harder, drilled.count < 2 * rule.most, !learning.contains(where: isNew), let item = further, item != other { bring(item) }
         // A missed one comes back often, with changing ones between.
         if !subject.isPlayed, gentle == 0 {
-            let all = items(.learning).filter { self[$0].steps == 0 && !isNew($0) }, missed = free(all).filter { saved.asked >= self[$0].when }, patience = Mixing.patience(all.count)
-            if let item = longest(missed.filter { saved.asked >= self[$0].when + patience }) ?? (Int.random(in: 0..<100) < (pace == .easier ? Mixing.share.easier : Mixing.share.usual) ? pick(missed) : nil) {
+            let all = items(.learning).filter { self[$0].steps == 0 && !isNew($0) }
+            let often = all.filter { self[$0].misses > 0 }.sorted { (min(3, self[$0].misses), self[$0].when) > (min(3, self[$1].misses), self[$1].when) }.prefix(Mixing.hand.often)
+            let waiting = all.filter { !often.contains($0) }.sorted { self[$0].when < self[$1].when }.prefix(Mixing.hand.waiting), missed = free(Array(often + waiting)).filter { saved.asked >= self[$0].when }
+            if let item = longest(missed.filter { saved.asked >= self[$0].when + (often.contains($0) ? Mixing.patience() : Mixing.patience(all.count)) }) ?? (Int.random(in: 0..<100) < (pace == .easier ? Mixing.share.easier : Mixing.share.usual) ? pick(missed) : nil) {
                 return take(item, "it was missed")
             }
         }
@@ -965,6 +967,7 @@ final class Course {
                 (state.stage, state.steps, state.misses, state.since) = (.learning, needed, 0, saved.asked)
             }
         }
+        if state.stage == .learning { state.misses = right ? 0 : state.misses + 1 }
         if state.stage == .learning, !right {
             state.steps = rule.loss == 0 ? 0 : max(0, state.steps - rule.loss)
             state.when = saved.asked + distance(1, rule)
