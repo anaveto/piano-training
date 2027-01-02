@@ -267,6 +267,26 @@ import Testing
         #expect(sounded == [67, 64, 60, 62] && run.isOver(now))
     }
 
+    /// Three bars of one note after the other, in the first stage of a step.
+    private func line(_ step: String) throws -> OthersExercise {
+        let text = #"{"id": "x", "title": "Together", "composer": "", "kind": "song", "tempo": 90, "bars": 3, "changes": [], "cuts": [["\#(step)", 0, 3, 20, 1]], "own": [0], "other": [1], "at": 0, "size": 0}"#
+        let piece = try JSONDecoder().decode(DuetPiece.self, from: Data(text.utf8))
+        let own = sheet([(0, "C5:4 D5:4 E5:4 F5:4 | G5:4 A5:4 B5:4 C6:4 | D6:4 E6:4 F6:4")]), other = sheet([(0, "G4:1 | C4:1 | G4:1")])
+        let way = try #require(OthersStep(rawValue: step))
+        return try #require(OthersExercise(way, 1, piece, piece.cuts[0], (own, other, []), curves: [], turn: 0, tempo: 1))
+    }
+    /// Whoever falls behind or hurries, farther with each note, plays the right notes all the same: none is taken for a stray one, where the partner keeps its tempo and where it gives way.
+    @Test(arguments: ["strict", "leads"], [0.84, 1, 1.16]) func eachKeyFindsItsNoteHoweverFarTheTwoAreApart(_ step: String, _ slower: Double) throws {
+        let own = try line(step)
+        var run = OthersRun(own)
+        run.begin(at: 100)
+        for moment in own.moments {
+            let isRight = run.press(moment.keys.first!, 60, at: 100 + slower * own.plan.time(moment.tick))
+            #expect(isRight, "at \(moment.tick)")
+        }
+        #expect(run.presses.map(\.moment) == own.moments.indices.map { $0 })
+    }
+
     private func duettist(_ change: (inout Settings) -> Void) throws -> Duettist {
         var settings = Settings()
         change(&settings)
