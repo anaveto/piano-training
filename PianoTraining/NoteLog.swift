@@ -100,6 +100,8 @@ final class NoteLog {
 
     /// How hard each key was struck the last time.
     private(set) var struck: [Int: Int] = [:]
+    /// How often something was left before its end.
+    private(set) var lefts = 0
     private let folder: URL
     private let queue = DispatchQueue(label: "notes")
 
@@ -110,6 +112,7 @@ final class NoteLog {
     func velocities(_ keys: [Int]) -> [Int] { keys.map { struck[$0] ?? -1 } }
 
     func add(_ entry: some Encodable & Sendable) {
+        if entry is Left { lefts += 1 }
         let file = folder.appending(path: Statistics.name(.practice) + ".jsonl")
         queue.async { [folder] in
             do {
