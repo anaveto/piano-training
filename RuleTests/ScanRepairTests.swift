@@ -150,7 +150,7 @@ import Testing
     /// A page without its picture: the notes of bar 1 tell how high a place on the staff lies, 0 for its lowest line, and by that whether the notes of bar 2 stand where the treble clef has them, or twelve places up, where the bass clef has
     /// their keys. Three others are enough, if they are not all about as high; where higher notes stand lower nothing is known.
     @Test(arguments: [("they stand as they are read", [5, 7, 3, 5], 10.0, 0, true), ("they stand where the new clef has them", [5, 7, 3, 5], 10, 12, false), ("three notes", [5, 7, 3], 10, 12, false), ("two notes", [3, 7], 10, 12, nil),
-                      ("two heights, a third apart", [5, 5, 7, 7], 10, 12, false), ("nearly all as high", [5, 5, 5, 7], 10, 12, nil), ("all as high", [5, 5, 5, 5], 10, 12, nil), ("upside down", [5, 7, 3, 5], -10, 12, nil)]
+                      ("two heights, a third apart", [5, 5, 7, 7], 10, 12, false), ("nearly all as high", [5, 5, 5, 7], 10, 12, nil), ("all as high", [5, 5, 5, 5], 10, 12, nil), ("upside down", [5, 7, 3, 5], -10, 0, nil)]
         as [(String, [Int], Double, Int, Bool?)])
     func whetherTheNotesKeepTheirPlaces(_ what: String, _ others: [Int], _ up: Double, _ off: Int, _ keeps: Bool?) {
         let low = Sheet.Clef.treble.low

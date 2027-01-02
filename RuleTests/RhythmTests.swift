@@ -99,6 +99,11 @@ import Testing
         let skill = try #require(Skill.named[id])
         #expect(Rhythm.exercise(skill, with: [], in: skill.metres, bars: 4, .right, on: .tap, key: MusicKey(rawValue: 7), tempo: 60, seed: 1).starts == starts)
     }
+    /// Any other rhythm begins anew with each beat.
+    @Test func aFigureBeginsAnewWithEachBeat() throws {
+        let own = Rhythm.exercise(try #require(Skill.named["eighths"]), with: [], in: [Metre([4], 4)], bars: 2, .right, on: .tap, key: MusicKey(rawValue: 7), tempo: 60, seed: 1)
+        #expect(own.starts == [0, 480, 960, 1440, 1920, 2400, 2880, 3360])
+    }
     /// The bossa nova clave begins with either of its bars: the first of them has no rest before its first stroke. Begun with the second one, it had its beginning a bar before.
     @Test(arguments: [(false, [0, 3840]), (true, [-1920, 1920, 5760])]) func aPatternThatBeginsInItsMiddle(_ isTurned: Bool, _ starts: [Int]) throws {
         let skill = try #require(Skill.named["bossa"])

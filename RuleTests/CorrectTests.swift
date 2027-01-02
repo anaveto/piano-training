@@ -468,12 +468,22 @@ import Testing
     }
 
     /// One note of a group is chosen: all of it becomes plain, and another group beside it stays. A note that was read as one of a triplet whose others are missing becomes plain, too. Where none is of a group there is nothing to take away.
-    @Test(arguments: [("C5:8t D5:8t E5:8t F5:8t G5:8t A5:8t C5:2", 2, [1, 1, 1, 3, 3, 3, 1]), ("C5:8t D5:8t E5:8t F5:8t G5:8t A5:8t C5:2", 4, [3, 3, 3, 1, 1, 1, 1]), ("C5:8t D5:4 E5:4 F5:4", 1, [1, 1, 1, 1]), ("C5:8t D5:4 E5:4 F5:4", 2, nil)] as [(String, Int, [Int]?)])
+    @Test(arguments: [("C5:8t D5:8t E5:8t F5:8t G5:8t A5:8t C5:2", 2, [1, 1, 1, 3, 3, 3, 1]), ("C5:8t D5:8t E5:8t F5:8t G5:8t A5:8t C5:2", 4, [3, 3, 3, 1, 1, 1, 1]), ("C5:8t D5:4 E5:4 F5:4", 1, [1, 1, 1, 1]), ("C5:8t D5:4 E5:4 F5:4", 2, nil), ("C5:2t", 1, [1])] as [(String, Int, [Int]?)])
     mutating func aGroupIsTakenAway(_ bar: String, _ number: Int, _ groups: [Int]?) throws {
         page = sheet([(0, "\(bar) | C5:1"), (1, "C3:1 | C3:1")])
         var own = page
         do { try own.ungroup(at(1, number)) } catch let refusal as Pick.Refusal { #expect(groups == nil && refusal.text == "No group stands here." && own == page); return }
         #expect(own.bars[0].voices[0].events.map(\.length.actual) == groups)
+    }
+
+    /// Of a group within another one only the inner one goes, and the quarters around it stay three in the time of two.
+    @Test mutating func theInnerGroupGoesFirst() throws {
+        page = sheet([(0, "C5:8 D5:8 E5:8 F5:4 G5:4 C5:2 | C5:1"), (1, "C3:1 | C3:1")])
+        let outer = Sheet.Length.Group(actual: 3, normal: 2, unit: 4), inner = Sheet.Length.Group(actual: 3, normal: 2, unit: 8)
+        for event in 0...4 { page.bars[0].voices[0].events[event].length.groups = event < 3 ? [outer, inner] : [outer] }
+        try #require(page.excess(0) == 0)
+        try page.ungroup(at(1, 2))
+        #expect(page.bars[0].voices[0].events.map(\.length.groups) == [[outer], [outer], [outer], [outer], [outer], []])
     }
 
     /// Before its notes are a group a bar holds more than fits: its last note is still the one before the next bar, for all that the editor does.
@@ -554,6 +564,13 @@ import Testing
             gone += page.chosen(choice).map { [$0.spot.bar + 1, $0.spot.event + 1] }
         }
         #expect(gone == way)
+    }
+
+    /// Small notes at the end of the bar before are passed, too, where this bar has nothing before the note.
+    @Test mutating func aStepBackOverTheBarLinePassesSmallNotes() {
+        page = MadeSheets.sheet([(0, "C5:1 B4:8/g | s:960 D5:2"), (1, "C3:1 | C3:1")])
+        let back = page.stepped(at(2, 2), Step(size: .beat, isUpright: false, isOn: false), rows: PageRows(bars: [0..<2]) { Double($1) }, tick: nil)
+        #expect(page.chosen(back.choice).map { [$0.spot.bar + 1, $0.spot.event + 1] } == [[1, 1]])
     }
 
     // MARK: Pages put together

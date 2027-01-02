@@ -17,6 +17,9 @@ import Testing
     @Test(arguments: [("voice", ["Voicing"]), ("voices", ["Voicing"]), ("voicing", ["Voicing"]), ("note", ["Note"]), ("notes", ["Note"]), ("tune", ["Tune"]), ("tunes", ["Tune"])])
     func anEAtTheEnd(_ typed: String, _ names: [String]) { #expect(found(typed, in: ["Voicing", "Notation", "Note", "Tuning", "Tune"]) == names) }
 
+    /// Nor is a word of four letters with an e the same as one without it.
+    @Test func aBareFifthIsNoBar() { #expect(found("bare", in: ["Bar", "Bare"]) == ["Bare"]) }
+
     /// The longer the word, the more of its letters may be wrong: none of three, one of up to six, two of up to ten, three of more. Two letters that changed places are less than a wrong one.
     @Test(arguments: [("abr", ["Bar"]), ("bax", []), ("pedel", ["Pedal"]), ("podol", []), ("metronme", ["Metronome"]), ("mitronume", ["Metronome"]), ("matrunime", []),
                       ("acompanemint", ["Accompaniment"]), ("accompenemint", ["Accompaniment"]), ("ackompenemint", [])])

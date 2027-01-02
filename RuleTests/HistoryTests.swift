@@ -158,8 +158,14 @@ import Testing
         desk.read()
         #expect(desk.notes != nil && desk.rows.map(\.hasBars) == [false])
     }
+    /// Nor has a practice round, of which nothing was graded; those before and after it have theirs.
+    @Test func aPracticeRoundHasNoBarsOfItsOwn() throws {
+        let desk = HistoryDesk(try only(reading("gone:1-2", share: 0.5), reading("gone:1-2", at: 2, share: 0.5, kind: "practice round"), reading("gone:1-2", at: 3, share: 0.5)), Player())
+        desk.read()
+        #expect(desk.rows.map(\.hasBars) == [true, false, true])
+    }
     /// How fast it was, and which hand where one played alone. In free tempo there is none to tell.
-    @Test(arguments: [("reading", nil, "tempo 60"), ("reading", 0, "tempo 60 · right hand"), ("reading", 1, "tempo 60 · left hand"), ("free", nil, ""), ("free", 0, "right hand"), ("free", 1, "left hand")] as [(String, Int?, String)])
+    @Test(arguments: [("reading", nil, "tempo 60"), ("reading", 0, "tempo 60 · right hand"), ("reading", 1, "tempo 60 · left hand"), ("free", nil, ""), ("spare, no beat", nil, ""), ("free", 0, "right hand"), ("free", 1, "left hand")] as [(String, Int?, String)])
     func theTempoAndTheHandOfATry(_ kind: String, _ hand: Int?, _ words: String) throws {
         #expect(HistoryDesk(try only(reading("gone:1-2", share: 1, kind: kind, hand.map { ",\"hand\":\($0)" } ?? "")), Player()).rows.map(\.more) == [words])
     }
