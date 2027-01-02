@@ -44,6 +44,20 @@ import Testing
         #expect(notes.filter { $0.staff == 1 }.map { [$0.key, $0.start, $0.end] } == [[48, 0, 1920]])
     }
 
+    /// A tie over the end of a line within the bar: one key is struck and held to the end of the last of its notes, and a curve stands on both sides of the break. So it is in another one's part above.
+    @Test(arguments: ["C3:16", "C3:8", "C3:4", "C3:2"], [false, true]) func aTieOverTheEndOfALineWithinTheBar(_ note: String, _ isAbove: Bool) throws {
+        let count = Int(note.dropFirst(3))!
+        func page(_ tie: String) throws -> Engraving {
+            let held = Array(repeating: note, count: count).joined(separator: "\(tie) ")
+            return try sheet([(0, Self.run(128, "128")), (1, isAbove ? "G2:1" : held)]).engraved(theEngraver, tolerant: true, flows: true, above: isAbove ? sheet([(0, held)]) : nil)
+        }
+        func curves(_ page: Engraving) -> [Int] { page.piece.lines.map { $0.shapes.count(where: \.curved) } }
+        let own = try page("/~"), held = own.piece.notes.filter { $0.key == 48 }
+        #expect(own.missing.isEmpty && held.count == count && held.filter { $0.end > $0.start }.map { [$0.start, $0.end] } == [[0, 1920]], "\(held.map { [$0.start, $0.end] })")
+        // Half of the notes stand on each line: as many curves as notes, the last of the first line and the first of the second at the break.
+        #expect(try zip(curves(own), curves(page(""))).map { $0 - $1 } == [count / 2, count / 2])
+    }
+
     /// A bar over several lines, and one after it, with these signs over the first.
     private func signed(_ signs: [Sheet.Sign], isLast: Bool = false) throws -> Engraving {
         var music = sheet([(0, Self.run(128, "128") + (isLast ? "" : " | C5:1")), (1, isLast ? "C3:1" : "C3:1 | C3:1")])

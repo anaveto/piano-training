@@ -253,7 +253,9 @@ extension Sheet {
                 }
             }
         }
-        for (from, to) in held { if let row = rows[from], let next = rows[to], row != next { broken.append((row, from, to)) } }
+        // The voices of the part above count from 100.
+        func high(_ spot: Engraving.Spot) -> Engraving.Spot { var own = spot; own.voice += 100; return own }
+        for (from, to) in held.map({ ($0.key, $0.value) }) + others.map({ (high($0.key), high($0.value)) }) { if let row = rows[from], let next = rows[to], row != next { broken.append((row, from, to)) } }
         // A bar shorter than its metre at the beginning is an upbeat.
         let time = time(at: 0), upbeat = ticks(of: 0) < time.ticks ? ticks(of: 0) : 0
         var piece = Piece(lines: pieces)
