@@ -69,7 +69,7 @@ import Testing
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             return try (own.joined(separator: "\n") + "\n").write(to: file, atomically: true, encoding: .utf8)
         }
-        let kept = try String(contentsOf: file, encoding: .utf8).components(separatedBy: "\n").dropLast()
+        let kept = try Array(String(contentsOf: file, encoding: .utf8).components(separatedBy: "\n").dropLast())
         guard let first = zip(own, kept).enumerated().first(where: { $0.element.0 != $0.element.1 })?.offset ?? (own.count == kept.count ? nil : min(own.count, kept.count)) else { return }
         func around(_ lines: [String]) -> String { lines[max(0, first - 3)..<min(lines.count, first + 4)].map { String($0.prefix(300)) }.joined(separator: "\n") }
         Issue.record("\(name), line \(first + 1) is different. Kept:\n\(around(kept))\nNow:\n\(around(own))", sourceLocation: place)
