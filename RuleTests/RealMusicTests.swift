@@ -75,8 +75,8 @@ import Testing
     /// "The target tempo is the piece's tempo plus 20%. so e.g. an extract with a 120bpm real tempo would target 144."
     @Test(arguments: [(120, 144), (60, 72), (100, 120), (63, 76), (72, 86), (180, 216)]) func aFifthMoreThanThePiece(_ tempo: Int, _ goal: Int) { #expect(Figures.goal(tempo) == goal) }
 
-    /// The tempo is that of the piece where the extract begins, also the 80 that a sheet has of itself. Without its score there is none.
-    @Test(.enabled(if: hasFigures, "this copy of the app has no pieces for the exercises"), arguments: [(["0": 120, "4": 90], 3, 120), (["0": 120, "4": 90], 5, 90), (["0": 80], 0, 80), (nil, 0, 80)] as [([String: Double]?, Int, Int)])
+    /// The tempo is that of the piece where the extract begins: the 120 that these scores have on their first page, or what is known beside the page, also the 80 that a sheet has of itself. Without its score there is none.
+    @Test(.enabled(if: hasFigures, "this copy of the app has no pieces for the exercises"), arguments: [(["0": 120, "4": 90], 3, 120), (["0": 120, "4": 90], 5, 90), (["0": 80], 0, 80), (nil, 0, 120)] as [([String: Double]?, Int, Int)])
     func theTempoOfThePiece(_ tempos: [String: Double]?, _ place: Int, _ tempo: Int) throws {
         let row = try #require(Figures.book.all("major:run").first), library = Library.shared, work = library.work(row.extract).id
         Library.given = try WholePiecesTests.library([.init(id: work, tempos: tempos, numbers: [[library.extracts[row.extract].bar, place]])])
@@ -163,7 +163,9 @@ import Testing
         #expect(reader.report?.contains("in free tempo, then once more in time") == true, "\(reader.report ?? "nothing")")
         try own.until { _ in reader.answered > 2 && reader.passages.count > 3 }
         #expect(reader.passages[0...2].map { $0.isFree ? nil : $0.tempo } == [50, nil, 50])
-        #expect(reader.passages[0...3].map { $0.id == reader.passages[0].id } == [true, true, true, false])
+        #expect(reader.report?.contains("on to the next one") == true, "\(reader.report ?? "nothing")")
+        let music = reader.passages[0...3].map { $0.piece.notes.map { [$0.key, $0.start] } }
+        #expect(music.map { $0 == music[0] } == [true, true, true, false])
         reader.stop()
     }
 
