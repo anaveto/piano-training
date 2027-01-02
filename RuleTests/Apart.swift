@@ -70,13 +70,6 @@ extension Date {
     Library.given = nil
 }
 
-/// Pages that are drawn beside the main thread wait here until the test lets them be drawn.
-@MainActor final class HeldPages {
-    private(set) var all: [@Sendable () -> Void] = [], count = 0
-    init() { PageDrawing.runs = { [unowned self] in all.append($0); count += 1 } }
-    func draw() { let own = all; all = []; own.forEach { $0() } }
-}
-
 /// What the bundle of the tests lacks. Without it every sheet is empty, and the first test that takes its first row would end the program without a word (31 December 2026).
 @MainActor private let lacking: String? = {
     let engraver = Bundle.main.url(forResource: "data", withExtension: nil).flatMap(Engraver.init)
