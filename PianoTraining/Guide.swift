@@ -64,7 +64,7 @@ struct Guide: Equatable {
     private static let steady = "The tempo stays as you set it."
     private static let unknown = " “I don’t know” shows the answer and brings the next question. It counts as a miss."
     private static let skip = " “Skip” goes on without the answer, and nothing counts." + levels
-    private static let levels = " “Too easy” takes it as known, and the next harder thing comes. “Too hard” brings back the easier one before it."
+    private static let levels = " “Too easy” takes all of its level as known, and a harder one comes. “Too hard” goes back to the level before, and pressed again to the one before that."
     /// Of new music. `isHeard`: it is found by ear.
     private static func stays(_ settings: Settings, isHeard: Bool = false, isFree: Bool = false) -> String {
         let bars = settings.bars
@@ -121,6 +121,8 @@ struct Guide: Equatable {
         var hasKeys = false, loudness: String?, key: String?
         /// Of Scales and exercises what is on the page, with all that is different about it this time, and whether only its name stands there.
         var drill: Drill?, isNamed = false
+        /// Of Scales and exercises: the exercise for whose pattern a real piece came.
+        var figure: String?
         /// One of the pieces for those who begin to read.
         var isFirst = false
         /// The page asks for swing.
@@ -316,7 +318,7 @@ struct Guide: Equatable {
                     "What it is for": "The bars have \(Figures.isOwn(item) ? "the pattern of the exercise" : "a pattern like that of the exercise"): \(drill.name.lowercased()). Look for it before you begin.",
                     "“Swing” over the music": facts.isSwung ? swing : nil,
                     "What counts": facts.waits ? "Right notes. " + colours : "The right keys, on the beat, held as long as written; not as strict as an exercise. " + colours,
-                    "How it goes on": "Other bars each time. When they go well, the next ones with this pattern are harder."])
+                    "How it goes on": (facts.waits && !facts.isPractice ? "" : stays(settings) + " ") + "Each piece has other bars with this pattern; as they go well, the next ones are harder."])
             }
             let page: String? = !facts.isNamed && (settings.autoTechnique || settings.technique.page == .notes) ? nil
                 : "The exercise named above the staves. Its notes are hidden and appear bar by bar once you have played them" + (!settings.autoTechnique && settings.technique.page == .nothing ? "; the next key comes by itself, in the chosen order." : ".")
@@ -848,7 +850,7 @@ extension Guide {
                 "The first days": "Each training begins with a short check-up, from the easiest things up, until the first mistakes show where to begin. What you already know comes back on two later days, and then seldom.",
                 "What comes": "Technique, pieces, reading and transposing, improvising, listening, theory and rhythm take turns, about five minutes each. A weak field comes more often. Of each the area comes that waited longest, and new ones come in from day to day. What a short day did not reach comes first the next day.",
                 "How long": "As long as you like. Stop at any time: tomorrow it goes on where it matters most.",
-                "Something else": "“Skip” leaves the exercise or the question that is open. “Too easy” takes it as known, and the next harder thing comes; “Too hard” brings back the easier one before it, and this one waits until that is known. Both change what comes on the next days, too, and “Undo” in the message takes a press back. “Next training” goes on to the next one. What you leave before you have finished anything in it comes once more after all others. “Skip the check-up” leaves out only the check-up. “Not today” leaves out the whole training until tomorrow. In a break of sheet music, “Once more” begins the exercise anew.",
+                "Something else": "“Skip” leaves the exercise or the question that is open. “Too easy” takes all of its level as known, and a harder one comes; “Too hard” goes back to the level before, and this one waits until that is known. The tempo stays. Both change what comes on the next days, too, and “Undo” in the message takes a press back. “Next training” goes on to the next one. What you leave before you have finished anything in it comes once more after all others. “Skip the check-up” leaves out only the check-up. “Not today” leaves out the whole training until tomorrow. In a break of sheet music, “Once more” begins the exercise anew.",
                 "What is off": "With the gear on this page you turn trainings off."])
         case .keys:
             return Guide("Sight reading", "New music, played straight away and in time.", [

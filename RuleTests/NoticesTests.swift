@@ -50,6 +50,17 @@ import Testing
         #expect((notices.open != nil) == waits)
     }
 
+    /// What a press did is told for at least five seconds, also where the other words are gone sooner or wait for an answer.
+    @Test(arguments: [(3, false, 5.0), (8, false, 8), (3, true, 5)]) func whatWasDoneStandsForItsSeconds(_ seconds: Int, _ waits: Bool, _ stays: Double) async {
+        let notices = Notices()
+        (notices.settings.noticeHolds, notices.settings.noticeSeconds) = (waits, seconds)
+        notices.tell(.init(id: "level", text: "It waits", button: "Undo"))
+        await go(stays - 0.1)
+        #expect(notices.open != nil)
+        await go(0.2)
+        #expect(notices.open == nil)
+    }
+
     /// One that was taken away by a key does not take the next one with it.
     @Test func theNextWordHasItsOwnSeconds() async {
         let notices = Notices()

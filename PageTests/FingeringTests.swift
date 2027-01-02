@@ -63,6 +63,7 @@ import Testing
         // A tap on a note takes its finger back, one of the drawn keys says another one.
         let page = try #require(app.one("Passage")).frame
         for place in stride(from: 0.3, to: 0.9, by: 0.04) where isDone(app) { try await app.touch(CGPoint(x: page.minX + place * page.width, y: page.midY)) }
+        if isDone(app) { Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "no note was hit in \(page).png") }
         #expect(!isDone(app), "no note was hit")
         try await app.tap("Finger 3 on E")
         #expect(isDone(app), "the finger is not taken")
@@ -122,6 +123,7 @@ import Testing
             try await app.touch(hit)
             if isMoved() { break search }
         } }
+        if !isMoved() { Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "no note goes over in \(page).png") }
         #expect(isMoved(), "no note goes to the other hand")
         app.isClear()
         try await app.touch(hit)

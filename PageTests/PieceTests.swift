@@ -163,14 +163,17 @@ import Testing
             init(_ draw: @escaping () -> UIImage?) { self.draw = draw }
             @objc func tick() { if drawn.count < 12, let own = draw() { drawn.append(own) } }
         }
-        let watch = Watch { app.drawn.views(UIScrollView.self).isEmpty ? nil : UIGraphicsImageRenderer(size: window.bounds.size).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: false) } }
+        // While it plays a finger scrolls, too: by another one, which draws nothing and goes with the break.
+        let finger = app.drawn.views(UIScrollView.self).first
+        func lines() -> UIScrollView? { app.drawn.views(UIScrollView.self).first { $0 !== finger } }
+        let watch = Watch { lines() == nil ? nil : UIGraphicsImageRenderer(size: window.bounds.size).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: false) } }
         let ticks = CADisplayLink(target: watch, selector: #selector(Watch.tick))
         ticks.add(to: .main, forMode: .common)
         // What the screen may show, whether a picture falls on it or not: where the lines stand each time the app has drawn them, from the moment they are seen.
         var stood: [(line: Int, at: CGFloat)] = []
         let turns = CFRunLoopObserverCreateWithHandler(nil, CFRunLoopActivity.beforeWaiting.rawValue, true, .max) { _, _ in
             MainActor.assumeIsolated {
-                guard stood.count < 30, let lines = app.drawn.views(UIScrollView.self).first, sequence(first: lines.layer, next: \.superlayer).allSatisfy({ $0.opacity > 0.01 && !$0.isHidden }) else { return }
+                guard stood.count < 30, let lines = lines(), sequence(first: lines.layer, next: \.superlayer).allSatisfy({ $0.opacity > 0.01 && !$0.isHidden }) else { return }
                 stood.append(top())
             }
         }
@@ -188,7 +191,7 @@ import Testing
         #expect(now.line == played.line && abs(now.at - played.at) < 1, "line \(played.line) stood at \(played.at), in the break line \(now.line) at \(now.at)")
         #expect(stood.allSatisfy { $0.line == played.line && abs($0.at - played.at) < 1 }, "other lines were seen first: \(stood)")
         // A picture of the screen may fall between any two of them, which on a full Mac it did in two of 17 breaks.
-        let place = try #require(app.drawn.views(UIScrollView.self).first).contentOffset.y, places = Places.seen ?? []
+        let place = try #require(lines()).contentOffset.y, places = Places.seen ?? []
         #expect(places.isEmpty == (line == 1) && places.allSatisfy { $0 == place }, "seen at \(places) before \(place)")
         let last = strips(app.drawn.picture), all = watch.drawn.map(strips)
         print("BREAK line \(line) of \(bars): line \(played.line) at \(played.at), then line \(now.line) at \(now.at), seen \(stood.map { "\($0.line) at \(Int($0.at))" }); \(all.map { zip($0, last).map { abs($0 - $1) }.max()! }) of \(last.max()!)")

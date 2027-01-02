@@ -271,7 +271,7 @@ struct OthersStage: View {
             if verdict.isOpen, lines.count > fit {
                 ScrollView { VStack(spacing: 0) { ForEach(lines.indices, id: \.self) { row($0) } } }.defaultScrollAnchor(.bottom)
             } else {
-                Lines(top: top, end: lines.count, seconds: settings.scroll) { row($0) }
+                Lines(top: top, end: lines.count, now: now, count: lines.count, seconds: settings.scroll, high: { _ in tall }) { row($0) }
             }
         }
         .frame(width: size.width, height: size.height, alignment: .top)
