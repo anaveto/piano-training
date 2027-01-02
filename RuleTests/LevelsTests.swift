@@ -212,8 +212,8 @@ import Testing
         var row = [item(own, .first)]
         for _ in 0..<2 { row.append(try #require(own.say(.easy, of: row.last!).next)) }
         let back = try #require(own.say(.hard, of: row[2]).next)
-        // The next one in the own kind may be one level farther than that of another kind.
-        #expect(level(own, back) < level(own, row[2]) && level(own, back) >= level(own, row[1]) - 1, "\(row), then \(back)")
+        // Never below what was too easy just now, whatever kind has the step between.
+        #expect(level(own, back) < level(own, row[2]) && level(own, back) >= level(own, row[1]), "\(row), then \(back)")
         #expect(own.next() == back)
         let again = try #require(own.say(.easy, of: back).next)
         #expect(own.thing(again) == own.thing(row[2]), "\(row), \(back), then \(again)")
@@ -261,15 +261,15 @@ import Testing
         (.harmony, ["I*2:close", "I*2-IV*2:close", "I-V-vi-IV:close"]), (.harmony, ["I*2:position", "I-V-vi-IV:close", "iii7-VI7-ii7-V7:close"]),
         (.solo, ["I*2:tones", "I-V-vi-IV:tones", "iii7-VI7-ii7-V7:tones"]),
         (.rhythm, ["quarters:1", "eighths:1", "offbeats:1", "syncopes:1", "syncopes16:1"]), (.rhythm, ["dotted:1", "triplets:1", "duplets:1"]),
-        (.theory, ["scale:major", "scale:dorian", "scale:altered"]), (.theory, ["scale:major", "scale:sixthDiminished"]), (.transposing, ["five:1", "five:2"]), (.leads, ["roots", "left"]), (.fingers, ["five:1", "turn:1"]), (.others, ["strict:1", "goesOn:1"]), (.mistakes, ["which", "place", "what"])]
+        (.theory, ["scale:major", "scale:dorian", "scale:altered"]), (.theory, ["scale:major", "scale:sixthDiminished"]), (.transposing, ["five:1", "line:5", "chords:9"]), (.leads, ["roots", "shell", "rootless"]), (.fingers, ["five:1", "turn:1"]), (.others, ["strict:1", "strict:2", "strict:3"]), (.mistakes, ["which", "place", "what"])]
     @Test(arguments: order) func fromEasyToHard(_ subject: Subject, _ things: [String]) {
         let own = course(subject), row = things.map { own.levelOf[$0] ?? unknown($0) }
         #expect(zip(row, row.dropFirst()).allSatisfy { $0 <= $1 } && row.first! < row.last!, "\(zip(things, row).map { "\($0) \($1)" })")
     }
 
     /// In the message a name stands in quotation marks, and a song, which has its own, not in two.
-    @Test func quotationMarksOnce() {
-        let own = course(.solo), all = own.ladder.map { own.words(Said(level: .easy, item: own.things[$0]![0])) }
+    @Test(arguments: [Subject.byEar, .shift]) func quotationMarksOnce(_ subject: Subject) {
+        let own = course(subject), all = own.ladder.map { own.words(Said(level: .easy, item: own.things[$0]![0])) }
         #expect(!all.isEmpty && all.allSatisfy { $0.contains("“") && !$0.contains("““") && !$0.contains("””") }, "\(all.first { $0.contains("““") || $0.contains("””") } ?? "")")
         #expect(own.ladder.contains { own.title(own.things[$0]![0]).contains("“") })
     }
@@ -372,14 +372,15 @@ import Testing
 
     // MARK: Technique
 
-    /// An exercise that is too easy is so in every key, with all of its level and below: a harder one comes in the same key. Too hard: one of the level before, and it comes back once that is known. No tempo changes.
+    /// An exercise that is too easy is so in every key, with all of its level and below: a harder one comes in the same key, or one in the other mode with the same signature. Too hard: one of the level before, and it comes back once that is known. No tempo changes.
     @Test func technique() throws {
         let own = course(.technique), part = "Scales", all = own.exercises(in: part), key = all[2].keys[0], speeds = "\(Speeds.shared.last) \(Speeds.shared.best)"
         own.focus(on: part)
         let up = own.say(.easy, of: all[2], key), named = try #require(up.next), gone = all.filter { own.level(ofGroup: $0.group) <= own.level(ofGroup: all[2].group) }
         #expect(gone.count > 1 && gone.allSatisfy { own.isPast($0) && !own.isOpen($0) })
         guard case .climb(let first, let climb) = own.nextTurn(own.settings.push) else { Issue.record("no exercise comes"); return }
-        #expect("\(first.id):\(climb.key)" == named && climb.key == key && own.level(ofGroup: first.group) > own.level(ofGroup: all[2].group))
+        #expect("\(first.id):\(climb.key)" == named && [key, MusicKey(rawValue: key).relative.rawValue].contains(climb.key), "\(named), then \(first.id):\(climb.key)")
+        #expect(own.level(ofGroup: first.group) > own.level(ofGroup: all[2].group))
         let down = own.say(.hard, of: first, climb.key), back = try #require(down.next)
         #expect(own.level(ofGroup: back.split(separator: ":").dropLast().joined(separator: ":")) < own.level(ofGroup: first.group))
         #expect(own.isHeld(first, climb.key))
@@ -664,6 +665,8 @@ import Testing
         #expect(practice.isOver())
         practice.finish(share: nil)
         #expect(practice.block?.subject == pair.to)
+        // What was too hard goes on one level below, not in whichever area waited longest.
+        if pair.level == .hard { #expect(other.ladder.filter { other.part(of: other.things[$0]![0]) == practice.block?.part }.map { other.levelOf[$0]! }.min() == levels.min()! - 1, "\(practice.block?.part ?? "no area")") }
         practice.begin()
         Notices.shared.accept()
         #expect(practice.block?.subject == pair.from && own.wanted == item)
