@@ -31,6 +31,7 @@ final class EarTrainer: Asking {
             guard let self else { return true }
             guard Quiz.kind($0) != nil else { return false }
             part = .short
+            short.isUnplayed = notes.isUnplayed
             short.ask($0, settings)
             return true
         }
@@ -38,6 +39,7 @@ final class EarTrainer: Asking {
             guard let self else { return true }
             guard Quiz.kind($0) == nil else { return false }
             part = .notes
+            notes.isUnplayed = short.isUnplayed
             notes.ask($0, settings)
             return true
         }
@@ -48,7 +50,8 @@ final class EarTrainer: Asking {
             next = Task { [weak self] in
                 guard let self else { return }
                 if !self.rows.isLeft {
-                    if self.hasNotes { try? await restAfterKeys(self.settings.nextAfter) { self.hands } } else { try? await pause(self.settings[quiz: self.course.subject].spacing) }
+                    // Its last key often goes up before its last beat is over: what it brought stands there as long all the same.
+                    if self.hasNotes { try? await restAfterKeys(self.settings.nextAfter, from: now) { self.hands } } else { try? await pause(self.settings[quiz: self.course.subject].spacing) }
                 }
                 guard !Task.isCancelled else { return }
                 self.next = nil

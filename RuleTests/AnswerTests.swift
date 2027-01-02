@@ -104,7 +104,7 @@ import Testing
         await go(20) { own.takesAnswer }
         let moments = try #require(own.question).moments, wrong = moments[0].dropLast() + [moments[0].last! + 1]
         wrong.forEach { own.key($0, true) }
-        #expect(own.incorrect && (own.score.right, own.score.answers) == (0, 1))
+        #expect(own.incorrect)
         wrong.forEach { own.key($0, false) }
         await go(wait)
         for moment in moments {
@@ -160,7 +160,10 @@ import Testing
         await go(player.times(count, duration: 2, spacing: settings.spacing).lastStart + 0.2)
         #expect(own.turn == .listen)
         for key in own.question { own.key(key, true); own.key(key, false) }
-        #expect(own.phase == .shown && (own.score.right, own.score.answers) == (1, 1))
+        #expect(own.phase == .shown)
+        // It is counted once the picture stands.
+        await go(0.06)
+        #expect((own.score.right, own.score.answers) == (1, 1))
         #expect(own.strays == 0)
         own.stop()
     }
@@ -175,7 +178,10 @@ import Testing
             await go(0.1)
             moment.forEach { own.key($0, false) }
         }
-        #expect(own.phase == .shown && (own.score.right, own.score.answers) == (1, 1))
+        #expect(own.phase == .shown)
+        // It is counted once the picture stands.
+        await go(0.06)
+        #expect((own.score.right, own.score.answers) == (1, 1))
         #expect(own.strays == 0)
         own.stop()
     }

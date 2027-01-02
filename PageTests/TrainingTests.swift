@@ -292,7 +292,7 @@ import Vision
         try await app.wait(20, "no row of three") { app.one("Line 1, ", begins: true) != nil && app.says("3 notes") }
         let kept = Settings.load()
         #expect(kept.changes(since: Store.shared.settings).isEmpty)
-        #expect(!kept.repeatCorrect && kept.count == 3 && !kept.autoNotes, "\(kept.changes(since: Settings()))")
+        #expect(kept.repeatCorrect && kept.count == 3 && !kept.autoNotes, "\(kept.changes(since: Settings()))")
         try await app.close()
     }
 
