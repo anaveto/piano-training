@@ -858,14 +858,15 @@ extension Sheet {
                     if last == 0 { continue }
                     let longest = own.parts.indices.max { own.parts[$0].length < own.parts[$1].length }
                     mark.attributes["open"] = mark.attributes["bracket"] ?? "yes"
+                    end.attributes["bracket"] = "no"
                     let isOpen = mark.attributes["open"] == "yes", shows = mark.attributes["show-number"] ?? "actual"
                     let actual = mark.text("tuplet-actual/tuplet-number") ?? own.parts[0].first.text("time-modification/actual-notes"), normal = mark.text("tuplet-normal/tuplet-number") ?? own.parts[0].first.text("time-modification/normal-notes")
                     for (place, part) in own.parts.enumerated().reversed() {
-                        let start = place > 0 ? mark.copy() : mark, stop = place < last ? end.copy() : end
+                        let start = place > 0 ? mark.copy() : mark
                         if place > 0 { add(start, to: part.first) }
-                        if place < last { add(stop, to: part.last) }
+                        if place < last { add(end.copy(), to: part.last) }
                         start.attributes["over"] = "\((place < last ? 1 : 0) + (place > 0 ? 2 : 0))"
-                        (start.attributes["bracket"], stop.attributes["bracket"]) = ("no", "no")
+                        start.attributes["bracket"] = "no"
                         if isOpen || place != longest { start.attributes["show-number"] = "none" }
                     }
                     if isOpen {

@@ -333,6 +333,27 @@ import Testing
         #expect(page == old)
     }
 
+    /// A clef stands before the note that is chosen, before the first one of a bar at its bar line, also where a rest shorter than a sixty-fourth is before it. It holds up to the next clef, and there the old one comes back.
+    @Test(arguments: [("G4:4 A4:4 B4:4 C5:4", 1, 0), ("G4:4 A4:4 B4:4 C5:4", 2, 480), ("G4:4 A4:4 B4:4 C5:4", 4, 1440), ("r:128 G4:8. A4:2 B4:4", 2, 0), ("r:64 G4:8. A4:2 B4:4", 2, 30)]) mutating func aClefStandsBeforeItsNote(_ bar: String, _ number: Int, _ tick: Int) throws {
+        page = sheet([(0, "C5:1 | \(bar) | C5:1 | C5:1"), (1, "C3:1 | C3:1 | C3:1 | C3:1")])
+        page.bars[3].clefs = [Sheet.Clef(staff: 0, sign: "F", line: 4)]
+        _ = try page.put("bass", on: at(2, number))
+        func clefs(_ staff: Int) -> [[String]] { page.bars.dropFirst().map { $0.clefs.filter { $0.staff == staff }.map { "\($0.sign) \($0.tick)" } } }
+        #expect(clefs(0) == [["F \(tick)"], [], []] && clefs(1) == [[], [], []], "the bass clef of bar 4 says nothing new")
+        _ = try page.put("treble", on: at(4, 1))
+        #expect(clefs(0) == [["F \(tick)"], [], ["G 0"]])
+    }
+
+    /// A sign that the chosen note cannot have is refused, and the words say what it needs.
+    @Test(arguments: [("arpeggiate", "A rolled chord needs two notes or more: choose all of its notes."), ("non-arpeggiate", "Choose a chord."), ("glissando", "A glissando needs a note after it that is more than one step away."),
+                      ("tremolo-to-3", "This tremolo needs two neighbours of the same length, shorter than a whole note, in one bar."), ("above sharp", "This sign belongs to a trill, a mordent or a turn: put that in first.")])
+    mutating func aSignThatDoesNotFitIsRefused(_ id: String, _ words: String) throws {
+        page = sheet([(0, "C5:4 D5:2 E5:4 | C5+E5:1"), (1, "C3:1 | C3:1")])
+        var own = page
+        let said = #expect(throws: Pick.Refusal.self) { _ = try own.put(id, on: Pick([Spot(bar: 0, voice: 0, event: 0, pitch: 0)])) }
+        #expect(said?.text == words && own == page)
+    }
+
     // MARK: Words
 
     /// Words stand there as they were typed; by what they say they are a tempo or an ending. An empty text takes them away.
@@ -420,6 +441,40 @@ import Testing
         #expect(page.bars.map { $0.voices.map { $0.events.map(\.length) } } == old.bars.map { $0.voices.map { $0.events.map(\.length) } })
     }
 
+    /// Five quarters in the time of four over bars of one quarter or two, in a file of another program: its notes are written over the bar lines with ties, and the group has one beginning, which says what it counts, and one end.
+    private func fives(_ isShort: Bool) throws -> Sheet {
+        let own = isShort ? MadeSheets.sheet([(0, "C5:4*5in4 D5:16*5in4/~ | D5:8.*5in4 E5:8*5in4/~ | E5:8*5in4 F5:8.*5in4/~ | F5:16*5in4 G5:4*5in4"), (1, "C3:4 | C3:4 | C3:4 | C3:4")], time: (1, 4))
+            : MadeSheets.sheet([(0, "C5:4*5in4 D5:4*5in4 E5:8*5in4/~ | E5:8*5in4 F5:4*5in4 G5:4*5in4"), (1, "C3:2 | C3:2")], time: (2, 4))
+        let root = try #require(Node.read(own.file()))
+        for name in ["identification", "work"] { root.children.removeAll { $0.name == name } }
+        let notes = root.every("note").filter { $0.first("time-modification") != nil }
+        for note in notes { note.first("notations")?.children.removeAll { $0.name == "tuplet" } }
+        for (note, type) in [(notes[0], "start"), (notes[notes.count - 1], "stop")] {
+            let mark = Node("tuplet", ["type": type, "number": "1"], type == "stop" ? [] : [("tuplet-actual", 5), ("tuplet-normal", 4)].map { Node($0.0, [:], [Node("tuplet-number", text: "\($0.1)"), Node("tuplet-type", text: "quarter")]) })
+            if let all = note.first("notations") { all.children.append(mark) } else { note.children.append(Node("notations", [:], [mark])) }
+        }
+        return try Sheet(root)
+    }
+    /// It is one group in the editor, from whichever of its notes: of five, with a bracket, and it goes as a whole.
+    @Test(arguments: [(false, 1), (false, 2), (true, 1), (true, 2), (true, 3), (true, 4)]) mutating func aGroupOverSeveralBarLinesIsOne(_ isShort: Bool, _ bar: Int) throws {
+        page = try fives(isShort)
+        func plain() -> [Bool] { page.bars.map { $0.voices[0].events.allSatisfy { !$0.length.isTuplet } } }
+        #expect(page.bars.count == (isShort ? 4 : 2) && page.bars.indices.allSatisfy { page.looseTuplets($0).isEmpty && page.excess($0) == 0 })
+        #expect(page.group(of: at(bar, 1)).map { [$0.actual, $0.normal] } == [5, 4] && page.hasBracket(at(bar, 1)) == true)
+        #expect(plain().allSatisfy { !$0 })
+        try page.ungroup(at(bar, 1))
+        #expect(plain().allSatisfy { $0 }, "\(plain())")
+    }
+
+    /// One note of a group is chosen: all of it becomes plain, and another group beside it stays. A note that was read as one of a triplet whose others are missing becomes plain, too. Where none is of a group there is nothing to take away.
+    @Test(arguments: [("C5:8t D5:8t E5:8t F5:8t G5:8t A5:8t C5:2", 2, [1, 1, 1, 3, 3, 3, 1]), ("C5:8t D5:8t E5:8t F5:8t G5:8t A5:8t C5:2", 4, [3, 3, 3, 1, 1, 1, 1]), ("C5:8t D5:4 E5:4 F5:4", 1, [1, 1, 1, 1]), ("C5:8t D5:4 E5:4 F5:4", 2, nil)] as [(String, Int, [Int]?)])
+    mutating func aGroupIsTakenAway(_ bar: String, _ number: Int, _ groups: [Int]?) throws {
+        page = sheet([(0, "\(bar) | C5:1"), (1, "C3:1 | C3:1")])
+        var own = page
+        do { try own.ungroup(at(1, number)) } catch let refusal as Pick.Refusal { #expect(groups == nil && refusal.text == "No group stands here." && own == page); return }
+        #expect(own.bars[0].voices[0].events.map(\.length.actual) == groups)
+    }
+
     /// Before its notes are a group a bar holds more than fits: its last note is still the one before the next bar, for all that the editor does.
     @Test mutating func aBarWithTooManyNotes() throws {
         page = sheet([(0, "C5:2 C5:4 D5:4 E5:8 | E5:8 F5:4 G5:4 A5:4. | C5:1"), (1, "C3:1 | C3:1 | C3:1")])
@@ -480,6 +535,24 @@ import Testing
             try page.setBracket(isOn, on: at(1, 2))
             #expect(try page.hasBracket(at(1, 1)) == isOn && Sheet(file: page.file()).hasBracket(at(1, 1)) == isOn)
         }
+    }
+
+    // MARK: Steps
+
+    /// What a step goes to from each place, as bar and number: from note to note to the small ones, too, from beat to beat and from bar to bar past them.
+    @Test(arguments: [(Step.Size.note, true, [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [2, 1], [2, 2]]), (.note, false, [[2, 2], [2, 1], [1, 8], [1, 7], [1, 6], [1, 5], [1, 4], [1, 3], [1, 2], [1, 1]]),
+                      (.beat, true, [[1, 2], [1, 4], [1, 5], [1, 8], [2, 2]]), (.beat, false, [[2, 2], [1, 8], [1, 5], [1, 4], [1, 2]]), (.bar, true, [[1, 2], [2, 2]]), (.bar, false, [[2, 2], [1, 2]])])
+    mutating func stepsPastSmallNotes(_ size: Step.Size, _ isOn: Bool, _ way: [[Int]]) {
+        page = sheet([(0, "G5:8g C5:4 A5:8g D5:4 E5:8 B5:8g F5:8 G5:4 | A5:8g C5:1"), (1, "C3:1 | C3:1")])
+        let rows = PageRows(bars: [0..<2]) { Double($1) }
+        var choice = at(way[0][0], way[0][1]), gone = [way[0]]
+        for _ in way {
+            let next = page.stepped(choice, Step(size: size, isUpright: false, isOn: isOn), rows: rows, tick: nil)
+            if next.text != nil { #expect(next.text == (isOn ? "Nothing comes after it." : "Nothing comes before it.")); break }
+            choice = next.choice
+            gone += page.chosen(choice).map { [$0.spot.bar + 1, $0.spot.event + 1] }
+        }
+        #expect(gone == way)
     }
 
     // MARK: Pages put together
