@@ -155,6 +155,16 @@ def groups(names, seconds, count):
     return [own for _, own in out if own]
 
 
+def measured():
+    """Where the seconds of each suite stand: once for all trees of a clone, as a new tree that knows none puts the longest suites into one group (30 minutes in place of 7, 2 January 2027). A build in a folder of its own, UNIT, may be another kind of build: its seconds stay with its tree."""
+    git = not os.environ.get("UNIT") and subprocess.run(["git", "-C", TREE, "rev-parse", "--path-format=absolute", "--git-common-dir"], capture_output=True, text=True)
+    return (git.stdout.strip() if git and not git.returncode else TREE + "/build") + "/rules.seconds"
+
+
+def known(path):
+    return {l.split()[0]: float(l.split()[1]) for l in open(path)} if os.path.exists(path) else {}
+
+
 def plain(said):
     return re.sub(r"\x1b\[\d*m", "", said).replace("\u200b", "")
 
@@ -211,8 +221,7 @@ def main():
     # A copy is run: the next build does not wait for it, and does not change it under its feet.
     place = tempfile.mkdtemp(prefix="unit-"); atexit.register(shutil.rmtree, place, True)
     subprocess.run(["cp", "-cR", bundle, place], check=True)
-    kept = TREE + "/build/rules.seconds"; os.makedirs(os.path.dirname(kept), exist_ok=True)
-    seconds = {l.split()[0]: float(l.split()[1]) for l in open(kept)} if os.path.exists(kept) else {}
+    kept = measured(); os.makedirs(os.path.dirname(kept), exist_ok=True); seconds, new = known(kept), {}
     hang, runs, over = float(os.environ.get("HANG", "300")), [], []
 
     def stopped(*_):
@@ -246,8 +255,9 @@ def main():
             told, good, wrong, took, _ = read(said)
             for lines in told[:60]: print(*lines, sep="\n")
             for test, line in ends: print(line); failed |= {test} - {None}
-            passed += good; failed |= wrong; seconds.update(took); bad |= code != 0 or bool(ends)
-    open(kept + ".new", "w").writelines(f"{n} {t}\n" for n, t in sorted(seconds.items())); os.replace(kept + ".new", kept)
+            passed += good; failed |= wrong; new.update((n, t) for n, t in took.items() if n in wanted); bad |= code != 0 or bool(ends)
+    # Of some tests of a suite the time says nothing of all; and another run may have written since.
+    open(f"{kept}.{os.getpid()}", "w").writelines(f"{n} {t}\n" for n, t in sorted({**known(kept), **new}.items())); os.replace(f"{kept}.{os.getpid()}", kept)
     print(f"{passed} passed, {len(failed)} failed; built in {built - began:.0f} s, run in {time.time() - built:.0f} s")
     if not passed + len(failed): print("NO TEST WAS RUN"); bad = True
     return 1 if bad or failed else 0
