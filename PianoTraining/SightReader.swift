@@ -82,8 +82,6 @@ final class SightReader {
     /// The chosen rhythms that are still to come in real pieces.
     @ObservationIgnored private var things: [String] = []
     @ObservationIgnored private var heard: Passage?
-    /// Of Scales and exercises: the pattern for which a real piece came, by the number of the passage.
-    @ObservationIgnored private var pieced: [Int: String] = [:]
     /// The extract that Rhythm took last.
     @ObservationIgnored private var lastPiece: String?
     @ObservationIgnored private var beaten: [Int: (exercise: RhythmExercise, variation: String?, isPushed: Bool)] = [:]
@@ -580,7 +578,10 @@ final class SightReader {
             guard !settings.autoKeys else { return isThere && isKnown && (settings.firstSteps || !FirstSteps.isOne(passage.id)) }
             let level = passage.level.map { $0 > Double(settings.levelLow) / 10 - 0.05 && $0 < Double(max(settings.levelLow, settings.levelHigh)) / 10 + 0.05 } ?? (passage.grade == grade)
             return hasKey && isThere && level
-        case .technique: return settings.autoTechnique ? isKnown : settings.technique.list.contains { "\($0.drill.group):\($0.key.rawValue)" == played[number]?.item }
+        case .technique:
+            guard !settings.autoTechnique else { return isKnown }
+            if let figure = facts[number]?.figure { return settings.technique.groups.contains(figure) }
+            return settings.technique.list.contains { "\($0.drill.group):\($0.key.rawValue)" == played[number]?.item }
         case .rhythm:
             guard let exercise = beaten[number]?.exercise else { return true }
             guard exercise.on == .tap || settings.rhythm.keys.isEmpty || settings.rhythm.keys.contains(key) else { return false }
@@ -730,7 +731,11 @@ final class SightReader {
             judged = self.judged(settings, isPedalled: own.isPedalled)
             judged.judgeRests = false
         case .technique:
-            if let own = played[number]?.drill { judged = fitted(judged, own) }
+            guard let own = played[number]?.drill else {
+                judged = whole(judged)
+                break
+            }
+            judged = fitted(judged, own)
             strict = judged.strict
         case .spare: (judged.options.hands, judged.options.sings) = (passage.hand ?? 2, passage.spare?.step.sings == true && settings.options.sings && !passage.isFree)
         case .passages: strict = part?.isFree == true || !settings.playing.isStrict && (part == nil || !passage.isPushed) ? nil : shaped
@@ -845,7 +850,7 @@ final class SightReader {
         let passage = passages[playing]
         var facts = facts[playing] ?? .init()
         (facts.isCheckUp, facts.isPractice) = (isAutomatic && course.isPlacing, passage.isPractice)
-        (facts.waits, facts.pushes, facts.isPiece) = (isFree || passage.isFree, isAutomatic || !runs.isEmpty, part != nil || pieced[playing] != nil)
+        (facts.waits, facts.pushes, facts.isPiece) = (isFree || passage.isFree, isAutomatic || !runs.isEmpty, part != nil || facts.figure != nil)
         (facts.hasKeys, facts.loudness, facts.key) = (passage.tapping?.split == nil, passage.shade?.name, passage.target?.name)
         (facts.isSwung, facts.isEither) = (!isFree && passage.piece.swings.contains { $0.unit > 0 }, !isFree && passage.isEither)
         facts.isFirst = FirstSteps.isOne(passage.id)
@@ -1875,7 +1880,8 @@ final class SightReader {
             passage = next
         } else if course.subject == .technique {
             guard let next = exercise() else { return false }
-            passage = next
+            // A real piece is music to read; an exercise is worked up to its tempo.
+            (passage, isNew) = (next, facts[passages.count]?.figure != nil)
         } else if course.subject == .passages {
             guard let next = part == nil ? excerpt() : whole() else { return false }
             passage = next
@@ -2145,17 +2151,22 @@ final class SightReader {
         guard let figure = Figures.name(group), let row = Figures.row(group, course.pieceLevel(figure: figure), in: course.fast(group), not: lastPiece, on: settings.room), let drill = Drill(group) else { return nil }
         do {
             let library = Library.shared, piece = try library.piece(row.extract, in: row.key), tempo = settings.autoTechnique ? Figures.tempo(Syllabus.lines[group] == nil ? course.speed(group) : Double(course.reached(inKeys: group).speed), row) : settings.technique.tempo, free = isFree
-            var own = settings
-            (own.options.rhythmOnly, own.options.hands, own.options.transposes, own.options.sings) = (false, 2, false, false)
             let named = Figures.isOwn(group) ? "\(drill.name.capitalizedFirst) in a real piece" : "Like “\(drill.name)”, in a real piece"
             let caption = "\(named)\n\(library.title(row.extract)) · \(free ? "in free tempo" : "\(tempo) quarter notes a minute")"
-            let passage = try lying(Passage(piece, own, tempo: tempo, caption: caption, item: "\(group):\(row.key.rawValue)", extract: (row.id, library.work(row.extract).style, row.level)))
-            (lastPiece, pieced[passages.count]) = (row.id, group)
+            let passage = try lying(Passage(piece, whole(settings), tempo: tempo, caption: caption, item: "\(group):\(row.key.rawValue)", extract: (row.id, library.work(row.extract).style, row.level)))
+            (lastPiece, facts[passages.count]) = (row.id, .init(figure: group))
             return passage
         } catch {
             log.error("piece \(row.id, privacy: .public): \(error, privacy: .public)")
             return nil
         }
+    }
+
+    /// A real piece in Scales and exercises has both hands as they are written, whatever is set for the exercises.
+    private func whole(_ settings: Settings) -> Settings {
+        var own = settings
+        (own.options.rhythmOnly, own.options.hands, own.options.transposes, own.options.sings) = (false, 2, false, false)
+        return own
     }
 
     /// What cannot be drawn makes room for another one: it would be the same again.
@@ -3833,10 +3844,10 @@ final class SightReader {
             if isAutomatic, course.isPlacing { course.placed(drill: Drill.split(own.item)!.group, share(score)) } else if settings.autoTechnique { course.played(loudness: own.item, isRight: loud ?? 1 >= 0.9 && share(score) >= 0.9, seconds: passage.sounds(passage.piece.ticks) * passage.pace) }
             return
         }
-        if let group = pieced[answered - 1] {
-            report = ["\(AtSight.percent(share(score)))% right", flawed(passage, part), expression.text].compactMap { $0 }.joined(separator: " · ")
+        if let group = facts[answered - 1]?.figure {
+            report = ["\(AtSight.percent(share(score)))% right", climbed, flawed(passage, part), expression.text].compactMap { $0 }.joined(separator: " · ")
             log.notice("report \(self.report!, privacy: .public)")
-            course.played(piece: group, settings.autoTechnique ? passage.item : nil, share: share(score))
+            if isFirst { course.played(piece: group, settings.autoTechnique ? passage.item : nil, share: share(score)) }
             return
         }
         if isFree { return read(freely: passage, share(score)) }
@@ -4347,7 +4358,7 @@ final class SightReader {
         if course.subject == .transposing && passages[number].shift == 0 || isLeft(number) || passages[number].isAgain { return }
         let passage = passages[number], score = passage.score, step = course.subject == .transposing ? passage.item : nil
         let own: String? = pages[number]?.item ?? beaten[number]?.exercise.item ?? voiced[number].map { Harmony.group($0.item) } ?? led[number].map { Leads.group($0.item) }
-        let other: String? = own ?? played[number].map { "\($0.drill.material):\($0.drill.form.short)" } ?? pieced[number] ?? parts[number]?.name
+        let other: String? = own ?? played[number].map { "\($0.drill.material):\($0.drill.form.short)" } ?? facts[number]?.figure ?? parts[number]?.name
         let item = step ?? other ?? "\(passage.piece.key.rawValue)"
         if score.count > 0 { tallies[item] = tallies[item, default: Tally()] + Tally(points: score.points, count: score.count) }
     }
