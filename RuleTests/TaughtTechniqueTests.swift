@@ -128,6 +128,37 @@ import Testing
         }
     }
 
+    // MARK: Fingers that the app looks for itself
+
+    /// For notes that come one moment after the other, each `length` ticks long, 480 of them in two thirds of a second. `size`: of the hand. `isPlain`: by its rules alone, without the network.
+    private func found(_ moments: [[Int]], _ isLeft: Bool, _ length: Int = 480, size: Double = 1, isPlain: Bool = false) -> [[Int]] {
+        var notes: [(id: Int, key: Int, start: Int, end: Int, isLeft: Bool, voice: Int)] = []
+        let all = moments.enumerated().map { place, keys in keys.map { key in notes.append((notes.count, key, length * place, length * (place + 1), isLeft, 1)); return notes.count - 1 } }
+        let strikes = Fingers.strikes(notes, seconds: 1 / 720, bar: 4 * Piece.quarter), own = isPlain ? Fingers.solve(strikes, .init(size: size), nil) : Fingers.solve(strikes, .init(size: size))
+        return all.map { $0.map { own[$0] ?? 0 } }
+    }
+
+    /// C major up and down again, as Hanon's number 39 has it: the thumb goes under the third finger and the fourth in turns.
+    @Test(arguments: [(2, false, "12312341231234543213214321321"), (2, true, "54321321432132123123412312345"), (3, false, "1231234123123412312345432132143213214321321"), (3, true, "5432132143213214321321231234123123412312345")])
+    func aScaleOverOctaves(_ octaves: Int, _ isLeft: Bool, _ fingers: String) {
+        let up = (0...7 * octaves).map { [0, 2, 4, 5, 7, 9, 11][$0 % 7] + 12 * ($0 / 7) + (isLeft ? 36 : 60) }, all = up + up.reversed().dropFirst()
+        #expect(found(all.map { [$0] }, isLeft, 240).map { "\($0[0])" }.joined() == fingers)
+    }
+
+    /// A major chord with its octave, lowest note first: 1 2 3 5 in the right hand on every root, and 5 3 2 1 in the left where the third is a black key (vitapiano.com, the same pages), for small hands and large ones.
+    @Test(arguments: 0..<12, [0.85, 1, 1.2]) func aChordWithItsOctave(_ root: Int, _ size: Double) {
+        let chord = [0, 4, 7, 12].map { $0 + root }
+        #expect(found([chord.map { $0 + 60 }], false, size: size) == [[1, 2, 3, 5]])
+        if [2, 4, 6, 9, 11].contains(root) { #expect(found([chord.map { $0 + 48 }], true, size: size) == [[5, 3, 2, 1]]) }
+    }
+
+    /// Octaves one after the other, quickly and by half steps: the fourth finger on the black keys and the fifth on the white ones in either hand, as Hanon has it.
+    @Test(arguments: [false, true]) func octavesByHalfSteps(_ isLeft: Bool) {
+        // Up from C in the right hand, and as in a mirror down from E in the left.
+        let keys = (0...12).map { isLeft ? 40 - $0 : 72 + $0 }, outer = found(keys.map { isLeft ? [$0, $0 + 12] : [$0 - 12, $0] }, isLeft, 240, isPlain: true).map { isLeft ? $0[0] : $0[1] }
+        #expect(outer == keys.map { [1, 3, 6, 8, 10].contains($0 % 12) ? 4 : 5 })
+    }
+
     // MARK: Hands apart
 
     /// Open Music Theory, "Intervals": a third goes over three letters and has 3 or 4 half steps; a tenth is a third and an octave, and turned round it is a sixth.
