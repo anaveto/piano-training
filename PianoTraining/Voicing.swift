@@ -39,13 +39,13 @@ struct Positions {
         }
     }
     /// How many notes stay where they are, each in its own finger; what was a hand's upper note and is its lower one then has not stayed.
-    nonisolated static func kept(_ a: [Int], _ b: [Int]) -> Int { a.count == b.count ? zip(a, b).filter { $0 == $1 }.count : Set(a).intersection(b).count }
+    nonisolated static func kept(_ a: [Int], _ b: [Int]) -> Int { a.count == b.count ? zip(a, b).reduce(0) { $0 + ($1.0 == $1.1 ? 1 : 0) } : Set(a).intersection(b).count }
     /// 1: the hand goes up, -1: down.
     nonisolated static func direction(_ a: [Int], _ b: [Int]) -> Int { (b.reduce(0, +) * a.count - a.reduce(0, +) * b.count).signum() }
 
     /// Half steps that the fingers move in all.
     nonisolated static func movement(_ a: [Int], _ b: [Int]) -> Int {
-        if a.count == b.count { return zip(a, b).map { abs($0 - $1) }.reduce(0, +) }
+        if a.count == b.count { return zip(a, b).reduce(0) { $0 + abs($1.0 - $1.1) } }
         return b.map { new in a.map { abs($0 - new) }.min() ?? 0 }.reduce(0, +)
     }
 }
@@ -295,33 +295,53 @@ enum Voicing: String, Codable, CaseIterable {
     }
 
     private func voiced(_ chords: [Numeral], in key: MusicKey, start: Int, under: [Int]?, bars: [ClosedRange<Int>]?, mixed: Bool, ways: [Positions.Way?], keys: ClosedRange<Int>?) -> [[[Sheet.Pitch]]]? {
+        let near = near, ranges = ranges
+        /// A hand on one of its places.
+        struct Lying { let pitches: [Sheet.Pitch], keys: [Int] }
+        struct Place: Hashable { let number: Int, form: Int, staff: Int, follows: Bool, beyond: Int }
+        // Each chord is tried after every one that may come before it, and lies on the same places each time.
+        var known: [Place: [Lying]] = [:], parted: [Int: [[String]]] = [:]
+        /// The forms of a chord, each as its hands, the left one first.
+        func parts(_ number: Int) -> [[String]] {
+            if let own = parted[number] { return own }
+            let chord = chords[number], own = forms(chord.type, mixed: mixed, toMinor: chord.goesToMinor).map { form in (chord.bass.map { "\($0)" + form.dropFirst() } ?? form).split(separator: "|").map(String.init) }
+            parted[number] = own
+            return own
+        }
+        func lying(_ hand: String, _ place: Place) -> [Lying] {
+            if let own = known[place] { return own }
+            let own = places(hand, chords[place.number], key, staff: place.staff, under: place.staff == 1 ? under?[place.number] : nil, follows: place.follows, beyond: place.beyond, on: keys).map { Lying(pitches: $0, keys: $0.map(\.key)) }
+            known[place] = own
+            return own
+        }
         /// The places that a chord can take after those before it, the best one first. `meets`: a hand goes where the other one has been in the same bar.
         func options(_ number: Int, after out: [[[Sheet.Pitch]]], free: Bool = false, reach: Int = 0, beyond: Int = 0) -> [(cost: Double, hands: [[Sheet.Pitch]], meets: Bool)] {
-            let chord = chords[number], forms = forms(chord.type, mixed: mixed, toMinor: chord.goesToMinor).map { form in chord.bass.map { "\($0)" + form.dropFirst() } ?? form }
+            let forms = parts(number), last = out.last?.map { $0.map(\.key) }, from = last.map { last in near.flatMap { last[$0] }.sorted() }
             let same = bars.map { bars in out.indices.filter { bars[$0].overlaps(bars[number]) }.map { out[$0] } } ?? []
             let floor = same.compactMap { $0[1].last?.key }.max() ?? 0, ceiling = same.compactMap { $0[0].first?.key }.min() ?? 127
             var all: [(cost: Double, hands: [[Sheet.Pitch]], meets: Bool)] = []
             for (index, form) in forms.enumerated() where free || !out.isEmpty || index == start % forms.count {
-                let parts = form.split(separator: "|").map(String.init), left = places(parts[0], chord, key, staff: 1, under: under?[number], follows: !out.isEmpty, beyond: beyond, on: keys), right = parts.count > 1 ? places(parts[1], chord, key, staff: 0, follows: !out.isEmpty, beyond: beyond, on: keys) : [[]]
+                func places(_ staff: Int) -> [Lying] { lying(form[1 - staff], Place(number: number, form: index, staff: staff, follows: !out.isEmpty, beyond: beyond)) }
+                let left = places(1), right = form.count > 1 ? places(0) : [Lying(pitches: [], keys: [])]
                 for low in left {
-                    for high in right where high.isEmpty || low.last!.key < high[0].key && isTogether(low.map(\.key), high.map(\.key), reach) {
-                        let hands = [high, low]
+                    for high in right where high.keys.isEmpty || low.keys.last! < high.keys[0] && isTogether(low.keys, high.keys, reach) {
+                        let hands = [high.keys, low.keys]
                         var cost = (0...1).reduce(0.0) { sum, staff in
                             let own = hands[staff]
                             guard !own.isEmpty else { return sum }
-                            let off = abs(Double(own.map(\.key).reduce(0, +)) / Double(own.count) - ranges[staff].middle)
-                            guard let before = out.last?[staff], !before.isEmpty else { return sum + off }
+                            let off = abs(Double(own.reduce(0, +)) / Double(own.count) - ranges[staff].middle)
+                            guard let before = last?[staff], !before.isEmpty else { return sum + off }
                             // The bass goes where it has to.
                             let isBass = staff == 1 && own.count == 1 && self != .drop2
-                            return sum + Double(Self.movement(before, own)) * (isBass ? 0.2 : 1) + (near.contains(staff) ? 0.002 * off : 0.25 * max(0, off - 3))
+                            return sum + Double(Positions.movement(before, own)) * (isBass ? 0.2 : 1) + (near.contains(staff) ? 0.002 * off : 0.25 * max(0, off - 3))
                         }
                         // As `Positions.right` has it: what decides between equally near ones is less than a half step in all, and the middle of the keys only between those that are both right.
-                        if let last = out.last, let way = ways[number], !near.isEmpty {
-                            let from = near.flatMap { last[$0].map(\.key) }.sorted(), to = near.flatMap { hands[$0].map(\.key) }.sorted(), isAlong = way.hand != 0 && Positions.direction(from, to) != way.hand
+                        if let from, let way = ways[number], !near.isEmpty {
+                            let to = near.flatMap { hands[$0] }.sorted(), isAlong = way.hand != 0 && Positions.direction(from, to) != way.hand
                             cost -= 0.2 * Double(Positions.kept(from, to))
                             if isAlong { cost += way.rule == .against ? 1000 : 0.15 }
                         }
-                        all.append((cost, hands, low.last!.key >= ceiling || high.first.map { $0.key <= floor } == true))
+                        all.append((cost, [high.pitches, low.pitches], low.keys.last! >= ceiling || high.keys.first.map { $0 <= floor } == true))
                     }
                 }
             }
@@ -445,6 +465,4 @@ enum Voicing: String, Codable, CaseIterable {
         }
     }
 
-    /// Semitones that the fingers move in all.
-    static func movement(_ a: [Sheet.Pitch], _ b: [Sheet.Pitch]) -> Int { Positions.movement(a.map(\.key), b.map(\.key)) }
 }

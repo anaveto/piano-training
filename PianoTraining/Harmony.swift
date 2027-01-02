@@ -387,7 +387,11 @@ struct Harmony: Codable, Equatable {
     /// The style in the place of the voicing.
     static func style(_ item: String) -> Style? { item.split(separator: ":").dropFirst().first.flatMap { Style.named[String($0)] } }
     static func key(_ item: String) -> MusicKey? { item.split(separator: ":").dropFirst(2).first.flatMap { Int($0) }.map(MusicKey.init) }
-    static func group(_ item: String) -> String { item.split(separator: ":").prefix(2).joined(separator: ":") }
+    /// Asked for every progression in every key at each step: so without taking the words apart.
+    static func group(_ item: String) -> String {
+        guard let first = item.utf8.firstIndex(of: 58), let second = item.utf8[item.utf8.index(after: first)...].firstIndex(of: 58) else { return item }
+        return String(item[..<second])
+    }
     /// Which chord of its round a progression has at a tick, twice its number, so that two of them are never neighbours. The way home at the end is one more.
     static func place(_ item: String, _ tick: Int, rounds: Int) -> Int? {
         guard let (progression, _) = split(item) else { return nil }

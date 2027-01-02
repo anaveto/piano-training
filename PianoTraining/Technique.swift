@@ -581,7 +581,14 @@ extension Drill {
             guard source.id == "chromatic" else { return own }
             return zip(own, line(key.sharps, base: base, upward: true, left: left)).map { high, low in zip(high, low).map { Self.interval(above: $1, 2, -1) ?? $0 } }
         }
+        var known: [SIMD2<Int>: [[[Tone]]]] = [:]
         func both(_ base: Int) -> [[[Tone]]] {
+            if let own = known[[base, lift]] { return own }
+            let own = lines(base)
+            known[[base, lift]] = own
+            return own
+        }
+        func lines(_ base: Int) -> [[[Tone]]] {
             let right = motion == .third && hands == 2 ? aThirdUp(base + lift) : line(key.sharps, base: base + (motion == .crossed ? 0 : lift), upward: true)
             let left = motion == .contrary && hands == 2 ? line(key.sharps, base: base - apart, upward: false, left: true)
                 : hands == 2 && !motion.isParallel ? held(in: key, base: base - 1, bars: bars(of: right.count))
