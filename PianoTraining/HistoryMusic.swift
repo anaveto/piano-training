@@ -113,12 +113,19 @@ struct HistoryThing {
         if heard.count > 1 { return heard.prefix(3).map(\.title).joined(separator: " or ") + (heard.count > 3 ? " or another tune" : "") }
         if let title = line(\.title) ?? line(\.piece), !title.isEmpty { return title }
         if subject == .keys, FirstSteps.isOne(entry.what) { return FirstSteps.style }
+        if inBook != nil { return "Sight-Reading & Harmony" }
         if subject == .notes, let item = line(\.chord) { return Quiz.name(item) ?? EarRow.name(item) }
         if entry.what.hasPrefix("row "), let count = Int(entry.what.dropFirst(4)) { return count == 1 ? "Single notes" : "\(count) notes in a row" }
         if let item = line(\.chord), let name = subject.name(item) { return name }
         // The record of earlier versions has only the number of a piece.
         if subject == .passages || Extract(inner ?? "") != nil { return "A piece that is no longer in the app" }
         return subject.name(entry.what) ?? subject.title
+    }
+    /// "2-36": an exercise of the book on reading at sight, its grade and its number.
+    private var inBook: (grade: Int, number: Int)? {
+        let parts = entry.what.split(separator: "-", omittingEmptySubsequences: false).map { Int($0) }
+        guard subject == .keys, parts.count == 2, let grade = parts[0], let number = parts[1] else { return nil }
+        return (grade, number)
     }
     private var place: String? { Extract(entry.what).flatMap { own in Self.works[own.work].map { "\($0.composer): \($0.title), \(own.bars)" } } }
 
@@ -139,6 +146,7 @@ struct HistoryThing {
             all = [own.composer, line(\.title).flatMap { $0.hasPrefix(above) ? String($0.dropFirst(above.count)) : nil } ?? ""]
         default: break
         }
+        if let (grade, number) = inBook { all = ["Bach", "grade \(grade), exercise \(number)"] }
         // How it was asked or played, where the name is that of the music.
         if origin != nil || heard.count > 1 {
             switch subject {
