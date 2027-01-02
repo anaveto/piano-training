@@ -68,7 +68,9 @@ import Testing
 
     /// In Automatic practice it comes between two areas, not between two questions, and the next area begins by itself.
     @Test func betweenTwoAreas() async throws {
-        let app = try await Visit(#"{"practiceBreak":1,"waitForPedal":false,"noticeSeconds":30,"practiceCard":4,"practiceWithout":["keys","rhythm","technique","harmony","leads","transposing","passages","solo"]}"#)
+        // Two trainings that ask question after question, each with "I don’t know".
+        let others = Subject.allCases.filter { ![.notes, .chords].contains($0) }.map { #""\#($0.rawValue)""# }.joined(separator: ",")
+        let app = try await Visit(#"{"practiceBreak":1,"waitForPedal":false,"noticeSeconds":30,"practiceCard":4,"practiceWithout":[\#(others)]}"#)
         try await app.tap("Automatic practice")
         try await app.tap("Begin now")
         // Before the first question "Skip" does nothing.

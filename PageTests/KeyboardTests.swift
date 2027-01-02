@@ -106,6 +106,7 @@ import Testing
         try await app.tap("Hide Piano-B")
         try await app.see("Show Piano-B")
         #expect(Drawn.midi.connected == nil && Drawn.midi.shown.isEmpty)
+        try await app.scroll(to: "Show SMK25Mini", .button)
         try await app.tap("Show SMK25Mini")
         try await app.gone("Show SMK25Mini")
         #expect(Drawn.midi.offered.map(\.name) == ["SMK25Mini"] && Drawn.midi.hidden.map(\.name) == ["Piano-B"])
@@ -186,7 +187,13 @@ import Testing
             try await app.tap("Pair")
             try await app.see("\(name), Connected", within: long)
         }
-        Store.shared.settings.practiceWithout = [Subject.notes.rawValue]
+        // Which training is the next one with the large keyboard: the small one leaves that one out.
+        try await app.tap("Piano-A, On")
+        try await app.see("Piano-A, Connected", within: long)
+        let first = try #require(Practice.needed(Courses.shared.all(Store.shared.settings))).subject
+        try await app.tap("SMK25Mini, On")
+        try await app.see("SMK25Mini, Connected", within: long)
+        Store.shared.settings.practiceWithout = [first.rawValue]
         try await app.tap("Piano-A, On")
         try await app.see("Piano-A, Connected", within: long)
         try #require(Store.shared.settings.practiceWithout == [])
@@ -194,11 +201,11 @@ import Testing
         try await app.see("Begin now")
         try await app.see("First")
         let named = Practice.needed(Courses.shared.all(Store.shared.settings))
-        try #require(named?.subject == .notes)
+        try #require(named?.subject == first)
         Drawn.step("remove A")
-        try await app.wait(long, "the small one does not come") { Store.shared.settings.practiceWithout == [Subject.notes.rawValue] }
+        try await app.wait(long, "the small one does not come") { Store.shared.settings.practiceWithout == [first.rawValue] }
         let next = try #require(Practice.needed(Courses.shared.all(Store.shared.settings)))
-        #expect(next.subject != .notes)
+        #expect(next.subject != first)
         try await app.see(next.title, within: 5)
         #expect(app.one(named!.title) == nil)
         picture(app, "another card")
