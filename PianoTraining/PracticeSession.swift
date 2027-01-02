@@ -13,7 +13,7 @@ extension WorkRun.Sign {
     @MainActor static func before(_ subject: Subject, _ settings: Settings) -> WorkRun.Sign { .start(sparesRight: subject.isPlayed, hearsAgain: subject == .byEar && settings.byEar.isFree) }
 }
 
-/// What comes next, and why. It goes by itself, and the training stands ready; the pedal starts it at once.
+/// What comes next, and why. It goes by itself, and the training stands ready; the pedal opens it at once.
 @MainActor struct PracticeCard {
     let practice: Practice, block: Practice.Block
     var hasKeyboard = true
@@ -28,7 +28,7 @@ extension WorkRun.Sign {
     /// How to start it at once; not where nothing waits for the pedal.
     var sign: WorkRun.Sign? { practice.asksPedal && hasKeyboard ? .before(block.subject, practice.settings) : nil }
 
-    func pedal() { if hasKeyboard, !isSet { practice.begin(started: true) } }
+    func pedal() { if hasKeyboard, !isSet { practice.begin() } }
 
     /// Between two areas is the place for a message, and for a break.
     func opened() {

@@ -28,7 +28,7 @@ Sheet music with a metronome, in every key: extracts of four bars from real piec
 - **Swing.** Music that is marked "swing" is judged as swung music. The page shows the mark.
 - **After each exercise** the app says what share was right and what cost most, such as wrong notes or notes let go too soon. It can also say how the dynamics, the melody above the rest and the pedal were. They are mistakes only where "Counts" is chosen.
 - **In a break** each exercise can be heard as it was played and as it is written. "Once more" plays it again from its beginning, and "Skip" goes on to another one; both are there in every training from sheet music and in Improvisation. What is played by ear is heard once more first. One that was over counts only the first time. One button makes an exercise in every key of the bars that went wrong.
-- **Free tempo.** There is no beat, and the music is harder. The passage stays until the player presses Done or the pedal: stops, wrong keys and new starts are free. The bars in which notes were left out come once more. If they are left out again, the bars become an exercise in Learn a piece.
+- **Free tempo.** There is no beat, and the music is harder. The passage stays until all of its notes were played in order and the player presses Done or the pedal: stops, wrong keys and new starts are free. The bars in which notes stayed black come once more. If they are left out again, the bars become an exercise in Learn a piece.
 - **Whole pieces.** In time and in free tempo, whole pieces can come in place of extracts, from the first bar to the last; of a sonata or a suite, one whole movement. All else is as with extracts: the level, the key, how it is judged, Too easy and Too hard.
     - "Longest whole piece": 3 minutes at first, from half a minute to 30 minutes. It counts at the full tempo of the piece, with the repeats that are played. At the tempo of reading it can take longer.
     - Repeats are played as "Repeats as printed" in Learn a piece says.
@@ -62,7 +62,8 @@ Real piano music that is too hard to read at sight, played in time with fewer no
 Eight bars of a tune with chord symbols, or a whole tune in any way of playing, in every key and in time. The tunes are not in this repository; see [music-files.md](music-files.md).
 
 - The player plays the tune with bass notes, chords, shells or rootless chords in the left hand; or with chords under the tune in the right hand; or accompanies the tune that the app plays.
-- Where a symbol names another bass note, the left hand has it at the bottom.
+- Where a symbol names another bass note, the left hand has it at the bottom. A bass note lies low and near the one before; see [Where a bass note lies](how-it-judges.md#where-a-bass-note-lies).
+- The line above the music says before the first note what is played, with the first symbol as the example: “only the bass note of each symbol, not the chord: G for G7”. The first note stands there. Where the app plays the tune, the level is that of the symbols alone, and a tune with one and the same chord from beginning to end does not come.
 - It begins with bass notes alone under a tune. Each step adds something, up to stride, a walking bass that is written out, and notes that fill the gaps of the tune.
 - When tune and chords go well, the left hand is free: only the tune and the symbols are there. To each symbol the player plays its bass note and its third or seventh, at any time before the next symbol and in any pattern. First come eight bars, then whole tunes over several pages, then the same tunes from memory, where more of the page is hidden each time.
 - Tunes whose chords occur most come first.

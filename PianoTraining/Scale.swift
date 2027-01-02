@@ -6,8 +6,8 @@ import Foundation
 enum Scale {
     /// Extracts, and the grades of the book.
     case reading
-    /// Tunes of lead sheets, with their symbols.
-    case lead
+    /// Tunes of lead sheets, with their symbols; and the symbols alone, where the app plays the tune: below the easiest tune they go on down to nothing.
+    case lead, accompanied
     /// The steps of melodies, of two voices and of tunes to harmonise. Above what exams ask by ear they are an estimate.
     case melody, voices, tune
     /// How many per cent of all chord symbols that are written are known, and the tunes that can be read with them: in four of five nine symbols of ten.
@@ -18,6 +18,7 @@ enum Scale {
         switch self {
         case .reading: [(0, 0), (1, 0.5), (1.75, 1), (2.35, 2), (3.15, 3), (4.1, 4), (5.1, 5), (5.75, 6), (6.2, 7), (6.8, 8), (7.65, 9), (8.65, 10), (9.3, 11), (10, 12)]
         case .lead: [(1, 0.9), (2, 1.3), (3, 1.7), (4, 2.5), (5, 3.1), (6, 3.4), (7, 3.8), (8, 4.2), (9, 4.8), (10, 5.7)]
+        case .accompanied: [(0, 0)] + Self.lead.curve
         case .melody: [(1, 0.5), (2, 1), (3, 1.5), (4, 2.2), (5, 2.8), (6, 3.4), (7, 4), (8, 4.7), (9, 5.4), (10, 6.3), (11, 7.6), (12, 9.5)]
         case .voices: [(1, 5.5), (2, 6.2), (3, 7), (4, 8), (5, 9), (6, 10)]
         case .tune: [(1, 4.5), (2, 6), (3, 7.3), (4, 8.7), (5, 10)]
@@ -31,7 +32,10 @@ enum Scale {
 
     func number(_ own: Double) -> String { level(own).formatted(.number.precision(.fractionLength(1))) }
     /// "level 3.5 to read", "about level 3.5 by ear".
-    func words(_ own: Double) -> String { [.reading, .lead, .symbols].contains(self) ? "level \(number(own)) to read" : "about level \(number(own)) by ear" }
+    func words(_ own: Double) -> String { [.reading, .lead, .accompanied, .symbols].contains(self) ? "level \(number(own)) to read" : "about level \(number(own)) by ear" }
+
+    /// The level is that of the page with both hands: where one of them is played alone this is said beside it.
+    static func ofBoth(_ words: String, _ hand: Int?) -> String { hand == nil ? words : "both hands: " + words }
 
     /// For a limit that is set in halves and kept in tenths of the own measure: at its ends nothing is left out.
     var halves: ClosedRange<Double> { 0...(2 * range.upperBound).rounded(.up) / 2 }

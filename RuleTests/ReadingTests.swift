@@ -484,7 +484,7 @@ import Testing
         #expect(first.first != first.dropFirst().first)
         hand.go(Clock.now + 400) { reader.passages.contains { $0.hand == 1 } }
         let alone = try #require(reader.passages.first { $0.hand == 1 })
-        #expect(alone.tempo < 60 && alone.caption?.contains("left hand alone") == true, "\(alone.caption ?? "")")
+        #expect(alone.tempo < 60 && alone.caption?.contains("left hand alone") == true && alone.caption?.contains("both hands: level 1.0 to read") == true, "\(alone.caption ?? "")")
         reader.stop()
         #expect(course.items(.learning).prefix(2).allSatisfy { course[$0].steps == 0 })
         settings.perKey = 2

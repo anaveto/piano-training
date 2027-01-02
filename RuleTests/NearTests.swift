@@ -23,6 +23,8 @@ import Testing
     private func isFar(_ text: String) -> Bool { text.contains("position nearest") }
 
     private func sitting(_ progression: String, _ voicing: Voicing, _ key: Int) -> Sitting {
+        // As on a day of its own: one that was clean after a mistake is put away until the next one.
+        Speeds.shared = Speeds(isKept: false)
         var settings = Settings()
         settings.options.dynamics = .no
         // With the beat: what is far in free tempo stands in ChordsFreeTests.swift.
