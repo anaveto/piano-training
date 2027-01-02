@@ -118,6 +118,7 @@ import Testing
             // A choice is tapped.
             let right = try #require(question.choices.firstIndex { $0.hasPrefix("It is held over") })
             own.choose(right == 0 ? 1 : 0)
+            await counted()
             #expect(own.incorrect && own.score.answers == 1)
             own.stop(); own.enter(); own.start(settings)
             await go(20) { own.takesAnswer }
@@ -126,6 +127,7 @@ import Testing
             own.choose(try #require(own.question?.choices.firstIndex { $0.hasPrefix("It is held over") }))
         } else { await own.answer(statistics) }
         await go(1) { own.phase == .shown }
+        await counted()
         #expect(own.phase == .shown && (own.score.right, own.score.answers) == (1, 1))
         #expect(try fits(own.question?.says, says), "\(own.question?.says ?? "nothing")")
         #expect(Quiz.kind(item)?.part == (item.hasPrefix("leads") ? .lead : .find))

@@ -177,12 +177,15 @@ import Testing
         return own
     }
 
-    @Test(arguments: [2, 4, 6, 8, 10], [1, 25, 32, 49]) func theBookGivesWhatLiesOnTheKeysOrSaysThatNothingDoes(_ grade: Int, _ keys: Int) throws {
+    /// The keyboard in use, or the five keys from C4 that were set for it by hand: nothing of the book lies on those.
+    @Test(arguments: [2, 4, 6, 8, 10], [5, 25, 32, 49]) func theBookGivesWhatLiesOnTheKeysOrSaysThatNothingDoes(_ grade: Int, _ keys: Int) throws {
         guard Bank.isThere else { return }
-        let settings = try reading(grade, keys), own = session(.keys, settings)
+        var settings = try reading(grade, max(25, keys))
+        if keys < 25 { settings.keyRange = 60...59 + keys }
+        let own = session(.keys, settings), nothing = "Nothing of this lies on " + (keys < 25 ? "the keys from C4 to E4, which are set for the keyboard in use" : "the \(keys) keys of the keyboard in use")
         own.r.start(settings, waiting: false)
         #expect(own.r.passages.allSatisfy { $0.fits(settings.room) })
-        #expect(own.r.passages.isEmpty == (own.r.report == "Nothing of this lies on the \(keys) keys of the keyboard in use"), "\(own.r.report ?? "nothing is said")")
+        #expect(own.r.passages.isEmpty == (own.r.report == nothing) && (keys >= 25 || own.r.passages.isEmpty), "\(own.r.report ?? "nothing is said")")
         own.r.stop()
     }
 

@@ -44,6 +44,9 @@ extension Date {
     while !own.knows(items, on: room) { await withCheckedContinuation { told in own.measure(items, on: room) { told.resume() } } }
 }
 
+/// A question's answer is counted once its picture stands (`AfterPicture`).
+@MainActor func counted() async { await go(AfterPicture.moment + 0.01) }
+
 /// All that is looked for on the keys that are set.
 @MainActor func known(_ settings: Settings) async {
     await known(.technique, settings.technique.items + Settings().technique.items, on: settings.room)
@@ -56,6 +59,7 @@ extension Date {
     Chance.begin()
     Today.held = nil
     Hand.stopAll()
+    Store.shared.settings = Settings()
     UserDefaults.standard.removePersistentDomain(forName: UserDefaults.name)
     UserDefaults.standard.register(defaults: ["checkUp": false])
     settle()
