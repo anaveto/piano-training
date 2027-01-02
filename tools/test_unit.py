@@ -202,6 +202,16 @@ class Run(unittest.TestCase):
         code, said = self.hangs("zmodload zsh/zselect; while [[ $(ps -o ppid= -p $$) -ne 1 ]]; do for i in {1..2000}; do :; done; zselect -t 20; done", "5")   # fixed wait: stands for what never comes
         self.assertRegex(said[0], r"^✘ Test first\(_:\) passing 1 argument keys → 61 hangs: \d+ s went by without a line of its log"); self.assertEqual(code, 1)
 
+    def test_what_require_gives_is_not_called_at_once(self):
+        """Each of these aborted the compiler on 2 January 2027, and its message named no line; the forms of `fine` did not."""
+        bad = ["try #require(pass(to, level))()", "_ = try #require(c.g)(1)", "#expect(try #require(c.g)(1) == 1)", "(try #require(c.f))()", "try #require(\n            c.f, \"it has (none\")()"]
+        fine = ["let back = try #require(c.f); back()", "_ = try #require(c.a)[0]", "_ = try #require(c.a).count { $0 > 1 }", "try #require(c.k)[0]()", "try made(try #require(c.a))()", "try #require(c.f)\n        (1, 2)"]
+        for line in bad + fine:
+            with self.subTest(line):
+                self.write("RuleTests/ATests.swift", f"struct ATests {{\n    init() {{ begin() }}\n    @Test func first() throws {{\n        {line}\n    }}\n}}\n")
+                said = "CALLED AT ONCE, THE COMPILER ABORTS, `let` FIRST: ATests.swift:4"
+                (self.assertEqual if line in bad else self.assertNotEqual)(self.rules(), (1, [said]))
+
     def test_a_test_outside_its_suite_is_named_and_nothing_is_built(self):
         self.write("RuleTests/ATests.swift", SUITE % "ATests" + "@MainActor @Test(arguments: [1]) func third(n: Int) {}\n")
         self.assertEqual(self.rules(), (1, ["A TEST OUTSIDE ITS SUITE NEVER RUNS: ATests.swift"])); self.assertFalse(os.path.exists(self.top + "/compiled"))
