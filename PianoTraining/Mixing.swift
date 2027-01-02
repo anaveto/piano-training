@@ -5,8 +5,8 @@ import Foundation
 struct Mixing {
     /// So far it looks back.
     static let reach = 60
-    /// A missed one that has waited for so many questions more than its distance comes before all others.
-    static let patience = 12
+    /// A missed one that has waited for so many questions more than its distance comes before all others. The more there are of them the longer, or hardly anything else would come.
+    static func patience(_ missed: Int) -> Int { max(12, 4 * missed) }
     /// Of a hundred questions so many go to what was missed, once its distance has passed; fewer while too much goes wrong.
     static let share = (usual: 40, easier: 20)
 

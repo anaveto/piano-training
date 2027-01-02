@@ -91,6 +91,12 @@ import Testing
         #expect((0.72...0.95).contains(order(.rapid, met: met, wrong: 0, count: 600).share))
     }
 
+    /// Many that never come right: they do not take all the questions, and the others still come.
+    @Test(arguments: [(20, 8), (36, 15)]) func manyThatGoWrong(_ met: Int, _ wrong: Int) {
+        let own = order(.rapid, met: met, wrong: wrong)
+        #expect(own.share > 0.5 && own.poor == 0 && own.repeated(2, within: 10) == 0 && Set(own.asked).isSuperset(of: own.wrong))
+    }
+
     // MARK: Through the trainers
 
     /// From the page, over the end of a round and a pause: one note is always missed, with its second try and its shown answer, which are the same question.

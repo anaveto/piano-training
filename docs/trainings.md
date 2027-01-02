@@ -158,7 +158,7 @@ In every training with questions no row of them can be played from memory:
 
 - never one of the last two, so that any three in a row are three different ones;
 - no two and no three in an order in which they came lately: from eight items at work on not within about twenty questions, from twelve on not within sixty. Longer groups hold these, and stay away with them. Five items have only twenty orders of two; there the one that was longest away comes;
-- a missed one comes back after two or three others, by chance and not in a fixed turn: of 100 questions 40 go to what was missed, 20 while too much goes wrong, and after twelve questions more than its distance it comes in any case;
+- a missed one comes back after two or three others, by chance and not in a fixed turn: of 100 questions 40 go to what was missed, 20 while too much goes wrong, and after twelve questions more than its distance it comes in any case, later where more than three are missed;
 - where too much goes wrong, the firm ones come more often, but all that were right once take part, not only the firmest one or two.
 
 The second try and the shown answer belong to their question. `Mixing.swift` holds the rule, `MixingTests` the long runs in which one or three items always go wrong.

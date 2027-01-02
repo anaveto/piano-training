@@ -869,8 +869,8 @@ final class Course {
         if pace == .harder, drilled.count < 2 * rule.most, !learning.contains(where: isNew), let item = further, item != other { bring(item) }
         // A missed one comes back often, with changing ones between.
         if !subject.isPlayed, gentle == 0 {
-            let missed = free(items(.learning)).filter { self[$0].steps == 0 && !isNew($0) && saved.asked >= self[$0].when }
-            if let item = longest(missed.filter { saved.asked >= self[$0].when + Mixing.patience }) ?? (Int.random(in: 0..<100) < (pace == .easier ? Mixing.share.easier : Mixing.share.usual) ? pick(missed) : nil) {
+            let all = items(.learning).filter { self[$0].steps == 0 && !isNew($0) }, missed = free(all).filter { saved.asked >= self[$0].when }, patience = Mixing.patience(all.count)
+            if let item = longest(missed.filter { saved.asked >= self[$0].when + patience }) ?? (Int.random(in: 0..<100) < (pace == .easier ? Mixing.share.easier : Mixing.share.usual) ? pick(missed) : nil) {
                 return take(item, "it was missed")
             }
         }
