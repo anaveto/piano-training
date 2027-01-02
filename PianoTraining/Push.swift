@@ -582,13 +582,6 @@ final class Speeds {
         keepAll()
     }
 
-    /// One that comes for one day has had it.
-    func know(once id: String) {
-        guard records[id] == nil else { return }
-        records[id] = Record(due: today() + 1, count: 1)
-        keepRecords()
-    }
-
     /// It is at work again in these keys, today: from the tempo at which it was clean on.
     func rework(_ id: String, _ keys: [Int], isOnce: Bool = false) {
         for key in keys {
@@ -604,16 +597,6 @@ final class Speeds {
             records[id] = own
         }
         keepAll()
-    }
-
-    /// It comes again today, slower, as one that was never clean; `false`: it was at the slowest tempo, and rests until tomorrow. Without that tempo it never
-    /// rests: what is chosen by hand may be all that there is.
-    @discardableResult func slow(_ id: String, _ key: Int, from tempo: Int, slowest: Int? = nil) -> Bool {
-        let name = "\(id):\(key)", isLast = slowest.map { tempo <= $0 } ?? false
-        rework(id, [key])
-        last[name] = Last(tempo: 0, day: today(), isOver: isLast, tried: tempo)
-        keepAll()
-        return !isLast
     }
 
     /// The way back to how all of it stood.

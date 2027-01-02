@@ -206,12 +206,13 @@ final class HistoryDesk {
     }
 
     /// The whole piece or tune; nothing where it is open as a whole already.
-    var wholeWord: String? { thing.whole.map { _ in if case .tune = thing.origin { "The whole tune" } else { "The whole piece" } } }
+    var wholes: [String] { thing.wholeWithOthers(Store.shared.settings) != nil ? ["The whole piece"] : thing.wholes.map(\.word) }
     /// It is from a longer piece of which the app has no score.
     var lacksWhole: Bool { if case .extract = thing.origin { !isOpen && thing.whole == nil } else { false } }
-    func openWhole() {
+    func openWhole(_ number: Int = 0) {
         hush()
-        do { opened = try thing.whole?.open().id } catch {
+        if let own = thing.wholeWithOthers(Store.shared.settings) { return drill = own }
+        do { opened = try thing.wholes[number].open().id } catch {
             log.error("history: the whole of \(self.entry.what, privacy: .public) does not open: \(error, privacy: .public)")
             message = "The whole piece cannot be opened."
         }
