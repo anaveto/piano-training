@@ -6,16 +6,16 @@ import Observation
 final class RapidTrainer {
     /// Nothing may stand between two questions: the player's own verdict is not asked for here.
     let verdict = OwnVerdict()
-    /// `starting`: before the first question. `asking`: the question sounds and its time runs. `missed`: the keys come up before it is heard again. `told`: the answer stands there until it was
-    /// played. `right`: until the right keys are lifted.
-    enum Phase { case stopped, starting, asking, missed, told, right }
+    /// `starting`: before the first question. `asking`: the question sounds and its time runs. `missed`: the keys come up before it is heard again, or its answer. `told`: the answer stands there, and
+    /// its time runs. `right`: until the keys are let go. `resting`: from then on until the next question.
+    enum Phase { case stopped, starting, asking, missed, told, right, resting }
     enum Mark { case plain, right, wrong }
 
     private(set) var phase = Phase.stopped
     private(set) var item: String?
     /// The notes that are asked.
     private(set) var question: [Written] = []
-    /// What stands on the staff: nothing of the answer before it is told.
+    /// What stands on the staff: each key that was struck, right or wrong, and nothing else of the answer before it is told.
     private(set) var staff: [(note: Written, mark: Mark)] = []
     /// So many tries at the question failed.
     private(set) var misses = 0
@@ -26,8 +26,15 @@ final class RapidTrainer {
     let gone: String? = nil
     @ObservationIgnored private var tried: RapidTry?
     @ObservationIgnored private var down: Set<Int> = []
-    /// The keys that were the answer: the next question comes when none of them is down.
+    /// The keys that were the answer, and what was struck after it: the next question comes when none of them is down.
     @ObservationIgnored private var answer: Set<Int> = []
+    /// What the first answer was, until it is counted: only once the keys are let go, as the page then needs its time for the lists, and what is played has to be seen at once.
+    @ObservationIgnored private var said: (isRight: Bool, seconds: Double, struck: [Int])?
+    /// The answer stood there and was not played: until then a key belongs to it, and not to the question that came.
+    @ObservationIgnored private var early = -Double.infinity
+    /// A key was struck in this question, and so many before it had none.
+    @ObservationIgnored private var isAnswered = false
+    @ObservationIgnored private var silent = 0
     /// A right answer counts once no other key can belong to it any more.
     @ObservationIgnored private var isSettled = true
     /// The end of its sound at the first try, and when the right keys were down.
@@ -94,6 +101,7 @@ final class RapidTrainer {
         task?.cancel()
         player.stop()
         settle()
+        book()
         if [.asking, .missed, .told].contains(phase), let item { kept = (item, question, misses) }
         if phase == .asking, misses == 0, left != question.map(\.key) { leave("not answered"); left = question.map(\.key) }
         spend(since)
@@ -101,13 +109,14 @@ final class RapidTrainer {
         (phase, since) = (.stopped, nil)
     }
 
-    private func clear() { (item, question, staff, tried, answer, answered, misses) = (nil, [], [], nil, [], nil, 0) }
+    private func clear() { (item, question, staff, tried, answer, answered, misses, said, isAnswered) = (nil, [], [], nil, [], nil, 0, nil, false) }
 
     /// The time of a question counts, but not that in which nobody sits there.
     private func spend(_ since: Double?) { if let since { spent += min(now - since, Double(statistics.idle)) } }
 
     private func ask() {
-        let last = question.map(\.key), before = item
+        let last = question.map(\.key)
+        silent = isAnswered || item == nil ? 0 : silent + 1
         clear()
         left = nil
         spend(since)
@@ -118,7 +127,7 @@ final class RapidTrainer {
             log.notice("the round is over: \(self.score.right) of \(self.score.answers)")
             return stop()
         }
-        guard !course.isEmpty, case let item = only.filter { $0 != before }.randomElement() ?? only.first ?? course.next(), let notes = Rapid.notes(item, steps: course[item].stage == .known ? course.needed(item) : course[item].steps, met: course.path.filter { course[$0].stage != .waiting }.compactMap { Int($0) }, after: last, on: settings.room) else {
+        guard !course.isEmpty, case let item = course.another(of: only) ?? course.next(), let notes = Rapid.notes(item, steps: course[item].stage == .known ? course.needed(item) : course[item].steps, met: course.path.filter { course[$0].stage != .waiting }.compactMap { Int($0) }, after: last, on: settings.room) else {
             stop()
             isOut = true
             onEmpty?()
@@ -161,19 +170,23 @@ final class RapidTrainer {
 
     func key(_ note: Int, _ isDown: Bool) {
         if isDown { down.insert(note) } else { down.remove(note) }
+        if isDown, item != nil { isAnswered = true }
         switch phase {
         case .stopped, .starting: return
+        case .asking where isDown && now < early: return
         case .asking, .missed, .told: isDown ? press(note) : lift(note)
-        case .right:
-            if isDown { _ = tried?.press(note, at: now) } else { tried?.lift(note, at: now) }
-            // One more key in the same moment: that was another chord.
-            if isDown, !isSettled, tried?.isAsked(note) == false {
-                show(note)
-                miss()
-            } else if answer.isDisjoint(with: down) {
-                settle()
-                ask()
+        case .right, .resting:
+            guard isDown else {
+                tried?.lift(note, at: now)
+                return phase == .right ? rest() : ()
             }
+            _ = tried?.press(note, at: now)
+            show(note, tried?.isAsked(note) == true)
+            // One more key in the same moment: that was another chord.
+            if !isSettled, tried?.isAsked(note) == false { return miss() }
+            // Nothing of it belongs to the next question, which waits for it.
+            (phase, answer) = (.right, answer.union([note]))
+            if isSettled { task?.cancel() }
         }
     }
 
@@ -181,30 +194,28 @@ final class RapidTrainer {
         guard var own = tried else { return }
         // The keys of the try before stand there until the next one.
         if phase == .asking, own.struck.isEmpty { staff = [] }
-        let said = own.press(note, at: now)
+        let verdict = own.press(note, at: now)
         tried = own
-        if phase != .missed { show(note) }
+        show(note, phase == .asking ? verdict != .wrong : own.isAsked(note))
         // Between two tries the right keys are an answer, and the wrong ones are those of the last one.
-        switch said {
+        switch verdict {
         case .right: right(own.whole(at: now) ?? [])
         case .wrong: if phase == .asking { miss() }
-        case .open: break
+        case .open: if phase == .told { awaitKeys() }
         }
     }
 
     private func lift(_ note: Int) {
         tried?.lift(note, at: now)
-        if phase == .missed, down.isEmpty { hear() }
+        if phase == .missed, misses < 2, down.isEmpty { hear() }
     }
 
-    /// The keys that were struck. Which of them are right is said once the try is over.
-    private func show(_ note: Int) {
-        let own = question.first { $0.key == note } ?? Written(key: note)
-        if phase == .told {
-            guard tried?.isAsked(note) == true else { return staff.append((own, .wrong)) }
-            // On few keys it may lie in another octave.
-            if let index = staff.firstIndex(where: { $0.note.key == note }) ?? staff.firstIndex(where: { $0.mark == .plain && ($0.note.key - note) % 12 == 0 }) { staff[index].mark = .right }
-        } else if !staff.contains(where: { $0.note.key == note }) { staff.append((own, .plain)) }
+    /// A key that was struck, in the moment in which it was: right or wrong.
+    private func show(_ note: Int, _ isRight: Bool) {
+        // On few keys it may lie in another octave than the answer that stands there.
+        if isRight, let index = staff.firstIndex(where: { $0.note.key == note }) ?? staff.firstIndex(where: { $0.mark == .plain && ($0.note.key - note) % 12 == 0 }) { return staff[index].mark = .right }
+        guard !staff.contains(where: { $0.note.key == note }) else { return }
+        staff.append((question.first { $0.key == note } ?? Written(key: note), isRight ? .right : .wrong))
     }
 
     private func right(_ keys: Set<Int>) {
@@ -224,16 +235,30 @@ final class RapidTrainer {
     private func settle() {
         guard phase == .right, !isSettled else { return }
         isSettled = true
-        if misses == 0 { count(true) }
+        if misses == 0 { say(true) }
+    }
+    private func say(_ isRight: Bool) { said = (isRight, max(0, (answered ?? now) - first), tried?.struck ?? []) }
+
+    /// The keys of the answer are let go: what it was is counted, and after the set time the next question comes.
+    private func rest(isPlayed: Bool = true) {
+        guard answer.isDisjoint(with: down) else { return }
+        settle()
+        phase = .resting
+        book()
+        run {
+            try await pause(self.own.nextAfter)
+            self.early = isPlayed ? -.infinity : now + KeysDown.reaction
+            self.ask()
+        }
     }
 
-    private func count(_ isRight: Bool) {
-        guard let item else { return }
+    private func book() {
+        guard let item, let (isRight, seconds, struck) = said else { return }
+        said = nil
         score.add(isRight)
         statistics.add(course.subject, [(item, isRight)])
-        let seconds = max(0, (answered ?? now) - first)
         if only.isEmpty { course.answer(heard: item, right: isRight, seconds: seconds) }
-        statistics.notes.add(NoteLog.Answer(kind: "rapid", notes: question.map(\.key), chord: Int(item) == nil ? item : nil, played: tried?.struck ?? [], velocities: [], right: isRight, seconds: seconds, automatic: true))
+        statistics.notes.add(NoteLog.Answer(kind: "rapid", notes: question.map(\.key), chord: Int(item) == nil ? item : nil, played: struck, velocities: [], right: isRight, seconds: seconds, automatic: true))
         log.notice("rapid fire \(item, privacy: .public) \(isRight ? "correct" : "incorrect", privacy: .public) after \(seconds)")
     }
 
@@ -244,52 +269,63 @@ final class RapidTrainer {
 
     /// Wrong, not whole or too late: once more, and after the second time the answer.
     private func miss() {
-        guard let item, phase == .asking || phase == .right else { return }
-        if misses == 0 { count(false) }
+        guard let item, phase != .missed else { return }
+        if misses == 0 { say(false) }
         log.notice("rapid fire \(item, privacy: .public) missed: \(self.tried?.struck.map(String.init).joined(separator: "+") ?? "", privacy: .public)")
+        let isLate = tried?.struck.isEmpty != false
         (misses, isSettled, answer, answered) = (misses + 1, true, [], nil)
-        if misses > 1 { return tell() }
-        (phase, staff) = (.missed, staff.map { ($0.note, tried?.isAsked($0.note.key) == true ? .right : .wrong) })
+        if misses > 1, isLate { return tell() }
+        phase = .missed
         again()
-        afterLifting { self.hear() }
+        if misses < 2, down.isEmpty { return hear() }
+        // What the keys of the miss still sound would lie over it, and a wrong key is to be seen before the answer stands there.
+        run {
+            try await pause(Rapid.lifting)
+            self.misses < 2 ? self.hear() : self.tell()
+        }
     }
 
     /// The answer stands there and sounds, and then it is played.
     private func tell() {
+        let length = max(own.sound, settings.duration)
         (phase, staff) = (.told, question.map { ($0, .plain) })
         again()
-        afterLifting { self.sound(self.question.map(\.key), for: max(self.own.sound, self.settings.duration)) }
+        sound(question.map(\.key), for: length)
+        awaitKeys(after: length)
     }
 
-    /// From now on keys are struck anew, with all the time for them.
+    /// The time of an answer, from the end of the sound and from each key on; then the next question comes all the same. Where nobody sits there it waits.
+    private func awaitKeys(after length: Double = 0) {
+        guard isAnswered || silent + 1 < Rapid.silent else { return }
+        run {
+            try await pause(length + self.own.answer)
+            log.notice("rapid fire: the answer was not played")
+            (self.phase, self.answer) = (.right, Set(self.tried?.struck ?? []))
+            self.rest(isPlayed: false)
+        }
+    }
+
+    /// From now on keys are struck anew, and a wrong one is no end of it.
     private func again() {
         let keys = question.map(\.key)
         tried = RapidTry(Set(keys), isAnyOctave: !settings.room.hasOctaves(keys), end: nil, down: down)
     }
 
-    /// What the keys of the miss still sound would lie over it.
-    private func afterLifting(_ work: @escaping () -> Void) {
-        task?.cancel()
-        if down.isEmpty { return work() }
-        run {
-            try await pause(Rapid.lifting)
-            work()
-        }
-    }
-
     /// "I don't know": the answer stands there, and it counts as a miss.
     func pass() {
         guard canPass else { return }
-        if misses == 0 { count(false) }
-        misses = 2
+        if misses == 0 { say(false) }
+        // Who asks for the answer sits there.
+        (misses, isAnswered) = (2, true)
         tell()
     }
-    var canPass: Bool { phase == .asking || phase == .missed }
+    var canPass: Bool { phase == .asking || phase == .missed && misses < 2 }
 
     /// The question is left, and the next one comes. Nothing of it counts. `level`: it was too easy or too hard.
     func skip(_ level: Level? = nil) {
         guard phase != .stopped, let item else { return }
         settle()
+        book()
         // Once it was answered it is not left.
         if phase == .asking, misses == 0 { leave(level.how) }
         if let level {
@@ -316,17 +352,18 @@ final class RapidTrainer {
 
     // MARK: What the page says
 
-    /// The lists beside the question would say what to listen for.
-    var isTold: Bool { !canPass && phase != .starting }
+    /// The lists beside the question would say what to listen for; and they change in the pause before the next one, as what is played has to be seen at once.
+    var isTold: Bool { phase == .stopped || phase == .resting }
     /// The app plays, or the time of an answer runs; what waits for the player is no practice without a key.
     var isAttended: Bool { phase == .starting || canPass }
-    var isCorrect: Bool? { phase == .right && misses < 2 ? true : misses > 0 ? false : nil }
+    var isCorrect: Bool? { [.right, .resting].contains(phase) ? answered != nil : misses > 0 ? false : nil }
 
     var prompt: String {
         switch phase {
+        case .missed where misses > 1: " "
         case .asking, .missed: misses > 0 ? "Once more" : question.count > 1 ? "Play the \(question.count) notes" : "Play the note"
         case .told: question.count > 1 ? "Play these notes" : "Play this note"
-        case .starting, .right: " "
+        case .starting, .right, .resting: " "
         case .stopped: isAtEnd ? ended : " "
         }
     }

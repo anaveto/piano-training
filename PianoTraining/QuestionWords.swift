@@ -33,6 +33,7 @@ extension Trainer {
             let task = row.isLine ? "Play the \(count) notes" : what == "p" ? "Play the \(row.moments.count) pairs" : what == "m" ? "Play notes and \(row.item.contains("pair") ? "pairs" : "chords")"
                 : what == "r" ? row.item == "r:1" ? "Play the bar with both hands" : "Play the \(row.item.dropFirst(2)) bars with both hands" : "Play with both hands"
             return "\(task)\(row.isGiven ? ", the first note stands there" : ""): \(played.count) of \(count)\(row.isLine ? "" : " notes")"
+        case .told: return question.count == 1 ? "Play this note" : "Play these notes"
         // Where it is from.
         case .shown: return isNamed ? "New note: \(course.name("\(question[0])"))" : row.title ?? " "
         case .stopped, .playing: return " "

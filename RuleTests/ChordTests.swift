@@ -75,6 +75,29 @@ import Testing
         own.stop()
     }
 
+    /// It happened four times in 158 chords: the chord that stood there was played as the next one came, and was counted as a wrong answer to that one. It waits until the keys are up, and a key that comes too soon for an answer is none.
+    @Test func theShownChordIsNoAnswerToTheNextOne() async throws {
+        var settings = try byHand(); settings.chordShowAnswer = true
+        let (own, statistics) = trainer(settings)
+        own.enter(); own.start(settings)
+        let chord = try await next(own), notes = try #require(own.chord).notes.map(\.key)
+        await own.answer(statistics, right: false)
+        for key in notes { own.key(key, true) }
+        await go(20)
+        #expect(own.chord?.id == chord && !own.takesAnswer, "the keys are still down")
+        for key in notes { own.key(key, false) }
+        #expect(try await next(own) != chord)
+        await go(0.15)
+        // No chord has these.
+        for key in [60, 61, 62] { own.key(key, true) }
+        await go(0.5)
+        for key in [60, 61, 62] { own.key(key, false) }
+        #expect(own.takesAnswer && own.correct == nil && own.score.answers == 1)
+        await own.answer(statistics)
+        #expect((own.score.right, own.score.answers) == (1, 2))
+        own.stop()
+    }
+
     /// "Play the answer": the right chord sounds as it was played, and only then the next one comes.
     @Test func theRightAnswerCanSound() async throws {
         var settings = try byHand(); settings.chordRepeat = true
