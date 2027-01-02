@@ -83,7 +83,7 @@ import Testing
         #expect(made > 50 && wrong.isEmpty, "\(wrong.count) of \(made): \(wrong.prefix(8))")
     }
 
-    /// In a style the first bass notes of the bars, in the left hand or the app's.
+    /// In a style the first bass notes of the bars, in the left hand or the app's. A walking line has no leap between any two of its notes; in a montuno the app's bass note comes at the end of the bar before.
     @Test(arguments: Style.all.map(\.id)) func theBassOfAStyle(_ id: String) throws {
         let style = try #require(Style.named[id])
         var made = 0, wrong: [String] = []
@@ -91,7 +91,8 @@ import Testing
             guard let own = HarmonyExercise(progression, style, in: MusicKey(rawValue: key + (progression.isMinor ? 15 : 0)), tempo: 80) else { continue }
             made += 1
             let all = style.left.isEmpty ? own.bass.map { (bar: $0.start / style.ticks, key: $0.key) } : basses(own.sheet, .all).map { (bar: $0.bar, key: $0.key) }
-            let line = Dictionary(grouping: all, by: \.bar).sorted { $0.key < $1.key }.map { $0.value[0].key }, found = faults(line, most: 55)
+            let isWalking = (style.left.isEmpty ? style.bass : style.left) == "walk"
+            let line = isWalking ? all.map(\.key) : Dictionary(grouping: all, by: \.bar).sorted { $0.key < $1.key }.map { style.id == "montuno" ? $0.value.last!.key : $0.value[0].key }, found = faults(line, most: 55)
             if !found.isEmpty { wrong.append("\(progression.id) in \(own.key.name): \(found)") }
         } }
         #expect(made > 0 && wrong.isEmpty, "\(wrong.count) of \(made): \(wrong.prefix(8))")
@@ -117,9 +118,9 @@ import Testing
         return (notes.prefix(chords.count).map { passage.marks[$0] }, passage.reasons.flatMap(\.info))
     }
 
-    /// "is the left hand's d supposed to be D2 or D3? i played d3, the app says D2, yet it was green." After E2 it is D2; after E3 it is D3, and D2 would be the seventh. What comes after the wrong one is right again: one mistake counts once.
+    /// "is the left hand's d supposed to be D2 or D3? i played d3, the app says D2, yet it was green." After E2 it is D2, and D3 would be a seventh; after E3 it is D3, and D2 would be more than an octave. What comes after the wrong one is right again: one mistake counts once.
     @Test(arguments: [([40, 38, 36], [true, true, true], nil), ([40, 50, 36], [true, false, true], "D3 is a seventh from the bass note before, E2. D2 is 2 half steps away"), ([52, 50, 48], [true, true, true], nil),
-                      ([52, 38, 48], [true, false, true], "D2 is a seventh from the bass note before, E3. D3 is 2 half steps away")] as [([Int], [Bool], String?)])
+                      ([52, 38, 48], [true, false, true], "D2 is more than an octave from the bass note before, E3. D3 is 2 half steps away")] as [([Int], [Bool], String?)])
     func theUsersD(_ keys: [Int], _ isRight: [Bool], _ says: String?) throws {
         let own = try played("i-♭VII-♭VI-V", .root, 23, keys.map { [$0] })
         #expect(own.marks == isRight.map { $0 ? .right : .wrong }, "\(own)")
@@ -151,12 +152,14 @@ import Testing
     @Test func withTheBeat() throws {
         var settings = Settings()
         (settings.autoHarmony, settings.harmony.progressions, settings.harmony.voicings, settings.harmony.keys, settings.harmony.isFree) = (false, ["I-V-vi-IV"], [.root], [MusicKey(rawValue: 7)], false)
-        let own = Sitting(.harmony, with: settings), passage = own.reader.passages[0], second = Set(passage.piece.notes.filter { $0.staff == 1 && $0.key > 0 }.map(\.start)).sorted()[1]
-        own.hand.change = { number, tick, _, hit in
-            guard number == 0, tick == second else { return [hit] }
+        let own = Sitting(.harmony, with: settings)
+        // The first round is in free tempo and does not count.
+        own.hand.change = { [unowned own] number, tick, _, hit in
+            guard number == own.reader.passages.firstIndex(where: { !$0.isFree }), tick == Set(own.reader.passages[number].piece.notes.filter { $0.staff == 1 && $0.key > 0 }.map(\.start)).sorted()[1] else { return [hit] }
             return [Hit(key: 31, on: hit.on, off: hit.off, vel: hit.vel)]
         }
         _ = try own.report("% right")
+        let passage = try #require(own.reader.passages.first { !$0.isFree })
         #expect(passage.score.points == Double(passage.score.count) - 1, "\(passage.score), \(passage.reasons.map(\.info))")
         #expect(passage.reasons.map(\.words) == [["over an octave from the bass note before"]] || passage.reasons.map(\.words) == [["a seventh from the bass note before"]], "\(passage.reasons.map(\.info))")
         own.reader.stop()

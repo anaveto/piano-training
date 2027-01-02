@@ -439,7 +439,7 @@ struct HarmonyExercise {
     /// however many bars it has, and one chord alone does not come again.
     init?(_ progression: Progression, _ voicing: Voicing, in key: MusicKey, tempo: Int, rounds: Int = 2, pattern: Harmony.Pattern = .held, own accompaniment: Accompaniment? = nil, start: Int = 0, isFree: Bool = false, on room: Room = .whole) {
         let chords = Self.chords(progression, rounds, endsHome: false, isFree: isFree), bars = Self.bars(chords)
-        guard var first = voicing.voiced(progression.chords + [chords.last!], in: key, start: start, bars: Self.bars(progression.chords + [chords.last!]), on: room) else { return nil }
+        guard var first = voicing.voiced(progression.chords + [chords.last!], in: key, start: start, bars: Self.bars(progression.chords + [chords.last!]), round: progression.chords.count, on: room) else { return nil }
         begins = voicing.begins(first[0], progression.chords[0], in: key)
         // The bass as one line, the same in each round.
         let once = progression.chords + [chords.last!], inBars = Self.bars(once), isLone = [.root, .close, .guide].contains(voicing)

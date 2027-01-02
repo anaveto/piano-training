@@ -111,7 +111,7 @@ A chord symbol names no octave, but the bass has its place. Books on lead sheets
 - Where the left hand is free, and by ear, only the note counts.
 - What is right in another octave than the page has it is drawn where it was played.
 
-The bass lines that the app writes and plays keep the same rule.
+The bass lines that the app writes and plays keep the same rule. One that goes down step by step for more than an octave may end below C2, for otherwise it would have to leap a seventh.
 
 ## Progressions
 

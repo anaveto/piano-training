@@ -260,6 +260,8 @@ extension Style {
             let chord = change.chord, high = voiced[index][0], tones = Voicing.tones(chord, in: key).filter { $0.degree < 7 }.map { Sheet.Pitch(step: $0.letter, alter: $0.alter) }
             let isEnd = endsHeld && index == changes.count - 1, long = [Stroke(at: (change.from % whole) / 120, length: (change.to - change.from) / 120, sign: "1")]
             var low = lows[index], next = lows[min(index + 1, lows.count - 1)]
+            // A walking line ends where it has led to.
+            if pattern == "walk", isEnd, let last { low = LeadExercise.walk(chord, in: key, from: low, to: next, 1, under: high[0].key, after: last)[0] }
             let from = change.from / whole * whole
             // The right hand.
             let way = high.count == 3 ? [0, 1, 2, 1] : high.count == 2 ? [0, 1, 0, 1] : [0, 1, 2, 3]

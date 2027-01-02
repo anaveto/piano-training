@@ -12,7 +12,7 @@ import Testing
     @Test func oneChordFirst() throws {
         let own = try Sitting(.harmony, "{}")
         #expect(own.names == ["One chord: I"])
-        #expect(own.reader.guide?.task == "Left hand: only the bass note of each symbol, not the chord: D for Dm7. Keep the bass note low, and near the one before.")
+        #expect(own.reader.guide?.task == "Left hand: only the bass note of each symbol, not the chord: D for Dm7. Keep the bass note low, and near the one before. No beat: take the time you need.")
         #expect(Set(symbols(own)) == ["G"], "\(own.reader.course.learning)")
         #expect(Set(own.reader.passages[0].piece.notes.filter { $0.key > 0 }.map { $0.key % 12 }) == [7])
         #expect(try own.report("% right").hasPrefix("One chord in G: 100% right"))

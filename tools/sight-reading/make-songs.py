@@ -87,7 +87,7 @@ def written(bar, minor):
             [[c[0]] + place(*c[1], bar["sharps"], minor) + [c[2]] + (place(*c[3], bar["sharps"], minor) if c[3] else []) for c in bar["chords"]])
 
 
-def song(bars, minor):
+def song(bars, minor, hold=leads.HOLD):
     """The whole tune as it is played. Bars that a repeat cuts in two are joined, and rests stand before an upbeat."""
     order = way(bars)
     # A chorus that is played twice, with two endings, is the same music twice.
@@ -99,6 +99,7 @@ def song(bars, minor):
     for number, index in enumerate(order):
         bar = bars[index]
         if bar["ticks"] is None: raise Unfit("a bar: " + bar["unfit"])
+        if any(c[1] is None for c in bar["chords"]): raise Unfit("bars without a chord")
         notes, chords = written(bar, minor)
         if not bar["full"]:
             if bar["ticks"] > whole: raise Unfit("a bar: too long")
@@ -120,8 +121,16 @@ def song(bars, minor):
         for c in chords:
             if c[0] % beat: c[0] = round(c[0] / beat) * beat if c[0] % beat * 2 != beat else c[0] + beat // 2
         late = [c for c in chords if c[0] >= whole]
-        chords[:] = list({c[0]: c for c in chords if c[0] < whole}.values())
-        if late and at + 1 < len(out) and not any(c[0] == 0 for c in out[at + 1][1]): out[at + 1][1].insert(0, [0] + late[-1][1:])
+        chords[:] = [c for c in chords if c[0] < whole]
+        if late and at + 1 < len(out):
+            out[at + 1][1][:] = [[0] + c[1:] for c in late] + out[at + 1][1]
+    stood = 0
+    for _, chords in out:
+        chords[:] = [c for i, c in enumerate(chords) if c not in chords[:i]]
+        if len({c[0] for c in chords}) < len(chords): raise Unfit("two chords on one beat")
+        for at in [c[0] / whole for c in chords] + [1]:
+            if stood + at > hold: raise Unfit("a symbol that stands for too many bars")
+            stood = 1 + stood if at == 1 else -at
     played = [n for notes, _ in out for n in notes if n[0] >= 0]
     if not any(chords for _, chords in out[:3]): raise Unfit("no chord at the beginning")
     if len(played) < 1.5 * len(out): raise Unfit("hardly any notes")
@@ -180,6 +189,7 @@ def phrases(bars, order, time):
 def main(path, out_path, *lists):
     works, left = json.loads(lzma.open(path).read()), collections.Counter()
     files = {entry["id"]: entry["file"] if os.path.isabs(entry["file"]) else os.path.join(os.path.dirname(name), entry["file"]) for name in lists for entry in json.load(open(name))}
+    holds = {entry["id"]: entry["hold"] for name in lists for entry in json.load(open(name)) if "hold" in entry}
     for work in works:
         work.pop("song", None)
         if work["id"] not in files: left["no file"] += 1; continue
@@ -191,7 +201,7 @@ def main(path, out_path, *lists):
             own = [e for e in work["extracts"] if not any(trace(b["n"]) in strokes for b in e["bars"])]
             if len(own) < len(work["extracts"]): print(work["title"], len(work["extracts"]) - len(own), "of", len(work["extracts"]), "extracts were strokes")
             work["extracts"] = own
-            work["song"] = song(bars, work["minor"])
+            work["song"] = song(bars, work["minor"], holds.get(work["id"], leads.HOLD))
         except Unfit as why: left[str(why)] += 1
     works = [w for w in works if w["extracts"]]
     data = json.dumps(works, ensure_ascii=False, separators=(",", ":")).encode()

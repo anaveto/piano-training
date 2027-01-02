@@ -544,7 +544,7 @@ struct LeadExercise {
         let tones = Voicing.tones(chord, in: key).filter { $0.degree < 7 }
         /// The one that lies nearest to where the hand is.
         func near(_ letter: Int, _ alter: Int, _ to: Int) -> Sheet.Pitch {
-            let all = (1...5).map { Sheet.Pitch(step: 7 * $0 + letter, alter: alter) }.filter { (33...57).contains($0.key) && $0.key < top }
+            let all = (1...5).map { Sheet.Pitch(step: 7 * $0 + letter, alter: alter) }.filter { (33...BassLine.top).contains($0.key) && $0.key < top }
             return all.min { (abs($0.key - to), $0.key) < (abs($1.key - to), $1.key) } ?? root
         }
         var out = [near(root.step % 7, root.alter, (last ?? root).key)]
@@ -553,11 +553,16 @@ struct LeadExercise {
             if step == count - 1, count > 1 {
                 // From the side on which the line is.
                 let goal = near(next.step % 7, next.alter, before.key), side = before.key > goal.key ? 1 : -1
-                let (letter, alter) = Numeral.spelled((goal.step + side + 7) % 7, ((goal.key + side) % 12 + 12) % 12, most: 1), own = near(letter, alter, goal.key + side)
-                if own.key != before.key { out.append(own); continue }
+                let all = [side, -side].map { side in
+                    let (letter, alter) = Numeral.spelled((goal.step + side + 7) % 7, ((goal.key + side) % 12 + 12) % 12, most: 1)
+                    return near(letter, alter, goal.key + side)
+                }
+                // At the end of its keys from the other side, for no seventh is leapt.
+                if all[0].key != before.key, let own = all.first(where: { $0.key != before.key && BassLine.follows($0.key, before.key) }) { out.append(own); continue }
             }
             let order = [2, 4, 2, 0, 4], degree = order[(step - 1) % order.count], tone = tones.first { $0.degree == degree } ?? tones[min(tones.count - 1, 1)]
-            out.append(near(tone.letter, tone.alter, before.key))
+            let all = ([tone] + tones).map { near($0.letter, $0.alter, before.key) }
+            out.append(all.first { BassLine.follows($0.key, before.key) } ?? all[0])
         }
         return out
     }
@@ -649,7 +654,7 @@ struct LeadExercise {
         /// What the chords in the same bars have.
         func together(_ index: Int, _ keys: (Int) -> [Int]) -> [Int] { changes.indices.filter { bars[$0].overlaps(bars[index]) }.flatMap(keys) }
         /// On fewer keys each has one octave, those between F2 and E3.
-        func laid(under low: [Int], _ cost: (Int, Int) -> Double = { _, _ in 0 }) -> [Sheet.Pitch] { BassLine.line(roots, under: low, on: room.isWhole ? BassLine.keys : 41...52, cost: cost) }
+        func laid(under low: [Int], _ cost: (Int, Int) -> Double = { _, _ in 0 }) -> [Sheet.Pitch] { BassLine.line(roots, under: low, on: room.isWhole ? BassLine.keys : 41...52, least: room.isWhole ? 21 : 41, cost: cost) }
         var bass = laid(under: lowest)
         var chords: Set<[Int]> = [], unders: [Under] = [], positions: [Positions] = [], styled: Style.Bars?, begins: String?
         func place(_ hands: [[[Sheet.Pitch]]], _ voicing: Voicing) {

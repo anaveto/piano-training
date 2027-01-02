@@ -71,15 +71,15 @@ enum BassLine {
     }
 
     /// These tones as one line: the shortest way through all of them, near to a middle. `under`: each stays under this key, and goes as low for it as it has to. `round`: after so many of them it begins again.
-    /// `cost`: what else speaks against a key, by its number.
-    static func line(_ tones: [Sheet.Pitch], under: [Int]? = nil, on keys: ClosedRange<Int> = keys, middle: Int = 45, round: Int? = nil, cost: (Int, Int) -> Double = { _, _ in 0 }) -> [Sheet.Pitch] {
+    /// Below its keys, down to the key `least`, it goes only where it would have to leap a seventh otherwise, as a bass does that goes down step by step for a whole octave. `cost`: what else speaks against a key, by its number.
+    static func line(_ tones: [Sheet.Pitch], under: [Int]? = nil, on keys: ClosedRange<Int> = keys, least: Int = 21, middle: Int = 45, round: Int? = nil, cost: (Int, Int) -> Double = { _, _ in 0 }) -> [Sheet.Pitch] {
         guard !tones.isEmpty else { return [] }
         let all = tones.indices.map { index -> [Sheet.Pitch] in
-            let octaves = (0...8).map { Sheet.Pitch(step: tones[index].step % 7 + 7 * $0, alter: tones[index].alter) }.filter { $0.key >= 21 && $0.key < under?[index] ?? 128 }, own = octaves.filter { keys.contains($0.key) }
+            let octaves = (0...8).map { Sheet.Pitch(step: tones[index].step % 7 + 7 * $0, alter: tones[index].alter) }.filter { $0.key >= 21 && $0.key < under?[index] ?? 128 }, own = octaves.filter { $0.key >= least && $0.key <= keys.upperBound }
             return own.isEmpty ? [octaves.last ?? tones[index]] : own
         }
         func way(_ a: Sheet.Pitch, _ b: Sheet.Pitch) -> Double { Double(abs(a.key - b.key)) + (follows(b.key, a.key) ? 0 : 1000) }
-        func place(_ index: Int, _ own: Sheet.Pitch) -> Double { 0.3 * Double(max(0, abs(own.key - middle) - 4)) + cost(index, own.key) }
+        func place(_ index: Int, _ own: Sheet.Pitch) -> Double { 0.3 * Double(max(0, abs(own.key - middle) - 4)) + 3 * Double(max(0, keys.lowerBound - own.key)) + cost(index, own.key) }
         var best: (cost: Double, line: [Sheet.Pitch])?
         for first in all[0] {
             var open = [(cost: place(0, first), line: [first])]
@@ -202,7 +202,7 @@ enum Voicing: String, Codable, CaseIterable {
         case .open: return [(55, 84, 67), (36, 64, 50)]
         case .left, .rootless, .fourths: return [(0, 0, 0), (47, 70, 57)]
         case .root: return [(0, 0, 0), bass]
-        case .position: return [(0, 0, 0), (43, 69, 53)]
+        case .position: return [(0, 0, 0), (36, 69, 53)]
         case .shell: return [(0, 0, 0), (38, 64, 50)]
         case .spread: return [(59, 84, 70), (47, 68, 56)]
         case .drop2: return [(55, 84, 68), (43, 67, 55)]
@@ -254,11 +254,24 @@ enum Voicing: String, Codable, CaseIterable {
     /// Each chord's notes, right hand and left hand, each as near to those before as can be. `start`: which form the first chord takes.
     /// `under`: for a tune, the keys that the left hand stays under. `bars`: the bars in which each chord stands; within one, neither hand goes where the other one has been.
     /// On a keyboard with fewer keys the hands come as near to each other as they have to.
-    /// `bass`: the lowest notes, where the chords do not say so themselves.
-    func voiced(_ chords: [Numeral], in key: MusicKey, start: Int = 0, under: [Int]? = nil, bars: [ClosedRange<Int>]? = nil, mixed: Bool = false, bass: [Int]? = nil, on room: Room = .whole) -> [[[Sheet.Pitch]]]? {
-        let ways = ways(chords, in: key, bass: bass), usual = voiced(chords, in: key, start: start, under: under, bars: bars, mixed: mixed, ways: ways, keys: nil)
+    /// `bass`: the lowest notes, where the chords do not say so themselves. `round`: after so many chords they begin again.
+    func voiced(_ chords: [Numeral], in key: MusicKey, start: Int = 0, under: [Int]? = nil, bars: [ClosedRange<Int>]? = nil, mixed: Bool = false, bass: [Int]? = nil, round: Int? = nil, on room: Room = .whole) -> [[[Sheet.Pitch]]]? {
+        func voiced(on keys: ClosedRange<Int>?) -> [[[Sheet.Pitch]]]? { self == .position ? onRoots(chords, in: key, under: under, mixed: mixed, round: round, keys: keys) : self.voiced(chords, in: key, start: start, under: under, bars: bars, mixed: mixed, ways: ways, keys: keys) }
+        let ways = ways(chords, in: key, bass: bass), usual = voiced(on: nil)
         if room.isWhole || usual.map({ room.fits($0.joined().joined().map(\.key)) }) == true { return usual }
-        return room.places.lazy.compactMap { voiced(chords, in: key, start: start, under: under, bars: bars, mixed: mixed, ways: ways, keys: $0) }.first
+        return room.places.lazy.compactMap { voiced(on: $0) }.first
+    }
+
+    /// Chords on their root: the roots are one line, as those of a bass are, about between G2 and D4.
+    private func onRoots(_ chords: [Numeral], in key: MusicKey, under: [Int]?, mixed: Bool, round: Int?, keys: ClosedRange<Int>?) -> [[[Sheet.Pitch]]]? {
+        let all = chords.indices.map { index -> [[Sheet.Pitch]] in
+            guard let form = forms(chords[index].type, mixed: mixed, toMinor: chords[index].goesToMinor).first else { return [] }
+            return places(chords[index].bass.map { "\($0)" + form.dropFirst() } ?? form, chords[index], key, staff: 1, under: under?[index], follows: false, on: keys)
+        }
+        guard all.allSatisfy({ !$0.isEmpty }) else { return nil }
+        let line = BassLine.line(all.map { $0[0][0] }, on: 43...62, middle: 49, round: round) { index, root in all[index].contains { $0[0].key == root } ? 0 : 100000 }
+        let hands = zip(all, line).compactMap { own, root in own.first { $0[0].key == root.key } }
+        return hands.count == chords.count ? hands.map { [[], $0] } : nil
     }
 
     /// How each chord follows from the one before.

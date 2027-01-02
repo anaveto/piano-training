@@ -1164,7 +1164,7 @@ final class Passage {
         var out: [Int: Far] = [:], last: (key: Int, page: Int)?, right: Int?
         for (tick, strokes) in all.sorted(by: { $0.key < $1.key }) {
             let own = strokes.filter { dues[$0].staff == 1 }.sorted { dues[$0].key < dues[$1].key }
-            guard let first = own.first, left == .all || own.count == 1 else { continue }
+            guard let first = own.first, left != .alone || own.count == 1 else { continue }
             guard let key = dues[first].struck else {
                 if dues[first].state == .waiting, !isOpenEnded { break }
                 (last, right) = (nil, nil)
@@ -1566,7 +1566,11 @@ final class Passage {
             let missed = all.filter { $0.note != nil && $0.slips.contains(.missed) }.count
             return missed == 0 ? [] : ["\(missed) note\(missed == 1 ? "" : "s") missed"]
         }
-        func said(_ own: Reason) -> String? { own.info.first?.components(separatedBy: ", ").prefix(2).joined(separator: ", ") }
+        func said(_ own: Reason) -> String? {
+            // Of a key that belongs to the symbol, where only its bass note is asked for, that is the reason.
+            if let extra = own.extra, let chord = chordal(extra) { return "\(name(extra.key, at: extra.tick)) belongs to \(chord), and only the bass note is asked for" }
+            return own.info.first?.components(separatedBy: ", ").prefix(2).joined(separator: ", ")
+        }
         let told = all.map { own in [bar(own.tick), said(own)].compactMap { $0 }.joined(separator: ": ") }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
         return told + (next == nil ? [] : ["not played to its end"]) + (told.isEmpty ? evenly?.problems ?? [] : [])
     }
